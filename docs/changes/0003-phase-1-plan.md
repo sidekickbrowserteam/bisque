@@ -12,7 +12,7 @@ steps that each land with tests, a change record and a commit, so the phase can 
 | # | Step | Crate | Status | Record |
 |---|---|---|---|---|
 | 1 | Anchored positioning (Floating UI port), Combobox uses it | core, ui | ✅ | 0004 |
-| 2 | Typeahead; selection model (single/multiple, ranges); collection by key with sections | core | 🔜 | |
+| 2 | Typeahead; selection model (single/multiple, ranges); collection by key with sections | core | ✅ | 0005 |
 | 3 | Focus scopes (contain, restore, auto-focus) and the layer stack (Escape and outside-press go to the top layer only) | core | 🔜 | |
 | 4 | Hover intent (submenus: safe triangle, delays); announcer queue (polite/assertive, clear after) | core | 🔜 | |
 | 5 | egui layer: overlay host + presence (mount/unmount with exit animation), focus manager, `A11y` builder, AT-action routing, announcer node | ui | 🔜 | |

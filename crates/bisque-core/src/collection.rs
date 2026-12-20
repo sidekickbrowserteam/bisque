@@ -1,4 +1,12 @@
 //! Items addressed by stable keys, never by position (React Aria's collection model, PLAN.md §2.4).
+//!
+//! [`Collection`] holds the items in order, optionally grouped into titled sections, with a key
+//! index so "where is this key" is O(1). Focus, selection and typeahead work on positions inside
+//! one frame and store keys across frames, so reordering or filtering never moves them.
+
+use std::collections::HashMap;
+use std::hash::Hash;
+use std::ops::Range;
 
 /// One item of a collection: a stable key, the text that names it, and whether it can be chosen.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -25,6 +33,118 @@ impl<K> Item<K> {
     }
 }
 
+/// A titled group of consecutive items (a listbox `group`, a menu section).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Section {
+    /// Accessible name of the group (may be empty for an untitled separator group).
+    pub title: String,
+    /// Positions of its items.
+    pub range: Range<usize>,
+}
+
+/// Items in order, with a key index and optional sections.
+#[derive(Clone, Debug)]
+pub struct Collection<K> {
+    items: Vec<Item<K>>,
+    sections: Vec<Section>,
+    index: HashMap<K, usize>,
+}
+
+impl<K: PartialEq> PartialEq for Collection<K> {
+    /// Same items and sections (the index follows from the items).
+    fn eq(&self, other: &Self) -> bool {
+        self.items == other.items && self.sections == other.sections
+    }
+}
+
+impl<K: Clone + Eq + Hash> Collection<K> {
+    /// A flat collection.
+    ///
+    /// # Panics
+    /// If two items share a key: keys are identities, and a duplicate would make focus and
+    /// selection ambiguous.
+    pub fn new(items: Vec<Item<K>>) -> Self {
+        Self::build(items, Vec::new())
+    }
+
+    /// A collection of titled sections, in order.
+    ///
+    /// # Panics
+    /// As [`Collection::new`].
+    pub fn with_sections(sections: impl IntoIterator<Item = (String, Vec<Item<K>>)>) -> Self {
+        let mut items = Vec::new();
+        let mut ranges = Vec::new();
+        for (title, group) in sections {
+            let start = items.len();
+            items.extend(group);
+            ranges.push(Section { title, range: start..items.len() });
+        }
+        Self::build(items, ranges)
+    }
+
+    fn build(items: Vec<Item<K>>, sections: Vec<Section>) -> Self {
+        let mut index = HashMap::with_capacity(items.len());
+        for (i, item) in items.iter().enumerate() {
+            assert!(index.insert(item.key.clone(), i).is_none(), "duplicate key in collection at position {i}");
+        }
+        Self { items, sections, index }
+    }
+
+    /// Number of items.
+    pub fn len(&self) -> usize {
+        self.items.len()
+    }
+
+    /// No items?
+    pub fn is_empty(&self) -> bool {
+        self.items.is_empty()
+    }
+
+    /// All items, in order.
+    pub fn items(&self) -> &[Item<K>] {
+        &self.items
+    }
+
+    /// The item at `position`.
+    pub fn get(&self, position: usize) -> Option<&Item<K>> {
+        self.items.get(position)
+    }
+
+    /// The item with `key`.
+    pub fn item(&self, key: &K) -> Option<&Item<K>> {
+        self.index_of(key).map(|i| &self.items[i])
+    }
+
+    /// The position of `key`.
+    pub fn index_of(&self, key: &K) -> Option<usize> {
+        self.index.get(key).copied()
+    }
+
+    /// Is the item at `position` disabled (or missing)?
+    pub fn is_disabled(&self, position: usize) -> bool {
+        self.items.get(position).is_none_or(|i| i.disabled)
+    }
+
+    /// The sections (empty for a flat collection).
+    pub fn sections(&self) -> &[Section] {
+        &self.sections
+    }
+
+    /// The section holding `position`.
+    pub fn section_of(&self, position: usize) -> Option<&Section> {
+        self.sections.iter().find(|s| s.range.contains(&position))
+    }
+
+    /// Keys from `a` to `b` inclusive, in collection order whichever comes first.
+    pub fn key_range(&self, a: &K, b: &K) -> impl Iterator<Item = &K> {
+        let range = match (self.index_of(a), self.index_of(b)) {
+            (Some(a), Some(b)) => a.min(b)..a.max(b) + 1,
+            _ => 0..0,
+        };
+        self.items[range].iter().map(|i| &i.key)
+    }
+}
+
 /// Decides whether an item's label (first argument) matches the typed text (second).
 pub type Filter<'a> = &'a dyn Fn(&str, &str) -> bool;
 
@@ -38,6 +158,27 @@ pub fn contains_words(label: &str, query: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn keys_index_and_sections() {
+        let c = Collection::with_sections([
+            ("Fruit".to_string(), vec![Item::new(1, "Apple"), Item::new(2, "Pear").disabled(true)]),
+            ("Veg".to_string(), vec![Item::new(3, "Leek")]),
+        ]);
+        assert_eq!(c.len(), 3);
+        assert_eq!(c.index_of(&3), Some(2));
+        assert_eq!(c.item(&2).map(|i| i.label.as_str()), Some("Pear"));
+        assert!(c.is_disabled(1) && !c.is_disabled(0) && c.is_disabled(9));
+        assert_eq!(c.section_of(2).map(|s| s.title.as_str()), Some("Veg"));
+        assert_eq!(c.key_range(&3, &1).copied().collect::<Vec<_>>(), [1, 2, 3]);
+        assert_eq!(c.key_range(&1, &99).count(), 0, "unknown key: empty range");
+    }
+
+    #[test]
+    #[should_panic(expected = "duplicate key")]
+    fn duplicate_keys_are_rejected() {
+        Collection::new(vec![Item::new("a", "A"), Item::new("a", "Again")]);
+    }
 
     #[test]
     fn filter_is_case_insensitive_and_word_based() {

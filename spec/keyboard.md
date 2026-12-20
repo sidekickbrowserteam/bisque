@@ -18,7 +18,7 @@ Status: ✅ done and tested · 🔜 planned (phase)
 | Disabled items in composites | Stay focusable/discoverable where APG says so (menu items, tabs, options); never activate. | ✅ Combobox options (skipped by arrows, as React Aria) · 🔜 others |
 | Key repeat | Never activates repeatedly; navigation keys may repeat. | ✅ |
 | RTL | Left/Right swap in right-to-left layouts. | 🔜 (1) |
-| Typeahead | In lists, menus, trees and selects, typing letters moves to the next item starting with them (1 s buffer, same letter cycles). | 🔜 (1) |
+| Typeahead | In lists, menus, trees and selects, typing letters moves to the next item starting with them (1 s buffer, same letter cycles). | ✅ core (`typeahead`) · 🔜 wired per component (2) |
 
 ## Per component
 

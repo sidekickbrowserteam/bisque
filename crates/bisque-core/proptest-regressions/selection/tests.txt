@@ -1,0 +1,7 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 67d3c42bff05af9307a65c6bde05e346f097e2a2be662951c675d854322c3c26 # shrinks to cfg = SelectionConfig { mode: Multiple, behavior: Toggle, disallow_empty: false }, disabled = [false, false, false, false, false, false, true, false], ops = [All, Extend(6)]

@@ -19,9 +19,13 @@ pub mod modality;
 pub mod navigation;
 pub mod position;
 pub mod press;
+pub mod selection;
 pub mod toggle;
+pub mod typeahead;
 
 pub use change::Change;
-pub use collection::Item;
+pub use collection::{Collection, Item, Section};
 pub use geometry::{Axis, Rect, Side, Sides};
+pub use selection::{Selection, SelectionBehavior, SelectionConfig, SelectionMode};
+pub use typeahead::Typeahead;
 pub use modality::{Modality, ModalityTracker, PointerType};
