@@ -378,15 +378,74 @@ fn escape_closes_and_puts_back_the_selected_text() {
 }
 
 #[test]
-fn escape_on_a_closed_list_clears_input_and_selection() {
-    // APG (optional): Escape clears the textbox when the listbox is hidden.
+fn escape_on_a_closed_list_only_restores_the_text() {
+    // React Aria `revert()`: the selection survives a stray Escape.
     let mut h = H::new();
     h.selected = Some("apple");
     h.frame();
+    h.type_text("Ap");
+    h.key(Key::AltUp); // close, keep the edited text
+    assert_eq!(h.m.text, "Ap");
     h.key(Key::Escape);
-    assert_eq!(h.m.text, "");
-    assert_eq!(h.selected, None);
-    assert_eq!(h.changes.last().unwrap().reason, SelectReason::Cleared);
+    assert_eq!(h.m.text, "Apple");
+    assert_eq!(h.selected, Some("apple"));
+    assert!(h.changes.is_empty());
+}
+
+#[test]
+fn escape_passes_through_when_the_text_already_matches() {
+    // Nothing to undo: let a surrounding dialog close on this Escape.
+    let mut h = H::new();
+    h.selected = Some("apple");
+    h.frame();
+    assert!(!h.wants(Key::Escape));
+}
+
+#[test]
+fn escape_keeps_custom_text_when_custom_values_are_allowed() {
+    let mut h = H::new().with(|c| c.allow_custom_value = true);
+    h.type_text("Dragonfruit");
+    h.key(Key::Escape);
+    assert!(!h.m.is_open());
+    assert_eq!(h.m.text, "Dragonfruit");
+}
+
+#[test]
+fn tab_chooses_the_highlighted_option_without_taking_the_key() {
+    // React Aria: Tab commits the focused item, and focus still moves on.
+    let mut h = H::new();
+    h.type_text("ch");
+    h.key(Key::Down);
+    assert!(!h.wants(Key::Tab), "Tab must still move focus");
+    h.send(Event::Key(Key::Tab));
+    assert_eq!(h.selected, Some("cherry"));
+    assert_eq!(h.changes.last().unwrap().reason, SelectReason::Tab);
+    assert!(!h.m.is_open());
+}
+
+#[test]
+fn tab_without_a_highlight_closes_and_restores() {
+    let mut h = H::new();
+    h.selected = Some("kiwi");
+    h.frame();
+    h.type_text("zz");
+    h.send(Event::Key(Key::Tab));
+    assert!(!h.m.is_open());
+    assert_eq!(h.m.text, "Kiwi");
+    assert!(h.changes.is_empty());
+}
+
+#[test]
+fn caret_keys_drop_the_highlight_but_keep_the_list_open() {
+    // React Aria: ArrowLeft/ArrowRight set the focused key to null.
+    let mut h = H::new();
+    h.key(Key::Down);
+    assert!(!h.wants(Key::Caret));
+    h.send(Event::Key(Key::Caret));
+    assert_eq!(h.highlighted(), None);
+    assert!(h.m.is_open());
+    h.key(Key::Down);
+    assert_eq!(h.highlighted(), Some("apple"), "Down starts again from the top");
 }
 
 #[test]

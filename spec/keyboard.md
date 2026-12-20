@@ -1,0 +1,105 @@
+# Keyboard spec
+
+Every key every Bisque component must handle, based on the WAI-ARIA APG patterns
+(`../bisque-refs/aria-practices/content/patterns/`) and React Aria's behavior where APG leaves a choice.
+A component is not done until every row for it is covered by a test (PLAN.md §7, Phase 2 "done").
+
+Status: ✅ done and tested · 🔜 planned (phase)
+
+## Rules for every component
+
+| Key / rule | Behavior | Status |
+|---|---|---|
+| Tab / Shift+Tab | Move to the next / previous control. **One Tab stop per component**; composites (radio group, tabs, toolbar, listbox, menu, tree, grid) are entered once and navigated with arrows. Order = layout order (D6). | ✅ Button, Checkbox, Combobox · 🔜 composites (1–2) |
+| Arrow keys on a standalone control | Do nothing (egui's spatial arrow focus is blocked). | ✅ Button, Checkbox |
+| Focus ring | Shown after keyboard or assistive-technology input, hidden after a pointer press. | ✅ |
+| Escape | Closes the top-most open layer only (popup, menu, dialog); otherwise passes through. Never drops focus from a control. | ✅ Combobox, Button, Checkbox · 🔜 layer stack (1) |
+| Return focus | Closing a popup/menu/dialog returns focus to what opened it. | 🔜 (1) |
+| Disabled items in composites | Stay focusable/discoverable where APG says so (menu items, tabs, options); never activate. | ✅ Combobox options (skipped by arrows, as React Aria) · 🔜 others |
+| Key repeat | Never activates repeatedly; navigation keys may repeat. | ✅ |
+| RTL | Left/Right swap in right-to-left layouts. | 🔜 (1) |
+| Typeahead | In lists, menus, trees and selects, typing letters moves to the next item starting with them (1 s buffer, same letter cycles). | 🔜 (1) |
+
+## Per component
+
+### Button ✅
+Enter, Space: activate on **release**. Holding does not repeat.
+
+### Toggle button 🔜 (2)
+Enter, Space: toggle `pressed`.
+
+### Link 🔜 (2)
+Enter only (not Space).
+
+### Checkbox ✅
+Space: toggle (mixed → checked). Enter: does nothing (left for form submission).
+
+### Switch 🔜 (2)
+Space (and Enter, per APG switch): toggle on/off.
+
+### Radio group 🔜 (2)
+Tab: into the group, onto the checked radio (or the first). Down/Right: next radio, **checks it**, wraps. Up/Left: previous, checks it, wraps. Space: check the focused radio if unchecked.
+
+### Tabs 🔜 (2)
+Tab: into the tab list onto the active tab, then to the panel. Left/Right (Up/Down if vertical): previous/next tab, wraps. Home/End: first/last tab. Automatic activation by default; manual mode activates on Enter/Space. Delete: close a closable tab (optional).
+
+### Toolbar 🔜 (2)
+Left/Right: previous/next control (wrap optional). Home/End: first/last. Controls inside keep their own keys.
+
+### Disclosure / Accordion 🔜 (2)
+Enter, Space: expand/collapse. Accordion (optional): Down/Up next/previous header, Home/End first/last.
+
+### Slider 🔜 (2)
+Right/Up: +step. Left/Down: −step. Page Up/Page Down: ± large step. Home/End: min/max. Multi-thumb: Tab between thumbs. Increment/Decrement/SetValue AT actions.
+
+### Number field / Spin button 🔜 (2)
+Up/Down: ± step. Page Up/Page Down: ± large step. Home/End: min/max. Typing edits; Enter commits.
+
+### Dialog / Alert dialog 🔜 (2)
+Tab/Shift+Tab: cycle **inside** the dialog (trap). Escape: close (alert dialog: only if it has a cancel action). Focus moves into the dialog on open and returns on close.
+
+### Popover 🔜 (2)
+Escape: close, focus returns to the trigger. Tab: moves through its content; leaving it closes a non-modal popover.
+
+### Tooltip 🔜 (2)
+Shown on keyboard focus of its trigger (and hover). Escape: hide it without moving focus.
+
+### Menu button / Menu / Submenu 🔜 (2)
+On the button: Enter, Space, Down: open, focus first item. Up: open, focus last item.
+In the menu: Down/Up: next/previous item (wraps). Home/End: first/last. Enter, Space: activate (checkbox/radio items toggle and may stay open). Right: open submenu (Left in RTL). Left: close submenu. Escape: close, focus returns to the button. Tab: close the menu and move on. Typeahead.
+
+### Menubar 🔜 (2)
+Left/Right: previous/next menu. Down: open the menu. Plus everything under Menu.
+
+### Listbox 🔜 (2)
+Down/Up: next/previous option. Home/End: first/last. Page Down/Page Up: by a page. Single select: selection follows focus (optional) or Space/Enter. Multi select: Space toggles, Shift+Down/Up extend, Ctrl+A selects all, Shift+Space range. Typeahead.
+
+### Select 🔜 (2)
+Closed: Enter, Space, Down, Up, Alt+Down open; typeahead changes the value without opening. Open: as Listbox; Enter/Space choose and close; Escape closes; Tab chooses the highlighted option and moves on.
+
+### Combobox ✅
+| Key | Behavior |
+|---|---|
+| Down | Closed: open the full list, highlight the selected option or the first. Open: next option (skips disabled; stops at the end, wrap optional). |
+| Up | Closed: open, highlight the selected option or the last. Open: previous option. |
+| Alt+Down | Open without moving the highlight. |
+| Alt+Up | Close. |
+| Page Down / Page Up | Move the highlight by a page. |
+| Enter | Choose the highlighted option and close. Closed list: passes through (form submit). |
+| Tab / Shift+Tab | Choose the highlighted option, then focus moves on as usual. |
+| Escape | Open: close and restore the selected option's text. Closed: restore the text; passes through when there is nothing to undo. |
+| Left / Right / Home / End | Move the text caret; the highlight is dropped. |
+| Typing | Filter and open the list (optionally highlight the first match). Emptying the text clears the selection. |
+| AT actions | Expand/Collapse on the input, Click/Focus on options, Click on the trigger. |
+
+### Tree 🔜 (2)
+Down/Up: next/previous visible node. Right: expand, or move to the first child. Left: collapse, or move to the parent. Home/End: first/last visible node. Enter: activate. `*`: expand all siblings. Typeahead. Multi select as Listbox.
+
+### Grid / Table 🔜 (2)
+Arrows: move by cell. Home/End: first/last cell in the row; Ctrl+Home/End: first/last cell in the grid. Page Down/Up: by a page. Enter/F2: edit or enter the cell's widget; Escape: leave it. Selection as Listbox (Shift+Space row, Ctrl+Space column, optional).
+
+### Toast 🔜 (2)
+Announced politely without taking focus. F6 (or a configurable shortcut): move to the toast region. Escape: dismiss the focused toast.
+
+### Scroll area 🔜 (2)
+When focusable: arrows scroll by a line, Page Up/Down by a page, Home/End to the start/end.

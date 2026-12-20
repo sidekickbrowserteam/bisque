@@ -228,6 +228,17 @@ where
                     m.send(&props, Event::Key(ck), &mut fx);
                 }
             }
+            // Keys we watch but leave in place: Tab still moves focus, the rest move the caret.
+            let (tab, caret) = ui.input(|i| {
+                let caret = [Key::ArrowLeft, Key::ArrowRight, Key::Home, Key::End].iter().any(|&k| i.key_pressed(k));
+                (i.key_pressed(Key::Tab), caret)
+            });
+            if caret {
+                m.send(&props, Event::Key(CKey::Caret), &mut fx);
+            }
+            if tab {
+                m.send(&props, Event::Key(CKey::Tab), &mut fx);
+            }
         }
         if !disabled {
             let (expand, collapse) = ctx.input(|i| {
@@ -245,7 +256,8 @@ where
         }
 
         // Layout: one rect for the whole control, the trigger at its right end.
-        let (rect, outer) = ui.allocate_exact_size(look.size(ui), Sense::hover());
+        let (rect, _) = ui.allocate_exact_size(look.size(ui), Sense::hover());
+        let hovered = !disabled && ui.rect_contains_pointer(rect);
         let trigger_rect = Rect::from_min_max(egui::pos2(rect.max.x - look.trigger_width(ui), rect.min.y), rect.max);
         let text_rect = Rect::from_min_max(rect.min, egui::pos2(trigger_rect.min.x, rect.max.y)).shrink2(look.text_margin());
 
@@ -256,7 +268,7 @@ where
                 focused: had_focus,
                 focus_visible: had_focus && crate::modality::focus_visible(&ctx),
                 open: m.is_open(),
-                hovered: outer.hovered(),
+                hovered,
                 disabled,
             },
         );
@@ -300,7 +312,12 @@ where
         look.trigger(
             ui,
             trigger_rect,
-            &TriggerState { open: m.is_open(), hovered: trigger.hovered(), pressed: trigger_press.is_pressed, disabled },
+            &TriggerState {
+                open: m.is_open(),
+                hovered: crate::press::is_over(&trigger),
+                pressed: trigger_press.is_pressed,
+                disabled,
+            },
         );
 
         // The popup.

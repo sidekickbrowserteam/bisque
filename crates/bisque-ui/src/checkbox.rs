@@ -70,7 +70,10 @@ impl<'a> Checkbox<'a> {
             if disabled {
                 ui.disable();
             }
+            // The whole control is one target: text inside must not be selectable or clickable.
+            ui.style_mut().interaction.selectable_labels = false;
             let response = ui.response();
+            crate::press::hold_focus(&response);
             let press = crate::press::drive(&response, PressConfig::TOGGLE.disabled(disabled));
             let mut state = if mixed { Checked::Mixed } else { Checked::from(*checked) };
             if let Some(how) = press.activated {
@@ -80,7 +83,7 @@ impl<'a> Checkbox<'a> {
             }
             let view = CheckboxState {
                 checked: state,
-                hovered: response.hovered(),
+                hovered: crate::press::is_over(&response),
                 pressed: press.is_pressed,
                 focused: response.has_focus(),
                 focus_visible: response.has_focus() && crate::modality::focus_visible(ui.ctx()),

@@ -66,11 +66,14 @@ impl Button {
             if disabled {
                 ui.disable();
             }
+            // The whole control is one target: text inside must not be selectable or clickable.
+            ui.style_mut().interaction.selectable_labels = false;
             let response = ui.response();
+            crate::press::hold_focus(&response);
             let press = crate::press::drive(&response, PressConfig::BUTTON.disabled(disabled));
             pressed = press.activated;
             let state = ButtonState {
-                hovered: response.hovered(),
+                hovered: crate::press::is_over(&response),
                 pressed: press.is_pressed,
                 focused: response.has_focus(),
                 focus_visible: response.has_focus() && crate::modality::focus_visible(ui.ctx()),

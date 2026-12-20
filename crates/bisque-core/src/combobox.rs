@@ -9,8 +9,13 @@
 //!   whole list, not the filtered one.
 //! - Down/Up open the list (highlighting the selected option, else the first/last) and then move
 //!   the highlight. Alt+Down opens without moving it; Alt+Up closes.
-//! - Enter picks the highlighted option. Escape closes and puts back the selected option's text;
-//!   on a closed list it clears the input (APG's optional behavior).
+//! - Enter picks the highlighted option. Tab picks it too and then lets focus move on.
+//! - Escape closes the list and puts back the selected option's text; on a closed list it only
+//!   puts the text back, and lets Escape through when there is nothing to undo (so a dialog
+//!   around the combobox can close). This follows React Aria; APG's optional "clear the input"
+//!   was rejected because one stray Escape would throw the selection away.
+//! - Left/Right (and Home/End) move the text caret and drop the highlight: the user is editing
+//!   text again (React Aria; APG's "return focus to the textbox" option for Home/End).
 //! - Leaving the input closes the list and puts back the selected option's text unless custom
 //!   values are allowed. Emptying the input clears the selection.
 //! - Disabled options are shown but skipped by the keyboard and can't be chosen.
@@ -45,7 +50,9 @@ pub enum SelectReason {
     Enter,
     /// An option was pressed (mouse, touch, pen or assistive technology).
     Option(PointerType),
-    /// The input was emptied or cleared with Escape.
+    /// Tab on the highlighted option.
+    Tab,
+    /// The input was emptied.
     Cleared,
 }
 
@@ -68,6 +75,10 @@ pub enum Key {
     Enter,
     /// Escape.
     Escape,
+    /// Tab or Shift+Tab. Never consumed: focus still moves on.
+    Tab,
+    /// Arrow Left / Right, Home or End. Never consumed: they move the text caret.
+    Caret,
 }
 
 /// What happened.
@@ -189,14 +200,16 @@ impl<K: Clone + PartialEq> Combobox<K> {
         &self.visible
     }
 
-    /// Should the egui layer take this key away from the text input and send it here?
-    /// Keys we don't want (Enter on a closed list, Escape with nothing to undo) keep their usual
-    /// meaning: submitting a form, closing a dialog.
+    /// Should the egui layer take this key away from the text input (and from egui's own focus
+    /// handling)? Keys we don't take keep their usual meaning: Enter on a closed list submits a
+    /// form, Escape with nothing to undo closes a dialog, Tab moves focus, Left/Right/Home/End move
+    /// the caret. [`Key::Tab`] and [`Key::Caret`] are never taken but must still be sent.
     pub fn wants_key(&self, props: &Props<'_, K>, key: Key) -> bool {
         match key {
             Key::Down | Key::Up | Key::AltDown => true,
             Key::AltUp | Key::PageDown | Key::PageUp | Key::Enter => self.is_open(),
-            Key::Escape => self.is_open() || !self.text.is_empty() || props.selected.is_some(),
+            Key::Escape => self.is_open() || self.text != self.revert_text(props),
+            Key::Tab | Key::Caret => false,
         }
     }
 
@@ -306,17 +319,17 @@ impl<K: Clone + PartialEq> Combobox<K> {
                 }
             }
             Event::Key(Key::Escape) => {
-                if self.is_open() {
-                    self.close();
-                    self.revert(props);
-                } else {
-                    self.text.clear();
-                    self.filtering = false;
-                    if props.selected.is_some() {
-                        out.push(Effect::Select(Change::new(None, SelectReason::Cleared)));
-                    }
+                self.close();
+                self.revert(props);
+            }
+            Event::Key(Key::Tab) => {
+                if let Some(key) = self.highlighted.clone().filter(|_| self.is_open()) {
+                    self.choose(props, key, SelectReason::Tab, out);
+                } else if self.is_open() {
+                    self.commit(props);
                 }
             }
+            Event::Key(Key::Caret) => self.highlighted = None,
             Event::TriggerPressed => {
                 if self.is_open() {
                     self.close();
@@ -421,8 +434,18 @@ impl<K: Clone + PartialEq> Combobox<K> {
     }
 
     fn revert(&mut self, props: &Props<'_, K>) {
-        self.text = label_of(props, props.selected).unwrap_or_default().to_owned();
+        self.text = self.revert_text(props);
         self.filtering = false;
+    }
+
+    /// The text Escape puts back: the selected option's label, or the typed text when custom
+    /// values are allowed and nothing is selected.
+    fn revert_text(&self, props: &Props<'_, K>) -> String {
+        match label_of(props, props.selected) {
+            Some(label) => label.to_owned(),
+            None if props.allow_custom_value => self.text.clone(),
+            None => String::new(),
+        }
     }
 }
 

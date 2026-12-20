@@ -233,6 +233,45 @@ fn screen_reader_expand_and_collapse() {
 }
 
 #[test]
+fn tab_chooses_the_highlighted_option() {
+    // React Aria: Tab commits the focused option; focus still moves on.
+    let mut h = harness(State::default());
+    focus(&mut h);
+    type_text(&mut h, "ch");
+    press(&mut h, Key::ArrowDown);
+    press(&mut h, Key::Tab);
+    assert_eq!(h.state().selected, Some("cherry"));
+    assert_eq!(expanded(&h), Some(false));
+    assert_eq!(text(&h), "Cherry");
+}
+
+#[test]
+fn left_and_right_return_to_editing_text() {
+    let mut h = harness(State::default());
+    focus(&mut h);
+    press(&mut h, Key::ArrowDown);
+    assert_eq!(active(&h).as_deref(), Some("Apple"));
+    press(&mut h, Key::ArrowLeft);
+    assert_eq!(active(&h), None, "no active option while editing text");
+    assert_eq!(expanded(&h), Some(true));
+    assert!(input_focused(&h));
+}
+
+#[test]
+fn escape_on_a_closed_list_restores_the_text_and_keeps_the_selection() {
+    let mut h = harness(State { selected: Some("grape"), ..Default::default() });
+    focus(&mut h);
+    type_text(&mut h, "Gr");
+    h.key_press_modifiers(egui::Modifiers::ALT, Key::ArrowUp); // close, keep "Gr"
+    step(&mut h);
+    assert_eq!(expanded(&h), Some(false));
+    press(&mut h, Key::Escape);
+    assert_eq!(text(&h), "Grape");
+    assert_eq!(h.state().selected, Some("grape"));
+    assert!(input_focused(&h));
+}
+
+#[test]
 fn tabbing_away_closes_and_restores_text() {
     let mut h = harness(State { selected: Some("kiwi"), ..Default::default() });
     focus(&mut h);

@@ -17,6 +17,22 @@ pub struct PressResult {
     pub is_pressed: bool,
 }
 
+/// Is the pointer over `response`'s rectangle, with nothing from a higher layer (a popup, a window)
+/// in between? Child widgets of the same layer don't count.
+pub fn is_over(response: &Response) -> bool {
+    response.enabled() && response.ctx.rect_contains_pointer(response.layer_id, response.interact_rect)
+}
+
+/// Keep focus on a standalone control: egui would otherwise move focus to the nearest widget on an
+/// arrow key (APG: arrows do nothing on a lone button or checkbox; one Tab stop each) and drop it
+/// on Escape (browsers keep it; a dialog may still close on that Escape). Call every frame.
+pub fn hold_focus(response: &Response) {
+    if response.has_focus() {
+        let filter = egui::EventFilter { horizontal_arrows: true, vertical_arrows: true, escape: true, tab: false };
+        response.ctx.memory_mut(|m| m.set_focus_lock_filter(response.id, filter));
+    }
+}
+
 /// Run the press machine for `response` this frame.
 pub fn drive(response: &Response, config: PressConfig) -> PressResult {
     let ctx = &response.ctx;
@@ -25,7 +41,9 @@ pub fn drive(response: &Response, config: PressConfig) -> PressResult {
     let mut out = Vec::new();
 
     let mut inputs: Vec<PressInput> = Vec::new();
-    let inside = response.contains_pointer();
+    // Geometric, not `response.hovered()`: text or icons laid out inside the target sit on top of
+    // it in egui's hit testing and would otherwise make the pointer look "outside".
+    let inside = is_over(response);
     // Read outside `ctx.input`: egui's context lock is not re-entrant.
     let focused = response.has_focus();
     let lost_focus = response.lost_focus();
