@@ -1,0 +1,18 @@
+Bisque
+Licensed under either of the Apache License, Version 2.0 or the MIT license, at your option.
+
+This project ports behavior and test cases from the following projects:
+
+React Spectrum / React Aria (https://github.com/adobe/react-spectrum)
+Copyright 2019-2026 Adobe. All rights reserved.
+Licensed under the Apache License, Version 2.0. Portions of React Aria's interaction code are
+derived from React (https://github.com/facebook/react), Copyright (c) Meta Platforms, Inc. and
+affiliates, licensed under the MIT license.
+
+Base UI (https://github.com/mui/base-ui), Radix Primitives (https://github.com/radix-ui/primitives),
+Floating UI (https://github.com/floating-ui/floating-ui), Zag (https://github.com/chakra-ui/zag) and
+Ariakit (https://github.com/ariakit/ariakit) are licensed under the MIT license; their copyright
+notices apply to the parts ported from them, as listed in PORTED.md.
+
+WAI-ARIA Authoring Practices Guide (https://www.w3.org/WAI/ARIA/apg/)
+Copyright W3C. Used under the W3C Document License as a behavioral specification.

@@ -1,0 +1,443 @@
+//! Combobox: a text input with a popup list of options (APG "combobox with list autocomplete").
+//!
+//! Behavior follows the WAI-ARIA APG combobox pattern and React Aria's `useComboBox` /
+//! `useComboBoxState` (R1, R3 §C.1):
+//!
+//! - Focus stays in the input. The highlighted option is shown to assistive technology through
+//!   `active_descendant` ("virtual focus"), never by moving real focus.
+//! - Typing filters the list and opens it. Opening with an arrow key or the trigger shows the
+//!   whole list, not the filtered one.
+//! - Down/Up open the list (highlighting the selected option, else the first/last) and then move
+//!   the highlight. Alt+Down opens without moving it; Alt+Up closes.
+//! - Enter picks the highlighted option. Escape closes and puts back the selected option's text;
+//!   on a closed list it clears the input (APG's optional behavior).
+//! - Leaving the input closes the list and puts back the selected option's text unless custom
+//!   values are allowed. Emptying the input clears the selection.
+//! - Disabled options are shown but skipped by the keyboard and can't be chosen.
+//! - The number of options is announced when the list opens and whenever it changes.
+//!
+//! The machine owns the input text (`text`). The selected value belongs to the caller and comes in
+//! through [`Props::selected`] every frame; the machine only *asks* for changes with
+//! [`Effect::Select`] (PLAN.md D4).
+
+use crate::change::Change;
+use crate::collection::Item;
+use crate::modality::PointerType;
+use crate::navigation::{self, Wrap};
+
+/// Why the list opened.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum OpenReason {
+    /// The user typed into the input.
+    Typing,
+    /// An arrow key.
+    Arrow,
+    /// The trigger button.
+    Trigger,
+    /// An assistive technology's Expand action.
+    Assistive,
+}
+
+/// Why the selection changed.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SelectReason {
+    /// Enter on the highlighted option.
+    Enter,
+    /// An option was pressed (mouse, touch, pen or assistive technology).
+    Option(PointerType),
+    /// The input was emptied or cleared with Escape.
+    Cleared,
+}
+
+/// Keys the combobox handles. The egui layer maps raw keys to these.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Key {
+    /// Arrow Down.
+    Down,
+    /// Arrow Up.
+    Up,
+    /// Alt + Arrow Down.
+    AltDown,
+    /// Alt + Arrow Up.
+    AltUp,
+    /// Page Down.
+    PageDown,
+    /// Page Up.
+    PageUp,
+    /// Enter.
+    Enter,
+    /// Escape.
+    Escape,
+}
+
+/// What happened.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Event<K> {
+    /// The input's text was edited (the new text is already in [`Combobox::text`]).
+    TextEdited,
+    /// A key was pressed in the input. Send only keys for which [`Combobox::wants_key`] is true.
+    Key(Key),
+    /// The trigger (the button next to the input) was pressed.
+    TriggerPressed,
+    /// An option was pressed.
+    OptionPressed(K, PointerType),
+    /// The pointer moved onto an option.
+    OptionHovered(K),
+    /// An assistive technology asked to focus an option; it becomes the highlight.
+    OptionFocusRequested(K),
+    /// An assistive technology asked to expand the combobox.
+    Expand,
+    /// An assistive technology asked to collapse it.
+    Collapse,
+    /// The input lost focus.
+    Blur,
+}
+
+/// What the egui layer must do.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Effect<K> {
+    /// Ask the caller to change the selected value.
+    Select(Change<Option<K>, SelectReason>),
+    /// Put keyboard focus (back) in the input.
+    FocusInput,
+    /// Scroll the list so this option is visible.
+    ScrollIntoView(K),
+    /// Say this through a polite live region.
+    Announce(String),
+}
+
+/// Configuration and the caller-owned state, supplied every frame.
+pub struct Props<'a, K> {
+    /// All options, in display order.
+    pub items: &'a [Item<K>],
+    /// The selected option's key.
+    pub selected: Option<&'a K>,
+    /// Keep text that matches no option when the input loses focus.
+    pub allow_custom_value: bool,
+    /// Highlight the first match while typing, so Enter picks it.
+    pub auto_highlight: bool,
+    /// Whether arrow keys wrap around.
+    pub wrap: Wrap,
+    /// How far Page Up / Page Down move.
+    pub page_size: usize,
+    /// Does an option's label match the typed text?
+    pub filter: crate::collection::Filter<'a>,
+}
+
+impl<'a, K> Props<'a, K> {
+    /// Defaults: no custom values, no auto-highlight, arrows stop at the ends, pages of 10,
+    /// word-contains filter.
+    pub fn new(items: &'a [Item<K>], selected: Option<&'a K>) -> Self {
+        Self {
+            items,
+            selected,
+            allow_custom_value: false,
+            auto_highlight: false,
+            wrap: Wrap::Stop,
+            page_size: 10,
+            filter: &crate::collection::contains_words,
+        }
+    }
+}
+
+/// The combobox state machine.
+#[derive(Clone, Debug)]
+pub struct Combobox<K> {
+    /// The input's text. The egui layer edits it in place, then sends [`Event::TextEdited`].
+    pub text: String,
+    open: Option<OpenReason>,
+    highlighted: Option<K>,
+    filtering: bool,
+    visible: Vec<usize>,
+    /// The selection seen last frame; `None` until the first sync.
+    last_selected: Option<Option<K>>,
+    announced_count: Option<usize>,
+}
+
+impl<K> Default for Combobox<K> {
+    fn default() -> Self {
+        Self {
+            text: String::new(),
+            open: None,
+            highlighted: None,
+            filtering: false,
+            visible: Vec::new(),
+            last_selected: None,
+            announced_count: None,
+        }
+    }
+}
+
+impl<K: Clone + PartialEq> Combobox<K> {
+    /// Is the list open?
+    pub fn is_open(&self) -> bool {
+        self.open.is_some()
+    }
+
+    /// Why the list is open.
+    pub fn open_reason(&self) -> Option<OpenReason> {
+        self.open
+    }
+
+    /// The highlighted option (shown to AT as the active descendant).
+    pub fn highlighted(&self) -> Option<&K> {
+        self.highlighted.as_ref()
+    }
+
+    /// Indices into [`Props::items`] of the options to show, in order.
+    pub fn visible(&self) -> &[usize] {
+        &self.visible
+    }
+
+    /// Should the egui layer take this key away from the text input and send it here?
+    /// Keys we don't want (Enter on a closed list, Escape with nothing to undo) keep their usual
+    /// meaning: submitting a form, closing a dialog.
+    pub fn wants_key(&self, props: &Props<'_, K>, key: Key) -> bool {
+        match key {
+            Key::Down | Key::Up | Key::AltDown => true,
+            Key::AltUp | Key::PageDown | Key::PageUp | Key::Enter => self.is_open(),
+            Key::Escape => self.is_open() || !self.text.is_empty() || props.selected.is_some(),
+        }
+    }
+
+    /// Bring the machine up to date with this frame's props. Call once per frame before sending
+    /// events, and again after the caller has applied [`Effect::Select`].
+    pub fn sync(&mut self, props: &Props<'_, K>, out: &mut Vec<Effect<K>>) {
+        let selected = props.selected.cloned();
+        if self.last_selected.as_ref() != Some(&selected) {
+            // The selection changed (by us or by the caller): show its text.
+            match label_of(props, selected.as_ref()) {
+                Some(label) => self.text = label.to_owned(),
+                // Cleared: empty the input, unless the user is typing or custom text is allowed.
+                None if (!props.allow_custom_value || self.last_selected.is_none()) && !self.filtering => {
+                    self.text.clear()
+                }
+                None => {}
+            }
+            self.last_selected = Some(selected);
+            if !self.is_open() {
+                self.filtering = false;
+            }
+        }
+        self.refilter(props);
+
+        // The highlight must point at a visible, enabled option.
+        if let Some(h) = &self.highlighted {
+            if self.position_of(props, h).is_none_or(|p| props.items[self.visible[p]].disabled) {
+                self.highlighted = None;
+            }
+        }
+        if self.is_open() && self.highlighted.is_none() && props.auto_highlight && self.filtering {
+            self.highlight(props, navigation::first(self.visible.len(), |p| self.disabled(props, p)), out);
+        }
+
+        if self.is_open() {
+            let n = self.visible.len();
+            if self.announced_count != Some(n) {
+                self.announced_count = Some(n);
+                out.push(Effect::Announce(count_message(n)));
+            }
+        } else {
+            self.announced_count = None;
+        }
+    }
+
+    /// Handle one event.
+    pub fn send(&mut self, props: &Props<'_, K>, event: Event<K>, out: &mut Vec<Effect<K>>) {
+        let len = self.visible.len();
+        match event {
+            Event::TextEdited => {
+                self.filtering = true;
+                self.refilter(props);
+                if self.text.is_empty() && props.selected.is_some() {
+                    out.push(Effect::Select(Change::new(None, SelectReason::Cleared)));
+                }
+                self.open.get_or_insert(OpenReason::Typing);
+                self.highlighted = None;
+                if props.auto_highlight {
+                    let first = navigation::first(self.visible.len(), |p| self.disabled(props, p));
+                    self.highlight(props, first, out);
+                }
+            }
+            Event::Key(Key::Down) | Event::Key(Key::Up) if !self.is_open() => {
+                self.open_list(props, OpenReason::Arrow);
+                let len = self.visible.len();
+                let from_selected = props
+                    .selected
+                    .and_then(|k| self.position_of(props, k))
+                    .filter(|&p| !self.disabled(props, p));
+                let target = from_selected.or_else(|| match event {
+                    Event::Key(Key::Down) => navigation::first(len, |p| self.disabled(props, p)),
+                    _ => navigation::last(len, |p| self.disabled(props, p)),
+                });
+                self.highlight(props, target, out);
+            }
+            Event::Key(Key::Down) => {
+                let from = self.highlighted_position(props);
+                let to = navigation::next(len, from, props.wrap, |p| self.disabled(props, p));
+                self.highlight(props, to, out);
+            }
+            Event::Key(Key::Up) => {
+                let from = self.highlighted_position(props);
+                let to = navigation::prev(len, from, props.wrap, |p| self.disabled(props, p));
+                self.highlight(props, to, out);
+            }
+            Event::Key(Key::AltDown) => {
+                if !self.is_open() {
+                    self.open_list(props, OpenReason::Arrow);
+                }
+            }
+            Event::Key(Key::AltUp) => self.close(),
+            Event::Key(Key::PageDown) => {
+                let from = self.highlighted_position(props);
+                let to = navigation::page_down(len, from, props.page_size, |p| self.disabled(props, p));
+                self.highlight(props, to, out);
+            }
+            Event::Key(Key::PageUp) => {
+                let from = self.highlighted_position(props);
+                let to = navigation::page_up(len, from, props.page_size, |p| self.disabled(props, p));
+                self.highlight(props, to, out);
+            }
+            Event::Key(Key::Enter) => {
+                if let Some(key) = self.highlighted.clone() {
+                    self.choose(props, key, SelectReason::Enter, out);
+                } else {
+                    self.commit(props);
+                }
+            }
+            Event::Key(Key::Escape) => {
+                if self.is_open() {
+                    self.close();
+                    self.revert(props);
+                } else {
+                    self.text.clear();
+                    self.filtering = false;
+                    if props.selected.is_some() {
+                        out.push(Effect::Select(Change::new(None, SelectReason::Cleared)));
+                    }
+                }
+            }
+            Event::TriggerPressed => {
+                if self.is_open() {
+                    self.close();
+                } else {
+                    self.open_list(props, OpenReason::Trigger);
+                    let at_selected = props.selected.and_then(|k| self.position_of(props, k));
+                    if let Some(p) = at_selected.filter(|&p| !self.disabled(props, p)) {
+                        self.highlight(props, Some(p), out);
+                    }
+                }
+                out.push(Effect::FocusInput);
+            }
+            Event::OptionPressed(key, pointer) => {
+                if self.is_enabled_visible(props, &key) {
+                    self.choose(props, key, SelectReason::Option(pointer), out);
+                }
+                out.push(Effect::FocusInput);
+            }
+            Event::OptionHovered(key) | Event::OptionFocusRequested(key) => {
+                if self.is_open() && self.is_enabled_visible(props, &key) && self.highlighted.as_ref() != Some(&key) {
+                    self.highlighted = Some(key);
+                }
+            }
+            Event::Expand => {
+                if !self.is_open() {
+                    self.open_list(props, OpenReason::Assistive);
+                }
+            }
+            Event::Collapse => self.close(),
+            Event::Blur => {
+                self.close();
+                self.commit(props);
+            }
+        }
+        self.refilter(props);
+    }
+
+    // ---- helpers ----
+
+    fn refilter(&mut self, props: &Props<'_, K>) {
+        self.visible.clear();
+        let query = if self.filtering { self.text.as_str() } else { "" };
+        self.visible
+            .extend((0..props.items.len()).filter(|&i| query.is_empty() || (props.filter)(&props.items[i].label, query)));
+    }
+
+    fn disabled(&self, props: &Props<'_, K>, position: usize) -> bool {
+        props.items[self.visible[position]].disabled
+    }
+
+    fn position_of(&self, props: &Props<'_, K>, key: &K) -> Option<usize> {
+        self.visible.iter().position(|&i| &props.items[i].key == key)
+    }
+
+    fn highlighted_position(&self, props: &Props<'_, K>) -> Option<usize> {
+        self.highlighted.as_ref().and_then(|k| self.position_of(props, k))
+    }
+
+    fn is_enabled_visible(&self, props: &Props<'_, K>, key: &K) -> bool {
+        self.position_of(props, key).is_some_and(|p| !self.disabled(props, p))
+    }
+
+    fn highlight(&mut self, props: &Props<'_, K>, position: Option<usize>, out: &mut Vec<Effect<K>>) {
+        let key = position.map(|p| props.items[self.visible[p]].key.clone());
+        if key.is_some() && key != self.highlighted {
+            out.push(Effect::ScrollIntoView(key.clone().unwrap()));
+        }
+        if key.is_some() {
+            self.highlighted = key;
+        }
+    }
+
+    fn open_list(&mut self, props: &Props<'_, K>, reason: OpenReason) {
+        self.open = Some(reason);
+        self.filtering = false; // opened on purpose: show everything
+        self.refilter(props);
+    }
+
+    fn close(&mut self) {
+        self.open = None;
+        self.highlighted = None;
+    }
+
+    fn choose(&mut self, props: &Props<'_, K>, key: K, reason: SelectReason, out: &mut Vec<Effect<K>>) {
+        if let Some(label) = label_of(props, Some(&key)) {
+            self.text = label.to_owned();
+        }
+        if props.selected != Some(&key) {
+            out.push(Effect::Select(Change::new(Some(key), reason)));
+        }
+        self.filtering = false;
+        self.close();
+    }
+
+    /// Leaving the input or Enter without a highlight: keep custom text if allowed, else put back
+    /// the selected option's text.
+    fn commit(&mut self, props: &Props<'_, K>) {
+        self.close();
+        if !props.allow_custom_value {
+            self.revert(props);
+        }
+    }
+
+    fn revert(&mut self, props: &Props<'_, K>) {
+        self.text = label_of(props, props.selected).unwrap_or_default().to_owned();
+        self.filtering = false;
+    }
+}
+
+fn label_of<'a, K: PartialEq>(props: &Props<'a, K>, key: Option<&K>) -> Option<&'a str> {
+    let key = key?;
+    props.items.iter().find(|i| &i.key == key).map(|i| i.label.as_str())
+}
+
+fn count_message(n: usize) -> String {
+    match n {
+        0 => "No results.".to_owned(),
+        1 => "1 option available.".to_owned(),
+        n => format!("{n} options available."),
+    }
+}
+
+#[cfg(test)]
+mod tests;

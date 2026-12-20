@@ -1,0 +1,95 @@
+//! A bare outline look for demos, tests and debugging: just enough paint to see the parts and
+//! their states, taken from egui's current visuals. Real looks come from your app (or, later, Gesso).
+
+use bisque_core::Item;
+use egui::{Align2, Color32, CornerRadius, FontId, Rect, Stroke, StrokeKind, Ui};
+
+use crate::combobox::{ComboboxLook, InputState, OptionState, TriggerState};
+
+/// The wireframe look.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Wireframe;
+
+const RADIUS: CornerRadius = CornerRadius::same(3);
+
+/// A frame stroke for a control in the given states.
+pub fn stroke(ui: &Ui, hovered: bool, focused: bool, focus_visible: bool, disabled: bool) -> Stroke {
+    let v = ui.visuals();
+    if focus_visible {
+        Stroke::new(2.0, v.selection.stroke.color)
+    } else if disabled {
+        v.widgets.noninteractive.bg_stroke
+    } else if focused {
+        v.widgets.active.bg_stroke
+    } else if hovered {
+        v.widgets.hovered.bg_stroke
+    } else {
+        v.widgets.inactive.bg_stroke
+    }
+}
+
+/// A fill for a pressable control.
+pub fn fill(ui: &Ui, hovered: bool, pressed: bool, disabled: bool) -> Color32 {
+    let v = ui.visuals();
+    if disabled {
+        v.widgets.noninteractive.weak_bg_fill
+    } else if pressed {
+        v.widgets.active.weak_bg_fill
+    } else if hovered {
+        v.widgets.hovered.weak_bg_fill
+    } else {
+        v.widgets.inactive.weak_bg_fill
+    }
+}
+
+impl<K> ComboboxLook<K> for Wireframe {
+    fn input(&mut self, ui: &Ui, rect: Rect, s: &InputState) {
+        let painter = ui.painter();
+        painter.rect_filled(rect, RADIUS, ui.visuals().extreme_bg_color);
+        painter.rect_stroke(rect, RADIUS, stroke(ui, s.hovered, s.focused, s.focus_visible, s.disabled), StrokeKind::Inside);
+    }
+
+    fn trigger(&mut self, ui: &Ui, rect: Rect, s: &TriggerState) {
+        let painter = ui.painter();
+        let color = if s.disabled { ui.visuals().weak_text_color() } else { ui.visuals().text_color() };
+        if s.hovered || s.pressed {
+            painter.rect_filled(rect.shrink(2.0), RADIUS, fill(ui, s.hovered, s.pressed, s.disabled));
+        }
+        // A chevron: down when closed, up when open.
+        let c = rect.center();
+        let (w, h) = (4.0, 2.5);
+        let (y0, y1) = if s.open { (c.y + h, c.y - h) } else { (c.y - h, c.y + h) };
+        painter.line_segment([egui::pos2(c.x - w, y0), egui::pos2(c.x, y1)], Stroke::new(1.5, color));
+        painter.line_segment([egui::pos2(c.x, y1), egui::pos2(c.x + w, y0)], Stroke::new(1.5, color));
+    }
+
+    fn popup(&mut self, ui: &Ui, rect: Rect) {
+        let v = ui.visuals();
+        ui.painter().rect(rect, RADIUS, v.window_fill, v.window_stroke, StrokeKind::Outside);
+    }
+
+    fn option(&mut self, ui: &Ui, rect: Rect, item: &Item<K>, s: &OptionState) {
+        let v = ui.visuals();
+        let painter = ui.painter();
+        if s.highlighted {
+            painter.rect_filled(rect.shrink(1.0), RADIUS, v.selection.bg_fill);
+        }
+        let color = if s.disabled {
+            v.weak_text_color()
+        } else if s.highlighted {
+            v.selection.stroke.color
+        } else {
+            v.text_color()
+        };
+        let font = FontId::proportional(14.0);
+        painter.text(rect.left_center() + egui::vec2(8.0, 0.0), Align2::LEFT_CENTER, &item.label, font, color);
+        if s.selected {
+            painter.circle_filled(rect.right_center() - egui::vec2(12.0, 0.0), 3.0, color);
+        }
+    }
+
+    fn empty(&mut self, ui: &Ui, rect: Rect) {
+        let color = ui.visuals().weak_text_color();
+        ui.painter().text(rect.left_center() + egui::vec2(8.0, 0.0), Align2::LEFT_CENTER, "No results", FontId::proportional(14.0), color);
+    }
+}

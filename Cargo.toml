@@ -1,0 +1,30 @@
+[workspace]
+resolver = "2"
+members = ["crates/bisque-core", "crates/bisque-ui", "crates/bisque-test"]
+
+[workspace.package]
+version = "0.0.1"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+rust-version = "1.85"
+publish = false
+
+[workspace.dependencies]
+bisque-core = { path = "crates/bisque-core" }
+bisque-ui = { path = "crates/bisque-ui" }
+bisque-test = { path = "crates/bisque-test" }
+egui = { version = "0.38", default-features = false, features = ["default_fonts"] }
+eframe = { version = "0.38", default-features = false, features = ["glow", "accesskit", "default_fonts"] }
+egui_kittest = { version = "0.38" }
+accesskit = "0.25"
+
+[profile.fast]
+inherits = "release"
+opt-level = 1
+lto = false
+codegen-units = 256
+incremental = true
+debug = "line-tables-only"
+
+[profile.fast.package."*"]
+opt-level = 2

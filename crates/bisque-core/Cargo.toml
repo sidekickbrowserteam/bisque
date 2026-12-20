@@ -1,0 +1,9 @@
+[package]
+name = "bisque-core"
+description = "Platform-free state machines and algorithms behind Bisque's headless components"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]

@@ -1,0 +1,13 @@
+# <area>: <what changed, imperative, ≤ 72 chars>
+#
+# What: the change in a few lines (crates, components, public API).
+#
+# Why: the problem or goal; the PLAN.md decision or research finding behind it.
+#
+# How: the approach, key details, trade-offs, alternatives rejected.
+#
+# Tested: tests added/changed and results; manual checks; what is not covered.
+#
+# Record: docs/changes/NNNN-slug.md (required for phases and behavior/decision changes)
+#
+# Areas: core, ui, test, docs, plan, build, research

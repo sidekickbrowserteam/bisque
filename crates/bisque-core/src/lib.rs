@@ -1,0 +1,24 @@
+//! # bisque-core
+//!
+//! The platform-free half of Bisque: state machines and algorithms with **no egui dependency**,
+//! no clocks and no IO. A machine takes semantic events and pushes effects into a caller-owned
+//! buffer; the egui layer (`bisque-ui`) turns raw input into those events and carries out the
+//! effects (focus, scrolling, value changes, announcements).
+//!
+//! Because nothing here draws or reads input, every behavior can be unit-tested, property-tested
+//! and fuzzed on its own. See `PLAN.md` §4.2.
+
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
+
+pub mod change;
+pub mod collection;
+pub mod combobox;
+pub mod modality;
+pub mod navigation;
+pub mod press;
+pub mod toggle;
+
+pub use change::Change;
+pub use collection::Item;
+pub use modality::{Modality, ModalityTracker, PointerType};

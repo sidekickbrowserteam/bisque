@@ -1,0 +1,475 @@
+//! Combobox: a text input with a popup list of options, filtered as you type.
+//!
+//! Behavior is [`bisque_core::combobox`]; this module wires it to egui:
+//!
+//! - The input is an egui `TextEdit` without a frame; your [`ComboboxLook`] paints everything else.
+//! - Focus never leaves the input. The highlighted option is exposed as the input's
+//!   `active_descendant` (APG virtual focus), and the options are not focusable.
+//! - Keys the combobox wants are consumed before the `TextEdit` sees them; the rest (Home, End,
+//!   Left, Right, typing) stay with the text field.
+//! - Clicking the trigger or an option keeps focus in the input. egui drops a text field's focus on
+//!   any click elsewhere, so the blur caused by those clicks is ignored and focus is handed back.
+//! - AccessKit `Expand`/`Collapse` on the input, `Click` on options and the trigger, and `Focus` on
+//!   options (which moves the highlight) are all handled.
+//! - A polite live region announces how many options are available.
+
+use std::hash::Hash;
+
+use bisque_core::collection::{contains_words, Filter};
+use bisque_core::combobox::{self as machine, Effect, Event, Key as CKey, Props, SelectReason};
+use bisque_core::navigation::Wrap;
+use bisque_core::press::PressConfig;
+use bisque_core::{Change, Item};
+use egui::{
+    accesskit, Area, EventFilter, Frame, Key, KeyboardShortcut, Modifiers, Order, Rect, Response, Role, ScrollArea,
+    Sense, TextEdit, Ui, UiBuilder, Vec2,
+};
+
+/// The input part, for painting.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct InputState {
+    /// The input has keyboard focus.
+    pub focused: bool,
+    /// Show a focus ring.
+    pub focus_visible: bool,
+    /// The list is open.
+    pub open: bool,
+    /// The pointer is over the combobox.
+    pub hovered: bool,
+    /// It can't be used.
+    pub disabled: bool,
+}
+
+/// The trigger (the button that opens the list), for painting.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct TriggerState {
+    /// The list is open.
+    pub open: bool,
+    /// The pointer is over the trigger.
+    pub hovered: bool,
+    /// The trigger is being pressed.
+    pub pressed: bool,
+    /// It can't be used.
+    pub disabled: bool,
+}
+
+/// One option, for painting.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct OptionState {
+    /// The keyboard highlight is on it (Enter would choose it).
+    pub highlighted: bool,
+    /// It is the selected value.
+    pub selected: bool,
+    /// It can't be chosen.
+    pub disabled: bool,
+    /// It is being pressed.
+    pub pressed: bool,
+}
+
+/// How a combobox is sized and painted. Implement this to give a combobox its look;
+/// [`crate::wireframe::Wireframe`] is a bare outline look for demos and debugging.
+pub trait ComboboxLook<K> {
+    /// The size of the input including the trigger.
+    fn size(&self, ui: &Ui) -> Vec2 {
+        Vec2::new(ui.spacing().text_edit_width, ui.spacing().interact_size.y + 6.0)
+    }
+    /// Width of the trigger at the right end of the input.
+    fn trigger_width(&self, ui: &Ui) -> f32 {
+        ui.spacing().interact_size.y + 6.0
+    }
+    /// Space between the input's edge and its text.
+    fn text_margin(&self) -> Vec2 {
+        Vec2::new(6.0, 3.0)
+    }
+    /// Height of one option row.
+    fn option_height(&self, ui: &Ui) -> f32 {
+        ui.spacing().interact_size.y + 4.0
+    }
+    /// The popup scrolls beyond this height.
+    fn max_popup_height(&self) -> f32 {
+        240.0
+    }
+    /// Paint the input's background and border (the text is drawn on top).
+    fn input(&mut self, ui: &Ui, rect: Rect, state: &InputState);
+    /// Paint the trigger.
+    fn trigger(&mut self, ui: &Ui, rect: Rect, state: &TriggerState);
+    /// Paint the popup's background.
+    fn popup(&mut self, ui: &Ui, rect: Rect);
+    /// Paint one option.
+    fn option(&mut self, ui: &Ui, rect: Rect, item: &Item<K>, state: &OptionState);
+    /// Paint what shows when nothing matches.
+    fn empty(&mut self, ui: &Ui, rect: Rect);
+}
+
+/// What [`Combobox::show`] returns.
+pub struct ComboboxOutput<K> {
+    /// The input's response.
+    pub response: Response,
+    /// The selection changed this frame (already written to your value), and why.
+    pub changed: Option<Change<Option<K>, SelectReason>>,
+    /// The list is open.
+    pub open: bool,
+}
+
+#[derive(Clone, Default)]
+struct Memory {
+    popup_rect: Option<Rect>,
+    announcement: String,
+}
+
+/// A headless combobox bound to an `Option<K>`.
+pub struct Combobox<'a, K> {
+    label: String,
+    items: &'a [Item<K>],
+    selected: &'a mut Option<K>,
+    placeholder: Option<String>,
+    allow_custom_value: bool,
+    auto_highlight: bool,
+    wrap: Wrap,
+    disabled: bool,
+    filter: Option<Filter<'a>>,
+}
+
+impl<'a, K> Combobox<'a, K>
+where
+    K: Clone + PartialEq + Hash + std::fmt::Debug + Send + Sync + 'static,
+{
+    /// A combobox named `label` choosing one of `items` into `selected`.
+    pub fn new(label: impl Into<String>, items: &'a [Item<K>], selected: &'a mut Option<K>) -> Self {
+        Self {
+            label: label.into(),
+            items,
+            selected,
+            placeholder: None,
+            allow_custom_value: false,
+            auto_highlight: false,
+            wrap: Wrap::Stop,
+            disabled: false,
+            filter: None,
+        }
+    }
+
+    /// Text shown in the empty input.
+    pub fn placeholder(mut self, text: impl Into<String>) -> Self {
+        self.placeholder = Some(text.into());
+        self
+    }
+
+    /// Keep typed text that matches no option.
+    pub fn allow_custom_value(mut self, allow: bool) -> Self {
+        self.allow_custom_value = allow;
+        self
+    }
+
+    /// Highlight the first match while typing, so Enter picks it.
+    pub fn auto_highlight(mut self, auto: bool) -> Self {
+        self.auto_highlight = auto;
+        self
+    }
+
+    /// Let the arrow keys wrap around the list.
+    pub fn wrap(mut self, wrap: bool) -> Self {
+        self.wrap = if wrap { Wrap::Wrap } else { Wrap::Stop };
+        self
+    }
+
+    /// Disable it.
+    pub fn disabled(mut self, disabled: bool) -> Self {
+        self.disabled = disabled;
+        self
+    }
+
+    /// Replace the default filter (every typed word appears in the label, ignoring case).
+    pub fn filter(mut self, filter: Filter<'a>) -> Self {
+        self.filter = Some(filter);
+        self
+    }
+
+    /// Show the combobox.
+    pub fn show(self, ui: &mut Ui, look: &mut impl ComboboxLook<K>) -> ComboboxOutput<K> {
+        let ctx = ui.ctx().clone();
+        let id = ui.make_persistent_id(("bisque::combobox", &self.label));
+        let input_id = id.with("input");
+        let listbox_id = id.with("listbox");
+        let trigger_id = id.with("trigger");
+        let status_id = id.with("status");
+        let memory_id = id.with("memory");
+        let disabled = self.disabled || !ui.is_enabled();
+
+        let mut m: machine::Combobox<K> = ctx.data(|d| d.get_temp(id)).unwrap_or_default();
+        let mut mem: Memory = ctx.data(|d| d.get_temp(memory_id)).unwrap_or_default();
+        let filter: Filter<'_> = self.filter.unwrap_or(&contains_words);
+        let selected_before = self.selected.clone();
+        let props = Props {
+            allow_custom_value: self.allow_custom_value,
+            auto_highlight: self.auto_highlight,
+            wrap: self.wrap,
+            filter,
+            ..Props::new(self.items, selected_before.as_ref())
+        };
+        let mut fx: Vec<Effect<K>> = Vec::new();
+        m.sync(&props, &mut fx);
+
+        // Keys the combobox wants, taken before the text field sees them.
+        let had_focus = ctx.memory(|mem| mem.has_focus(input_id));
+        if had_focus && !disabled {
+            const KEYS: [(Modifiers, Key, CKey); 8] = [
+                (Modifiers::ALT, Key::ArrowDown, CKey::AltDown),
+                (Modifiers::ALT, Key::ArrowUp, CKey::AltUp),
+                (Modifiers::NONE, Key::ArrowDown, CKey::Down),
+                (Modifiers::NONE, Key::ArrowUp, CKey::Up),
+                (Modifiers::NONE, Key::PageDown, CKey::PageDown),
+                (Modifiers::NONE, Key::PageUp, CKey::PageUp),
+                (Modifiers::NONE, Key::Enter, CKey::Enter),
+                (Modifiers::NONE, Key::Escape, CKey::Escape),
+            ];
+            for (modifiers, key, ck) in KEYS {
+                if m.wants_key(&props, ck) && ui.input_mut(|i| i.consume_key(modifiers, key)) {
+                    m.send(&props, Event::Key(ck), &mut fx);
+                }
+            }
+        }
+        if !disabled {
+            let (expand, collapse) = ctx.input(|i| {
+                (
+                    i.has_accesskit_action_request(input_id, accesskit::Action::Expand),
+                    i.has_accesskit_action_request(input_id, accesskit::Action::Collapse),
+                )
+            });
+            if expand {
+                m.send(&props, Event::Expand, &mut fx);
+            }
+            if collapse {
+                m.send(&props, Event::Collapse, &mut fx);
+            }
+        }
+
+        // Layout: one rect for the whole control, the trigger at its right end.
+        let (rect, outer) = ui.allocate_exact_size(look.size(ui), Sense::hover());
+        let trigger_rect = Rect::from_min_max(egui::pos2(rect.max.x - look.trigger_width(ui), rect.min.y), rect.max);
+        let text_rect = Rect::from_min_max(rect.min, egui::pos2(trigger_rect.min.x, rect.max.y)).shrink2(look.text_margin());
+
+        look.input(
+            ui,
+            rect,
+            &InputState {
+                focused: had_focus,
+                focus_visible: had_focus && crate::modality::focus_visible(&ctx),
+                open: m.is_open(),
+                hovered: outer.hovered(),
+                disabled,
+            },
+        );
+
+        // The text field.
+        let wants_escape = m.wants_key(&props, CKey::Escape);
+        let mut edit = TextEdit::singleline(&mut m.text)
+            .id(input_id)
+            .frame(Frame::NONE)
+            .return_key(None::<KeyboardShortcut>)
+            .desired_width(text_rect.width())
+            .interactive(!disabled)
+            .event_filter(EventFilter {
+                horizontal_arrows: true,
+                vertical_arrows: true,
+                escape: wants_escape,
+                ..Default::default()
+            });
+        if let Some(placeholder) = &self.placeholder {
+            edit = edit.hint_text(placeholder.as_str());
+        }
+        let input = ui.put(text_rect, edit);
+        if input.changed() {
+            m.send(&props, Event::TextEdited, &mut fx);
+        }
+        if input.lost_focus() {
+            // A click on our own trigger or popup takes egui focus away; those clicks give it back.
+            let pointer = ctx.input(|i| i.pointer.interact_pos());
+            let ours = pointer.is_some_and(|p| trigger_rect.contains(p) || mem.popup_rect.is_some_and(|r| r.contains(p)));
+            if !ours {
+                m.send(&props, Event::Blur, &mut fx);
+            }
+        }
+
+        // The trigger: pressable, not focusable (APG: the button is outside the tab order).
+        let trigger = ui.interact(trigger_rect, trigger_id, Sense::CLICK);
+        let trigger_press = crate::press::drive(&trigger, PressConfig::BUTTON.disabled(disabled));
+        if trigger_press.activated.is_some() {
+            m.send(&props, Event::TriggerPressed, &mut fx);
+        }
+        look.trigger(
+            ui,
+            trigger_rect,
+            &TriggerState { open: m.is_open(), hovered: trigger.hovered(), pressed: trigger_press.is_pressed, disabled },
+        );
+
+        // The popup.
+        let mut option_events: Vec<Event<K>> = Vec::new();
+        if m.is_open() {
+            let scroll_to = fx.iter().rev().find_map(|e| match e {
+                Effect::ScrollIntoView(k) => Some(k.clone()),
+                _ => None,
+            });
+            let option_height = look.option_height(ui);
+            let visible = m.visible().to_vec();
+            let content_height = (visible.len().max(1) as f32 * option_height).min(look.max_popup_height());
+            let screen = ctx.content_rect();
+            let below = screen.max.y - rect.max.y;
+            let above = rect.min.y - screen.min.y;
+            let gap = 2.0;
+            let pos = if below >= content_height + gap || below >= above {
+                rect.left_bottom() + Vec2::new(0.0, gap)
+            } else {
+                rect.left_top() - Vec2::new(0.0, content_height + gap)
+            };
+            let popup_rect = Rect::from_min_size(pos, Vec2::new(rect.width(), content_height));
+            mem.popup_rect = Some(popup_rect);
+            let highlighted = m.highlighted().cloned();
+            let pointer_moved = ctx.input(|i| i.pointer.delta() != Vec2::ZERO);
+            let selected = selected_before.as_ref();
+            let items = self.items;
+            let label = &self.label;
+
+            Area::new(id.with("popup")).order(Order::Foreground).fixed_pos(pos).constrain(false).show(&ctx, |ui| {
+                ui.set_min_size(popup_rect.size());
+                ui.set_max_width(popup_rect.width());
+                look.popup(ui, popup_rect);
+                let listbox = ui.interact(popup_rect, listbox_id, Sense::hover());
+                crate::a11y(&ctx, listbox_id, |n| {
+                    n.set_role(Role::ListBox);
+                    n.set_label(label.as_str());
+                    n.set_bounds(crate::bounds(listbox.rect));
+                });
+                ScrollArea::vertical().max_height(content_height).auto_shrink([false, true]).show(ui, |ui| {
+                    ui.scope_builder(UiBuilder::new().accessibility_parent(listbox_id), |ui| {
+                        ui.spacing_mut().item_spacing.y = 0.0;
+                        let count = visible.len();
+                        for (position, &index) in visible.iter().enumerate() {
+                            let item = &items[index];
+                            let option_id = listbox_id.with(&item.key);
+                            let (orect, _) = ui.allocate_exact_size(Vec2::new(popup_rect.width(), option_height), Sense::hover());
+                            let response = ui.interact(orect, option_id, Sense::CLICK);
+                            if scroll_to.as_ref() == Some(&item.key) {
+                                ui.scroll_to_rect(orect, None);
+                            }
+                            let press = crate::press::drive(&response, PressConfig::BUTTON.disabled(disabled || item.disabled));
+                            if response.hovered() && pointer_moved {
+                                option_events.push(Event::OptionHovered(item.key.clone()));
+                            }
+                            if ctx.input(|i| i.has_accesskit_action_request(option_id, accesskit::Action::Focus)) {
+                                option_events.push(Event::OptionFocusRequested(item.key.clone()));
+                            }
+                            if let Some(pointer) = press.activated {
+                                option_events.push(Event::OptionPressed(item.key.clone(), pointer));
+                            }
+                            let state = OptionState {
+                                highlighted: highlighted.as_ref() == Some(&item.key),
+                                selected: selected == Some(&item.key),
+                                disabled: item.disabled,
+                                pressed: press.is_pressed,
+                            };
+                            look.option(ui, orect, item, &state);
+                            crate::a11y(&ctx, option_id, |n| {
+                                n.set_role(Role::ListBoxOption);
+                                n.set_label(item.label.as_str());
+                                n.set_selected(state.selected);
+                                if item.disabled {
+                                    n.set_disabled();
+                                }
+                                n.set_bounds(crate::bounds(orect));
+                                n.set_position_in_set(position + 1);
+                                n.set_size_of_set(count);
+                                n.add_action(accesskit::Action::Click);
+                                n.add_action(accesskit::Action::Focus);
+                            });
+                        }
+                        if count == 0 {
+                            let (erect, _) = ui.allocate_exact_size(Vec2::new(popup_rect.width(), option_height), Sense::hover());
+                            look.empty(ui, erect);
+                        }
+                    });
+                });
+            });
+        } else {
+            mem.popup_rect = None;
+        }
+        for event in option_events {
+            m.send(&props, event, &mut fx);
+        }
+
+        // Carry out the effects.
+        let mut changed = None;
+        for effect in fx.drain(..) {
+            match effect {
+                Effect::Select(change) => {
+                    *self.selected = change.value.clone();
+                    changed = Some(change);
+                }
+                Effect::FocusInput => ctx.memory_mut(|mem| mem.request_focus(input_id)),
+                Effect::ScrollIntoView(_) => {} // done while laying out the options
+                Effect::Announce(message) => mem.announcement = message,
+            }
+        }
+        // Let the input text follow a selection made this frame.
+        let selected_now = self.selected.clone();
+        let props = Props {
+            allow_custom_value: self.allow_custom_value,
+            auto_highlight: self.auto_highlight,
+            wrap: self.wrap,
+            filter,
+            ..Props::new(self.items, selected_now.as_ref())
+        };
+        m.sync(&props, &mut fx);
+        for effect in fx.drain(..) {
+            if let Effect::Announce(message) = effect {
+                mem.announcement = message;
+            }
+        }
+
+        // Accessibility: the input is an editable combobox.
+        let open = m.is_open();
+        let active = m.highlighted().filter(|_| open).map(|k| listbox_id.with(k).accesskit_id());
+        crate::a11y(&ctx, input_id, |n| {
+            n.set_role(Role::EditableComboBox);
+            n.set_label(self.label.as_str());
+            n.set_expanded(open);
+            n.set_has_popup(accesskit::HasPopup::Listbox);
+            n.set_auto_complete(accesskit::AutoComplete::List);
+            n.add_action(if open { accesskit::Action::Collapse } else { accesskit::Action::Expand });
+            if open {
+                n.push_controlled(listbox_id.accesskit_id());
+            }
+            match active {
+                Some(option) => n.set_active_descendant(option),
+                None => n.clear_active_descendant(),
+            }
+        });
+        crate::a11y(&ctx, trigger_id, |n| {
+            n.set_role(Role::Button);
+            n.set_label("Show suggestions");
+            n.set_expanded(open);
+            n.set_bounds(crate::bounds(trigger_rect));
+            n.add_action(accesskit::Action::Click);
+            if disabled {
+                n.set_disabled();
+            }
+        });
+        let announcement = mem.announcement.clone();
+        crate::a11y(&ctx, status_id, |n| {
+            n.set_role(Role::Status);
+            n.set_live(accesskit::Live::Polite);
+            n.set_label(announcement);
+        });
+
+        // A choice made by a press shows in the text field next frame; make sure there is one.
+        let repaint = changed.is_some();
+        ctx.data_mut(|d| {
+            d.insert_temp(id, m);
+            d.insert_temp(memory_id, mem);
+        });
+        if repaint {
+            ctx.request_repaint();
+        }
+        ComboboxOutput { response: input, changed, open }
+    }
+}

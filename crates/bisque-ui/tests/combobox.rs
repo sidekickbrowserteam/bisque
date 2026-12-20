@@ -1,0 +1,281 @@
+//! Combobox through egui, checked the way a screen reader sees it: by role and name in the
+//! AccessKit tree. Every step also runs the accessibility lint.
+//! Cases follow the APG combobox pattern and React Aria's ComboBox tests (see PORTED.md).
+
+use bisque_ui::wireframe::Wireframe;
+use bisque_ui::{Combobox, Item};
+use egui::accesskit::Role;
+use egui::Key;
+use egui_kittest::kittest::{NodeT, Queryable};
+use egui_kittest::Harness;
+
+#[derive(Default)]
+struct State {
+    selected: Option<&'static str>,
+    changes: usize,
+    allow_custom: bool,
+}
+
+fn fruits() -> Vec<Item<&'static str>> {
+    vec![
+        Item::new("apple", "Apple"),
+        Item::new("banana", "Banana"),
+        Item::new("blueberry", "Blueberry").disabled(true),
+        Item::new("cherry", "Cherry"),
+        Item::new("grape", "Grape"),
+        Item::new("kiwi", "Kiwi"),
+    ]
+}
+
+fn harness(state: State) -> Harness<'static, State> {
+    let items = fruits();
+    let mut h = Harness::new_ui_state(
+        move |ui, s: &mut State| {
+            ui.label("Pick a fruit");
+            let out = Combobox::new("Fruit", &items, &mut s.selected)
+                .allow_custom_value(s.allow_custom)
+                .show(ui, &mut Wireframe);
+            if out.changed.is_some() {
+                s.changes += 1;
+            }
+            ui.add_space(200.0);
+        },
+        state,
+    );
+    h.set_size(egui::vec2(400.0, 400.0));
+    step(&mut h);
+    h
+}
+
+/// Run until idle, then lint the whole tree.
+fn step(h: &mut Harness<'_, State>) {
+    h.run();
+    bisque_test::assert_accessible(&h.root().accesskit_node());
+}
+
+fn expanded(h: &Harness<'_, State>) -> Option<bool> {
+    h.get_by_role(Role::EditableComboBox).accesskit_node().data().is_expanded()
+}
+
+fn active(h: &Harness<'_, State>) -> Option<String> {
+    h.get_by_role(Role::EditableComboBox)
+        .accesskit_node()
+        .active_descendant()
+        .and_then(|n| n.label())
+}
+
+fn text(h: &Harness<'_, State>) -> String {
+    h.get_by_role(Role::EditableComboBox).value().unwrap_or_default()
+}
+
+/// egui's real keyboard focus is on the input. (AccessKit's `is_focused` is not the right check:
+/// AccessKit moves the reported focus to the active descendant, which is exactly what a screen
+/// reader should hear while arrowing through options.)
+fn input_focused(h: &Harness<'_, State>) -> bool {
+    let input = h.get_by_role(Role::EditableComboBox).accesskit_node().locate().0;
+    h.ctx.memory(|m| m.focused()).map(|id| id.accesskit_id()) == Some(input)
+}
+
+fn options(h: &Harness<'_, State>) -> Vec<String> {
+    h.get_all_by_role(Role::ListBoxOption).map(|n| n.accesskit_node().label().unwrap_or_default()).collect()
+}
+
+fn type_text(h: &mut Harness<'_, State>, s: &str) {
+    h.get_by_role(Role::EditableComboBox).type_text(s);
+    step(h);
+}
+
+fn press(h: &mut Harness<'_, State>, key: Key) {
+    h.key_press(key);
+    step(h);
+}
+
+fn focus(h: &mut Harness<'_, State>) {
+    h.get_by_role(Role::EditableComboBox).focus();
+    step(h);
+}
+
+#[test]
+fn exposes_a_named_collapsed_editable_combobox() {
+    let h = harness(State::default());
+    let cb = h.get_by_role_and_label(Role::EditableComboBox, "Fruit");
+    let data = cb.accesskit_node().data().clone();
+    assert_eq!(data.is_expanded(), Some(false));
+    assert_eq!(data.has_popup(), Some(egui::accesskit::HasPopup::Listbox));
+    assert!(h.query_by_role(Role::ListBox).is_none(), "no listbox while collapsed");
+}
+
+#[test]
+fn typing_opens_a_filtered_listbox() {
+    let mut h = harness(State::default());
+    focus(&mut h);
+    type_text(&mut h, "b");
+    assert_eq!(expanded(&h), Some(true));
+    assert_eq!(options(&h), ["Banana", "Blueberry"]);
+    let listbox = h.get_by_role(Role::ListBox);
+    let controls: Vec<_> = h.get_by_role(Role::EditableComboBox).accesskit_node().controls().map(|n| n.id()).collect();
+    assert_eq!(controls, [listbox.accesskit_node().id()], "the input controls the listbox");
+    assert!(input_focused(&h));
+}
+
+#[test]
+fn options_carry_position_selection_and_disabled_state() {
+    let mut h = harness(State { selected: Some("cherry"), ..Default::default() });
+    focus(&mut h);
+    press(&mut h, Key::ArrowDown);
+    let blueberry = h.get_by_role_and_label(Role::ListBoxOption, "Blueberry");
+    assert!(blueberry.accesskit_node().is_disabled());
+    assert_eq!(blueberry.accesskit_node().position_in_set(), Some(3));
+    assert_eq!(blueberry.accesskit_node().size_of_set(), Some(6));
+    let cherry = h.get_by_role_and_label(Role::ListBoxOption, "Cherry");
+    assert_eq!(cherry.accesskit_node().data().is_selected(), Some(true));
+}
+
+#[test]
+fn arrow_keys_move_virtual_focus_and_keep_real_focus_in_the_input() {
+    let mut h = harness(State::default());
+    focus(&mut h);
+    press(&mut h, Key::ArrowDown);
+    assert_eq!(active(&h).as_deref(), Some("Apple"));
+    press(&mut h, Key::ArrowDown);
+    press(&mut h, Key::ArrowDown); // skips disabled Blueberry
+    assert_eq!(active(&h).as_deref(), Some("Cherry"));
+    assert!(input_focused(&h), "egui's spatial arrow focus must not steal focus");
+}
+
+#[test]
+fn enter_chooses_the_highlighted_option() {
+    let mut h = harness(State::default());
+    focus(&mut h);
+    type_text(&mut h, "gr");
+    press(&mut h, Key::ArrowDown);
+    press(&mut h, Key::Enter);
+    assert_eq!(h.state().selected, Some("grape"));
+    assert_eq!(h.state().changes, 1);
+    assert_eq!(expanded(&h), Some(false));
+    assert_eq!(text(&h), "Grape");
+    assert!(input_focused(&h));
+}
+
+#[test]
+fn clicking_an_option_chooses_it_and_keeps_focus_in_the_input() {
+    let mut h = harness(State::default());
+    focus(&mut h);
+    type_text(&mut h, "k");
+    h.get_by_role_and_label(Role::ListBoxOption, "Kiwi").click();
+    step(&mut h);
+    assert_eq!(h.state().selected, Some("kiwi"));
+    assert_eq!(expanded(&h), Some(false));
+    assert_eq!(text(&h), "Kiwi");
+    assert!(input_focused(&h));
+}
+
+#[test]
+fn screen_reader_click_on_an_option_chooses_it() {
+    let mut h = harness(State::default());
+    focus(&mut h);
+    press(&mut h, Key::ArrowDown);
+    h.get_by_role_and_label(Role::ListBoxOption, "Banana").click_accesskit();
+    step(&mut h);
+    assert_eq!(h.state().selected, Some("banana"));
+}
+
+#[test]
+fn disabled_option_cannot_be_chosen() {
+    let mut h = harness(State::default());
+    focus(&mut h);
+    press(&mut h, Key::ArrowDown);
+    h.get_by_role_and_label(Role::ListBoxOption, "Blueberry").click();
+    step(&mut h);
+    h.get_by_role_and_label(Role::ListBoxOption, "Blueberry").click_accesskit();
+    step(&mut h);
+    assert_eq!(h.state().selected, None);
+    assert_eq!(expanded(&h), Some(true));
+}
+
+#[test]
+fn escape_closes_and_restores_the_selected_text() {
+    let mut h = harness(State { selected: Some("apple"), ..Default::default() });
+    focus(&mut h);
+    type_text(&mut h, "x");
+    assert_eq!(expanded(&h), Some(true));
+    press(&mut h, Key::Escape);
+    assert_eq!(expanded(&h), Some(false));
+    assert_eq!(text(&h), "Apple");
+    assert!(input_focused(&h), "Escape that closes the list must not also drop focus");
+}
+
+#[test]
+fn trigger_opens_the_full_list_and_focuses_the_input() {
+    let mut h = harness(State::default());
+    h.get_by_role_and_label(Role::Button, "Show suggestions").click();
+    step(&mut h);
+    assert_eq!(expanded(&h), Some(true));
+    assert_eq!(options(&h).len(), 6);
+    assert!(input_focused(&h));
+    h.get_by_role_and_label(Role::Button, "Show suggestions").click();
+    step(&mut h);
+    assert_eq!(expanded(&h), Some(false));
+}
+
+#[test]
+fn screen_reader_expand_and_collapse() {
+    let mut h = harness(State::default());
+    let target = h.get_by_role(Role::EditableComboBox).accesskit_node().locate();
+    h.event(egui::Event::AccessKitActionRequest(egui::accesskit::ActionRequest {
+        action: egui::accesskit::Action::Expand,
+        target_node: target.0,
+        target_tree: target.1,
+        data: None,
+    }));
+    step(&mut h);
+    assert_eq!(expanded(&h), Some(true));
+}
+
+#[test]
+fn tabbing_away_closes_and_restores_text() {
+    let mut h = harness(State { selected: Some("kiwi"), ..Default::default() });
+    focus(&mut h);
+    type_text(&mut h, "zz");
+    press(&mut h, Key::Tab);
+    assert_eq!(expanded(&h), Some(false));
+    assert_eq!(text(&h), "Kiwi");
+}
+
+#[test]
+fn custom_values_survive_blur_when_allowed() {
+    let mut h = harness(State { allow_custom: true, ..Default::default() });
+    focus(&mut h);
+    type_text(&mut h, "Dragonfruit");
+    press(&mut h, Key::Tab);
+    assert_eq!(text(&h), "Dragonfruit");
+    assert_eq!(h.state().selected, None);
+}
+
+#[test]
+fn option_count_is_announced_politely() {
+    let mut h = harness(State::default());
+    focus(&mut h);
+    type_text(&mut h, "b");
+    let status = h.get_by_role(Role::Status);
+    assert_eq!(status.accesskit_node().label().as_deref(), Some("2 options available."));
+    assert!(status.accesskit_node().data().live().is_some());
+}
+
+#[test]
+fn tree_snapshot_while_open() {
+    let mut h = harness(State { selected: Some("cherry"), ..Default::default() });
+    focus(&mut h);
+    press(&mut h, Key::ArrowDown);
+    let tree = bisque_test::tree(&h.root().accesskit_node());
+    for line in [
+        r#"EditableComboBox "Fruit" value="Cherry" [expanded] active="Cherry""#,
+        r#"ListBox "Fruit""#,
+        r#"ListBoxOption "Blueberry" [disabled] (3 of 6)"#,
+        // AccessKit reports the active descendant as the focus: what a screen reader announces.
+        r#"ListBoxOption "Cherry" [focused] [selected] (4 of 6)"#,
+        r#"Status "6 options available." [live]"#,
+    ] {
+        assert!(tree.contains(line), "missing line\n  {line}\nin tree:\n{tree}");
+    }
+}

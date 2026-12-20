@@ -1,0 +1,38 @@
+//! # bisque-ui
+//!
+//! Headless, accessible components for egui. Each component handles behavior (keyboard, pointer,
+//! touch, screen-reader actions, focus, popups) and writes full AccessKit semantics, but draws
+//! nothing of its own: you get each part's rectangle and state and paint it any way you like.
+//!
+//! The logic lives in [`bisque_core`]; this crate turns egui input into core events and carries
+//! out the core's effects. See `PLAN.md` §4.3.
+
+#![forbid(unsafe_code)]
+
+pub mod button;
+pub mod checkbox;
+pub mod combobox;
+pub mod modality;
+pub mod press;
+pub mod wireframe;
+
+pub use bisque_core as core;
+pub use bisque_core::{Change, Item, PointerType};
+pub use button::{Button, ButtonState};
+pub use checkbox::{Checkbox, CheckboxState};
+pub use combobox::{Combobox, ComboboxLook, ComboboxOutput};
+
+/// Write the AccessKit node of `id`, if accessibility is on this frame (no cost otherwise).
+pub(crate) fn a11y(ctx: &egui::Context, id: egui::Id, write: impl FnOnce(&mut egui::accesskit::Node)) {
+    ctx.accesskit_node_builder(id, write);
+}
+
+/// AccessKit bounds from an egui rectangle (egui stores bounds in points, as egui itself does).
+pub(crate) fn bounds(rect: egui::Rect) -> egui::accesskit::Rect {
+    egui::accesskit::Rect {
+        x0: rect.min.x.into(),
+        y0: rect.min.y.into(),
+        x1: rect.max.x.into(),
+        y1: rect.max.y.into(),
+    }
+}

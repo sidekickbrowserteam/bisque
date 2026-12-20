@@ -1,0 +1,16 @@
+[package]
+name = "bisque-ui"
+description = "Headless, accessible egui components: behavior and AccessKit semantics, no painting"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+bisque-core.workspace = true
+egui.workspace = true
+
+[dev-dependencies]
+bisque-test.workspace = true
+egui_kittest.workspace = true
+eframe.workspace = true

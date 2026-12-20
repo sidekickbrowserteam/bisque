@@ -1,0 +1,15 @@
+# Ported behavior and tests
+
+Where each Bisque behavior and test comes from, so the suites can be re-synced with their sources.
+Local copies of the source repos live in `../bisque-refs/` (shallow clones, Dec 2026).
+
+| Bisque | Source | License |
+|---|---|---|
+| `bisque-core/src/press.rs` (machine + tests) | adobe/react-spectrum `packages/react-aria/src/interactions/usePress.ts` and its tests: press start/end/up order, cancel on release outside, re-press on re-enter, ignore key repeat, Space-only for checkboxes, virtual click | Apache-2.0 (see NOTICE) |
+| `bisque-core/src/modality.rs` | react-spectrum `useFocusVisible.ts`: modality tracking, modifier/shortcut keys ignored, focus visible unless pointer | Apache-2.0 |
+| `bisque-core/src/combobox.rs` + `combobox/tests.rs` | W3C APG combobox pattern keyboard table (list autocomplete); react-spectrum `useComboBox` / `useComboBoxState` and `ComboBox.test.js`: open on type, open-with-arrow shows all items, focus selected key on open, revert on Escape/blur, allowsCustomValue, shouldFocusWrap default false, select only on change | W3C document license; Apache-2.0 |
+| `bisque-core/src/navigation.rs` | APG listbox/menu keyboard rules; react-spectrum `ListKeyboardDelegate` (skip disabled, page up/down) | W3C; Apache-2.0 |
+| `bisque-ui/tests/combobox.rs` | APG combobox ARIA requirements (role, `aria-expanded`, `aria-controls`, `aria-activedescendant`, `aria-haspopup=listbox`, `aria-autocomplete=list`); react-spectrum `ComboBox.test.js` interaction cases | W3C; Apache-2.0 |
+| `bisque-ui/tests/press.rs` | react-spectrum `usePress.test.js`, `useCheckbox` tests; APG button and checkbox keyboard rules | Apache-2.0; W3C |
+
+Rules: keep this table current; when porting a test, name the source test in a comment.

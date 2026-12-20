@@ -1,0 +1,30 @@
+# Bisque: working rules
+
+Headless, accessible egui components. Start with README.md, PLAN.md (decisions in §5 and §9),
+SPIKE.md and docs/changes/.
+
+## Build and test
+- Always run cargo through the VS environment: `.\vc.cmd cargo t` (tests, `fast` profile),
+  `.\vc.cmd cargo clippy --workspace --all-targets --profile fast`,
+  `.\vc.cmd cargo run -p bisque-ui --example spike --profile fast`.
+- Long runs: redirect to `target\test.log` and read it; a test that hangs usually means a lock re-entry (below).
+
+## Documenting every change (required)
+- Every phase, and every change to behavior, public API or a PLAN.md decision, gets a record in
+  `docs/changes/NNNN-slug.md` using the template in `docs/changes/README.md`
+  (What / Why / How / Tested / Learned / Follow-ups / References), written in the same commit.
+- Commit messages follow `.gitmessage`: subject `<area>: <what>`, then What, Why, How, Tested, Record.
+- Ported tests and logic: add a row to PORTED.md and cite the source test in a comment; keep NOTICE current.
+
+## Code rules
+- `bisque-core` never depends on egui. Machines are sans-IO: events in, effects out, time passed in.
+- Never use `Response::clicked()` for activation; use `press::drive` (activation on release, no repeats).
+- **egui's context lock is not re-entrant:** don't call `Response`/`Context` methods inside
+  `ctx.input/data/memory` closures. Read values first.
+- Every component writes its full AccessKit semantics and handles AccessKit actions as events.
+- egui tests query by role and name and call `bisque_test::assert_accessible` after every step.
+  Check real keyboard focus with `ctx.memory().focused()`; AccessKit reports the active descendant as focused.
+
+## References
+Shallow clones of React Aria, Base UI, Radix, Ariakit, Zag, Floating UI, AccessKit, egui and APG
+live in `../bisque-refs/`. Read sources there instead of fetching web pages.

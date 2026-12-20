@@ -1,0 +1,450 @@
+//! Combobox machine tests. Each case cites its source: the APG combobox keyboard table
+//! (https://www.w3.org/WAI/ARIA/apg/patterns/combobox/) or React Aria's ComboBox tests
+//! (adobe/react-spectrum, Apache-2.0; see PORTED.md).
+
+use super::*;
+use crate::navigation::Wrap;
+
+type K = &'static str;
+
+#[derive(Default)]
+struct Cfg {
+    allow_custom_value: bool,
+    auto_highlight: bool,
+    wrap: Wrap,
+}
+
+struct H {
+    m: Combobox<K>,
+    items: Vec<Item<K>>,
+    selected: Option<K>,
+    cfg: Cfg,
+    announced: Vec<String>,
+    scrolled: Vec<K>,
+    focus_requests: usize,
+    changes: Vec<Change<Option<K>, SelectReason>>,
+}
+
+fn props<'a>(items: &'a [Item<K>], selected: Option<&'a K>, cfg: &Cfg) -> Props<'a, K> {
+    Props {
+        allow_custom_value: cfg.allow_custom_value,
+        auto_highlight: cfg.auto_highlight,
+        wrap: cfg.wrap,
+        page_size: 3,
+        ..Props::new(items, selected)
+    }
+}
+
+impl H {
+    fn new() -> Self {
+        let items = vec![
+            Item::new("apple", "Apple"),
+            Item::new("banana", "Banana"),
+            Item::new("blueberry", "Blueberry").disabled(true),
+            Item::new("cherry", "Cherry"),
+            Item::new("grape", "Grape"),
+            Item::new("kiwi", "Kiwi"),
+        ];
+        let mut h = Self {
+            m: Combobox::default(),
+            items,
+            selected: None,
+            cfg: Cfg::default(),
+            announced: vec![],
+            scrolled: vec![],
+            focus_requests: 0,
+            changes: vec![],
+        };
+        h.frame();
+        h
+    }
+
+    fn with(mut self, f: impl FnOnce(&mut Cfg)) -> Self {
+        f(&mut self.cfg);
+        self.frame();
+        self
+    }
+
+    fn apply(&mut self, out: Vec<Effect<K>>) {
+        for e in out {
+            match e {
+                Effect::Select(c) => {
+                    self.selected = c.value;
+                    self.changes.push(c);
+                }
+                Effect::FocusInput => self.focus_requests += 1,
+                Effect::ScrollIntoView(k) => self.scrolled.push(k),
+                Effect::Announce(s) => self.announced.push(s),
+            }
+        }
+    }
+
+    /// One egui frame with no input: sync, apply, sync again (as bisque-ui does).
+    fn frame(&mut self) {
+        let mut out = vec![];
+        self.m.sync(&props(&self.items, self.selected.as_ref(), &self.cfg), &mut out);
+        self.apply(out);
+        let mut out = vec![];
+        self.m.sync(&props(&self.items, self.selected.as_ref(), &self.cfg), &mut out);
+        self.apply(out);
+    }
+
+    fn send(&mut self, event: Event<K>) {
+        let mut out = vec![];
+        let p = props(&self.items, self.selected.as_ref(), &self.cfg);
+        self.m.sync(&p, &mut out);
+        self.m.send(&p, event, &mut out);
+        self.apply(out);
+        self.frame();
+    }
+
+    fn key(&mut self, key: Key) {
+        let wants = self.m.wants_key(&props(&self.items, self.selected.as_ref(), &self.cfg), key);
+        assert!(wants, "the combobox should take {key:?} here");
+        self.send(Event::Key(key));
+    }
+
+    fn type_text(&mut self, text: &str) {
+        self.m.text = text.to_owned();
+        self.send(Event::TextEdited);
+    }
+
+    fn visible(&self) -> Vec<&'static str> {
+        self.m.visible().iter().map(|&i| self.items[i].key).collect()
+    }
+
+    fn highlighted(&self) -> Option<K> {
+        self.m.highlighted().copied()
+    }
+
+    fn wants(&self, key: Key) -> bool {
+        self.m.wants_key(&props(&self.items, self.selected.as_ref(), &self.cfg), key)
+    }
+}
+
+// ---- opening and filtering ----
+
+#[test]
+fn starts_closed_with_empty_text() {
+    let h = H::new();
+    assert!(!h.m.is_open());
+    assert_eq!(h.m.text, "");
+    assert_eq!(h.highlighted(), None);
+}
+
+#[test]
+fn typing_opens_and_filters() {
+    // React Aria: "opens the menu when the user types" / filters with contains.
+    let mut h = H::new();
+    h.type_text("b");
+    assert!(h.m.is_open());
+    assert_eq!(h.m.open_reason(), Some(OpenReason::Typing));
+    assert_eq!(h.visible(), ["banana", "blueberry"]);
+    assert_eq!(h.highlighted(), None, "manual selection: typing does not highlight");
+}
+
+#[test]
+fn auto_highlight_highlights_first_enabled_match() {
+    // APG "list autocomplete with automatic selection".
+    let mut h = H::new().with(|c| c.auto_highlight = true);
+    h.type_text("berr");
+    assert_eq!(h.visible(), ["blueberry"]);
+    assert_eq!(h.highlighted(), None, "the only match is disabled");
+    h.type_text("an");
+    assert_eq!(h.highlighted(), Some("banana"));
+}
+
+#[test]
+fn arrow_down_opens_full_list_and_highlights_first() {
+    // APG: Down Arrow opens the listbox and moves focus to the first option.
+    let mut h = H::new();
+    h.key(Key::Down);
+    assert!(h.m.is_open());
+    assert_eq!(h.visible().len(), 6);
+    assert_eq!(h.highlighted(), Some("apple"));
+}
+
+#[test]
+fn arrow_up_opens_and_highlights_last() {
+    // APG (optional): Up Arrow opens the listbox and moves focus to the last option.
+    let mut h = H::new();
+    h.key(Key::Up);
+    assert_eq!(h.highlighted(), Some("kiwi"));
+}
+
+#[test]
+fn opening_highlights_the_selected_option() {
+    // React Aria: "focuses the selected key when opening".
+    let mut h = H::new();
+    h.selected = Some("cherry");
+    h.frame();
+    h.key(Key::Down);
+    assert_eq!(h.highlighted(), Some("cherry"));
+}
+
+#[test]
+fn alt_down_opens_without_highlight_and_alt_up_closes() {
+    // APG: Alt+Down shows the listbox without moving focus; Alt+Up hides it.
+    let mut h = H::new();
+    h.key(Key::AltDown);
+    assert!(h.m.is_open());
+    assert_eq!(h.highlighted(), None);
+    h.key(Key::AltUp);
+    assert!(!h.m.is_open());
+}
+
+#[test]
+fn trigger_toggles_and_shows_everything_after_typing() {
+    // React Aria: opening via the button shows all items, not the filtered ones.
+    let mut h = H::new();
+    h.type_text("zz");
+    assert_eq!(h.visible(), Vec::<&str>::new());
+    h.send(Event::Collapse);
+    h.send(Event::TriggerPressed);
+    assert_eq!(h.m.open_reason(), Some(OpenReason::Trigger));
+    assert_eq!(h.visible().len(), 6);
+    assert_eq!(h.focus_requests, 1, "the trigger keeps focus in the input");
+    h.send(Event::TriggerPressed);
+    assert!(!h.m.is_open());
+}
+
+#[test]
+fn assistive_expand_and_collapse() {
+    let mut h = H::new();
+    h.send(Event::Expand);
+    assert_eq!(h.m.open_reason(), Some(OpenReason::Assistive));
+    h.send(Event::Collapse);
+    assert!(!h.m.is_open());
+}
+
+// ---- moving the highlight ----
+
+#[test]
+fn arrows_skip_disabled_options() {
+    let mut h = H::new();
+    h.key(Key::Down); // apple
+    h.key(Key::Down); // banana
+    h.key(Key::Down); // blueberry is disabled -> cherry
+    assert_eq!(h.highlighted(), Some("cherry"));
+    h.key(Key::Up);
+    assert_eq!(h.highlighted(), Some("banana"));
+}
+
+#[test]
+fn arrows_stop_at_the_ends_by_default() {
+    // React Aria ComboBox: shouldFocusWrap defaults to false.
+    let mut h = H::new();
+    h.key(Key::Up); // kiwi
+    h.key(Key::Down);
+    assert_eq!(h.highlighted(), Some("kiwi"));
+}
+
+#[test]
+fn arrows_wrap_when_asked() {
+    let mut h = H::new().with(|c| c.wrap = Wrap::Wrap);
+    h.key(Key::Up); // kiwi
+    h.key(Key::Down);
+    assert_eq!(h.highlighted(), Some("apple"));
+}
+
+#[test]
+fn page_keys_move_by_a_page() {
+    let mut h = H::new();
+    h.key(Key::Down); // apple (0)
+    h.key(Key::PageDown); // +3 = grape (4)? 0+3 = cherry (3)
+    assert_eq!(h.highlighted(), Some("cherry"));
+    h.key(Key::PageDown);
+    assert_eq!(h.highlighted(), Some("kiwi"));
+    h.key(Key::PageUp); // 5-3 = 2 is disabled -> 1 banana
+    assert_eq!(h.highlighted(), Some("banana"));
+}
+
+#[test]
+fn highlight_scrolls_into_view() {
+    let mut h = H::new();
+    h.key(Key::Down);
+    h.key(Key::Down);
+    assert_eq!(h.scrolled, ["apple", "banana"]);
+}
+
+#[test]
+fn hover_moves_highlight_but_not_onto_disabled() {
+    let mut h = H::new();
+    h.key(Key::Down);
+    h.send(Event::OptionHovered("grape"));
+    assert_eq!(h.highlighted(), Some("grape"));
+    h.send(Event::OptionHovered("blueberry"));
+    assert_eq!(h.highlighted(), Some("grape"));
+}
+
+#[test]
+fn assistive_focus_on_option_becomes_the_highlight() {
+    let mut h = H::new();
+    h.send(Event::Expand);
+    h.send(Event::OptionFocusRequested("cherry"));
+    assert_eq!(h.highlighted(), Some("cherry"));
+}
+
+#[test]
+fn highlight_is_dropped_when_filtered_out() {
+    let mut h = H::new();
+    h.key(Key::Down); // apple
+    h.type_text("cher");
+    assert_eq!(h.highlighted(), None);
+    assert_eq!(h.visible(), ["cherry"]);
+}
+
+// ---- choosing ----
+
+#[test]
+fn enter_selects_highlighted_closes_and_shows_its_text() {
+    // APG: Enter accepts the focused option, closes the listbox, sets the input value.
+    let mut h = H::new();
+    h.type_text("gr");
+    h.key(Key::Down);
+    h.key(Key::Enter);
+    assert_eq!(h.selected, Some("grape"));
+    assert_eq!(h.changes.last().unwrap().reason, SelectReason::Enter);
+    assert!(!h.m.is_open());
+    assert_eq!(h.m.text, "Grape");
+}
+
+#[test]
+fn enter_on_a_closed_list_is_left_alone() {
+    // Not taking Enter lets it submit a surrounding form.
+    let h = H::new();
+    assert!(!h.wants(Key::Enter));
+}
+
+#[test]
+fn option_press_selects_and_returns_focus_to_input() {
+    let mut h = H::new();
+    h.send(Event::TriggerPressed);
+    h.send(Event::OptionPressed("kiwi", PointerType::Touch));
+    assert_eq!(h.selected, Some("kiwi"));
+    assert_eq!(h.changes.last().unwrap().reason, SelectReason::Option(PointerType::Touch));
+    assert_eq!(h.m.text, "Kiwi");
+    assert!(!h.m.is_open());
+    assert_eq!(h.focus_requests, 2);
+}
+
+#[test]
+fn disabled_option_press_does_nothing() {
+    let mut h = H::new();
+    h.send(Event::TriggerPressed);
+    h.send(Event::OptionPressed("blueberry", PointerType::Mouse));
+    assert_eq!(h.selected, None);
+    assert!(h.m.is_open());
+}
+
+#[test]
+fn choosing_the_selected_option_again_reports_no_change() {
+    // React Aria only calls onSelectionChange when the key changes.
+    let mut h = H::new();
+    h.selected = Some("apple");
+    h.frame();
+    h.key(Key::Down);
+    h.key(Key::Enter);
+    assert!(h.changes.is_empty());
+    assert!(!h.m.is_open());
+}
+
+#[test]
+fn caller_changing_the_selection_updates_the_text() {
+    // Controlled value: the input follows it.
+    let mut h = H::new();
+    h.selected = Some("banana");
+    h.frame();
+    assert_eq!(h.m.text, "Banana");
+    h.selected = None;
+    h.frame();
+    assert_eq!(h.m.text, "");
+}
+
+// ---- undoing and leaving ----
+
+#[test]
+fn escape_closes_and_puts_back_the_selected_text() {
+    // React Aria: Escape reverts the input to the selected item.
+    let mut h = H::new();
+    h.selected = Some("apple");
+    h.frame();
+    h.type_text("Ki");
+    assert!(h.m.is_open());
+    h.key(Key::Escape);
+    assert!(!h.m.is_open());
+    assert_eq!(h.m.text, "Apple");
+    assert_eq!(h.selected, Some("apple"));
+}
+
+#[test]
+fn escape_on_a_closed_list_clears_input_and_selection() {
+    // APG (optional): Escape clears the textbox when the listbox is hidden.
+    let mut h = H::new();
+    h.selected = Some("apple");
+    h.frame();
+    h.key(Key::Escape);
+    assert_eq!(h.m.text, "");
+    assert_eq!(h.selected, None);
+    assert_eq!(h.changes.last().unwrap().reason, SelectReason::Cleared);
+}
+
+#[test]
+fn escape_with_nothing_to_undo_is_left_alone() {
+    // So a dialog around the combobox can close on the same Escape.
+    let h = H::new();
+    assert!(!h.wants(Key::Escape));
+}
+
+#[test]
+fn emptying_the_input_clears_the_selection() {
+    let mut h = H::new();
+    h.selected = Some("cherry");
+    h.frame();
+    h.type_text("");
+    assert_eq!(h.selected, None);
+}
+
+#[test]
+fn blur_puts_back_the_selected_text() {
+    // React Aria: "resets input text if allowsCustomValue is false on blur".
+    let mut h = H::new();
+    h.selected = Some("grape");
+    h.frame();
+    h.type_text("xyz");
+    h.send(Event::Blur);
+    assert!(!h.m.is_open());
+    assert_eq!(h.m.text, "Grape");
+}
+
+#[test]
+fn blur_keeps_custom_text_when_allowed() {
+    let mut h = H::new().with(|c| c.allow_custom_value = true);
+    h.type_text("Dragonfruit");
+    h.send(Event::Blur);
+    assert_eq!(h.m.text, "Dragonfruit");
+    assert_eq!(h.selected, None);
+}
+
+// ---- announcements ----
+
+#[test]
+fn option_count_is_announced_on_open_and_when_it_changes() {
+    let mut h = H::new();
+    h.key(Key::Down);
+    h.type_text("b");
+    h.type_text("bl");
+    h.type_text("blx");
+    assert_eq!(
+        h.announced,
+        ["6 options available.", "2 options available.", "1 option available.", "No results."]
+    );
+}
+
+#[test]
+fn nothing_is_announced_while_closed() {
+    let mut h = H::new();
+    h.selected = Some("apple");
+    h.frame();
+    assert!(h.announced.is_empty());
+}
