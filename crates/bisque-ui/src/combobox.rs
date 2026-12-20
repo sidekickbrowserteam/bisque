@@ -330,16 +330,17 @@ where
             let option_height = look.option_height(ui);
             let visible = m.visible().to_vec();
             let content_height = (visible.len().max(1) as f32 * option_height).min(look.max_popup_height());
-            let screen = ctx.content_rect();
-            let below = screen.max.y - rect.max.y;
-            let above = rect.min.y - screen.min.y;
-            let gap = 2.0;
-            let pos = if below >= content_height + gap || below >= above {
-                rect.left_bottom() + Vec2::new(0.0, gap)
-            } else {
-                rect.left_top() - Vec2::new(0.0, content_height + gap)
-            };
-            let popup_rect = Rect::from_min_size(pos, Vec2::new(rect.width(), content_height));
+            // Floating UI port, Base UI defaults: below, start-aligned; flips up when there's no
+            // room; the list shrinks to the room left (and scrolls).
+            let config = bisque_core::position::Config::popup(
+                bisque_core::position::Placement::BOTTOM_START,
+                crate::position::boundary(&ctx),
+                2.0,
+            )
+            .fit(false, true);
+            let popup_rect = crate::position::place_rect(rect, Vec2::new(rect.width(), content_height), &config);
+            let content_height = popup_rect.height();
+            let pos = popup_rect.min;
             mem.popup_rect = Some(popup_rect);
             let highlighted = m.highlighted().cloned();
             let pointer_moved = ctx.input(|i| i.pointer.delta() != Vec2::ZERO);

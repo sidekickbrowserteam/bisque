@@ -1,0 +1,7 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc fef2a074be3e3892ace4e5c646158fb4345c84bf8bf89cce23c7b00ad223acce # shrinks to (screen, anchor, size) = (Rect { x: 0.0, y: 0.0, width: 200.0, height: 200.0 }, Rect { x: 124.64841, y: 5.0, width: 1.0, height: 1.0 }, (162.24374, 1.0)), p = Placement { side: Top, align: Center }, gap = 0.0

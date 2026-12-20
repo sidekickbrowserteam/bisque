@@ -14,11 +14,14 @@
 pub mod change;
 pub mod collection;
 pub mod combobox;
+pub mod geometry;
 pub mod modality;
 pub mod navigation;
+pub mod position;
 pub mod press;
 pub mod toggle;
 
 pub use change::Change;
 pub use collection::Item;
+pub use geometry::{Axis, Rect, Side, Sides};
 pub use modality::{Modality, ModalityTracker, PointerType};

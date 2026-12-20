@@ -14,6 +14,8 @@ struct State {
     selected: Option<&'static str>,
     changes: usize,
     allow_custom: bool,
+    /// Space above the combobox (to push it towards the bottom of the window).
+    space_above: f32,
 }
 
 fn fruits() -> Vec<Item<&'static str>> {
@@ -31,6 +33,7 @@ fn harness(state: State) -> Harness<'static, State> {
     let items = fruits();
     let mut h = Harness::new_ui_state(
         move |ui, s: &mut State| {
+            ui.add_space(s.space_above);
             ui.label("Pick a fruit");
             let out = Combobox::new("Fruit", &items, &mut s.selected)
                 .allow_custom_value(s.allow_custom)
@@ -317,4 +320,29 @@ fn tree_snapshot_while_open() {
     ] {
         assert!(tree.contains(line), "missing line\n  {line}\nin tree:\n{tree}");
     }
+}
+
+// --- positioning (Floating UI port, Base UI defaults) ----------------------------------------
+
+#[test]
+fn list_opens_below_when_there_is_room() {
+    let mut h = harness(State::default());
+    focus(&mut h);
+    press(&mut h, Key::ArrowDown);
+    let input = h.get_by_role(Role::EditableComboBox).rect();
+    let list = h.get_by_role(Role::ListBox).rect();
+    assert!(list.min.y >= input.max.y, "{list:?} below {input:?}");
+    // The list lines up with the whole combobox frame; the input's text area sits inside it.
+    assert!(list.min.x <= input.min.x && list.max.x >= input.max.x, "{list:?} spans {input:?}");
+}
+
+#[test]
+fn list_flips_above_near_the_bottom_and_stays_in_the_window() {
+    let mut h = harness(State { space_above: 330.0, ..Default::default() });
+    focus(&mut h);
+    press(&mut h, Key::ArrowDown);
+    let input = h.get_by_role(Role::EditableComboBox).rect();
+    let list = h.get_by_role(Role::ListBox).rect();
+    assert!(list.max.y <= input.min.y, "{list:?} above {input:?}");
+    assert!(list.min.y >= 0.0 && list.max.y <= 400.0, "{list:?} inside the 400 pt window");
 }
