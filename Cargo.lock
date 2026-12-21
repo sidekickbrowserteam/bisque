@@ -358,6 +358,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "bisque-gallery"
+version = "0.0.1"
+dependencies = [
+ "bisque-test",
+ "bisque-ui",
+ "eframe",
+ "egui",
+ "egui_kittest",
+]
+
+[[package]]
 name = "bisque-probe"
 version = "0.0.1"
 dependencies = [

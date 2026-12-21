@@ -1,0 +1,16 @@
+[package]
+name = "bisque-gallery"
+description = "Try every Bisque component and its variants side by side (a demo app, not part of the library)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+bisque-ui.workspace = true
+egui.workspace = true
+eframe.workspace = true
+
+[dev-dependencies]
+bisque-test.workspace = true
+egui_kittest.workspace = true

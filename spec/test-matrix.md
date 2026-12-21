@@ -801,3 +801,19 @@ Sources: APG (dialog-modal, alertdialog), Radix (RX), Base UI (BU), React Aria /
 | EF8 | Dialogs, popovers (animated), a tooltip and a toast are valid on every frame | ours | `dialogs_popovers_tooltips_and_toasts_are_valid_on_every_frame` |
 
 Planted bugs: group `phase2-overlays` (33).
+
+## Gallery (0019)
+
+The demo app as an integration test: every component on one screen, the tree linted after every frame (`crates/bisque-gallery/tests/gallery.rs`).
+
+| Id | What | Source | Test |
+|---|---|---|---|
+| GA1 | Every page renders with one page panel | ours | `every_page_renders_with_a_valid_tree` |
+| GA2 | The sidebar tab list: Down through the pages, Home | APG | `the_sidebar_is_a_tab_list_driven_by_arrows` |
+| GA3 | Tab through every page: several stops, no trap | WCAG 2.1.2 | `tabbing_through_every_page_never_traps_or_breaks` |
+| GA4 | Dialog, alert dialog and four popovers open, trap and close | APG | `dialogs_open_trap_and_close` |
+| GA5 | Toasts outlive a page switch, three show, all close | ours | `toasts_stay_across_pages_and_drain` |
+| GA6 | A toolbar button's tooltip shows on focus | APG | `a_tooltip_shows_in_the_gallery` |
+| GA7 | Locale and theme switches on three pages | ours | `theme_and_locale_switch_without_breaking_anything` |
+| GA8 | Random keys and clicks on every page | ours | `random_input_on_every_page_keeps_the_tree_valid` |
+| GA9 | No control under the side panels at 1180, 900, 760 px | ours | `no_control_hides_under_the_side_panels_at_any_width` |

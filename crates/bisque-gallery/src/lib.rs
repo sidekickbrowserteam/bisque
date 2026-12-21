@@ -1,0 +1,1149 @@
+//! The Bisque gallery: every component with its variants side by side, painted with a plain
+//! wireframe look taken from egui's visuals (Bisque draws nothing; a real look comes later from
+//! Gesso). Things to try on every page: mouse, Tab / Shift+Tab, arrows, Home/End, Escape, a
+//! screen reader (Narrator: Win+Ctrl+Enter), the locale (Arabic is right-to-left) and the theme.
+//!
+//! The sidebar is itself a Bisque vertical tab list, and each page is its tab panel.
+
+use std::collections::VecDeque;
+
+use bisque_ui::core::locale::Direction;
+use bisque_ui::core::position::Placement;
+use bisque_ui::core::toggle::Checked;
+use bisque_ui::wireframe::{self, Wireframe};
+use bisque_ui::{
+    Accordion, Button, ButtonState, Checkbox, Combobox, Dialog, Disclosure, Item, Link, Locale, Meter, MeterState, NumberField, Orientation, Priority,
+    ProgressBar, RadioGroup, Separator, Slider, SliderState, StepperState, Switch, TabState, Tabs, ToastOptions, Toasts, ToggleButton, Toolbar, Tooltip,
+};
+use egui::{Color32, CornerRadius, Margin, Pos2, RichText, Sense, Stroke, Ui, Vec2};
+
+/// A page of the gallery.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Page {
+    /// Button, ToggleButton, Link.
+    Buttons,
+    /// Checkbox, Switch.
+    Choices,
+    /// RadioGroup.
+    Radio,
+    /// Tabs.
+    Tabs,
+    /// Toolbar, Separator.
+    Toolbar,
+    /// Disclosure, Accordion.
+    Disclosure,
+    /// Slider.
+    Slider,
+    /// NumberField.
+    NumberField,
+    /// Meter, ProgressBar.
+    Meter,
+    /// Dialog, AlertDialog, Popover.
+    Dialogs,
+    /// Tooltip.
+    Tooltips,
+    /// Toasts.
+    Toasts,
+    /// Combobox.
+    Combobox,
+}
+
+impl Page {
+    /// Every page, in sidebar order.
+    pub const ALL: [Page; 13] = [
+        Page::Buttons,
+        Page::Choices,
+        Page::Radio,
+        Page::Tabs,
+        Page::Toolbar,
+        Page::Disclosure,
+        Page::Slider,
+        Page::NumberField,
+        Page::Meter,
+        Page::Dialogs,
+        Page::Tooltips,
+        Page::Toasts,
+        Page::Combobox,
+    ];
+
+    /// Its name in the sidebar.
+    pub fn title(self) -> &'static str {
+        match self {
+            Page::Buttons => "Buttons and links",
+            Page::Choices => "Checkbox and switch",
+            Page::Radio => "Radio group",
+            Page::Tabs => "Tabs",
+            Page::Toolbar => "Toolbar and separator",
+            Page::Disclosure => "Disclosure and accordion",
+            Page::Slider => "Slider",
+            Page::NumberField => "Number field",
+            Page::Meter => "Meter and progress",
+            Page::Dialogs => "Dialogs and popovers",
+            Page::Tooltips => "Tooltips",
+            Page::Toasts => "Toasts",
+            Page::Combobox => "Combobox",
+        }
+    }
+}
+
+/// The locales to try: tag, name, right-to-left. Arabic itself needs a font with Arabic glyphs
+/// (egui's defaults have none), so right-to-left is shown with English text in an RTL layout.
+const LOCALES: [(&str, &str, bool); 3] = [("en-US", "English", false), ("de-DE", "Deutsch", false), ("en-US", "English, right-to-left", true)];
+
+/// The gallery's state: the page, the settings and every demo's values.
+pub struct Gallery {
+    /// The page shown.
+    pub page: Option<Page>,
+    dark: bool,
+    locale: Option<usize>,
+    log: VecDeque<String>,
+    // Buttons.
+    presses: u32,
+    bold: bool,
+    italic: bool,
+    pinned: bool,
+    // Choices.
+    terms: bool,
+    toppings: [bool; 3],
+    wifi: bool,
+    airplane: bool,
+    // Radio.
+    size: Option<&'static str>,
+    align: Option<&'static str>,
+    plan: Option<&'static str>,
+    // Tabs.
+    tab_a: Option<&'static str>,
+    tab_b: Option<&'static str>,
+    tab_c: Option<&'static str>,
+    // Toolbar.
+    tb_bold: bool,
+    tb_align: Option<&'static str>,
+    // Disclosure.
+    details: bool,
+    faq_single: Vec<&'static str>,
+    faq_multi: Vec<&'static str>,
+    // Slider.
+    volume: f64,
+    price: [f64; 2],
+    eq: f64,
+    opacity: f64,
+    three: [f64; 3],
+    // Number field.
+    qty: Option<f64>,
+    amount: Option<f64>,
+    ratio: Option<f64>,
+    discount: Option<f64>,
+    population: Option<f64>,
+    // Meter.
+    disk: f64,
+    upload: Option<f64>,
+    uploading: bool,
+    // Dialogs.
+    dialog: bool,
+    alert: bool,
+    popovers: [bool; 4],
+    modal_popover: bool,
+    untitled: bool,
+    name: String,
+    // Toasts.
+    toasts: Toasts<bool>,
+    toast_count: u32,
+    // Combobox.
+    fruit: Option<u32>,
+    city: Option<u32>,
+    fixed: Option<u32>,
+}
+
+impl Default for Gallery {
+    fn default() -> Self {
+        Self {
+            page: Some(Page::Buttons),
+            dark: true,
+            locale: Some(0),
+            log: VecDeque::new(),
+            presses: 0,
+            bold: false,
+            italic: true,
+            pinned: false,
+            terms: false,
+            toppings: [true, false, false],
+            wifi: true,
+            airplane: false,
+            size: Some("m"),
+            align: None,
+            plan: Some("free"),
+            tab_a: Some("general"),
+            tab_b: Some("general"),
+            tab_c: Some("general"),
+            tb_bold: false,
+            tb_align: Some("left"),
+            details: false,
+            faq_single: vec!["ship"],
+            faq_multi: Vec::new(),
+            volume: 40.0,
+            price: [20.0, 80.0],
+            eq: 0.0,
+            opacity: 0.5,
+            three: [10.0, 50.0, 90.0],
+            qty: Some(1.0),
+            amount: None,
+            ratio: Some(0.5),
+            discount: Some(0.15),
+            population: Some(1_234_567.0),
+            disk: 62.0,
+            upload: Some(35.0),
+            uploading: false,
+            dialog: false,
+            alert: false,
+            popovers: [false; 4],
+            modal_popover: false,
+            untitled: false,
+            name: "Ada".into(),
+            toasts: Toasts::new("gallery", 3),
+            toast_count: 0,
+            fruit: None,
+            city: Some(2),
+            fixed: Some(1),
+        }
+    }
+}
+
+impl Gallery {
+    /// Draw the whole gallery into `ui` (call every frame).
+    pub fn ui(&mut self, ui: &mut Ui) {
+        let ctx = ui.ctx().clone();
+        let (tag, _, rtl) = LOCALES[self.locale.unwrap_or(0)];
+        let locale = Locale::new(tag);
+        bisque_ui::set_locale(&ctx, if rtl { locale.direction(Direction::Rtl) } else { locale });
+        ctx.set_theme(if self.dark { egui::Theme::Dark } else { egui::Theme::Light });
+
+        egui::Panel::top("bisque-gallery-top").show(ui, |ui| {
+            ui.add_space(4.0);
+            ui.horizontal(|ui| {
+                ui.heading("Bisque gallery");
+                ui.add_space(16.0);
+                let dark = Switch::new(&mut self.dark, "Dark theme").show(ui, |ui, st| switch_look(ui, st.on, &st.control, "Dark theme"));
+                if dark.toggled.is_some() {
+                    self.log.push_front(format!("Theme: {}", if self.dark { "dark" } else { "light" }));
+                }
+                ui.add_space(16.0);
+                ui.label("Locale:");
+                let items: Vec<Item<usize>> = LOCALES.iter().enumerate().map(|(i, (_, name, _))| Item::new(i, *name)).collect();
+                let out = RadioGroup::new("Locale", &items, &mut self.locale).orientation(Orientation::Horizontal).show(ui, |ui, item, st| {
+                    radio_look(ui, st.checked, &st.control, &item.label);
+                });
+                if let Some((i, _)) = out.changed {
+                    self.log.push_front(format!("Locale: {}", LOCALES[i].1));
+                }
+            });
+            ui.add_space(4.0);
+        });
+
+        // Events, newest first.
+        egui::Panel::right("bisque-gallery-log").default_size(240.0).show(ui, |ui| {
+            ui.add_space(6.0);
+            ui.strong("Events");
+            ui.label(RichText::new("What the components reported, newest first.").weak().small());
+            ui.separator();
+            egui::ScrollArea::vertical().show(ui, |ui| {
+                for line in &self.log {
+                    ui.label(RichText::new(line).monospace().small());
+                }
+            });
+        });
+
+        let mut nav = None;
+        egui::Panel::left("bisque-gallery-nav").default_size(210.0).show(ui, |ui| {
+            ui.add_space(6.0);
+            let out = Tabs::new("Components", &mut self.page).orientation(Orientation::Vertical).show(ui, |list, ui| {
+                ui.vertical(|ui| {
+                    for p in Page::ALL {
+                        list.tab(ui, p, p.title(), false, |ui, st| nav_look(ui, st, p.title()));
+                    }
+                });
+            });
+            ui.add_space(12.0);
+            ui.label(RichText::new("Arrows move between pages; Tab goes to the page.").weak().small());
+            nav = Some(out);
+        });
+
+        let mut log = Vec::new();
+        egui::CentralPanel::default().show(ui, |ui| {
+            let Some(nav) = nav else { return };
+            egui::ScrollArea::vertical().show(ui, |ui| {
+                nav.panel(ui, |ui, page| {
+                    ui.add_space(4.0);
+                    ui.heading(page.title());
+                    ui.add_space(8.0);
+                    match *page {
+                        Page::Buttons => self.buttons(ui, &mut log),
+                        Page::Choices => self.choices(ui, &mut log),
+                        Page::Radio => self.radio(ui, &mut log),
+                        Page::Tabs => self.tabs(ui, &mut log),
+                        Page::Toolbar => self.toolbar(ui, &mut log),
+                        Page::Disclosure => self.disclosure(ui, &mut log),
+                        Page::Slider => self.slider(ui, &mut log),
+                        Page::NumberField => self.number_field(ui, &mut log),
+                        Page::Meter => self.meter(ui, &mut log),
+                        Page::Dialogs => self.dialogs(ui, &mut log),
+                        Page::Tooltips => self.tooltips(ui, &mut log),
+                        Page::Toasts => self.toasts_page(ui, &mut log),
+                        Page::Combobox => self.combobox(ui, &mut log),
+                    }
+                });
+            });
+        });
+
+        // Toasts live outside any page, so they stay while you switch pages.
+        for key in self.toasts.show(&ctx, egui::Align2::RIGHT_BOTTOM, Vec2::new(-256.0, -12.0), |ui, t| {
+            egui::Frame::popup(ui.style()).inner_margin(Margin::same(10)).show(ui, |ui| {
+                ui.set_width(240.0);
+                let color = if t.priority == Priority::High { ui.visuals().error_fg_color } else { ui.visuals().strong_text_color() };
+                ui.label(RichText::new(t.text).color(color));
+                if let Some(left) = t.remaining {
+                    ui.label(RichText::new(format!("{left:.0} s")).weak().small());
+                }
+                ui.horizontal(|ui| {
+                    if *t.content {
+                        t.action(ui, "Undo", |ui, st| button_face(ui, st, "Undo"));
+                    }
+                    t.close(ui, |ui, st| button_face(ui, st, "Close"));
+                });
+            });
+        }) {
+            log.push(format!("Toast {key} closed"));
+        }
+
+        for line in log {
+            self.log.push_front(line);
+        }
+        self.log.truncate(60);
+    }
+
+    fn buttons(&mut self, ui: &mut Ui, log: &mut Vec<String>) {
+        cards(ui, |ui| {
+            card(ui, "Button", "Enter or Space presses; Space fires on release.", |ui| {
+                ui.horizontal(|ui| {
+                    if button(ui, "Save", false).is_some() {
+                        self.presses += 1;
+                        log.push(format!("Save pressed ({})", self.presses));
+                    }
+                    button(ui, "Disabled", true);
+                });
+                ui.label(RichText::new(format!("Pressed {} times", self.presses)).weak());
+            });
+            card(ui, "Toggle button", "aria-pressed; read-only is focusable.", |ui| {
+                ui.horizontal(|ui| {
+                    for (v, name, ro) in [(&mut self.bold, "Bold", false), (&mut self.italic, "Italic", false), (&mut self.pinned, "Pinned (read-only)", true)]
+                    {
+                        let out = ToggleButton::new(v, name).read_only(ro).show(ui, |ui, st| toggle_face(ui, st.on, &st.control, name));
+                        if out.toggled.is_some() {
+                            log.push(format!("{name}: {}", if *v { "on" } else { "off" }));
+                        }
+                    }
+                });
+            });
+            card(ui, "Link", "Enter follows; it isn't a button (Space scrolls).", |ui| {
+                ui.horizontal(|ui| {
+                    for (name, disabled) in [("Documentation", false), ("Disabled link", true)] {
+                        let out = Link::new(name).url("https://example.com").disabled(disabled).show(ui, |ui, st| {
+                            let mut t = RichText::new(name).underline();
+                            t = if st.disabled { t.weak() } else { t.color(ui.visuals().hyperlink_color) };
+                            let r = ui.label(t);
+                            if st.focus_visible {
+                                ui.painter().rect_stroke(r.rect.expand(2.0), 2.0, wireframe::stroke(ui, false, true, true, false), egui::StrokeKind::Outside);
+                            }
+                        });
+                        if out.followed.is_some() {
+                            log.push(format!("{name} followed (the app opens the URL)"));
+                        }
+                    }
+                });
+            });
+        });
+    }
+
+    fn choices(&mut self, ui: &mut Ui, log: &mut Vec<String>) {
+        cards(ui, |ui| {
+            card(ui, "Checkbox", "Space toggles; Enter doesn't.", |ui| {
+                if Checkbox::new(&mut self.terms, "I accept the terms")
+                    .show(ui, |ui, st| checkbox_look(ui, st.checked, st.focus_visible, st.hovered, st.disabled, "I accept the terms"))
+                    .toggled
+                    .is_some()
+                {
+                    log.push(format!("Terms: {}", self.terms));
+                }
+                let mut off = false;
+                Checkbox::new(&mut off, "Disabled")
+                    .disabled(true)
+                    .show(ui, |ui, st| checkbox_look(ui, st.checked, st.focus_visible, st.hovered, st.disabled, "Disabled"));
+            });
+            card(ui, "Indeterminate (select all)", "The parent is mixed while some are checked.", |ui| {
+                let all = self.toppings.iter().all(|t| *t);
+                let some = self.toppings.iter().any(|t| *t);
+                let mut parent = all;
+                let out = Checkbox::new(&mut parent, "All toppings")
+                    .mixed(some && !all)
+                    .show(ui, |ui, st| checkbox_look(ui, st.checked, st.focus_visible, st.hovered, st.disabled, "All toppings"));
+                if out.toggled.is_some() {
+                    self.toppings = [!all; 3];
+                    log.push(format!("All toppings: {}", !all));
+                }
+                ui.indent("toppings", |ui| {
+                    for (i, name) in ["Cheese", "Olives", "Basil"].into_iter().enumerate() {
+                        if Checkbox::new(&mut self.toppings[i], name)
+                            .show(ui, |ui, st| checkbox_look(ui, st.checked, st.focus_visible, st.hovered, st.disabled, name))
+                            .toggled
+                            .is_some()
+                        {
+                            log.push(format!("{name}: {}", self.toppings[i]));
+                        }
+                    }
+                });
+            });
+            card(ui, "Switch", "Space and Enter toggle; role switch.", |ui| {
+                for (v, name, disabled, ro) in [(&mut self.wifi, "Wi-Fi", false, false), (&mut self.airplane, "Airplane mode (read-only)", false, true)] {
+                    if Switch::new(v, name).disabled(disabled).read_only(ro).show(ui, |ui, st| switch_look(ui, st.on, &st.control, name)).toggled.is_some() {
+                        log.push(format!("{name}: {}", if *v { "on" } else { "off" }));
+                    }
+                }
+                let mut on = true;
+                Switch::new(&mut on, "Disabled").disabled(true).show(ui, |ui, st| switch_look(ui, st.on, &st.control, "Disabled"));
+            });
+        });
+    }
+
+    fn radio(&mut self, ui: &mut Ui, log: &mut Vec<String>) {
+        let sizes = [Item::new("s", "Small"), Item::new("m", "Medium"), Item::new("l", "Large"), Item::new("xl", "Extra large (sold out)").disabled(true)];
+        let aligns = [Item::new("left", "Left"), Item::new("center", "Center"), Item::new("right", "Right")];
+        let plans = [Item::new("free", "Free"), Item::new("pro", "Pro")];
+        cards(ui, |ui| {
+            card(ui, "Vertical", "Arrows move and select; one Tab stop; disabled skipped.", |ui| {
+                if let Some((k, _)) =
+                    RadioGroup::new("Size", &sizes, &mut self.size).show(ui, |ui, it, st| radio_look(ui, st.checked, &st.control, &it.label)).changed
+                {
+                    log.push(format!("Size: {k}"));
+                }
+            });
+            card(ui, "Horizontal, nothing chosen, required", "Tab lands on the first; Left/Right follow the reading direction.", |ui| {
+                if let Some((k, _)) = RadioGroup::new("Alignment", &aligns, &mut self.align)
+                    .orientation(Orientation::Horizontal)
+                    .required(true)
+                    .show(ui, |ui, it, st| radio_look(ui, st.checked, &st.control, &it.label))
+                    .changed
+                {
+                    log.push(format!("Alignment: {k}"));
+                }
+            });
+            card(ui, "Disabled group", "Not in the Tab order.", |ui| {
+                RadioGroup::new("Plan", &plans, &mut self.plan).disabled(true).show(ui, |ui, it, st| radio_look(ui, st.checked, &st.control, &it.label));
+            });
+        });
+    }
+
+    fn tabs(&mut self, ui: &mut Ui, log: &mut Vec<String>) {
+        let tabs = [("general", "General", false), ("privacy", "Privacy", false), ("beta", "Beta (disabled)", true), ("about", "About", false)];
+        cards(ui, |ui| {
+            for (title, note, manual, vertical, value) in [
+                ("Automatic", "Arrows select at once; Home/End.", false, false, &mut self.tab_a),
+                ("Manual activation", "Arrows move focus; Enter or Space selects.", true, false, &mut self.tab_b),
+                ("Vertical", "Up/Down.", false, true, &mut self.tab_c),
+            ] {
+                card(ui, title, note, |ui| {
+                    let label = format!("{title} tabs");
+                    let out = Tabs::new(label.as_str(), value)
+                        .manual(manual)
+                        .orientation(if vertical { Orientation::Vertical } else { Orientation::Horizontal })
+                        .show(ui, |list, ui| {
+                            let row = |ui: &mut Ui, list: &mut bisque_ui::TabList<&'static str>| {
+                                for (k, l, d) in tabs {
+                                    list.tab(ui, k, l, d, |ui, st| tab_look(ui, st, l));
+                                }
+                            };
+                            if vertical {
+                                ui.vertical(|ui| row(ui, list));
+                            } else {
+                                ui.horizontal(|ui| row(ui, list));
+                            }
+                        });
+                    if let Some((k, _)) = out.changed {
+                        log.push(format!("{title}: {k}"));
+                    }
+                    out.panel(ui, |ui, k| {
+                        egui::Frame::new().inner_margin(8).stroke(ui.visuals().widgets.noninteractive.bg_stroke).show(ui, |ui| {
+                            ui.label(format!("The {k} panel."));
+                            button(ui, &format!("A button in {k}"), false);
+                        });
+                    });
+                });
+            }
+        });
+    }
+
+    fn toolbar(&mut self, ui: &mut Ui, log: &mut Vec<String>) {
+        let aligns = [Item::new("left", "Align left"), Item::new("center", "Center"), Item::new("right", "Align right")];
+        cards(ui, |ui| {
+            card(ui, "Toolbar", "One Tab stop; arrows move inside; Home/End.", |ui| {
+                Toolbar::new("Formatting").show(ui, |ui| {
+                    for name in ["Cut", "Copy", "Paste"] {
+                        if button(ui, name, false).is_some() {
+                            log.push(name.to_string());
+                        }
+                    }
+                    Separator::new().orientation(Orientation::Vertical).show(ui, |ui| {
+                        ui.separator();
+                    });
+                    if ToggleButton::new(&mut self.tb_bold, "Bold").show(ui, |ui, st| toggle_face(ui, st.on, &st.control, "B")).toggled.is_some() {
+                        log.push(format!("Bold: {}", self.tb_bold));
+                    }
+                    if let Some((k, _)) = RadioGroup::new("Text alignment", &aligns, &mut self.tb_align)
+                        .orientation(Orientation::Horizontal)
+                        .show(ui, |ui, it, st| toggle_face(ui, st.checked, &st.control, &it.label))
+                        .changed
+                    {
+                        log.push(format!("Alignment: {k}"));
+                    }
+                });
+            });
+            card(ui, "Vertical toolbar", "Up/Down.", |ui| {
+                Toolbar::new("Tools").orientation(Orientation::Vertical).show(ui, |ui| {
+                    for name in ["Select", "Pen", "Eraser"] {
+                        if button(ui, name, false).is_some() {
+                            log.push(format!("Tool: {name}"));
+                        }
+                    }
+                });
+            });
+            card(ui, "Separator", "Semantic (read) or decorative (hidden).", |ui| {
+                ui.label("Above");
+                Separator::new().show(ui, |ui| {
+                    ui.separator();
+                });
+                ui.label("Below (a decorative one follows)");
+                Separator::new().decorative(true).show(ui, |ui| {
+                    ui.separator();
+                });
+            });
+        });
+    }
+
+    fn disclosure(&mut self, ui: &mut Ui, log: &mut Vec<String>) {
+        let faq = [("ship", "Shipping"), ("returns", "Returns"), ("pay", "Payment")];
+        cards(ui, |ui| {
+            card(ui, "Disclosure", "Enter or Space; aria-expanded.", |ui| {
+                let t = Disclosure::new("Show details", &mut self.details).trigger(ui, |ui, st| disclosure_look(ui, st.open, &st.control, "Details"));
+                if t.toggled.is_some() {
+                    log.push(format!("Details: {}", if t.open { "open" } else { "closed" }));
+                }
+                t.panel(ui, |ui| {
+                    ui.label("Hidden content, revealed. Its controls join the Tab order.");
+                    button(ui, "Inside", false);
+                });
+            });
+            for (title, multiple, value) in [("Accordion, one at a time", false, &mut self.faq_single), ("Accordion, several open", true, &mut self.faq_multi)]
+            {
+                card(ui, title, "Headings with buttons; Tab between them.", |ui| {
+                    let label = title.to_owned();
+                    let (_, changed) = Accordion::new(label, value).multiple(multiple).show(ui, |acc, ui| {
+                        for (k, l) in faq {
+                            let item = acc.item(ui, k, l, false, |ui, st| disclosure_look(ui, st.open, &st.control, l));
+                            item.panel(ui, |ui| {
+                                ui.label(format!("About {}.", l.to_lowercase()));
+                            });
+                        }
+                    });
+                    if let Some((k, open, _)) = changed {
+                        log.push(format!("{title}: {k} {}", if open { "opened" } else { "closed" }));
+                    }
+                });
+            }
+        });
+    }
+
+    fn slider(&mut self, ui: &mut Ui, log: &mut Vec<String>) {
+        cards(ui, |ui| {
+            card(ui, "Single", "Arrows step; Page Up/Down and Shift+arrows a tenth; Home/End.", |ui| {
+                if Slider::single("Volume", &mut self.volume).show(ui, Vec2::new(220.0, 24.0), paint_slider).changed.is_some() {
+                    log.push(format!("Volume: {:.0}", self.volume));
+                }
+                ui.label(format!("{:.0}", self.volume));
+            });
+            card(ui, "Range, 10 apart", "Each thumb is a Tab stop; they can't cross.", |ui| {
+                let out = Slider::new("Price", &mut self.price)
+                    .range(0.0, 200.0, Some(5.0))
+                    .min_steps_between(2)
+                    .thumb_labels(["Minimum price", "Maximum price"])
+                    .show(ui, Vec2::new(220.0, 24.0), paint_slider);
+                if out.committed {
+                    log.push(format!("Price: {:.0}-{:.0}", self.price[0], self.price[1]));
+                }
+                ui.label(format!("${:.0} - ${:.0}", self.price[0], self.price[1]));
+            });
+            card(ui, "Three thumbs", "", |ui| {
+                Slider::new("Stops", &mut self.three).show(ui, Vec2::new(220.0, 24.0), paint_slider);
+            });
+            card(ui, "Vertical, negative range", "Up raises.", |ui| {
+                ui.horizontal(|ui| {
+                    if Slider::single("Bass", &mut self.eq)
+                        .range(-12.0, 12.0, Some(1.0))
+                        .orientation(Orientation::Vertical)
+                        .format(|v| format!("{v:+.0} dB"))
+                        .show(ui, Vec2::new(24.0, 140.0), paint_slider)
+                        .changed
+                        .is_some()
+                    {
+                        log.push(format!("Bass: {:+.0} dB", self.eq));
+                    }
+                    ui.label(format!("{:+.0} dB", self.eq));
+                });
+            });
+            card(ui, "Fractions, as a percentage", "Step 0.05; value text 50 %.", |ui| {
+                Slider::single("Opacity", &mut self.opacity).range(0.0, 1.0, Some(0.05)).format(|v| format!("{:.0}%", v * 100.0)).show(
+                    ui,
+                    Vec2::new(220.0, 24.0),
+                    paint_slider,
+                );
+                ui.label(format!("{:.0}%", self.opacity * 100.0));
+            });
+            card(ui, "Disabled", "", |ui| {
+                let mut v = 30.0;
+                Slider::single("Disabled slider", &mut v).disabled(true).show(ui, Vec2::new(220.0, 24.0), paint_slider);
+            });
+        });
+    }
+
+    fn number_field(&mut self, ui: &mut Ui, log: &mut Vec<String>) {
+        cards(ui, |ui| {
+            for (title, note, label, value, min, max, step, percent, grouping, disabled, read_only) in [
+                (
+                    "0 to 10",
+                    "Up/Down; Page keys; Home/End; type and Enter; hold a button.",
+                    "Quantity",
+                    &mut self.qty,
+                    Some(0.0),
+                    Some(10.0),
+                    None,
+                    false,
+                    false,
+                    false,
+                    false,
+                ),
+                ("No limits, empty", "Up from empty starts at 0.", "Amount", &mut self.amount, None, None, None, false, false, false, false),
+                (
+                    "Step 0.25",
+                    "Typed values snap to the step on Enter.",
+                    "Ratio",
+                    &mut self.ratio,
+                    Some(0.0),
+                    Some(2.0),
+                    Some(0.25),
+                    false,
+                    false,
+                    false,
+                    false,
+                ),
+                ("Percent", "Type 15 or 15%.", "Discount", &mut self.discount, Some(0.0), Some(1.0), Some(0.01), true, false, false, false),
+                ("Grouping", "Follows the locale's separators.", "Population", &mut self.population, Some(0.0), None, None, false, true, false, false),
+                ("Read-only", "Focusable, not changeable.", "Read-only count", &mut Some(7.0), None, None, None, false, false, false, true),
+                ("Disabled", "", "Disabled count", &mut Some(3.0), None, None, None, false, false, true, false),
+            ] {
+                card(ui, title, note, |ui| {
+                    let out =
+                        NumberField::new(label, value).range(min, max, step).percent(percent).grouping(grouping).disabled(disabled).read_only(read_only).show(
+                            ui,
+                            |ui, parts| {
+                                ui.horizontal(|ui| {
+                                    parts.decrement(ui, |ui, st| stepper_look(ui, st, "-"));
+                                    parts.input(ui, 110.0);
+                                    parts.increment(ui, |ui, st| stepper_look(ui, st, "+"));
+                                });
+                            },
+                        );
+                    if out.changed.is_some() {
+                        log.push(format!("{label}: {}", value.map_or("empty".into(), |v| v.to_string())));
+                    }
+                });
+            }
+        });
+    }
+
+    fn meter(&mut self, ui: &mut Ui, log: &mut Vec<String>) {
+        let now = ui.input(|i| i.time);
+        if self.uploading {
+            let dt = ui.input(|i| i.stable_dt) as f64;
+            let v = self.upload.unwrap_or(0.0) + dt * 20.0;
+            if v >= 100.0 {
+                self.upload = Some(100.0);
+                self.uploading = false;
+                log.push("Upload complete".into());
+            } else {
+                self.upload = Some(v);
+            }
+            ui.ctx().request_repaint();
+        }
+        cards(ui, |ui| {
+            card(ui, "Meter", "Not focusable; read as name, meter, 62%.", |ui| {
+                Meter::new("Disk usage", self.disk).show(ui, Vec2::new(220.0, 10.0), |ui, st| paint_bar(ui, st, false, now));
+                Slider::single("Disk usage value", &mut self.disk).show(ui, Vec2::new(220.0, 24.0), paint_slider);
+            });
+            card(ui, "Custom text", "\"3 of 12 files\".", |ui| {
+                Meter::new("Files", 3.0)
+                    .range(0.0, 12.0)
+                    .format(|v, _| format!("{v} of 12 files"))
+                    .show(ui, Vec2::new(220.0, 10.0), |ui, st| paint_bar(ui, st, false, now));
+                ui.label("3 of 12 files");
+            });
+            card(ui, "Progress", "", |ui| {
+                ProgressBar::new("Upload", self.upload).show(ui, Vec2::new(220.0, 10.0), |ui, st| paint_bar(ui, st, false, now));
+                ui.horizontal(|ui| {
+                    if button(ui, "Start", self.uploading).is_some() {
+                        self.upload = Some(0.0);
+                        self.uploading = true;
+                        log.push("Upload started".into());
+                    }
+                    ui.label(format!("{:.0}%", self.upload.unwrap_or(0.0)));
+                });
+            });
+            card(ui, "Indeterminate", "No value, no value text.", |ui| {
+                ProgressBar::new("Loading", None).show(ui, Vec2::new(220.0, 10.0), |ui, st| paint_bar(ui, st, true, now));
+                ui.ctx().request_repaint();
+            });
+        });
+    }
+
+    fn dialogs(&mut self, ui: &mut Ui, log: &mut Vec<String>) {
+        let ctx = ui.ctx().clone();
+        cards(ui, |ui| {
+            card(ui, "Dialog", "Focus moves in and is trapped; Escape or outside closes; focus returns.", |ui| {
+                let t = trigger(ui, "Edit profile");
+                if t.1 {
+                    self.dialog = true;
+                }
+                let untitled = self.untitled;
+                let name = &mut self.name;
+                let out = Dialog::new("edit", &mut self.dialog).trigger(&t.0).show(&ctx, |ui, parts| {
+                    egui::Frame::popup(ui.style())
+                        .inner_margin(Margin::same(16))
+                        .show(ui, |ui| {
+                            ui.set_width(300.0);
+                            if !untitled {
+                                parts.title(ui, "Edit profile", |ui| ui.heading("Edit profile"));
+                            }
+                            parts.description(ui, "Your name is shown to others.", |ui| ui.label("Your name is shown to others."));
+                            let r = ui.text_edit_singleline(name);
+                            r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::TextInput, true, "Name"));
+                            ui.horizontal(|ui| {
+                                if button(ui, "Save", false).is_some() {
+                                    parts.request_close();
+                                    return true;
+                                }
+                                parts.close(ui, "Cancel", |ui, st| button_face(ui, st, "Cancel"));
+                                false
+                            })
+                            .inner
+                        })
+                        .inner
+                });
+                if out.inner == Some(true) {
+                    log.push(format!("Saved name {:?}", self.name));
+                }
+                note_close(log, "Dialog", out.dismissed, out.closed);
+                if Checkbox::new(&mut self.untitled, "No title (named by its trigger)")
+                    .show(ui, |ui, st| checkbox_look(ui, st.checked, st.focus_visible, st.hovered, st.disabled, "No title (named by its trigger)"))
+                    .toggled
+                    .is_some()
+                {
+                    log.push(format!("Untitled dialog: {}", self.untitled));
+                }
+            });
+            card(ui, "Alert dialog", "Focus starts on Cancel; Escape closes, an outside press doesn't.", |ui| {
+                let t = trigger(ui, "Delete project");
+                if t.1 {
+                    self.alert = true;
+                }
+                let out = Dialog::alert("delete", &mut self.alert).trigger(&t.0).show(&ctx, |ui, parts| {
+                    egui::Frame::popup(ui.style())
+                        .inner_margin(Margin::same(16))
+                        .show(ui, |ui| {
+                            ui.set_width(300.0);
+                            parts.title(ui, "Delete project?", |ui| ui.heading("Delete project?"));
+                            parts.description(ui, "This can't be undone.", |ui| ui.label("This can't be undone."));
+                            ui.horizontal(|ui| {
+                                let delete = Button::new("Delete").show(ui, |ui, st| danger_face(ui, st, "Delete")).pressed.is_some();
+                                if delete {
+                                    parts.request_close();
+                                }
+                                parts.cancel(ui, "Cancel", |ui, st| button_face(ui, st, "Cancel"));
+                                delete
+                            })
+                            .inner
+                        })
+                        .inner
+                });
+                if out.inner == Some(true) {
+                    log.push("Project deleted".into());
+                }
+                note_close(log, "Alert dialog", out.dismissed, out.closed);
+            });
+            card(ui, "Popover", "Click the trigger again to close; Tab past the end closes it.", |ui| {
+                // A grid, not a wrapping row: a headless button learns its size only after
+                // drawing, too late for egui to wrap it.
+                egui::Grid::new("popover-triggers").spacing(Vec2::splat(6.0)).show(ui, |ui| {
+                    for (i, (name, placement)) in
+                        [("Below", Placement::BOTTOM_START), ("Above", Placement::TOP), ("Right", Placement::RIGHT), ("Left", Placement::LEFT)]
+                            .into_iter()
+                            .enumerate()
+                    {
+                        let t = trigger(ui, name);
+                        if t.1 {
+                            self.popovers[i] = !self.popovers[i];
+                        }
+                        let out = Dialog::popover(("pop", i), &mut self.popovers[i]).trigger(&t.0).placement(placement, 6.0).modal(self.modal_popover).show(
+                            &ctx,
+                            |ui, parts| {
+                                egui::Frame::popup(ui.style()).inner_margin(Margin::same(10)).show(ui, |ui| {
+                                    parts.title(ui, format!("Popover {}", name.to_lowercase()), |ui| ui.strong(format!("Popover {}", name.to_lowercase())));
+                                    ui.label("Anchored; flips to stay on screen.");
+                                    parts.close(ui, "Close", |ui, st| button_face(ui, st, "Close"));
+                                });
+                            },
+                        );
+                        note_close(log, name, out.dismissed, out.closed);
+                        if i % 2 == 1 {
+                            ui.end_row();
+                        }
+                    }
+                });
+                if Checkbox::new(&mut self.modal_popover, "Modal")
+                    .show(ui, |ui, st| checkbox_look(ui, st.checked, st.focus_visible, st.hovered, st.disabled, "Modal (traps focus)"))
+                    .toggled
+                    .is_some()
+                {
+                    log.push(format!("Modal popovers: {}", self.modal_popover));
+                }
+            });
+        });
+    }
+
+    fn tooltips(&mut self, ui: &mut Ui, _log: &mut Vec<String>) {
+        let ctx = ui.ctx().clone();
+        cards(ui, |ui| {
+            card(ui, "In a toolbar", "Hover 600 ms; then the next shows at once. Tab shows it at once; Escape hides it.", |ui| {
+                Toolbar::new("Editor").show(ui, |ui| {
+                    for (name, tip) in [("B", "Bold (Ctrl+B)"), ("I", "Italic (Ctrl+I)"), ("U", "Underline (Ctrl+U)"), ("Link", "Insert link")] {
+                        let label = tip.split(" (").next().unwrap_or(tip);
+                        let r = Button::new(label).show(ui, |ui, st| button_face(ui, st, name)).response;
+                        Tooltip::new(tip).show(&ctx, &r, |ui, _| tip_look(ui, tip));
+                    }
+                });
+            });
+            card(ui, "Placements", "Flips at the window's edge.", |ui| {
+                ui.horizontal(|ui| {
+                    for (name, placement) in [("Top", Placement::TOP), ("Bottom", Placement::BOTTOM), ("Left", Placement::LEFT), ("Right", Placement::RIGHT)] {
+                        let r = Button::new(name).show(ui, |ui, st| button_face(ui, st, name)).response;
+                        let tip = format!("Placed {}", name.to_lowercase());
+                        Tooltip::new(tip.as_str()).placement(placement, 6.0).show(&ctx, &r, |ui, _| tip_look(ui, &tip));
+                    }
+                });
+            });
+            card(ui, "Hoverable", "Move onto the tooltip: it stays (WCAG 1.4.13).", |ui| {
+                let r = Button::new("Shipping info").show(ui, |ui, st| button_face(ui, st, "Shipping info")).response;
+                Tooltip::new("Free shipping on orders over $50. Returns within 30 days.").show(&ctx, &r, |ui, _| {
+                    egui::Frame::popup(ui.style()).show(ui, |ui| {
+                        ui.set_max_width(220.0);
+                        ui.label("Free shipping on orders over $50. Returns within 30 days.");
+                    });
+                });
+            });
+        });
+    }
+
+    fn toasts_page(&mut self, ui: &mut Ui, log: &mut Vec<String>) {
+        let ctx = ui.ctx().clone();
+        cards(ui, |ui| {
+            card(ui, "Toasts", "At most 3 show; the rest wait. Hover or focus pauses them. F6 moves to them and back; Escape closes the focused one.", |ui| {
+                ui.vertical(|ui| {
+                    let mut add = |text: String, opts: ToastOptions, action: bool, log: &mut Vec<String>| {
+                        let key = self.toasts.add(&ctx, text.clone(), action, opts);
+                        log.push(format!("Toast {key}: {text}"));
+                    };
+                    if button(ui, "Saved (5 s)", false).is_some() {
+                        self.toast_count += 1;
+                        add(format!("File saved ({})", self.toast_count), ToastOptions::default(), false, log);
+                    }
+                    if button(ui, "Error (urgent)", false).is_some() {
+                        add("Upload failed: no connection".into(), ToastOptions { priority: Priority::High, ..ToastOptions::default() }, false, log);
+                    }
+                    if button(ui, "With Undo (stays)", false).is_some() {
+                        add("Message archived".into(), ToastOptions { timeout: None, ..ToastOptions::default() }, true, log);
+                    }
+                    if button(ui, "Five at once", false).is_some() {
+                        for i in 1..=5 {
+                            add(format!("Batch toast {i}"), ToastOptions::default(), false, log);
+                        }
+                    }
+                });
+                ui.label(
+                    RichText::new(format!(
+                        "{} toasts, {} shown{}",
+                        self.toasts.keys().len(),
+                        self.toasts.visible().len(),
+                        if self.toasts.is_paused() { ", paused" } else { "" }
+                    ))
+                    .weak(),
+                );
+            });
+        });
+    }
+
+    fn combobox(&mut self, ui: &mut Ui, log: &mut Vec<String>) {
+        let fruits: Vec<Item<u32>> =
+            ["Apple", "Apricot", "Banana", "Blueberry", "Cherry", "Grape", "Kiwi", "Lemon", "Mango", "Orange", "Peach", "Pear", "Plum"]
+                .iter()
+                .enumerate()
+                .map(|(i, f)| Item::new(i as u32, *f).disabled(*f == "Kiwi"))
+                .collect();
+        let cities: Vec<Item<u32>> = ["Berlin", "Kairo", "Mumbai", "São Paulo", "Tokyo"].iter().enumerate().map(|(i, c)| Item::new(i as u32, *c)).collect();
+        cards(ui, |ui| {
+            card(ui, "Combobox", "Type to filter; Down opens; Enter chooses; Escape clears or closes. Kiwi is disabled.", |ui| {
+                if let Some(c) = Combobox::new("Fruit", &fruits, &mut self.fruit).placeholder("Pick a fruit").show(ui, &mut Wireframe).changed {
+                    log.push(format!("Fruit: {:?}", c.value.and_then(|k| fruits.get(k as usize)).map(|i| i.label.clone())));
+                }
+            });
+            card(ui, "With a value", "", |ui| {
+                if let Some(c) = Combobox::new("City", &cities, &mut self.city).show(ui, &mut Wireframe).changed {
+                    log.push(format!("City: {:?}", c.value.and_then(|k| cities.get(k as usize)).map(|i| i.label.clone())));
+                }
+            });
+            card(ui, "Disabled", "", |ui| {
+                Combobox::new("Locked", &cities, &mut self.fixed).disabled(true).show(ui, &mut Wireframe);
+            });
+        });
+    }
+}
+
+// --- layout -----------------------------------------------------------------------------------
+
+fn cards(ui: &mut Ui, add: impl FnOnce(&mut Ui)) {
+    ui.horizontal_wrapped(|ui| {
+        ui.spacing_mut().item_spacing = Vec2::new(12.0, 12.0);
+        add(ui);
+    });
+}
+
+const CARD_WIDTH: f32 = 270.0;
+
+fn card(ui: &mut Ui, title: &str, note: &str, add: impl FnOnce(&mut Ui)) {
+    // A wrapping layout wraps only after an item is drawn, so a card would overflow the panel:
+    // start a new row first when this one won't fit (width + margins + stroke).
+    // In a narrow window a card shrinks to the column instead.
+    let chrome = 2.0 * 12.0 + 2.0;
+    let width = CARD_WIDTH.min(ui.max_rect().width() - chrome).max(120.0);
+    if ui.available_size_before_wrap().x < width + chrome && ui.cursor().min.x > ui.max_rect().left() + 1.0 {
+        ui.end_row();
+    }
+    egui::Frame::group(ui.style()).inner_margin(Margin::same(12)).corner_radius(6).show(ui, |ui| {
+        ui.set_width(width);
+        ui.vertical(|ui| {
+            ui.strong(title);
+            if !note.is_empty() {
+                ui.label(RichText::new(note).weak().small());
+            }
+            ui.add_space(6.0);
+            add(ui);
+        });
+    });
+}
+
+fn note_close(log: &mut Vec<String>, what: &str, dismissed: Option<bisque_ui::core::layer::DismissReason>, closed: bool) {
+    if let Some(r) = dismissed {
+        log.push(format!("{what} dismissed: {r:?}"));
+    }
+    if closed {
+        log.push(format!("{what} closed by a button"));
+    }
+}
+
+// --- looks (wireframe) ------------------------------------------------------------------------
+
+fn face(ui: &Ui, hovered: bool, pressed: bool, focused: bool, focus_visible: bool, disabled: bool, on: bool) -> egui::Frame {
+    let mut fill = wireframe::fill(ui, hovered, pressed, disabled);
+    if on {
+        fill = ui.visuals().selection.bg_fill;
+    }
+    egui::Frame::new().inner_margin(Margin::symmetric(10, 5)).corner_radius(CornerRadius::same(4)).fill(fill).stroke(wireframe::stroke(
+        ui,
+        hovered,
+        focused,
+        focus_visible,
+        disabled,
+    ))
+}
+
+fn text(ui: &Ui, label: &str, disabled: bool) -> RichText {
+    let t = RichText::new(label);
+    if disabled {
+        t.color(ui.visuals().weak_text_color())
+    } else {
+        t
+    }
+}
+
+fn button_face(ui: &mut Ui, st: &ButtonState, label: &str) {
+    face(ui, st.hovered, st.pressed, st.focused, st.focus_visible, st.disabled, false)
+        .show(ui, |ui| ui.add(egui::Label::new(text(ui, label, st.disabled)).extend()));
+}
+
+fn danger_face(ui: &mut Ui, st: &ButtonState, label: &str) {
+    face(ui, st.hovered, st.pressed, st.focused, st.focus_visible, st.disabled, false)
+        .show(ui, |ui| ui.add(egui::Label::new(RichText::new(label).color(ui.visuals().error_fg_color)).extend()));
+}
+
+fn toggle_face(ui: &mut Ui, on: bool, c: &bisque_ui::ControlState, label: &str) {
+    face(ui, c.hovered, c.pressed, c.focused, c.focus_visible, c.disabled, on).show(ui, |ui| ui.add(egui::Label::new(text(ui, label, c.disabled)).extend()));
+}
+
+/// A plain button; returns how it was pressed this frame.
+fn button(ui: &mut Ui, label: &str, disabled: bool) -> Option<bisque_ui::PointerType> {
+    Button::new(label).disabled(disabled).show(ui, |ui, st| button_face(ui, st, label)).pressed
+}
+
+fn trigger(ui: &mut Ui, label: &str) -> (egui::Response, bool) {
+    let out = Button::new(label).show(ui, |ui, st| button_face(ui, st, label));
+    (out.response, out.pressed.is_some())
+}
+
+fn nav_look(ui: &mut Ui, st: &TabState, label: &str) {
+    let c = &st.control;
+    let fill = if st.selected {
+        ui.visuals().selection.bg_fill
+    } else if c.hovered {
+        ui.visuals().widgets.hovered.weak_bg_fill
+    } else {
+        Color32::TRANSPARENT
+    };
+    let stroke = if c.focus_visible { wireframe::stroke(ui, false, true, true, false) } else { Stroke::NONE };
+    egui::Frame::new().inner_margin(Margin::symmetric(10, 6)).corner_radius(4).fill(fill).stroke(stroke).show(ui, |ui| {
+        ui.set_width(170.0);
+        ui.label(label);
+    });
+}
+
+fn tab_look(ui: &mut Ui, st: &TabState, label: &str) {
+    let c = &st.control;
+    let r = egui::Frame::new().inner_margin(Margin::symmetric(10, 6)).show(ui, |ui| ui.label(text(ui, label, c.disabled))).response;
+    let p = ui.painter();
+    if st.selected {
+        p.line_segment([r.rect.left_bottom(), r.rect.right_bottom()], Stroke::new(2.0, ui.visuals().selection.bg_fill));
+    } else if c.hovered && !c.disabled {
+        p.line_segment([r.rect.left_bottom(), r.rect.right_bottom()], ui.visuals().widgets.hovered.bg_stroke);
+    }
+    if c.focus_visible {
+        p.rect_stroke(r.rect, 3.0, wireframe::stroke(ui, false, true, true, false), egui::StrokeKind::Inside);
+    }
+}
+
+fn disclosure_look(ui: &mut Ui, open: bool, c: &bisque_ui::ControlState, label: &str) {
+    face(ui, c.hovered, c.pressed, c.focused, c.focus_visible, c.disabled, false).show(ui, |ui| {
+        ui.set_width(220.0);
+        ui.label(text(ui, &format!("{} {label}", if open { "v" } else { ">" }), c.disabled));
+    });
+}
+
+fn checkbox_look(ui: &mut Ui, checked: Checked, focus_visible: bool, hovered: bool, disabled: bool, label: &str) {
+    ui.horizontal(|ui| {
+        let (rect, _) = ui.allocate_exact_size(Vec2::splat(16.0), Sense::hover());
+        let v = ui.visuals();
+        let on = checked != Checked::False;
+        let fill = if on && !disabled { v.selection.bg_fill } else { v.extreme_bg_color };
+        ui.painter().rect(rect, 3.0, fill, wireframe::stroke(ui, hovered, focus_visible, focus_visible, disabled), egui::StrokeKind::Inside);
+        let ink = Stroke::new(2.0, if disabled { v.weak_text_color() } else { v.selection.stroke.color });
+        match checked {
+            Checked::True => {
+                let pts = [rect.left_center() + Vec2::new(3.5, 0.0), rect.center_bottom() + Vec2::new(-1.0, -4.0), rect.right_top() + Vec2::new(-3.5, 4.0)];
+                ui.painter().line(pts.to_vec(), ink);
+            }
+            Checked::Mixed => {
+                ui.painter().line_segment([rect.left_center() + Vec2::new(4.0, 0.0), rect.right_center() - Vec2::new(4.0, 0.0)], ink);
+            }
+            Checked::False => {}
+        }
+        ui.label(text(ui, label, disabled));
+    });
+}
+
+fn switch_look(ui: &mut Ui, on: bool, c: &bisque_ui::ControlState, label: &str) {
+    ui.horizontal(|ui| {
+        let (rect, _) = ui.allocate_exact_size(Vec2::new(32.0, 18.0), Sense::hover());
+        let v = ui.visuals();
+        let fill = if c.disabled {
+            v.widgets.noninteractive.weak_bg_fill
+        } else if on {
+            v.selection.bg_fill
+        } else {
+            v.widgets.inactive.bg_fill
+        };
+        ui.painter().rect(rect, 9.0, fill, wireframe::stroke(ui, c.hovered, c.focused, c.focus_visible, c.disabled), egui::StrokeKind::Inside);
+        let x = if on { rect.right() - 9.0 } else { rect.left() + 9.0 };
+        ui.painter().circle_filled(Pos2::new(x, rect.center().y), 6.0, if c.disabled { v.weak_text_color() } else { v.strong_text_color() });
+        ui.label(text(ui, label, c.disabled));
+    });
+}
+
+fn radio_look(ui: &mut Ui, checked: bool, c: &bisque_ui::ControlState, label: &str) {
+    ui.horizontal(|ui| {
+        let (rect, _) = ui.allocate_exact_size(Vec2::splat(16.0), Sense::hover());
+        let v = ui.visuals();
+        ui.painter().circle(rect.center(), 7.5, v.extreme_bg_color, wireframe::stroke(ui, c.hovered, c.focused, c.focus_visible, c.disabled));
+        if checked {
+            ui.painter().circle_filled(rect.center(), 4.0, if c.disabled { v.weak_text_color() } else { v.selection.bg_fill });
+        }
+        ui.label(text(ui, label, c.disabled));
+    });
+}
+
+fn stepper_look(ui: &mut Ui, st: &StepperState, label: &str) {
+    face(ui, st.hovered, st.pressed, false, false, st.disabled, false).show(ui, |ui| ui.add(egui::Label::new(text(ui, label, st.disabled)).extend()));
+}
+
+/// A tooltip's look: the same words as its accessible text.
+fn tip_look(ui: &mut Ui, text: &str) {
+    egui::Frame::popup(ui.style()).inner_margin(Margin::symmetric(8, 4)).show(ui, |ui| {
+        ui.label(text);
+    });
+}
+
+fn paint_slider(ui: &mut Ui, st: &SliderState) {
+    let v = ui.visuals().clone();
+    let p = ui.painter();
+    let (a, b) = (st.point_at(0.0), st.point_at(1.0));
+    p.line_segment([a, b], Stroke::new(4.0, v.widgets.inactive.bg_fill));
+    let (f0, f1) = match st.thumbs.as_slice() {
+        [one] => (0.0, one.fraction),
+        [first, .., last] => (first.fraction, last.fraction),
+        [] => (0.0, 0.0),
+    };
+    let fill = if st.disabled { v.widgets.noninteractive.bg_stroke.color } else { v.selection.bg_fill };
+    p.line_segment([st.point_at(f0), st.point_at(f1)], Stroke::new(4.0, fill));
+    for t in &st.thumbs {
+        let ring = wireframe::stroke(ui, t.hovered, t.focused, t.focus_visible, st.disabled);
+        let r = if t.dragging { 9.0 } else { 8.0 };
+        p.circle(t.rect.center(), r, if st.disabled { v.widgets.noninteractive.weak_bg_fill } else { v.strong_text_color() }, ring);
+    }
+}
+
+fn paint_bar(ui: &mut Ui, st: &MeterState, indeterminate: bool, now: f64) {
+    let v = ui.visuals();
+    let p = ui.painter();
+    p.rect_filled(st.rect, 5.0, v.widgets.inactive.bg_fill);
+    let fill = if st.complete { Color32::from_rgb(70, 170, 90) } else { v.selection.bg_fill };
+    if indeterminate {
+        let w = st.rect.width() * 0.3;
+        let x = st.rect.left() + ((now * 0.8).fract() as f32) * (st.rect.width() + w) - w;
+        let seg = egui::Rect::from_min_max(Pos2::new(x.max(st.rect.left()), st.rect.top()), Pos2::new((x + w).min(st.rect.right()), st.rect.bottom()));
+        p.rect_filled(seg, 5.0, fill);
+    } else {
+        let seg = egui::Rect::from_min_size(st.rect.min, Vec2::new(st.rect.width() * st.fraction as f32, st.rect.height()));
+        p.rect_filled(seg, 5.0, fill);
+    }
+}

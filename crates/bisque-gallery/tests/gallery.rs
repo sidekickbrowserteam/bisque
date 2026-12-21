@@ -1,0 +1,205 @@
+//! The gallery as an integration test: every component together on real pages, the
+//! accessibility tree linted after every frame (the `User` driver does that), driven by
+//! keyboard, pointer and random input.
+
+use bisque_gallery::{Gallery, Page};
+use bisque_test::User;
+use egui::accesskit::Role;
+use egui::{Key, Pos2};
+use egui_kittest::kittest::{NodeT, Queryable};
+use egui_kittest::Harness;
+
+fn user() -> User<'static, Gallery> {
+    user_sized(1180.0)
+}
+
+fn user_sized(width: f32) -> User<'static, Gallery> {
+    let h = Harness::builder().with_size(egui::vec2(width, 760.0)).with_step_dt(0.05).build_ui_state(|ui, g: &mut Gallery| g.ui(ui), Gallery::default());
+    bisque_ui::install(&h.ctx);
+    let mut u = User::new(h);
+    u.settle();
+    u
+}
+
+fn go(u: &mut User<'_, Gallery>, page: Page) {
+    u.state_mut().page = Some(page);
+    u.settle();
+}
+
+#[test]
+fn every_page_renders_with_a_valid_tree() {
+    let mut u = user();
+    for page in Page::ALL {
+        go(&mut u, page);
+        assert!(u.exists(page.title()), "{page:?}: its tab");
+        assert_eq!(u.query_all_by_role(Role::TabPanel).count(), 1 + usize::from(page == Page::Tabs) * 3, "{page:?}: one page panel (plus the Tabs demos)");
+    }
+}
+
+#[test]
+fn the_sidebar_is_a_tab_list_driven_by_arrows() {
+    let mut u = user();
+    u.tab_to("Buttons and links");
+    for page in &Page::ALL[1..] {
+        u.key(Key::ArrowDown);
+        assert_eq!(u.state().page, Some(*page));
+        assert_eq!(u.focused().as_deref(), Some(page.title()));
+    }
+    u.key(Key::Home);
+    assert_eq!(u.state().page, Some(Page::Buttons));
+}
+
+#[test]
+fn tabbing_through_every_page_never_traps_or_breaks() {
+    let mut u = user();
+    for page in Page::ALL {
+        go(&mut u, page);
+        let mut seen = std::collections::HashSet::new();
+        for _ in 0..60 {
+            u.tab();
+            seen.insert(u.focused().unwrap_or_default());
+        }
+        assert!(seen.len() >= 3, "{page:?}: Tab reached only {seen:?}");
+        for _ in 0..10 {
+            u.shift_tab();
+        }
+    }
+}
+
+#[test]
+fn dialogs_open_trap_and_close() {
+    let mut u = user();
+    go(&mut u, Page::Dialogs);
+    u.click("Edit profile");
+    u.settle();
+    assert!(u.query_by_role(Role::Dialog).is_some());
+    u.key(Key::Escape);
+    u.settle();
+    assert_eq!(u.focused().as_deref(), Some("Edit profile"));
+    u.click("Delete project");
+    u.settle();
+    assert_eq!(u.focused().as_deref(), Some("Cancel"));
+    u.key(Key::Enter);
+    u.settle();
+    assert!(u.query_by_role(Role::AlertDialog).is_none());
+    for name in ["Below", "Above", "Right", "Left"] {
+        u.click(name);
+        u.settle();
+        assert!(u.query_by_role(Role::Dialog).is_some(), "{name}");
+        u.click(name);
+        u.settle();
+        assert!(u.query_by_role(Role::Dialog).is_none(), "{name} toggles closed");
+    }
+}
+
+#[test]
+fn toasts_stay_across_pages_and_drain() {
+    let mut u = user();
+    go(&mut u, Page::Toasts);
+    u.click("Five at once");
+    u.settle();
+    assert_eq!(u.state().page, Some(Page::Toasts));
+    assert_eq!(u.query_all_by(|n| n.role() == Role::Dialog).count(), 3);
+    go(&mut u, Page::Slider);
+    assert_eq!(u.query_all_by(|n| n.role() == Role::Dialog).count(), 3, "toasts outlive the page");
+    u.hover_at(Pos2::new(600.0, 120.0));
+    u.frames(500);
+    assert_eq!(u.query_all_by(|n| n.role() == Role::Dialog).count(), 0, "all closed in time");
+}
+
+#[test]
+fn a_tooltip_shows_in_the_gallery() {
+    let mut u = user();
+    go(&mut u, Page::Tooltips);
+    u.tab_to("Bold");
+    u.frames(2);
+    assert!(u.query_by_role(Role::Tooltip).is_some());
+}
+
+#[test]
+fn theme_and_locale_switch_without_breaking_anything() {
+    let mut u = user();
+    for page in [Page::Slider, Page::NumberField, Page::Radio] {
+        go(&mut u, page);
+        u.click("English, right-to-left");
+        u.settle();
+        u.click("Deutsch");
+        u.settle();
+        u.click("Dark theme");
+        u.settle();
+    }
+    assert!(!u.state().page.is_none());
+}
+
+#[test]
+fn random_input_on_every_page_keeps_the_tree_valid() {
+    let keys = [
+        Key::Tab,
+        Key::Enter,
+        Key::Space,
+        Key::Escape,
+        Key::ArrowDown,
+        Key::ArrowUp,
+        Key::ArrowLeft,
+        Key::ArrowRight,
+        Key::Home,
+        Key::End,
+        Key::PageUp,
+        Key::PageDown,
+        Key::F6,
+    ];
+    for (i, page) in Page::ALL.into_iter().enumerate() {
+        let mut x = (i as u64 + 1).wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1;
+        let mut next = move || {
+            x ^= x << 13;
+            x ^= x >> 7;
+            x ^= x << 17;
+            x
+        };
+        let mut u = user();
+        go(&mut u, page);
+        for _ in 0..80 {
+            match next() % 4 {
+                0 | 1 => u.key(keys[(next() % keys.len() as u64) as usize]),
+                2 => {
+                    let p = Pos2::new(220.0 + (next() % 700) as f32, 60.0 + (next() % 680) as f32);
+                    u.click_at(p);
+                }
+                _ => u.frames(1),
+            }
+        }
+        // Whatever happened, Escape a few times and the page still renders.
+        for _ in 0..4 {
+            u.key(Key::Escape);
+        }
+        u.settle();
+    }
+}
+
+#[test]
+fn no_control_hides_under_the_side_panels_at_any_width() {
+    // Found by the popover test: wrapped cards overflowed under the Events panel, so a click
+    // meant for "Above" landed on the log.
+    let roles = [Role::Button, Role::CheckBox, Role::Switch, Role::RadioButton, Role::Slider, Role::SpinButton, Role::ComboBox, Role::Link];
+    for width in [1180.0, 900.0, 760.0] {
+        let mut u = user_sized(width);
+        for page in Page::ALL {
+            go(&mut u, page);
+            let events = u.rect("Events");
+            let nav = u.rect(Page::Buttons.title());
+            for role in roles {
+                for n in u.query_all_by_role(role) {
+                    let r = n.rect();
+                    if r.top() < nav.top() - 4.0 {
+                        continue; // the top bar
+                    }
+                    assert!(
+                        r.right() <= events.left() && r.left() >= nav.right() && r.right() <= width,
+                        "{width}: {page:?}: {role:?} {:?} at {r:?}",
+                        n.accesskit_node().label()
+                    );
+                }
+            }
+        }
+    }
+}
