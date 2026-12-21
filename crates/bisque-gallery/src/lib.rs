@@ -236,6 +236,7 @@ impl Gallery {
         if !std::mem::replace(&mut self.styled, true) {
             theme::install(&ctx);
         }
+        theme::sync(&ctx);
         let (tag, _, rtl) = LOCALES[self.locale.unwrap_or(0)];
         let locale = Locale::new(tag);
         bisque_ui::set_locale(&ctx, if rtl { locale.direction(Direction::Rtl) } else { locale });
@@ -244,8 +245,8 @@ impl Gallery {
         let bar = egui::Frame::new().fill(ui.visuals().panel_fill).inner_margin(Margin::symmetric(16, 10)).stroke(ui.visuals().window_stroke);
         egui::Panel::top("bisque-gallery-top").frame(bar).show(ui, |ui| {
             ui.horizontal(|ui| {
-                ui.label(theme::strong("Bisque").size(18.0));
-                ui.label(RichText::new("gallery").size(18.0).weak());
+                ui.label(theme::strong("Bisque").size(theme::px(&ctx, 18.0)));
+                ui.label(RichText::new("gallery").size(theme::px(&ctx, 18.0)).weak());
                 ui.add_space(24.0);
                 let dark = Switch::new(&mut self.dark, "Dark theme").show(ui, |ui, st| switch_look(ui, st.on, &st.control, "Dark theme"));
                 if dark.toggled.is_some() {
@@ -931,7 +932,7 @@ impl Gallery {
 
     fn menus(&mut self, ui: &mut Ui, log: &mut Vec<String>) {
         theme::card_frame(ui).show(ui, |ui| {
-            ui.label(theme::strong("Menubar").size(15.0));
+            ui.label(theme::strong("Menubar").size(theme::px(ui.ctx(), 15.0)));
             ui.label(
                 RichText::new(
                     "One Tab stop. Left/Right move along it; Down, Enter or Space opens a menu. With one open, Left/Right (or the pointer) switch menus.",
@@ -1240,7 +1241,7 @@ fn card(ui: &mut Ui, title: &str, note: &str, add: impl FnOnce(&mut Ui)) {
     theme::card_frame(ui).show(ui, |ui| {
         ui.set_width(width);
         ui.vertical(|ui| {
-            ui.label(theme::strong(title).size(15.0));
+            ui.label(theme::strong(title).size(theme::px(ui.ctx(), 15.0)));
             if !note.is_empty() {
                 ui.label(RichText::new(note).weak().small());
             }

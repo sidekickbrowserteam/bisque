@@ -289,3 +289,28 @@ fn the_gallery_menubar_moves_opens_and_chooses() {
     assert_eq!(u.focused().as_deref(), Some("Edit"));
     assert!(u.state().log.iter().any(|l| l == "Edit > Undo"), "{:?}", u.state().log);
 }
+
+#[test]
+fn text_is_crisp_no_subpixel_binning_and_whole_pixel_sizes_at_any_scale() {
+    // GA14: at 100 %, 125 % and 150 % every text style is a whole number of physical pixels, and
+    // neither theme bins glyphs at fractional offsets (both made text look soft).
+    for ppp in [1.0f32, 1.25, 1.5, 1.75] {
+        let mut h = Harness::builder()
+            .with_size(egui::vec2(1180.0, 760.0))
+            .with_pixels_per_point(ppp)
+            .build_ui_state(|ui, g: &mut Gallery| g.ui(ui), Gallery::default());
+        bisque_ui::install(&h.ctx);
+        h.run_steps(3);
+        let ctx = h.ctx.clone();
+        assert_eq!(ctx.pixels_per_point(), ppp);
+        for theme in [egui::Theme::Dark, egui::Theme::Light] {
+            let style = ctx.style_of(theme);
+            assert!(!style.visuals.text_options.subpixel_binning, "{ppp} {theme:?}: binning");
+            assert!(style.visuals.text_options.font_hinting, "{ppp} {theme:?}: hinting");
+            for (ts, font) in &style.text_styles {
+                let physical = font.size * ppp;
+                assert!((physical - physical.round()).abs() < 1e-3, "{ppp} {theme:?}: {ts:?} is {physical} px");
+            }
+        }
+    }
+}

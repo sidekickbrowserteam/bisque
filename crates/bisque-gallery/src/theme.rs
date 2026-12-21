@@ -26,20 +26,57 @@ pub fn install(ctx: &Context) {
     ctx.set_fonts(fonts);
 
     ctx.all_styles_mut(|style| {
-        style.text_styles = [
-            (TextStyle::Small, FontId::new(11.5, FontFamily::Proportional)),
-            (TextStyle::Body, FontId::new(14.0, FontFamily::Proportional)),
-            (TextStyle::Button, FontId::new(14.0, FontFamily::Proportional)),
-            (TextStyle::Heading, FontId::new(22.0, FontFamily::Name(SEMIBOLD.into()))),
-            (TextStyle::Monospace, FontId::new(12.5, FontFamily::Monospace)),
-        ]
-        .into();
         style.spacing.item_spacing = egui::vec2(8.0, 7.0);
         style.spacing.button_padding = egui::vec2(10.0, 5.0);
         style.spacing.interact_size.y = 26.0;
     });
-    ctx.set_visuals_of(Theme::Dark, dark());
-    ctx.set_visuals_of(Theme::Light, light());
+    ctx.set_visuals_of(Theme::Dark, crisp(dark()));
+    ctx.set_visuals_of(Theme::Light, crisp(light()));
+    sync(ctx);
+}
+
+/// The type scale in points: small, body, button, heading, code.
+const SCALE: [(TextStyle, f32); 5] =
+    [(TextStyle::Small, 12.0), (TextStyle::Body, 14.0), (TextStyle::Button, 14.0), (TextStyle::Heading, 22.0), (TextStyle::Monospace, 13.0)];
+
+/// A text size that is a whole number of physical pixels at the current scale. At 125 % or
+/// 150 % (common on Windows laptops) 14 pt is 17.5 or 21 px: a fractional pixel size puts the
+/// glyph stems between pixels and the text looks soft. 14 pt at 125 % becomes 14.4 pt (18 px).
+pub fn px(ctx: &Context, points: f32) -> f32 {
+    let ppp = ctx.pixels_per_point();
+    (points * ppp).round().max(1.0) / ppp
+}
+
+/// Re-snap the type scale when the scale changes (another monitor, a zoom). Call every frame;
+/// it does nothing while the scale stays the same.
+pub fn sync(ctx: &Context) {
+    let key = egui::Id::NULL.with("gallery::theme-ppp");
+    let ppp = ctx.pixels_per_point();
+    if ctx.data(|d| d.get_temp::<f32>(key)) == Some(ppp) {
+        return;
+    }
+    ctx.data_mut(|d| d.insert_temp(key, ppp));
+    let styles: std::collections::BTreeMap<TextStyle, FontId> = SCALE
+        .iter()
+        .map(|(style, points)| {
+            let family = match style {
+                TextStyle::Heading => FontFamily::Name(SEMIBOLD.into()),
+                TextStyle::Monospace => FontFamily::Monospace,
+                _ => FontFamily::Proportional,
+            };
+            (style.clone(), FontId::new(px(ctx, *points), family))
+        })
+        .collect();
+    ctx.all_styles_mut(|style| style.text_styles = styles.clone());
+}
+
+/// Sharp text: no sub-pixel binning (it places each glyph at one of four fractional offsets,
+/// and egui's own docs say it looks blurrier); hinting on (egui's default, set explicitly).
+/// The colour transfer stays egui's per theme (sharper white-on-dark, plain dark-on-light).
+fn crisp(mut v: Visuals) -> Visuals {
+    v.text_options.subpixel_binning = false;
+    v.text_options.font_hinting = true;
+    v
 }
 
 fn rounded(v: &mut Visuals) {
