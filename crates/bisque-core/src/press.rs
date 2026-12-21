@@ -230,8 +230,8 @@ impl Press {
 mod tests {
     //! Cases follow React Aria's usePress tests (see PORTED.md).
     use super::*;
-    use PressEvent::*;
     use PointerType::*;
+    use PressEvent::*;
 
     fn run(config: PressConfig, inputs: &[PressInput]) -> (super::Press, Vec<PressEvent>) {
         let mut p = super::Press::default();
@@ -255,10 +255,8 @@ mod tests {
 
     #[test]
     fn release_outside_cancels() {
-        let (_, out) = run(
-            PressConfig::BUTTON,
-            &[PressInput::PointerDown(Touch), PressInput::PointerMove { inside: false }, PressInput::PointerUp { inside: false }],
-        );
+        let (_, out) =
+            run(PressConfig::BUTTON, &[PressInput::PointerDown(Touch), PressInput::PointerMove { inside: false }, PressInput::PointerUp { inside: false }]);
         assert_eq!(presses(&out), 0);
         assert_eq!(out, vec![Start(Touch), Change(true), End(Touch), Change(false)]);
     }
@@ -315,35 +313,24 @@ mod tests {
 
     #[test]
     fn checkbox_ignores_enter() {
-        let (p, out) = run(
-            PressConfig::TOGGLE,
-            &[PressInput::KeyDown { key: PressKey::Enter, repeat: false }, PressInput::KeyUp(PressKey::Enter)],
-        );
+        let (p, out) = run(PressConfig::TOGGLE, &[PressInput::KeyDown { key: PressKey::Enter, repeat: false }, PressInput::KeyUp(PressKey::Enter)]);
         assert!(out.is_empty());
         assert!(!p.is_pressed());
-        let (_, out) = run(
-            PressConfig::TOGGLE,
-            &[PressInput::KeyDown { key: PressKey::Space, repeat: false }, PressInput::KeyUp(PressKey::Space)],
-        );
+        let (_, out) = run(PressConfig::TOGGLE, &[PressInput::KeyDown { key: PressKey::Space, repeat: false }, PressInput::KeyUp(PressKey::Space)]);
         assert_eq!(presses(&out), 1);
     }
 
     #[test]
     fn other_key_up_does_not_finish_press() {
-        let (p, out) = run(
-            PressConfig::BUTTON,
-            &[PressInput::KeyDown { key: PressKey::Space, repeat: false }, PressInput::KeyUp(PressKey::Enter)],
-        );
+        let (p, out) = run(PressConfig::BUTTON, &[PressInput::KeyDown { key: PressKey::Space, repeat: false }, PressInput::KeyUp(PressKey::Enter)]);
         assert_eq!(presses(&out), 0);
         assert!(p.is_pressed());
     }
 
     #[test]
     fn blur_cancels_keyboard_press() {
-        let (p, out) = run(
-            PressConfig::BUTTON,
-            &[PressInput::KeyDown { key: PressKey::Space, repeat: false }, PressInput::Blur, PressInput::KeyUp(PressKey::Space)],
-        );
+        let (p, out) =
+            run(PressConfig::BUTTON, &[PressInput::KeyDown { key: PressKey::Space, repeat: false }, PressInput::Blur, PressInput::KeyUp(PressKey::Space)]);
         assert_eq!(presses(&out), 0);
         assert!(!p.is_pressed());
     }
@@ -370,10 +357,7 @@ mod tests {
 
     #[test]
     fn second_pointer_down_while_pressed_is_ignored() {
-        let (_, out) = run(
-            PressConfig::BUTTON,
-            &[PressInput::PointerDown(Mouse), PressInput::PointerDown(Touch), PressInput::PointerUp { inside: true }],
-        );
+        let (_, out) = run(PressConfig::BUTTON, &[PressInput::PointerDown(Mouse), PressInput::PointerDown(Touch), PressInput::PointerUp { inside: true }]);
         assert_eq!(presses(&out), 1);
         assert_eq!(out.last(), Some(&Press(Mouse)));
     }

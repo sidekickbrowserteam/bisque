@@ -81,20 +81,12 @@ impl Rect {
     /// Does this rectangle lie inside `other` (edges may touch)? A tolerance absorbs float error.
     pub fn is_within(&self, other: &Rect) -> bool {
         const EPS: f32 = 1e-3;
-        self.x >= other.x - EPS
-            && self.y >= other.y - EPS
-            && self.right() <= other.right() + EPS
-            && self.bottom() <= other.bottom() + EPS
+        self.x >= other.x - EPS && self.y >= other.y - EPS && self.right() <= other.right() + EPS && self.bottom() <= other.bottom() + EPS
     }
 
     /// This rectangle moved inwards by `sides`.
     pub fn shrink(&self, sides: Sides) -> Rect {
-        Rect::new(
-            self.x + sides.left,
-            self.y + sides.top,
-            (self.width - sides.left - sides.right).max(0.0),
-            (self.height - sides.top - sides.bottom).max(0.0),
-        )
+        Rect::new(self.x + sides.left, self.y + sides.top, (self.width - sides.left - sides.right).max(0.0), (self.height - sides.top - sides.bottom).max(0.0))
     }
 }
 

@@ -53,11 +53,8 @@ impl<W: Clone + PartialEq> FocusScope<W> {
     pub fn open(config: FocusScopeConfig, focused: Option<W>, tabbables: &[W]) -> (Self, Option<W>) {
         let inside = focused.as_ref().is_some_and(|f| tabbables.contains(f));
         let auto = if config.auto_focus && !inside { tabbables.first().cloned() } else { None };
-        let scope = Self {
-            config,
-            restore_to: if inside { None } else { focused.clone() },
-            last_focused: auto.clone().or(if inside { focused } else { None }),
-        };
+        let scope =
+            Self { config, restore_to: if inside { None } else { focused.clone() }, last_focused: auto.clone().or(if inside { focused } else { None }) };
         (scope, auto)
     }
 
@@ -135,13 +132,7 @@ impl<W: Clone + PartialEq> FocusScope<W> {
 /// React Aria `FocusManager.focusNext` / `focusPrevious` over `order`: the next (or previous)
 /// element after `from` that `accept` allows, wrapping if asked. With no `from`, starts at the
 /// beginning (or end).
-pub fn focus_next<'a, W: PartialEq>(
-    order: &'a [W],
-    from: Option<&W>,
-    backwards: bool,
-    wrap: bool,
-    accept: impl Fn(&W) -> bool,
-) -> Option<&'a W> {
+pub fn focus_next<'a, W: PartialEq>(order: &'a [W], from: Option<&W>, backwards: bool, wrap: bool, accept: impl Fn(&W) -> bool) -> Option<&'a W> {
     let n = order.len();
     let start = from.and_then(|f| order.iter().position(|w| w == f));
     let steps: Box<dyn Iterator<Item = usize>> = match (start, backwards) {

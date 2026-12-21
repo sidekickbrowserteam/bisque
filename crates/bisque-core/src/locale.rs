@@ -33,8 +33,8 @@ const RTL_SCRIPTS: [&str; 13] = ["arab", "syrc", "samr", "mand", "thaa", "mend",
 /// (CLDR: Latin, so a browser says LTR), plus `ks`, `syr`, `lrc`, `prs`, `azb`, `sdh`, `bal`,
 /// `bgn`, `luz`, and the legacy tags `iw` (Hebrew) and `ji` (Yiddish).
 const RTL_LANGS: [&str; 29] = [
-    "ae", "ar", "arc", "bcc", "bqi", "ckb", "dv", "fa", "glk", "he", "mzn", "nqo", "pnb", "ps", "sd", "ug", "ur", "yi", "ks", "syr", "lrc",
-    "prs", "azb", "sdh", "bal", "bgn", "luz", "iw", "ji",
+    "ae", "ar", "arc", "bcc", "bqi", "ckb", "dv", "fa", "glk", "he", "mzn", "nqo", "pnb", "ps", "sd", "ug", "ur", "yi", "ks", "syr", "lrc", "prs", "azb",
+    "sdh", "bal", "bgn", "luz", "iw", "ji",
 ];
 
 /// Language + region pairs whose likely script is Arabic (CLDR likely subtags).
@@ -80,7 +80,8 @@ fn subtags(tag: &str) -> (Sub, Option<Sub>, Option<Sub>) {
         }
         if script.is_none() && region.is_none() && p.len() == 4 && p.bytes().all(|c| c.is_ascii_alphabetic()) {
             script = Some(Sub::new(p));
-        } else if region.is_none() && ((p.len() == 2 && p.bytes().all(|c| c.is_ascii_alphabetic())) || (p.len() == 3 && p.bytes().all(|c| c.is_ascii_digit()))) {
+        } else if region.is_none() && ((p.len() == 2 && p.bytes().all(|c| c.is_ascii_alphabetic())) || (p.len() == 3 && p.bytes().all(|c| c.is_ascii_digit())))
+        {
             region = Some(Sub::new(p));
         }
     }

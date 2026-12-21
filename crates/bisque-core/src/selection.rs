@@ -199,16 +199,10 @@ impl<K: Clone + Eq + Hash> Selection<K> {
     pub fn toggle(&mut self, collection: &Collection<K>, config: &SelectionConfig, key: &K) -> bool {
         match config.mode {
             SelectionMode::None => return false,
-            SelectionMode::Single if !self.is_selected(collection, config, key) => {
-                return self.replace(collection, config, key)
-            }
+            SelectionMode::Single if !self.is_selected(collection, config, key) => return self.replace(collection, config, key),
             _ => {}
         }
-        let mut next = if self.all {
-            Self::from_keys(selectable(collection, config).cloned())
-        } else {
-            self.clone()
-        };
+        let mut next = if self.all { Self::from_keys(selectable(collection, config).cloned()) } else { self.clone() };
         if next.keys.contains(key) {
             next.keys.remove(key);
         } else if Self::can_select(collection, config, key) {
@@ -289,14 +283,7 @@ impl<K: Clone + Eq + Hash> Selection<K> {
     // --- input rules ---------------------------------------------------------------------------
 
     /// An item was pressed (React Aria `useSelectableItem` `onSelect`).
-    pub fn press(
-        &mut self,
-        collection: &Collection<K>,
-        config: &SelectionConfig,
-        key: &K,
-        pointer: PointerType,
-        modifiers: Modifiers,
-    ) -> bool {
+    pub fn press(&mut self, collection: &Collection<K>, config: &SelectionConfig, key: &K, pointer: PointerType, modifiers: Modifiers) -> bool {
         if pointer == PointerType::Keyboard && modifiers.toggle {
             return self.toggle(collection, config, key);
         }
@@ -311,9 +298,7 @@ impl<K: Clone + Eq + Hash> Selection<K> {
             }
             SelectionMode::Multiple if modifiers.shift => self.extend(collection, config, key),
             SelectionMode::Multiple
-                if config.behavior == SelectionBehavior::Toggle
-                    || modifiers.toggle
-                    || matches!(pointer, PointerType::Touch | PointerType::Virtual) =>
+                if config.behavior == SelectionBehavior::Toggle || modifiers.toggle || matches!(pointer, PointerType::Touch | PointerType::Virtual) =>
             {
                 self.toggle(collection, config, key)
             }
@@ -351,11 +336,7 @@ impl<K: Clone + Eq + Hash> Selection<K> {
 }
 
 fn selectable<'a, K: Clone + Eq + Hash>(collection: &'a Collection<K>, config: &'a SelectionConfig) -> impl Iterator<Item = &'a K> + 'a {
-    collection
-        .items()
-        .iter()
-        .filter(move |i| config.mode != SelectionMode::None && !i.disabled)
-        .map(|i| &i.key)
+    collection.items().iter().filter(move |i| config.mode != SelectionMode::None && !i.disabled).map(|i| &i.key)
 }
 
 #[cfg(test)]

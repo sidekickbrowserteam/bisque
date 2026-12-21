@@ -25,9 +25,9 @@
 //! through [`Props::selected`] every frame; the machine only *asks* for changes with
 //! [`Effect::Select`] (PLAN.md D4).
 
-use crate::locale::Message;
 use crate::change::Change;
 use crate::collection::Item;
+use crate::locale::Message;
 use crate::modality::PointerType;
 use crate::navigation::{self, Wrap};
 
@@ -140,15 +140,7 @@ impl<'a, K> Props<'a, K> {
     /// Defaults: no custom values, no auto-highlight, arrows stop at the ends, pages of 10,
     /// word-contains filter.
     pub fn new(items: &'a [Item<K>], selected: Option<&'a K>) -> Self {
-        Self {
-            items,
-            selected,
-            allow_custom_value: false,
-            auto_highlight: false,
-            wrap: Wrap::Stop,
-            page_size: 10,
-            filter: &crate::collection::contains_words,
-        }
+        Self { items, selected, allow_custom_value: false, auto_highlight: false, wrap: Wrap::Stop, page_size: 10, filter: &crate::collection::contains_words }
     }
 }
 
@@ -168,15 +160,7 @@ pub struct Combobox<K> {
 
 impl<K> Default for Combobox<K> {
     fn default() -> Self {
-        Self {
-            text: String::new(),
-            open: None,
-            highlighted: None,
-            filtering: false,
-            visible: Vec::new(),
-            last_selected: None,
-            announced_count: None,
-        }
+        Self { text: String::new(), open: None, highlighted: None, filtering: false, visible: Vec::new(), last_selected: None, announced_count: None }
     }
 }
 
@@ -223,9 +207,7 @@ impl<K: Clone + PartialEq> Combobox<K> {
             match label_of(props, selected.as_ref()) {
                 Some(label) => self.text = label.to_owned(),
                 // Cleared: empty the input, unless the user is typing or custom text is allowed.
-                None if (!props.allow_custom_value || self.last_selected.is_none()) && !self.filtering => {
-                    self.text.clear()
-                }
+                None if (!props.allow_custom_value || self.last_selected.is_none()) && !self.filtering => self.text.clear(),
                 None => {}
             }
             self.last_selected = Some(selected);
@@ -276,10 +258,7 @@ impl<K: Clone + PartialEq> Combobox<K> {
             Event::Key(Key::Down) | Event::Key(Key::Up) if !self.is_open() => {
                 self.open_list(props, OpenReason::Arrow);
                 let len = self.visible.len();
-                let from_selected = props
-                    .selected
-                    .and_then(|k| self.position_of(props, k))
-                    .filter(|&p| !self.disabled(props, p));
+                let from_selected = props.selected.and_then(|k| self.position_of(props, k)).filter(|&p| !self.disabled(props, p));
                 let target = from_selected.or_else(|| match event {
                     Event::Key(Key::Down) => navigation::first(len, |p| self.disabled(props, p)),
                     _ => navigation::last(len, |p| self.disabled(props, p)),
@@ -373,8 +352,7 @@ impl<K: Clone + PartialEq> Combobox<K> {
     fn refilter(&mut self, props: &Props<'_, K>) {
         self.visible.clear();
         let query = if self.filtering { self.text.as_str() } else { "" };
-        self.visible
-            .extend((0..props.items.len()).filter(|&i| query.is_empty() || (props.filter)(&props.items[i].label, query)));
+        self.visible.extend((0..props.items.len()).filter(|&i| query.is_empty() || (props.filter)(&props.items[i].label, query)));
     }
 
     fn disabled(&self, props: &Props<'_, K>, position: usize) -> bool {

@@ -205,10 +205,7 @@ impl<Id: Copy + Eq> LayerStack<Id> {
     /// A press landed on `hit` (the top-most layer under the pointer, or `None` for the base
     /// content). Call on press for mouse and pen and on release for touch ([`dismiss_on_press`]).
     pub fn press(&self, hit: Option<Id>) -> PressOutcome<Id> {
-        PressOutcome {
-            dismiss: self.outside(hit, |c| c.outside_press),
-            blocked: !self.is_interactive(hit),
-        }
+        PressOutcome { dismiss: self.outside(hit, |c| c.outside_press), blocked: !self.is_interactive(hit) }
     }
 
     /// Focus moved into `into` (a layer, or `None` for the base content). Returns the layers to

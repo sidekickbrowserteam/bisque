@@ -323,7 +323,13 @@ impl<'a, S> User<'a, S> {
     #[track_caller]
     pub fn wheel_at(&mut self, pos: Pos2, delta: Vec2) {
         self.h.event(Event::PointerMoved(pos));
-        self.h.event(Event::MouseWheel { unit: egui::MouseWheelUnit::Point, delta, modifiers: Modifiers::NONE, phase: egui::TouchPhase::Move, source: egui::MouseWheelSource::Wheel });
+        self.h.event(Event::MouseWheel {
+            unit: egui::MouseWheelUnit::Point,
+            delta,
+            modifiers: Modifiers::NONE,
+            phase: egui::TouchPhase::Move,
+            source: egui::MouseWheelSource::Wheel,
+        });
         self.settle();
     }
 

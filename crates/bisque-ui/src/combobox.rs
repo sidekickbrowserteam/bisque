@@ -21,8 +21,7 @@ use bisque_core::navigation::Wrap;
 use bisque_core::press::PressConfig;
 use bisque_core::{Change, Item};
 use egui::{
-    accesskit, Area, EventFilter, Frame, Id, Key, KeyboardShortcut, Modifiers, Order, Rect, Response, Role, ScrollArea,
-    Sense, TextEdit, Ui, UiBuilder, Vec2,
+    accesskit, Area, EventFilter, Frame, Id, Key, KeyboardShortcut, Modifiers, Order, Rect, Response, Role, ScrollArea, Sense, TextEdit, Ui, UiBuilder, Vec2,
 };
 
 /// The input part, for painting.
@@ -277,10 +276,7 @@ where
         }
         if !disabled {
             let (expand, collapse) = ctx.input(|i| {
-                (
-                    i.has_accesskit_action_request(input_id, accesskit::Action::Expand),
-                    i.has_accesskit_action_request(input_id, accesskit::Action::Collapse),
-                )
+                (i.has_accesskit_action_request(input_id, accesskit::Action::Expand), i.has_accesskit_action_request(input_id, accesskit::Action::Collapse))
             });
             if expand {
                 m.send(&props, Event::Expand, &mut fx);
@@ -299,13 +295,7 @@ where
         look.input(
             ui,
             rect,
-            &InputState {
-                focused: had_focus,
-                focus_visible: had_focus && crate::modality::focus_visible(&ctx),
-                open: m.is_open(),
-                hovered,
-                disabled,
-            },
+            &InputState { focused: had_focus, focus_visible: had_focus && crate::modality::focus_visible(&ctx), open: m.is_open(), hovered, disabled },
         );
 
         // The text field.
@@ -348,12 +338,7 @@ where
         look.trigger(
             ui,
             trigger_rect,
-            &TriggerState {
-                open: m.is_open(),
-                hovered: crate::press::is_over(&trigger),
-                pressed: trigger_press.is_pressed,
-                disabled,
-            },
+            &TriggerState { open: m.is_open(), hovered: crate::press::is_over(&trigger), pressed: trigger_press.is_pressed, disabled },
         );
 
         // The popup.
@@ -368,12 +353,8 @@ where
             let content_height = (visible.len().max(1) as f32 * option_height).min(look.max_popup_height());
             // Floating UI port, Base UI defaults: below, start-aligned; flips up when there's no
             // room; the list shrinks to the room left (and scrolls).
-            let mut config = bisque_core::position::Config::popup(
-                bisque_core::position::Placement::BOTTOM_START,
-                crate::position::boundary(&ctx),
-                2.0,
-            )
-            .fit(false, true);
+            let mut config =
+                bisque_core::position::Config::popup(bisque_core::position::Placement::BOTTOM_START, crate::position::boundary(&ctx), 2.0).fit(false, true);
             config.rtl = locale.is_rtl();
             let popup_rect = crate::position::place_rect(rect, Vec2::new(rect.width(), content_height), &config);
             let content_height = popup_rect.height();

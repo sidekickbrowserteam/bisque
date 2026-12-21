@@ -256,7 +256,11 @@ impl<'a> Overlay<'a> {
             ctx.animate_bool_with_time(id.with("presence"), *open, animation)
         } else {
             ctx.animate_bool_with_time(id.with("presence"), *open, 0.0);
-            if *open { 1.0 } else { 0.0 }
+            if *open {
+                1.0
+            } else {
+                0.0
+            }
         };
         let mounted = *open || presence > 0.0;
         if !mounted {
@@ -315,9 +319,9 @@ impl<'a> Overlay<'a> {
                             && !focused.and_then(|f| layer_of(ctx, f)).is_some_and(|l| h.exempt_prev.contains(&l) || h.exempt.contains(&l))
                             && !vetoed(DismissReason::FocusOutside)
                         {
-                            let outside = h.stack.focus_moved(focused.and_then(|f| layer_of(ctx, f)).and_then(|l| {
-                                h.recs.iter().find(|(_, r)| r.layer == l).map(|(id, _)| *id)
-                            }));
+                            let outside = h
+                                .stack
+                                .focus_moved(focused.and_then(|f| layer_of(ctx, f)).and_then(|l| h.recs.iter().find(|(_, r)| r.layer == l).map(|(id, _)| *id)));
                             if outside.contains(&id) {
                                 for other in outside {
                                     if other != id {
@@ -378,39 +382,31 @@ impl<'a> Overlay<'a> {
         let label_text = label.clone();
         let self_focus = lock(&host).recs.get(&id).is_some_and(|r| r.self_focus);
         let mut content_id = None;
-        let response = Area::new(id)
-            .order(Order::Foreground)
-            .fixed_pos(pos)
-            .constrain(false)
-            .interactable(*open)
-            .show(ctx, |ui| {
-                let mut builder = UiBuilder::new().id_salt("bisque::overlay::content").accessibility_role(role);
-                if let Some(l) = &label_text {
-                    builder = builder.accessibility_label(l.clone());
+        let response = Area::new(id).order(Order::Foreground).fixed_pos(pos).constrain(false).interactable(*open).show(ctx, |ui| {
+            let mut builder = UiBuilder::new().id_salt("bisque::overlay::content").accessibility_role(role);
+            if let Some(l) = &label_text {
+                builder = builder.accessibility_label(l.clone());
+            }
+            let description = description.clone();
+            if !*open {
+                // Animating out: inert.
+                builder = builder.disabled();
+            } else if self_focus {
+                builder = builder.sense(egui::Sense::focusable_noninteractive());
+            }
+            ui.scope_builder(builder, |ui| {
+                content_id = Some(ui.unique_id());
+                let inner = content(ui, &state);
+                // Bounds too: screen readers highlight and hit-test the dialog by them.
+                let mut node = A11y::new(ui.unique_id());
+                if let Some(d) = description {
+                    node = node.description(d);
                 }
-                let description = description.clone();
-                if !*open {
-                    // Animating out: inert.
-                    builder = builder.disabled();
-                } else if self_focus {
-                    builder = builder.sense(egui::Sense::focusable_noninteractive());
-                }
-                ui.scope_builder(builder, |ui| {
-                    content_id = Some(ui.unique_id());
-                    let inner = content(ui, &state);
-                    // Bounds too: screen readers highlight and hit-test the dialog by them.
-                    let mut node = A11y::new(ui.unique_id());
-                    if let Some(d) = description {
-                        node = node.description(d);
-                    }
-                    node.modal(config.modal && *open)
-                        .hidden(!*open)
-                        .bounds(ui.min_rect())
-                        .write(ui.ctx());
-                    inner
-                })
-                .inner
-            });
+                node.modal(config.modal && *open).hidden(!*open).bounds(ui.min_rect()).write(ui.ctx());
+                inner
+            })
+            .inner
+        });
         {
             let mut h = lock(&host);
             if h.showing.last() == Some(&id) {

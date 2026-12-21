@@ -17,8 +17,8 @@
 
 use std::fmt::Write as _;
 
-use egui_kittest::kittest::AccessKitNode;
 use egui::accesskit::{Role, Toggled};
+use egui_kittest::kittest::AccessKitNode;
 
 pub mod driver;
 pub mod lint;
@@ -89,7 +89,9 @@ pub fn describe(node: &AccessKitNode<'_>) -> String {
 pub fn tree(root: &AccessKitNode<'_>) -> String {
     fn walk(node: &AccessKitNode<'_>, depth: usize, out: &mut String) {
         let skip = is_structural(node.role()) || node.role() == Role::Window;
-        let depth_here = if skip { depth } else {
+        let depth_here = if skip {
+            depth
+        } else {
             let _ = writeln!(out, "{}{}", "  ".repeat(depth), describe(node));
             depth + 1
         };
@@ -101,4 +103,3 @@ pub fn tree(root: &AccessKitNode<'_>) -> String {
     walk(root, 0, &mut out);
     out
 }
-

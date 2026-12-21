@@ -30,12 +30,8 @@ fn button(ui: &mut egui::Ui, label: &str) -> (egui::Response, bool) {
 
 fn app(ui: &mut egui::Ui, s: &mut App) {
     let ctx = ui.ctx().clone();
-    let items = vec![
-        Item::new("apple", "Apple"),
-        Item::new("banana", "Banana"),
-        Item::new("blueberry", "Blueberry").disabled(true),
-        Item::new("cherry", "Cherry"),
-    ];
+    let items =
+        vec![Item::new("apple", "Apple"), Item::new("banana", "Banana"), Item::new("blueberry", "Blueberry").disabled(true), Item::new("cherry", "Cherry")];
     let options = ui
         .horizontal(|ui| {
             if button(ui, "Settings").1 {

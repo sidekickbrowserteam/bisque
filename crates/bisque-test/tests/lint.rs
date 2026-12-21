@@ -28,11 +28,14 @@ fn apg_dialogs_need_a_name() {
         n.set_label("Settings");
     })
     .is_empty());
-    assert!(lint_of(|n| {
-        n.set_role(Role::Dialog);
-        n.set_hidden();
-    })
-    .is_empty(), "a hidden (exiting) dialog isn't announced");
+    assert!(
+        lint_of(|n| {
+            n.set_role(Role::Dialog);
+            n.set_hidden();
+        })
+        .is_empty(),
+        "a hidden (exiting) dialog isn't announced"
+    );
 }
 
 #[test]
@@ -52,20 +55,26 @@ fn apg_alert_dialogs_need_their_message_as_description() {
 
 #[test]
 fn aria_modal_belongs_on_dialogs_only() {
-    assert!(fires(&lint_of(|n| {
-        n.set_role(Role::Button);
-        n.set_label("x");
-        n.set_modal();
-    }), "modal on a role"));
+    assert!(fires(
+        &lint_of(|n| {
+            n.set_role(Role::Button);
+            n.set_label("x");
+            n.set_modal();
+        }),
+        "modal on a role"
+    ));
 }
 
 #[test]
 fn hidden_live_regions_are_reported() {
-    assert!(fires(&lint_of(|n| {
-        n.set_role(Role::Status);
-        n.set_live(Live::Polite);
-        n.set_hidden();
-    }), "hidden live region"));
+    assert!(fires(
+        &lint_of(|n| {
+            n.set_role(Role::Status);
+            n.set_live(Live::Polite);
+            n.set_hidden();
+        }),
+        "hidden live region"
+    ));
     assert!(lint_of(|n| {
         n.set_role(Role::Status);
         n.set_live(Live::Polite);

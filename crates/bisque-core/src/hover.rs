@@ -260,7 +260,6 @@ impl HoverIntent {
     fn in_safe_area(&mut self, at: Point, now: f64, reference: Rect, floating: Rect, side: Side) -> bool {
         let exit = self.exit.get_or_insert(Exit { at: reference.clamp(at), landed: false, last: None });
 
-
         // Leaving through the side away from the popup.
         let e = exit.at;
         let away = match side {

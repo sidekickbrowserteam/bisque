@@ -107,11 +107,9 @@ impl Host {
     /// trigger), by stack order.
     pub fn hit(&self, pos: egui::Pos2) -> Option<Id> {
         let ids: Vec<Id> = self.stack.ids().collect();
-        ids.into_iter().rev().find(|id| {
-            self.recs.get(id).is_some_and(|r| {
-                r.rect.contains(pos) || (!r.config.modal && r.trigger.is_some_and(|(_, t)| t.contains(pos)))
-            })
-        })
+        ids.into_iter()
+            .rev()
+            .find(|id| self.recs.get(id).is_some_and(|r| r.rect.contains(pos) || (!r.config.modal && r.trigger.is_some_and(|(_, t)| t.contains(pos)))))
     }
 
     /// Is `layer` the layer of `id` or of one of the overlays opened from it?
@@ -169,14 +167,7 @@ pub fn announce(ctx: &Context, message: impl Into<String>, politeness: Politenes
 
 /// The widgets of `layer` that can take keyboard focus, in order (previous pass).
 pub(crate) fn focusables(ctx: &Context, layer: LayerId) -> Vec<Id> {
-    ctx.viewport(|v| {
-        v.prev_pass
-            .widgets
-            .get_layer(layer)
-            .filter(|w| w.enabled && w.visible && w.sense.is_focusable())
-            .map(|w| w.id)
-            .collect()
-    })
+    ctx.viewport(|v| v.prev_pass.widgets.get_layer(layer).filter(|w| w.enabled && w.visible && w.sense.is_focusable()).map(|w| w.id).collect())
 }
 
 /// Was anything in `layer` drawn visibly last pass? (A new `Area` spends its first frame in an
@@ -322,12 +313,7 @@ impl egui::Plugin for BisquePlugin {
         });
         if let (Some(backwards), Some(f), false) = (tab, focused, h.composing) {
             let in_layer = layer_of(ctx, f);
-            let owner = h
-                .recs
-                .iter()
-                .filter(|(_, r)| Some(r.layer) == in_layer && !r.contain && r.scope.is_some())
-                .map(|(id, r)| (*id, r.clone()))
-                .next();
+            let owner = h.recs.iter().filter(|(_, r)| Some(r.layer) == in_layer && !r.contain && r.scope.is_some()).map(|(id, r)| (*id, r.clone())).next();
             if let Some((id, rec)) = owner {
                 let order = focusables(ctx, rec.layer);
                 let leaving = if backwards { order.first() == Some(&f) } else { order.last() == Some(&f) };
@@ -374,9 +360,8 @@ impl egui::Plugin for BisquePlugin {
         let zero = Rect::from_min_size(egui::Pos2::ZERO, egui::Vec2::ZERO);
         let locale = crate::locale::locale(&ctx);
         let lang = locale.text().language().into_owned();
-        let region = |id, role, live, text| {
-            A11y::new(id).role(role).live(live).label(text).bounds(zero).language(lang.clone()).text_direction(locale.dir()).write(&ctx)
-        };
+        let region =
+            |id, role, live, text| A11y::new(id).role(role).live(live).label(text).bounds(zero).language(lang.clone()).text_direction(locale.dir()).write(&ctx);
         region(polite_id(), Role::Status, Live::Polite, polite);
         region(assertive_id(), Role::Alert, Live::Assertive, assertive);
         if let Some(d) = deadline {

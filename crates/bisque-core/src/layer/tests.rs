@@ -162,12 +162,7 @@ fn tooltips_ignore_presses_and_focus() {
 
 #[test]
 fn remove_takes_descendants_top_first() {
-    let mut s = stack(&[
-        (1, None, LayerConfig::POPUP),
-        (2, Some(1), LayerConfig::POPUP),
-        (3, None, LayerConfig::POPUP),
-        (4, Some(2), LayerConfig::POPUP),
-    ]);
+    let mut s = stack(&[(1, None, LayerConfig::POPUP), (2, Some(1), LayerConfig::POPUP), (3, None, LayerConfig::POPUP), (4, Some(2), LayerConfig::POPUP)]);
     assert_eq!(s.remove(1), [4, 2, 1]);
     assert_eq!(s.ids().collect::<Vec<_>>(), [3]);
     assert!(s.remove(99).is_empty());
@@ -187,8 +182,12 @@ mod props {
     use proptest::prelude::*;
 
     fn config() -> impl Strategy<Value = LayerConfig> {
-        (any::<bool>(), any::<bool>(), any::<bool>(), any::<bool>())
-            .prop_map(|(modal, escape, outside_press, focus_outside)| LayerConfig { modal, escape, outside_press, focus_outside })
+        (any::<bool>(), any::<bool>(), any::<bool>(), any::<bool>()).prop_map(|(modal, escape, outside_press, focus_outside)| LayerConfig {
+            modal,
+            escape,
+            outside_press,
+            focus_outside,
+        })
     }
 
     proptest! {

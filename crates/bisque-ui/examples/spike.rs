@@ -9,10 +9,8 @@ use bisque_ui::{Button, Checkbox, Combobox, Item};
 use egui::{CornerRadius, Frame, Margin, StrokeKind};
 
 fn main() -> eframe::Result {
-    let options = eframe::NativeOptions {
-        viewport: egui::ViewportBuilder::default().with_inner_size([460.0, 420.0]).with_title("Bisque spike"),
-        ..Default::default()
-    };
+    let options =
+        eframe::NativeOptions { viewport: egui::ViewportBuilder::default().with_inner_size([460.0, 420.0]).with_title("Bisque spike"), ..Default::default() };
     eframe::run_native("Bisque spike", options, Box::new(|_| Ok(Box::new(Demo::new()))))
 }
 
@@ -28,15 +26,40 @@ struct Demo {
 impl Demo {
     fn new() -> Self {
         let names = [
-            "Apple", "Apricot", "Avocado", "Banana", "Blackberry", "Blueberry", "Cherry", "Coconut", "Cranberry",
-            "Date", "Dragonfruit", "Fig", "Grape", "Grapefruit", "Guava", "Kiwi", "Lemon", "Lime", "Lychee", "Mango",
-            "Melon", "Nectarine", "Orange", "Papaya", "Peach", "Pear", "Pineapple", "Plum", "Pomegranate",
-            "Raspberry", "Strawberry", "Watermelon",
+            "Apple",
+            "Apricot",
+            "Avocado",
+            "Banana",
+            "Blackberry",
+            "Blueberry",
+            "Cherry",
+            "Coconut",
+            "Cranberry",
+            "Date",
+            "Dragonfruit",
+            "Fig",
+            "Grape",
+            "Grapefruit",
+            "Guava",
+            "Kiwi",
+            "Lemon",
+            "Lime",
+            "Lychee",
+            "Mango",
+            "Melon",
+            "Nectarine",
+            "Orange",
+            "Papaya",
+            "Peach",
+            "Pear",
+            "Pineapple",
+            "Plum",
+            "Pomegranate",
+            "Raspberry",
+            "Strawberry",
+            "Watermelon",
         ];
-        let fruits = names
-            .iter()
-            .map(|&n| Item::new(n, n).disabled(n == "Coconut"))
-            .collect();
+        let fruits = names.iter().map(|&n| Item::new(n, n).disabled(n == "Coconut")).collect();
         Self { fruits, fruit: None, saves: 0, last_press: None, subscribe: false, log: vec![] }
     }
 }
@@ -49,9 +72,7 @@ impl eframe::App for Demo {
             ui.add_space(12.0);
 
             ui.label("Fruit");
-            let out = Combobox::new("Fruit", &self.fruits, &mut self.fruit)
-                .placeholder("Type to filter…")
-                .show(ui, &mut Wireframe);
+            let out = Combobox::new("Fruit", &self.fruits, &mut self.fruit).placeholder("Type to filter…").show(ui, &mut Wireframe);
             if let Some(change) = out.changed {
                 self.log.push(format!("fruit → {:?} ({:?})", change.value, change.reason));
             }

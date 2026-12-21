@@ -15,8 +15,7 @@ fn sorted(s: &Selection<&'static str>, c: &Collection<&'static str>, cfg: &Selec
     s.keys_in_order(c, cfg).copied().collect()
 }
 
-const REPLACE: SelectionConfig =
-    SelectionConfig { mode: SelectionMode::Multiple, behavior: SelectionBehavior::Replace, disallow_empty: false };
+const REPLACE: SelectionConfig = SelectionConfig { mode: SelectionMode::Multiple, behavior: SelectionBehavior::Replace, disallow_empty: false };
 const MOUSE: PointerType = PointerType::Mouse;
 const NONE: Modifiers = Modifiers { shift: false, toggle: false };
 const SHIFT: Modifiers = Modifiers { shift: true, toggle: false };

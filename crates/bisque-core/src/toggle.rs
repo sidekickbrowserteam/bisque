@@ -25,7 +25,11 @@ impl Checked {
 
 impl From<bool> for Checked {
     fn from(checked: bool) -> Self {
-        if checked { Self::True } else { Self::False }
+        if checked {
+            Self::True
+        } else {
+            Self::False
+        }
     }
 }
 

@@ -248,7 +248,13 @@ fn scrolling_the_list_with_wheel_or_scrollbar_keeps_it_open() {
     key(&mut h, Key::ArrowDown);
     let list = listbox(&h);
     h.event(Event::PointerMoved(list.center()));
-    h.event(Event::MouseWheel { unit: egui::MouseWheelUnit::Line, delta: egui::vec2(0.0, -3.0), modifiers: Modifiers::NONE, phase: egui::TouchPhase::Move, source: egui::MouseWheelSource::Wheel });
+    h.event(Event::MouseWheel {
+        unit: egui::MouseWheelUnit::Line,
+        delta: egui::vec2(0.0, -3.0),
+        modifiers: Modifiers::NONE,
+        phase: egui::TouchPhase::Move,
+        source: egui::MouseWheelSource::Wheel,
+    });
     run(&mut h);
     assert!(expanded(&h, 0), "wheel");
     click(&mut h, Pos2::new(list.max.x - 3.0, list.center().y));

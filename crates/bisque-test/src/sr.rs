@@ -36,7 +36,14 @@ pub fn role_name(role: Role) -> Option<&'static str> {
         Role::ComboBox | Role::EditableComboBox => "combo box",
         Role::ListBox => "list",
         Role::ListBoxOption => "option",
-        Role::TextInput | Role::MultilineTextInput | Role::SearchInput | Role::PasswordInput | Role::EmailInput | Role::NumberInput | Role::PhoneNumberInput | Role::UrlInput => "edit",
+        Role::TextInput
+        | Role::MultilineTextInput
+        | Role::SearchInput
+        | Role::PasswordInput
+        | Role::EmailInput
+        | Role::NumberInput
+        | Role::PhoneNumberInput
+        | Role::UrlInput => "edit",
         Role::Slider => "slider",
         Role::SpinButton => "spin button",
         Role::Dialog => "dialog",
@@ -72,7 +79,16 @@ pub fn role_name(role: Role) -> Option<&'static str> {
 /// Containers announced when focus enters them (NVDA's focus ancestry).
 fn announced_container(node: &AccessKitNode<'_>) -> bool {
     match node.role() {
-        Role::Dialog | Role::AlertDialog | Role::Menu | Role::MenuBar | Role::Toolbar | Role::TabList | Role::RadioGroup | Role::Tree | Role::Grid | Role::Table => true,
+        Role::Dialog
+        | Role::AlertDialog
+        | Role::Menu
+        | Role::MenuBar
+        | Role::Toolbar
+        | Role::TabList
+        | Role::RadioGroup
+        | Role::Tree
+        | Role::Grid
+        | Role::Table => true,
         // A grouping is read only when it is named (NVDA skips anonymous groupings).
         Role::Group | Role::Region => named(node),
         _ => false,
@@ -86,7 +102,15 @@ fn named(node: &AccessKitNode<'_>) -> bool {
 fn is_text_input(role: Role) -> bool {
     matches!(
         role,
-        Role::TextInput | Role::MultilineTextInput | Role::SearchInput | Role::PasswordInput | Role::EmailInput | Role::NumberInput | Role::PhoneNumberInput | Role::UrlInput | Role::EditableComboBox
+        Role::TextInput
+            | Role::MultilineTextInput
+            | Role::SearchInput
+            | Role::PasswordInput
+            | Role::EmailInput
+            | Role::NumberInput
+            | Role::PhoneNumberInput
+            | Role::UrlInput
+            | Role::EditableComboBox
     )
 }
 
@@ -185,7 +209,21 @@ fn exposed_children<'a>(node: &AccessKitNode<'a>) -> impl Iterator<Item = Access
 fn children_presentational(role: Role) -> bool {
     matches!(
         role,
-        Role::Button | Role::DefaultButton | Role::CheckBox | Role::Switch | Role::RadioButton | Role::ListBoxOption | Role::MenuItem | Role::MenuItemCheckBox | Role::MenuItemRadio | Role::Tab | Role::Slider | Role::ProgressIndicator | Role::Image | Role::ScrollBar | Role::Splitter
+        Role::Button
+            | Role::DefaultButton
+            | Role::CheckBox
+            | Role::Switch
+            | Role::RadioButton
+            | Role::ListBoxOption
+            | Role::MenuItem
+            | Role::MenuItemCheckBox
+            | Role::MenuItemRadio
+            | Role::Tab
+            | Role::Slider
+            | Role::ProgressIndicator
+            | Role::Image
+            | Role::ScrollBar
+            | Role::Splitter
     )
 }
 

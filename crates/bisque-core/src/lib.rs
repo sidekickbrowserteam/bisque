@@ -28,14 +28,14 @@ pub mod selection;
 pub mod toggle;
 pub mod typeahead;
 
+pub use announce::{Announcer, Politeness};
 pub use change::Change;
 pub use collection::{Collection, Item, Section};
-pub use announce::{Announcer, Politeness};
+pub use focus_scope::{FocusScope, FocusScopeConfig};
 pub use geometry::{Axis, Point, Rect, Side, Sides};
 pub use hover::{DelayGroup, HoverConfig, HoverIntent};
-pub use selection::{Selection, SelectionBehavior, SelectionConfig, SelectionMode};
-pub use typeahead::Typeahead;
-pub use focus_scope::{FocusScope, FocusScopeConfig};
 pub use layer::{DismissReason, LayerConfig, LayerStack};
 pub use locale::{Arrow, Direction, English, Message, Plural, Step, Strings};
 pub use modality::{Modality, ModalityTracker, PointerType};
+pub use selection::{Selection, SelectionBehavior, SelectionConfig, SelectionMode};
+pub use typeahead::Typeahead;

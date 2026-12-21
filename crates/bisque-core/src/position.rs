@@ -16,7 +16,7 @@
 //! (`fallbackAxisSideDirection: 'end'`), flip alignment only along its own axis, shift along the
 //! anchor but stay attached to it (`limitShift`).
 
-use crate::geometry::{Axis, Rect, Sides, Side};
+use crate::geometry::{Axis, Rect, Side, Sides};
 
 /// How many times the middleware chain may start over (Floating UI's `MAX_RESET_COUNT`).
 pub const MAX_RESETS: usize = 50;
@@ -277,12 +277,7 @@ impl Config {
     /// placement shift runs before flip, as Floating UI recommends.
     pub fn popup(placement: Placement, boundary: Rect, gap: f32) -> Self {
         let padding = Sides::all(5.0);
-        let flip = Middleware::Flip(Flip {
-            cross_axis: CrossAxis::Alignment,
-            fallback_axis_side: Some(Align::End),
-            padding,
-            ..Flip::default()
-        });
+        let flip = Middleware::Flip(Flip { cross_axis: CrossAxis::Alignment, fallback_axis_side: Some(Align::End), padding, ..Flip::default() });
         let shift = Middleware::Shift(Shift { limit: Some(LimitShift::default()), padding, ..Shift::default() });
         let mut middleware = vec![Middleware::Offset(Offset { main: gap, ..Offset::default() })];
         if placement.align == Align::Center {
@@ -454,11 +449,7 @@ impl State {
     /// Floating UI `detectOverflow`: how far the popup (or anchor) sticks out past each edge of
     /// the boundary shrunk by `padding`. Positive = overflowing.
     fn overflow(&self, padding: Sides, of_reference: bool) -> Sides {
-        let r = if of_reference {
-            self.reference
-        } else {
-            Rect::new(self.x, self.y, self.floating.width, self.floating.height)
-        };
+        let r = if of_reference { self.reference } else { Rect::new(self.x, self.y, self.floating.width, self.floating.height) };
         let b = self.boundary;
         Sides {
             top: b.y - r.y + padding.top,
@@ -515,11 +506,7 @@ fn coords_from_placement(st: &State, p: Placement) -> (f32, f32) {
     let side_axis = p.side_axis();
     let align_axis = p.align_axis();
     let common_align = reference.len(align_axis) / 2.0 - floating.len(align_axis) / 2.0;
-    let side_coord = if p.side.is_origin() {
-        reference.pos(side_axis) - floating.len(side_axis)
-    } else {
-        reference.pos(side_axis) + reference.len(side_axis)
-    };
+    let side_coord = if p.side.is_origin() { reference.pos(side_axis) - floating.len(side_axis) } else { reference.pos(side_axis) + reference.len(side_axis) };
     let mirror = if st.rtl && side_axis == Axis::Y { -1.0 } else { 1.0 };
     let shift = match p.align {
         Align::Center => 0.0,
@@ -535,9 +522,7 @@ fn coords_from_placement(st: &State, p: Placement) -> (f32, f32) {
 
 fn offset(st: &mut State, o: &Offset) -> Option<Reset> {
     let p = st.placement;
-    if st.data.offset.is_some_and(|d| d.placement == p)
-        && st.data.arrow.and_then(|a| a.alignment_offset).is_some_and(|v| v != 0.0)
-    {
+    if st.data.offset.is_some_and(|d| d.placement == p) && st.data.arrow.and_then(|a| a.alignment_offset).is_some_and(|v| v != 0.0) {
         return None;
     }
     let vertical = p.side_axis() == Axis::Y;
@@ -547,11 +532,7 @@ fn offset(st: &mut State, o: &Offset) -> Option<Reset> {
     if let (Some(a), true) = (o.alignment, p.align != Align::Center) {
         cross = if p.align == Align::End { -a } else { a };
     }
-    let (dx, dy) = if vertical {
-        (cross * cross_multi, o.main * main_multi)
-    } else {
-        (o.main * main_multi, cross * cross_multi)
-    };
+    let (dx, dy) = if vertical { (cross * cross_multi, o.main * main_multi) } else { (o.main * main_multi, cross * cross_multi) };
     st.x += dx;
     st.y += dy;
     st.data.offset = Some(OffsetData { x: dx, y: dy, placement: p });
@@ -564,10 +545,18 @@ fn alignment_sides(st: &State, p: Placement) -> (Side, Side) {
     let mut main = match axis {
         Axis::X => {
             let start = if st.rtl { Align::End } else { Align::Start };
-            if p.align == start { Side::Right } else { Side::Left }
+            if p.align == start {
+                Side::Right
+            } else {
+                Side::Left
+            }
         }
         Axis::Y => {
-            if p.align == Align::Start { Side::Bottom } else { Side::Top }
+            if p.align == Align::Start {
+                Side::Bottom
+            } else {
+                Side::Top
+            }
         }
     };
     if st.reference.len(axis) > st.floating.len(axis) {
@@ -580,7 +569,11 @@ fn alignment_sides(st: &State, p: Placement) -> (Side, Side) {
 fn opposite_axis_placements(p: Placement, flip_alignment: bool, direction: Align, rtl: bool) -> Vec<Placement> {
     let is_start = direction == Align::Start;
     let sides = if p.side_axis() == Axis::Y {
-        if is_start != rtl { [Side::Left, Side::Right] } else { [Side::Right, Side::Left] }
+        if is_start != rtl {
+            [Side::Left, Side::Right]
+        } else {
+            [Side::Right, Side::Left]
+        }
     } else if is_start {
         [Side::Top, Side::Bottom]
     } else {
@@ -634,9 +627,7 @@ fn flip(st: &mut State, f: &Flip) -> Option<Reset> {
     let next_index = st.data.flip.as_ref().map_or(0, |d| d.index) + 1;
     if let Some(&next) = placements.get(next_index) {
         let ignore_cross = f.cross_axis == CrossAxis::Alignment && initial_axis != next.side_axis();
-        let main_failed_on_initial_axis = history
-            .iter()
-            .all(|(p, o)| p.side_axis() != initial_axis || o.first().is_some_and(|&v| v > 0.0));
+        let main_failed_on_initial_axis = history.iter().all(|(p, o)| p.side_axis() != initial_axis || o.first().is_some_and(|&v| v > 0.0));
         if !ignore_cross || main_failed_on_initial_axis {
             st.data.flip = Some(FlipData { index: next_index, overflows: history });
             return Some(Reset::Placement(next));
@@ -713,7 +704,16 @@ fn limit_shift(st: &mut State, l: &LimitShift) {
         let lo = r.pos(main_axis) - f.len(main_axis) + l.main_offset;
         let hi = r.pos(main_axis) + r.len(main_axis) - l.main_offset;
         let v = st.coord(main_axis);
-        st.set_coord(main_axis, if v < lo { lo } else if v > hi { hi } else { v });
+        st.set_coord(
+            main_axis,
+            if v < lo {
+                lo
+            } else if v > hi {
+                hi
+            } else {
+                v
+            },
+        );
     }
     if l.cross_axis {
         let origin = p.side.is_origin();
@@ -724,7 +724,16 @@ fn limit_shift(st: &mut State, l: &LimitShift) {
         let lo = r.pos(cross_axis) - f.len(cross_axis) + if origin { offset_data } else { l.cross_offset };
         let hi = r.pos(cross_axis) + r.len(cross_axis) + if origin { -l.cross_offset } else { offset_data };
         let v = st.coord(cross_axis);
-        st.set_coord(cross_axis, if v < lo { lo } else if v > hi { hi } else { v });
+        st.set_coord(
+            cross_axis,
+            if v < lo {
+                lo
+            } else if v > hi {
+                hi
+            } else {
+                v
+            },
+        );
     }
 }
 
@@ -795,7 +804,11 @@ fn arrow(st: &mut State, a: &Arrow) -> Option<Reset> {
         && center != offset
         && r.len(axis) / 2.0 - (if center < min_padding { min_padding } else { max_padding }) - a.length / 2.0 < 0.0;
     let alignment_offset = if should_add_offset {
-        if center < min_padding { center - min_padding } else { center - max }
+        if center < min_padding {
+            center - min_padding
+        } else {
+            center - max
+        }
     } else {
         0.0
     };
@@ -811,10 +824,7 @@ fn arrow(st: &mut State, a: &Arrow) -> Option<Reset> {
 
 fn hide(st: &mut State, h: &Hide) -> Option<Reset> {
     let fully_clipped = |overflow: Sides, rect: Rect| {
-        overflow.top - rect.height >= 0.0
-            || overflow.bottom - rect.height >= 0.0
-            || overflow.left - rect.width >= 0.0
-            || overflow.right - rect.width >= 0.0
+        overflow.top - rect.height >= 0.0 || overflow.bottom - rect.height >= 0.0 || overflow.left - rect.width >= 0.0 || overflow.right - rect.width >= 0.0
     };
     let reference_hidden = fully_clipped(st.overflow(h.padding, true), st.reference);
     let escaped = fully_clipped(st.overflow(h.padding, false), st.floating);

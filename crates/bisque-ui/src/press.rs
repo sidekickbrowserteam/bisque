@@ -98,11 +98,7 @@ pub fn drive(response: &Response, config: PressConfig) -> PressResult {
     let config = config.disabled(config.disabled || !response.enabled());
     // React Aria usePress: a pointer press focuses its target (Windows and Chrome do the same).
     // Only focusable targets: combobox options and triggers keep focus in the input.
-    if !config.disabled
-        && response.sense.is_focusable()
-        && !focused
-        && inputs.iter().any(|i| matches!(i, PressInput::PointerDown(_)))
-    {
+    if !config.disabled && response.sense.is_focusable() && !focused && inputs.iter().any(|i| matches!(i, PressInput::PointerDown(_))) {
         response.request_focus();
     }
     for input in inputs {

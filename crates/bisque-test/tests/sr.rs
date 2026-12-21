@@ -41,29 +41,134 @@ fn nvda_order_name_role_states_value_position_description() {
 
 #[test]
 fn role_words_and_states() {
-    assert_eq!(phrase_of(|n| { n.set_role(Role::CheckBox); n.set_label("Wi-Fi"); n.set_toggled(Toggled::True); }), "Wi-Fi, check box, checked");
-    assert_eq!(phrase_of(|n| { n.set_role(Role::CheckBox); n.set_label("All"); n.set_toggled(Toggled::Mixed); }), "All, check box, half checked");
-    assert_eq!(phrase_of(|n| { n.set_role(Role::CheckBox); n.set_label("A"); n.set_toggled(Toggled::False); }), "A, check box, not checked");
-    assert_eq!(phrase_of(|n| { n.set_role(Role::Switch); n.set_label("Dark"); n.set_toggled(Toggled::True); }), "Dark, switch, on");
-    assert_eq!(phrase_of(|n| { n.set_role(Role::Button); n.set_label("Bold"); n.set_toggled(Toggled::False); }), "Bold, button, not pressed");
-    assert_eq!(phrase_of(|n| { n.set_role(Role::Button); n.set_label("Save"); n.set_disabled(); }), "Save, button, unavailable");
-    assert_eq!(phrase_of(|n| { n.set_role(Role::Heading); n.set_label("Settings"); n.set_level(2); }), "Settings, heading, level 2");
-    assert_eq!(phrase_of(|n| { n.set_role(Role::Slider); n.set_label("Volume"); n.set_numeric_value(5.0); }), "Volume, slider, 5");
-    assert_eq!(phrase_of(|n| { n.set_role(Role::Slider); n.set_label("Speed"); n.set_numeric_value(1.5); }), "Speed, slider, 1.5");
-    assert_eq!(phrase_of(|n| { n.set_role(Role::TextInput); n.set_label("Name"); }), "Name, edit, blank");
-    assert_eq!(phrase_of(|n| { n.set_role(Role::TextInput); n.set_label("Name"); n.set_value("Ada"); n.set_read_only(); n.set_required(); }), "Name, edit, read only, required, Ada");
-    assert_eq!(phrase_of(|n| { n.set_role(Role::AlertDialog); n.set_label("Delete?"); n.set_description("Can't be undone."); }), "Delete?, alert dialog, Can't be undone.");
+    assert_eq!(
+        phrase_of(|n| {
+            n.set_role(Role::CheckBox);
+            n.set_label("Wi-Fi");
+            n.set_toggled(Toggled::True);
+        }),
+        "Wi-Fi, check box, checked"
+    );
+    assert_eq!(
+        phrase_of(|n| {
+            n.set_role(Role::CheckBox);
+            n.set_label("All");
+            n.set_toggled(Toggled::Mixed);
+        }),
+        "All, check box, half checked"
+    );
+    assert_eq!(
+        phrase_of(|n| {
+            n.set_role(Role::CheckBox);
+            n.set_label("A");
+            n.set_toggled(Toggled::False);
+        }),
+        "A, check box, not checked"
+    );
+    assert_eq!(
+        phrase_of(|n| {
+            n.set_role(Role::Switch);
+            n.set_label("Dark");
+            n.set_toggled(Toggled::True);
+        }),
+        "Dark, switch, on"
+    );
+    assert_eq!(
+        phrase_of(|n| {
+            n.set_role(Role::Button);
+            n.set_label("Bold");
+            n.set_toggled(Toggled::False);
+        }),
+        "Bold, button, not pressed"
+    );
+    assert_eq!(
+        phrase_of(|n| {
+            n.set_role(Role::Button);
+            n.set_label("Save");
+            n.set_disabled();
+        }),
+        "Save, button, unavailable"
+    );
+    assert_eq!(
+        phrase_of(|n| {
+            n.set_role(Role::Heading);
+            n.set_label("Settings");
+            n.set_level(2);
+        }),
+        "Settings, heading, level 2"
+    );
+    assert_eq!(
+        phrase_of(|n| {
+            n.set_role(Role::Slider);
+            n.set_label("Volume");
+            n.set_numeric_value(5.0);
+        }),
+        "Volume, slider, 5"
+    );
+    assert_eq!(
+        phrase_of(|n| {
+            n.set_role(Role::Slider);
+            n.set_label("Speed");
+            n.set_numeric_value(1.5);
+        }),
+        "Speed, slider, 1.5"
+    );
+    assert_eq!(
+        phrase_of(|n| {
+            n.set_role(Role::TextInput);
+            n.set_label("Name");
+        }),
+        "Name, edit, blank"
+    );
+    assert_eq!(
+        phrase_of(|n| {
+            n.set_role(Role::TextInput);
+            n.set_label("Name");
+            n.set_value("Ada");
+            n.set_read_only();
+            n.set_required();
+        }),
+        "Name, edit, read only, required, Ada"
+    );
+    assert_eq!(
+        phrase_of(|n| {
+            n.set_role(Role::AlertDialog);
+            n.set_label("Delete?");
+            n.set_description("Can't be undone.");
+        }),
+        "Delete?, alert dialog, Can't be undone."
+    );
 }
 
 #[test]
 fn static_text_is_read_once_and_whitespace_is_collapsed() {
-    assert_eq!(phrase_of(|n| { n.set_role(Role::Label); n.set_label("Hello"); n.set_value("Hello"); }), "Hello");
-    assert_eq!(phrase_of(|n| { n.set_role(Role::Button); n.set_label("  Save\u{a0} "); }), "Save, button");
+    assert_eq!(
+        phrase_of(|n| {
+            n.set_role(Role::Label);
+            n.set_label("Hello");
+            n.set_value("Hello");
+        }),
+        "Hello"
+    );
+    assert_eq!(
+        phrase_of(|n| {
+            n.set_role(Role::Button);
+            n.set_label("  Save\u{a0} ");
+        }),
+        "Save, button"
+    );
 }
 
 #[test]
 fn a_nan_value_is_not_read() {
-    assert_eq!(phrase_of(|n| { n.set_role(Role::Slider); n.set_label("V"); n.set_numeric_value(f64::NAN); }), "V, slider");
+    assert_eq!(
+        phrase_of(|n| {
+            n.set_role(Role::Slider);
+            n.set_label("V");
+            n.set_numeric_value(f64::NAN);
+        }),
+        "V, slider"
+    );
 }
 
 // --- listening frame by frame ------------------------------------------------------------------
@@ -209,7 +314,13 @@ fn state_changes_on_the_focused_control_are_spoken_alone() {
 fn entering_a_dialog_reads_the_dialog_first_once() {
     let mut s = Sim::new();
     s.set(|s| s.focus = Some(0));
-    assert_eq!(s.set(|s| { s.in_dialog = true; s.focus = Some(3); }), ["Settings, dialog", "OK, button"]);
+    assert_eq!(
+        s.set(|s| {
+            s.in_dialog = true;
+            s.focus = Some(3);
+        }),
+        ["Settings, dialog", "OK, button"]
+    );
     assert_eq!(s.set(|s| s.focus = Some(0)), ["Page, button"]);
 }
 
@@ -244,7 +355,13 @@ fn hidden_live_regions_are_silent() {
 fn assertive_regions_are_read_before_polite_ones() {
     let mut s = Sim::new();
     s.set(|s| s.live_born = Some(String::new()));
-    assert_eq!(s.set(|s| { s.live = "polite".into(); s.live_born = Some("assertive".into()); }), ["assertive", "polite"]);
+    assert_eq!(
+        s.set(|s| {
+            s.live = "polite".into();
+            s.live_born = Some("assertive".into());
+        }),
+        ["assertive", "polite"]
+    );
 }
 
 #[test]

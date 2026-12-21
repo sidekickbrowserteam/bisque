@@ -26,13 +26,7 @@ struct H {
 }
 
 fn props<'a>(items: &'a [Item<K>], selected: Option<&'a K>, cfg: &Cfg) -> Props<'a, K> {
-    Props {
-        allow_custom_value: cfg.allow_custom_value,
-        auto_highlight: cfg.auto_highlight,
-        wrap: cfg.wrap,
-        page_size: 3,
-        ..Props::new(items, selected)
-    }
+    Props { allow_custom_value: cfg.allow_custom_value, auto_highlight: cfg.auto_highlight, wrap: cfg.wrap, page_size: 3, ..Props::new(items, selected) }
 }
 
 impl H {
@@ -494,10 +488,7 @@ fn option_count_is_announced_on_open_and_when_it_changes() {
     h.type_text("b");
     h.type_text("bl");
     h.type_text("blx");
-    assert_eq!(
-        h.announced,
-        ["6 options available.", "2 options available.", "1 option available.", "No results."]
-    );
+    assert_eq!(h.announced, ["6 options available.", "2 options available.", "1 option available.", "No results."]);
 }
 
 #[test]

@@ -7,10 +7,7 @@ use proptest::prelude::*;
 use std::time::Instant;
 
 fn tag() -> impl Strategy<Value = String> {
-    prop_oneof![
-        any::<String>(),
-        "[a-zA-Z]{2,3}([-_][a-zA-Z]{4})?([-_]([a-zA-Z]{2}|[0-9]{3}))?([-_]u[-_][a-z]{2}[-_][a-z]{3,8})?",
-    ]
+    prop_oneof![any::<String>(), "[a-zA-Z]{2,3}([-_][a-zA-Z]{4})?([-_]([a-zA-Z]{2}|[0-9]{3}))?([-_]u[-_][a-z]{2}[-_][a-z]{3,8})?",]
 }
 
 proptest! {

@@ -22,9 +22,7 @@ impl List {
             self.now += 0.05;
             let labels = &self.labels;
             let disabled = &self.disabled;
-            if let Some(i) =
-                self.t.type_char(ch, self.now, self.focused, labels.len(), |i| labels[i], |i| disabled.contains(&i))
-            {
+            if let Some(i) = self.t.type_char(ch, self.now, self.focused, labels.len(), |i| labels[i], |i| disabled.contains(&i)) {
                 self.focused = Some(i);
             }
         }
@@ -36,16 +34,8 @@ impl List {
     }
 }
 
-const STATES: &[&str] = &[
-    "Australian Capital Territory",
-    "New South Wales",
-    "Northern Territory",
-    "Queensland",
-    "South Australia",
-    "Tasmania",
-    "Victoria",
-    "Western Australia",
-];
+const STATES: &[&str] =
+    &["Australian Capital Territory", "New South Wales", "Northern Territory", "Queensland", "South Australia", "Tasmania", "Victoria", "Western Australia"];
 
 #[test]
 fn selects_by_typing_a_prefix_with_spaces() {

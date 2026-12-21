@@ -293,12 +293,8 @@ fn switching_locales_every_frame_while_typing_never_mixes_or_breaks() {
         assert_eq!(node.data().language(), Some(lang.as_str()), "frame {i}");
         let s = node.label().unwrap_or_default();
         let s = s.trim_end_matches('\u{a0}');
-        let ok = s.is_empty()
-            || s.ends_with("available.")
-            || s == "No results."
-            || s.ends_with("verfügbar.")
-            || s == "Keine Ergebnisse."
-            || s.starts_with("ar:");
+        let ok =
+            s.is_empty() || s.ends_with("available.") || s == "No results." || s.ends_with("verfügbar.") || s == "Keine Ergebnisse." || s.starts_with("ar:");
         assert!(ok, "frame {i}: {s:?}");
     }
 }

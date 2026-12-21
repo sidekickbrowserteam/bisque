@@ -409,7 +409,12 @@ fn sweeping_across_a_toolbar_shows_one_tooltip_at_a_time_instantly_after_the_fir
             let cfg = group.config(HoverConfig::TOOLTIP, now);
             let frame = HoverFrame {
                 now,
-                pointer: Some(HoverPointer { at, kind: PointerType::Mouse, over_reference: buttons[i].contains(at), over_floating: open && tips[i].contains(at) }),
+                pointer: Some(HoverPointer {
+                    at,
+                    kind: PointerType::Mouse,
+                    over_reference: buttons[i].contains(at),
+                    over_floating: open && tips[i].contains(at),
+                }),
                 reference: buttons[i],
                 floating: open.then_some(tips[i]),
                 side: Side::Bottom,

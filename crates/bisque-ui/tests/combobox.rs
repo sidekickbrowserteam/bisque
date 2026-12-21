@@ -35,9 +35,7 @@ fn harness(state: State) -> Harness<'static, State> {
         move |ui, s: &mut State| {
             ui.add_space(s.space_above);
             ui.label("Pick a fruit");
-            let out = Combobox::new("Fruit", &items, &mut s.selected)
-                .allow_custom_value(s.allow_custom)
-                .show(ui, &mut Wireframe);
+            let out = Combobox::new("Fruit", &items, &mut s.selected).allow_custom_value(s.allow_custom).show(ui, &mut Wireframe);
             if out.changed.is_some() {
                 s.changes += 1;
             }
@@ -61,10 +59,7 @@ fn expanded(h: &Harness<'_, State>) -> Option<bool> {
 }
 
 fn active(h: &Harness<'_, State>) -> Option<String> {
-    h.get_by_role(Role::EditableComboBox)
-        .accesskit_node()
-        .active_descendant()
-        .and_then(|n| n.label())
+    h.get_by_role(Role::EditableComboBox).accesskit_node().active_descendant().and_then(|n| n.label())
 }
 
 fn text(h: &Harness<'_, State>) -> String {

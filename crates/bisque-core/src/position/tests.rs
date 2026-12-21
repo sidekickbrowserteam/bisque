@@ -200,8 +200,7 @@ fn limit_shift_keeps_the_popup_attached_to_an_offscreen_anchor() {
 #[test]
 fn size_reports_the_room_and_fits_the_height() {
     let reference = Rect::new(100.0, 100.0, 100.0, 30.0);
-    let c = Config::new(Placement::BOTTOM_START, SCREEN)
-        .with(Middleware::Size(Size { fit_height: true, padding: 5.0.into(), ..Size::default() }));
+    let c = Config::new(Placement::BOTTOM_START, SCREEN).with(Middleware::Size(Size { fit_height: true, padding: 5.0.into(), ..Size::default() }));
     let p = compute(reference, (100.0, 400.0), &c);
     assert_eq!(p.available_height, Some(165.0));
     assert_eq!(p.available_width, Some(295.0));
@@ -234,9 +233,8 @@ fn arrow_points_at_the_anchor_center() {
 #[test]
 fn arrow_follows_the_anchor_after_shift() {
     let reference = Rect::new(0.0, 100.0, 20.0, 20.0);
-    let c = Config::new(Placement::BOTTOM, SCREEN)
-        .with(Middleware::Shift(Shift::default()))
-        .with(Middleware::Arrow(Arrow { length: 10.0, padding: (5.0, 5.0) }));
+    let c =
+        Config::new(Placement::BOTTOM, SCREEN).with(Middleware::Shift(Shift::default())).with(Middleware::Arrow(Arrow { length: 10.0, padding: (5.0, 5.0) }));
     let p = compute(reference, (200.0, 50.0), &c);
     assert_eq!(p.x, 0.0);
     let a = p.arrow.unwrap();
@@ -248,9 +246,8 @@ fn arrow_follows_the_anchor_after_shift() {
 fn arrow_keeps_its_padding_from_the_corner() {
     // Anchor's center is 2 pt from the popup's left edge; padding 8 wins.
     let reference = Rect::new(0.0, 100.0, 4.0, 20.0);
-    let c = Config::new(Placement::BOTTOM, SCREEN)
-        .with(Middleware::Shift(Shift::default()))
-        .with(Middleware::Arrow(Arrow { length: 10.0, padding: (8.0, 8.0) }));
+    let c =
+        Config::new(Placement::BOTTOM, SCREEN).with(Middleware::Shift(Shift::default())).with(Middleware::Arrow(Arrow { length: 10.0, padding: (8.0, 8.0) }));
     let a = compute(reference, (200.0, 50.0), &c).arrow.unwrap();
     assert_eq!(a.offset, 8.0);
     assert!(a.center_offset < 0.0, "can't reach the center: reported");

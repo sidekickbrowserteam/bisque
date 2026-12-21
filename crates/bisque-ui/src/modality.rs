@@ -23,9 +23,7 @@ fn tracker(ctx: &Context) -> ModalityTracker {
         ctx.input(|i| {
             for event in &i.events {
                 match event {
-                    Event::Key { pressed: true, modifiers, .. } => {
-                        stored.tracker.key(false, modifiers.command || modifiers.ctrl || modifiers.mac_cmd)
-                    }
+                    Event::Key { pressed: true, modifiers, .. } => stored.tracker.key(false, modifiers.command || modifiers.ctrl || modifiers.mac_cmd),
                     Event::PointerButton { pressed: true, .. } | Event::Touch { .. } => stored.tracker.pointer(),
                     Event::AccessKitActionRequest(_) => stored.tracker.assistive(),
                     _ => {}

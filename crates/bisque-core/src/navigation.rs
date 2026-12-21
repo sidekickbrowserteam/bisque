@@ -51,19 +51,14 @@ pub fn prev(len: usize, from: Option<usize>, wrap: Wrap, disabled: impl Fn(usize
 /// past the last one.
 pub fn page_down(len: usize, from: Option<usize>, page: usize, disabled: impl Fn(usize) -> bool) -> Option<usize> {
     let target = from.map_or(0, |f| f.saturating_add(page.max(1))).min(len.checked_sub(1)?);
-    (target..len)
-        .find(|&i| !disabled(i))
-        .or_else(|| (0..target).rev().find(|&i| !disabled(i)))
+    (target..len).find(|&i| !disabled(i)).or_else(|| (0..target).rev().find(|&i| !disabled(i)))
 }
 
 /// `page` positions further up (Page Up), landing on the nearest enabled position.
 pub fn page_up(len: usize, from: Option<usize>, page: usize, disabled: impl Fn(usize) -> bool) -> Option<usize> {
     let from = from.unwrap_or(len.checked_sub(1)?).min(len - 1);
     let target = from.saturating_sub(page.max(1));
-    (0..=target)
-        .rev()
-        .find(|&i| !disabled(i))
-        .or_else(|| (target..len).find(|&i| !disabled(i)))
+    (0..=target).rev().find(|&i| !disabled(i)).or_else(|| (target..len).find(|&i| !disabled(i)))
 }
 
 #[cfg(test)]

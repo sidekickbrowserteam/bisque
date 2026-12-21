@@ -129,10 +129,12 @@ fn scene(ui: &mut egui::Ui, s: &mut S) {
         let mut open = s.popover;
         let mut overlay = Overlay::popover("popover", &mut open).label("Options").trigger(&open_popover);
         if s.sticky_popover {
-            overlay = overlay.layer(bisque_ui::core::layer::LayerConfig { focus_outside: false, outside_press: false, ..bisque_ui::core::layer::LayerConfig::POPUP });
+            overlay =
+                overlay.layer(bisque_ui::core::layer::LayerConfig { focus_outside: false, outside_press: false, ..bisque_ui::core::layer::LayerConfig::POPUP });
         }
         if s.popover_no_focus {
-            overlay = overlay.focus(bisque_ui::core::focus_scope::FocusScopeConfig { auto_focus: false, ..bisque_ui::core::focus_scope::FocusScopeConfig::POPUP });
+            overlay =
+                overlay.focus(bisque_ui::core::focus_scope::FocusScopeConfig { auto_focus: false, ..bisque_ui::core::focus_scope::FocusScopeConfig::POPUP });
         }
         let mut item_opens_dialog = false;
         let out = overlay.animation(s.popover_anim).show(&ctx, |ui, _| {
@@ -231,10 +233,7 @@ fn scene(ui: &mut egui::Ui, s: &mut S) {
 }
 
 fn harness(setup: impl FnOnce(&mut S)) -> Harness<'static, S> {
-    let mut state = S {
-        items: ["Apple", "Banana", "Cherry"].iter().enumerate().map(|(i, l)| Item::new(i, *l)).collect(),
-        ..S::default()
-    };
+    let mut state = S { items: ["Apple", "Banana", "Cherry"].iter().enumerate().map(|(i, l)| Item::new(i, *l)).collect(), ..S::default() };
     setup(&mut state);
     let mut h = Harness::builder().with_size(egui::vec2(500.0, 400.0)).with_step_dt(1.0 / 60.0).build_ui_state(scene, state);
     bisque_ui::install(&h.ctx);
@@ -1034,7 +1033,6 @@ fn a_frame_with_fifty_nested_popovers_stays_fast() {
     }
 }
 
-
 // --- edge cases from the standards review ----------------------------------------------------------------
 
 #[test]
@@ -1140,7 +1138,6 @@ fn aria_modal_screen_reader_click_on_the_page_does_nothing() {
     at_action(&mut h, "First", Action::Click);
     assert!(h.state().pressed.contains(&"First".to_string()), "inside the dialog it works");
 }
-
 
 // --- dismissal: when a press counts (Radix DismissableLayer, Base UI, Floating UI useDismiss) ----------
 
@@ -1489,13 +1486,25 @@ fn radix_wheel_over_the_page_under_a_modal_does_not_scroll_it() {
     let mut h = harness(|_| {});
     let over = Pos2::new(30.0, 60.0);
     h.event(Event::PointerMoved(over));
-    h.event(Event::MouseWheel { unit: egui::MouseWheelUnit::Point, delta: egui::vec2(0.0, -40.0), modifiers: Modifiers::NONE, phase: egui::TouchPhase::Move, source: egui::MouseWheelSource::Wheel });
+    h.event(Event::MouseWheel {
+        unit: egui::MouseWheelUnit::Point,
+        delta: egui::vec2(0.0, -40.0),
+        modifiers: Modifiers::NONE,
+        phase: egui::TouchPhase::Move,
+        source: egui::MouseWheelSource::Wheel,
+    });
     h.run_steps(30);
     let scrolled = h.state().scroll_offset;
     assert!(scrolled > 0.0, "the wheel scrolls the page normally ({scrolled})");
     open_dialog_by_keyboard(&mut h);
     h.event(Event::PointerMoved(over));
-    h.event(Event::MouseWheel { unit: egui::MouseWheelUnit::Point, delta: egui::vec2(0.0, -40.0), modifiers: Modifiers::NONE, phase: egui::TouchPhase::Move, source: egui::MouseWheelSource::Wheel });
+    h.event(Event::MouseWheel {
+        unit: egui::MouseWheelUnit::Point,
+        delta: egui::vec2(0.0, -40.0),
+        modifiers: Modifiers::NONE,
+        phase: egui::TouchPhase::Move,
+        source: egui::MouseWheelSource::Wheel,
+    });
     h.run_steps(30);
     assert_eq!(h.state().scroll_offset, scrolled, "inert page: no scrolling");
 }
