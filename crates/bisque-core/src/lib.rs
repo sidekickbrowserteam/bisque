@@ -14,7 +14,9 @@
 pub mod change;
 pub mod collection;
 pub mod combobox;
+pub mod focus_scope;
 pub mod geometry;
+pub mod layer;
 pub mod modality;
 pub mod navigation;
 pub mod position;
@@ -28,4 +30,6 @@ pub use collection::{Collection, Item, Section};
 pub use geometry::{Axis, Rect, Side, Sides};
 pub use selection::{Selection, SelectionBehavior, SelectionConfig, SelectionMode};
 pub use typeahead::Typeahead;
+pub use focus_scope::{FocusScope, FocusScopeConfig};
+pub use layer::{DismissReason, LayerConfig, LayerStack};
 pub use modality::{Modality, ModalityTracker, PointerType};

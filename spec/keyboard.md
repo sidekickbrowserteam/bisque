@@ -13,8 +13,8 @@ Status: ✅ done and tested · 🔜 planned (phase)
 | Tab / Shift+Tab | Move to the next / previous control. **One Tab stop per component**; composites (radio group, tabs, toolbar, listbox, menu, tree, grid) are entered once and navigated with arrows. Order = layout order (D6). | ✅ Button, Checkbox, Combobox · 🔜 composites (1–2) |
 | Arrow keys on a standalone control | Do nothing (egui's spatial arrow focus is blocked). | ✅ Button, Checkbox |
 | Focus ring | Shown after keyboard or assistive-technology input, hidden after a pointer press. | ✅ |
-| Escape | Closes the top-most open layer only (popup, menu, dialog); otherwise passes through. Never drops focus from a control. | ✅ Combobox, Button, Checkbox · 🔜 layer stack (1) |
-| Return focus | Closing a popup/menu/dialog returns focus to what opened it. | 🔜 (1) |
+| Escape | Closes the top-most open layer only (popup, menu, dialog); otherwise passes through. Never drops focus from a control. | ✅ Combobox, Button, Checkbox · ✅ core layer stack (`layer`) · 🔜 egui wiring (1, step 5) |
+| Return focus | Closing a popup/menu/dialog returns focus to what opened it. | ✅ core (`focus_scope`) · 🔜 egui wiring (1, step 5) |
 | Disabled items in composites | Stay focusable/discoverable where APG says so (menu items, tabs, options); never activate. | ✅ Combobox options (skipped by arrows, as React Aria) · 🔜 others |
 | Key repeat | Never activates repeatedly; navigation keys may repeat. | ✅ |
 | RTL | Left/Right swap in right-to-left layouts. | 🔜 (1) |

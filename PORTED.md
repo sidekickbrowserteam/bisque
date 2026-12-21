@@ -14,6 +14,8 @@ Local copies of the source repos live in `../bisque-refs/` (shallow clones, Dec 
 | `bisque-core/src/typeahead.rs` + tests | react-spectrum `useTypeSelect.ts`, `ListKeyboardDelegate.getKeyForSearch`; tests from react-aria-components `Select.test.js` (typeahead block) | Apache-2.0 |
 | `bisque-core/src/selection.rs` + tests | react-stately `SelectionManager.ts` (+ `SelectionManager.test.js`), react-aria `useSelectableItem.ts` (`onSelect`), `useSelectableCollection.ts` (`navigateToKey`, Home/End, Ctrl+A, Escape); tests from react-aria-components `ListBox.test.js` | Apache-2.0 |
 | `bisque-core/src/collection.rs` `Collection` | React Aria collections (keys, sections, `getKeyRange`) | Apache-2.0 |
+| `bisque-core/src/layer.rs` + tests | radix-ui/primitives `dismissable-layer.tsx` (+ its tests); Floating UI tree semantics; react-aria `useOverlay.test.js` | MIT; Apache-2.0 |
+| `bisque-core/src/focus_scope.rs` + tests | react-aria `focus/FocusScope.tsx` (containment, restore incl. tab-out walk, auto focus, FocusManager) and `test/focus/FocusScope.test.js` | Apache-2.0 |
 | `bisque-core/src/navigation.rs` | APG listbox/menu keyboard rules; react-spectrum `ListKeyboardDelegate` (skip disabled, page up/down) | W3C; Apache-2.0 |
 | `bisque-ui/tests/combobox.rs` | APG combobox ARIA requirements (role, `aria-expanded`, `aria-controls`, `aria-activedescendant`, `aria-haspopup=listbox`, `aria-autocomplete=list`); react-spectrum `ComboBox.test.js` interaction cases | W3C; Apache-2.0 |
 | `bisque-ui/tests/press.rs` | react-spectrum `usePress.test.js`, `useCheckbox` tests; APG button and checkbox keyboard rules | Apache-2.0; W3C |

@@ -1,0 +1,7 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc bef8e3fb0e703fcf78c14d89286b8e3b89d6aa9e978e1b35b33df25716418b39 # shrinks to layers = [(None, LayerConfig { modal: false, escape: false, outside_press: true, focus_outside: false }), (None, LayerConfig { modal: true, escape: false, outside_press: false, focus_outside: false })], hit = None, remove = 0
