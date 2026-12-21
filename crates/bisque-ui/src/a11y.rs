@@ -29,6 +29,8 @@ pub struct A11y {
     read_only: bool,
     required: bool,
     live: Option<Live>,
+    language: Option<String>,
+    direction: Option<bisque_core::locale::Direction>,
     has_popup: Option<HasPopup>,
     controls: Vec<Id>,
     labelled_by: Vec<Id>,
@@ -121,6 +123,18 @@ impl A11y {
     /// A live region (`aria-live`).
     pub fn live(mut self, live: Live) -> Self {
         self.live = Some(live);
+        self
+    }
+
+    /// The language of its text (`lang`, BCP 47): screen readers pick the voice by it.
+    pub fn language(mut self, tag: impl Into<String>) -> Self {
+        self.language = Some(tag.into());
+        self
+    }
+
+    /// The direction of its text (`dir`).
+    pub fn text_direction(mut self, direction: bisque_core::locale::Direction) -> Self {
+        self.direction = Some(direction);
         self
     }
 
@@ -226,6 +240,14 @@ impl A11y {
         }
         if let Some(live) = self.live {
             n.set_live(live);
+        }
+        if let Some(language) = self.language {
+            n.set_language(language);
+        }
+        match self.direction {
+            Some(bisque_core::locale::Direction::Rtl) => n.set_text_direction(accesskit::TextDirection::RightToLeft),
+            Some(bisque_core::locale::Direction::Ltr) => n.set_text_direction(accesskit::TextDirection::LeftToRight),
+            None => {}
         }
         if let Some(popup) = self.has_popup {
             n.set_has_popup(popup);

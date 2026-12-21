@@ -25,6 +25,7 @@
 //! through [`Props::selected`] every frame; the machine only *asks* for changes with
 //! [`Effect::Select`] (PLAN.md D4).
 
+use crate::locale::Message;
 use crate::change::Change;
 use crate::collection::Item;
 use crate::modality::PointerType;
@@ -113,8 +114,8 @@ pub enum Effect<K> {
     FocusInput,
     /// Scroll the list so this option is visible.
     ScrollIntoView(K),
-    /// Say this through a polite live region.
-    Announce(String),
+    /// Say this through a polite live region (put it into words with [`Message::text`]).
+    Announce(Message),
 }
 
 /// Configuration and the caller-owned state, supplied every frame.
@@ -248,7 +249,7 @@ impl<K: Clone + PartialEq> Combobox<K> {
             let n = self.visible.len();
             if self.announced_count != Some(n) {
                 self.announced_count = Some(n);
-                out.push(Effect::Announce(count_message(n)));
+                out.push(Effect::Announce(Message::OptionCount(n)));
             }
         } else {
             self.announced_count = None;
@@ -452,14 +453,6 @@ impl<K: Clone + PartialEq> Combobox<K> {
 fn label_of<'a, K: PartialEq>(props: &Props<'a, K>, key: Option<&K>) -> Option<&'a str> {
     let key = key?;
     props.items.iter().find(|i| &i.key == key).map(|i| i.label.as_str())
-}
-
-fn count_message(n: usize) -> String {
-    match n {
-        0 => "No results.".to_owned(),
-        1 => "1 option available.".to_owned(),
-        n => format!("{n} options available."),
-    }
 }
 
 #[cfg(test)]

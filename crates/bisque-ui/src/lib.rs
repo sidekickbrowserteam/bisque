@@ -15,6 +15,7 @@ pub mod checkbox;
 pub mod combobox;
 pub mod host;
 pub mod hover;
+pub mod locale;
 pub mod modality;
 pub mod overlay;
 pub mod position;
@@ -29,6 +30,7 @@ pub use checkbox::{Checkbox, CheckboxState};
 pub use bisque_core::announce::Politeness;
 pub use host::{announce, install};
 pub use hover::{Hover, HoverOutput};
+pub use locale::{locale, set_locale, Locale};
 pub use overlay::{Overlay, OverlayOutput, OverlayState};
 pub use combobox::{Combobox, ComboboxLook, ComboboxOutput};
 

@@ -150,6 +150,26 @@ File: `bisque-ui/tests/battle_overlay.rs`. Every step runs the accessibility lin
 | T1 | AT actions per node: counts, `SetValue` data, NaN ignored | AccessKit | `at_actions_are_read_per_node…` |
 | HV1 | Hover opens after its delay with no input; egui is asked to wake at the deadline | FUI useHover | `hover_opens_after_its_delay…` |
 
+## Locale: direction, RTL arrows, plurals, strings (core + egui, step 6)
+
+Files: `lt` = `bisque-core/src/locale/tests.rs`, `bl` = `bisque-core/tests/battle_locale.rs`,
+`ul` = `bisque-ui/tests/battle_locale.rs`.
+
+| ID | Requirement | Source | Test |
+|---|---|---|---|
+| L1 | RTL languages and scripts; explicit script decides; CLDR likely scripts by language + region (`pa-PK`, `az-IR`; `ku` LTR) | React Aria isRTL, Zag, CLDR | lt `react_aria_is_rtl_languages`, `an_explicit_script_decides`, `cldr_likely_scripts…` |
+| L2 | Any tag: no panic; case, `_`/`-`, `-u-` extensions and private use don't change it | own | bl `direction_never_panics…`, `unicode_extensions…`, lt `extensions_and_private_use…` |
+| L3 | Any RTL script → RTL, any LTR script → LTR, whatever the language | Intl.Locale | bl `an_rtl_script…`, `a_ltr_script…` |
+| L4 | Left/Right swap along rows in RTL, never along columns; `inline_end` is forward | APG, RA ListKeyboardDelegate | lt `apg_rtl_arrows…`, bl `rtl_mirrors_ltr_exactly…`, ul `apg_arrows_flip_along_a_row…` |
+| L5 | CLDR plural categories for whole numbers (23 rule families) | CLDR 44 | lt `cldr_*` |
+| L6 | Plurals: in-set for every language, periodic every 100, English `one` only for 1, no panic | CLDR | bl `categories_stay…`, `cldr_rules_repeat…`, `plural_never_panics…` |
+| L7 | Strings override one method at a time; zero is "No results." | RA | lt `react_aria_english_messages`, `an_override_changes_only…` |
+| L8 | Translated announcements, trigger name, painted empty state | RA LocalizedStringDictionary | ul `react_aria_translated_announcements…`, `cldr_arabic_plural_forms…`, `results_arriving_while_open…` |
+| L9 | Live regions carry language and text direction | AccessKit, WCAG 3.1.2 | ul `live_regions_carry…`, `an_explicit_direction_overrides…` |
+| L10 | "Start" placements align to the right edge in RTL | Floating UI | ul `floating_ui_start_aligns_…` (2) |
+| L11 | Locale switches apply immediately; switching every frame while typing never mixes or goes stale | own | ul `switching_the_locale…`, `switching_locales_every_frame…` |
+| L12 | Direction + plural lookup < 2 µs, no allocation (measured ~150 ns) | own | bl `locale_lookups_are_cheap` |
+
 ## Lint (`bisque_test::assert_accessible`, run after every frame in the battle tests)
 
 Interactive nodes have names (scrollbars excepted: ARIA doesn't require one), `controls` and

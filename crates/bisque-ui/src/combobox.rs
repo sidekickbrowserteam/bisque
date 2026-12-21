@@ -97,8 +97,8 @@ pub trait ComboboxLook<K> {
     fn popup(&mut self, ui: &Ui, rect: Rect);
     /// Paint one option.
     fn option(&mut self, ui: &Ui, rect: Rect, item: &Item<K>, state: &OptionState);
-    /// Paint what shows when nothing matches.
-    fn empty(&mut self, ui: &Ui, rect: Rect);
+    /// Paint what shows when nothing matches; `text` is the locale's "No results." string.
+    fn empty(&mut self, ui: &Ui, rect: Rect, text: &str);
 }
 
 /// What [`Combobox::show`] returns.
@@ -224,6 +224,7 @@ where
         };
         let mut fx: Vec<Effect<K>> = Vec::new();
         let mut announcements: Vec<String> = Vec::new();
+        let locale = crate::locale::locale(&ctx);
         m.sync(&props, &mut fx);
 
         // Keys the combobox wants, taken before the text field sees them.
@@ -367,12 +368,13 @@ where
             let content_height = (visible.len().max(1) as f32 * option_height).min(look.max_popup_height());
             // Floating UI port, Base UI defaults: below, start-aligned; flips up when there's no
             // room; the list shrinks to the room left (and scrolls).
-            let config = bisque_core::position::Config::popup(
+            let mut config = bisque_core::position::Config::popup(
                 bisque_core::position::Placement::BOTTOM_START,
                 crate::position::boundary(&ctx),
                 2.0,
             )
             .fit(false, true);
+            config.rtl = locale.is_rtl();
             let popup_rect = crate::position::place_rect(rect, Vec2::new(rect.width(), content_height), &config);
             let content_height = popup_rect.height();
             let pos = popup_rect.min;
@@ -403,7 +405,7 @@ where
                 let count = visible.len();
                 if count == 0 {
                     let (erect, _) = ui.allocate_exact_size(Vec2::new(popup_rect.width(), option_height), Sense::hover());
-                    look.empty(ui, erect);
+                    look.empty(ui, erect, &locale.text().no_results());
                     return;
                 }
                 // Virtualized: only the rows in view are laid out and exposed (as React Aria's
@@ -491,7 +493,7 @@ where
                 }
                 Effect::FocusInput => ctx.memory_mut(|mem| mem.request_focus(input_id)),
                 Effect::ScrollIntoView(_) => {} // done while laying out the options
-                Effect::Announce(message) => announcements.push(message),
+                Effect::Announce(message) => announcements.push(message.text(locale.text())),
             }
         }
         // Let the input text follow a selection made this frame.
@@ -506,7 +508,7 @@ where
         m.sync(&props, &mut fx);
         for effect in fx.drain(..) {
             if let Effect::Announce(message) = effect {
-                announcements.push(message);
+                announcements.push(message.text(locale.text()));
             }
         }
         // Through the shared live region: cleared after a while, repeats spoken again.
@@ -537,7 +539,7 @@ where
         });
         crate::a11y(&ctx, trigger_id, |n| {
             n.set_role(Role::Button);
-            n.set_label("Show suggestions");
+            n.set_label(locale.text().show_suggestions().into_owned());
             n.set_expanded(open);
             n.set_bounds(crate::bounds(trigger_rect));
             n.add_action(accesskit::Action::Click);

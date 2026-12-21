@@ -19,6 +19,7 @@ pub mod focus_scope;
 pub mod geometry;
 pub mod hover;
 pub mod layer;
+pub mod locale;
 pub mod modality;
 pub mod navigation;
 pub mod position;
@@ -36,4 +37,5 @@ pub use selection::{Selection, SelectionBehavior, SelectionConfig, SelectionMode
 pub use typeahead::Typeahead;
 pub use focus_scope::{FocusScope, FocusScopeConfig};
 pub use layer::{DismissReason, LayerConfig, LayerStack};
+pub use locale::{Arrow, Direction, English, Message, Plural, Step, Strings};
 pub use modality::{Modality, ModalityTracker, PointerType};

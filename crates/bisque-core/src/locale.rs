@@ -1,0 +1,361 @@
+//! Locale basics: writing direction, arrow keys in right-to-left layouts, plural categories,
+//! and the user-visible strings components say or show ([`Strings`]).
+//!
+//! - **Direction** ([`Direction::of`]) from a BCP 47 tag, the way a browser's
+//!   `Intl.Locale(tag).maximize()` sees it (React Aria `isRTL`, Zag `isRTL`): an explicit script
+//!   decides; otherwise the language's likely script (CLDR likely subtags), including the few
+//!   language + region pairs written in Arabic script (`pa-PK`, `az-IR`, ...).
+//! - **Arrows** ([`arrow_step`]): along a horizontal row, Right is "next" in left-to-right
+//!   layouts and "previous" in right-to-left ones (React Aria `ListKeyboardDelegate`, APG
+//!   "Developing a keyboard interface: RTL"). Up/Down never flip. Home/End are logical already.
+//!   [`inline_end`] is the arrow that goes "in" (opens a submenu, expands a tree item).
+//! - **Plurals** ([`plural`]): CLDR cardinal categories for whole numbers, for the languages
+//!   most apps ship, so a [`Strings`] implementation can say "1 option" / "2 options" right.
+
+use crate::geometry::Axis;
+use std::borrow::Cow;
+
+/// Writing direction.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum Direction {
+    /// Left to right.
+    #[default]
+    Ltr,
+    /// Right to left (Arabic, Hebrew, Persian, Urdu, ...).
+    Rtl,
+}
+
+/// Scripts written right to left (Unicode script codes; React Aria's list plus Zag's `Avst`,
+/// `Armi`, and `Phnx`).
+const RTL_SCRIPTS: [&str; 13] = ["arab", "syrc", "samr", "mand", "thaa", "mend", "nkoo", "adlm", "rohg", "hebr", "avst", "armi", "phnx"];
+
+/// Languages whose likely script (CLDR) is right to left. React Aria's fallback list minus `ku`
+/// (CLDR: Latin, so a browser says LTR), plus `ks`, `syr`, `lrc`, `prs`, `azb`, `sdh`, `bal`,
+/// `bgn`, `luz`, and the legacy tags `iw` (Hebrew) and `ji` (Yiddish).
+const RTL_LANGS: [&str; 29] = [
+    "ae", "ar", "arc", "bcc", "bqi", "ckb", "dv", "fa", "glk", "he", "mzn", "nqo", "pnb", "ps", "sd", "ug", "ur", "yi", "ks", "syr", "lrc",
+    "prs", "azb", "sdh", "bal", "bgn", "luz", "iw", "ji",
+];
+
+/// Language + region pairs whose likely script is Arabic (CLDR likely subtags).
+const RTL_LANG_REGIONS: [(&str, &str); 9] =
+    [("pa", "pk"), ("uz", "af"), ("az", "ir"), ("ha", "sd"), ("ha", "cm"), ("tg", "pk"), ("ky", "cn"), ("kk", "cn"), ("ms", "cc")];
+
+/// Language + region pairs whose likely script is *not* the language's default RTL one.
+const LTR_LANG_REGIONS: [(&str, &str); 1] = [("sd", "in")];
+
+/// A subtag, lowercased into a fixed buffer (no allocation). Longer than 8 bytes: empty.
+#[derive(Clone, Copy, Default, PartialEq, Eq)]
+struct Sub {
+    buf: [u8; 8],
+    len: u8,
+}
+
+impl Sub {
+    fn new(s: &str) -> Self {
+        let mut buf = [0u8; 8];
+        if s.len() > 8 || !s.is_ascii() {
+            return Self::default();
+        }
+        for (d, c) in buf.iter_mut().zip(s.bytes()) {
+            *d = c.to_ascii_lowercase();
+        }
+        Self { buf, len: s.len() as u8 }
+    }
+
+    fn as_str(&self) -> &str {
+        // Only ASCII is ever stored.
+        std::str::from_utf8(&self.buf[..self.len as usize]).unwrap_or("")
+    }
+}
+
+/// The parts of a BCP 47 tag we need: language, script, region (lowercase).
+fn subtags(tag: &str) -> (Sub, Option<Sub>, Option<Sub>) {
+    let mut parts = tag.split(['-', '_']).filter(|p| !p.is_empty());
+    let lang = Sub::new(parts.next().unwrap_or(""));
+    let (mut script, mut region) = (None, None);
+    for p in parts {
+        if p.len() == 1 {
+            break; // extensions (-u-, -t-) and private use (-x-)
+        }
+        if script.is_none() && region.is_none() && p.len() == 4 && p.bytes().all(|c| c.is_ascii_alphabetic()) {
+            script = Some(Sub::new(p));
+        } else if region.is_none() && ((p.len() == 2 && p.bytes().all(|c| c.is_ascii_alphabetic())) || (p.len() == 3 && p.bytes().all(|c| c.is_ascii_digit()))) {
+            region = Some(Sub::new(p));
+        }
+    }
+    (lang, script, region)
+}
+
+impl Direction {
+    /// The direction of a BCP 47 locale tag (`"ar-EG"`, `"he"`, `"az-Arab"`, `"en_US"`). Case and
+    /// `_` vs `-` don't matter; anything unknown is left to right.
+    pub fn of(tag: &str) -> Self {
+        let (lang, script, region) = subtags(tag);
+        let lang = lang.as_str();
+        let rtl = match (script, region) {
+            (Some(script), _) => RTL_SCRIPTS.contains(&script.as_str()),
+            (None, Some(region)) if RTL_LANG_REGIONS.iter().any(|(l, r)| *l == lang && *r == region.as_str()) => true,
+            (None, Some(region)) if LTR_LANG_REGIONS.iter().any(|(l, r)| *l == lang && *r == region.as_str()) => false,
+            (None, _) => RTL_LANGS.contains(&lang),
+        };
+        if rtl {
+            Direction::Rtl
+        } else {
+            Direction::Ltr
+        }
+    }
+
+    /// Right to left?
+    pub fn is_rtl(self) -> bool {
+        self == Direction::Rtl
+    }
+}
+
+/// An arrow key.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Arrow {
+    /// ↑
+    Up,
+    /// ↓
+    Down,
+    /// ←
+    Left,
+    /// →
+    Right,
+}
+
+/// A logical move: toward the end of the items, or back toward the start.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Step {
+    /// To the next item.
+    Forward,
+    /// To the previous item.
+    Backward,
+}
+
+/// The step an arrow key takes through items laid out along `axis` (a vertical list: `Y`; a
+/// toolbar, tab list, or horizontal radio group: `X`), or `None` if that arrow doesn't move
+/// along it. Along `X`, Right goes forward in LTR and backward in RTL; along `Y`, direction
+/// doesn't matter.
+pub fn arrow_step(arrow: Arrow, axis: Axis, direction: Direction) -> Option<Step> {
+    match (axis, arrow) {
+        (Axis::Y, Arrow::Down) => Some(Step::Forward),
+        (Axis::Y, Arrow::Up) => Some(Step::Backward),
+        (Axis::X, Arrow::Right) => Some(if direction.is_rtl() { Step::Backward } else { Step::Forward }),
+        (Axis::X, Arrow::Left) => Some(if direction.is_rtl() { Step::Forward } else { Step::Backward }),
+        _ => None,
+    }
+}
+
+/// The arrow toward the end of a line: opens a submenu, expands a tree item (APG menu/tree).
+pub fn inline_end(direction: Direction) -> Arrow {
+    if direction.is_rtl() {
+        Arrow::Left
+    } else {
+        Arrow::Right
+    }
+}
+
+/// The arrow toward the start of a line: closes a submenu, collapses a tree item.
+pub fn inline_start(direction: Direction) -> Arrow {
+    if direction.is_rtl() {
+        Arrow::Right
+    } else {
+        Arrow::Left
+    }
+}
+
+/// CLDR plural category.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Plural {
+    /// Arabic 0, Welsh 0, Latvian 0/10/11–19/...
+    Zero,
+    /// English 1, French 0–1, Russian 1/21/31/...
+    One,
+    /// Arabic, Hebrew, Welsh, Irish, Slovenian 2.
+    Two,
+    /// Polish/Russian/Czech 2–4, Arabic 3–10, ...
+    Few,
+    /// Polish/Russian 5–20, Arabic 11–99, French 1 000 000, ...
+    Many,
+    /// Everything else.
+    Other,
+}
+
+/// The CLDR cardinal plural category of the whole number `n` in the language of `tag` (CLDR 44
+/// rules for integers, `v = 0`). Unknown languages use the English rule (`one` for 1).
+pub fn plural(tag: &str, n: u64) -> Plural {
+    use Plural::*;
+    let (lang, _, region) = subtags(tag);
+    let (i10, i100) = (n % 10, n % 100);
+    let slavic = |other_many: Plural| {
+        if i10 == 1 && i100 != 11 {
+            One
+        } else if (2..=4).contains(&i10) && !(12..=14).contains(&i100) {
+            Few
+        } else {
+            other_many
+        }
+    };
+    let millions = n != 0 && n.is_multiple_of(1_000_000);
+    match lang.as_str() {
+        // No plural forms.
+        "ja" | "zh" | "ko" | "th" | "vi" | "id" | "ms" | "lo" | "my" | "km" | "yue" | "jv" | "su" | "bo" | "dz" | "ig" | "yo" | "to" | "wo" | "sah" => Other,
+        // one: i = 0,1
+        "hi" | "bn" | "gu" | "kn" | "zu" | "am" | "fa" | "hy" | "as" | "ff" | "kab" | "pcm" => {
+            if n <= 1 {
+                One
+            } else {
+                Other
+            }
+        }
+        "fr" => match n {
+            0 | 1 => One,
+            _ if millions => Many,
+            _ => Other,
+        },
+        "pt" if region.map(|r| r.as_str() == "pt") != Some(true) => match n {
+            0 | 1 => One,
+            _ if millions => Many,
+            _ => Other,
+        },
+        "pt" | "es" | "it" | "ca" => match n {
+            1 => One,
+            _ if millions => Many,
+            _ => Other,
+        },
+        "ru" | "uk" | "be" => slavic(Many),
+        "hr" | "sr" | "bs" | "sh" => slavic(Other),
+        "pl" => match n {
+            1 => One,
+            _ if (2..=4).contains(&i10) && !(12..=14).contains(&i100) => Few,
+            _ => Many,
+        },
+        "cs" | "sk" => match n {
+            1 => One,
+            2..=4 => Few,
+            _ => Other,
+        },
+        "lt" => {
+            if i10 == 1 && !(11..=19).contains(&i100) {
+                One
+            } else if (2..=9).contains(&i10) && !(11..=19).contains(&i100) {
+                Few
+            } else {
+                Other
+            }
+        }
+        "lv" => {
+            if i10 == 0 || (11..=19).contains(&i100) {
+                Zero
+            } else if i10 == 1 && i100 != 11 {
+                One
+            } else {
+                Other
+            }
+        }
+        "ro" | "mo" => match n {
+            1 => One,
+            _ if n == 0 || (1..=19).contains(&i100) => Few,
+            _ => Other,
+        },
+        "ar" => match n {
+            0 => Zero,
+            1 => One,
+            2 => Two,
+            _ if (3..=10).contains(&i100) => Few,
+            _ if (11..=99).contains(&i100) => Many,
+            _ => Other,
+        },
+        "he" | "iw" => match n {
+            1 => One,
+            2 => Two,
+            _ => Other,
+        },
+        "ga" => match n {
+            1 => One,
+            2 => Two,
+            3..=6 => Few,
+            7..=10 => Many,
+            _ => Other,
+        },
+        "cy" => match n {
+            0 => Zero,
+            1 => One,
+            2 => Two,
+            3 => Few,
+            6 => Many,
+            _ => Other,
+        },
+        "sl" => match i100 {
+            1 => One,
+            2 => Two,
+            3 | 4 => Few,
+            _ => Other,
+        },
+        _ => {
+            if n == 1 {
+                One
+            } else {
+                Other
+            }
+        }
+    }
+}
+
+/// The words components say (announcements, accessible names of built-in buttons) or show
+/// (the empty state). Implement it to translate; every method has an English default, so an
+/// override can change just one.
+pub trait Strings: Send + Sync + 'static {
+    /// The language of these strings (BCP 47), given to screen readers so they speak them with
+    /// the right voice.
+    fn language(&self) -> Cow<'_, str> {
+        Cow::Borrowed("en")
+    }
+
+    /// A combobox or list filtered down to nothing.
+    fn no_results(&self) -> Cow<'_, str> {
+        Cow::Borrowed("No results.")
+    }
+
+    /// How many options a filtered list shows (`count > 0`).
+    fn options_available(&self, count: usize) -> Cow<'_, str> {
+        if count == 1 {
+            Cow::Borrowed("1 option available.")
+        } else {
+            Cow::Owned(format!("{count} options available."))
+        }
+    }
+
+    /// The accessible name of a combobox's button that opens the list.
+    fn show_suggestions(&self) -> Cow<'_, str> {
+        Cow::Borrowed("Show suggestions")
+    }
+}
+
+/// The built-in English strings.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct English;
+
+impl Strings for English {}
+
+/// Something a component says, before it's put into words by a [`Strings`].
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Message {
+    /// A filtered list shows this many options (0: "No results.").
+    OptionCount(usize),
+}
+
+impl Message {
+    /// In words.
+    pub fn text(&self, strings: &dyn Strings) -> String {
+        match *self {
+            Message::OptionCount(0) => strings.no_results().into_owned(),
+            Message::OptionCount(n) => strings.options_available(n).into_owned(),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests;

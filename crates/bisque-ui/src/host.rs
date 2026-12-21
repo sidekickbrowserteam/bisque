@@ -251,9 +251,16 @@ impl egui::Plugin for BisquePlugin {
         };
         // Both regions always exist, empty when idle: a screen reader only announces changes to
         // a live region it already knows (Safari and NVDA ignore a region born with text).
+        // In the strings' language and the locale's direction, so the screen reader speaks them
+        // with the right voice.
         let zero = Rect::from_min_size(egui::Pos2::ZERO, egui::Vec2::ZERO);
-        A11y::new(polite_id()).role(Role::Status).live(Live::Polite).label(polite).bounds(zero).write(&ctx);
-        A11y::new(assertive_id()).role(Role::Alert).live(Live::Assertive).label(assertive).bounds(zero).write(&ctx);
+        let locale = crate::locale::locale(&ctx);
+        let lang = locale.text().language().into_owned();
+        let region = |id, role, live, text| {
+            A11y::new(id).role(role).live(live).label(text).bounds(zero).language(lang.clone()).text_direction(locale.dir()).write(&ctx)
+        };
+        region(polite_id(), Role::Status, Live::Polite, polite);
+        region(assertive_id(), Role::Alert, Live::Assertive, assertive);
         if let Some(d) = deadline {
             ctx.request_repaint_after(std::time::Duration::from_secs_f64((d - now).max(0.0)));
         }

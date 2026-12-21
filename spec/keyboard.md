@@ -17,7 +17,7 @@ Status: ✅ done and tested · 🔜 planned (phase)
 | Return focus | Closing a popup/menu/dialog returns focus to what opened it. | ✅ core (`focus_scope`) · 🔜 egui wiring (1, step 5) |
 | Disabled items in composites | Stay focusable/discoverable where APG says so (menu items, tabs, options); never activate. | ✅ Combobox options (skipped by arrows, as React Aria) · 🔜 others |
 | Key repeat | Never activates repeatedly; navigation keys may repeat. | ✅ |
-| RTL | Left/Right swap in right-to-left layouts. | 🔜 (1) |
+| RTL | Left/Right swap along rows in right-to-left layouts (`Locale::arrow_step`); Up/Down, Home/End never swap; "into" (open submenu, expand) is `inline_end`: Right in LTR, Left in RTL. | ✅ core + ui (0010); used by Phase 2 widgets |
 | Typeahead | In lists, menus, trees and selects, typing letters moves to the next item starting with them (1 s buffer, same letter cycles). | ✅ core (`typeahead`) · 🔜 wired per component (2) |
 
 ## Per component
@@ -66,7 +66,7 @@ Shown on keyboard focus of its trigger (and hover). Escape: hide it without movi
 
 ### Menu button / Menu / Submenu 🔜 (2)
 On the button: Enter, Space, Down: open, focus first item. Up: open, focus last item.
-In the menu: Down/Up: next/previous item (wraps). Home/End: first/last. Enter, Space: activate (checkbox/radio items toggle and may stay open). Right: open submenu (Left in RTL). Left: close submenu. Escape: close, focus returns to the button. Tab: close the menu and move on. Typeahead.
+In the menu: Down/Up: next/previous item (wraps). Home/End: first/last. Enter, Space: activate (checkbox/radio items toggle and may stay open). Right: open submenu, Left: close submenu (swapped in RTL: `inline_end`/`inline_start`). Escape: close, focus returns to the button. Tab: close the menu and move on. Typeahead.
 
 ### Menubar 🔜 (2)
 Left/Right: previous/next menu. Down: open the menu. Plus everything under Menu.

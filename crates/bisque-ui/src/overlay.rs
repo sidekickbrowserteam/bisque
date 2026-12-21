@@ -298,7 +298,9 @@ impl<'a> Overlay<'a> {
             Place::Centered => (screen.center() - size / 2.0, None),
             Place::At(p) => (p, None),
             Place::Anchored { anchor, placement, gap } => {
-                let config = Config::popup(placement, crate::position::boundary(ctx), gap);
+                let mut config = Config::popup(placement, crate::position::boundary(ctx), gap);
+                // "Start" is the right edge in right-to-left layouts.
+                config.rtl = crate::locale::locale(ctx).is_rtl();
                 let p = crate::position::place(anchor, size, &config);
                 (crate::position::from_core(p.rect()).min, Some(p.placement.side))
             }

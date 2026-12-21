@@ -88,8 +88,8 @@ impl<K> ComboboxLook<K> for Wireframe {
         }
     }
 
-    fn empty(&mut self, ui: &Ui, rect: Rect) {
+    fn empty(&mut self, ui: &Ui, rect: Rect, text: &str) {
         let color = ui.visuals().weak_text_color();
-        ui.painter().text(rect.left_center() + egui::vec2(8.0, 0.0), Align2::LEFT_CENTER, "No results", FontId::proportional(14.0), color);
+        ui.painter().text(rect.left_center() + egui::vec2(8.0, 0.0), Align2::LEFT_CENTER, text, FontId::proportional(14.0), color);
     }
 }

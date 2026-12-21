@@ -74,7 +74,7 @@ impl H {
                 }
                 Effect::FocusInput => self.focus_requests += 1,
                 Effect::ScrollIntoView(k) => self.scrolled.push(k),
-                Effect::Announce(s) => self.announced.push(s),
+                Effect::Announce(m) => self.announced.push(m.text(&crate::locale::English)),
             }
         }
     }
