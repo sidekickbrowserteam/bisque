@@ -7,6 +7,8 @@
 
 use std::collections::VecDeque;
 
+mod theme;
+
 use bisque_ui::core::locale::Direction;
 use bisque_ui::core::position::Placement;
 use bisque_ui::core::toggle::Checked;
@@ -100,6 +102,7 @@ pub struct Gallery {
     /// The page shown.
     pub page: Option<Page>,
     dark: bool,
+    styled: bool,
     locale: Option<usize>,
     log: VecDeque<String>,
     // Buttons.
@@ -169,6 +172,7 @@ impl Default for Gallery {
         Self {
             page: Some(Page::Buttons),
             dark: true,
+            styled: false,
             locale: Some(0),
             log: VecDeque::new(),
             presses: 0,
@@ -226,22 +230,26 @@ impl Gallery {
     /// Draw the whole gallery into `ui` (call every frame).
     pub fn ui(&mut self, ui: &mut Ui) {
         let ctx = ui.ctx().clone();
+        if !std::mem::replace(&mut self.styled, true) {
+            theme::install(&ctx);
+        }
         let (tag, _, rtl) = LOCALES[self.locale.unwrap_or(0)];
         let locale = Locale::new(tag);
         bisque_ui::set_locale(&ctx, if rtl { locale.direction(Direction::Rtl) } else { locale });
         ctx.set_theme(if self.dark { egui::Theme::Dark } else { egui::Theme::Light });
 
-        egui::Panel::top("bisque-gallery-top").show(ui, |ui| {
-            ui.add_space(4.0);
+        let bar = egui::Frame::new().fill(ui.visuals().panel_fill).inner_margin(Margin::symmetric(16, 10)).stroke(ui.visuals().window_stroke);
+        egui::Panel::top("bisque-gallery-top").frame(bar).show(ui, |ui| {
             ui.horizontal(|ui| {
-                ui.heading("Bisque gallery");
-                ui.add_space(16.0);
+                ui.label(theme::strong("Bisque").size(18.0));
+                ui.label(RichText::new("gallery").size(18.0).weak());
+                ui.add_space(24.0);
                 let dark = Switch::new(&mut self.dark, "Dark theme").show(ui, |ui, st| switch_look(ui, st.on, &st.control, "Dark theme"));
                 if dark.toggled.is_some() {
                     self.log.push_front(format!("Theme: {}", if self.dark { "dark" } else { "light" }));
                 }
-                ui.add_space(16.0);
-                ui.label("Locale:");
+                ui.add_space(20.0);
+                ui.label(RichText::new("Locale").weak());
                 let items: Vec<Item<usize>> = LOCALES.iter().enumerate().map(|(i, (_, name, _))| Item::new(i, *name)).collect();
                 let out = RadioGroup::new("Locale", &items, &mut self.locale).orientation(Orientation::Horizontal).show(ui, |ui, item, st| {
                     radio_look(ui, st.checked, &st.control, &item.label);
@@ -250,13 +258,12 @@ impl Gallery {
                     self.log.push_front(format!("Locale: {}", LOCALES[i].1));
                 }
             });
-            ui.add_space(4.0);
         });
 
         // Events, newest first.
-        egui::Panel::right("bisque-gallery-log").default_size(240.0).show(ui, |ui| {
-            ui.add_space(6.0);
-            ui.strong("Events");
+        let side = egui::Frame::new().fill(ui.visuals().panel_fill).inner_margin(Margin::symmetric(14, 14)).stroke(ui.visuals().window_stroke);
+        egui::Panel::right("bisque-gallery-log").default_size(240.0).frame(side).show(ui, |ui| {
+            ui.label(theme::strong("Events"));
             ui.label(RichText::new("What the components reported, newest first.").weak().small());
             ui.separator();
             egui::ScrollArea::vertical().show(ui, |ui| {
@@ -267,8 +274,9 @@ impl Gallery {
         });
 
         let mut nav = None;
-        egui::Panel::left("bisque-gallery-nav").default_size(210.0).show(ui, |ui| {
-            ui.add_space(6.0);
+        egui::Panel::left("bisque-gallery-nav").default_size(210.0).frame(side).show(ui, |ui| {
+            ui.label(RichText::new("COMPONENTS").small().weak());
+            ui.add_space(2.0);
             let out = Tabs::new("Components", &mut self.page).orientation(Orientation::Vertical).show(ui, |list, ui| {
                 ui.vertical(|ui| {
                     for p in Page::ALL {
@@ -282,13 +290,13 @@ impl Gallery {
         });
 
         let mut log = Vec::new();
-        egui::CentralPanel::default().show(ui, |ui| {
+        let page_frame = egui::Frame::new().fill(ui.visuals().extreme_bg_color).inner_margin(Margin::symmetric(24, 18));
+        egui::CentralPanel::default().frame(page_frame).show(ui, |ui| {
             let Some(nav) = nav else { return };
             egui::ScrollArea::vertical().show(ui, |ui| {
                 nav.panel(ui, |ui, page| {
-                    ui.add_space(4.0);
                     ui.heading(page.title());
-                    ui.add_space(8.0);
+                    ui.add_space(12.0);
                     match *page {
                         Page::Buttons => self.buttons(ui, &mut log),
                         Page::Choices => self.choices(ui, &mut log),
@@ -311,7 +319,7 @@ impl Gallery {
 
         // Toasts live outside any page, so they stay while you switch pages.
         for key in self.toasts.show(&ctx, egui::Align2::RIGHT_BOTTOM, Vec2::new(-256.0, -12.0), |ui, t| {
-            egui::Frame::popup(ui.style()).inner_margin(Margin::same(10)).show(ui, |ui| {
+            theme::popup_frame(ui).inner_margin(Margin::same(10)).show(ui, |ui| {
                 ui.set_width(240.0);
                 let color = if t.priority == Priority::High { ui.visuals().error_fg_color } else { ui.visuals().strong_text_color() };
                 ui.label(RichText::new(t.text).color(color));
@@ -348,15 +356,17 @@ impl Gallery {
                 ui.label(RichText::new(format!("Pressed {} times", self.presses)).weak());
             });
             card(ui, "Toggle button", "aria-pressed; read-only is focusable.", |ui| {
-                ui.horizontal(|ui| {
-                    for (v, name, ro) in [(&mut self.bold, "Bold", false), (&mut self.italic, "Italic", false), (&mut self.pinned, "Pinned (read-only)", true)]
-                    {
-                        let out = ToggleButton::new(v, name).read_only(ro).show(ui, |ui, st| toggle_face(ui, st.on, &st.control, name));
-                        if out.toggled.is_some() {
-                            log.push(format!("{name}: {}", if *v { "on" } else { "off" }));
+                // Two rows: a row of headless buttons doesn't wrap.
+                for row in [vec![(&mut self.bold, "Bold", false), (&mut self.italic, "Italic", false)], vec![(&mut self.pinned, "Pinned (read-only)", true)]] {
+                    ui.horizontal(|ui| {
+                        for (v, name, ro) in row {
+                            let out = ToggleButton::new(v, name).read_only(ro).show(ui, |ui, st| toggle_face(ui, st.on, &st.control, name));
+                            if out.toggled.is_some() {
+                                log.push(format!("{name}: {}", if *v { "on" } else { "off" }));
+                            }
                         }
-                    }
-                });
+                    });
+                }
             });
             card(ui, "Link", "Enter follows; it isn't a button (Space scrolls).", |ui| {
                 ui.horizontal(|ui| {
@@ -737,7 +747,7 @@ impl Gallery {
                 let untitled = self.untitled;
                 let name = &mut self.name;
                 let out = Dialog::new("edit", &mut self.dialog).trigger(&t.0).show(&ctx, |ui, parts| {
-                    egui::Frame::popup(ui.style())
+                    theme::popup_frame(ui)
                         .inner_margin(Margin::same(16))
                         .show(ui, |ui| {
                             ui.set_width(300.0);
@@ -777,7 +787,7 @@ impl Gallery {
                     self.alert = true;
                 }
                 let out = Dialog::alert("delete", &mut self.alert).trigger(&t.0).show(&ctx, |ui, parts| {
-                    egui::Frame::popup(ui.style())
+                    theme::popup_frame(ui)
                         .inner_margin(Margin::same(16))
                         .show(ui, |ui| {
                             ui.set_width(300.0);
@@ -816,7 +826,7 @@ impl Gallery {
                         let out = Dialog::popover(("pop", i), &mut self.popovers[i]).trigger(&t.0).placement(placement, 6.0).modal(self.modal_popover).show(
                             &ctx,
                             |ui, parts| {
-                                egui::Frame::popup(ui.style()).inner_margin(Margin::same(10)).show(ui, |ui| {
+                                theme::popup_frame(ui).inner_margin(Margin::same(10)).show(ui, |ui| {
                                     parts.title(ui, format!("Popover {}", name.to_lowercase()), |ui| ui.strong(format!("Popover {}", name.to_lowercase())));
                                     ui.label("Anchored; flips to stay on screen.");
                                     parts.close(ui, "Close", |ui, st| button_face(ui, st, "Close"));
@@ -853,18 +863,23 @@ impl Gallery {
                 });
             });
             card(ui, "Placements", "Flips at the window's edge.", |ui| {
-                ui.horizontal(|ui| {
-                    for (name, placement) in [("Top", Placement::TOP), ("Bottom", Placement::BOTTOM), ("Left", Placement::LEFT), ("Right", Placement::RIGHT)] {
+                egui::Grid::new("tooltip-placements").spacing(Vec2::splat(6.0)).show(ui, |ui| {
+                    for (i, (name, placement)) in
+                        [("Top", Placement::TOP), ("Bottom", Placement::BOTTOM), ("Left", Placement::LEFT), ("Right", Placement::RIGHT)].into_iter().enumerate()
+                    {
                         let r = Button::new(name).show(ui, |ui, st| button_face(ui, st, name)).response;
                         let tip = format!("Placed {}", name.to_lowercase());
                         Tooltip::new(tip.as_str()).placement(placement, 6.0).show(&ctx, &r, |ui, _| tip_look(ui, &tip));
+                        if i % 2 == 1 {
+                            ui.end_row();
+                        }
                     }
                 });
             });
             card(ui, "Hoverable", "Move onto the tooltip: it stays (WCAG 1.4.13).", |ui| {
                 let r = Button::new("Shipping info").show(ui, |ui, st| button_face(ui, st, "Shipping info")).response;
                 Tooltip::new("Free shipping on orders over $50. Returns within 30 days.").show(&ctx, &r, |ui, _| {
-                    egui::Frame::popup(ui.style()).show(ui, |ui| {
+                    theme::popup_frame(ui).show(ui, |ui| {
                         ui.set_max_width(220.0);
                         ui.label("Free shipping on orders over $50. Returns within 30 days.");
                     });
@@ -991,6 +1006,8 @@ impl Gallery {
     }
 
     fn combobox(&mut self, ui: &mut Ui, log: &mut Vec<String>) {
+        // The input's width (egui's default, 280, is wider than a card in a narrow window).
+        ui.spacing_mut().text_edit_width = 220.0;
         let fruits: Vec<Item<u32>> =
             ["Apple", "Apricot", "Banana", "Blueberry", "Cherry", "Grape", "Kiwi", "Lemon", "Mango", "Orange", "Peach", "Pear", "Plum"]
                 .iter()
@@ -1020,7 +1037,7 @@ impl Gallery {
 
 fn cards(ui: &mut Ui, add: impl FnOnce(&mut Ui)) {
     ui.horizontal_wrapped(|ui| {
-        ui.spacing_mut().item_spacing = Vec2::new(12.0, 12.0);
+        ui.spacing_mut().item_spacing = Vec2::new(16.0, 16.0);
         add(ui);
     });
 }
@@ -1031,19 +1048,19 @@ fn card(ui: &mut Ui, title: &str, note: &str, add: impl FnOnce(&mut Ui)) {
     // A wrapping layout wraps only after an item is drawn, so a card would overflow the panel:
     // start a new row first when this one won't fit (width + margins + stroke).
     // In a narrow window a card shrinks to the column instead.
-    let chrome = 2.0 * 12.0 + 2.0;
+    let chrome = 2.0 * 16.0 + 2.0;
     let width = CARD_WIDTH.min(ui.max_rect().width() - chrome).max(120.0);
     if ui.available_size_before_wrap().x < width + chrome && ui.cursor().min.x > ui.max_rect().left() + 1.0 {
         ui.end_row();
     }
-    egui::Frame::group(ui.style()).inner_margin(Margin::same(12)).corner_radius(6).show(ui, |ui| {
+    theme::card_frame(ui).show(ui, |ui| {
         ui.set_width(width);
         ui.vertical(|ui| {
-            ui.strong(title);
+            ui.label(theme::strong(title).size(15.0));
             if !note.is_empty() {
                 ui.label(RichText::new(note).weak().small());
             }
-            ui.add_space(6.0);
+            ui.add_space(10.0);
             add(ui);
         });
     });
@@ -1073,7 +1090,7 @@ fn face(ui: &Ui, hovered: bool, pressed: bool, focused: bool, focus_visible: boo
     if on {
         fill = ui.visuals().selection.bg_fill;
     }
-    egui::Frame::new().inner_margin(Margin::symmetric(10, 5)).corner_radius(CornerRadius::same(4)).fill(fill).stroke(wireframe::stroke(
+    egui::Frame::new().inner_margin(Margin::symmetric(10, 5)).corner_radius(CornerRadius::same(6)).fill(fill).stroke(wireframe::stroke(
         ui,
         hovered,
         focused,
@@ -1118,16 +1135,20 @@ fn trigger(ui: &mut Ui, label: &str) -> (egui::Response, bool) {
 fn nav_look(ui: &mut Ui, st: &TabState, label: &str) {
     let c = &st.control;
     let fill = if st.selected {
-        ui.visuals().selection.bg_fill
+        theme::ACCENT.gamma_multiply(if ui.visuals().dark_mode { 0.28 } else { 0.14 })
     } else if c.hovered {
         ui.visuals().widgets.hovered.weak_bg_fill
     } else {
         Color32::TRANSPARENT
     };
     let stroke = if c.focus_visible { wireframe::stroke(ui, false, true, true, false) } else { Stroke::NONE };
-    egui::Frame::new().inner_margin(Margin::symmetric(10, 6)).corner_radius(4).fill(fill).stroke(stroke).show(ui, |ui| {
+    egui::Frame::new().inner_margin(Margin::symmetric(10, 6)).corner_radius(6).fill(fill).stroke(stroke).show(ui, |ui| {
         ui.set_width(170.0);
-        ui.label(label);
+        if st.selected {
+            ui.label(theme::strong(label));
+        } else {
+            ui.label(label);
+        }
     });
 }
 
@@ -1210,7 +1231,7 @@ fn menu_trigger_look(ui: &mut Ui, st: &MenuButtonState, label: &str) {
 }
 
 fn menu_frame(ui: &mut Ui, add: impl FnOnce(&mut Ui)) {
-    egui::Frame::popup(ui.style()).inner_margin(Margin::same(4)).show(ui, |ui| {
+    theme::popup_frame(ui).inner_margin(Margin::same(4)).show(ui, |ui| {
         ui.set_min_width(180.0);
         add(ui);
     });
@@ -1242,7 +1263,7 @@ fn stepper_look(ui: &mut Ui, st: &StepperState, label: &str) {
 
 /// A tooltip's look: the same words as its accessible text.
 fn tip_look(ui: &mut Ui, text: &str) {
-    egui::Frame::popup(ui.style()).inner_margin(Margin::symmetric(8, 4)).show(ui, |ui| {
+    theme::popup_frame(ui).inner_margin(Margin::symmetric(8, 4)).show(ui, |ui| {
         ui.label(text);
     });
 }

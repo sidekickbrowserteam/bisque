@@ -817,6 +817,7 @@ The demo app as an integration test: every component on one screen, the tree lin
 | GA7 | Locale and theme switches on three pages | ours | `theme_and_locale_switch_without_breaking_anything` |
 | GA8 | Random keys and clicks on every page | ours | `random_input_on_every_page_keeps_the_tree_valid` |
 | GA9 | No control under the side panels at 1180, 900, 760 px | ours | `no_control_hides_under_the_side_panels_at_any_width` |
+| GA11 | The theme: Inter first, semibold headings, the accent in both palettes (0021) | ours | `the_theme_installs_inter_headings_and_both_palettes` |
 
 ## Phase 2, group 5, step 1: MenuButton and Menu (0020)
 
