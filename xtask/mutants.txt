@@ -498,3 +498,55 @@ file: xtask/src/mutants.rs
         [(a, b)] => Ok(format!("{}{}{}", &source[..*a], new.trim(), &source[*b..])),
 --- new
         [(a, b), ..] => Ok(format!("{}{}{}", &source[..*a], new.trim(), &source[*b..])),
+
+## group: every-frame
+## about: Valid trees on every frame (0014: the probe's AccessKit panic)
+## tests: -p bisque-ui -p bisque-test --test every_frame --test combobox --test screen_reader --test driver --test lint
+
+### input controls a list that isn't there yet
+file: crates/bisque-ui/src/combobox.rs
+--- old
+            if open && listbox_exposed {
+                n.push_controlled(listbox_id.accesskit_id());
+            }
+            match active {
+--- new
+            if open {
+                n.push_controlled(listbox_id.accesskit_id());
+            }
+            match active {
+
+### button controls a list that isn't there yet
+file: crates/bisque-ui/src/combobox.rs
+--- old
+            if open && listbox_exposed {
+                // APG: the button controls the list too.
+--- new
+            if open {
+                // APG: the button controls the list too.
+
+### the list counts as exposed during its sizing pass
+file: crates/bisque-ui/src/combobox.rs
+--- old
+listbox_exposed = !ui.is_sizing_pass() && ui.is_visible();
+--- new
+listbox_exposed = true;
+
+### lint: dangling controls not reported
+file: crates/bisque-test/src/lint.rs
+--- old
+            if !ids.contains(id) {
+                report(Rule::Controls, format!("`controls` points at a missing node {id:?} (AccessKit panics on this): {}", what()));
+            }
+--- new
+
+### driver lints only the settled frame
+file: crates/bisque-test/src/driver.rs
+--- old
+        for _ in 0..Self::MAX_FRAMES {
+            self.h.step();
+            self.check();
+--- new
+        let _ = self.h.run_ok();
+        self.check();
+        for _ in 0..0 {

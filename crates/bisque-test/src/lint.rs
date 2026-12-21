@@ -99,6 +99,15 @@ impl Lint {
     /// The problems in the tree under `root`.
     pub fn check(&self, root: &AccessKitNode<'_>) -> Vec<Problem> {
         let mut problems = Vec::new();
+        // Every node id in the tree, hidden ones included: relations may point at them. Read
+        // relations against this set, never through `NodeRef::controls()`, which panics on a
+        // missing target (and so would crash a screen reader's adapter, see 0014).
+        let mut ids = std::collections::HashSet::new();
+        let mut all = vec![*root];
+        while let Some(n) = all.pop() {
+            ids.insert(n.locate().0);
+            all.extend(n.children());
+        }
         let mut targets = Vec::new();
         let mut stack = vec![*root];
         while let Some(node) = stack.pop() {
@@ -112,7 +121,7 @@ impl Lint {
                 continue;
             }
             stack.extend(node.children());
-            self.check_node(&node, &mut problems);
+            self.check_node(&node, &ids, &mut problems);
             if self.target_size.is_some() && is_target(&node) {
                 if let Some(b) = node.bounding_box() {
                     targets.push((b, describe(&node)));
@@ -136,7 +145,7 @@ impl Lint {
         }
     }
 
-    fn check_node(&self, node: &AccessKitNode<'_>, problems: &mut Vec<Problem>) {
+    fn check_node(&self, node: &AccessKitNode<'_>, ids: &std::collections::HashSet<egui::accesskit::NodeId>, problems: &mut Vec<Problem>) {
         let data = node.data();
         let role = node.role();
         let what = || describe(node);
@@ -148,8 +157,17 @@ impl Lint {
         if interactive && !named && !name_optional {
             report(Rule::Name, format!("no accessible name: {}", what()));
         }
-        if node.controls().count() != data.controls().len() {
-            report(Rule::Controls, format!("`controls` points at a missing node: {}", what()));
+        for id in data.controls() {
+            if !ids.contains(id) {
+                report(Rule::Controls, format!("`controls` points at a missing node {id:?} (AccessKit panics on this): {}", what()));
+            }
+        }
+        for (relation, targets) in [("labelled_by", data.labelled_by()), ("described_by", data.described_by())] {
+            for id in targets {
+                if !ids.contains(id) {
+                    report(Rule::Controls, format!("`{relation}` points at a missing node {id:?}: {}", what()));
+                }
+            }
         }
         if let Some(id) = data.active_descendant() {
             match node.active_descendant() {

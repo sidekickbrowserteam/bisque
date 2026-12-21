@@ -145,7 +145,7 @@ fn run_one(m: &Mutant) -> Outcome {
     if let Err(e) = fs::write(&path, planted) {
         return Outcome::Stale(format!("can't write {}: {e}", m.file));
     }
-    let mut args = vec!["test".to_owned(), "--offline".into(), "--profile".into(), "fast".into()];
+    let mut args = vec!["test".to_owned(), "--offline".into(), "--no-fail-fast".into(), "--profile".into(), "fast".into()];
     args.extend(m.tests.iter().cloned());
     let out = Command::new(std::env::var("CARGO").unwrap_or_else(|_| "cargo".into())).args(&args).current_dir(&root).output();
     let Ok(out) = out else { return Outcome::CompileError };

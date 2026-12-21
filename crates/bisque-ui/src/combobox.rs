@@ -343,6 +343,11 @@ where
 
         // The popup.
         let mut option_events: Vec<Event<K>> = Vec::new();
+        // Whether the listbox node is in this frame's tree. A new Area's first frame is an
+        // invisible sizing pass that egui doesn't expose, so the list can be open but not there
+        // yet; pointing `controls` or `active_descendant` at it then makes AccessKit's platform
+        // adapter panic (0014).
+        let mut listbox_exposed = false;
         if m.is_open() {
             let scroll_to = fx.iter().rev().find_map(|e| match e {
                 Effect::ScrollIntoView(k) => Some(k.clone()),
@@ -376,6 +381,7 @@ where
                 ui.set_min_size(popup_rect.size());
                 ui.set_max_width(popup_rect.width());
                 look.popup(ui, popup_rect);
+                listbox_exposed = !ui.is_sizing_pass() && ui.is_visible();
                 let listbox = ui.interact(popup_rect, listbox_id, Sense::hover());
                 crate::a11y(&ctx, listbox_id, |n| {
                     n.set_role(Role::ListBox);
@@ -499,7 +505,7 @@ where
 
         // Accessibility: the input is an editable combobox.
         let open = m.is_open();
-        let active = m.highlighted().filter(|_| open).map(|k| listbox_id.with(k).accesskit_id());
+        let active = m.highlighted().filter(|_| open && listbox_exposed).map(|k| listbox_id.with(k).accesskit_id());
         crate::a11y(&ctx, input_id, |n| {
             n.set_role(Role::EditableComboBox);
             n.set_label(self.label.as_str());
@@ -510,7 +516,7 @@ where
                 n.set_disabled();
             }
             n.add_action(if open { accesskit::Action::Collapse } else { accesskit::Action::Expand });
-            if open {
+            if open && listbox_exposed {
                 n.push_controlled(listbox_id.accesskit_id());
             }
             match active {
@@ -522,7 +528,7 @@ where
             n.set_role(Role::Button);
             n.set_label(locale.text().show_suggestions().into_owned());
             n.set_expanded(open);
-            if open {
+            if open && listbox_exposed {
                 // APG: the button controls the list too.
                 n.push_controlled(listbox_id.accesskit_id());
             }

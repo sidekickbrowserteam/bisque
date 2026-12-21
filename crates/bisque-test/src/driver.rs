@@ -102,12 +102,26 @@ impl<'a, S> User<'a, S> {
         self.sr.observe(&node);
     }
 
-    /// Run frames until idle (bounded by the harness's step limit), then lint and listen.
+    /// Run frames until idle, linting and listening after **every** frame, not only the last:
+    /// a screen reader's adapter reads each update, and AccessKit panics on some invalid
+    /// trees (0014). Idle is kittest's rule: no immediate repaint and no extra pass asked for.
+    /// Bounded at [`User::MAX_FRAMES`] (animations keep asking).
     #[track_caller]
     pub fn settle(&mut self) {
-        let _ = self.h.run_ok();
-        self.check();
+        for _ in 0..Self::MAX_FRAMES {
+            self.h.step();
+            self.check();
+            let out = self.h.output();
+            let wants_repaint = out.viewport_output.get(&egui::ViewportId::ROOT).is_some_and(|v| v.repaint_delay.is_zero());
+            let multipass = out.platform_output.num_completed_passes > 1;
+            if !wants_repaint && !multipass {
+                break;
+            }
+        }
     }
+
+    /// The most frames one [`settle`](Self::settle) runs.
+    pub const MAX_FRAMES: usize = 8;
 
     /// Exactly `n` frames, each linted and listened to (for animations and timers).
     #[track_caller]

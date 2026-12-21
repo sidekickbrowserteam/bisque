@@ -1,0 +1,151 @@
+//! Every single frame, not only settled ones, must give a valid tree: a screen reader's adapter
+//! reads each update as it comes, and AccessKit panics on some invalid trees (a `controls`
+//! relation to a node that isn't there crashed `bisque-probe`, see 0014). These tests step one
+//! frame at a time through the probe's sequence and other ways to open and close things, and
+//! lint after each frame.
+
+use bisque_ui::wireframe::Wireframe;
+use bisque_ui::{Button, Checkbox, Combobox, Item, Overlay};
+use egui::accesskit::{Action, ActionRequest, Role};
+use egui::{Event, Key, Modifiers, PointerButton};
+use egui_kittest::kittest::{NodeT, Queryable};
+use egui_kittest::Harness;
+
+#[derive(Default)]
+struct S {
+    wifi: bool,
+    dialog: bool,
+    alert: bool,
+    fruit: Option<&'static str>,
+}
+
+fn button(ui: &mut egui::Ui, label: &str) -> bool {
+    Button::new(label)
+        .show(ui, |ui, _| {
+            egui::Frame::new().inner_margin(6).show(ui, |ui| ui.label(label));
+        })
+        .pressed
+        .is_some()
+}
+
+fn fixture(ui: &mut egui::Ui, s: &mut S) {
+    let ctx = ui.ctx().clone();
+    let items = [Item::new("apple", "Apple"), Item::new("banana", "Banana"), Item::new("blueberry", "Blueberry").disabled(true), Item::new("cherry", "Cherry")];
+    ui.horizontal(|ui| {
+        if button(ui, "Settings") {
+            s.dialog = true;
+        }
+        if button(ui, "Delete file") {
+            s.alert = true;
+        }
+    });
+    Checkbox::new(&mut s.wifi, "Wi-Fi").show(ui, |ui, _| ui.label("Wi-Fi"));
+    Combobox::new("Fruit", &items, &mut s.fruit).show(ui, &mut Wireframe);
+    let mut open = s.dialog;
+    Overlay::dialog("settings", &mut open).label("Settings").description("Changes apply at once.").show(&ctx, |ui, _| {
+        button(ui, "Dark mode");
+        if button(ui, "Close") {
+            s.dialog = false;
+        }
+    });
+    s.dialog &= open;
+    let mut open = s.alert;
+    Overlay::alert_dialog("delete", &mut open).label("Delete file?").description("This can't be undone.").show(&ctx, |ui, _| {
+        if button(ui, "Cancel") {
+            s.alert = false;
+        }
+        if button(ui, "Delete") {
+            s.alert = false;
+        }
+    });
+    s.alert &= open;
+}
+
+/// Lint the tree as it is now; panic with the frame number.
+fn lint(h: &Harness<'_, S>, frame: usize, what: &str) {
+    let problems = bisque_test::Lint::default().check(&h.root().accesskit_node());
+    assert!(
+        problems.is_empty(),
+        "{what}, frame {frame}: {:?}\n{}",
+        problems.iter().map(ToString::to_string).collect::<Vec<_>>(),
+        bisque_test::tree(&h.root().accesskit_node())
+    );
+}
+
+/// Step `n` frames one by one, linting each.
+fn frames(h: &mut Harness<'_, S>, n: usize, what: &str) {
+    for f in 0..n {
+        h.step();
+        lint(h, f, what);
+    }
+}
+
+fn harness() -> Harness<'static, S> {
+    let h = Harness::builder().with_size(egui::vec2(460.0, 360.0)).build_ui_state(fixture, S::default());
+    bisque_ui::install(&h.ctx);
+    h
+}
+
+fn at(h: &mut Harness<'_, S>, role: Role, name: &str, action: Action) {
+    let node = h.get_by_role_and_label(role, name).accesskit_node().locate();
+    h.event(Event::AccessKitActionRequest(ActionRequest { action, target_node: node.0, target_tree: node.1, data: None }));
+}
+
+#[test]
+fn the_first_frames_are_valid() {
+    let mut h = harness();
+    frames(&mut h, 6, "start");
+}
+
+#[test]
+fn the_probe_sequence_is_valid_on_every_frame() {
+    let mut h = harness();
+    frames(&mut h, 4, "start");
+    at(&mut h, Role::CheckBox, "Wi-Fi", Action::Click);
+    frames(&mut h, 4, "toggle");
+    at(&mut h, Role::EditableComboBox, "Fruit", Action::Expand);
+    frames(&mut h, 6, "expand");
+    at(&mut h, Role::EditableComboBox, "Fruit", Action::Collapse);
+    frames(&mut h, 6, "collapse");
+    at(&mut h, Role::Button, "Settings", Action::Click);
+    frames(&mut h, 6, "open dialog");
+    at(&mut h, Role::Button, "Delete file", Action::Click);
+    frames(&mut h, 4, "page under modal");
+    at(&mut h, Role::Button, "Close", Action::Click);
+    frames(&mut h, 6, "close dialog");
+    at(&mut h, Role::Button, "Delete file", Action::Click);
+    frames(&mut h, 6, "open alert");
+    at(&mut h, Role::Button, "Delete", Action::Click);
+    frames(&mut h, 6, "close alert");
+}
+
+#[test]
+fn every_way_of_opening_the_combobox_is_valid_on_every_frame() {
+    // Typing, Down, Alt+Down, the trigger, then closing by Escape, Enter, Tab and outside.
+    let mut h = harness();
+    frames(&mut h, 3, "start");
+    let input = h.get_by_role(Role::EditableComboBox).rect().center();
+    let trigger = h.get_by_role_and_label(Role::Button, "Show suggestions").rect().center();
+    let click = |h: &mut Harness<'_, S>, pos: egui::Pos2, what: &str| {
+        h.event(Event::PointerMoved(pos));
+        h.event(Event::PointerButton { pos, button: PointerButton::Primary, pressed: true, modifiers: Modifiers::NONE });
+        frames(h, 2, what);
+        h.event(Event::PointerButton { pos, button: PointerButton::Primary, pressed: false, modifiers: Modifiers::NONE });
+        frames(h, 4, what);
+    };
+    click(&mut h, input, "focus input");
+    h.event(Event::Text("b".into()));
+    frames(&mut h, 4, "typing opens");
+    h.key_press(Key::Escape);
+    frames(&mut h, 4, "escape");
+    h.key_press(Key::ArrowDown);
+    frames(&mut h, 4, "down opens");
+    h.key_press(Key::Enter);
+    frames(&mut h, 4, "enter chooses");
+    h.key_press_modifiers(Modifiers::ALT, Key::ArrowDown);
+    frames(&mut h, 4, "alt+down opens");
+    h.key_press(Key::Tab);
+    frames(&mut h, 4, "tab away");
+    click(&mut h, trigger, "trigger opens");
+    click(&mut h, egui::pos2(440.0, 340.0), "outside closes");
+}

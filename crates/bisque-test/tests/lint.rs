@@ -200,3 +200,17 @@ proptest::proptest! {
         }
     }
 }
+
+#[test]
+fn dangling_relations_are_reported_without_panicking() {
+    // AccessKit's `NodeRef::controls()` unwraps each target; the lint must not, and must say
+    // what would crash a screen reader's adapter (0014).
+    let p = lint_of(|n| {
+        n.set_role(Role::Button);
+        n.set_label("Open");
+        n.push_controlled(egui::accesskit::NodeId(0xDEAD));
+        n.push_described_by(egui::accesskit::NodeId(0xBEEF));
+    });
+    assert!(p.iter().any(|x| x.contains("`controls` points at a missing node")), "{p:?}");
+    assert!(p.iter().any(|x| x.contains("`described_by` points at a missing node")), "{p:?}");
+}

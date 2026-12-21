@@ -175,6 +175,33 @@ fn the_driver_lints_every_step() {
 }
 
 #[test]
+#[should_panic(expected = "accessibility problems")]
+fn the_driver_lints_frames_in_between_too() {
+    // Broken for exactly one frame, then fine: only per-frame linting sees it (0014: the
+    // probe's crash came from such a frame).
+    let h = Harness::builder().with_accessibility_check(false).build_ui_state(
+        |ui, glitch: &mut u8| {
+            let r = ui.allocate_response(egui::vec2(20.0, 20.0), egui::Sense::click());
+            let broken = *glitch == 1;
+            ui.ctx().accesskit_node_builder(r.id, move |n| {
+                n.set_role(Role::Button);
+                if !broken {
+                    n.set_label("OK");
+                }
+            });
+            if *glitch > 0 {
+                *glitch -= 1;
+                ui.ctx().request_repaint();
+            }
+        },
+        0u8,
+    );
+    let mut u = User::new(h);
+    *u.state_mut() = 2;
+    u.settle();
+}
+
+#[test]
 fn unchecked_skips_the_lint() {
     // kittest's own name check is off: the kit's lint is what's under test.
     let h = Harness::builder().with_accessibility_check(false).build_ui(|ui| {

@@ -45,6 +45,10 @@ Unit tests are not enough. Every step also ships, in the same commit:
 - **egui's context lock is not re-entrant:** don't call `Response`/`Context` methods inside
   `ctx.input/data/memory` closures. Read values first.
 - Every component writes its full AccessKit semantics and handles AccessKit actions as events.
+- **Every frame's tree must be valid, not only the settled one.** Relations (`controls`,
+  `active_descendant`, `labelled_by`, `described_by`) point only at nodes in the same frame's tree:
+  AccessKit unwraps them, and the app crashes under a screen reader otherwise (0014). Watch egui's
+  sizing passes: a new `Area` exposes nothing on its first frame.
 - egui tests query by role and name and call `bisque_test::assert_accessible` after every step.
   Check real keyboard focus with `ctx.memory().focused()`; AccessKit reports the active descendant as focused.
 

@@ -281,6 +281,16 @@ Each session has a speech snapshot in `bisque-ui/tests/snapshots/`, and its key 
 | DR2 | An ambiguous or missing name fails with the candidates and the tree; an unreachable `tab_to` fails instead of looping | `an_ambiguous_name…`, `a_missing_name…`, `tab_to_something_unreachable…` |
 | DR3 | Held keys with repeats; taps (and a mouse is a mouse again after a tap); drags; AT actions | `a_held_arrow…`, `a_tap_outside…`, `after_a_tap_the_mouse…`, `a_drag_out_of_a_dialog…`, `screen_reader_actions…` |
 | DR4 | Every step is linted; `new_unchecked` skips the lint | `the_driver_lints_every_step`, `unchecked_skips_the_lint` |
+| DR5 | Every frame in between is linted too, not only the settled one | `the_driver_lints_frames_in_between_too` |
+| LT12 | Dangling `controls`, `labelled_by` and `described_by` are reported without calling AccessKit's panicking accessor | `dangling_relations_are_reported_without_panicking` |
+
+### Every frame is a valid tree (0014)
+
+| ID | Case | Test |
+|---|---|---|
+| EF1 | The first frames of the probe fixture are valid | `the_first_frames_are_valid` |
+| EF2 | The probe's whole sequence (toggle, expand, collapse, dialog, modal, alert) is valid on every frame | `the_probe_sequence_is_valid_on_every_frame` |
+| EF3 | Every way of opening and closing the combobox is valid on every frame: typing, Down, Alt+Down, the trigger, Escape, Enter, Tab, outside | `every_way_of_opening_the_combobox…` |
 
 ## Local gate and platform probe (step 8)
 
