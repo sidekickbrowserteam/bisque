@@ -1,6 +1,28 @@
 //! Plain geometry for the core: rectangles and per-side values, in logical points.
 //! The egui layer converts to and from `egui::Rect`.
 
+/// A point in logical points. Y grows downwards.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Point {
+    /// Horizontal position.
+    pub x: f32,
+    /// Vertical position.
+    pub y: f32,
+}
+
+impl Point {
+    /// The point `(x, y)`.
+    pub const fn new(x: f32, y: f32) -> Self {
+        Self { x, y }
+    }
+
+    /// Squared distance to `other`.
+    pub fn distance_sq(self, other: Point) -> f32 {
+        let (dx, dy) = (self.x - other.x, self.y - other.y);
+        dx * dx + dy * dy
+    }
+}
+
 /// A rectangle given by its top-left corner and size. Y grows downwards.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Rect {
@@ -44,6 +66,16 @@ impl Rect {
             Axis::X => self.width,
             Axis::Y => self.height,
         }
+    }
+
+    /// Does the rectangle contain `p` (edges included)?
+    pub fn contains(&self, p: Point) -> bool {
+        p.x >= self.x && p.x <= self.right() && p.y >= self.y && p.y <= self.bottom()
+    }
+
+    /// The point of the rectangle closest to `p` (`p` itself when inside).
+    pub fn clamp(&self, p: Point) -> Point {
+        Point::new(p.x.clamp(self.x, self.right().max(self.x)), p.y.clamp(self.y, self.bottom().max(self.y)))
     }
 
     /// Does this rectangle lie inside `other` (edges may touch)? A tolerance absorbs float error.

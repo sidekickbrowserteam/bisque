@@ -83,6 +83,38 @@ Files: `bp` = `bisque-ui/tests/battle_press.rs`, `bc` = `bisque-ui/tests/battle_
 | X5 | Escape to the top layer only; outside press rules with modal blocking | Radix, FUI | `layer::tests` |
 | X6 | Focus contain/restore/auto focus/tab out | RA FocusScope | `focus_scope::tests` |
 
+## Hover intent and announcer (core, step 4)
+
+Files: `h` = `bisque-core/src/hover/tests.rs`, `bh` = `bisque-core/tests/battle_hover.rs`,
+`an` = unit tests in `bisque-core/src/announce.rs`.
+
+| ID | Requirement | Source | Test |
+|---|---|---|---|
+| H1 | Open/close delays fire exactly; leaving before the open delay cancels it; returning during the close delay keeps it | FUI useHover | h `delay_open_waits_exactly`, `leaving_before_the_open_delay…`, `delay_close…`, `coming_back…` |
+| H2 | `rest`: opens once the pointer rests, jitter ignored; with a delay, whichever first | FUI | h `rest_*` |
+| H3 | Touch opens at once; `mouse_only` ignores touch (tooltips) | FUI, Radix | h `touch_opens_at_once…` |
+| H4 | Trough keeps it open, also standing still; leaving away from the popup closes at once | Base UI | h `base_ui_keeps_open…`, `base_ui_standing_still…`, `base_ui_closes_when_moving_away…`, bh `leaving_away…` |
+| H5 | Inside the diagonal area stays open, just outside closes | Base UI | h `base_ui_stays_open_inside_the_diagonal…` |
+| H6 | Standing still or moving slowly in the area closes (40 ms, 0.1 px/ms) | Base UI | h `base_ui_closes_after_the_intent_timeout`, `moving_slowly…`, bh `stopping_in_the_open_closes_soon` |
+| H7 | A nested child open keeps the parent open | Base UI | h `base_ui_does_not_close_while_a_nested_child_is_open` |
+| H8 | After landing, leaving the popup closes | Base UI | h `after_landing…` |
+| H9 | Any straight move from the trigger into the popup never closes it (any geometry, frame rate 30–240 Hz, 0.3–4 px/ms) | own | bh `a_straight_move_into_the_popup_never_closes_it` (3000 cases; 100k checked once) |
+| H10 | Diagonal move to a submenu across siblings: stays open, siblings don't take the highlight | Radix Menu | h `radix_diagonal…`, bh `diagonal_moves_to_a_submenu…` (4 frame rates × 3 speeds × 3 targets) |
+| H11 | Moving down the menu instead closes the submenu | Radix | bh `moving_down_the_menu_instead…` |
+| H12 | Hoverable, persistent tooltip content | WCAG 1.4.13 | h `wcag_1_4_13_hoverable…` |
+| H13 | Dismissed (Escape) content doesn't return until the pointer leaves, also with `rest` | WCAG 1.4.13 | h `wcag_1_4_13_dismissed…` (2) |
+| H14 | Opened by click/keyboard: hover doesn't close it | FUI | h `opened_by_click…` |
+| H15 | Repaints without movement aren't slow movement; a 200 ms hitch while moving doesn't close | egui | h `frames_without_movement…`, `a_stalled_frame…` |
+| H16 | A frame that jumps past the trigger's edge uses the crossing point | egui | h `a_frame_that_jumps_past_the_edge…` |
+| H17 | Deadlines always in the future (no busy repaint loop), none when idle; effects alternate; settles closed when the pointer leaves | own | h `deadlines_are_cleared…`, bh `storms_keep_the_machine_sane` |
+| H18 | Delay group: instant while warm, previous closes at once, at most one open; timeout window | FUI, Base UI, RA | h `floating_ui_*`, bh `a_delay_group…`, `sweeping_across_a_toolbar…` |
+| H19 | Update cost < 2 µs (measured ~70 ns) | own | bh `hover_updates_are_cheap` |
+| A1 | Polite and assertive regions; cleared after 7 s | RA LiveAnnouncer | an `announces_into…`, `react_aria_clears…` |
+| A2 | The same message twice is spoken twice (the name changes) | AccessKit | an `the_same_message_twice…` |
+| A3 | Only the latest batch is shown: nothing read twice; same-frame messages together | AccessKit | an `a_later_message_replaces…`, `messages_in_one_frame…` |
+| A4 | Floods bounded (last 3), 200k announcements < 500 ms | own | an `a_flood…`, bh `announcing_is_cheap…` |
+| A5 | Never stale text, revision bumps with every change, deadlines in the future | own | bh `the_announcer_stays_clean` |
+
 ## Lint (`bisque_test::assert_accessible`, run after every frame in the battle tests)
 
 Interactive nodes have names (scrollbars excepted: ARIA doesn't require one), `controls` and

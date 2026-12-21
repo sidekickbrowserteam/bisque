@@ -16,6 +16,18 @@ SPIKE.md and docs/changes/.
 - Commit messages follow `.gitmessage`: subject `<area>: <what>`, then What, Why, How, Tested, Record.
 - Ported tests and logic: add a row to PORTED.md and cite the source test in a comment; keep NOTICE current.
 
+## Battle testing (required, every step)
+Unit tests are not enough. Every step also ships, in the same commit:
+- **Standards cases**: WCAG 2.2 / APG / React Aria / Radix / Base UI / Floating UI behaviors and
+  their ported tests; platform conventions (Windows, macOS, GTK).
+- **egui hazards**: several events per frame, repaints without input, stalled frames, multi-pass
+  frames, same-label ids, keys the app must still see, layers on top, 2x scale, IME.
+- **Stress**: fast repeated input, held keys (auto-repeat), mashing, random storms (no panic,
+  nothing stuck, lint clean), time budgets on large inputs.
+- **Properties/fuzz** (proptest) for every machine's invariants.
+- **Planted bugs**: break the new code on purpose (or stash the fix) and check the new tests fail.
+- A row per requirement in `spec/test-matrix.md`; bugs found are listed in the record.
+
 ## Code rules
 - `bisque-core` never depends on egui. Machines are sans-IO: events in, effects out, time passed in.
 - Never use `Response::clicked()` for activation; use `press::drive` (activation on release, no repeats).

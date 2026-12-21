@@ -1,0 +1,9 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 1e6d8f58dbc36b4b35a4562aef1832efc89832bf21967cff751aef54eb95f781 # shrinks to side = Top, rw = 10.0, rh = 10.0, fw = 20.0, fh = 344.73538, gap = 0.0, offset = -101.659584, u = 0.02, tx = 0.02, ty = 0.02, speed = 0.3, dt = 0.004166666666666667
+cc 23a35656e2c409733acdedf51bdf4ad5bd7de70afbb4d3f2cd93b04c9fe0bf24 # shrinks to side = Right, gap = 8.882715, offset = 32.439823, u = 0.05, t = 0.05, dt = 0.004166666666666667
+cc 0c38f7843f8bafe1a6d39659d91dc5993911f08514520a8fa9927d0465956916 # shrinks to side = Left, rw = 10.0, rh = 10.0, fw = 20.0, fh = 20.0, gap = 0.0, offset = 139.05208, u = 0.02, tx = 0.02, ty = 0.02, speed = 0.3, dt = 0.004166666666666667

@@ -244,7 +244,7 @@ Each phase has an **exit check**. We don't move on until it passes.
 7. ScrollArea, Tree, Grid/Table (virtualized), TagGroup
 8. Later: Calendar, DatePicker, ColorPicker, drag and drop
 
-Each component is **done** when every row for it in [`spec/keyboard.md`](spec/keyboard.md) has a test, its APG table is fully covered, its ported tests are green, the conformance suites pass, the a11y lint is clean, its tree and SR snapshots are reviewed, and its manual checklist has been run on NVDA + VoiceOver + Narrator.
+Each component is **done** when every row for it in [`spec/keyboard.md`](spec/keyboard.md) has a test, its APG table is fully covered, its ported tests are green, the conformance suites pass, the a11y lint is clean, its battle/stress/property tests are in `spec/test-matrix.md`, its tree and SR snapshots are reviewed, and its manual checklist has been run on NVDA + VoiceOver + Narrator.
 
 ### Phase 3: Platforms
 - Web: evaluate `egui-web-accesskit`, then adopt, contribute or build `bisque-web`. Use Playwright + axe-core + virtual-screen-reader on the mirrored DOM (D7).

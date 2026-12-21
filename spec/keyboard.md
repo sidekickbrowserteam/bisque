@@ -62,7 +62,7 @@ Tab/Shift+Tab: cycle **inside** the dialog (trap). Escape: close (alert dialog: 
 Escape: close, focus returns to the trigger. Tab: moves through its content; leaving it closes a non-modal popover.
 
 ### Tooltip 🔜 (2)
-Shown on keyboard focus of its trigger (and hover). Escape: hide it without moving focus.
+Shown on keyboard focus of its trigger (and hover). Escape: hide it without moving focus. Once hidden by Escape it stays hidden until the pointer leaves the trigger (WCAG 1.4.13; core ✅ `HoverIntent::set_open`).
 
 ### Menu button / Menu / Submenu 🔜 (2)
 On the button: Enter, Space, Down: open, focus first item. Up: open, focus last item.

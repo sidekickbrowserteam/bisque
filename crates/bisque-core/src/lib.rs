@@ -11,11 +11,13 @@
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
 
+pub mod announce;
 pub mod change;
 pub mod collection;
 pub mod combobox;
 pub mod focus_scope;
 pub mod geometry;
+pub mod hover;
 pub mod layer;
 pub mod modality;
 pub mod navigation;
@@ -27,7 +29,9 @@ pub mod typeahead;
 
 pub use change::Change;
 pub use collection::{Collection, Item, Section};
-pub use geometry::{Axis, Rect, Side, Sides};
+pub use announce::{Announcer, Politeness};
+pub use geometry::{Axis, Point, Rect, Side, Sides};
+pub use hover::{DelayGroup, HoverConfig, HoverIntent};
 pub use selection::{Selection, SelectionBehavior, SelectionConfig, SelectionMode};
 pub use typeahead::Typeahead;
 pub use focus_scope::{FocusScope, FocusScopeConfig};
