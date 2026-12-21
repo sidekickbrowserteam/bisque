@@ -2,7 +2,7 @@
 
 use bisque_core::press::PressConfig;
 use bisque_core::PointerType;
-use egui::{Response, Role, Sense, Ui, UiBuilder, WidgetInfo};
+use egui::{Response, Role, Ui, WidgetInfo};
 
 /// What a button looks like right now, for painting.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -59,33 +59,17 @@ impl Button {
 
     /// Lay out `content` as the button. The closure gets this frame's state.
     pub fn show<R>(self, ui: &mut Ui, content: impl FnOnce(&mut Ui, &ButtonState) -> R) -> ButtonOutput<R> {
-        let builder = UiBuilder::new().id_salt(("bisque::button", &self.label)).sense(Sense::click());
-        let disabled_now = self.disabled || !ui.is_enabled();
-        // Disabled before the response is made, so egui doesn't register it for Tab focus.
-        let builder = if disabled_now { builder.disabled() } else { builder };
-        let disabled = self.disabled || !ui.is_enabled();
-        let mut pressed = None;
-        let inner = ui.scope_builder(builder, |ui| {
-            if disabled {
-                ui.disable();
-            }
-            // The whole control is one target: text inside must not be selectable or clickable.
-            ui.style_mut().interaction.selectable_labels = false;
-            let response = ui.response();
-            crate::press::hold_focus(&response);
-            let press = crate::press::drive(&response, PressConfig::BUTTON.disabled(disabled));
-            pressed = press.activated;
-            let state = ButtonState {
-                hovered: crate::press::is_over(&response),
-                pressed: press.is_pressed,
-                focused: response.has_focus(),
-                focus_visible: response.has_focus() && crate::modality::focus_visible(ui.ctx()),
-                disabled,
-            };
-            content(ui, &state)
-        });
-        let response = inner.response;
-        response.widget_info(|| WidgetInfo::labeled(Role::Button, !disabled, &self.label));
-        ButtonOutput { response, pressed, inner: inner.inner }
+        let Button { label, disabled } = self;
+        let state = |c: crate::ControlState, _| ButtonState {
+            hovered: c.hovered,
+            pressed: c.pressed,
+            focused: c.focused,
+            focus_visible: c.focus_visible,
+            disabled: c.disabled,
+        };
+        let shown = crate::control::show(ui, ("bisque::button", label.clone()), disabled, true, PressConfig::BUTTON, state, content);
+        let enabled = !disabled && shown.response.enabled();
+        shown.response.widget_info(|| WidgetInfo::labeled(Role::Button, enabled, &label));
+        ButtonOutput { response: shown.response, pressed: shown.activated, inner: shown.inner }
     }
 }

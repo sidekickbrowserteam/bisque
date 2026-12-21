@@ -171,3 +171,102 @@ fn every_way_of_opening_the_combobox_is_valid_on_every_frame() {
     click(&mut h, trigger, "trigger opens");
     click(&mut h, egui::pos2(440.0, 340.0), "outside closes");
 }
+
+// --- Group 2 widgets: their relations (controls, labelled_by) must hold on every frame --------
+
+#[derive(Default)]
+struct G {
+    tab: Option<&'static str>,
+    faq: Vec<&'static str>,
+    open: bool,
+    bold: bool,
+}
+
+fn group2(ui: &mut egui::Ui, g: &mut G) {
+    use bisque_ui::{Accordion, Disclosure, Tabs, Toolbar};
+    let out = Tabs::new("Settings", &mut g.tab).show(ui, |list, ui| {
+        ui.horizontal(|ui| {
+            for (k, l) in [("a", "Alpha"), ("b", "Beta"), ("c", "Gamma")] {
+                list.tab(ui, k, l, false, |ui, _| {
+                    ui.label(l);
+                });
+            }
+        });
+    });
+    out.panel(ui, |ui, k| {
+        ui.label(format!("Panel {k}"));
+    });
+    let t = Disclosure::new("Details", &mut g.open).heading(2).trigger(ui, |ui, _| {
+        ui.label("Details");
+    });
+    t.panel(ui, |ui| {
+        ui.label("More");
+    });
+    Accordion::new("FAQ", &mut g.faq).show(ui, |acc, ui| {
+        for (k, l) in [("x", "One"), ("y", "Two")] {
+            acc.item(ui, k, l, false, |ui, _| {
+                ui.label(l);
+            })
+            .panel(ui, |ui| {
+                ui.label(format!("About {l}"));
+            });
+        }
+    });
+    Toolbar::new("Format").show(ui, |ui| {
+        ui.horizontal(|ui| {
+            ToggleButton::new(&mut g.bold, "Bold").show(ui, |ui, _| ui.label("Bold"));
+            Button::new("Cut").show(ui, |ui, _| ui.label("Cut"));
+        });
+    });
+}
+
+fn lint_g(h: &Harness<'_, G>, frame: usize, what: &str) {
+    let problems = bisque_test::Lint::default().check(&h.root().accesskit_node());
+    assert!(
+        problems.is_empty(),
+        "{what}, frame {frame}: {:?}\n{}",
+        problems.iter().map(ToString::to_string).collect::<Vec<_>>(),
+        bisque_test::tree(&h.root().accesskit_node())
+    );
+}
+
+fn frames_g(h: &mut Harness<'_, G>, n: usize, what: &str) {
+    for f in 0..n {
+        h.step();
+        lint_g(h, f, what);
+    }
+}
+
+fn at_g(h: &mut Harness<'_, G>, role: Role, name: &str, action: Action) {
+    let node = h.get_by_role_and_label(role, name).accesskit_node().locate();
+    h.event(Event::AccessKitActionRequest(ActionRequest { action, target_node: node.0, target_tree: node.1, data: None }));
+}
+
+#[test]
+fn group_2_widgets_are_valid_on_every_frame() {
+    let mut h = Harness::builder().with_size(egui::vec2(460.0, 480.0)).build_ui_state(group2, G::default());
+    bisque_ui::install(&h.ctx);
+    frames_g(&mut h, 4, "start");
+    at_g(&mut h, Role::Tab, "Beta", Action::Click);
+    frames_g(&mut h, 4, "tab click");
+    at_g(&mut h, Role::Tab, "Gamma", Action::Focus);
+    frames_g(&mut h, 3, "tab focus");
+    h.key_press(Key::ArrowRight);
+    frames_g(&mut h, 4, "tab arrow");
+    h.key_press(Key::End);
+    frames_g(&mut h, 4, "tab end");
+    at_g(&mut h, Role::Button, "Details", Action::Click);
+    frames_g(&mut h, 4, "disclosure open");
+    at_g(&mut h, Role::Button, "Details", Action::Click);
+    frames_g(&mut h, 4, "disclosure close");
+    at_g(&mut h, Role::Button, "One", Action::Click);
+    frames_g(&mut h, 4, "accordion open");
+    at_g(&mut h, Role::Button, "Two", Action::Click);
+    frames_g(&mut h, 4, "accordion switch");
+    at_g(&mut h, Role::Button, "Cut", Action::Focus);
+    frames_g(&mut h, 3, "toolbar focus");
+    h.key_press(Key::ArrowLeft);
+    frames_g(&mut h, 4, "toolbar arrow");
+    h.state_mut().tab = Some("zzz");
+    frames_g(&mut h, 4, "tab value from outside, invalid");
+}

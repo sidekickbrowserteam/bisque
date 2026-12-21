@@ -326,6 +326,10 @@ Run by the user. Results go to `target/probe-report.txt`.
 | P10 | A Switch is a UIA Button with AriaRole `switch` and the Toggle pattern | Core-AAM switch |
 | P11 | A RadioGroup is a UIA Group (`radiogroup`) of RadioButtons with positions; SelectionItem.Select() checks one and only one | Core-AAM radio |
 | P12 | A Link is a UIA Hyperlink: Invoke() follows it once, Value gives the URL | Core-AAM link |
+| P13 | Tabs are a UIA Tab (`tablist`) of TabItems with positions; SelectionItem.Select() picks one, IsSelected follows | Core-AAM tab |
+| P14 | A Toolbar is a UIA ToolBar (`toolbar`); Invoke on a button inside reaches the app once | Core-AAM toolbar |
+| P15 | A Disclosure trigger has the ExpandCollapse pattern: Collapsed, Expand() opens, Collapse() closes | Core-AAM `aria-expanded` |
+| P16 | A Separator is a UIA Separator | Core-AAM separator |
 
 ## Phase 2, group 1: ToggleButton, Switch, Link, RadioGroup (0015)
 
@@ -412,3 +416,118 @@ Base UI. See the record for where they disagree and which way we went.
 Every one of these tests runs through `User`, so every frame of every test is also linted (0014).
 Planted bugs: group `phase2-toggles` in `xtask/mutants.txt` (15).
 
+
+## Phase 2, group 2: Tabs, Toolbar, Disclosure, Accordion, Separator (0016)
+
+Sources: APG (tabs, toolbar, disclosure, accordion), React Aria (RAC, S1), Radix, Base UI,
+ariakit. The record lists where they disagree.
+
+### Roving focus (core)
+
+| ID | Case | Test |
+|---|---|---|
+| RV1 | Horizontal: Left/Right only | `horizontal_moves_with_left_and_right_only` |
+| RV2 | Vertical: Up/Down only, never swapped | `vertical_moves_with_up_and_down_only_and_never_swaps` |
+| RV3 | RTL swaps horizontal arrows | `rtl_swaps_horizontal_arrows` |
+| RV4 | Home/End skip disabled | `home_and_end_skip_disabled` |
+| RV5 | Stop and wrap at the ends, skipping disabled | `stop_and_wrap_at_the_ends_skipping_disabled` |
+| RV6 | Tab stop: focused, else preferred, else first enabled | `tab_stop_order` |
+
+### Tabs
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| TB1 | tablist named; tabs with selected and N of M; panel labelled by its tab; only the selected tab controls a panel | APG, Base UI | `semantics_tablist_tabs_and_panel` |
+| TB2 | Vertical tabs announce their orientation; horizontal doesn't | Base UI, RAC | `vertical_tabs_announce_their_orientation` |
+| TB3 | Nothing selected: the first enabled tab, set silently | Base UI | `nothing_selected_selects_the_first_enabled_tab` |
+| TB4 | An explicit disabled selection is kept but isn't the Tab stop | Base UI | `an_explicit_disabled_selection_is_honoured_but_is_not_the_tab_stop` |
+| TB5 | Removing the selected tab selects the first enabled | S1 | `removing_the_selected_tab_selects_the_first_enabled` |
+| TB6 | Tab: selected tab, then the panel, then out; Shift+Tab back onto the selected tab | APG, S1 | `tab_enters_on_the_selected_tab_then_goes_to_the_panel` |
+| TB7 | A panel can leave the Tab order | S1 | `a_panel_that_starts_with_a_control_can_leave_the_tab_order` |
+| TB8 | All tabs disabled: Tab goes to the panel | RAC, S1 | `when_every_tab_is_disabled_tab_goes_to_the_panel` |
+| TB9 | Automatic: arrows move, select and wrap | APG | `automatic_arrows_move_select_and_wrap` |
+| TB10 | Home/End | APG, S1 | `home_and_end_jump` |
+| TB11 | Wrapping can be turned off | RAC, Base UI | `wrapping_can_be_turned_off` |
+| TB12 | Horizontal tabs ignore Up/Down | Radix | `horizontal_tabs_ignore_up_and_down` |
+| TB13 | Vertical tabs: Up/Down only | Base UI | `vertical_tabs_use_up_and_down_only` |
+| TB14 | RTL swaps Left/Right | RAC, S1 | `rtl_swaps_left_and_right` |
+| TB15 | Disabled tabs are skipped, also when wrapping | RAC, S1 | `disabled_tabs_are_skipped_also_when_wrapping` |
+| TB16 | Ctrl/Alt/Cmd+arrow and PageUp/PageDown do nothing | Base UI, RAC | `arrows_with_ctrl_alt_or_cmd_do_nothing_and_page_keys_do_nothing` |
+| TB17 | Holding an arrow keeps moving | ours | `holding_an_arrow_keeps_moving` |
+| TB18 | Manual: arrows move focus; Enter/Space select | APG, RAC, Base UI | `manual_arrows_move_focus_and_enter_or_space_select` |
+| TB19 | Manual: Tab returns to the selected tab | APG | `in_manual_mode_tab_returns_to_the_selected_tab_not_the_focused_one` |
+| TB20 | A press selects on pointer down, focuses, reports once | Radix, ariakit | `a_press_selects_on_pointer_down_and_focuses` |
+| TB21 | Secondary click and Ctrl+click don't select | Base UI, Radix | `a_secondary_click_or_ctrl_click_does_not_select` |
+| TB22 | Clicking the selected tab reports nothing | Base UI | `clicking_the_selected_tab_reports_nothing` |
+| TB23 | A disabled tab ignores clicks and AT actions | Base UI, S1 | `a_disabled_tab_ignores_clicks_and_screen_reader_actions` |
+| TB24 | Screen reader focus never selects; Click does | ariakit | `screen_reader_focus_never_selects_but_click_does` |
+| TB25 | The screen reader hears the list, then "General, tab, selected, 1 of 3" | NVDA | `screen_reader_hears_the_list_and_the_tab` |
+| TB26 | A selection set from outside moves the stop when focus is outside | S1, Base UI | `a_selection_changed_from_outside_moves_the_tab_stop_when_focus_is_outside` |
+| TB27 | ...and leaves focus alone when it's inside; arrows continue from focus | Base UI | `a_selection_changed_from_outside_leaves_focus_and_arrows_continue_from_it` |
+| TB28 | Inserting a tab before the focused one keeps focus | ours | `inserting_a_tab_before_the_focused_one_keeps_focus_on_it` |
+| TB29 | Disabling the focused tab: Tab finds the first enabled | ours | `disabling_the_focused_tab_drops_focus_and_tab_finds_the_selection` |
+| TB30 | 100 tabs, 100 presses in one go | ours | `a_hundred_tabs_and_a_hundred_presses` |
+| TB31 | Random arrows, Home/End, clicks and disabling against a model (10 seeds × 40 steps) | ours | `random_use_matches_a_model` |
+
+### Toolbar
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| TL1 | toolbar named with orientation; items and a vertical separator are its children | APG, RAC, Base UI | `semantics_toolbar_items_and_separator` |
+| TL2 | One Tab stop in and out | APG | `one_tab_stop_in_and_out` |
+| TL3 | Arrows move, wrap and cross the separator | APG, RAC | `arrows_move_wrap_and_cross_the_separator` |
+| TL4 | Home/End | APG, ariakit | `home_and_end` |
+| TL5 | Wrapping can be turned off | Base UI | `wrapping_can_be_turned_off` |
+| TL6 | The other axis and shortcuts do nothing; vertical uses Up/Down | RAC, ariakit | `the_other_axis_and_shortcuts_do_nothing` |
+| TL7 | RTL swaps Left/Right | RAC, Base UI | `rtl_swaps_left_and_right` |
+| TL8 | Disabled items are skipped | Radix, RAC | `disabled_items_are_skipped` |
+| TL9 | A disabled first item gives the stop to the next | Base UI | `a_disabled_first_item_gives_the_tab_stop_to_the_next` |
+| TL10 | Re-entry returns to the last focused item | RAC, APG | `re_entry_returns_to_the_last_focused_item` |
+| TL11 | A click moves the stop and activates once | APG, Radix | `a_click_moves_the_tab_stop` |
+| TL12 | Items keep their activation keys; focus stays | RAC | `items_keep_their_own_activation_keys` |
+| TL13 | Removing the focused item recovers | ariakit | `removing_the_focused_item_recovers` |
+| TL14 | Removing an item before the focused one keeps focus | ours | `removing_an_item_before_the_focused_one_keeps_focus` |
+| TL15 | A radio group inside is one item and uses Up/Down | APG toolbar example | `a_radio_group_inside_is_one_item_and_uses_up_and_down` |
+| TL16 | A text field inside keeps its arrows and Home | Base UI, ariakit | `a_text_field_inside_keeps_its_arrows` |
+| TL17 | A screen reader can focus and press any item | ours | `screen_reader_can_focus_and_press_any_item` |
+| TL18 | The screen reader hears the toolbar, then the item | NVDA | `screen_reader_hears_the_toolbar_then_the_item` |
+| TL19 | Held arrows and 50 presses at once | ours | `held_arrows_and_fast_presses` |
+
+### Disclosure, Accordion, Separator
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| DC1 | Enter, Space and click toggle | APG, ariakit | `disclosure_enter_space_and_click_toggle` |
+| DC2 | A held key toggles once | RAC | `disclosure_held_key_toggles_once` |
+| DC3 | Expanded state; `controls` only while open; the panel exists only while open, labelled by the trigger; the trigger sits in a heading | APG, Radix, Base UI, RAC | `disclosure_semantics_closed_and_open` |
+| DC4 | Tab reaches the panel's content | APG | `disclosure_tab_reaches_the_panel_content` |
+| DC5 | Disabled: inert, out of the Tab order, an open panel stays | Base UI, RAC | `disabled_disclosure_is_inert_but_an_open_panel_stays` |
+| DC6 | Controlled: reports, but follows the app | Radix, Base UI | `controlled_disclosure_reports_but_follows_the_app` |
+| DC7 | Nested disclosures are independent | RAC | `nested_disclosures_are_independent` |
+| DC8 | Closing with focus inside the panel drops focus cleanly | ours | `closing_while_focus_is_inside_the_panel_drops_focus_cleanly` |
+| DC9 | The screen reader hears "collapsed", then "expanded" | NVDA | `screen_reader_hears_heading_and_state` |
+| DC10 | A screen reader's Expand/Collapse toggle; a locked header offers no Collapse | UIA, AT-SPI | `screen_reader_expand_and_collapse` |
+| DC11 | Expand on a disabled disclosure does nothing | ours | `screen_reader_expand_on_a_disabled_disclosure_does_nothing` |
+| AC1 | Headers in h3; expanded; `controls`; region labelled by its header | APG | `accordion_semantics` |
+| AC2 | Single mode: opening one closes the other | Radix, RAC, Base UI | `single_mode_opens_one_and_closes_the_other` |
+| AC3 | Single collapsible closes on a second press | Radix, RAC | `single_collapsible_closes_on_a_second_press` |
+| AC4 | Not collapsible: the open item stays, announced disabled, still focusable | Radix, APG | `single_not_collapsible_keeps_the_open_item_and_marks_it_disabled` |
+| AC5 | Multiple mode keeps others open | Radix, RAC, Base UI | `multiple_mode_keeps_others_open` |
+| AC6 | Single mode trims an over-full value | ours | `single_mode_trims_an_over_full_value` |
+| AC7 | Tab through headers and open panels; arrows do nothing | APG, S1 | `tab_moves_through_headers_and_open_panels_and_arrows_do_nothing` |
+| AC8 | A disabled item, and a disabled accordion | Base UI, S1 | `disabled_item_and_disabled_accordion` |
+| AC9 | Fast clicking | ours | `fast_clicking_an_accordion` |
+| SP1 | Separator: role, not focusable, orientation only when vertical; decorative is hidden | RAC, Radix, Base UI | `separator_is_exposed_or_decorative` |
+
+### Stable ids, test-kit queries, every frame
+
+| ID | Case | Test |
+|---|---|---|
+| ID1 | Adding or removing controls above a focused one keeps focus (Button, Checkbox, Switch, Link) | `adding_and_removing_controls_above_keeps_focus` |
+| ID2 | A press in progress survives a control appearing above | `a_press_in_progress_survives_a_control_appearing_above` |
+| ID3 | Twins with the same label stay distinct | `twins_with_the_same_label_stay_distinct` |
+| TG18 | A toggle marks `response.changed()`; hover and focus don't | `a_toggle_marks_the_response_changed_as_egui_widgets_do` |
+| EF4 | Tabs, Disclosure, Accordion and Toolbar are valid on every frame, also with an invalid value set from outside | `group_2_widgets_are_valid_on_every_frame` |
+
+Planted bugs: group `phase2-structure` (22) and `control` (4) in `xtask/mutants.txt`; the
+test-kit driver plants were updated for the new `find` (7).

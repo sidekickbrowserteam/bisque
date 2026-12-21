@@ -49,6 +49,11 @@ Unit tests are not enough. Every step also ships, in the same commit:
   `active_descendant`, `labelled_by`, `described_by`) point only at nodes in the same frame's tree:
   AccessKit unwraps them, and the app crashes under a screen reader otherwise (0014). Watch egui's
   sizing passes: a new `Area` exposes nothing on its first frame.
+- **Focusable things need stable ids.** egui's `id_salt` mixes in a position counter, so ids
+  change when something above comes or goes, and focus is dropped. Build controls on
+  `control::show` (stable ids, roving scopes, bounds, AT Focus) rather than on `scope_builder`.
+- **Write a parent's node before its children** (AccessKit parents a widget to the nearest node
+  that already exists) and set bounds on every node you write (egui only does for `widget_info`).
 - egui tests query by role and name and call `bisque_test::assert_accessible` after every step.
   Check real keyboard focus with `ctx.memory().focused()`; AccessKit reports the active descendant as focused.
 

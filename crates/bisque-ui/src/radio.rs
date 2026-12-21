@@ -13,6 +13,7 @@
 
 use bisque_core::press::PressConfig;
 use bisque_core::radio::{self, RadioKey};
+pub use bisque_core::roving::Orientation;
 use bisque_core::{locale::Arrow, Item, PointerType};
 use egui::{accesskit, Event, Key, Response, Ui, UiBuilder};
 
@@ -41,16 +42,6 @@ pub struct RadioGroupOutput<K> {
     pub radios: Vec<Response>,
 }
 
-/// Which way the radios are laid out (exposed as `aria-orientation`; keys don't change).
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum Orientation {
-    /// One under the other (the default, as in React Aria).
-    #[default]
-    Vertical,
-    /// Side by side.
-    Horizontal,
-}
-
 /// A headless radio group bound to an `Option<K>`.
 pub struct RadioGroup<'a, K> {
     label: String,
@@ -66,7 +57,7 @@ pub struct RadioGroup<'a, K> {
 impl<'a, K: Clone + PartialEq + std::hash::Hash + std::fmt::Debug> RadioGroup<'a, K> {
     /// A group named `label` choosing among `items`, reading and writing `value`.
     pub fn new(label: impl Into<String>, items: &'a [Item<K>], value: &'a mut Option<K>) -> Self {
-        Self { label: label.into(), items, value, disabled: false, read_only: false, required: false, invalid: false, orientation: Orientation::default() }
+        Self { label: label.into(), items, value, disabled: false, read_only: false, required: false, invalid: false, orientation: Orientation::Vertical }
     }
     /// Disable the whole group.
     pub fn disabled(mut self, disabled: bool) -> Self {
@@ -88,7 +79,7 @@ impl<'a, K: Clone + PartialEq + std::hash::Hash + std::fmt::Debug> RadioGroup<'a
         self.invalid = invalid;
         self
     }
-    /// How the radios are laid out (announced only).
+    /// How the radios are laid out (announced only; default vertical, as in React Aria).
     pub fn orientation(mut self, orientation: Orientation) -> Self {
         self.orientation = orientation;
         self
@@ -131,7 +122,11 @@ impl<'a, K: Clone + PartialEq + std::hash::Hash + std::fmt::Debug> RadioGroup<'a
             let radio_id = |k: &K| group_id.with(("radio", k));
             let focused = ctx.memory(|m| m.focused()).and_then(|f| items.iter().position(|it| radio_id(&it.key) == f));
             let checked = value.as_ref().and_then(|v| items.iter().position(|it| &it.key == v));
-            let stop = radio::tab_stop(items.len(), checked, focused, is_disabled);
+            // Inside a toolbar the group is one item: no radio is a Tab stop unless the group is.
+            let slot = crate::rove::begin_item(&ctx, group_disabled);
+            let own_stop = radio::tab_stop(items.len(), checked, focused, is_disabled);
+            let stop = if slot.is_some_and(|s| !s.stop) { None } else { own_stop };
+            crate::rove::suspend(&ctx);
 
             let mut focus_to: Option<usize> = None;
             let mut check: Option<(usize, PointerType)> = None;
@@ -175,6 +170,19 @@ impl<'a, K: Clone + PartialEq + std::hash::Hash + std::fmt::Debug> RadioGroup<'a
                 radios.push(response);
             }
 
+            crate::rove::resume(&ctx);
+            if slot.is_some() {
+                let ids = items.iter().map(|it| radio_id(&it.key)).collect::<Vec<_>>();
+                let focus = own_stop.map_or(ids.first().copied().unwrap_or(group_id), |i| ids[i]);
+                crate::rove::end_item(&ctx, crate::rove::Entry { focus, ids, disabled: own_stop.is_none() });
+            }
+            // In a toolbar the radios take the toolbar's other axis (APG toolbar example).
+            let axis_ok = |a: Arrow| match slot.map(|s| s.orientation) {
+                Some(bisque_core::roving::Orientation::Horizontal) => matches!(a, Arrow::Up | Arrow::Down),
+                Some(bisque_core::roving::Orientation::Vertical) => matches!(a, Arrow::Left | Arrow::Right),
+                None => true,
+            };
+
             // Arrow keys, on the focused radio.
             if let Some(f) = focused.filter(|&f| !is_disabled(f)) {
                 let keys: Vec<Arrow> = ctx.input(|inp| {
@@ -197,7 +205,7 @@ impl<'a, K: Clone + PartialEq + std::hash::Hash + std::fmt::Debug> RadioGroup<'a
                         .collect()
                 });
                 let (mut at, mut now) = (f, checked);
-                for arrow in keys {
+                for arrow in keys.into_iter().filter(|a| axis_ok(*a)) {
                     let out = radio::on_key(items.len(), at, now, RadioKey::Arrow(arrow), direction, read_only, is_disabled);
                     if let Some(t) = out.focus {
                         at = t;

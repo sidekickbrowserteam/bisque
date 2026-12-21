@@ -40,14 +40,14 @@ Space and Enter: toggle on/off (APG, Radix, Base UI; React Aria leaves Enter to 
 ### Radio group ✅
 Tab: into the group, onto the checked radio (or the first; Shift+Tab too). Down/Right: next radio, **checks it**, wraps, skips disabled. Up/Left: previous, checks it, wraps. Left/Right swap in RTL. Both axes work in any orientation. Ctrl/Alt/Cmd+arrow: nothing; Shift+arrow: moves. Space: check the focused radio (on release). Enter: nothing. Read-only: arrows move focus without checking.
 
-### Tabs 🔜 (2)
-Tab: into the tab list onto the active tab, then to the panel. Left/Right (Up/Down if vertical): previous/next tab, wraps. Home/End: first/last tab. Automatic activation by default; manual mode activates on Enter/Space. Delete: close a closable tab (optional).
+### Tabs ✅
+Tab: into the tab list onto the selected tab (the first enabled one if the selection is disabled), then to the panel (focusable by default). Left/Right (swapped in RTL; Up/Down only if vertical): previous/next tab, wraps (can be turned off), skips disabled tabs. Home/End: first/last tab. Ctrl/Alt/Cmd+arrow, PageUp/PageDown: nothing. Automatic activation by default; manual mode activates on Enter/Space. A pointer selects on press (primary button, no Ctrl). Delete to close: not implemented (no library has it).
 
-### Toolbar 🔜 (2)
-Left/Right: previous/next control (wrap optional). Home/End: first/last. Controls inside keep their own keys.
+### Toolbar ✅
+One Tab stop, re-entered on the item focused last. Left/Right (swapped in RTL; Up/Down if vertical): previous/next control, wraps (can be turned off), skips disabled controls. Home/End: first/last. Controls inside keep their own keys: a radio group takes the other axis, text fields keep their arrows.
 
-### Disclosure / Accordion 🔜 (2)
-Enter, Space: expand/collapse. Accordion (optional): Down/Up next/previous header, Home/End first/last.
+### Disclosure / Accordion ✅
+Enter, Space: expand/collapse (on release, once per press). A screen reader's Expand/Collapse too. Accordion: Tab between headers and open panels; no arrow keys (APG removed them, Base UI deprecated them). Single mode: opening one closes the other; non-collapsible: the open header is announced disabled and stays focusable.
 
 ### Slider 🔜 (2)
 Right/Up: +step. Left/Down: −step. Page Up/Page Down: ± large step. Home/End: min/max. Multi-thumb: Tab between thumbs. Increment/Decrement/SetValue AT actions.

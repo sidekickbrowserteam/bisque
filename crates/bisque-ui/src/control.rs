@@ -39,7 +39,31 @@ pub(crate) fn show<S, R>(
     state: impl FnOnce(ControlState, Option<PointerType>) -> S,
     content: impl FnOnce(&mut Ui, &S) -> R,
 ) -> Shown<R> {
-    show_inner(ui, UiBuilder::new().id_salt(salt), disabled, focusable, config, state, content)
+    let id = stable_id(ui, salt);
+    show_inner(ui, UiBuilder::new().scope_id(id), disabled, focusable, config, state, content)
+}
+
+/// A control's id: from its salt (label) in the parent's scope, so it doesn't change when
+/// controls before it come or go (egui's `id_salt` mixes in a position counter, and a changed
+/// id drops focus). A second control with the same salt in the same scope this pass gets a
+/// position-based id instead, so the two never clash.
+pub(crate) fn stable_id(ui: &Ui, salt: impl std::hash::Hash + std::fmt::Debug) -> egui::Id {
+    let id = ui.make_persistent_id(&salt);
+    let pass = ui.ctx().cumulative_pass_nr();
+    let key = egui::Id::NULL.with("bisque::claimed-ids");
+    let fresh = ui.ctx().data_mut(|d| {
+        let (at, set) = d.get_temp_mut_or_default::<(u64, egui::IdSet)>(key);
+        if *at != pass {
+            *at = pass;
+            set.clear();
+        }
+        set.insert(id)
+    });
+    if fresh {
+        id
+    } else {
+        id.with(ui.next_auto_id())
+    }
 }
 
 /// [`show`] with an exact id (radios: the group finds them by id).
@@ -65,6 +89,9 @@ fn show_inner<S, R>(
     content: impl FnOnce(&mut Ui, &S) -> R,
 ) -> Shown<R> {
     let disabled = disabled || !ui.is_enabled();
+    // Inside a roving scope (tabs, toolbar) only the scope's stop is in the Tab order.
+    let slot = crate::rove::begin_item(ui.ctx(), disabled);
+    let focusable = focusable && slot.is_none_or(|s| s.stop);
     let sense = if focusable { Sense::click() } else { Sense::CLICK };
     let mut builder = builder.sense(sense);
     // Disabled before the response is made, so egui doesn't register it for Tab focus.
@@ -93,6 +120,20 @@ fn show_inner<S, R>(
         content(ui, &s)
     });
     let mut response = inner.response;
+    // A screen reader may focus any item, also one that isn't the Tab stop (egui only honors
+    // Focus requests for widgets registered for Tab focus).
+    // (Not under a modal: `AtActions` drops requests to inert widgets.)
+    if !disabled && crate::AtActions::read(&response.ctx, response.id).focus {
+        response.request_focus();
+    }
+    // A pointer press focuses its target (React Aria usePress); the press machine only does so
+    // for focusable widgets, and a roving item that isn't the stop isn't one this frame.
+    if slot.is_some_and(|s| !s.stop) && !disabled && crate::press::is_over(&response) && crate::press::primary_down_plain(&response.ctx) {
+        response.request_focus();
+    }
+    if slot.is_some() {
+        crate::rove::end_item(&response.ctx, crate::rove::Entry { focus: response.id, ids: vec![response.id], disabled });
+    }
     let rect = response.rect;
     crate::a11y(&response.ctx, response.id, |n| n.set_bounds(crate::bounds(rect)));
     if activated.is_some() {

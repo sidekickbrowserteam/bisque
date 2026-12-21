@@ -1,0 +1,174 @@
+//! Roving scopes: one Tab stop for a row of controls (tabs, toolbars). Internal.
+//!
+//! A scope is pushed on a per-frame stack; every Bisque control laid out inside registers as
+//! one item ([`begin_item`] before its widget exists, [`end_item`] after). A composite control
+//! (a radio group) registers once and [`suspend`]s the scope for its parts.
+//!
+//! egui only lets a widget register for Tab focus when it's created, and a control's id isn't
+//! known before then, so the stop is chosen by position from the previous frame's items: the
+//! focused one, else the scope's preference (selected tab, last focused item), else the first
+//! enabled one. On the first frame the first enabled item takes it. If items move under the
+//! focused one, egui drops its focus; [`end_item`] gives it back the same frame.
+
+use bisque_core::roving::{self, Orientation};
+use egui::{Context, Id};
+
+/// One item: the id to focus, every id that belongs to it, and whether it's disabled.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct Entry {
+    pub focus: Id,
+    pub ids: Vec<Id>,
+    pub disabled: bool,
+}
+
+#[derive(Clone)]
+struct Frame {
+    scope: Id,
+    orientation: Orientation,
+    stop: Option<usize>,
+    begun: usize,
+    stop_given: bool,
+    focused: Option<Id>,
+    entries: Vec<Entry>,
+}
+
+type Stack = Vec<Option<Frame>>;
+
+fn stack_id() -> Id {
+    Id::NULL.with("bisque::rove")
+}
+
+fn with_stack<R>(ctx: &Context, f: impl FnOnce(&mut Stack) -> R) -> R {
+    ctx.data_mut(|d| f(d.get_temp_mut_or_default::<Stack>(stack_id())))
+}
+
+/// The previous frame's items of `scope`.
+pub(crate) fn previous(ctx: &Context, scope: Id) -> Vec<Entry> {
+    ctx.data(|d| d.get_temp(scope.with("bisque::rove-entries"))).unwrap_or_default()
+}
+
+/// Which of `entries` holds focus.
+pub(crate) fn focused_in(ctx: &Context, entries: &[Entry]) -> Option<usize> {
+    let f = ctx.memory(|m| m.focused())?;
+    entries.iter().position(|e| e.ids.contains(&f))
+}
+
+/// Start a scope. `preferred` is a position in the previous frame's items.
+pub(crate) fn push(ctx: &Context, scope: Id, orientation: Orientation, preferred: impl FnOnce(&[Entry]) -> Option<usize>) {
+    let prev = previous(ctx, scope);
+    let focused = ctx.memory(|m| m.focused());
+    let stop = if prev.is_empty() {
+        None
+    } else {
+        let at = focused_in(ctx, &prev);
+        let pref = preferred(&prev);
+        roving::tab_stop(prev.len(), at, pref, |i| prev[i].disabled)
+    };
+    let frame = Frame { scope, orientation, stop, begun: 0, stop_given: false, focused, entries: Vec::new() };
+    with_stack(ctx, |s| s.push(Some(frame)));
+}
+
+/// End the scope: its items this frame (also kept for the next frame).
+pub(crate) fn pop(ctx: &Context) -> Vec<Entry> {
+    let frame = with_stack(ctx, |s| s.pop()).flatten();
+    let Some(frame) = frame else { return Vec::new() };
+    ctx.data_mut(|d| d.insert_temp(frame.scope.with("bisque::rove-entries"), frame.entries.clone()));
+    frame.entries
+}
+
+/// Hide the scope from a composite control's parts.
+pub(crate) fn suspend(ctx: &Context) {
+    with_stack(ctx, |s| s.push(None));
+}
+
+/// Undo [`suspend`].
+pub(crate) fn resume(ctx: &Context) {
+    with_stack(ctx, |s| {
+        s.pop();
+    });
+}
+
+/// An item's place in a scope.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct Slot {
+    /// This item is the Tab stop.
+    pub stop: bool,
+    /// The scope's orientation (a composite inside uses the other axis).
+    pub orientation: Orientation,
+}
+
+/// Call before creating an item's widget. `None`: not in a scope; focus as usual.
+pub(crate) fn begin_item(ctx: &Context, disabled: bool) -> Option<Slot> {
+    with_stack(ctx, |s| {
+        let f = s.last_mut()?.as_mut()?;
+        let index = f.begun;
+        f.begun += 1;
+        let stop = match f.stop {
+            // Nothing chosen from last frame (first frame, or nothing was usable): the first
+            // enabled item takes it.
+            None => !f.stop_given && !disabled,
+            Some(i) => i == index && !disabled,
+        };
+        f.stop_given |= stop;
+        Some(Slot { stop, orientation: f.orientation })
+    })
+}
+
+/// Call after creating an item's widget.
+pub(crate) fn end_item(ctx: &Context, entry: Entry) {
+    let heal = with_stack(ctx, |s| {
+        let f = s.last_mut()?.as_mut()?;
+        let heal = f.focused.filter(|id| entry.ids.contains(id) && !entry.disabled);
+        f.entries.push(entry);
+        heal
+    });
+    // The focused item moved and wasn't made focusable this frame, so egui dropped its focus
+    // (nothing has focus now). Only then: if focus went somewhere else this frame (a click on
+    // another item), that wins.
+    if let Some(id) = heal {
+        if ctx.memory(|m| m.focused()).is_none() {
+            ctx.memory_mut(|m| m.request_focus(id));
+        }
+    }
+}
+
+/// Navigation keys pressed this frame, without Ctrl, Alt or Cmd (those are shortcuts). Shift
+/// is allowed (Base UI). Arrows, Home and End only.
+pub(crate) fn nav_keys(ctx: &Context) -> Vec<roving::NavKey> {
+    use bisque_core::locale::Arrow;
+    use roving::NavKey;
+    ctx.input(|i| {
+        i.events
+            .iter()
+            .filter_map(|e| match e {
+                egui::Event::Key { key, pressed: true, modifiers, .. } if !(modifiers.ctrl || modifiers.alt || modifiers.command || modifiers.mac_cmd) => {
+                    Some(match key {
+                        egui::Key::ArrowUp => NavKey::Arrow(Arrow::Up),
+                        egui::Key::ArrowDown => NavKey::Arrow(Arrow::Down),
+                        egui::Key::ArrowLeft => NavKey::Arrow(Arrow::Left),
+                        egui::Key::ArrowRight => NavKey::Arrow(Arrow::Right),
+                        egui::Key::Home => NavKey::Home,
+                        egui::Key::End => NavKey::End,
+                        _ => return None,
+                    })
+                }
+                _ => None,
+            })
+            .collect()
+    })
+}
+
+/// Move through `entries` from the focused one by this frame's keys; returns where focus
+/// ends up if any key was handled (also when it stays put: End on the last item still counts,
+/// so automatic tabs select it).
+pub(crate) fn navigate(ctx: &Context, entries: &[Entry], rover: roving::Roving) -> Option<usize> {
+    let mut at = focused_in(ctx, entries)?;
+    let mut handled = false;
+    for key in nav_keys(ctx) {
+        if let Some(t) = rover.target(entries.len(), Some(at), key, |i| entries[i].disabled) {
+            at = t;
+            handled = true;
+        }
+    }
+    handled.then_some(at)
+}

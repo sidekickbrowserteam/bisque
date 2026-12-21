@@ -114,3 +114,13 @@ pub fn drive(response: &Response, config: PressConfig) -> PressResult {
         is_pressed: press.is_pressed(),
     }
 }
+
+/// The primary button went down this frame without Ctrl or Cmd held (a plain press: Ctrl+click
+/// opens things elsewhere, Radix tabs ignore it).
+pub(crate) fn primary_down_plain(ctx: &egui::Context) -> bool {
+    ctx.input(|i| {
+        i.events.iter().any(|e| {
+            matches!(e, Event::PointerButton { button: egui::PointerButton::Primary, pressed: true, modifiers, .. } if !(modifiers.ctrl || modifiers.command || modifiers.mac_cmd))
+        })
+    })
+}

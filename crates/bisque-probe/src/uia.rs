@@ -155,6 +155,10 @@ fn control_type_name(ct: UIA_CONTROLTYPE_ID) -> &'static str {
         UIA_RadioButtonControlTypeId => "RadioButton",
         UIA_GroupControlTypeId => "Group",
         UIA_HyperlinkControlTypeId => "Hyperlink",
+        UIA_TabControlTypeId => "Tab",
+        UIA_TabItemControlTypeId => "TabItem",
+        UIA_ToolBarControlTypeId => "ToolBar",
+        UIA_SeparatorControlTypeId => "Separator",
         _ => "element",
     }
 }
@@ -404,6 +408,77 @@ pub fn run(ctx: &egui::Context, shared: &Arc<Mutex<Shared>>, title: &str) -> Vec
                 return Err(format!("Value {url:?}"));
             }
             Ok("Hyperlink; Value is the URL; Invoke() follows once".into())
+        })(),
+    );
+
+    // Phase 2, group 2 (0016).
+    check(
+        "P13",
+        "Tabs are a UIA Tab of TabItems; SelectionItem.Select picks one; the panel follows",
+        (|| {
+            let list = c.find("Sections", UIA_TabControlTypeId)?;
+            let role = string_prop(&list, UIA_AriaRolePropertyId);
+            let beta = c.find("Beta", UIA_TabItemControlTypeId)?;
+            let (pos, size) = (int_prop(&beta, UIA_PositionInSetPropertyId), int_prop(&beta, UIA_SizeOfSetPropertyId));
+            let si = unsafe { beta.GetCurrentPatternAs::<IUIAutomationSelectionItemPattern>(UIA_SelectionItemPatternId).map_err(e)? };
+            unsafe { si.Select().map_err(e)? };
+            c.wait_state("section b", |s| s.section == Some("b"))?;
+            poll(&c.ctx, || if unsafe { si.CurrentIsSelected().map_err(e)?.as_bool() } { Ok(()) } else { Err("app on Beta, UIA IsSelected false".into()) })?;
+            if role != "tablist" || pos != Some(2) || size != Some(3) {
+                return Err(format!("role {role:?}, Beta {pos:?} of {size:?}"));
+            }
+            Ok("Tab (tablist); Beta 2 of 3; Select() -> app Beta, IsSelected".into())
+        })(),
+    );
+
+    check(
+        "P14",
+        "a Toolbar is a UIA ToolBar; its buttons work through Invoke",
+        (|| {
+            let tb = c.find("Format", UIA_ToolBarControlTypeId)?;
+            let role = string_prop(&tb, UIA_AriaRolePropertyId);
+            c.invoke("Copy")?;
+            c.wait_state("copied", |s| s.copies == 1)?;
+            if role != "toolbar" {
+                return Err(format!("AriaRole {role:?}"));
+            }
+            Ok("ToolBar (toolbar); Invoke on Copy reaches the app once".into())
+        })(),
+    );
+
+    check(
+        "P15",
+        "a Disclosure trigger has the ExpandCollapse pattern; Expand and Collapse reach the app",
+        (|| {
+            let b = c.find("Details", UIA_ButtonControlTypeId)?;
+            let ec = unsafe { b.GetCurrentPatternAs::<IUIAutomationExpandCollapsePattern>(UIA_ExpandCollapsePatternId).map_err(e)? };
+            if unsafe { ec.CurrentExpandCollapseState().map_err(e)? } != ExpandCollapseState_Collapsed {
+                return Err("does not start Collapsed".into());
+            }
+            unsafe { ec.Expand().map_err(e)? };
+            c.wait_state("details open", |s| s.details)?;
+            poll(&c.ctx, || {
+                if unsafe { ec.CurrentExpandCollapseState().map_err(e)? } == ExpandCollapseState_Expanded {
+                    Ok(())
+                } else {
+                    Err("app open, UIA not Expanded".into())
+                }
+            })?;
+            unsafe { ec.Collapse().map_err(e)? };
+            c.wait_state("details closed", |s| !s.details)?;
+            Ok("Collapsed -> Expand() -> app open, Expanded -> Collapse() -> closed".into())
+        })(),
+    );
+
+    check(
+        "P16",
+        "a Separator is a UIA Separator",
+        (|| {
+            let all = c.all(UIA_ControlTypePropertyId, VARIANT::from(UIA_SeparatorControlTypeId.0))?;
+            if all.is_empty() {
+                return Err("no Separator element".into());
+            }
+            Ok(format!("{} Separator element(s)", all.len()))
         })(),
     );
 

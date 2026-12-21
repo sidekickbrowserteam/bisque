@@ -25,7 +25,7 @@
 use std::sync::{Arc, Mutex};
 
 use bisque_ui::wireframe::Wireframe;
-use bisque_ui::{Button, Checkbox, Combobox, Item, Link, Overlay, RadioGroup, Switch, ToggleButton};
+use bisque_ui::{Button, Checkbox, Combobox, Disclosure, Item, Link, Overlay, RadioGroup, Separator, Switch, Tabs, ToggleButton, Toolbar};
 
 /// The fixture's state, shared with the probe thread.
 #[derive(Default, Clone, Debug)]
@@ -40,6 +40,9 @@ pub struct Shared {
     pub bluetooth: bool,
     pub size: Option<&'static str>,
     pub docs: u32,
+    pub section: Option<&'static str>,
+    pub copies: u32,
+    pub details: bool,
     pub done: Option<i32>,
 }
 
@@ -88,6 +91,37 @@ impl eframe::App for Fixture {
             if Link::new("Docs").url("https://example.com/docs").show(ui, |ui, _| ui.label("Docs")).followed.is_some() {
                 s.docs += 1;
             }
+            Separator::new().show(ui, |ui| {
+                ui.separator();
+            });
+            let tabs = Tabs::new("Sections", &mut s.section).show(ui, |list, ui| {
+                ui.horizontal(|ui| {
+                    for (k, l) in [("a", "Alpha"), ("b", "Beta"), ("c", "Gamma")] {
+                        list.tab(ui, k, l, false, |ui, st| {
+                            ui.label(if st.selected { format!("[{l}]") } else { l.to_owned() });
+                        });
+                    }
+                });
+            });
+            tabs.panel(ui, |ui, k| {
+                ui.label(format!("Section {k}"));
+            });
+            let copies = &mut s.copies;
+            Toolbar::new("Format").show(ui, |ui| {
+                ui.horizontal(|ui| {
+                    button(ui, "Cut");
+                    if button(ui, "Copy") {
+                        *copies += 1;
+                    }
+                });
+            });
+            Disclosure::new("Details", &mut s.details)
+                .trigger(ui, |ui, st| {
+                    ui.label(if st.open { "v Details" } else { "> Details" });
+                })
+                .panel(ui, |ui| {
+                    ui.label("Shipping takes 3 days.");
+                });
         });
         let mut open = s.dialog;
         Overlay::dialog("settings", &mut open).label("Settings").description("Changes apply at once.").show(&ctx, |ui, _| {
@@ -126,7 +160,7 @@ fn main() {
         vec![Item::new("apple", "Apple"), Item::new("banana", "Banana"), Item::new("blueberry", "Blueberry").disabled(true), Item::new("cherry", "Cherry")];
     let sizes = vec![Item::new("s", "Small"), Item::new("m", "Medium"), Item::new("l", "Large")];
     let options =
-        eframe::NativeOptions { viewport: egui::ViewportBuilder::default().with_inner_size([460.0, 480.0]).with_title(uia_title()), ..Default::default() };
+        eframe::NativeOptions { viewport: egui::ViewportBuilder::default().with_inner_size([480.0, 680.0]).with_title(uia_title()), ..Default::default() };
     let for_app = shared.clone();
     let result = eframe::run_native(
         "bisque-probe",

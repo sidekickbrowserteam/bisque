@@ -19,6 +19,8 @@ struct S {
     toggles: usize,
     switches: usize,
     followed: usize,
+    /// Frames where `response.changed()` was true, as egui apps check it.
+    changed: usize,
 }
 
 fn scene(ui: &mut egui::Ui, s: &mut S) {
@@ -30,12 +32,14 @@ fn scene(ui: &mut egui::Ui, s: &mut S) {
     if t.toggled.is_some() {
         s.toggles += 1;
     }
+    s.changed += usize::from(t.response.changed());
     let w = Switch::new(&mut s.wifi, "Wi-Fi").disabled(s.disabled).read_only(s.read_only).show(ui, |ui, st| {
         ui.label(if st.on { "Wi-Fi on" } else { "Wi-Fi off" });
     });
     if w.toggled.is_some() {
         s.switches += 1;
     }
+    s.changed += usize::from(w.response.changed());
     if s.locked {
         (s.bold, s.wifi) = before;
     }
@@ -287,4 +291,15 @@ fn each_control_has_one_node_with_its_own_role() {
     let u = user(S::default());
     assert_eq!(u.query_all_by_role(Role::Button).count(), 3);
     let _ = u.get_by_role(Role::Switch);
+}
+
+#[test]
+fn a_toggle_marks_the_response_changed_as_egui_widgets_do() {
+    let mut u = user(S::default());
+    u.click("Bold");
+    u.tab_to("Wi-Fi");
+    u.key(Key::Space);
+    assert_eq!(u.state().changed, 2);
+    u.hover("Bold");
+    assert_eq!(u.state().changed, 2, "hovering and focus are not changes");
 }

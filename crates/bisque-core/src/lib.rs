@@ -25,6 +25,7 @@ pub mod navigation;
 pub mod position;
 pub mod press;
 pub mod radio;
+pub mod roving;
 pub mod selection;
 pub mod toggle;
 pub mod typeahead;

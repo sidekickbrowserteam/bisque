@@ -447,10 +447,32 @@ file: crates/bisque-test/src/driver.rs
 ### driver: first match wins
 file: crates/bisque-test/src/driver.rs
 --- old
-            (1, _) => interactive[0],
-            (0, 1) => 0,
+            (1, _, _) => clickable[0],
+            (_, 1, _) => interactive[0],
+            (_, 0, 1) => 0,
 --- new
-            (_, n) if n > 0 => 0,
+            (_, _, n) if n > 0 => 0,
+
+### driver: a control's own text counts as a second match
+file: crates/bisque-test/src/driver.rs
+--- old
+        let all: Vec<_> = matched.into_iter().filter(|n| !inside_a_match(n)).collect();
+--- new
+        let all: Vec<_> = matched.into_iter().filter(|n| { let _ = inside_a_match(n); true }).collect();
+
+### driver: a trigger is hidden behind the panel it labels
+file: crates/bisque-test/src/driver.rs
+--- old
+        let matched: Vec<_> = self.h.query_all(egui_kittest::kittest::By::new().label(name).include_labels())
+--- new
+        let matched: Vec<_> = self.h.query_all(egui_kittest::kittest::By::new().label(name))
+
+### driver: a focusable panel ties with its tab
+file: crates/bisque-test/src/driver.rs
+--- old
+            (1, _, _) => clickable[0],
+--- new
+            (1, _, _) if false => clickable[0],
 
 ### driver: touch end not sent
 file: crates/bisque-test/src/driver.rs
@@ -660,3 +682,210 @@ file: crates/bisque-ui/src/control.rs
     crate::a11y(&response.ctx, response.id, |n| n.set_bounds(crate::bounds(rect)));
 --- new
     let _ = rect;
+
+## group: control
+## about: The shared single-target core every button-like control runs on (0015, 0016)
+## tests: -p bisque-ui
+
+### control: arrows move focus off a lone control
+file: crates/bisque-ui/src/control.rs
+--- old
+        crate::press::hold_focus(&response);
+--- new
+
+### control: a disabled control is still a Tab stop
+file: crates/bisque-ui/src/control.rs
+--- old
+    if disabled {
+        builder = builder.disabled();
+    }
+--- new
+
+### control: text inside is selectable and steals the press
+file: crates/bisque-ui/src/control.rs
+--- old
+        ui.style_mut().interaction.selectable_labels = false;
+--- new
+
+### control: activation doesn't mark the response changed
+file: crates/bisque-ui/src/control.rs
+--- old
+    if activated.is_some() {
+        response.mark_changed();
+    }
+--- new
+
+## group: phase2-structure
+## about: Phase 2 group 2: Tabs, Toolbar, Disclosure, Accordion, Separator, roving scopes, stable ids (0016)
+## tests: -p bisque-ui -p bisque-core --lib --test tabs --test toolbar --test disclosure --test stable_ids --test every_frame --test radio --test toggle_link
+
+### rove: restoring focus steals it back from a click
+file: crates/bisque-ui/src/rove.rs
+--- old
+        if ctx.memory(|m| m.focused()).is_none() {
+            ctx.memory_mut(|m| m.request_focus(id));
+--- new
+        if ctx.memory(|m| m.focused()) != Some(id) {
+            ctx.memory_mut(|m| m.request_focus(id));
+
+### rove: focus dropped by egui is never restored
+file: crates/bisque-ui/src/rove.rs
+--- old
+        if ctx.memory(|m| m.focused()).is_none() {
+            ctx.memory_mut(|m| m.request_focus(id));
+--- new
+        if false {
+            ctx.memory_mut(|m| m.request_focus(id));
+
+### rove: a key that doesn't move focus counts as not handled
+file: crates/bisque-ui/src/rove.rs
+--- old
+    handled.then_some(at)
+--- new
+    (handled && at != focused_in(ctx, entries)?).then_some(at)
+
+### control: a pointer press doesn't focus a roving item
+file: crates/bisque-ui/src/control.rs
+--- old
+    if slot.is_some_and(|s| !s.stop) && !disabled && crate::press::is_over(&response) && crate::press::primary_down_plain(&response.ctx) {
+--- new
+    if false {
+
+### control: ids depend on position again
+file: crates/bisque-ui/src/control.rs
+--- old
+    if fresh {
+        id
+    } else {
+--- new
+    if fresh && false {
+        id
+    } else {
+
+### control: twins share an id
+file: crates/bisque-ui/src/control.rs
+--- old
+    if fresh {
+        id
+    } else {
+--- new
+    if fresh || true {
+        id
+    } else {
+
+### control: a screen reader can't focus a roving item
+file: crates/bisque-ui/src/control.rs
+--- old
+    if !disabled && crate::AtActions::read(&response.ctx, response.id).focus {
+--- new
+    if false {
+
+### tabs: the default selection is reported as a user change
+file: crates/bisque-ui/src/tabs.rs
+--- old
+                if let Some((k, _, _)) = list.tabs.iter().find(|(_, _, d)| !d) {
+                    list.selected = Some(k.clone());
+--- new
+                if let Some((k, _, _)) = list.tabs.iter().find(|(_, _, d)| !d) {
+                    let k = k.clone();
+                    list.select(k, PointerType::Virtual);
+
+### tabs: manual mode selects on arrows
+file: crates/bisque-ui/src/tabs.rs
+--- old
+                if !manual {
+--- new
+                if !manual || true {
+
+### tabs: ctrl+click selects
+file: crates/bisque-ui/src/press.rs
+--- old
+if !(modifiers.ctrl || modifiers.command || modifiers.mac_cmd))
+--- new
+if { let _ = modifiers; true })
+
+### tabs: the panel isn't labelled by its tab
+file: crates/bisque-ui/src/tabs.rs
+--- old
+                n.push_labelled_by(tab.accesskit_id());
+--- new
+
+### tabs: the selected disabled tab is still the stop
+file: crates/bisque-core/src/roving.rs
+--- old
+    focused.filter(usable).or(preferred.filter(usable))
+--- new
+    focused.filter(usable).or(preferred.filter(|i| *i < len))
+
+### roving: vertical also takes Left/Right
+file: crates/bisque-core/src/roving.rs
+--- old
+            (NavKey::Arrow(Arrow::Up), Orientation::Vertical) => false,
+--- new
+            (NavKey::Arrow(Arrow::Up), Orientation::Vertical) => false,
+            (NavKey::Arrow(Arrow::Right), Orientation::Vertical) => true,
+
+### toolbar: re-entry forgets the last focused item
+file: crates/bisque-ui/src/toolbar.rs
+--- old
+            crate::rove::push(&ctx, id, orientation, |prev| last.filter(|&i| i < prev.len()));
+--- new
+            crate::rove::push(&ctx, id, orientation, |_| { let _ = last; None });
+
+### toolbar: a radio group inside takes the toolbar's arrows too
+file: crates/bisque-ui/src/radio.rs
+--- old
+                Some(bisque_core::roving::Orientation::Horizontal) => matches!(a, Arrow::Up | Arrow::Down),
+--- new
+                Some(bisque_core::roving::Orientation::Horizontal) => true,
+
+### disclosure: a closed panel is drawn
+file: crates/bisque-ui/src/disclosure.rs
+--- old
+        if !self.open {
+            return None;
+        }
+--- new
+
+### accordion: the open header of a non-collapsible accordion isn't marked disabled
+file: crates/bisque-ui/src/disclosure.rs
+--- old
+            if !enabled || locked {
+--- new
+            if !enabled {
+
+### accordion: single mode keeps the other item open
+file: crates/bisque-ui/src/disclosure.rs
+--- old
+                if !self.multiple {
+                    self.open.clear();
+                }
+--- new
+
+### separator: a static separator needs a name
+file: crates/bisque-ui/src/separator.rs
+--- old
+                n.set_read_only();
+--- new
+
+### separator: vertical isn't announced
+file: crates/bisque-ui/src/separator.rs
+--- old
+                if vertical {
+                    n.set_orientation(accesskit::Orientation::Vertical);
+                }
+--- new
+
+### disclosure: a screen reader's Expand is ignored
+file: crates/bisque-ui/src/disclosure.rs
+--- old
+        if enabled && toggled.is_none() && ((at.expand && !*open) || (at.collapse && *open && can_close)) {
+--- new
+        if enabled && toggled.is_none() && ((at.expand && false) || (at.collapse && *open && can_close)) {
+
+### accordion: Collapse closes a non-collapsible open item
+file: crates/bisque-ui/src/disclosure.rs
+--- old
+        if enabled && toggled.is_none() && ((at.expand && !*open) || (at.collapse && *open && can_close)) {
+--- new
+        if enabled && toggled.is_none() && ((at.expand && !*open) || (at.collapse && *open)) {

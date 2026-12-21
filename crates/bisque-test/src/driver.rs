@@ -148,23 +148,42 @@ impl<'a, S> User<'a, S> {
 
     /// Whether an exposed node has this name.
     pub fn exists(&self, name: &str) -> bool {
-        self.h.query_all_by_label(name).any(|n| !n.accesskit_node().data().is_hidden())
+        self.h.query_all(egui_kittest::kittest::By::new().label(name).include_labels()).any(|n| !n.accesskit_node().data().is_hidden())
     }
 
     /// The control named `name`: the one exposed node with that name that can be clicked or
     /// focused, or else the one exposed node with that name.
     #[track_caller]
     pub fn find<'s>(&'s self, name: &'s str) -> egui_kittest::Node<'s> {
-        let all: Vec<_> = self.h.query_all_by_label(name).filter(|n| !n.accesskit_node().data().is_hidden()).collect();
+        // `include_labels`: by default kittest leaves out nodes that label another node, and a
+        // trigger labels its panel (a tab its tab panel), so it would find the panel instead.
+        let matched: Vec<_> =
+            self.h.query_all(egui_kittest::kittest::By::new().label(name).include_labels()).filter(|n| !n.accesskit_node().data().is_hidden()).collect();
+        // A control's own text (a label inside a button) is not a second candidate.
+        let ids: Vec<_> = matched.iter().map(|n| n.accesskit_node().locate().0).collect();
+        let inside_a_match = |n: &egui_kittest::Node<'_>| {
+            let mut p = n.accesskit_node().parent();
+            while let Some(a) = p {
+                if ids.contains(&a.locate().0) {
+                    return true;
+                }
+                p = a.parent();
+            }
+            false
+        };
+        let all: Vec<_> = matched.into_iter().filter(|n| !inside_a_match(n)).collect();
         let interactive: Vec<usize> = (0..all.len())
             .filter(|&i| {
                 let d = all[i].accesskit_node();
                 d.data().supports_action(Action::Click) || d.data().supports_action(Action::Focus)
             })
             .collect();
-        let pick = match (interactive.len(), all.len()) {
-            (1, _) => interactive[0],
-            (0, 1) => 0,
+        // A control beats a region it labels: a tab and its focusable tab panel share a name.
+        let clickable: Vec<usize> = interactive.iter().copied().filter(|&i| all[i].accesskit_node().data().supports_action(Action::Click)).collect();
+        let pick = match (clickable.len(), interactive.len(), all.len()) {
+            (1, _, _) => clickable[0],
+            (_, 1, _) => interactive[0],
+            (_, 0, 1) => 0,
             _ => {
                 let list: Vec<String> = all.iter().map(|n| crate::describe(&n.accesskit_node())).collect();
                 panic!(
