@@ -1773,9 +1773,9 @@ let released_here = false && self.armed && over;
 ### menu: the pointer resting where the menu opens focuses an item
 file: crates/bisque-ui/src/menu.rs
 --- old
-ctx.input(|i| i.pointer.delta() != Vec2::ZERO && !i.any_touches())
+            && ctx.input(|i| (i.pointer.delta() != Vec2::ZERO || self.resume_hover) && !i.any_touches())
 --- new
-ctx.input(|i| !i.any_touches())
+            && ctx.input(|i| !i.any_touches())
 
 ### menu: the pointer moving onto an item doesn't focus it
 file: crates/bisque-ui/src/menu.rs
@@ -2319,3 +2319,50 @@ file: crates/bisque-ui/src/menu.rs
 --- new
         let ran = run_menu(&ctx, mem_id, &mut m, &mut open, spec, menu);
         if open && ran.back {
+
+## group: phase2-safe-triangle
+## about: The safe triangle in real nested menus (0024): holding, resuming after a pause, flips, nesting
+## tests: -p bisque-ui --test safe_triangle --test submenu
+
+### safe triangle: landing (or pausing) doesn't focus the item under a resting pointer
+file: crates/bisque-ui/src/menu.rs
+--- old
+            resume_hover: m.held && !hold,
+--- new
+            resume_hover: false,
+
+### safe triangle: items drawn after the submenu item ignore this frame's traversing
+file: crates/bisque-ui/src/menu.rs
+--- old
+            && !self.hold_hover
+            && !self.traversing
+--- new
+            && !self.hold_hover
+
+### safe triangle: last frame's traversing doesn't hold (items above the submenu item)
+file: crates/bisque-ui/src/menu.rs
+--- old
+    let hold = m.traversing;
+--- new
+    let hold = false && m.traversing;
+
+### safe triangle: the flipped side isn't used (always the placement's side)
+file: crates/bisque-ui/src/menu.rs
+--- old
+            let side = m.side.unwrap_or(if rtl { Side::Left } else { Side::Right });
+--- new
+            let side = if rtl { Side::Left } else { Side::Right };
+
+### safe triangle: hover never learns where the submenu is
+file: crates/bisque-ui/src/menu.rs
+--- old
+            let floating = m.rect.zip(m.layer).filter(|_| open);
+--- new
+            let floating = m.rect.zip(m.layer).filter(|_| false);
+
+### safe triangle: an open deeper submenu doesn't keep its parent open
+file: crates/bisque-ui/src/menu.rs
+--- old
+            let h = hover.update(&ctx, &response, floating, side, m.child_open);
+--- new
+            let h = hover.update(&ctx, &response, floating, side, false);

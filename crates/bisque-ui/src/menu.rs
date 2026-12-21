@@ -141,8 +141,12 @@ struct Mem {
     labels: Vec<String>,
     /// The mouse press that opened the menu is still down: releasing it on an item chooses it.
     armed: bool,
-    /// The pointer was on its way to an open submenu last frame: items don't take focus.
+    /// The pointer was on its way to an open submenu of this menu last frame: items don't take
+    /// focus from hovering.
     traversing: bool,
+    /// Its items were held last frame: when the hold ends, the item under a resting pointer
+    /// takes focus (the pointer paused on the way, or turned away).
+    held: bool,
     /// The frame it was last shown (a menu not shown for a frame was closed with its parent).
     frame: u64,
     /// Where it is, its layer and side (for hover intent), and a submenu of it is open.
@@ -201,6 +205,10 @@ struct Ran<R> {
 fn run_menu<R>(ctx: &Context, id: Id, m: &mut Mem, open: &mut bool, spec: Spec<'_>, menu: impl FnOnce(&mut Ui, &mut MenuParts) -> R) -> Ran<R> {
     let scope = id.with("bisque::menu-items");
     let (mut close, mut back) = (false, false);
+    // Only this menu's own items are held: a submenu sits flush against the item that opened
+    // it (2 pt away, spanning its row), so a straight move into it never crosses a grandparent's
+    // items (checked in narrow windows, where submenus flip over their ancestors).
+    let hold = m.traversing;
     let rtl = crate::locale(ctx).is_rtl();
     let mut overlay = Overlay::popover(id, open)
         .role(Role::Menu)
@@ -239,7 +247,8 @@ fn run_menu<R>(ctx: &Context, id: Id, m: &mut Mem, open: &mut bool, spec: Spec<'
             armed: spec.armed,
             count: prev.len(),
             index: 0,
-            hold_hover: m.traversing,
+            hold_hover: hold,
+            resume_hover: m.held && !hold,
             traversing: false,
             child_open: false,
         };
@@ -269,6 +278,7 @@ fn run_menu<R>(ctx: &Context, id: Id, m: &mut Mem, open: &mut bool, spec: Spec<'
         r
     });
     m.side = side;
+    m.held = hold;
     m.traversing = traversing;
     m.child_open = child_open;
     m.rect = out.rect;
@@ -858,7 +868,10 @@ pub struct MenuParts {
     /// The pointer was on its way to an open submenu last frame (items above the submenu's
     /// item are drawn before it knows this frame): items don't take focus from hovering.
     hold_hover: bool,
-    /// Reported up: the pointer is on its way to a submenu of this menu, one is open.
+    /// The pointer just stopped heading for a submenu (it rested, or turned away): the item
+    /// under it takes focus without waiting for it to move again.
+    resume_hover: bool,
+    /// Reported up: the pointer is on its way to a submenu of this menu; one is open.
     traversing: bool,
     child_open: bool,
 }
@@ -1107,7 +1120,7 @@ impl MenuParts {
             && !self.hold_hover
             && !self.traversing
             && !response.has_focus()
-            && ctx.input(|i| i.pointer.delta() != Vec2::ZERO && !i.any_touches())
+            && ctx.input(|i| (i.pointer.delta() != Vec2::ZERO || self.resume_hover) && !i.any_touches())
         {
             response.request_focus();
         }

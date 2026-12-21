@@ -939,3 +939,34 @@ Sources: APG Menubar (Navigation and Editor Menubar examples), Radix `Menubar` (
 | GA13 | The gallery's menubar: move, open, Right to the next menu, choose | ours | `the_gallery_menubar_moves_opens_and_chooses` |
 
 Planted bugs: group `phase2-menubar` (25); seven older plants widened to stay unique.
+
+### The safe triangle in nested menus (0024)
+
+Property: any straight move faster than a crawl from a submenu's item into its open submenu keeps the chain on every frame, lets nothing crossed take focus, and ends on the item under the pointer. Tests: `crates/bisque-ui/tests/safe_triangle.rs` (`SAFE_TRIANGLE_SCALE=N` for more trials).
+
+| ID | What | Source | Test |
+|---|---|---|---|
+| ST1 | Dives from the top left (submenus open right), 3 levels, 30/60/144 fps | FU safePolygon | `dives_from_the_top_left_where_submenus_open_to_the_right` |
+| ST2 | Dives from the top right (submenus flip left) | FU | `dives_from_the_top_right_where_submenus_flip_to_the_left` |
+| ST3 | Dives from the bottom left (menus open upwards, submenus shift) | FU | `dives_from_the_bottom_left_where_menus_open_upwards_and_submenus_shift` |
+| ST4 | Dives from the bottom right (everything flips) | FU | `dives_from_the_bottom_right_where_everything_flips` |
+| ST5 | Dives from the middle | FU | `dives_from_the_middle` |
+| ST6 | Dives in right-to-left layouts | FU, APG | `dives_in_right_to_left_layouts` |
+| ST7 | Dives in context menus opened at the edges | RS | `dives_in_context_menus_opened_at_the_edges` |
+| ST8 | Dives in narrow windows (level 3 flips over level 1) | ours | `dives_in_narrow_windows_where_submenus_overlap_their_ancestors` |
+| ST9 | Dives in a menubar, LTR and RTL | RS | `dives_in_a_menubar` |
+| ST10 | Stopping on a sibling closes the submenu and focuses the sibling at once | FU, RS | `stopping_on_a_sibling_on_the_way_closes_the_submenu_and_focuses_the_sibling` |
+| ST11 | Turning away closes it at once | FU | `turning_away_from_the_submenu_closes_it_at_once` |
+| ST12 | A crawl isn't heading for it | FU | `crawling_towards_the_submenu_is_not_heading_for_it` |
+| ST13 | From level 3 back to a level-1 item closes both | ours | `heading_from_level_three_back_to_a_level_one_sibling_closes_both_submenus` |
+| ST14 | Keyboard focus in level 2 keeps it when the pointer wanders | RS | `the_keyboard_inside_a_submenu_keeps_it_when_the_pointer_wanders_off` |
+| ST15 | Keyboard focus two levels down keeps the whole chain | ours | `keyboard_focus_two_levels_down_keeps_the_whole_chain_when_the_pointer_wanders_off` |
+| ST16 | 30 round trips between levels leave nothing open | ours | `many_round_trips_between_levels_never_leave_a_menu_behind` |
+
+Planted bugs: group `phase2-safe-triangle` (6).
+
+### Crisp gallery text (0025)
+
+| ID | What | Source | Test |
+|---|---|---|---|
+| GA14 | No sub-pixel binning; every text style a whole number of pixels at 100/125/150/175 % | ours | `text_is_crisp_no_subpixel_binning_and_whole_pixel_sizes_at_any_scale` |
