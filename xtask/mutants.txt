@@ -45,9 +45,9 @@ file: crates/bisque-ui/src/overlay.rs
             ctx.memory_mut(|m| m.set_modal_layer(layer));
         }
 
-        OverlayOutput
+        let node_id
 --- new
-        OverlayOutput
+        let node_id
 
 ### no sublayer
 file: crates/bisque-ui/src/overlay.rs
@@ -1278,3 +1278,248 @@ file: crates/bisque-test/src/sr.rs
 --- old
         Role::Meter => "meter",
 --- new
+
+## group: phase2-overlays
+## about: Phase 2 group 4: Dialog, AlertDialog, Popover, Tooltip, Toast (0018)
+## tests: -p bisque-ui -p bisque-core --test dialog --test tooltip --test toast --test every_frame --test battle_overlay --test battle_overlays --lib
+
+### dialog: the trigger doesn't say it opens a dialog
+file: crates/bisque-ui/src/dialog.rs
+--- old
+                n.set_has_popup(accesskit::HasPopup::Dialog);
+--- new
+
+### dialog: the title isn't linked
+file: crates/bisque-ui/src/dialog.rs
+--- old
+                    n.push_labelled_by(id.accesskit_id());
+                    if label.is_none() {
+--- new
+                    if label.is_none() {
+
+### dialog: an untitled dialog isn't named by its trigger
+file: crates/bisque-ui/src/dialog.rs
+--- old
+                        n.push_labelled_by(t.id.accesskit_id());
+--- new
+
+### dialog: descriptions aren't linked
+file: crates/bisque-ui/src/dialog.rs
+--- old
+                    n.push_described_by(id.accesskit_id());
+--- new
+
+### dialog: the cancel part isn't the initial focus
+file: crates/bisque-ui/src/dialog.rs
+--- old
+                    d.insert_temp(cancel_key, c);
+--- new
+                    let _ = c;
+
+### dialog: close parts don't close
+file: crates/bisque-ui/src/dialog.rs
+--- old
+        if out.pressed.is_some() {
+            self.close = true;
+        }
+        out
+    }
+
+    /// The least
+--- new
+        out
+    }
+
+    /// The least
+
+### dialog: closing by a part isn't reported
+file: crates/bisque-ui/src/dialog.rs
+--- old
+                closed = true;
+--- new
+                closed = false;
+
+### overlay: the first, invisible frame's node is referenced
+file: crates/bisque-ui/src/overlay.rs
+--- old
+        let node_id = content_id.filter(|_| visible && *open);
+--- new
+        let node_id = content_id.filter(|_| *open);
+
+### overlay: focus doesn't go back to the trigger when nothing was focused
+file: crates/bisque-ui/src/overlay.rs
+--- old
+                let from = focused.or(trigger.map(|(t, _)| t));
+--- new
+                let from = focused;
+
+### host: a right click outside closes a modal dialog
+file: crates/bisque-ui/src/host.rs
+--- old
+                        if modal && secondary {
+--- new
+                        if modal && secondary && false {
+
+### tooltip: warm doesn't skip the delay
+file: crates/bisque-core/src/tooltip.rs
+--- old
+            if f.warm || f.now - since >= config.delay - 1e-9 {
+--- new
+            if f.now - since >= config.delay - 1e-9 {
+
+### tooltip: opens 100 ms early
+file: crates/bisque-core/src/tooltip.rs
+--- old
+            if f.warm || f.now - since >= config.delay - 1e-9 {
+--- new
+            if f.warm || f.now - since >= config.delay - 0.1 {
+
+### tooltip: a press doesn't hold it closed
+file: crates/bisque-core/src/tooltip.rs
+--- old
+        if f.pressed || (f.escape && self.open) {
+            self.suppressed = true;
+--- new
+        if f.pressed || (f.escape && self.open) {
+            self.suppressed = false;
+
+### tooltip: hover and focus must both end
+file: crates/bisque-core/src/tooltip.rs
+--- old
+            if left_hover || left_focus || (!f.hovered && !f.focus_visible) {
+--- new
+            if !f.hovered && !f.focus_visible {
+
+### tooltip: the warm window is three times longer
+file: crates/bisque-core/src/tooltip.rs
+--- old
+        self.open.is_some() || self.closed_at.is_some_and(|t| now < t + config.group_timeout)
+--- new
+        self.open.is_some() || self.closed_at.is_some_and(|t| now < t + 3.0 * config.group_timeout)
+
+### tooltip: Escape is passed on
+file: crates/bisque-ui/src/tooltip.rs
+--- old
+        let escape = mem.machine.is_open() && ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape));
+--- new
+        let escape = mem.machine.is_open() && ctx.input(|i| i.key_pressed(Key::Escape));
+
+### tooltip: a click focus opens it
+file: crates/bisque-ui/src/tooltip.rs
+--- old
+            focus_visible: trigger.has_focus() && crate::modality::focus_visible(ctx),
+--- new
+            focus_visible: trigger.has_focus(),
+
+### tooltip: the trigger isn't described by it
+file: crates/bisque-ui/src/tooltip.rs
+--- old
+                    n.push_described_by(node.accesskit_id());
+--- new
+
+### tooltip: touch opens it
+file: crates/bisque-ui/src/tooltip.rs
+--- old
+        let hovered = !touch && pointer
+--- new
+        let hovered = pointer
+
+### tooltip: two can be open
+file: crates/bisque-ui/src/tooltip.rs
+--- old
+        if mem.machine.is_open() && group.open() != Some(key) {
+--- new
+        if mem.machine.is_open() && group.open() != Some(key) && false {
+
+### tooltip: the gap isn't hoverable
+file: crates/bisque-ui/src/tooltip.rs
+--- old
+r.contains(p) || bridge(trigger.interact_rect, r, mem.side).contains(p)
+--- new
+r.contains(p)
+
+### tooltip: window focus only from the integration
+file: crates/bisque-ui/src/tooltip.rs
+--- old
+            (i.time, i.pointer.latest_pos(), i.any_touches(), i.focused && !blurred)
+--- new
+            (i.time, i.pointer.latest_pos(), i.any_touches(), i.focused)
+
+### toast: no minimum time
+file: crates/bisque-core/src/toast.rs
+--- old
+        let timeout = timeout.map(|t| if t.is_nan() { DEFAULT_TIMEOUT } else { t.max(MIN_TIMEOUT) });
+--- new
+        let timeout = timeout.map(|t| if t.is_nan() { DEFAULT_TIMEOUT } else { t });
+
+### toast: a toast pushed back keeps running
+file: crates/bisque-core/src/toast.rs
+--- old
+                t.stop(now);
+--- new
+
+### toast: newest last
+file: crates/bisque-core/src/toast.rs
+--- old
+        self.toasts.insert(0, Toast { key, content, timeout, remaining: None, running_since: None });
+--- new
+        self.toasts.push(Toast { key, content, timeout, remaining: None, running_since: None });
+
+### toast: hovering doesn't pause
+file: crates/bisque-ui/src/toast.rs
+--- old
+        self.queue.set_paused(hovered || focus_inside || !window_focused, now);
+--- new
+        self.queue.set_paused(focus_inside || !window_focused, now);
+
+### toast: focus inside doesn't pause
+file: crates/bisque-ui/src/toast.rs
+--- old
+        self.queue.set_paused(hovered || focus_inside || !window_focused, now);
+--- new
+        self.queue.set_paused(hovered || !window_focused, now);
+
+### toast: Escape loses track of the focused toast
+file: crates/bisque-ui/src/toast.rs
+--- old
+        let focused = ctx.memory(|m| m.focused()).or(mem.last_focus.filter(|_| escape));
+--- new
+        let focused = ctx.memory(|m| m.focused());
+
+### toast: focus isn't moved on when a focused toast closes
+file: crates/bisque-ui/src/toast.rs
+--- old
+                mem.refocus = index;
+--- new
+                let _ = index;
+
+### toast: urgent toasts are polite
+file: crates/bisque-ui/src/toast.rs
+--- old
+            Priority::High => Politeness::Assertive,
+--- new
+            Priority::High => Politeness::Polite,
+
+### toast: a press on a toast closes popovers
+file: crates/bisque-ui/src/toast.rs
+--- old
+        crate::host::keep_overlays_open_on(ctx, layer);
+--- new
+
+### toast: F6 doesn't go back
+file: crates/bisque-ui/src/toast.rs
+--- old
+            if focus_inside {
+                if let Some(back)
+--- new
+            if false {
+                if let Some(back)
+
+### tooltip: focus that stays reopens it
+file: crates/bisque-core/src/tooltip.rs
+--- old
+        if entered_focus {
+            return self.set(true);
+--- new
+        if entered_focus || f.focus_visible {
+            return self.set(true);

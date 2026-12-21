@@ -390,3 +390,91 @@ fn meters_and_progress_bars_are_valid_on_every_frame() {
         }
     }
 }
+
+#[test]
+fn dialogs_popovers_tooltips_and_toasts_are_valid_on_every_frame() {
+    struct G {
+        dialog: bool,
+        alert: bool,
+        popover: bool,
+        toasts: bisque_ui::Toasts<()>,
+        add: bool,
+    }
+    let mut h = Harness::builder().with_size(egui::vec2(600.0, 400.0)).with_step_dt(0.05).build_ui_state(
+        |ui, g: &mut G| {
+            let ctx = ui.ctx().clone();
+            if std::mem::take(&mut g.add) {
+                g.toasts.add(&ctx, "Saved", (), bisque_ui::ToastOptions::default());
+            }
+            let b = |ui: &mut egui::Ui, l: &str| bisque_ui::Button::new(l).show(ui, |ui, _| ui.label(l)).response;
+            let d = b(ui, "Dialog");
+            bisque_ui::Tooltip::new("Opens a dialog").show(&ctx, &d, |ui, _| {
+                ui.label("Opens a dialog");
+            });
+            let a = b(ui, "Alert");
+            let p = b(ui, "Popover");
+            bisque_ui::Dialog::new("d", &mut g.dialog).trigger(&d).animation(0.15).show(&ctx, |ui, parts| {
+                parts.title(ui, "Title", |ui| ui.label("Title"));
+                parts.close(ui, "Close", |ui, _| ui.label("Close"));
+            });
+            bisque_ui::Dialog::alert("a", &mut g.alert).trigger(&a).animation(0.15).show(&ctx, |ui, parts| {
+                parts.title(ui, "Sure?", |ui| ui.label("Sure?"));
+                parts.description(ui, "It can't be undone.", |ui| ui.label("It can't be undone."));
+                parts.cancel(ui, "Cancel", |ui, _| ui.label("Cancel"));
+            });
+            bisque_ui::Dialog::popover("p", &mut g.popover).trigger(&p).animation(0.15).show(&ctx, |ui, _| {
+                bisque_ui::Button::new("Item").show(ui, |ui, _| ui.label("Item"));
+            });
+            g.toasts.show(&ctx, egui::Align2::RIGHT_BOTTOM, egui::Vec2::ZERO, |ui, t| {
+                ui.label(t.text);
+                t.close(ui, |ui, _| ui.label("x"));
+            });
+        },
+        G { dialog: false, alert: false, popover: false, toasts: bisque_ui::Toasts::new("t", 3), add: false },
+    );
+    bisque_ui::install(&h.ctx);
+    let check = |h: &Harness<'_, G>, what: &str, f: usize| {
+        let problems = bisque_test::Lint::default().check(&h.root().accesskit_node());
+        assert!(problems.is_empty(), "{what}, frame {f}: {:?}", problems.iter().map(ToString::to_string).collect::<Vec<_>>());
+    };
+    type Step = fn(&mut G);
+    let steps: [(&str, Step); 9] = [
+        ("open dialog", |g| g.dialog = true),
+        ("close dialog", |g| g.dialog = false),
+        ("open alert", |g| g.alert = true),
+        ("close alert", |g| g.alert = false),
+        ("open popover", |g| g.popover = true),
+        ("toast", |g| g.add = true),
+        ("close popover", |g| g.popover = false),
+        ("open and close at once", |g| {
+            g.dialog = true;
+            g.popover = true;
+        }),
+        ("all closed", |g| {
+            g.dialog = false;
+            g.popover = false;
+        }),
+    ];
+    for (what, step) in steps {
+        step(h.state_mut());
+        for f in 0..8 {
+            h.step();
+            check(&h, what, f);
+        }
+    }
+    // A tooltip appearing (hover for 0.8 s) and going.
+    let at = h.get_by_label("Dialog").rect().center();
+    h.event(egui::Event::PointerMoved(at));
+    let mut saw = false;
+    for f in 0..20 {
+        h.step();
+        check(&h, "tooltip", f);
+        saw |= h.query_by_role(egui::accesskit::Role::Tooltip).is_some();
+    }
+    assert!(saw, "the tooltip appeared");
+    h.event(egui::Event::PointerMoved(egui::pos2(590.0, 390.0)));
+    for f in 0..4 {
+        h.step();
+        check(&h, "tooltip gone", f);
+    }
+}

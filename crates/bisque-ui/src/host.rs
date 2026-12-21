@@ -271,14 +271,20 @@ impl egui::Plugin for BisquePlugin {
             match event {
                 Event::Touch { phase: egui::TouchPhase::Start, .. } => h.touching = true,
                 Event::Touch { phase: egui::TouchPhase::End | egui::TouchPhase::Cancel, .. } => h.touching = false,
-                Event::PointerButton { pos, pressed: true, .. } => {
+                Event::PointerButton { pos, pressed: true, button, modifiers } => {
                     h.pending_outside.clear();
+                    // A right click (or Ctrl+click on a Mac: Ctrl without Command) opens a context
+                    // menu; it doesn't close a modal layer (Radix `isRightClick`, Base UI).
+                    let secondary = *button != egui::PointerButton::Primary || (modifiers.ctrl && !modifiers.command);
                     if ctx.layer_id_at(*pos).is_some_and(|l| h.exempt_prev.contains(&l)) {
                         continue;
                     }
                     let hit = h.hit(*pos);
                     for id in h.stack.press(hit).dismiss {
                         let modal = h.recs.get(&id).is_some_and(|r| r.config.modal);
+                        if modal && secondary {
+                            continue;
+                        }
                         if h.touching || modal {
                             h.pending_outside.push(id);
                         } else {

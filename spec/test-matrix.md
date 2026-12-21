@@ -333,6 +333,8 @@ Run by the user. Results go to `target/probe-report.txt`.
 | P17 | A Slider is a UIA Slider with RangeValue (0..100, small 1, large 10); SetValue(40.4) reaches the app as 40 | Core-AAM slider |
 | P18 | A NumberField is a UIA Spinner (`spinbutton`) with RangeValue 0..10; SetValue(6.7) gives 7; Invoke on Increase gives 8 | Core-AAM spinbutton |
 | P19 | A ProgressBar is a UIA ProgressBar (`progressbar`) with RangeValue 40, IsReadOnly | Core-AAM progressbar |
+| P20 | A Dialog trigger: AriaProperties `haspopup=dialog`; ExpandCollapse Collapsed, Expanded while open; focus back after Close | Core-AAM aria-haspopup, aria-expanded |
+| P21 | A toast: Group "Notifications" > Window "Welcome back" (`dialog`); Invoke on its action closes it, the region goes | Core-AAM region, dialog |
 
 ## Phase 2, group 1: ToggleButton, Switch, Link, RadioGroup (0015)
 
@@ -700,3 +702,102 @@ Planted bugs: group `phase2-numberfield` (20).
 | EF7 | Valid on every frame with NaN, ∞, empty, swapped and NaN ranges | ours | `meters_and_progress_bars_are_valid_on_every_frame` |
 
 Planted bugs: group `phase2-meter` (10).
+
+## Phase 2, group 4: Dialog, AlertDialog, Popover, Tooltip, Toast (0018)
+
+Sources: APG (dialog-modal, alertdialog), Radix (RX), Base UI (BU), React Aria / React Spectrum (RA, RAC, S1, RS), Ariakit (AK), WCAG 1.4.13 and 2.2.1. The overlay host underneath is covered in the Phase 1 rows (`battle_overlay`).
+
+### Toast queue and tooltip machine (core)
+
+| ID | Case | Test |
+|---|---|---|
+| TQ1 | Newest first; only `max_visible` shown; closing shows the next | `newest_first_and_only_max_visible_shown` |
+| TQ2 | A timed toast closes at its time, not before | `a_timed_toast_closes_after_its_time_and_not_before` |
+| TQ3 | Timeouts at least 5 s (also NaN, negative); `None` stays | `the_timeout_is_at_least_five_seconds_and_none_stays` |
+| TQ4 | Pausing keeps the time left | `pausing_keeps_the_time_left` |
+| TQ5 | A toast pushed back keeps its time; one never shown waits with all of it | `a_waiting_toast_gets_its_full_time_once_shown` |
+| TQ6 | One tick closes everything due, in order; a late tick starts the next toast at the tick | `one_tick_closes_everything_due_in_order_and_starts_the_next` |
+| TQ7 | `max_visible` at least 1 | `max_visible_is_at_least_one` |
+| TQ8 | Model test: closes exactly when shown, unpaused time reaches the timeout; bounded; newest first; time left matches | `the_toast_queue_matches_a_simple_model` (property) |
+| TC1 | Hover opens after the delay; leaving closes | `hover_opens_after_the_delay_and_leaving_closes` |
+| TC2 | Leaving before the delay restarts it | `leaving_before_the_delay_restarts_it` |
+| TC3 | Warm opens at once | `warm_opens_at_once` |
+| TC4 | Keyboard focus opens at once; blur closes | `keyboard_focus_opens_at_once_and_blur_closes` |
+| TC5 | Closed by the group while focused: stays closed until focus comes again | `closed_by_the_group_while_focused_it_stays_closed_until_focus_comes_again` |
+| TC6 | Hovered and focused: whichever ends first closes (S1) | `hovered_and_focused_whichever_ends_first_closes` |
+| TC7 | Escape and a press close and hold until leave | `escape_and_press_close_and_hold_until_leave` |
+| TC8 | A press before the delay cancels the open (BU) | `a_press_before_the_delay_cancels_the_open` |
+| TC9 | Escape while closed holds nothing | `escape_while_closed_is_not_a_suppression` |
+| TC10 | Disabled or window blur: closed, nothing held (RX) | `disabled_or_window_blur_closes_without_holding` |
+| TC11 | The group: one open, warm for 400 ms | `the_group_keeps_one_open_and_stays_warm_briefly` |
+| TC12 | Invariants over any input: open only while hovered or focused, never disabled or blurred, hover opens only after the delay or warm, held after press/Escape | `tooltip_invariants` (property) |
+
+### Dialog, AlertDialog, Popover
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| DG1 | Trigger: `haspopup=dialog`, expanded; `controls` only while open (and never the first, invisible frame) | RX, BU, RA | `the_trigger_says_it_opens_a_dialog_and_controls_it_only_while_open` |
+| DG2 | Title → labelled-by and name; every description → described-by; modal | RX, BU, APG | `the_title_names_it_and_descriptions_describe_it` |
+| DG3 | No title: named by the trigger (dialog and popover) | RAC, RX | `without_a_title_the_trigger_names_it` |
+| DG4 | The reader hears "Delete file?, alert dialog" and the message; focus on Cancel | APG | `the_screen_reader_hears_the_name_role_and_message` |
+| DG5 | Dialog focuses its first part; alert dialog its cancel part (also when Delete comes first, by pointer too) | RX, AK, APG | `a_dialog_focuses_its_first_part_and_an_alert_dialog_its_cancel` |
+| DG6 | Nothing focusable: the dialog focuses itself and keeps it on Tab | BU, S1 | `a_dialog_with_nothing_focusable_focuses_itself` |
+| DG7 | Close, cancel, `request_close` and actions close it; not a dismissal; focus back | BU, S1, AK | `close_and_cancel_parts_close_it_and_focus_goes_back` |
+| DG8 | Escape closes a dialog and an alert dialog; focus back | APG, RX, BU, AK | `escape_closes_a_dialog_and_an_alert_dialog` |
+| DG9 | A press outside closes a dialog, not an alert dialog; the page below is inert | BU, S1 | `a_press_outside_closes_a_dialog_but_not_an_alert_dialog` |
+| DG10 | A right click outside closes nothing modal | BU, RX | `right_click_outside_does_nothing` |
+| DG11 | Tab and Shift+Tab cycle inside | APG | `tab_and_shift_tab_stay_inside_a_modal_dialog` |
+| DG12 | Vetoed: stays open; its close part still closes it | BU | `a_vetoed_dialog_stays_open_but_its_close_part_still_closes_it` |
+| DG13 | A disabled trigger doesn't open (pointer or AT) | BU | `a_disabled_trigger_does_not_open` |
+| DG14 | AT Click opens and closes; focus to the trigger though nothing was focused | ours | `screen_reader_click_opens_and_closes` |
+| DG15 | Popover toggles on its trigger; `controls` while open; focus to its first part | BU, S1, RX | `a_popover_toggles_on_its_trigger` |
+| DG16 | Popover closes on Escape, outside press, Tab past its end (focus after the trigger) | AK, BU | `a_popover_closes_on_escape_outside_press_and_tabbing_out` |
+| DG17 | A modal popover traps focus and blocks the page | BU, RX | `a_modal_popover_traps_focus_and_blocks_the_page` |
+| DG18 | 30 fast open/close cycles: nothing left open or modal | ours | `fast_toggling_never_leaves_it_half_open` |
+| DG19 | Model test (6 seeds × 60 random keys, clicks, AT actions): flags, tree and focus agree | ours | `random_use_keeps_one_consistent_state` |
+
+### Tooltip
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| TT1 | Hover opens at 600 ms, not at 550 | BU | `hover_opens_after_600_ms_not_before` |
+| TT2 | Role tooltip; the trigger is described by it only while shown (relation and text) | RX, S1, APG | `it_is_a_tooltip_that_describes_its_trigger_only_while_shown` |
+| TT3 | Hoverable: the gap, the tooltip and back keep it; away closes | WCAG 1.4.13, RA, BU | `leaving_closes_but_moving_onto_the_tooltip_keeps_it` |
+| TT4 | Every point of the gap keeps it; beside the strip closes | WCAG 1.4.13, RX | `every_point_of_the_gap_keeps_it_open` |
+| TT5 | Next trigger at once while warm; cold again after 400 ms; one at a time | RX, BU, S1 | `moving_to_the_next_trigger_shows_it_at_once_one_at_a_time` |
+| TT6 | One open by focus closes when another opens by hover (no flip-flop) | S1, RS, BU | `one_open_by_focus_closes_when_another_opens_by_hover` |
+| TT7 | Keyboard focus opens at once; moving on closes | S1, AK | `keyboard_focus_opens_at_once_and_blur_closes` |
+| TT8 | Click focus doesn't open it; the press closes it until the pointer leaves | RX, RA, BU | `a_click_focus_does_not_open_it_and_the_press_closes_it` |
+| TT9 | A press before the delay cancels it | BU | `a_press_before_the_delay_cancels_it` |
+| TT10 | Activating by key closes it | S1 | `activating_by_key_closes_it` |
+| TT11 | Escape closes it, focus stays; the next focus shows the next | AK, S1 | `escape_closes_it_and_focus_stays` |
+| TT12 | In a dialog: the first Escape closes only the tooltip | BU | `in_a_dialog_the_first_escape_closes_only_the_tooltip` |
+| TT13 | Escape is for the tooltip only while it shows | ours | `escape_without_a_tooltip_is_left_for_others` |
+| TT14 | Touch never opens it; nor a finger dragged onto the trigger | BU, RX | `touch_never_opens_it`, `a_finger_dragged_onto_the_trigger_does_not_open_it` |
+| TT15 | Disabled doesn't open; becoming disabled closes | BU, S1 | `disabled_does_not_open_and_becoming_disabled_closes` |
+| TT16 | Empty text never opens | ours | `an_empty_tooltip_never_opens` |
+| TT17 | Window blur closes; hover works again without leaving | RX | `window_blur_closes_and_hover_works_again_without_leaving` |
+| TT18 | Takes no focus and no presses | APG | `it_takes_no_focus_and_no_presses` |
+| TT19 | 120 fast moves across triggers: never two | ours | `a_fast_sweep_never_shows_two` |
+
+### Toast
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| TS1 | Announced politely; high priority assertively | BU, RX | `a_toast_is_announced_politely_and_an_urgent_one_assertively` |
+| TS2 | Region "Notifications" only with toasts; toast `dialog` (high: `alertdialog` with its text as description), non-modal; "Close" buttons; newest first | RAC, BU | `the_region_and_toast_semantics` |
+| TS3 | Closes at 5 s, not at 4.9; the region goes | BU, RAC | `it_closes_after_five_seconds_and_not_before` |
+| TS4 | Short timeouts raised to 5 s; `None` stays | S1, BU | `short_timeouts_are_raised_to_five_seconds_and_none_stays` |
+| TS5 | Hover pauses; leaving resumes with the time left | RAC, BU, WCAG 2.2.1 | `hovering_pauses_and_leaving_resumes_with_the_time_left` |
+| TS6 | Focus inside and a background window pause too | RAC, BU, RX | `focus_inside_and_a_background_window_pause_too` |
+| TS7 | At most three; the rest wait and then get their whole time | RS, BU | `at_most_three_show_and_the_rest_wait_their_turn` |
+| TS8 | F6 to the region and back; ignored with no toasts; Tab into toasts | RAC, BU | `f6_goes_to_the_region_and_back` |
+| TS9 | Escape closes the focused toast; focus to the one left, then back | RX, RAC | `escape_closes_the_focused_toast_and_focus_moves_on_then_back` |
+| TS10 | Escape outside the toasts is left for others | ours | `escape_outside_the_toasts_is_left_alone` |
+| TS11 | Close, action, AT Click and programmatic close | BU, S1, RAC | `close_and_action_buttons_close_it` |
+| TS12 | Closing a focused toast with its button moves focus on | RAC | `closing_a_focused_toast_with_its_button_moves_focus_on` |
+| TS13 | A press on a toast doesn't close a popover | ours | `a_press_on_a_toast_does_not_close_a_popover` |
+| TS14 | 60 toasts at once: three shown, each closes once | ours | `a_flood_of_toasts_stays_bounded_and_drains_in_order` |
+| EF8 | Dialogs, popovers (animated), a tooltip and a toast are valid on every frame | ours | `dialogs_popovers_tooltips_and_toasts_are_valid_on_every_frame` |
+
+Planted bugs: group `phase2-overlays` (33).

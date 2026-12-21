@@ -31,7 +31,9 @@ pub mod range;
 pub mod roving;
 pub mod selection;
 pub mod slider;
+pub mod toast;
 pub mod toggle;
+pub mod tooltip;
 pub mod typeahead;
 
 pub use announce::{Announcer, Politeness};

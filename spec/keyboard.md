@@ -58,14 +58,14 @@ Up/Down: ± step. Shift+Up/Down and Page Up/Down: ± a page (a tenth of the rang
 ### Meter / ProgressBar ✅
 No keys: not focusable (APG meter; ARIA progressbar). Read by a screen reader in reading order: name, role, value text (a percentage by default).
 
-### Dialog / Alert dialog 🔜 (2)
-Tab/Shift+Tab: cycle **inside** the dialog (trap). Escape: close (alert dialogs too, as in APG, Radix and React Spectrum; an outside press doesn't close an alert dialog; turn `escape` off for one that must be answered). Focus moves into the dialog on open and returns on close.
+### Dialog / Alert dialog ✅
+Tab/Shift+Tab: cycle **inside** the dialog (trap). Escape: close (alert dialogs too, as in APG, Radix, Base UI and Ariakit; a press outside closes a dialog but not an alert dialog, and a right click outside closes neither). On open, focus goes to the first focusable part (Radix, Base UI), the cancel part of an alert dialog (APG, Radix, Ariakit), or the dialog itself when nothing inside can take focus. On close, focus returns where it came from, or to the trigger when nothing was focused (a screen reader's click). The trigger: `haspopup=dialog`, expanded, `controls` while open.
 
-### Popover 🔜 (2)
-Escape: close, focus returns to the trigger. Tab: moves through its content; leaving it closes a non-modal popover.
+### Popover ✅
+Enter/Space on the trigger: toggle (a press on the trigger while open closes it). Focus moves to its first part. Escape: close, focus returns to the trigger. Tab: moves through its content; Tab past the end closes a non-modal popover and focus goes to what follows the trigger. A press outside closes it. Modal popovers trap Tab like a dialog.
 
-### Tooltip 🔜 (2)
-Shown on keyboard focus of its trigger (and hover). Escape: hide it without moving focus. Once hidden by Escape it stays hidden until the pointer leaves the trigger (WCAG 1.4.13; core ✅ `HoverIntent::set_open`).
+### Tooltip ✅
+Shown at once when keyboard focus arrives on its trigger (not on focus from a click), and after 600 ms of hover (at once within 400 ms of another tooltip). Escape: hide it without moving focus; the Escape goes no further (a dialog around it stays open). Activating the trigger (click, Enter, Space) hides it. Hidden by Escape or a press, it stays hidden until the pointer and focus leave. Hoverable: the pointer can cross to it (WCAG 1.4.13). Touch never shows it. One at a time. Never focusable.
 
 ### Menu button / Menu / Submenu 🔜 (2)
 On the button: Enter, Space, Down: open, focus first item. Up: open, focus last item.
@@ -101,8 +101,8 @@ Down/Up: next/previous visible node. Right: expand, or move to the first child. 
 ### Grid / Table 🔜 (2)
 Arrows: move by cell. Home/End: first/last cell in the row; Ctrl+Home/End: first/last cell in the grid. Page Down/Up: by a page. Enter/F2: edit or enter the cell's widget; Escape: leave it. Selection as Listbox (Shift+Space row, Ctrl+Space column, optional).
 
-### Toast 🔜 (2)
-Announced politely without taking focus. F6 (or a configurable shortcut): move to the toast region. Escape: dismiss the focused toast.
+### Toast ✅
+Announced without taking focus: politely, or assertively for high priority. F6: move to the "Notifications" region; F6 inside it: back where focus was (ignored with no toasts). Tab from the region: each toast (focusable), then its buttons. Escape: close the focused toast; focus moves to the toast now in its place, or back where it was when none is left. Timers pause while the pointer is over the toasts, focus is in them, or the window is in the background.
 
 ### Scroll area 🔜 (2)
 When focusable: arrows scroll by a line, Page Up/Down by a page, Home/End to the start/end.

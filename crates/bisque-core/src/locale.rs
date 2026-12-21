@@ -333,6 +333,16 @@ pub trait Strings: Send + Sync + 'static {
     fn show_suggestions(&self) -> Cow<'_, str> {
         Cow::Borrowed("Show suggestions")
     }
+
+    /// The accessible name of the toast region (Base UI, React Aria).
+    fn notifications(&self) -> Cow<'_, str> {
+        Cow::Borrowed("Notifications")
+    }
+
+    /// The accessible name of a button that closes something with no other label (a toast's).
+    fn close(&self) -> Cow<'_, str> {
+        Cow::Borrowed("Close")
+    }
 }
 
 /// The built-in English strings.

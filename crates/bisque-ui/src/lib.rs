@@ -14,6 +14,7 @@ pub mod button;
 pub mod checkbox;
 pub mod combobox;
 pub mod control;
+pub mod dialog;
 pub mod disclosure;
 pub mod host;
 pub mod hover;
@@ -30,8 +31,10 @@ pub(crate) mod rove;
 pub mod separator;
 pub mod slider;
 pub mod tabs;
+pub mod toast;
 pub mod toggle;
 pub mod toolbar;
+pub mod tooltip;
 pub mod wireframe;
 
 pub use a11y::{A11y, AtActions, SetValue};
@@ -42,6 +45,7 @@ pub use button::{Button, ButtonState};
 pub use checkbox::{Checkbox, CheckboxState};
 pub use combobox::{Combobox, ComboboxLook, ComboboxOutput};
 pub use control::ControlState;
+pub use dialog::{Dialog, DialogOutput, DialogParts};
 pub use disclosure::{Accordion, AccordionItems, Disclosure, DisclosureState, Trigger};
 pub use host::{announce, install};
 pub use hover::{Hover, HoverOutput};
@@ -54,8 +58,10 @@ pub use radio::{Orientation, RadioGroup, RadioGroupOutput, RadioState};
 pub use separator::Separator;
 pub use slider::{Slider, SliderOutput, SliderState, ThumbState};
 pub use tabs::{TabList, TabState, Tabs, TabsOutput};
+pub use toast::{Priority, ToastOptions, ToastParts, Toasts};
 pub use toggle::{Switch, ToggleButton, ToggleOutput, ToggleState};
 pub use toolbar::{Toolbar, ToolbarOutput};
+pub use tooltip::{Tooltip, TooltipOutput, TooltipState};
 
 /// Write the AccessKit node of `id`, if accessibility is on this frame (no cost otherwise).
 pub(crate) fn a11y(ctx: &egui::Context, id: egui::Id, write: impl FnOnce(&mut egui::accesskit::Node)) {

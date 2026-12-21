@@ -25,7 +25,7 @@
 use std::sync::{Arc, Mutex};
 
 use bisque_ui::wireframe::Wireframe;
-use bisque_ui::{Button, Checkbox, Combobox, Disclosure, Item, Link, Overlay, RadioGroup, Separator, Switch, Tabs, ToggleButton, Toolbar};
+use bisque_ui::{Button, Checkbox, Combobox, Dialog, Disclosure, Item, Link, RadioGroup, Separator, Switch, Tabs, ToastOptions, Toasts, ToggleButton, Toolbar};
 
 /// The fixture's state, shared with the probe thread.
 #[derive(Default, Clone, Debug)]
@@ -45,6 +45,8 @@ pub struct Shared {
     pub details: bool,
     pub volume: f64,
     pub qty: Option<f64>,
+    /// Toasts shown.
+    pub toasts: usize,
     pub done: Option<i32>,
 }
 
@@ -53,15 +55,19 @@ struct Fixture {
     sizes: Vec<Item<&'static str>>,
     s: Shared,
     shared: Arc<Mutex<Shared>>,
+    toasts: Toasts<()>,
+    toast_added: bool,
 }
 
 fn button(ui: &mut egui::Ui, label: &str) -> bool {
-    Button::new(label)
-        .show(ui, |ui, _| {
-            egui::Frame::new().inner_margin(6).show(ui, |ui| ui.label(label));
-        })
-        .pressed
-        .is_some()
+    button_r(ui, label).1
+}
+
+fn button_r(ui: &mut egui::Ui, label: &str) -> (egui::Response, bool) {
+    let out = Button::new(label).show(ui, |ui, _| {
+        egui::Frame::new().inner_margin(6).show(ui, |ui| ui.label(label));
+    });
+    (out.response, out.pressed.is_some())
 }
 
 impl eframe::App for Fixture {
@@ -71,15 +77,22 @@ impl eframe::App for Fixture {
         let done = self.shared.lock().unwrap().done;
         let ctx = ui.ctx().clone();
         let s = &mut self.s;
+        if !std::mem::replace(&mut self.toast_added, true) {
+            self.toasts.add(&ctx, "Welcome back", (), ToastOptions { timeout: None, ..ToastOptions::default() });
+        }
+        let mut triggers = None;
         egui::CentralPanel::default().show(ui, |ui| {
             ui.horizontal(|ui| {
-                if button(ui, "Settings") {
+                let (settings, pressed) = button_r(ui, "Settings");
+                if pressed {
                     s.dialog = true;
                     s.settings_presses += 1;
                 }
-                if button(ui, "Delete file") {
+                let (delete, pressed) = button_r(ui, "Delete file");
+                if pressed {
                     s.alert = true;
                 }
+                triggers = Some((settings, delete));
             });
             Checkbox::new(&mut s.wifi, "Wi-Fi").show(ui, |ui, _| ui.label("Wi-Fi"));
             Combobox::new("Fruit", &self.items, &mut s.fruit).show(ui, &mut Wireframe);
@@ -146,25 +159,32 @@ impl eframe::App for Fixture {
                 }
             });
         });
-        let mut open = s.dialog;
-        Overlay::dialog("settings", &mut open).label("Settings").description("Changes apply at once.").show(&ctx, |ui, _| {
+        let (settings, delete) = triggers.expect("drawn");
+        Dialog::new("settings", &mut s.dialog).trigger(&settings).show(&ctx, |ui, parts| {
+            parts.title(ui, "Settings", |ui| ui.heading("Settings"));
+            parts.description(ui, "Changes apply at once.", |ui| ui.label("Changes apply at once."));
             button(ui, "Dark mode");
-            if button(ui, "Close") {
-                s.dialog = false;
-            }
+            parts.close(ui, "Close", |ui, _| ui.label("Close"));
         });
-        s.dialog &= open;
-        let mut open = s.alert;
-        Overlay::alert_dialog("delete", &mut open).label("Delete file?").description("This can't be undone.").show(&ctx, |ui, _| {
-            if button(ui, "Cancel") {
-                s.alert = false;
-            }
+        let mut deleted = false;
+        Dialog::alert("delete", &mut s.alert).trigger(&delete).show(&ctx, |ui, parts| {
+            parts.title(ui, "Delete file?", |ui| ui.heading("Delete file?"));
+            parts.description(ui, "This can't be undone.", |ui| ui.label("This can't be undone."));
+            // Delete first: the cancel part still takes focus.
             if button(ui, "Delete") {
-                s.alert = false;
-                s.deleted = true;
+                deleted = true;
+                parts.request_close();
             }
+            parts.cancel(ui, "Cancel", |ui, _| ui.label("Cancel"));
         });
-        s.alert &= open;
+        s.deleted |= deleted;
+        self.toasts.show(&ctx, egui::Align2::RIGHT_BOTTOM, egui::vec2(-8.0, -8.0), |ui, t| {
+            egui::Frame::new().inner_margin(6).show(ui, |ui| {
+                ui.label(t.text);
+                t.action(ui, "Dismiss", |ui, _| ui.label("Dismiss"));
+            });
+        });
+        s.toasts = self.toasts.keys().len();
         let mut shared = self.shared.lock().unwrap();
         *shared = Shared { done, ..s.clone() };
         if done.is_some() {
@@ -193,7 +213,7 @@ fn main() {
             if !manual {
                 start_probe(cc.egui_ctx.clone(), for_app.clone());
             }
-            Ok(Box::new(Fixture { items, sizes, s: Shared::default(), shared: for_app }))
+            Ok(Box::new(Fixture { items, sizes, s: Shared::default(), shared: for_app, toasts: Toasts::new("probe", 3), toast_added: false }))
         }),
     );
     if let Err(e) = result {

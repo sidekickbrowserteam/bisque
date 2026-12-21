@@ -55,8 +55,10 @@ pub struct OverlayOutput<R> {
     pub dismissed: Option<DismissReason>,
     /// The content's rectangle, if shown.
     pub rect: Option<Rect>,
-    /// The overlay's accessibility node, for the trigger's `aria-controls`.
-    pub node_id: Id,
+    /// The overlay's accessibility node, for the trigger's `aria-controls`: only on frames it is
+    /// in the tree (not while closed, nor on the first frame, which egui spends sizing it
+    /// invisibly; AccessKit panics on a `controls` that points at a missing node).
+    pub node_id: Option<Id>,
 }
 
 /// A layer above the page. See the module docs.
@@ -102,8 +104,8 @@ impl<'a> Overlay<'a> {
         Self { layer: LayerConfig::DIALOG, focus: FocusScopeConfig::MODAL, ..Self::popover(id_salt, open) }
     }
 
-    /// A modal alert dialog: like a dialog, but only an explicit choice closes it (no Escape, no
-    /// outside press), and its role is `alertdialog`.
+    /// A modal alert dialog: like a dialog, but a press outside doesn't close it (Escape does:
+    /// APG, Radix, Base UI), and its role is `alertdialog`.
     pub fn alert_dialog(id_salt: impl std::hash::Hash + std::fmt::Debug, open: &'a mut bool) -> Self {
         Self { layer: LayerConfig::ALERT_DIALOG, role: Role::AlertDialog, ..Self::dialog(id_salt, open) }
     }
@@ -193,7 +195,6 @@ impl<'a> Overlay<'a> {
         let vetoed = |reason| prevent.as_ref().is_some_and(|p| p(reason));
         let host = host::host(ctx);
         let layer = LayerId::new(Order::Foreground, id);
-        let node_id = id.with("node");
         let focused = ctx.memory(|m| m.focused());
         let mut dismissed = None;
 
@@ -209,7 +210,11 @@ impl<'a> Overlay<'a> {
             let in_stack = h.stack.contains(id);
             if *open && !in_stack {
                 h.stack.push(id, parent, config);
-                let (scope, _) = FocusScope::open(focus, focused, &[]);
+                // Nothing focused (a screen reader's click doesn't move focus): focus came from the
+                // trigger, and goes back there (Base UI `finalFocus`; on the web a screen reader's
+                // click focuses the button).
+                let from = focused.or(trigger.map(|(t, _)| t));
+                let (scope, _) = FocusScope::open(focus, from, &[]);
                 h.recs.insert(
                     id,
                     Rec {
@@ -227,7 +232,7 @@ impl<'a> Overlay<'a> {
                         self_focus: false,
                         content_id: None,
                         final_focus,
-                        restore_layer: focused.and_then(|f| layer_of(ctx, f)),
+                        restore_layer: from.and_then(|f| layer_of(ctx, f)),
                     },
                 );
             } else if !*open && in_stack {
@@ -264,7 +269,7 @@ impl<'a> Overlay<'a> {
         };
         let mounted = *open || presence > 0.0;
         if !mounted {
-            return OverlayOutput { inner: None, dismissed, rect: None, node_id };
+            return OverlayOutput { inner: None, dismissed, rect: None, node_id: None };
         }
 
         // Focus: auto focus, keep it inside a trap, close when it leaves a popup.
@@ -382,6 +387,7 @@ impl<'a> Overlay<'a> {
         let label_text = label.clone();
         let self_focus = lock(&host).recs.get(&id).is_some_and(|r| r.self_focus);
         let mut content_id = None;
+        let mut visible = false;
         let response = Area::new(id).order(Order::Foreground).fixed_pos(pos).constrain(false).interactable(*open).show(ctx, |ui| {
             let mut builder = UiBuilder::new().id_salt("bisque::overlay::content").accessibility_role(role);
             if let Some(l) = &label_text {
@@ -396,6 +402,7 @@ impl<'a> Overlay<'a> {
             }
             ui.scope_builder(builder, |ui| {
                 content_id = Some(ui.unique_id());
+                visible = ui.is_visible();
                 let inner = content(ui, &state);
                 // Bounds too: screen readers highlight and hit-test the dialog by them.
                 let mut node = A11y::new(ui.unique_id());
@@ -447,6 +454,7 @@ impl<'a> Overlay<'a> {
             ctx.memory_mut(|m| m.set_modal_layer(layer));
         }
 
+        let node_id = content_id.filter(|_| visible && *open);
         OverlayOutput { inner: Some(response.inner), dismissed, rect: Some(response.response.rect), node_id }
     }
 }

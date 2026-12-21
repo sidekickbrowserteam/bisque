@@ -539,5 +539,50 @@ pub fn run(ctx: &egui::Context, shared: &Arc<Mutex<Shared>>, title: &str) -> Vec
         })(),
     );
 
+    check(
+        "P20",
+        "a Dialog trigger: haspopup=dialog, and expanded while its dialog is open",
+        (|| {
+            let state = |el: &IUIAutomationElement| -> R<ExpandCollapseState> {
+                let ec = unsafe { el.GetCurrentPatternAs::<IUIAutomationExpandCollapsePattern>(UIA_ExpandCollapsePatternId).map_err(e)? };
+                unsafe { ec.CurrentExpandCollapseState().map_err(e) }
+            };
+            let t = c.find("Settings", UIA_ButtonControlTypeId)?;
+            let aria = string_prop(&t, UIA_AriaPropertiesPropertyId);
+            if !aria.contains("haspopup=dialog") {
+                return Err(format!("AriaProperties {aria:?}"));
+            }
+            let closed = state(&t)?;
+            c.invoke("Settings")?;
+            c.wait_state("dialog open", |s| s.dialog)?;
+            c.find("Settings", UIA_WindowControlTypeId)?;
+            let open = state(&c.find("Settings", UIA_ButtonControlTypeId)?)?;
+            c.invoke("Close")?;
+            c.wait_state("dialog closed", |s| !s.dialog)?;
+            c.wait_focus("Settings")?;
+            if closed != ExpandCollapseState_Collapsed || open != ExpandCollapseState_Expanded {
+                return Err(format!("closed {closed:?}, open {open:?}"));
+            }
+            Ok("haspopup=dialog; Collapsed, Expanded while open, focus back".into())
+        })(),
+    );
+
+    check(
+        "P21",
+        "a toast: in a \"Notifications\" region, a dialog named by its text; Invoke on its action closes it",
+        (|| {
+            c.find("Notifications", UIA_GroupControlTypeId)?;
+            let t = c.find("Welcome back", UIA_WindowControlTypeId)?;
+            let role = string_prop(&t, UIA_AriaRolePropertyId);
+            if role != "dialog" {
+                return Err(format!("role {role:?}"));
+            }
+            c.invoke("Dismiss")?;
+            c.wait_state("toast closed", |s| s.toasts == 0)?;
+            c.gone("Notifications", UIA_GroupControlTypeId)?;
+            Ok("Group \"Notifications\" > Window \"Welcome back\" (dialog); Dismiss closes it".into())
+        })(),
+    );
+
     rows
 }
