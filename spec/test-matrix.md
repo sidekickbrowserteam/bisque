@@ -907,3 +907,35 @@ Sources: APG Menu, Radix `DropdownMenu.Sub` / `ContextMenu` (RS), React Aria `Su
 | GA12 | The gallery's submenus and context menu | ours | `submenus_and_the_context_menu_work_in_the_gallery` |
 
 Planted bugs: group `phase2-submenu` (27); `phase2-menu` updated for the shared menu body.
+
+### Menubar (0023)
+
+Sources: APG Menubar (Navigation and Editor Menubar examples), Radix `Menubar` (RS), React Aria (RX). Tests: `crates/bisque-ui/tests/menubar.rs`.
+
+| ID | What | Source | Test |
+|---|---|---|---|
+| MBR1 | A named menubar of menuitems with haspopup=menu; disabled shows | APG | `the_bar_is_a_named_menubar_of_menuitems_that_open_menus` |
+| MBR2 | One Tab stop that remembers the last item | APG | `the_bar_is_one_tab_stop_that_remembers_the_last_item` |
+| MBR3 | Arrows, Home, End on the bar skip disabled and wrap | APG | `arrows_home_and_end_move_on_the_bar_skipping_disabled_and_wrapping` |
+| MBR4 | Down, Enter, Space open on the first item; Up on the last | APG | `down_enter_and_space_open_on_the_first_item_and_up_on_the_last` |
+| MBR5 | Right/Left inside a menu open the neighbour on its first item; Escape and a choice focus that menu's bar item | APG | `right_and_left_inside_a_menu_open_the_neighbouring_menu_on_its_first_item` |
+| MBR6 | Right on a submenu item opens it; Right inside it goes to the next menu | APG | `right_on_a_submenu_item_opens_it_and_right_inside_it_goes_to_the_next_menu` |
+| MBR7 | Escape closes the menu and focuses its bar item | APG | `escape_closes_the_menu_and_focuses_its_bar_item` |
+| MBR8 | Choosing closes; focus on the bar item | APG | `choosing_closes_and_focus_returns_to_the_bar_item` |
+| MBR9 | With a menu open, arrows on the bar switch it | APG, RS | `with_a_menu_open_arrows_on_the_bar_switch_the_open_menu` |
+| MBR10 | Hover alone opens nothing; a click toggles; sliding along the bar switches; disabled menus don't | RS | `a_click_toggles_and_the_pointer_moving_along_the_bar_switches_menus` |
+| MBR11 | Press on the bar, drag into the menu, release: chooses | ours | `press_on_the_bar_drag_into_the_menu_and_release_chooses` |
+| MBR12 | RTL: the arrows are mirrored | APG | `in_right_to_left_layouts_the_arrows_are_mirrored` |
+| MBR13 | wrap(false): the ends stop, on the bar and between menus | APG | `without_wrap_the_ends_stop` |
+| MBR14 | Space on a checkbox item keeps the menu open | APG | `space_on_a_checkbox_item_keeps_the_menu_open` |
+| MBR15 | A screen reader's click opens a bar menu on its first item | RX | `a_screen_reader_click_opens_a_bar_menu_on_its_first_item` |
+| MBR16 | A bar hidden with a menu open comes back closed | ours | `a_bar_hidden_with_a_menu_open_comes_back_closed` |
+| MBR17 | A press outside closes the open menu | APG | `a_press_outside_closes_the_open_menu` |
+| MBR18 | The output names the open menu on every frame of a switch | ours | `the_output_names_the_open_menu_on_every_frame_of_a_switch` |
+| MBR19 | A menu disabled while open closes | ours | `a_menu_disabled_while_open_closes` |
+| MBB1 | Battle: 12 seeds x 150 random keys (RTL, no wrap mixed): one chain, never the disabled menu, focus in the bar or its menus, Escapes close all | ours | `random_keys_on_the_bar_keep_at_most_one_menu_chain_and_focus_in_the_bar_or_its_menus` |
+| MBB2 | Battle: 8 seeds x 100 random clicks and hovers: one menu, never the disabled one, the output agrees, nothing chosen | ours | `random_pointer_moves_and_clicks_on_the_bar_keep_one_menu` |
+| EF11 | Menubars are valid on every frame | ours | `menubars_are_valid_on_every_frame` |
+| GA13 | The gallery's menubar: move, open, Right to the next menu, choose | ours | `the_gallery_menubar_moves_opens_and_chooses` |
+
+Planted bugs: group `phase2-menubar` (25); seven older plants widened to stay unique.

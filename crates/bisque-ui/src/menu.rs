@@ -25,6 +25,11 @@
 //! - **Context menu** (Radix `ContextMenu`, React Aria): opens at the pointer on a right-click
 //!   (on release, as on Windows) or a long press, and at the target on Shift+F10, the Menu key or
 //!   a screen reader's "show context menu". Focus returns to where it was.
+//! - **Menubar** (APG Menubar): role `menubar`, one Tab stop. Left/Right (mirrored in RTL),
+//!   Home/End move between its menus; Down, Enter, Space open one on its first item, Up on its
+//!   last; a click opens one. With a menu open, Left/Right (from the bar, from a menu, or from a
+//!   submenu item without a submenu) open the neighbouring menu, and the pointer moving onto
+//!   another menu of the bar switches to it. Escape closes the menu and focuses its bar item.
 //! - **Items**: actions (`menuitem`), checkboxes (`menuitemcheckbox`), radios (`menuitemradio`),
 //!   submenus, labelled groups (`group`) and separators, each with its position in the set.
 
@@ -507,6 +512,286 @@ impl ContextMenu {
         m.open = open;
         m.store(&ctx, mem_id);
         ContextMenuOutput { open, inner: ran.out.inner, dismissed: ran.out.dismissed }
+    }
+}
+
+/// A row of menus (APG Menubar), such as an app's File, Edit, View. See the module docs.
+pub struct Menubar {
+    label: String,
+    wrap: bool,
+}
+
+/// The result of [`Menubar::show`].
+#[derive(Debug)]
+pub struct MenubarOutput<R> {
+    /// The bar's response.
+    pub response: Response,
+    /// Which menu is open (by its index), after this frame.
+    pub open: Option<usize>,
+    /// The content's return value.
+    pub inner: R,
+}
+
+/// The result of [`MenubarParts::menu`].
+#[derive(Debug)]
+pub struct MenubarMenuOutput<R> {
+    /// The menubar item's response.
+    pub response: Response,
+    /// Its menu is open (after this frame).
+    pub open: bool,
+    /// The menu content's return value, while it is shown.
+    pub inner: Option<R>,
+}
+
+#[derive(Clone, Debug, Default)]
+struct BarMem {
+    /// The open menu's index.
+    open: Option<usize>,
+    /// The mouse press that opened a menu is still down.
+    armed: bool,
+    /// The item that is the bar's Tab stop.
+    last: Option<usize>,
+    /// Open this menu next frame with this focus (Left/Right from inside a menu).
+    switch: Option<(usize, FocusStrategy)>,
+    frame: u64,
+}
+
+/// Adds menus to a menubar.
+pub struct MenubarParts {
+    ctx: Context,
+    bar_layer: LayerId,
+    mem: BarMem,
+    index: usize,
+    /// Left (-1) or Right (+1) from inside the open menu.
+    step: Option<i32>,
+}
+
+impl Menubar {
+    /// A menubar named `label`.
+    pub fn new(label: impl Into<String>) -> Self {
+        Self { label: label.into(), wrap: true }
+    }
+
+    /// Left on the first menu goes to the last and Right on the last to the first (default on,
+    /// as the APG).
+    pub fn wrap(mut self, wrap: bool) -> Self {
+        self.wrap = wrap;
+        self
+    }
+
+    /// Lay out the menus with `content` (call every frame).
+    pub fn show<R>(self, ui: &mut Ui, content: impl FnOnce(&mut Ui, &mut MenubarParts) -> R) -> MenubarOutput<R> {
+        let Menubar { label, wrap } = self;
+        let ctx = ui.ctx().clone();
+        let builder = UiBuilder::new().id_salt(("bisque::menubar", &label)).sense(egui::Sense::hover());
+        let inner = ui.scope_builder(builder, |ui| {
+            let id = ui.response().id;
+            let mem_id = id.with("bisque::menubar");
+            let mut mem: BarMem = ctx.data(|d| d.get_temp(mem_id)).unwrap_or_default();
+            let frame = ctx.cumulative_frame_nr();
+            if mem.frame + 1 < frame {
+                mem.open = None;
+                mem.armed = false;
+                mem.switch = None;
+            }
+            mem.frame = frame;
+            crate::a11y(&ctx, id, |n| {
+                n.set_role(accesskit::Role::MenuBar);
+                n.set_label(label.as_str());
+                n.set_orientation(accesskit::Orientation::Horizontal);
+            });
+            let last = mem.last;
+            crate::rove::push(&ctx, id, Orientation::Horizontal, |prev| last.filter(|&i| i < prev.len()));
+            let mut parts = MenubarParts { ctx: ctx.clone(), bar_layer: ui.layer_id(), mem, index: 0, step: None };
+            let r = ui.horizontal(|ui| content(ui, &mut parts)).inner;
+            let entries = crate::rove::pop(&ctx);
+            let mut mem = parts.mem;
+            let count = entries.len();
+            let flags: Vec<bool> = entries.iter().map(|e| e.disabled).collect();
+
+            // Arrows on the bar: move; with a menu open, open the one moved to (APG).
+            let rover = Roving { orientation: Orientation::Horizontal, wrap: if wrap { Wrap::Wrap } else { Wrap::Stop }, direction: crate::locale(&ctx).dir() };
+            if let Some(t) = crate::rove::navigate(&ctx, &entries, rover) {
+                ctx.memory_mut(|m| m.request_focus(entries[t].focus));
+                mem.last = Some(t);
+                if mem.open.is_some() {
+                    mem.open = None;
+                    mem.switch = Some((t, FocusStrategy::None));
+                }
+            } else if let Some(f) = crate::rove::focused_in(&ctx, &entries) {
+                mem.last = Some(f);
+            }
+            // Left/Right from inside the open menu: the neighbouring menu, on its first item.
+            if let (Some(step), Some(from)) = (parts.step, mem.open) {
+                if let Some(to) = neighbour(from, step, count, wrap, |i| flags[i]) {
+                    mem.open = None;
+                    mem.last = Some(to);
+                    mem.switch = Some((to, FocusStrategy::First));
+                    ctx.request_repaint();
+                }
+            }
+            if ctx.input(|i| i.pointer.any_released()) {
+                mem.armed = false;
+            }
+            let open = mem.open.or(mem.switch.map(|(i, _)| i));
+            ctx.data_mut(|d| d.insert_temp(mem_id, mem));
+            (id, open, r)
+        });
+        let response = inner.response;
+        let (id, open, r) = inner.inner;
+        let rect = response.rect;
+        crate::a11y(&ctx, id, |n| n.set_bounds(crate::bounds(rect)));
+        MenubarOutput { response, open, inner: r }
+    }
+}
+
+/// The next enabled index from `from` by `step`, wrapping or not.
+fn neighbour(from: usize, step: i32, count: usize, wrap: bool, disabled: impl Fn(usize) -> bool) -> Option<usize> {
+    let mut at = from as i64;
+    for _ in 0..count {
+        at += step as i64;
+        if at < 0 || at >= count as i64 {
+            if !wrap {
+                return None;
+            }
+            at = at.rem_euclid(count as i64);
+        }
+        let i = at as usize;
+        if i == from {
+            return None;
+        }
+        if !disabled(i) {
+            return Some(i);
+        }
+    }
+    None
+}
+
+impl MenubarParts {
+    /// A menu in the bar: `trigger` draws its item, `menu` adds its items.
+    pub fn menu<R>(
+        &mut self,
+        ui: &mut Ui,
+        label: impl Into<String>,
+        disabled: bool,
+        trigger: impl FnOnce(&mut Ui, &MenuButtonState),
+        menu: impl FnOnce(&mut Ui, &mut MenuParts) -> R,
+    ) -> MenubarMenuOutput<R> {
+        let label = label.into();
+        let ctx = self.ctx.clone();
+        let index = self.index;
+        self.index += 1;
+        let id = crate::control::stable_id(ui, ("bisque::menubar-item", &label));
+        let mem_id = id.with("bisque::menu");
+        let mut m = Mem::load(&ctx, mem_id);
+        let rtl = crate::locale(&ctx).is_rtl();
+        if let Some((i, strategy)) = self.mem.switch.filter(|(i, _)| *i == index) {
+            self.mem.open = Some(i);
+            self.mem.switch = None;
+            m.pending = Some(strategy);
+            m.typeahead.reset();
+            if strategy == FocusStrategy::None {
+                ctx.memory_mut(|mm| mm.request_focus(id));
+            }
+        }
+        let was_open = self.mem.open == Some(index);
+
+        let state = |c: crate::ControlState, _| MenuButtonState {
+            open: was_open,
+            hovered: c.hovered,
+            pressed: c.pressed,
+            focused: c.focused,
+            focus_visible: c.focus_visible,
+            disabled: c.disabled,
+        };
+        let shown = crate::control::show_with_id(ui, id, disabled, true, PressConfig::BUTTON, state, trigger);
+        let response = shown.response;
+        let enabled = !disabled && response.enabled();
+        response.widget_info(|| WidgetInfo::labeled(Role::MenuItem, enabled, &label));
+
+        let mut open = was_open;
+        if enabled {
+            let (touch, moved) = ctx.input(|i| (i.any_touches(), i.pointer.delta() != Vec2::ZERO));
+            let over = crate::press::is_over(&response);
+            if over && crate::press::primary_down_plain(&ctx) && !touch {
+                open = !open;
+                m.pending = open.then_some(FocusStrategy::None);
+                self.mem.armed = open;
+            } else if let Some(how) = shown.activated.filter(|p| !matches!(p, PointerType::Mouse | PointerType::Pen)) {
+                open = !open;
+                m.pending = open.then_some(FocusStrategy::for_pointer(how));
+            } else if over && moved && !touch && !open && self.mem.open.is_some() {
+                // A menu of the bar is open: the pointer moving onto another item switches to it.
+                open = true;
+                m.pending = Some(FocusStrategy::None);
+                response.request_focus();
+            }
+            if response.has_focus() {
+                home_keys(&ctx, &mut m, &mut open);
+            }
+        } else {
+            open = false;
+        }
+        if open {
+            self.mem.open = Some(index);
+        } else if self.mem.open == Some(index) {
+            self.mem.open = None;
+        }
+        if open != was_open {
+            m.typeahead.reset();
+            ctx.request_repaint();
+        }
+
+        let spec = Spec {
+            label: &label,
+            anchor: response.rect,
+            placement: Placement::BOTTOM_START,
+            gap: 2.0,
+            trigger: Some(&response),
+            wrap: true,
+            keep_open: false,
+            home_focused: response.has_focus(),
+            armed: self.mem.armed,
+        };
+        let ran = run_menu(&ctx, mem_id, &mut m, &mut open, spec, menu);
+        if ran.close && open {
+            open = false;
+            ctx.request_repaint();
+        }
+        if open && ran.back {
+            self.step = Some(-1);
+        }
+        // Right on an item without a submenu (anywhere in this menu's chain) goes to the next
+        // menu; a submenu item has already taken it.
+        let focus_off_bar = ctx.memory(|mm| mm.focused()).and_then(|f| crate::host::layer_of(&ctx, f)).is_some_and(|l| l != self.bar_layer);
+        let inline_end = if rtl { Key::ArrowLeft } else { Key::ArrowRight };
+        if open && focus_off_bar && ctx.input_mut(|i| i.consume_key(Modifiers::NONE, inline_end)) {
+            self.step = Some(1);
+        }
+        if !open {
+            m.pending = None;
+            if self.mem.open == Some(index) {
+                self.mem.open = None;
+            }
+        }
+        // Closed by a choice or Escape: focus goes to this menu's bar item, not to where it was
+        // when the menu opened (another menu's item when it came by Left/Right). Tab and a press
+        // outside send focus elsewhere on purpose.
+        if was_open && !open && (ran.close || ran.out.dismissed == Some(DismissReason::Escape)) {
+            ctx.memory_mut(|mm| mm.request_focus(id));
+        }
+
+        let controls = ran.out.node_id.filter(|_| open);
+        crate::a11y(&ctx, id, |n| {
+            n.set_has_popup(accesskit::HasPopup::Menu);
+            n.set_expanded(open);
+            if let Some(c) = controls {
+                n.push_controlled(c.accesskit_id());
+            }
+        });
+        m.open = open;
+        m.store(&ctx, mem_id);
+        MenubarMenuOutput { response, open, inner: ran.out.inner }
     }
 }
 

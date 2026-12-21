@@ -52,7 +52,10 @@ pub use host::{announce, install};
 pub use hover::{Hover, HoverOutput};
 pub use link::{Link, LinkOutput};
 pub use locale::{locale, set_locale, Locale};
-pub use menu::{ContextMenu, ContextMenuOutput, MenuButton, MenuButtonOutput, MenuButtonState, MenuItemOutput, MenuItemState, MenuParts, SubmenuOutput};
+pub use menu::{
+    ContextMenu, ContextMenuOutput, MenuButton, MenuButtonOutput, MenuButtonState, MenuItemOutput, MenuItemState, MenuParts, Menubar, MenubarMenuOutput,
+    MenubarOutput, MenubarParts, SubmenuOutput,
+};
 pub use meter::{Meter, MeterState, ProgressBar};
 pub use numberfield::{NumberField, NumberFieldOutput, NumberFieldState, Parts as NumberFieldParts, StepperState};
 pub use overlay::{Overlay, OverlayOutput, OverlayState};

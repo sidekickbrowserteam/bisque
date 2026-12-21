@@ -270,3 +270,22 @@ fn submenus_and_the_context_menu_work_in_the_gallery() {
     u.settle();
     assert_eq!(u.focused().as_deref(), Some("Canvas"));
 }
+
+#[test]
+fn the_gallery_menubar_moves_opens_and_chooses() {
+    let mut u = user();
+    go(&mut u, Page::Menus);
+    u.tab_to("File");
+    assert_eq!(u.get_by_role(Role::MenuBar).accesskit_node().label().as_deref(), Some("Application"));
+    u.key(Key::ArrowDown);
+    u.settle();
+    assert_eq!(u.focused().as_deref(), Some("New"));
+    u.key(Key::ArrowRight);
+    u.settle();
+    assert_eq!(u.focused().as_deref(), Some("Undo"), "Right: the Edit menu");
+    u.key(Key::Enter);
+    u.settle();
+    assert!(u.query_by_role(Role::Menu).is_none());
+    assert_eq!(u.focused().as_deref(), Some("Edit"));
+    assert!(u.state().log.iter().any(|l| l == "Edit > Undo"), "{:?}", u.state().log);
+}

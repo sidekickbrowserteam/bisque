@@ -1563,6 +1563,9 @@ file: crates/bisque-ui/src/menu.rs
                 n.push_controlled(c.accesskit_id());
             }
         });
+        m.open = open;
+        m.store(&ctx, mem_id);
+        MenuButtonOutput {
 --- new
         crate::a11y(&ctx, id, |n| {
             n.set_expanded(open);
@@ -1570,6 +1573,9 @@ file: crates/bisque-ui/src/menu.rs
                 n.push_controlled(c.accesskit_id());
             }
         });
+        m.open = open;
+        m.store(&ctx, mem_id);
+        MenuButtonOutput {
 
 ### menu: the trigger never says it is expanded
 file: crates/bisque-ui/src/menu.rs
@@ -1581,6 +1587,9 @@ file: crates/bisque-ui/src/menu.rs
                 n.push_controlled(c.accesskit_id());
             }
         });
+        m.open = open;
+        m.store(&ctx, mem_id);
+        MenuButtonOutput {
 --- new
         crate::a11y(&ctx, id, |n| {
             n.set_has_popup(accesskit::HasPopup::Menu);
@@ -1589,6 +1598,9 @@ file: crates/bisque-ui/src/menu.rs
                 n.push_controlled(c.accesskit_id());
             }
         });
+        m.open = open;
+        m.store(&ctx, mem_id);
+        MenuButtonOutput {
 
 ### menu: the trigger doesn't control the menu
 file: crates/bisque-ui/src/menu.rs
@@ -1600,6 +1612,9 @@ file: crates/bisque-ui/src/menu.rs
                 n.push_controlled(c.accesskit_id());
             }
         });
+        m.open = open;
+        m.store(&ctx, mem_id);
+        MenuButtonOutput {
 --- new
         crate::a11y(&ctx, id, |n| {
             n.set_has_popup(accesskit::HasPopup::Menu);
@@ -1608,6 +1623,9 @@ file: crates/bisque-ui/src/menu.rs
                 let _ = c;
             }
         });
+        m.open = open;
+        m.store(&ctx, mem_id);
+        MenuButtonOutput {
 
 ### menu: the menu has no name
 file: crates/bisque-ui/src/menu.rs
@@ -1620,15 +1638,25 @@ file: crates/bisque-ui/src/menu.rs
 file: crates/bisque-ui/src/menu.rs
 --- old
                 m.pending = open.then_some(FocusStrategy::None);
+                m.armed = open;
 --- new
                 m.pending = open.then_some(FocusStrategy::First);
+                m.armed = open;
 
 ### menu: the release of the opening click closes it again
 file: crates/bisque-ui/src/menu.rs
 --- old
             } else if let Some(how) = shown.activated.filter(|p| !matches!(p, PointerType::Mouse | PointerType::Pen)) {
+                open = !open;
+                m.pending = open.then_some(FocusStrategy::for_pointer(how));
+            }
+            if response.has_focus() {
 --- new
             } else if let Some(how) = shown.activated {
+                open = !open;
+                m.pending = open.then_some(FocusStrategy::for_pointer(how));
+            }
+            if response.has_focus() {
 
 ### menu: Up on the trigger opens on the first item
 file: crates/bisque-ui/src/menu.rs
@@ -1818,15 +1846,19 @@ file: crates/bisque-ui/src/menu.rs
 file: crates/bisque-ui/src/menu.rs
 --- old
             let inline_end = if rtl { Key::ArrowLeft } else { Key::ArrowRight };
+            if response.has_focus()
 --- new
             let inline_end = if rtl { Key::ArrowLeft } else { Key::F24 };
+            if response.has_focus()
 
 ### submenu: RTL isn't mirrored for opening
 file: crates/bisque-ui/src/menu.rs
 --- old
             let inline_end = if rtl { Key::ArrowLeft } else { Key::ArrowRight };
+            if response.has_focus()
 --- new
             let inline_end = if rtl { Key::ArrowRight } else { Key::ArrowRight };
+            if response.has_focus()
 
 ### submenu: Left doesn't close it
 file: crates/bisque-ui/src/menu.rs
@@ -2037,3 +2069,253 @@ file: crates/bisque-ui/src/menu.rs
             m.pending = None;
         }
         m.open = open;
+
+## group: phase2-menubar
+## about: Phase 2 group 5 step 3: Menubar (0023)
+## tests: -p bisque-ui --test menubar --test every_frame --test menu --test submenu
+
+### menubar: not a menubar
+file: crates/bisque-ui/src/menu.rs
+--- old
+                n.set_role(accesskit::Role::MenuBar);
+--- new
+                n.set_role(accesskit::Role::Toolbar);
+
+### menubar: no name
+file: crates/bisque-ui/src/menu.rs
+--- old
+                n.set_role(accesskit::Role::MenuBar);
+                n.set_label(label.as_str());
+--- new
+                n.set_role(accesskit::Role::MenuBar);
+
+### menubar: the Tab stop forgets the last item
+file: crates/bisque-ui/src/menu.rs
+--- old
+            crate::rove::push(&ctx, id, Orientation::Horizontal, |prev| last.filter(|&i| i < prev.len()));
+--- new
+            let _ = last;
+            crate::rove::push(&ctx, id, Orientation::Horizontal, |_| None);
+
+### menubar: wrap(false) still wraps on the bar
+file: crates/bisque-ui/src/menu.rs
+--- old
+            let rover = Roving { orientation: Orientation::Horizontal, wrap: if wrap { Wrap::Wrap } else { Wrap::Stop }, direction: crate::locale(&ctx).dir() };
+--- new
+            let rover = Roving { orientation: Orientation::Horizontal, wrap: Wrap::Wrap, direction: crate::locale(&ctx).dir() };
+
+### menubar: arrows on the bar don't switch the open menu
+file: crates/bisque-ui/src/menu.rs
+--- old
+                if mem.open.is_some() {
+                    mem.open = None;
+                    mem.switch = Some((t, FocusStrategy::None));
+                }
+--- new
+                if mem.open.is_some() {
+                    mem.open = None;
+                }
+
+### menubar: Left/Right inside a menu go nowhere
+file: crates/bisque-ui/src/menu.rs
+--- old
+            if let (Some(step), Some(from)) = (parts.step, mem.open) {
+--- new
+            if let (Some(step), Some(from)) = (parts.step.filter(|_| false), mem.open) {
+
+### menubar: moving between open menus lands on a disabled one
+file: crates/bisque-ui/src/menu.rs
+--- old
+                if let Some(to) = neighbour(from, step, count, wrap, |i| flags[i]) {
+--- new
+                if let Some(to) = neighbour(from, step, count, wrap, |_| false && flags[0]) {
+
+### menubar: moving between open menus always wraps
+file: crates/bisque-ui/src/menu.rs
+--- old
+            if !wrap {
+                return None;
+            }
+            at = at.rem_euclid(count as i64);
+--- new
+            at = at.rem_euclid(count as i64);
+
+### menubar: the neighbouring menu opens with nothing focused
+file: crates/bisque-ui/src/menu.rs
+--- old
+                    mem.switch = Some((to, FocusStrategy::First));
+--- new
+                    mem.switch = Some((to, FocusStrategy::None));
+
+### menubar: the output says nothing is open while switching
+file: crates/bisque-ui/src/menu.rs
+--- old
+            let open = mem.open.or(mem.switch.map(|(i, _)| i));
+--- new
+            let open = mem.open;
+
+### menubar: a hidden bar keeps its menu open
+file: crates/bisque-ui/src/menu.rs
+--- old
+            if mem.frame + 1 < frame {
+                mem.open = None;
+--- new
+            if mem.frame + 1 < frame && false {
+                mem.open = None;
+
+### menubar: the bar's items aren't menuitems
+file: crates/bisque-ui/src/menu.rs
+--- old
+        response.widget_info(|| WidgetInfo::labeled(Role::MenuItem, enabled, &label));
+
+        let mut open = was_open;
+--- new
+        response.widget_info(|| WidgetInfo::labeled(Role::Button, enabled, &label));
+
+        let mut open = was_open;
+
+### menubar: a bar item never says it is expanded
+file: crates/bisque-ui/src/menu.rs
+--- old
+            n.set_has_popup(accesskit::HasPopup::Menu);
+            n.set_expanded(open);
+            if let Some(c) = controls {
+                n.push_controlled(c.accesskit_id());
+            }
+        });
+        m.open = open;
+        m.store(&ctx, mem_id);
+        MenubarMenuOutput
+--- new
+            n.set_has_popup(accesskit::HasPopup::Menu);
+            n.set_expanded(false);
+            if let Some(c) = controls {
+                n.push_controlled(c.accesskit_id());
+            }
+        });
+        m.open = open;
+        m.store(&ctx, mem_id);
+        MenubarMenuOutput
+
+### menubar: a click doesn't open a menu
+file: crates/bisque-ui/src/menu.rs
+--- old
+            if over && crate::press::primary_down_plain(&ctx) && !touch {
+                open = !open;
+                m.pending = open.then_some(FocusStrategy::None);
+                self.mem.armed = open;
+--- new
+            if over && crate::press::primary_down_plain(&ctx) && !touch {
+                self.mem.armed = open;
+
+### menubar: the drag gesture isn't armed
+file: crates/bisque-ui/src/menu.rs
+--- old
+                m.pending = open.then_some(FocusStrategy::None);
+                self.mem.armed = open;
+--- new
+                m.pending = open.then_some(FocusStrategy::None);
+                self.mem.armed = false;
+
+### menubar: Enter on a bar item opens with nothing focused
+file: crates/bisque-ui/src/menu.rs
+--- old
+                m.pending = open.then_some(FocusStrategy::for_pointer(how));
+            } else if over && moved
+--- new
+                m.pending = open.then_some(FocusStrategy::None);
+                let _ = how;
+            } else if over && moved
+
+### menubar: the pointer moving along the bar doesn't switch
+file: crates/bisque-ui/src/menu.rs
+--- old
+            } else if over && moved && !touch && !open && self.mem.open.is_some() {
+--- new
+            } else if over && moved && !touch && !open && self.mem.open.is_some() && false {
+
+### menubar: hovering alone opens a menu
+file: crates/bisque-ui/src/menu.rs
+--- old
+            } else if over && moved && !touch && !open && self.mem.open.is_some() {
+--- new
+            } else if over && moved && !touch && !open {
+
+### menubar: Down on a bar item opens nothing
+file: crates/bisque-ui/src/menu.rs
+--- old
+            if response.has_focus() {
+                home_keys(&ctx, &mut m, &mut open);
+            }
+        } else {
+            open = false;
+        }
+        if open {
+--- new
+            if response.has_focus() && false {
+                home_keys(&ctx, &mut m, &mut open);
+            }
+        } else {
+            open = false;
+        }
+        if open {
+
+### menubar: a disabled bar item opens
+file: crates/bisque-ui/src/menu.rs
+--- old
+        } else {
+            open = false;
+        }
+        if open {
+            self.mem.open = Some(index);
+--- new
+        } else {
+        }
+        if open {
+            self.mem.open = Some(index);
+
+### menubar: Left inside a top menu goes nowhere
+file: crates/bisque-ui/src/menu.rs
+--- old
+        if open && ran.back {
+            self.step = Some(-1);
+--- new
+        if open && ran.back {
+            self.step = None;
+
+### menubar: Right isn't mirrored in RTL
+file: crates/bisque-ui/src/menu.rs
+--- old
+        let inline_end = if rtl { Key::ArrowLeft } else { Key::ArrowRight };
+        if open && focus_off_bar
+--- new
+        let inline_end = Key::ArrowRight;
+        if open && focus_off_bar
+
+### menubar: Right on the bar is taken by the open menu (skips a menu)
+file: crates/bisque-ui/src/menu.rs
+--- old
+        if open && focus_off_bar && ctx.input_mut(|i| i.consume_key(Modifiers::NONE, inline_end)) {
+--- new
+        let _ = focus_off_bar;
+        if open && ctx.input_mut(|i| i.consume_key(Modifiers::NONE, inline_end)) {
+
+### menubar: Escape or a choice returns focus to where the menu opened from
+file: crates/bisque-ui/src/menu.rs
+--- old
+        if was_open && !open && (ran.close || ran.out.dismissed == Some(DismissReason::Escape)) {
+--- new
+        if was_open && !open && false {
+
+### menubar: a choice doesn't close the menu
+file: crates/bisque-ui/src/menu.rs
+--- old
+        let ran = run_menu(&ctx, mem_id, &mut m, &mut open, spec, menu);
+        if ran.close && open {
+            open = false;
+            ctx.request_repaint();
+        }
+        if open && ran.back {
+--- new
+        let ran = run_menu(&ctx, mem_id, &mut m, &mut open, spec, menu);
+        if open && ran.back {

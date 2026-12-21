@@ -650,3 +650,99 @@ fn nested_and_context_menus_are_valid_on_every_frame() {
     h.key_press(Key::Enter);
     run(&mut h, "choose Front");
 }
+
+#[test]
+fn menubars_are_valid_on_every_frame() {
+    // EF11: a menubar moved along, opened, switched by keys and by the pointer, a submenu in it,
+    // and a choice, linted on every frame.
+    let mut h = Harness::builder().with_size(egui::vec2(600.0, 400.0)).with_step_dt(1.0 / 60.0).build_ui(|ui| {
+        bisque_ui::Menubar::new("App").show(ui, |ui, bar| {
+            bar.menu(
+                ui,
+                "File",
+                false,
+                |ui, _| {
+                    ui.label("File");
+                },
+                |ui, p| {
+                    p.item(ui, "New", false, |ui, _| ui.label("New"));
+                    p.submenu(
+                        ui,
+                        "Recent",
+                        false,
+                        |ui, _| {
+                            ui.label("Recent >");
+                        },
+                        |ui, p| {
+                            p.item(ui, "a.txt", false, |ui, _| ui.label("a.txt"));
+                        },
+                    );
+                },
+            );
+            bar.menu(
+                ui,
+                "Edit",
+                false,
+                |ui, _| {
+                    ui.label("Edit");
+                },
+                |ui, p| {
+                    p.item(ui, "Undo", false, |ui, _| ui.label("Undo"));
+                },
+            );
+            bar.menu(
+                ui,
+                "Help",
+                true,
+                |ui, _| {
+                    ui.label("Help");
+                },
+                |ui, p| {
+                    p.item(ui, "About", false, |ui, _| ui.label("About"));
+                },
+            );
+        });
+    });
+    bisque_ui::install(&h.ctx);
+    let run = |h: &mut Harness<'_>, what: &str| {
+        for f in 0..8 {
+            h.step();
+            let problems = bisque_test::Lint::default().check(&h.root().accesskit_node());
+            assert!(problems.is_empty(), "{what}, frame {f}: {:?}", problems.iter().map(ToString::to_string).collect::<Vec<_>>());
+        }
+    };
+    run(&mut h, "start");
+    h.get_by_label("File").focus();
+    run(&mut h, "focus");
+    for key in [
+        Key::ArrowRight,
+        Key::ArrowLeft,
+        Key::ArrowDown,
+        Key::ArrowDown,
+        Key::ArrowRight,
+        Key::ArrowRight,
+        Key::ArrowRight,
+        Key::ArrowLeft,
+        Key::Escape,
+        Key::End,
+        Key::Home,
+        Key::Enter,
+        Key::Enter,
+    ] {
+        h.key_press(key);
+        run(&mut h, &format!("{key:?}"));
+    }
+    let file = h.get_by_label("File").rect().center();
+    h.event(Event::PointerMoved(file));
+    h.event(Event::PointerButton { pos: file, button: PointerButton::Primary, pressed: true, modifiers: Modifiers::NONE });
+    h.event(Event::PointerButton { pos: file, button: PointerButton::Primary, pressed: false, modifiers: Modifiers::NONE });
+    run(&mut h, "click File");
+    let edit = h.get_by_label("Edit").rect().center();
+    h.event(Event::PointerMoved(edit));
+    run(&mut h, "slide to Edit");
+    let undo = h.get_by_label("Undo").rect().center();
+    h.event(Event::PointerMoved(undo));
+    h.event(Event::PointerButton { pos: undo, button: PointerButton::Primary, pressed: true, modifiers: Modifiers::NONE });
+    h.event(Event::PointerButton { pos: undo, button: PointerButton::Primary, pressed: false, modifiers: Modifiers::NONE });
+    run(&mut h, "choose Undo");
+}

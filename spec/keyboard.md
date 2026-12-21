@@ -74,8 +74,8 @@ Escape closes only the innermost menu; choosing anywhere closes them all.
 Submenu item: Right (Left in RTL), Enter, Space: open, focus its first item. A click opens with no item focused. Resting the pointer 100 ms opens it; moving towards it across other items keeps it open, and those items don't take focus (safe triangle). In the submenu: Left (Right in RTL) or Escape: close it, focus its item. Left in the top menu does nothing. Moving focus to another item of the parent closes it.
 Context menu, on its target: a right-click (on release) or a long press opens it at the pointer with no item focused; Shift+F10, the Menu key or a screen reader's "show context menu" open it at the target on its first item. Down/Up from the target go in; then as Menu. Escape: close, focus back on the target.
 
-### Menubar 🔜 (2)
-Left/Right: previous/next menu. Down: open the menu. Plus everything under Menu.
+### Menubar ✅
+One Tab stop (the last item used). Left/Right: previous/next menu, skipping disabled ones, wrapping by default (mirrored in RTL). Home/End: first/last. Down, Enter, Space: open the menu on its first item; Up: on its last. A click opens it with focus on the bar; moving the pointer along the bar while a menu is open switches to the menu under it (hovering alone opens nothing). With a menu open: Left/Right on the bar open the neighbouring menu; Left in a top menu and Right on an item without a submenu (also deep in a submenu) open the neighbouring menu on its first item; Right on a submenu item opens the submenu. Escape: close the menu (the innermost submenu first), focus its bar item. Choosing: close, focus the bar item. Tab: close, move on. Then everything under Menu.
 
 ### Listbox 🔜 (2)
 Down/Up: next/previous option. Home/End: first/last. Page Down/Page Up: by a page. Single select: selection follows focus (optional) or Space/Enter. Multi select: Space toggles, Shift+Down/Up extend, Ctrl+A selects all, Shift+Space range. Typeahead.

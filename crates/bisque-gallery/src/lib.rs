@@ -14,9 +14,9 @@ use bisque_ui::core::position::Placement;
 use bisque_ui::core::toggle::Checked;
 use bisque_ui::wireframe::{self, Wireframe};
 use bisque_ui::{
-    Accordion, Button, ButtonState, Checkbox, Combobox, ContextMenu, Dialog, Disclosure, Item, Link, Locale, MenuButton, MenuButtonState, MenuItemState, Meter,
-    MeterState, NumberField, Orientation, Priority, ProgressBar, RadioGroup, Separator, Slider, SliderState, StepperState, Switch, TabState, Tabs,
-    ToastOptions, Toasts, ToggleButton, Toolbar, Tooltip,
+    Accordion, Button, ButtonState, Checkbox, Combobox, ContextMenu, Dialog, Disclosure, Item, Link, Locale, MenuButton, MenuButtonState, MenuItemState,
+    Menubar, Meter, MeterState, NumberField, Orientation, Priority, ProgressBar, RadioGroup, Separator, Slider, SliderState, StepperState, Switch, TabState,
+    Tabs, ToastOptions, Toasts, ToggleButton, Toolbar, Tooltip,
 };
 use egui::{Color32, CornerRadius, Margin, Pos2, RichText, Sense, Stroke, Ui, Vec2};
 
@@ -930,6 +930,102 @@ impl Gallery {
     }
 
     fn menus(&mut self, ui: &mut Ui, log: &mut Vec<String>) {
+        theme::card_frame(ui).show(ui, |ui| {
+            ui.label(theme::strong("Menubar").size(15.0));
+            ui.label(
+                RichText::new(
+                    "One Tab stop. Left/Right move along it; Down, Enter or Space opens a menu. With one open, Left/Right (or the pointer) switch menus.",
+                )
+                .weak()
+                .small(),
+            );
+            ui.add_space(10.0);
+            let mut pick = |ui: &mut Ui, m: &mut bisque_ui::MenuParts, path: &str, label: &str, keys: Option<&str>| {
+                if m.item(ui, label, false, |ui, st| menu_item_look(ui, st, label, keys)).chosen.is_some() {
+                    log.push(format!("{path} > {label}"));
+                }
+            };
+            let wrap = &mut self.word_wrap;
+            let mut wrap_changed = false;
+            Menubar::new("Application").show(ui, |ui, bar| {
+                ui.spacing_mut().item_spacing.x = 2.0;
+                bar.menu(
+                    ui,
+                    "File",
+                    false,
+                    |ui, st| bar_item_look(ui, st, "File"),
+                    |ui, m| {
+                        menu_frame(ui, |ui| {
+                            pick(ui, m, "File", "New", Some("Ctrl+N"));
+                            pick(ui, m, "File", "Open...", Some("Ctrl+O"));
+                            m.submenu(
+                                ui,
+                                "Open recent",
+                                false,
+                                |ui, st| menu_item_look(ui, st, "Open recent", None),
+                                |ui, m| {
+                                    menu_frame(ui, |ui| {
+                                        for f in ["notes.md", "budget.csv", "talk.pdf"] {
+                                            pick(ui, m, "File > Open recent", f, None);
+                                        }
+                                    });
+                                },
+                            );
+                            m.separator(ui, |ui| {
+                                ui.separator();
+                            });
+                            pick(ui, m, "File", "Save", Some("Ctrl+S"));
+                            pick(ui, m, "File", "Quit", Some("Ctrl+Q"));
+                        });
+                    },
+                );
+                bar.menu(
+                    ui,
+                    "Edit",
+                    false,
+                    |ui, st| bar_item_look(ui, st, "Edit"),
+                    |ui, m| {
+                        menu_frame(ui, |ui| {
+                            for (l, k) in [("Undo", "Ctrl+Z"), ("Redo", "Ctrl+Y"), ("Cut", "Ctrl+X"), ("Copy", "Ctrl+C"), ("Paste", "Ctrl+V")] {
+                                pick(ui, m, "Edit", l, Some(k));
+                            }
+                        });
+                    },
+                );
+                bar.menu(
+                    ui,
+                    "View",
+                    false,
+                    |ui, st| bar_item_look(ui, st, "View"),
+                    |ui, m| {
+                        menu_frame(ui, |ui| {
+                            if m.checkbox(ui, wrap, "Word wrap", false, |ui, st| menu_item_look(ui, st, "Word wrap", None)).chosen.is_some() {
+                                wrap_changed = true;
+                            }
+                            pick(ui, m, "View", "Zoom in", Some("Ctrl++"));
+                            pick(ui, m, "View", "Zoom out", Some("Ctrl+-"));
+                        });
+                    },
+                );
+                bar.menu(ui, "Window", true, |ui, st| bar_item_look(ui, st, "Window"), |_, _| ());
+                bar.menu(
+                    ui,
+                    "Help",
+                    false,
+                    |ui, st| bar_item_look(ui, st, "Help"),
+                    |ui, m| {
+                        menu_frame(ui, |ui| {
+                            pick(ui, m, "Help", "Keyboard shortcuts", None);
+                            pick(ui, m, "Help", "About Bisque", None);
+                        });
+                    },
+                );
+            });
+            if wrap_changed {
+                log.push(format!("Word wrap: {}", on_off(*wrap)));
+            }
+        });
+        ui.add_space(16.0);
         cards(ui, |ui| {
             card(ui, "Menu button", "Enter, Space or Down opens on the first item, Up on the last; a click opens with none. Arrows, Home/End, letters. Press, drag to an item and let go to choose in one move.", |ui| {
                 let out = MenuButton::new("Edit").show(
@@ -1316,6 +1412,15 @@ fn radio_look(ui: &mut Ui, checked: bool, c: &bisque_ui::ControlState, label: &s
 fn menu_trigger_look(ui: &mut Ui, st: &MenuButtonState, label: &str) {
     face(ui, st.hovered, st.pressed || st.open, st.focused, st.focus_visible, st.disabled, false)
         .show(ui, |ui| ui.add(egui::Label::new(text(ui, &format!("{label} v"), st.disabled)).extend()));
+}
+
+fn bar_item_look(ui: &mut Ui, st: &MenuButtonState, label: &str) {
+    let v = ui.visuals().clone();
+    let fill = if st.open || st.hovered { v.widgets.hovered.weak_bg_fill } else { Color32::TRANSPARENT };
+    let stroke = if st.focus_visible { wireframe::stroke(ui, false, true, true, false) } else { Stroke::NONE };
+    egui::Frame::new().inner_margin(Margin::symmetric(10, 5)).corner_radius(5).fill(fill).stroke(stroke).show(ui, |ui| {
+        ui.add(egui::Label::new(text(ui, label, st.disabled)).extend());
+    });
 }
 
 fn menu_frame(ui: &mut Ui, add: impl FnOnce(&mut Ui)) {
