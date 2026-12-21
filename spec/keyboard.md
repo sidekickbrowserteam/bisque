@@ -67,10 +67,12 @@ Enter/Space on the trigger: toggle (a press on the trigger while open closes it)
 ### Tooltip ✅
 Shown at once when keyboard focus arrives on its trigger (not on focus from a click), and after 600 ms of hover (at once within 400 ms of another tooltip). Escape: hide it without moving focus; the Escape goes no further (a dialog around it stays open). Activating the trigger (click, Enter, Space) hides it. Hidden by Escape or a press, it stays hidden until the pointer and focus leave. Hoverable: the pointer can cross to it (WCAG 1.4.13). Touch never shows it. One at a time. Never focusable.
 
-### Menu button / Menu ✅ · Submenu 🔜 (2, group 5 step 2)
+### Menu button / Menu / Submenu / Context menu ✅
 On the button: Enter, Space, Down: open, focus the first item. Up: open, focus the last item. A mouse press opens at once with no item focused (focus stays on the button; Down/Up then go to the first/last item, letters search); pressing again closes. Press, drag onto an item and release: chooses it. A touch opens on release.
 In the menu: Down/Up: next/previous item (wraps by default; `wrap(false)` stops). Home/End: first/last. Disabled items are skipped by keys and typeahead, as in React Aria and Radix (egui can't focus a disabled widget), and stay in the tree for screen readers. Letters: typeahead (1 s; same letter cycles; Space is part of a search in progress). The pointer moving onto an item focuses it, without a ring. Enter, a click or a screen reader's click: choose, close, focus back on the button. Space: the same, except that checkbox and radio items change and the menu stays open (APG). Escape: close, focus back on the button. Tab / Shift+Tab: close, and move on as if the menu followed its button. A press outside: close.
-Submenus (next step): Right opens, Left closes (swapped in RTL: `inline_end`/`inline_start`).
+Escape closes only the innermost menu; choosing anywhere closes them all.
+Submenu item: Right (Left in RTL), Enter, Space: open, focus its first item. A click opens with no item focused. Resting the pointer 100 ms opens it; moving towards it across other items keeps it open, and those items don't take focus (safe triangle). In the submenu: Left (Right in RTL) or Escape: close it, focus its item. Left in the top menu does nothing. Moving focus to another item of the parent closes it.
+Context menu, on its target: a right-click (on release) or a long press opens it at the pointer with no item focused; Shift+F10, the Menu key or a screen reader's "show context menu" open it at the target on its first item. Down/Up from the target go in; then as Menu. Escape: close, focus back on the target.
 
 ### Menubar 🔜 (2)
 Left/Right: previous/next menu. Down: open the menu. Plus everything under Menu.

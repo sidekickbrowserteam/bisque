@@ -1556,28 +1556,65 @@ file: crates/bisque-core/src/menu.rs
 ### menu: the trigger doesn't say it opens a menu
 file: crates/bisque-ui/src/menu.rs
 --- old
+        crate::a11y(&ctx, id, |n| {
             n.set_has_popup(accesskit::HasPopup::Menu);
+            n.set_expanded(open);
+            if let Some(c) = controls {
+                n.push_controlled(c.accesskit_id());
+            }
+        });
 --- new
+        crate::a11y(&ctx, id, |n| {
+            n.set_expanded(open);
+            if let Some(c) = controls {
+                n.push_controlled(c.accesskit_id());
+            }
+        });
 
 ### menu: the trigger never says it is expanded
 file: crates/bisque-ui/src/menu.rs
 --- old
+        crate::a11y(&ctx, id, |n| {
+            n.set_has_popup(accesskit::HasPopup::Menu);
             n.set_expanded(open);
+            if let Some(c) = controls {
+                n.push_controlled(c.accesskit_id());
+            }
+        });
 --- new
+        crate::a11y(&ctx, id, |n| {
+            n.set_has_popup(accesskit::HasPopup::Menu);
             n.set_expanded(false);
+            if let Some(c) = controls {
+                n.push_controlled(c.accesskit_id());
+            }
+        });
 
 ### menu: the trigger doesn't control the menu
 file: crates/bisque-ui/src/menu.rs
 --- old
+        crate::a11y(&ctx, id, |n| {
+            n.set_has_popup(accesskit::HasPopup::Menu);
+            n.set_expanded(open);
+            if let Some(c) = controls {
                 n.push_controlled(c.accesskit_id());
+            }
+        });
 --- new
+        crate::a11y(&ctx, id, |n| {
+            n.set_has_popup(accesskit::HasPopup::Menu);
+            n.set_expanded(open);
+            if let Some(c) = controls {
                 let _ = c;
+            }
+        });
 
 ### menu: the menu has no name
 file: crates/bisque-ui/src/menu.rs
 --- old
-            .label(label.clone())
+        .label(spec.label)
 --- new
+
 
 ### menu: a mouse press focuses the first item
 file: crates/bisque-ui/src/menu.rs
@@ -1610,18 +1647,16 @@ file: crates/bisque-ui/src/menu.rs
 ### menu: wrap(false) still wraps
 file: crates/bisque-ui/src/menu.rs
 --- old
-                let rover = Roving { orientation: Orientation::Vertical, wrap: if wrap { Wrap::Wrap } else { Wrap::Stop }, direction: crate::locale(&ctx).dir() };
+wrap: if spec.wrap { Wrap::Wrap } else { Wrap::Stop },
 --- new
-                let rover = Roving { orientation: Orientation::Vertical, wrap: Wrap::Wrap, direction: crate::locale(&ctx).dir() };
+wrap: Wrap::Wrap,
 
 ### menu: arrows don't move in the menu
 file: crates/bisque-ui/src/menu.rs
 --- old
-                if let Some(t) = rove::navigate(&ctx, &entries, rover) {
-                    ctx.memory_mut(|mm| mm.request_focus(entries[t].focus));
+        if let Some(t) = rove::navigate(ctx, &entries, rover) {
 --- new
-                if let Some(t) = rove::navigate(&ctx, &entries, rover).filter(|_| false) {
-                    ctx.memory_mut(|mm| mm.request_focus(entries[t].focus));
+        if let Some(t) = rove::navigate(ctx, &entries, rover).filter(|_| false) {
 
 ### menu: the opening focus strategy is never applied
 file: crates/bisque-ui/src/menu.rs
@@ -1648,16 +1683,30 @@ file: crates/bisque-ui/src/menu.rs
 ### menu: choosing an item doesn't close the menu
 file: crates/bisque-ui/src/menu.rs
 --- old
-        if close && open {
+        if ran.close && open {
+            open = false;
+            ctx.request_repaint();
+        }
+        if !open {
+            m.pending = None;
+            m.armed = false;
+        }
 --- new
-        if false && close && open {
+        if false && ran.close && open {
+            open = false;
+            ctx.request_repaint();
+        }
+        if !open {
+            m.pending = None;
+            m.armed = false;
+        }
 
 ### menu: typeahead from the trigger is ignored
 file: crates/bisque-ui/src/menu.rs
 --- old
-                let typing_from = focus_in_menu.map(Some).or(response.has_focus().then_some(None));
+let typing_from = focus_in_menu.map(Some).or(spec.home_focused.then_some(None));
 --- new
-                let typing_from = focus_in_menu.map(Some);
+let typing_from = focus_in_menu.map(Some);
 
 ### menu: Space in a search chooses the item
 file: crates/bisque-ui/src/menu.rs
@@ -1675,37 +1724,37 @@ file: crates/bisque-ui/src/menu.rs
 ### menu: the first item is a Tab stop while the trigger has focus
 file: crates/bisque-ui/src/menu.rs
 --- old
-                rove::push_focused_only(&ctx, scope, Orientation::Vertical);
+        rove::push_focused_only(ctx, scope, Orientation::Vertical);
 --- new
-                rove::push(&ctx, scope, Orientation::Vertical, |_| None);
+        rove::push(ctx, scope, Orientation::Vertical, |_| None);
 
 ### menu: a release over an item chooses it without a press
 file: crates/bisque-ui/src/menu.rs
 --- old
-        if chosen.is_none() && enabled && self.armed && over && ctx.input(|i| i.pointer.primary_released()) {
+let released_here = enabled && self.armed && over && ctx.input(|i| i.pointer.primary_released());
 --- new
-        if chosen.is_none() && enabled && over && ctx.input(|i| i.pointer.primary_released()) {
+let released_here = enabled && over && ctx.input(|i| i.pointer.primary_released());
 
 ### menu: press-drag-release doesn't choose
 file: crates/bisque-ui/src/menu.rs
 --- old
-        if chosen.is_none() && enabled && self.armed && over && ctx.input(|i| i.pointer.primary_released()) {
+let released_here = enabled && self.armed && over && ctx.input(|i| i.pointer.primary_released());
 --- new
-        if chosen.is_none() && enabled && self.armed && over && ctx.input(|i| i.pointer.primary_released()) && false {
+let released_here = false && self.armed && over;
 
 ### menu: the pointer resting where the menu opens focuses an item
 file: crates/bisque-ui/src/menu.rs
 --- old
-        if enabled && over && !response.has_focus() && ctx.input(|i| i.pointer.delta() != Vec2::ZERO && !i.any_touches()) {
+ctx.input(|i| i.pointer.delta() != Vec2::ZERO && !i.any_touches())
 --- new
-        if enabled && over && !response.has_focus() && ctx.input(|i| !i.any_touches()) {
+ctx.input(|i| !i.any_touches())
 
 ### menu: the pointer moving onto an item doesn't focus it
 file: crates/bisque-ui/src/menu.rs
 --- old
-        if enabled && over && !response.has_focus() && ctx.input(|i| i.pointer.delta() != Vec2::ZERO && !i.any_touches()) {
+if enabled && over && !self.hold_hover
 --- new
-        if false && enabled && over && !response.has_focus() && ctx.input(|i| i.pointer.delta() != Vec2::ZERO && !i.any_touches()) {
+if false && enabled && over && !self.hold_hover
 
 ### menu: Space isn't told apart from Enter
 file: crates/bisque-ui/src/menu.rs
@@ -1738,9 +1787,9 @@ file: crates/bisque-ui/src/menu.rs
 ### menu: the set size counts only the items so far
 file: crates/bisque-ui/src/menu.rs
 --- old
-                let mut parts = MenuParts { ctx: ctx.clone(), labels: Vec::new(), close: false, keep_open, armed: m.armed, count: prev.len(), index: 0 };
+            count: prev.len(),
 --- new
-                let mut parts = MenuParts { ctx: ctx.clone(), labels: Vec::new(), close: false, keep_open, armed: m.armed, count: 0, index: 0 };
+            count: 0,
 
 ### menu: a group isn't a group
 file: crates/bisque-ui/src/menu.rs
@@ -1760,3 +1809,231 @@ file: crates/bisque-ui/src/menu.rs
 --- old
             *value = key;
 --- new
+
+## group: phase2-submenu
+## about: Phase 2 group 5 step 2: submenus and ContextMenu (0022)
+## tests: -p bisque-ui --test submenu --test menu --test every_frame
+
+### submenu: Right doesn't open it
+file: crates/bisque-ui/src/menu.rs
+--- old
+            let inline_end = if rtl { Key::ArrowLeft } else { Key::ArrowRight };
+--- new
+            let inline_end = if rtl { Key::ArrowLeft } else { Key::F24 };
+
+### submenu: RTL isn't mirrored for opening
+file: crates/bisque-ui/src/menu.rs
+--- old
+            let inline_end = if rtl { Key::ArrowLeft } else { Key::ArrowRight };
+--- new
+            let inline_end = if rtl { Key::ArrowRight } else { Key::ArrowRight };
+
+### submenu: Left doesn't close it
+file: crates/bisque-ui/src/menu.rs
+--- old
+            back = ctx.input_mut(|i| i.consume_key(Modifiers::NONE, inline_start));
+--- new
+            back = ctx.input_mut(|i| i.consume_key(Modifiers::NONE, inline_start)) && false;
+
+### submenu: Left in the top menu is "back" too (closes nothing, but eats the key of a sibling)
+file: crates/bisque-ui/src/menu.rs
+--- old
+        if ran.back && open {
+            open = false;
+--- new
+        if ran.back && open {
+            open = true;
+
+### submenu: Enter chooses nothing and opens nothing
+file: crates/bisque-ui/src/menu.rs
+--- old
+            if let Some(how) = shown.activated {
+                // Enter, Space, a click: open (not choose). A click leaves focus on the item.
+                open = true;
+--- new
+            if let Some(how) = shown.activated.filter(|_| false) {
+                open = true;
+
+### submenu: opens with nothing focused from the keyboard
+file: crates/bisque-ui/src/menu.rs
+--- old
+                m.pending = Some(FocusStrategy::First);
+                hover.set_open(&ctx, true);
+            }
+            let floating
+--- new
+                m.pending = Some(FocusStrategy::None);
+                hover.set_open(&ctx, true);
+            }
+            let floating
+
+### submenu: a choice inside doesn't close the parent
+file: crates/bisque-ui/src/menu.rs
+--- old
+            open = false;
+            self.close = true;
+--- new
+            open = false;
+
+### submenu: hover never opens it
+file: crates/bisque-ui/src/menu.rs
+--- old
+            if h.opened && !open {
+--- new
+            if h.opened && !open && false {
+
+### submenu: hover never closes it
+file: crates/bisque-ui/src/menu.rs
+--- old
+            if h.closed && open {
+--- new
+            if h.closed && open && false {
+
+### submenu: items crossed on the way take focus (no traversing this frame)
+file: crates/bisque-ui/src/menu.rs
+--- old
+            self.traversing |= h.traversing && open;
+--- new
+            let _ = h.traversing;
+
+### submenu: no haspopup on its item
+file: crates/bisque-ui/src/menu.rs
+--- old
+        crate::a11y(&ctx, item_id, |n| {
+            n.set_has_popup(accesskit::HasPopup::Menu);
+--- new
+        crate::a11y(&ctx, item_id, |n| {
+
+### submenu: expanded never set on its item
+file: crates/bisque-ui/src/menu.rs
+--- old
+        crate::a11y(&ctx, item_id, |n| {
+            n.set_has_popup(accesskit::HasPopup::Menu);
+            n.set_expanded(open);
+--- new
+        crate::a11y(&ctx, item_id, |n| {
+            n.set_has_popup(accesskit::HasPopup::Menu);
+            n.set_expanded(false);
+
+### submenu: placement isn't mirrored in RTL
+file: crates/bisque-ui/src/menu.rs
+--- old
+        let placement = if rtl { Placement::LEFT_START } else { Placement::RIGHT_START };
+--- new
+        let placement = Placement::RIGHT_START;
+
+### submenu: stays open after its parent closes (no reset when not shown)
+file: crates/bisque-ui/src/menu.rs
+--- old
+        if m.frame + 1 < frame {
+--- new
+        if m.frame + 1 < frame && false {
+
+### submenu: the drag gesture isn't passed down
+file: crates/bisque-ui/src/menu.rs
+--- old
+            home_focused: false,
+            armed: self.armed,
+--- new
+            home_focused: false,
+            armed: false,
+
+### submenu: its item isn't highlighted while open
+file: crates/bisque-ui/src/menu.rs
+--- old
+            highlighted: c.focused || expanded == Some(true),
+--- new
+            highlighted: c.focused,
+
+### hover: a shared edge counts as still over the trigger
+file: crates/bisque-ui/src/hover.rs
+--- old
+        let over_reference = trigger.hovered() || (trigger.contains_pointer() && (held || !trigger.sense.interactive()));
+--- new
+        let _ = held;
+        let over_reference = trigger.contains_pointer();
+
+### hover: a held button hides the trigger (press-drag-release through a submenu breaks)
+file: crates/bisque-ui/src/hover.rs
+--- old
+        let over_reference = trigger.hovered() || (trigger.contains_pointer() && (held || !trigger.sense.interactive()));
+--- new
+        let over_reference = trigger.hovered() || (trigger.contains_pointer() && !held && !trigger.sense.interactive());
+
+### context: opens on the right press instead of its release
+file: crates/bisque-ui/src/menu.rs
+--- old
+                    Event::PointerButton { pos, button: PointerButton::Secondary, pressed: false, .. } => Some(*pos),
+--- new
+                    Event::PointerButton { pos, button: PointerButton::Secondary, pressed: true, .. } => Some(*pos),
+
+### context: a right-click anywhere opens it
+file: crates/bisque-ui/src/menu.rs
+--- old
+            let right_click = right_click.filter(|p| on_target(*p));
+--- new
+            let right_click = right_click.filter(|_| true);
+
+### context: Shift+F10 doesn't open it
+file: crates/bisque-ui/src/menu.rs
+--- old
+i.consume_key(Modifiers::SHIFT, Key::F10) ||
+--- new
+false ||
+
+### context: the Menu key doesn't open it
+file: crates/bisque-ui/src/menu.rs
+--- old
+|| i.consume_key(Modifiers::NONE, Key::Menu));
+--- new
+);
+
+### context: no ShowContextMenu action for screen readers
+file: crates/bisque-ui/src/menu.rs
+--- old
+        crate::a11y(&ctx, target.id, |n| n.add_action(accesskit::Action::ShowContextMenu));
+--- new
+
+### context: opens at the target, not the pointer
+file: crates/bisque-ui/src/menu.rs
+--- old
+                m.anchor = Some(Rect::from_min_size(pos, Vec2::ZERO));
+--- new
+                m.anchor = Some(target.rect.translate(pos.to_vec2() * 0.0));
+
+### context: keys open it with nothing focused
+file: crates/bisque-ui/src/menu.rs
+--- old
+                m.anchor = Some(target.rect);
+                m.pending = Some(FocusStrategy::First);
+--- new
+                m.anchor = Some(target.rect);
+                m.pending = Some(FocusStrategy::None);
+
+### context: disabled is ignored
+file: crates/bisque-ui/src/menu.rs
+--- old
+        if !disabled {
+            let on_target
+--- new
+        if !disabled || true {
+            let on_target
+
+### context: a choice doesn't close it
+file: crates/bisque-ui/src/menu.rs
+--- old
+        let ran = run_menu(&ctx, mem_id, &mut m, &mut open, spec, menu);
+        if ran.close && open {
+            open = false;
+            ctx.request_repaint();
+        }
+        if !open {
+            m.pending = None;
+        }
+        m.open = open;
+--- new
+        let ran = run_menu(&ctx, mem_id, &mut m, &mut open, spec, menu);
+        if !open {
+            m.pending = None;
+        }
+        m.open = open;

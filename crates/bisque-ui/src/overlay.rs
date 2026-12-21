@@ -59,6 +59,8 @@ pub struct OverlayOutput<R> {
     /// in the tree (not while closed, nor on the first frame, which egui spends sizing it
     /// invisibly; AccessKit panics on a `controls` that points at a missing node).
     pub node_id: Option<Id>,
+    /// Its egui layer (for hit tests: is the pointer over this overlay?).
+    pub layer: LayerId,
 }
 
 /// A layer above the page. See the module docs.
@@ -269,7 +271,7 @@ impl<'a> Overlay<'a> {
         };
         let mounted = *open || presence > 0.0;
         if !mounted {
-            return OverlayOutput { inner: None, dismissed, rect: None, node_id: None };
+            return OverlayOutput { inner: None, dismissed, rect: None, node_id: None, layer };
         }
 
         // Focus: auto focus, keep it inside a trap, close when it leaves a popup.
@@ -455,7 +457,7 @@ impl<'a> Overlay<'a> {
         }
 
         let node_id = content_id.filter(|_| visible && *open);
-        OverlayOutput { inner: Some(response.inner), dismissed, rect: Some(response.response.rect), node_id }
+        OverlayOutput { inner: Some(response.inner), dismissed, rect: Some(response.response.rect), node_id, layer }
     }
 }
 

@@ -14,9 +14,9 @@ use bisque_ui::core::position::Placement;
 use bisque_ui::core::toggle::Checked;
 use bisque_ui::wireframe::{self, Wireframe};
 use bisque_ui::{
-    Accordion, Button, ButtonState, Checkbox, Combobox, Dialog, Disclosure, Item, Link, Locale, MenuButton, MenuButtonState, MenuItemState, Meter, MeterState,
-    NumberField, Orientation, Priority, ProgressBar, RadioGroup, Separator, Slider, SliderState, StepperState, Switch, TabState, Tabs, ToastOptions, Toasts,
-    ToggleButton, Toolbar, Tooltip,
+    Accordion, Button, ButtonState, Checkbox, Combobox, ContextMenu, Dialog, Disclosure, Item, Link, Locale, MenuButton, MenuButtonState, MenuItemState, Meter,
+    MeterState, NumberField, Orientation, Priority, ProgressBar, RadioGroup, Separator, Slider, SliderState, StepperState, Switch, TabState, Tabs,
+    ToastOptions, Toasts, ToggleButton, Toolbar, Tooltip,
 };
 use egui::{Color32, CornerRadius, Margin, Pos2, RichText, Sense, Stroke, Ui, Vec2};
 
@@ -104,7 +104,8 @@ pub struct Gallery {
     dark: bool,
     styled: bool,
     locale: Option<usize>,
-    log: VecDeque<String>,
+    /// The events panel, newest first.
+    pub log: VecDeque<String>,
     // Buttons.
     presses: u32,
     bold: bool,
@@ -159,6 +160,7 @@ pub struct Gallery {
     // Menus.
     word_wrap: bool,
     line_numbers: bool,
+    snap_to_grid: bool,
     zoom: &'static str,
     sort: &'static str,
     // Combobox.
@@ -217,6 +219,7 @@ impl Default for Gallery {
             toast_count: 0,
             word_wrap: true,
             line_numbers: false,
+            snap_to_grid: true,
             zoom: "100",
             sort: "name",
             fruit: None,
@@ -999,6 +1002,91 @@ impl Gallery {
                 );
                 ui.label(RichText::new(format!("Sorted by {}", self.sort)).weak());
             });
+            card(ui, "Submenus", "Right, Enter or Space opens one on its first item; Left or Escape goes back. Resting on it opens it; head for it diagonally and the items you cross stay put.", |ui| {
+                MenuButton::new("Insert").show(
+                    ui,
+                    |ui, st| menu_trigger_look(ui, st, "Insert"),
+                    |ui, m| {
+                        menu_frame(ui, |ui| {
+                            let mut pick = |ui: &mut Ui, m: &mut bisque_ui::MenuParts, path: &str, label: &str| {
+                                if m.item(ui, label, false, |ui, st| menu_item_look(ui, st, label, None)).chosen.is_some() {
+                                    log.push(format!("Insert > {path}{label}"));
+                                }
+                            };
+                            pick(ui, m, "", "Image");
+                            m.submenu(ui, "Shape", false, |ui, st| menu_item_look(ui, st, "Shape", None), |ui, m| {
+                                menu_frame(ui, |ui| {
+                                    pick(ui, m, "Shape > ", "Rectangle");
+                                    pick(ui, m, "Shape > ", "Ellipse");
+                                    m.submenu(ui, "Arrow", false, |ui, st| menu_item_look(ui, st, "Arrow", None), |ui, m| {
+                                        menu_frame(ui, |ui| {
+                                            pick(ui, m, "Shape > Arrow > ", "Straight");
+                                            pick(ui, m, "Shape > Arrow > ", "Curved");
+                                            pick(ui, m, "Shape > Arrow > ", "Elbow");
+                                        });
+                                    });
+                                });
+                            });
+                            m.submenu(ui, "Table", false, |ui, st| menu_item_look(ui, st, "Table", None), |ui, m| {
+                                menu_frame(ui, |ui| {
+                                    for size in ["2 x 2", "3 x 3", "4 x 4"] {
+                                        pick(ui, m, "Table > ", size);
+                                    }
+                                });
+                            });
+                            pick(ui, m, "", "Link");
+                        });
+                    },
+                );
+            });
+            card(ui, "Context menu", "Right-click or long-press the area (it opens at the pointer), or focus it and press Shift+F10 or the Menu key.", |ui| {
+                let area = Button::new("Canvas").show(ui, |ui, st| {
+                    let v = ui.visuals().clone();
+                    let stroke = if st.focus_visible {
+                        wireframe::stroke(ui, false, true, true, false)
+                    } else {
+                        Stroke::new(1.0, v.widgets.noninteractive.bg_stroke.color)
+                    };
+                    egui::Frame::new().corner_radius(8).stroke(stroke).fill(v.faint_bg_color).inner_margin(Margin::symmetric(12, 28)).show(ui, |ui| {
+                        ui.set_width(ui.available_width().min(230.0));
+                        ui.vertical_centered(|ui| ui.label(RichText::new("Right-click here").weak()));
+                    });
+                });
+                let snap = &mut self.snap_to_grid;
+                let out = ContextMenu::new("Canvas actions").show(&area.response, |ui, m| {
+                    menu_frame(ui, |ui| {
+                        for (label, keys) in [("Cut", "Ctrl+X"), ("Copy", "Ctrl+C"), ("Paste", "Ctrl+V")] {
+                            if m.item(ui, label, false, |ui, st| menu_item_look(ui, st, label, Some(keys))).chosen.is_some() {
+                                log.push(format!("Canvas > {label}"));
+                            }
+                        }
+                        m.separator(ui, |ui| {
+                            ui.separator();
+                        });
+                        m.submenu(
+                            ui,
+                            "Arrange",
+                            false,
+                            |ui, st| menu_item_look(ui, st, "Arrange", None),
+                            |ui, m| {
+                                menu_frame(ui, |ui| {
+                                    for label in ["Bring to front", "Bring forward", "Send backward", "Send to back"] {
+                                        if m.item(ui, label, false, |ui, st| menu_item_look(ui, st, label, None)).chosen.is_some() {
+                                            log.push(format!("Canvas > Arrange > {label}"));
+                                        }
+                                    }
+                                });
+                            },
+                        );
+                        if m.checkbox(ui, snap, "Snap to grid", false, |ui, st| menu_item_look(ui, st, "Snap to grid", None)).chosen.is_some() {
+                            log.push(format!("Snap to grid: {}", on_off(*snap)));
+                        }
+                    });
+                });
+                if let Some(r) = out.dismissed {
+                    log.push(format!("Canvas menu dismissed: {r:?}"));
+                }
+            });
             card(ui, "Disabled", "", |ui| {
                 MenuButton::new("Share").disabled(true).show(ui, |ui, st| menu_trigger_look(ui, st, "Share"), |_, _| ());
             });
@@ -1248,9 +1336,14 @@ fn menu_item_look(ui: &mut Ui, st: &MenuItemState, label: &str, shortcut: Option
                 ui.add(egui::Label::new(RichText::new(if on { "[x]" } else { "[ ]" }).monospace()).extend());
             }
             ui.add(egui::Label::new(text(ui, label, st.disabled)).extend());
-            if let Some(k) = shortcut {
+            let right = match (shortcut, st.expanded) {
+                (_, Some(_)) => Some(RichText::new(">").weak()),
+                (Some(k), None) => Some(RichText::new(k).weak().small()),
+                (None, None) => None,
+            };
+            if let Some(r) = right {
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    ui.label(RichText::new(k).weak().small());
+                    ui.label(r);
                 });
             }
         });

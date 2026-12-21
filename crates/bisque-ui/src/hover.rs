@@ -39,7 +39,12 @@ impl Hover {
     pub fn update(&self, ctx: &Context, trigger: &Response, floating: Option<(Rect, LayerId)>, side: Side, child_open: bool) -> HoverOutput {
         let mut m: HoverIntent = ctx.data(|d| d.get_temp(self.id)).unwrap_or_default();
         let (now, pos, touch) = ctx.input(|i| (i.time, i.pointer.latest_pos(), i.any_touches()));
-        let over_reference = trigger.contains_pointer();
+        // egui's one hovered widget, not "the pointer is inside": on the edge two items share,
+        // the pointer is over the one egui says (the other then takes hover focus), so leaving
+        // towards a submenu across that edge counts as leaving. While a button is held egui
+        // hovers nothing else (press-drag-release through menus): then inside is what counts.
+        let held = ctx.input(|i| i.pointer.any_down());
+        let over_reference = trigger.hovered() || (trigger.contains_pointer() && (held || !trigger.sense.interactive()));
         let over_floating = match (floating, pos) {
             (Some((rect, layer)), Some(p)) => rect.contains(p) && ctx.layer_id_at(p) == Some(layer),
             _ => false,

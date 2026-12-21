@@ -547,3 +547,106 @@ fn menus_are_valid_on_every_frame() {
     h.key_press(Key::Escape);
     run(&mut h, "closed");
 }
+
+#[test]
+fn nested_and_context_menus_are_valid_on_every_frame() {
+    // EF10: submenus opened by keys and by hover, closed by Left and Escape, a choice deep
+    // inside, and a context menu by right-click and Shift+F10, linted on every frame.
+    let mut h = Harness::builder().with_size(egui::vec2(600.0, 400.0)).with_step_dt(1.0 / 60.0).build_ui(|ui| {
+        ui.horizontal(|ui| {
+            bisque_ui::MenuButton::new("File").show(
+                ui,
+                |ui, _| {
+                    ui.label("File");
+                },
+                |ui, p| {
+                    p.item(ui, "New", false, |ui, _| ui.label("New"));
+                    p.submenu(
+                        ui,
+                        "Share",
+                        false,
+                        |ui, _| {
+                            ui.label("Share >");
+                        },
+                        |ui, p| {
+                            p.item(ui, "Email", false, |ui, _| ui.label("Email"));
+                            p.submenu(
+                                ui,
+                                "More",
+                                false,
+                                |ui, _| {
+                                    ui.label("More >");
+                                },
+                                |ui, p| {
+                                    p.item(ui, "Print", false, |ui, _| ui.label("Print"));
+                                },
+                            );
+                        },
+                    );
+                    p.item(ui, "Close", false, |ui, _| ui.label("Close"));
+                },
+            );
+            let canvas = bisque_ui::Button::new("Canvas").show(ui, |ui, _| {
+                egui::Frame::new().inner_margin(20).show(ui, |ui| ui.label("Canvas"));
+            });
+            bisque_ui::ContextMenu::new("Canvas actions").show(&canvas.response, |ui, p| {
+                p.item(ui, "Cut", false, |ui, _| ui.label("Cut"));
+                p.submenu(
+                    ui,
+                    "Arrange",
+                    false,
+                    |ui, _| {
+                        ui.label("Arrange >");
+                    },
+                    |ui, p| {
+                        p.item(ui, "Front", false, |ui, _| ui.label("Front"));
+                    },
+                );
+            });
+        });
+    });
+    bisque_ui::install(&h.ctx);
+    let run = |h: &mut Harness<'_>, what: &str| {
+        for f in 0..8 {
+            h.step();
+            let problems = bisque_test::Lint::default().check(&h.root().accesskit_node());
+            assert!(problems.is_empty(), "{what}, frame {f}: {:?}", problems.iter().map(ToString::to_string).collect::<Vec<_>>());
+        }
+    };
+    run(&mut h, "start");
+    h.get_by_label("File").focus();
+    run(&mut h, "focus");
+    for key in
+        [Key::Enter, Key::ArrowDown, Key::ArrowRight, Key::ArrowDown, Key::ArrowRight, Key::ArrowLeft, Key::Escape, Key::ArrowLeft, Key::ArrowRight, Key::Enter]
+    {
+        h.key_press(key);
+        run(&mut h, &format!("{key:?}"));
+    }
+    h.get_by_label("File").focus();
+    h.key_press(Key::Enter);
+    run(&mut h, "reopen");
+    let share = h.get_by_label("Share").rect().center();
+    h.event(Event::PointerMoved(share));
+    run(&mut h, "hover Share");
+    let email = h.get_by_label("Email").rect().center();
+    h.event(Event::PointerMoved(email));
+    run(&mut h, "into the submenu");
+    h.event(Event::PointerButton { pos: email, button: PointerButton::Primary, pressed: true, modifiers: Modifiers::NONE });
+    h.event(Event::PointerButton { pos: email, button: PointerButton::Primary, pressed: false, modifiers: Modifiers::NONE });
+    run(&mut h, "click Email");
+    let canvas = h.get_by_label("Canvas").rect().center();
+    h.event(Event::PointerMoved(canvas));
+    h.event(Event::PointerButton { pos: canvas, button: PointerButton::Secondary, pressed: true, modifiers: Modifiers::NONE });
+    h.event(Event::PointerButton { pos: canvas, button: PointerButton::Secondary, pressed: false, modifiers: Modifiers::NONE });
+    run(&mut h, "right-click");
+    h.key_press(Key::Escape);
+    run(&mut h, "Escape");
+    h.get_by_label("Canvas").focus();
+    h.key_press_modifiers(Modifiers::SHIFT, Key::F10);
+    run(&mut h, "Shift+F10");
+    h.key_press(Key::End);
+    h.key_press(Key::ArrowRight);
+    run(&mut h, "Arrange");
+    h.key_press(Key::Enter);
+    run(&mut h, "choose Front");
+}

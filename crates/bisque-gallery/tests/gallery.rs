@@ -242,3 +242,31 @@ fn the_theme_installs_inter_headings_and_both_palettes() {
     }
     assert!(ctx.fonts(|f| f.definitions().families[&egui::FontFamily::Proportional][0] == "Inter"), "Inter first");
 }
+
+#[test]
+fn submenus_and_the_context_menu_work_in_the_gallery() {
+    let mut u = user();
+    go(&mut u, Page::Menus);
+    u.tab_to("Insert");
+    u.key(Key::Enter);
+    u.key(Key::ArrowDown);
+    u.key(Key::ArrowRight);
+    u.settle();
+    assert_eq!(u.focused().as_deref(), Some("Rectangle"));
+    u.key(Key::End);
+    u.key(Key::ArrowRight);
+    u.settle();
+    assert_eq!(u.focused().as_deref(), Some("Straight"));
+    u.key(Key::Enter);
+    u.settle();
+    assert!(u.query_by_role(Role::Menu).is_none(), "every menu closed");
+    assert_eq!(u.focused().as_deref(), Some("Insert"));
+    assert!(u.state().log.iter().any(|l| l == "Insert > Shape > Arrow > Straight"), "{:?}", u.state().log);
+    u.tab_to("Canvas");
+    u.chord(egui::Modifiers::SHIFT, Key::F10);
+    u.settle();
+    assert_eq!(u.focused().as_deref(), Some("Cut"));
+    u.key(Key::Escape);
+    u.settle();
+    assert_eq!(u.focused().as_deref(), Some("Canvas"));
+}

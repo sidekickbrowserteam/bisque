@@ -870,3 +870,40 @@ Sources: APG Menu Button and Menu (APG), React Aria `useMenuTrigger` / `useMenu`
 | GA10 | The gallery's menus page: open, choose, log | ours | `the_menus_page_opens_and_chooses` |
 
 Planted bugs: group `phase2-menu` (33).
+
+### Submenus and ContextMenu (0022)
+
+Sources: APG Menu, Radix `DropdownMenu.Sub` / `ContextMenu` (RS), React Aria `SubmenuTrigger` (RX), Base UI / Floating UI `safePolygon` (BU, FU). Tests: `crates/bisque-ui/tests/submenu.rs`.
+
+| ID | What | Source | Test |
+|---|---|---|---|
+| SM1 | A submenu item: haspopup=menu, expanded, controls only while open | APG | `a_submenu_item_says_it_opens_a_menu_and_controls_it_while_open` |
+| SM2 | Right opens on the first item; Left and Escape close and focus the item | APG | `right_opens_on_the_first_item_left_and_escape_close_and_focus_the_item_again` |
+| SM3 | Left in the top menu does nothing; Right on a plain item opens nothing | APG | `left_in_the_top_menu_does_nothing` |
+| SM4 | Enter and Space open a submenu instead of choosing | APG, RX | `enter_and_space_open_a_submenu_instead_of_choosing` |
+| SM5 | Choosing in a submenu closes every menu, focus back on the trigger | APG, RS | `choosing_in_a_submenu_closes_every_menu_and_focus_returns_to_the_trigger` |
+| SM6 | Three levels by keys; choosing at the bottom closes all, nothing left on the stack | ours | `three_levels_open_with_keys_and_choosing_at_the_bottom_closes_them_all` |
+| SM7 | RTL: Left opens, Right closes, the submenu opens to the left | APG, RS | `in_right_to_left_layouts_left_opens_right_closes_and_the_submenu_opens_to_the_left` |
+| SM8 | Resting 100 ms opens it; focus stays on the item; into it, items take focus | RS, BU | `resting_on_a_submenu_item_opens_it_after_a_moment_without_moving_focus_in` |
+| SM9 | Moving straight to another item closes it | BU | `moving_straight_to_another_item_closes_the_submenu` |
+| SM10 | Diagonal travel across items keeps it open; crossed items don't take focus (a shared edge too) | FU safePolygon | `moving_diagonally_towards_the_submenu_across_other_items_keeps_it_open` |
+| SM11 | A click opens a submenu; a click inside chooses | RS | `a_click_on_a_submenu_item_opens_it_and_a_click_inside_chooses` |
+| SM12 | Press, drag through a submenu, release: chooses | ours | `press_drag_through_a_submenu_and_release_chooses` |
+| SM13 | Focus moving to a sibling closes the submenu | APG | `moving_focus_to_another_item_of_the_parent_closes_the_submenu` |
+| SM14 | Tab in a submenu closes every menu | RS | `tab_in_a_submenu_closes_every_menu` |
+| SM15 | A screen reader's click on a submenu item opens on its first item | RX | `a_screen_reader_click_on_a_submenu_item_opens_it_on_its_first_item` |
+| SM16 | Positions count per menu; typeahead inside submenus | APG | `submenu_items_count_in_their_own_menu_and_typeahead_reaches_them` |
+| SM17 | The pointer leaving for empty space closes a hover-opened submenu; focus stays | BU | `the_pointer_leaving_for_empty_space_closes_a_hover_opened_submenu` |
+| SM18 | A menu hidden with its submenu open comes back closed, and so does the submenu | ours | `a_menu_hidden_with_its_submenu_open_comes_back_closed` |
+| CX1 | A right-click opens at the pointer on release, nothing focused; Down, Enter | RS, RX | `a_right_click_opens_the_context_menu_at_the_pointer_with_nothing_focused` |
+| CX2 | Shift+F10 and the Menu key open on the first item; Escape returns focus | RS, WAI | `shift_f10_and_the_menu_key_open_it_on_the_first_item_and_escape_returns_focus` |
+| CX3 | The ShowContextMenu action is offered and opens it | AccessKit | `a_screen_reader_can_show_the_context_menu` |
+| CX4 | A second right-click moves it; a click outside closes it | RS | `a_second_right_click_moves_it_and_a_click_outside_closes_it` |
+| CX5 | A right-click elsewhere or a disabled context menu opens nothing | ours | `a_right_click_elsewhere_or_a_disabled_context_menu_opens_nothing` |
+| CX6 | Context menus have submenus; choosing returns focus to the target | RS | `a_context_menu_has_submenus_too` |
+| SB1 | Battle: 12 seeds x 120 random keys through nested and context menus: one chain, focus inside, Escapes close all | ours | `random_keys_through_nested_menus_keep_one_chain_and_focus_inside_it` |
+| SB2 | Battle: 8 seeds x 150 random pointer moves over open menus: one chain, nothing chosen | ours | `random_pointer_wandering_over_open_menus_keeps_one_chain` |
+| EF10 | Nested and context menus are valid on every frame | ours | `nested_and_context_menus_are_valid_on_every_frame` |
+| GA12 | The gallery's submenus and context menu | ours | `submenus_and_the_context_menu_work_in_the_gallery` |
+
+Planted bugs: group `phase2-submenu` (27); `phase2-menu` updated for the shared menu body.
