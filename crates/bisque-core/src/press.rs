@@ -194,7 +194,12 @@ impl Press {
                 let Some(_) = self.active.filter(|a| a.key == Some(key)) else { return false };
                 self.active = None;
                 let k = PointerType::Keyboard;
-                out.extend([PressEvent::Up(k), PressEvent::End(k), PressEvent::Change(false), PressEvent::Press(k)]);
+                out.extend([PressEvent::Up(k), PressEvent::End(k), PressEvent::Change(false)]);
+                // The config can change mid-press (a button re-shown as a checkbox): only a key
+                // the target still accepts activates it.
+                if config.accepts(key) {
+                    out.push(PressEvent::Press(k));
+                }
                 true
             }
             PressInput::Blur => {
@@ -205,6 +210,14 @@ impl Press {
                 true
             }
             PressInput::Virtual => {
+                // An assistive-technology click during a pointer or key press replaces it: the
+                // old press ends without activating, so one gesture never activates twice and
+                // Start/End stay paired (found by `tests/fuzz.rs`).
+                if let Some(a) = self.active.take() {
+                    if a.over {
+                        out.extend([PressEvent::End(a.pointer), PressEvent::Change(false)]);
+                    }
+                }
                 let v = PointerType::Virtual;
                 out.extend([PressEvent::Start(v), PressEvent::Up(v), PressEvent::End(v), PressEvent::Press(v)]);
                 true
@@ -363,5 +376,19 @@ mod tests {
         );
         assert_eq!(presses(&out), 1);
         assert_eq!(out.last(), Some(&Press(Mouse)));
+    }
+
+    #[test]
+    fn virtual_click_during_a_pointer_press_replaces_it() {
+        let mut p = super::Press::default();
+        let mut out = Vec::new();
+        p.send(&PressConfig::BUTTON, PressInput::PointerDown(Mouse), &mut out);
+        out.clear();
+        p.send(&PressConfig::BUTTON, PressInput::Virtual, &mut out);
+        assert_eq!(out[..2], [End(Mouse), Change(false)]);
+        assert_eq!(presses(&out), 1);
+        out.clear();
+        p.send(&PressConfig::BUTTON, PressInput::PointerUp { inside: true }, &mut out);
+        assert!(out.is_empty(), "the replaced press doesn't activate on release");
     }
 }

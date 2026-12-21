@@ -14,6 +14,7 @@ steps that each land with tests, a change record and a commit, so the phase can 
 | 1 | Anchored positioning (Floating UI port), Combobox uses it | core, ui | ✅ | 0004 |
 | 2 | Typeahead; selection model (single/multiple, ranges); collection by key with sections | core | ✅ | 0005 |
 | 3 | Focus scopes (contain, restore, auto-focus) and the layer stack (Escape and outside-press go to the top layer only) | core | ✅ | 0006 |
+| 3a | Battle tests and stress tests for everything so far (test matrix in `spec/test-matrix.md`) | all | ✅ | 0007 |
 | 4 | Hover intent (submenus: safe triangle, delays); announcer queue (polite/assertive, clear after) | core | 🔜 | |
 | 5 | egui layer: overlay host + presence (mount/unmount with exit animation), focus manager, `A11y` builder, AT-action routing, announcer node | ui | 🔜 | |
 | 6 | i18n basics: RTL arrow flip, overridable strings (“No results.”, counts) | core, ui | 🔜 | |

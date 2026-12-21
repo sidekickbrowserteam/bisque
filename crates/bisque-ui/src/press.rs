@@ -54,23 +54,33 @@ pub fn drive(response: &Response, config: PressConfig) -> PressResult {
                 Event::PointerButton { button: egui::PointerButton::Primary, pressed: true, .. } if inside => {
                     inputs.push(PressInput::PointerDown(if touch { PointerType::Touch } else { PointerType::Mouse }));
                 }
-                Event::PointerMoved(_) if press.is_pressed() || !inside => inputs.push(PressInput::PointerMove { inside }),
+                // Every move: the machine ignores it unless a pointer press is active, and needs it
+                // to notice the pointer coming back in (React Aria: pressed again on re-entry).
+                Event::PointerMoved(_) => inputs.push(PressInput::PointerMove { inside }),
                 Event::PointerButton { button: egui::PointerButton::Primary, pressed: false, .. } => {
                     inputs.push(PressInput::PointerMove { inside });
                     inputs.push(PressInput::PointerUp { inside });
                 }
                 Event::PointerGone => inputs.push(PressInput::PointerCancel),
-                Event::Key { key, pressed, repeat, modifiers, .. } if focused && modifiers.is_none() => {
+                // The release may happen in another window and never reach us: end any press.
+                Event::WindowFocused(false) => {
+                    inputs.push(PressInput::Blur);
+                    inputs.push(PressInput::PointerCancel);
+                }
+                Event::Key { key, pressed, repeat, modifiers, .. } if focused => {
                     let key = match key {
                         Key::Enter => PressKey::Enter,
                         Key::Space => PressKey::Space,
                         _ => continue,
                     };
-                    inputs.push(if *pressed {
-                        PressInput::KeyDown { key, repeat: *repeat }
-                    } else {
-                        PressInput::KeyUp(key)
-                    });
+                    if !*pressed {
+                        // Always honor the release, whatever modifiers are held by then.
+                        inputs.push(PressInput::KeyUp(key));
+                    } else if !(modifiers.ctrl || modifiers.alt || modifiers.command || modifiers.mac_cmd) {
+                        // Shift+Space / Shift+Enter still press (as in browsers); Ctrl/Alt/Cmd
+                        // combinations are shortcuts and belong to the app.
+                        inputs.push(PressInput::KeyDown { key, repeat: *repeat });
+                    }
                 }
                 _ => {}
             }
@@ -84,6 +94,15 @@ pub fn drive(response: &Response, config: PressConfig) -> PressResult {
     }
 
     let config = config.disabled(config.disabled || !response.enabled());
+    // React Aria usePress: a pointer press focuses its target (Windows and Chrome do the same).
+    // Only focusable targets: combobox options and triggers keep focus in the input.
+    if !config.disabled
+        && response.sense.is_focusable()
+        && !focused
+        && inputs.iter().any(|i| matches!(i, PressInput::PointerDown(_)))
+    {
+        response.request_focus();
+    }
     for input in inputs {
         press.send(&config, input, &mut out);
     }

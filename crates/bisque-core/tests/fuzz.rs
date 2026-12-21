@@ -1,0 +1,267 @@
+//! Property tests over random input sequences for the press and combobox machines, plus
+//! metamorphic checks for positioning. They state invariants that must hold whatever the user
+//! does, in any order (see `spec/test-matrix.md`).
+
+use bisque_core::combobox::{Combobox, Effect, Event, Key, Props, SelectReason};
+use bisque_core::navigation::Wrap;
+use bisque_core::position::{self, Config, Placement};
+use bisque_core::press::{Press, PressConfig, PressEvent, PressInput, PressKey};
+use bisque_core::{Item, PointerType, Rect};
+use proptest::prelude::*;
+
+// --- press ------------------------------------------------------------------------------------------
+
+fn pointer_type() -> impl Strategy<Value = PointerType> {
+    prop_oneof![Just(PointerType::Mouse), Just(PointerType::Touch), Just(PointerType::Pen)]
+}
+
+fn press_key() -> impl Strategy<Value = PressKey> {
+    prop_oneof![Just(PressKey::Enter), Just(PressKey::Space)]
+}
+
+fn press_input() -> impl Strategy<Value = PressInput> {
+    prop_oneof![
+        pointer_type().prop_map(PressInput::PointerDown),
+        any::<bool>().prop_map(|inside| PressInput::PointerMove { inside }),
+        any::<bool>().prop_map(|inside| PressInput::PointerUp { inside }),
+        Just(PressInput::PointerCancel),
+        (press_key(), any::<bool>()).prop_map(|(key, repeat)| PressInput::KeyDown { key, repeat }),
+        press_key().prop_map(PressInput::KeyUp),
+        Just(PressInput::Blur),
+        Just(PressInput::Virtual),
+    ]
+}
+
+proptest! {
+    #![proptest_config(ProptestConfig::with_cases(2000))]
+
+    /// Whatever arrives: the pressed look toggles cleanly (no on-on or off-off), it always matches
+    /// `is_pressed`, and Start/End stay paired.
+    #[test]
+    fn press_events_stay_consistent(inputs in prop::collection::vec((press_input(), any::<bool>(), any::<bool>()), 0..80)) {
+        let mut p = Press::default();
+        let mut look = false;
+        let mut open = 0i32;
+        for (input, toggle_only, disabled) in inputs {
+            let config = if toggle_only { PressConfig::TOGGLE } else { PressConfig::BUTTON }.disabled(disabled);
+            let mut out = Vec::new();
+            p.send(&config, input, &mut out);
+            for e in &out {
+                match *e {
+                    PressEvent::Change(on) => {
+                        prop_assert_ne!(on, look, "the look changed to what it already was: {:?}", out);
+                        look = on;
+                    }
+                    PressEvent::Start(_) => open += 1,
+                    PressEvent::End(_) => open -= 1,
+                    PressEvent::Press(_) if disabled => prop_assert!(false, "a disabled target activated"),
+                    PressEvent::Press(PointerType::Keyboard) if toggle_only => {
+                        prop_assert!(input != PressInput::KeyUp(PressKey::Enter), "Enter pressed a checkbox");
+                    }
+                    _ => {}
+                }
+                prop_assert!((0..=1).contains(&open), "unbalanced Start/End: {:?}", out);
+            }
+            prop_assert_eq!(look, p.is_pressed());
+            prop_assert_eq!(open == 1, p.is_pressed());
+        }
+    }
+
+    /// One activation per gesture: a pointer press activates at most once until the next
+    /// PointerDown, a key press at most once until its KeyUp, however many repeats arrive.
+    #[test]
+    fn at_most_one_activation_per_gesture(inputs in prop::collection::vec(press_input(), 0..80)) {
+        let mut p = Press::default();
+        let mut since_start = 0;
+        for input in inputs {
+            if matches!(input, PressInput::PointerDown(_) | PressInput::KeyDown { repeat: false, .. } | PressInput::Virtual) {
+                since_start = 0;
+            }
+            let mut out = Vec::new();
+            p.send(&PressConfig::BUTTON, input, &mut out);
+            since_start += out.iter().filter(|e| matches!(e, PressEvent::Press(_))).count();
+            prop_assert!(since_start <= 1, "{:?} activated twice", input);
+        }
+    }
+
+    /// Losing focus and the platform cancelling the pointer always leave nothing pressed.
+    #[test]
+    fn blur_and_cancel_release_everything(inputs in prop::collection::vec(press_input(), 0..60)) {
+        let mut p = Press::default();
+        let mut out = Vec::new();
+        for input in inputs {
+            p.send(&PressConfig::BUTTON, input, &mut out);
+        }
+        p.send(&PressConfig::BUTTON, PressInput::Blur, &mut out);
+        p.send(&PressConfig::BUTTON, PressInput::PointerCancel, &mut out);
+        prop_assert!(!p.is_pressed());
+        out.clear();
+        p.send(&PressConfig::BUTTON, PressInput::PointerUp { inside: true }, &mut out);
+        p.send(&PressConfig::BUTTON, PressInput::KeyUp(PressKey::Space), &mut out);
+        prop_assert!(!out.iter().any(|e| matches!(e, PressEvent::Press(_))), "a cancelled press fired late: {:?}", out);
+    }
+}
+
+// --- combobox -------------------------------------------------------------------------------------
+
+const LABELS: [&str; 10] = ["Apple", "Apricot", "Banana", "Blueberry", "Cherry", "Date", "Fig", "Grape", "Kiwi", "Lime"];
+
+#[derive(Clone, Debug)]
+enum Step {
+    Type(char),
+    Backspace,
+    Clear,
+    Key(Key),
+    Trigger,
+    Option(usize),
+    Hover(usize),
+    AtFocus(usize),
+    Expand,
+    Collapse,
+    Blur,
+}
+
+fn step() -> impl Strategy<Value = Step> {
+    prop_oneof![
+        3 => prop::sample::select(vec!['a', 'b', 'e', 'r', 'x', ' ', 'A']).prop_map(Step::Type),
+        1 => Just(Step::Backspace),
+        1 => Just(Step::Clear),
+        4 => prop::sample::select(vec![Key::Down, Key::Up, Key::AltDown, Key::AltUp, Key::PageDown, Key::PageUp, Key::Enter, Key::Escape, Key::Tab, Key::Caret]).prop_map(Step::Key),
+        1 => Just(Step::Trigger),
+        1 => (0..10usize).prop_map(Step::Option),
+        1 => (0..10usize).prop_map(Step::Hover),
+        1 => (0..10usize).prop_map(Step::AtFocus),
+        1 => Just(Step::Expand),
+        1 => Just(Step::Collapse),
+        1 => Just(Step::Blur),
+    ]
+}
+
+proptest! {
+    #![proptest_config(ProptestConfig::with_cases(1000))]
+
+    /// Whatever the user does:
+    /// - the highlight is a visible, enabled option, and only while the list is open;
+    /// - a selection is only ever an enabled option (or none);
+    /// - scrolling targets a visible option;
+    /// - after Blur (without custom values) the text is the selected option's label or empty.
+    #[test]
+    fn combobox_invariants(
+        disabled in prop::collection::vec(any::<bool>(), 10),
+        allow_custom_value: bool,
+        auto_highlight: bool,
+        wrap: bool,
+        steps in prop::collection::vec(step(), 0..60),
+    ) {
+        let items: Vec<Item<usize>> = LABELS.iter().enumerate().map(|(i, l)| Item::new(i, *l).disabled(disabled[i])).collect();
+        let mut m: Combobox<usize> = Combobox::default();
+        let mut selected: Option<usize> = None;
+        let mut fx = Vec::new();
+        for s in steps {
+            let props = Props {
+                allow_custom_value,
+                auto_highlight,
+                wrap: if wrap { Wrap::Wrap } else { Wrap::Stop },
+                ..Props::new(&items, selected.as_ref())
+            };
+            m.sync(&props, &mut fx);
+            let event = match s {
+                Step::Type(c) => { m.text.push(c); Some(Event::TextEdited) }
+                Step::Backspace => { m.text.pop(); Some(Event::TextEdited) }
+                Step::Clear => { m.text.clear(); Some(Event::TextEdited) }
+                Step::Key(k) => m.wants_key(&props, k).then_some(Event::Key(k)),
+                Step::Trigger => Some(Event::TriggerPressed),
+                Step::Option(i) => (m.is_open() && m.visible().contains(&i)).then_some(Event::OptionPressed(i, PointerType::Mouse)),
+                Step::Hover(i) => (m.is_open() && m.visible().contains(&i)).then_some(Event::OptionHovered(i)),
+                Step::AtFocus(i) => (m.is_open() && m.visible().contains(&i)).then_some(Event::OptionFocusRequested(i)),
+                Step::Expand => Some(Event::Expand),
+                Step::Collapse => Some(Event::Collapse),
+                Step::Blur => Some(Event::Blur),
+            };
+            if let Some(e) = event {
+                m.send(&props, e, &mut fx);
+            }
+            for effect in fx.drain(..) {
+                match effect {
+                    Effect::Select(change) => {
+                        if let Some(k) = change.value {
+                            prop_assert!(!items[k].disabled, "selected disabled {}", k);
+                        } else {
+                            prop_assert!(change.reason == SelectReason::Cleared || allow_custom_value, "{:?}", change);
+                        }
+                        selected = change.value;
+                    }
+                    Effect::ScrollIntoView(k) => prop_assert!(m.visible().contains(&k), "scroll to hidden {}", k),
+                    _ => {}
+                }
+            }
+            if let Some(&h) = m.highlighted() {
+                prop_assert!(m.is_open(), "highlight while closed");
+                prop_assert!(m.visible().contains(&h), "highlight {} not visible in {:?}", h, m.visible());
+                prop_assert!(!items[h].disabled, "highlight on disabled {}", h);
+            }
+            if matches!(s, Step::Blur) && !allow_custom_value {
+                let props = Props { allow_custom_value, auto_highlight, ..Props::new(&items, selected.as_ref()) };
+                m.sync(&props, &mut fx);
+                fx.clear();
+                let expected = selected.map_or("", |k| items[k].label.as_str());
+                prop_assert_eq!(m.text.as_str(), expected);
+                prop_assert!(!m.is_open());
+            }
+        }
+    }
+}
+
+// --- positioning: metamorphic ------------------------------------------------------------------------
+
+fn placement() -> impl Strategy<Value = Placement> {
+    prop::sample::select(vec![
+        Placement::TOP,
+        Placement::BOTTOM,
+        Placement::LEFT,
+        Placement::RIGHT,
+        Placement::BOTTOM_START,
+        Placement::BOTTOM_END,
+        Placement::TOP_START,
+        Placement::TOP_END,
+    ])
+}
+
+proptest! {
+    #![proptest_config(ProptestConfig::with_cases(1000))]
+
+    /// Moving the reference and the boundary together moves the result by the same amount.
+    #[test]
+    fn positioning_is_translation_invariant(
+        p in placement(),
+        rx in 0.0f32..700.0, ry in 0.0f32..500.0, rw in 1.0f32..200.0, rh in 1.0f32..60.0,
+        fw in 1.0f32..300.0, fh in 1.0f32..300.0,
+        dx in -2000.0f32..2000.0, dy in -2000.0f32..2000.0,
+    ) {
+        let boundary = Rect { x: 0.0, y: 0.0, width: 900.0, height: 700.0 };
+        let reference = Rect { x: rx, y: ry, width: rw, height: rh };
+        let a = position::compute(reference, (fw, fh), &Config::popup(p, boundary, 4.0).fit(true, true));
+        let moved = |r: Rect| Rect { x: r.x + dx, y: r.y + dy, ..r };
+        let b = position::compute(moved(reference), (fw, fh), &Config::popup(p, moved(boundary), 4.0).fit(true, true));
+        prop_assert_eq!(a.placement, b.placement);
+        prop_assert!((a.x + dx - b.x).abs() < 0.05 && (a.y + dy - b.y).abs() < 0.05, "{:?} vs {:?}", a, b);
+        prop_assert!((a.width - b.width).abs() < 0.05 && (a.height - b.height).abs() < 0.05);
+    }
+
+    /// Mirroring the scene horizontally mirrors the result when the placement mirrors too
+    /// (what RTL does to start/end).
+    #[test]
+    fn positioning_mirrors(
+        rx in 0.0f32..700.0, ry in 0.0f32..500.0, rw in 1.0f32..200.0, rh in 1.0f32..60.0,
+        fw in 1.0f32..300.0, fh in 1.0f32..300.0,
+        side in prop::sample::select(vec![(Placement::BOTTOM_START, Placement::BOTTOM_END), (Placement::TOP_END, Placement::TOP_START), (Placement::BOTTOM, Placement::BOTTOM)]),
+    ) {
+        let boundary = Rect { x: 0.0, y: 0.0, width: 900.0, height: 700.0 };
+        let reference = Rect { x: rx, y: ry, width: rw, height: rh };
+        let mirrored = Rect { x: 900.0 - rx - rw, ..reference };
+        let a = position::compute(reference, (fw, fh), &Config::popup(side.0, boundary, 4.0));
+        let b = position::compute(mirrored, (fw, fh), &Config::popup(side.1, boundary, 4.0));
+        prop_assert!((a.x - (900.0 - b.x - b.width)).abs() < 0.05, "{:?} vs {:?}", a, b);
+        prop_assert!((a.y - b.y).abs() < 0.05);
+    }
+}

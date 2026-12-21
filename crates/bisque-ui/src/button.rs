@@ -60,6 +60,9 @@ impl Button {
     /// Lay out `content` as the button. The closure gets this frame's state.
     pub fn show<R>(self, ui: &mut Ui, content: impl FnOnce(&mut Ui, &ButtonState) -> R) -> ButtonOutput<R> {
         let builder = UiBuilder::new().id_salt(("bisque::button", &self.label)).sense(Sense::click());
+        let disabled_now = self.disabled || !ui.is_enabled();
+        // Disabled before the response is made, so egui doesn't register it for Tab focus.
+        let builder = if disabled_now { builder.disabled() } else { builder };
         let disabled = self.disabled || !ui.is_enabled();
         let mut pressed = None;
         let inner = ui.scope_builder(builder, |ui| {

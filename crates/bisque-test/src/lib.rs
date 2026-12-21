@@ -97,7 +97,9 @@ pub fn lint(root: &AccessKitNode<'_>) -> Vec<String> {
         let what = describe(&node);
         let named = node.label().is_some_and(|l| !l.trim().is_empty());
         let interactive = data.supports_action(Action::Focus) || data.supports_action(Action::Click);
-        if interactive && !named && role != Role::Label {
+        // ARIA 1.2 doesn't require a name for these (egui's ScrollArea scrollbars are unnamed).
+        let name_optional = matches!(role, Role::Label | Role::ScrollBar);
+        if interactive && !named && !name_optional {
             problems.push(format!("no accessible name: {what}"));
         }
         if node.controls().count() != data.controls().len() {

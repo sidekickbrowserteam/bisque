@@ -1,0 +1,395 @@
+//! Stress tests: what real users do to controls. Fast repeated clicks (also several in one frame,
+//! as happens when frames are slow), keys held down with auto-repeat, mashing, random input
+//! storms, and time budgets with large lists. Nothing may panic, get stuck pressed, double fire,
+//! or break the accessibility tree.
+//!
+//! Time budgets are generous (5–10× what we measure) so they catch regressions of an order of
+//! magnitude, not machine noise. They run in the `fast` profile used by `cargo t`.
+
+use bisque_ui::core::PointerType;
+use bisque_ui::wireframe::Wireframe;
+use bisque_ui::{Button, ButtonState, Checkbox, Combobox, Item};
+use egui::accesskit::Role;
+use egui::{Event, Key, Modifiers, PointerButton, Pos2};
+use egui_kittest::kittest::{NodeT, Queryable};
+use egui_kittest::Harness;
+use std::time::{Duration, Instant};
+
+#[derive(Default)]
+struct S {
+    items: Vec<Item<usize>>,
+    selected: Option<usize>,
+    presses: Vec<PointerType>,
+    button: ButtonState,
+    checked: bool,
+    toggles: usize,
+    cb_pressed: bool,
+}
+
+fn items(n: usize) -> Vec<Item<usize>> {
+    (0..n).map(|i| Item::new(i, format!("Item {i:05}")).disabled(i % 97 == 50)).collect()
+}
+
+fn harness(n: usize) -> Harness<'static, S> {
+    let mut h = Harness::new_ui_state(
+        |ui, s: &mut S| {
+            let out = Button::new("Save").show(ui, |ui, st| {
+                egui::Frame::new().inner_margin(8).show(ui, |ui| ui.label("Save"));
+                *st
+            });
+            s.button = out.inner;
+            s.presses.extend(out.pressed);
+            let out = Checkbox::new(&mut s.checked, "Subscribe").show(ui, |ui, st| {
+                ui.label("Subscribe");
+                st.pressed
+            });
+            s.cb_pressed = out.inner;
+            s.toggles += usize::from(out.toggled.is_some());
+            Combobox::new("Item", &s.items, &mut s.selected).show(ui, &mut Wireframe);
+        },
+        S { items: items(n), ..S::default() },
+    );
+    h.set_size(egui::vec2(500.0, 500.0));
+    h.run();
+    h
+}
+
+fn lint(h: &Harness<'_, S>) {
+    bisque_test::assert_accessible(&h.root().accesskit_node());
+}
+
+fn down(h: &Harness<'_, S>, pos: Pos2) {
+    h.event(Event::PointerMoved(pos));
+    h.event(Event::PointerButton { pos, button: PointerButton::Primary, pressed: true, modifiers: Modifiers::NONE });
+}
+
+fn up(h: &Harness<'_, S>, pos: Pos2) {
+    h.event(Event::PointerButton { pos, button: PointerButton::Primary, pressed: false, modifiers: Modifiers::NONE });
+}
+
+fn repeat(h: &Harness<'_, S>, key: Key) {
+    h.event(Event::Key { key, physical_key: None, pressed: true, repeat: true, modifiers: Modifiers::NONE });
+}
+
+fn save(h: &Harness<'_, S>) -> egui::Rect {
+    h.get_by_role_and_label(Role::Button, "Save").rect()
+}
+
+fn input_focus(h: &mut Harness<'_, S>) {
+    h.get_by_role(Role::EditableComboBox).focus();
+    h.run();
+}
+
+fn active_index(h: &Harness<'_, S>) -> Option<usize> {
+    let label = h.get_by_role(Role::EditableComboBox).accesskit_node().active_descendant()?.label()?;
+    label.strip_prefix("Item ")?.parse().ok()
+}
+
+/// xorshift64*: deterministic, no dependency.
+struct Rng(u64);
+impl Rng {
+    fn next(&mut self) -> u64 {
+        self.0 ^= self.0 >> 12;
+        self.0 ^= self.0 << 25;
+        self.0 ^= self.0 >> 27;
+        self.0.wrapping_mul(0x2545_F491_4F6C_DD1D)
+    }
+    fn below(&mut self, n: u64) -> u64 {
+        self.next() % n
+    }
+}
+
+// --- fast clicking -------------------------------------------------------------------------------
+
+#[test]
+fn two_hundred_fast_clicks_are_two_hundred_presses() {
+    let mut h = harness(10);
+    let at = save(&h).center();
+    for _ in 0..200 {
+        down(&h, at);
+        h.step();
+        up(&h, at);
+        h.step();
+    }
+    h.run();
+    assert_eq!(h.state().presses.len(), 200);
+    assert!(!h.state().button.pressed);
+    lint(&h);
+}
+
+#[test]
+fn ten_clicks_inside_one_slow_frame_all_count() {
+    // A slow frame (e.g. a big layout) delivers many events at once.
+    let mut h = harness(10);
+    let at = save(&h).center();
+    for _ in 0..10 {
+        down(&h, at);
+        up(&h, at);
+    }
+    h.run();
+    assert_eq!(h.state().presses.len(), 10);
+}
+
+#[test]
+fn fast_clicks_on_a_checkbox_toggle_every_time() {
+    let mut h = harness(10);
+    let at = h.get_by_role(Role::CheckBox).rect().center();
+    for _ in 0..101 {
+        down(&h, at);
+        h.step();
+        up(&h, at);
+        h.step();
+    }
+    h.run();
+    assert_eq!(h.state().toggles, 101);
+    assert!(h.state().checked, "odd number of toggles");
+    assert!(!h.state().cb_pressed);
+}
+
+// --- held keys ------------------------------------------------------------------------------------
+
+#[test]
+fn holding_space_for_a_long_time_is_one_press() {
+    let mut h = harness(10);
+    h.key_press(Key::Tab);
+    h.run();
+    h.key_down(Key::Space);
+    h.step();
+    for _ in 0..300 {
+        repeat(&h, Key::Space);
+        h.step();
+    }
+    assert!(h.state().presses.is_empty());
+    h.key_up(Key::Space);
+    h.run();
+    assert_eq!(h.state().presses, [PointerType::Keyboard]);
+}
+
+#[test]
+fn holding_enter_does_not_machine_gun_the_button() {
+    let mut h = harness(10);
+    h.key_press(Key::Tab);
+    h.run();
+    h.key_down(Key::Enter);
+    for _ in 0..100 {
+        repeat(&h, Key::Enter);
+    }
+    h.step();
+    h.key_up(Key::Enter);
+    h.run();
+    assert_eq!(h.state().presses.len(), 1);
+}
+
+#[test]
+fn holding_arrow_down_walks_the_list_frame_by_frame() {
+    let mut h = harness(1000);
+    input_focus(&mut h);
+    h.key_down(Key::ArrowDown);
+    h.step();
+    for _ in 0..250 {
+        repeat(&h, Key::ArrowDown);
+        h.step();
+    }
+    h.key_up(Key::ArrowDown);
+    h.run();
+    lint(&h);
+    let at = active_index(&h).expect("a highlight");
+    // 1 press + 250 repeats; disabled items are skipped (one every 97, at 50, 147, 244).
+    assert_eq!(at, 253, "each repeat moves one step");
+    let option = h.get_by_role_and_label(Role::ListBoxOption, &format!("Item {at:05}")).rect();
+    let list = h.get_by_role(Role::ListBox).rect();
+    assert!(option.min.y >= list.min.y - 0.5 && option.max.y <= list.max.y + 0.5, "kept in view");
+}
+
+#[test]
+fn many_repeats_in_one_frame_all_count() {
+    let mut h = harness(1000);
+    input_focus(&mut h);
+    h.key_down(Key::ArrowDown);
+    for _ in 0..40 {
+        repeat(&h, Key::ArrowDown);
+    }
+    h.run();
+    assert_eq!(active_index(&h), Some(40));
+    for _ in 0..1000 {
+        repeat(&h, Key::ArrowDown);
+    }
+    h.run();
+    assert_eq!(active_index(&h), Some(999), "stops at the end (no wrap), never past it");
+    for _ in 0..2000 {
+        repeat(&h, Key::ArrowUp);
+    }
+    h.run();
+    assert_eq!(active_index(&h), Some(0));
+    lint(&h);
+}
+
+#[test]
+fn page_down_mashing_stays_in_range() {
+    let mut h = harness(1000);
+    input_focus(&mut h);
+    h.key_press(Key::ArrowDown);
+    h.run();
+    for _ in 0..200 {
+        h.key_press(Key::PageDown);
+    }
+    h.run();
+    assert_eq!(active_index(&h), Some(999));
+}
+
+// --- typing and toggling fast ------------------------------------------------------------------------
+
+#[test]
+fn fast_typing_and_deleting_keeps_the_list_consistent() {
+    let mut h = harness(1000);
+    input_focus(&mut h);
+    let mut rng = Rng(7);
+    for _ in 0..400 {
+        if rng.below(3) == 0 {
+            h.key_press(Key::Backspace);
+        } else {
+            let c = b"0123456789 Item"[rng.below(15) as usize] as char;
+            h.event(Event::Text(c.to_string()));
+        }
+        if rng.below(4) == 0 {
+            h.step();
+        }
+    }
+    h.run();
+    lint(&h);
+    let text = h.get_by_role(Role::EditableComboBox).value().unwrap_or_default();
+    let shown = h.get_by_role(Role::ListBox).accesskit_node().children().find(|n| n.role() == Role::ListBoxOption).and_then(|n| n.size_of_set()).unwrap_or(0);
+    let expected = items(1000).iter().filter(|i| bisque_ui::core::collection::contains_words(&i.label, &text)).count();
+    assert_eq!(shown, expected, "set size for {text:?} (rows are virtualized)");
+}
+
+#[test]
+fn opening_and_closing_spam_settles_cleanly() {
+    let mut h = harness(200);
+    input_focus(&mut h);
+    let mut rng = Rng(11);
+    for _ in 0..600 {
+        match rng.below(4) {
+            0 => h.key_press_modifiers(Modifiers::ALT, Key::ArrowDown),
+            1 => h.key_press_modifiers(Modifiers::ALT, Key::ArrowUp),
+            2 => h.key_press(Key::Escape),
+            _ => h.key_press(Key::ArrowDown),
+        }
+        if rng.below(3) == 0 {
+            h.step();
+        }
+    }
+    h.run();
+    lint(&h);
+    h.key_press(Key::Escape);
+    h.key_press(Key::Escape);
+    h.run();
+    let expanded = h.get_by_role(Role::EditableComboBox).accesskit_node().data().is_expanded();
+    assert_eq!(expanded, Some(false));
+}
+
+// --- random storm ---------------------------------------------------------------------------------
+
+#[test]
+fn random_input_storm_never_panics_sticks_or_breaks_the_tree() {
+    for seed in [1u64, 2, 3, 4, 5] {
+        let mut h = harness(300);
+        let mut rng = Rng(seed * 0x9E37_79B9_7F4A_7C15);
+        let keys = [Key::Space, Key::Enter, Key::Tab, Key::Escape, Key::ArrowDown, Key::ArrowUp, Key::PageDown, Key::Home, Key::Backspace];
+        let mut held: Vec<Key> = Vec::new();
+        let mut pointer_down = false;
+        for frame in 0..1500 {
+            for _ in 0..rng.below(4) {
+                let pos = Pos2::new(rng.below(500) as f32, rng.below(500) as f32);
+                match rng.below(10) {
+                    0 | 1 => h.event(Event::PointerMoved(pos)),
+                    2 => {
+                        h.event(Event::PointerButton { pos, button: PointerButton::Primary, pressed: !pointer_down, modifiers: Modifiers::NONE });
+                        pointer_down = !pointer_down;
+                    }
+                    3 | 4 => {
+                        let k = keys[rng.below(keys.len() as u64) as usize];
+                        if let Some(i) = held.iter().position(|&x| x == k) {
+                            held.remove(i);
+                            h.key_up(k);
+                        } else {
+                            held.push(k);
+                            h.key_down(k);
+                        }
+                    }
+                    5 => {
+                        if let Some(&k) = held.last() {
+                            repeat(&h, k);
+                        }
+                    }
+                    6 => h.event(Event::Text(["a", "I", "1", " ", "0"][rng.below(5) as usize].into())),
+                    7 => h.event(Event::MouseWheel {
+                        unit: egui::MouseWheelUnit::Line,
+                        delta: egui::vec2(0.0, rng.below(7) as f32 - 3.0),
+                        modifiers: Modifiers::NONE,
+                        phase: egui::TouchPhase::Move,
+                        source: egui::MouseWheelSource::Wheel,
+                    }),
+                    8 => h.event(Event::WindowFocused(rng.below(2) == 0)),
+                    _ => h.event(Event::PointerGone),
+                }
+            }
+            h.step();
+            if frame % 100 == 0 {
+                lint(&h);
+            }
+        }
+        // Let go of everything: nothing may stay pressed.
+        for k in held.drain(..) {
+            h.key_up(k);
+        }
+        if pointer_down {
+            up(&h, Pos2::new(499.0, 499.0));
+        }
+        h.event(Event::PointerGone);
+        h.run();
+        lint(&h);
+        assert!(!h.state().button.pressed, "seed {seed}: button stuck pressed");
+        assert!(!h.state().cb_pressed, "seed {seed}: checkbox stuck pressed");
+    }
+}
+
+// --- time budgets ---------------------------------------------------------------------------------
+
+fn time_frames(h: &mut Harness<'_, S>, frames: usize, mut each: impl FnMut(&mut Harness<'_, S>)) -> Duration {
+    let start = Instant::now();
+    for _ in 0..frames {
+        each(h);
+        h.step();
+    }
+    start.elapsed() / frames as u32
+}
+
+#[test]
+fn a_frame_with_an_open_ten_thousand_item_list_stays_fast() {
+    let mut h = harness(10_000);
+    input_focus(&mut h);
+    h.key_press(Key::ArrowDown);
+    h.run();
+    let per_frame = time_frames(&mut h, 30, |h| repeat(h, Key::ArrowDown));
+    eprintln!("open 10k list, arrow held: {per_frame:?} per frame");
+    // The list is virtualized: ~0.4 ms measured, 50 ms before (every row laid out).
+    assert!(per_frame < Duration::from_millis(8), "{per_frame:?} per frame");
+}
+
+#[test]
+fn typing_into_a_ten_thousand_item_list_stays_fast() {
+    let mut h = harness(10_000);
+    input_focus(&mut h);
+    let per_frame = time_frames(&mut h, 30, |h| h.event(Event::Text("1".into())));
+    eprintln!("typing over 10k items: {per_frame:?} per frame");
+    assert!(per_frame < Duration::from_millis(40), "{per_frame:?} per frame");
+}
+
+#[test]
+fn an_idle_frame_is_cheap() {
+    let mut h = harness(100);
+    let per_frame = time_frames(&mut h, 200, |h| h.event(Event::PointerMoved(Pos2::new(250.0, 250.0))));
+    eprintln!("idle frame: {per_frame:?}");
+    assert!(per_frame < Duration::from_millis(5), "{per_frame:?} per frame");
+}

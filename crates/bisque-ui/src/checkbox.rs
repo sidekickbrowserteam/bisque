@@ -62,6 +62,9 @@ impl<'a> Checkbox<'a> {
     /// Lay out `content` as the checkbox (box and label together form one control).
     pub fn show<R>(self, ui: &mut Ui, content: impl FnOnce(&mut Ui, &CheckboxState) -> R) -> CheckboxOutput<R> {
         let builder = UiBuilder::new().id_salt(("bisque::checkbox", &self.label)).sense(Sense::click());
+        let disabled_now = self.disabled || !ui.is_enabled();
+        // Disabled before the response is made, so egui doesn't register it for Tab focus.
+        let builder = if disabled_now { builder.disabled() } else { builder };
         let disabled = self.disabled || !ui.is_enabled();
         let mut toggled = None;
         let checked = self.checked;

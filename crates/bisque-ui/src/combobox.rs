@@ -21,7 +21,7 @@ use bisque_core::navigation::Wrap;
 use bisque_core::press::PressConfig;
 use bisque_core::{Change, Item};
 use egui::{
-    accesskit, Area, EventFilter, Frame, Key, KeyboardShortcut, Modifiers, Order, Rect, Response, Role, ScrollArea,
+    accesskit, Area, EventFilter, Frame, Id, Key, KeyboardShortcut, Modifiers, Order, Rect, Response, Role, ScrollArea,
     Sense, TextEdit, Ui, UiBuilder, Vec2,
 };
 
@@ -115,6 +115,10 @@ pub struct ComboboxOutput<K> {
 struct Memory {
     popup_rect: Option<Rect>,
     announcement: String,
+    /// An input method (IME) composition is in progress: its keys aren't ours.
+    composing: bool,
+    /// The list's scroll offset last frame (to scroll a row into view without laying it out).
+    scroll_offset: f32,
 }
 
 /// A headless combobox bound to an `Option<K>`.
@@ -128,6 +132,7 @@ pub struct Combobox<'a, K> {
     wrap: Wrap,
     disabled: bool,
     filter: Option<Filter<'a>>,
+    id_salt: Option<Id>,
 }
 
 impl<'a, K> Combobox<'a, K>
@@ -146,6 +151,7 @@ where
             wrap: Wrap::Stop,
             disabled: false,
             filter: None,
+            id_salt: None,
         }
     }
 
@@ -179,6 +185,14 @@ where
         self
     }
 
+    /// A stable identity. Without one the combobox is identified by its label and its position
+    /// among its siblings (like egui's own `TextEdit`), so two with the same label can sit side
+    /// by side; set one when widgets before it come and go, or its text and open state reset.
+    pub fn id_salt(mut self, salt: impl std::hash::Hash + std::fmt::Debug) -> Self {
+        self.id_salt = Some(Id::unique(salt));
+        self
+    }
+
     /// Replace the default filter (every typed word appears in the label, ignoring case).
     pub fn filter(mut self, filter: Filter<'a>) -> Self {
         self.filter = Some(filter);
@@ -188,7 +202,10 @@ where
     /// Show the combobox.
     pub fn show(self, ui: &mut Ui, look: &mut impl ComboboxLook<K>) -> ComboboxOutput<K> {
         let ctx = ui.ctx().clone();
-        let id = ui.make_persistent_id(("bisque::combobox", &self.label));
+        let id = match self.id_salt {
+            Some(salt) => ui.make_persistent_id(("bisque::combobox", salt)),
+            None => ui.next_auto_id().with(("bisque::combobox", &self.label)),
+        };
         let input_id = id.with("input");
         let listbox_id = id.with("listbox");
         let trigger_id = id.with("trigger");
@@ -212,7 +229,25 @@ where
 
         // Keys the combobox wants, taken before the text field sees them.
         let had_focus = ctx.memory(|mem| mem.has_focus(input_id));
-        if had_focus && !disabled {
+        // IME: between a non-empty preedit and its commit, Enter/Escape/arrows drive the input
+        // method's candidate window. Some platforms still deliver those keys; never act on them.
+        let composing_before = mem.composing;
+        let committed = ctx.input(|i| {
+            let mut committed = false;
+            for e in &i.events {
+                match e {
+                    egui::Event::Ime(egui::ImeEvent::Preedit { text, .. }) => mem.composing = !text.is_empty(),
+                    egui::Event::Ime(egui::ImeEvent::Commit(_)) => {
+                        mem.composing = false;
+                        committed = true;
+                    }
+                    _ => {}
+                }
+            }
+            committed
+        });
+        let ime_busy = composing_before || mem.composing || committed;
+        if had_focus && !disabled && !ime_busy {
             const KEYS: [(Modifiers, Key, CKey); 8] = [
                 (Modifiers::ALT, Key::ArrowDown, CKey::AltDown),
                 (Modifiers::ALT, Key::ArrowUp, CKey::AltUp),
@@ -274,7 +309,6 @@ where
         );
 
         // The text field.
-        let wants_escape = m.wants_key(&props, CKey::Escape);
         let mut edit = TextEdit::singleline(&mut m.text)
             .id(input_id)
             .frame(Frame::NONE)
@@ -284,7 +318,9 @@ where
             .event_filter(EventFilter {
                 horizontal_arrows: true,
                 vertical_arrows: true,
-                escape: wants_escape,
+                // Always: egui would otherwise drop focus on Escape (browsers keep it in the input).
+                // The key itself still reaches the app when we don't use it.
+                escape: true,
                 ..Default::default()
             });
         if let Some(placeholder) = &self.placeholder {
@@ -347,6 +383,8 @@ where
             let selected = selected_before.as_ref();
             let items = self.items;
             let label = &self.label;
+            let scroll_offset = mem.scroll_offset;
+            let mut new_offset = None;
 
             Area::new(id.with("popup")).order(Order::Foreground).fixed_pos(pos).constrain(false).show(&ctx, |ui| {
                 ui.set_min_size(popup_rect.size());
@@ -358,18 +396,39 @@ where
                     n.set_label(label.as_str());
                     n.set_bounds(crate::bounds(listbox.rect));
                 });
-                ScrollArea::vertical().max_height(content_height).auto_shrink([false, true]).show(ui, |ui| {
+                ui.spacing_mut().item_spacing.y = 0.0;
+                let count = visible.len();
+                if count == 0 {
+                    let (erect, _) = ui.allocate_exact_size(Vec2::new(popup_rect.width(), option_height), Sense::hover());
+                    look.empty(ui, erect);
+                    return;
+                }
+                // Virtualized: only the rows in view are laid out and exposed (as React Aria's
+                // virtualizer does); every option still reports its place as "N of M". Scrolling a
+                // row into view is computed from its index, since it may not be laid out.
+                let mut area = ScrollArea::vertical().max_height(content_height).auto_shrink([false, true]);
+                if let Some(at) = scroll_to.as_ref().and_then(|k| visible.iter().position(|&i| &items[i].key == k)) {
+                    let (top, bottom) = (at as f32 * option_height, (at + 1) as f32 * option_height);
+                    let current = scroll_offset;
+                    let target = if top < current {
+                        top
+                    } else if bottom > current + content_height {
+                        bottom - content_height
+                    } else {
+                        current
+                    };
+                    if target != current {
+                        area = area.vertical_scroll_offset(target);
+                    }
+                }
+                let output = area.show_rows(ui, option_height, count, |ui, rows| {
                     ui.scope_builder(UiBuilder::new().accessibility_parent(listbox_id), |ui| {
-                        ui.spacing_mut().item_spacing.y = 0.0;
-                        let count = visible.len();
-                        for (position, &index) in visible.iter().enumerate() {
-                            let item = &items[index];
+                        let mut first_row: Option<(usize, Rect)> = None;
+                        for position in rows.clone() {
+                            let item = &items[visible[position]];
                             let option_id = listbox_id.with(&item.key);
                             let (orect, _) = ui.allocate_exact_size(Vec2::new(popup_rect.width(), option_height), Sense::hover());
                             let response = ui.interact(orect, option_id, Sense::CLICK);
-                            if scroll_to.as_ref() == Some(&item.key) {
-                                ui.scroll_to_rect(orect, None);
-                            }
                             let press = crate::press::drive(&response, PressConfig::BUTTON.disabled(disabled || item.disabled));
                             if response.hovered() && pointer_moved {
                                 option_events.push(Event::OptionHovered(item.key.clone()));
@@ -387,29 +446,33 @@ where
                                 pressed: press.is_pressed,
                             };
                             look.option(ui, orect, item, &state);
-                            crate::a11y(&ctx, option_id, |n| {
-                                n.set_role(Role::ListBoxOption);
-                                n.set_label(item.label.as_str());
-                                n.set_selected(state.selected);
-                                if item.disabled {
-                                    n.set_disabled();
-                                }
-                                n.set_bounds(crate::bounds(orect));
-                                n.set_position_in_set(position + 1);
-                                n.set_size_of_set(count);
-                                n.add_action(accesskit::Action::Click);
-                                n.add_action(accesskit::Action::Focus);
-                            });
+                            option_node(&ctx, option_id, item, state.selected, position, count, orect);
+                            first_row.get_or_insert((position, orect));
                         }
-                        if count == 0 {
-                            let (erect, _) = ui.allocate_exact_size(Vec2::new(popup_rect.width(), option_height), Sense::hover());
-                            look.empty(ui, erect);
+                        // The highlighted option is the screen reader's active descendant: keep
+                        // it in the tree even when scrolled out of view (React Aria's virtualizer
+                        // persists the focused item the same way).
+                        let hp = highlighted.as_ref().and_then(|k| visible.iter().position(|&i| &items[i].key == k));
+                        if let (Some(hp), Some((first, first_rect))) = (hp, first_row) {
+                            if !rows.contains(&hp) {
+                                let item = &items[visible[hp]];
+                                let dy = (hp as f32 - first as f32) * option_height;
+                                let orect = first_rect.translate(Vec2::new(0.0, dy));
+                                let option_id = listbox_id.with(&item.key);
+                                ui.interact(orect, option_id, Sense::hover());
+                                option_node(&ctx, option_id, item, selected == Some(&item.key), hp, count, orect);
+                            }
                         }
                     });
                 });
+                new_offset = Some(output.state.clamped_offset().y);
             });
+            if let Some(offset) = new_offset {
+                mem.scroll_offset = offset;
+            }
         } else {
             mem.popup_rect = None;
+            mem.scroll_offset = 0.0;
         }
         for event in option_events {
             m.send(&props, event, &mut fx);
@@ -453,6 +516,9 @@ where
             n.set_expanded(open);
             n.set_has_popup(accesskit::HasPopup::Listbox);
             n.set_auto_complete(accesskit::AutoComplete::List);
+            if disabled {
+                n.set_disabled();
+            }
             n.add_action(if open { accesskit::Action::Collapse } else { accesskit::Action::Expand });
             if open {
                 n.push_controlled(listbox_id.accesskit_id());
@@ -490,4 +556,21 @@ where
         }
         ComboboxOutput { response: input, changed, open }
     }
+}
+
+/// The accessibility node of one option.
+fn option_node<K>(ctx: &egui::Context, id: Id, item: &Item<K>, selected: bool, position: usize, count: usize, rect: Rect) {
+    crate::a11y(ctx, id, |n| {
+        n.set_role(Role::ListBoxOption);
+        n.set_label(item.label.as_str());
+        n.set_selected(selected);
+        if item.disabled {
+            n.set_disabled();
+        }
+        n.set_bounds(crate::bounds(rect));
+        n.set_position_in_set(position + 1);
+        n.set_size_of_set(count);
+        n.add_action(accesskit::Action::Click);
+        n.add_action(accesskit::Action::Focus);
+    });
 }
