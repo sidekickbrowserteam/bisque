@@ -944,6 +944,13 @@ file: crates/bisque-core/src/range.rs
 --- new
                     if false {
 
+### range: a value a hair above max is let through (tolerance, then rounding)
+file: crates/bisque-core/src/range.rs
+--- old
+        if at(k) > self.max {
+--- new
+        if at(k) > self.max + 1e-9 * self.max.abs().max(1.0) {
+
 ### slider keys: RTL doesn't swap
 file: crates/bisque-core/src/slider.rs
 --- old
@@ -1048,3 +1055,152 @@ file: crates/bisque-ui/src/slider.rs
                         Some(crate::SetValue::Text(t)) => number::parse(t, seps, false),
 --- new
                         Some(crate::SetValue::Text(t)) => { let _ = (t, seps); None }
+
+## group: phase2-numberfield
+## about: Phase 2 group 3 step 2: NumberField (0017)
+## tests: -p bisque-core -p bisque-ui --lib --test battle_range --test numberfield --test every_frame
+
+### numberfield core: the top isn't snapped back into range
+file: crates/bisque-core/src/numberfield.rs
+--- old
+        if self.max.is_some_and(|m| at(k) > m) {
+--- new
+        if false {
+
+### numberfield core: stepping from empty starts at 0, not the min/max
+file: crates/bisque-core/src/numberfield.rs
+--- old
+            let start = if n > 0.0 { self.min } else { self.max };
+--- new
+            let start: Option<f64> = None;
+
+### numberfield core: a blank field reverts instead of emptying
+file: crates/bisque-core/src/numberfield.rs
+--- old
+    if text.trim().is_empty() {
+--- new
+    if text.is_empty() && false {
+
+### numberfield: hold repeats without the first-delay slack
+file: crates/bisque-core/src/numberfield.rs
+--- old
+    ((elapsed - delay) / 0.06 + SLACK).floor() as u32 + 1
+--- new
+    ((elapsed - delay) / 0.06).floor() as u32 + 1
+
+### numberfield: a value from outside doesn't show while focused
+file: crates/bisque-ui/src/numberfield.rs
+--- old
+        if mem.shown != Some(*self.value) && (!focused || mem.shown.is_some()) {
+--- new
+        if mem.shown != Some(*self.value) && !focused {
+
+### numberfield: invalid text is kept, not reverted
+file: crates/bisque-ui/src/numberfield.rs
+--- old
+            Commit::Revert => self.set(*self.field.value, how),
+--- new
+            Commit::Revert => {}
+
+### numberfield: a step ignores typed text
+file: crates/bisque-ui/src/numberfield.rs
+--- old
+        if self.mem.shown != Some(*self.field.value) || self.mem.text != core::text(*self.field.value, self.seps, &self.field.bounds, self.field.grouping) {
+--- new
+        if false {
+
+### numberfield: Home always goes to the minimum, also without one
+file: crates/bisque-ui/src/numberfield.rs
+--- old
+                        Key::Home if bounds.min.is_some() => f64::NEG_INFINITY,
+                        Key::End if bounds.max.is_some() => f64::INFINITY,
+--- new
+                        Key::Home => f64::NEG_INFINITY,
+                        Key::End => f64::INFINITY,
+
+### numberfield: the wheel works without focus
+file: crates/bisque-ui/src/numberfield.rs
+--- old
+        if had_focus && self.field.wheel && self.can_change() && rect_guess.is_some_and(|r| ui.rect_contains_pointer(r)) {
+--- new
+        if self.field.wheel && self.can_change() && rect_guess.is_some_and(|r| ui.rect_contains_pointer(r)) {
+
+### numberfield: ctrl+wheel (zoom) steps
+file: crates/bisque-ui/src/numberfield.rs
+--- old
+                        if !(modifiers.ctrl || modifiers.command) && delta.y != 0.0 {
+--- new
+                        if { let _ = modifiers; true } && delta.y != 0.0 {
+
+### numberfield: bad keystrokes are accepted
+file: crates/bisque-ui/src/numberfield.rs
+--- old
+                self.mem.text = before; // refuse the keystroke
+--- new
+                let _ = before;
+
+### numberfield: a minus is allowed whatever the minimum
+file: crates/bisque-ui/src/numberfield.rs
+--- old
+            let ok = number::is_partial(&self.mem.text, self.seps, bounds.allows_negative())
+--- new
+            let ok = number::is_partial(&self.mem.text, self.seps, true)
+
+### numberfield: leaving the field doesn't commit
+file: crates/bisque-ui/src/numberfield.rs
+--- old
+        if response.lost_focus() && !self.field.read_only {
+--- new
+        if response.lost_focus() && false {
+
+### numberfield: keyboard focus doesn't select the text
+file: crates/bisque-ui/src/numberfield.rs
+--- old
+        if response.gained_focus() && !ctx.input(|i| i.pointer.any_pressed()) {
+--- new
+        if false {
+
+### numberfield: not announced as a spin button
+file: crates/bisque-ui/src/numberfield.rs
+--- old
+            n.set_role(accesskit::Role::SpinButton);
+--- new
+
+### numberfield: buttons stay enabled at the limits
+file: crates/bisque-ui/src/numberfield.rs
+--- old
+        let enabled = self.can_change() && self.field.bounds.can_step(*self.field.value, up);
+--- new
+        let enabled = self.can_change();
+
+### numberfield: a button press doesn't focus the input
+file: crates/bisque-ui/src/numberfield.rs
+--- old
+                ctx.memory_mut(|m| m.request_focus(self.input_id));
+--- new
+
+### numberfield: holding never stops
+file: crates/bisque-ui/src/numberfield.rs
+--- old
+            if !down {
+                self.mem.hold = None;
+--- new
+            if !down && false {
+                self.mem.hold = None;
+
+### numberfield: coming back over the button doesn't step
+file: crates/bisque-ui/src/numberfield.rs
+--- old
+                if over && !h.inside {
+                    // Back in: step again and start over (Base UI).
+                    self.step(n, how);
+--- new
+                if over && !h.inside {
+                    // Back in: step again and start over (Base UI).
+
+### numberfield: a screen reader can't press the buttons
+file: crates/bisque-ui/src/numberfield.rs
+--- old
+        if enabled && crate::AtActions::read(&ctx, sid).click {
+--- new
+        if enabled && false {

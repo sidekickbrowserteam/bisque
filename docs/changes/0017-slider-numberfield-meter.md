@@ -2,7 +2,7 @@
 
 - **Date:** 2026-12-21
 - **Phase:** 2, group 3
-- **Status:** step 1 done (numeric core + Slider); NumberField, Meter and ProgressBar next
+- **Status:** steps 1–2 done (numeric core + Slider, NumberField); Meter and ProgressBar next
 - **Commits:** see `git log -- docs/changes/0017-*`
 
 ## What
@@ -34,6 +34,29 @@
 - A disabled control (no actions) wins over a container of the same name.
 
 **Probe:** P17 checks the Slider through UIA RangeValue.
+
+### Step 2: NumberField
+
+**Core** (`bisque_core::numberfield`, pure):
+- **`Bounds`:** optional min and max.
+  - Snapping counts steps from min, or from 0 when there's no min.
+  - Page size.
+  - Stepping from an empty field: min going up, max going down, else 0.
+  - `can_step` tells whether a step would change anything.
+- **`commit`:** an empty field means no value; text that isn't a number reverts; anything else snaps and clamps.
+- **`text`:** the value formatted with the step's decimals.
+- **`repeats_due`:** the hold-to-repeat schedule.
+
+**`NumberField`** (`bisque-ui`): a spinbutton you can type in. You lay out `input`, `increment` and `decrement` through `Parts`, and paint around them.
+- **Typing** is checked keystroke by keystroke against the locale; a paste that can't be a number is refused whole.
+- **Commit** happens on Enter, on leaving the field, before a step, and on a screen-reader action.
+- **Keys:** Up/Down step, Shift and Page Up/Down move a page, Home/End go to the limits when there are limits.
+- **Buttons** step on press and repeat while held; they're not Tab stops and are disabled at the limits.
+- **Wheel:** only while focused and over the field; Ctrl+wheel (zoom) is ignored.
+- **Assistive technology:** Increment, Decrement, SetValue as a number or text, and Click on the buttons.
+- **States:** disabled, and read-only (focusable, unchangeable).
+
+**Probe:** P18, a UIA Spinner with RangeValue, and its buttons through Invoke.
 
 **Plant fixes from the 0016 full run** (committed separately): a stale screen-reader plant, and dead radio focus code.
 
@@ -70,6 +93,15 @@ PLAN.md group 3. Value controls need exact, locale-aware arithmetic. A slider th
 - A press on the track moves the closest thumb there at once.
 - The drag runs from egui's pointer state each frame. It ends when the primary button is up, which also covers a pointer that left or a cancelled touch, and commits only if the value differs from where it started.
 
+**NumberField text.**
+- Bisque owns the text and keeps it in memory.
+- It shows the value unless the user is typing; a change from outside shows even then.
+- Keys the field uses are taken out of egui's event list before the `TextEdit` sees them, so repeats count and the caret doesn't move.
+- A keystroke that makes the text something that can't become a number is undone.
+- egui's `TextEdit` already applies a text SetValue to its buffer, so the field just commits it. A numeric SetValue is handled directly.
+
+**Hold-to-repeat** is a pure schedule (`repeats_due`) over egui's clock. The first step happens on press; the next comes after 400 ms (600 ms for touch), then one every 60 ms. Slack of 1e-6 is added because 0.3 / 0.06 is 4.999… in f64 and frame times are f32-rounded, so exact boundaries would otherwise fire a frame late. Leaving the button pauses the hold; coming back steps once and starts over.
+
 **Focus.**
 - Thumbs are ordinary focusable widgets, so egui handles Tab order and screen-reader Focus itself.
 - Focus is locked against egui's arrow-key navigation while a thumb has it, as `press::hold_focus` does.
@@ -88,6 +120,31 @@ PLAN.md group 3. Value controls need exact, locale-aware arithmetic. A slider th
 
 They also caught three mistakes in the tests themselves (fixed tolerances that should scale).
 
+**NumberField core:**
+- 10 unit tests.
+- 3 property tests at 2,000 cases each (any count with `PROPTEST_CASES`; a run at 100,000 per property passes):
+  - snap stays inside and is idempotent
+  - committing the shown text gives the value back, in 5 locales
+  - a step moves at most one step, the right way
+
+**The property tests found 3 more real snapping bugs:**
+- A large-magnitude min with many decimals made the sum's rounding go either way. The fix is `round_near`, which guards by the largest term.
+- `out -= step` added its own float error. Every candidate is now computed from its index.
+- Rounding after a clamp pushed a value 1e-10 above max (max 703117.1945479999, step 1e-6). This one was a flaky failure that showed up in a mutant run, not in a normal run; proptest stored it, and it's now a unit test. Candidates are rounded first and compared strictly.
+
+The first two fixes apply to the slider's `range` too.
+
+**NumberField:**
+- 36 tests ported from APG, React Aria/Spectrum and Base UI.
+- A model test: 8 seeds × 40 random keys, typing (good and bad), commits, buttons, wheel and AT. After every step the value is valid, and the node and the text match it.
+- One every-frame accessibility check.
+
+**The tests found:**
+- A real timing bug: repeats fired a frame late at exact boundaries.
+- Two test mistakes: `type_text` is a paste, not keystrokes; and the clock was read after the press had settled.
+
+**Planted bugs:** `phase2-numberfield` 20 of 20 caught. The plant for the tolerance bug above is caught by its new unit test. A plant on an unreachable guard was dropped, and the guard became a plain clamp.
+
 **Slider:**
 - 43 tests ported from APG, React Aria/Spectrum, Radix and Base UI.
 - A model test: 8 seeds × 40 random keys, clicks, drags and AT actions, with every invariant checked after each step.
@@ -103,12 +160,14 @@ They also caught three mistakes in the tests themselves (fixed tolerances that s
 ## Learned
 - **Property tests earn their keep on arithmetic.** None of the four core bugs would have shown up in hand-written cases with round numbers.
 - **A plant that isn't caught can mean the code is dead.** Twice now (the radio's and the slider's Focus handling), the honest fix was deleting the code, not adding a test.
+- **A plant that a safety net makes harmless needs an exact test.** "Inside the range and on the grid" allowed max itself; only "the last step below max" catches the bug.
+- **Flaky property failures are real bugs found late.** Each run explores new cases. A failure that appears only sometimes is a counterexample to keep (proptest stores it), not noise.
 - **egui delivers a burst of key events over several frames.** Commit counting is per frame, not per key: one commit per frame whose keys changed the value.
 
 ## Follow-ups
-- Step 2: NumberField (spinbutton; typing with partial-input checks; blur reverts, clamps and snaps; steppers with hold-to-repeat; wheel only while focused).
 - Step 3: Meter and ProgressBar.
-- The user runs the probe; P13–P17 are new.
+- NumberField: IME composition is not handled specially (the combobox does it). Currency and unit formats are not supported (percent only).
+- The user runs the probe; P13–P18 are new.
 
 ## References
 - APG slider, multi-thumb slider (and their regression tests: `slider_slider-multithumb.js`, `slider_slider-temperature.js`)

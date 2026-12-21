@@ -42,12 +42,20 @@ impl Range {
         let v = if value.is_nan() { self.min } else { value };
         let v = v.clamp(self.min, self.max);
         let Some(step) = self.step else { return v };
-        let steps = ((v - self.min) / step).round();
-        let mut out = self.min + round_to(steps * step, decimals(step));
-        if out > self.max + f64::EPSILON * self.max.abs().max(1.0) {
-            out = self.min + round_to((steps - 1.0) * step, decimals(step));
+        // Each candidate is computed whole from its index (offset rounded to the step's places,
+        // the sum to min's and step's places) and only then compared with max: rounding after
+        // a clamp could push a value back outside (max 703117.1945479999, step 1e-6).
+        let places = decimals(step).max(decimals(self.min));
+        let at = |k: f64| {
+            let x = self.min + round_to(k * step, decimals(step));
+            round_near(x, places, self.min.abs().max(x.abs()))
+        };
+        let mut k = ((v - self.min) / step).round();
+        if at(k) > self.max {
+            k -= 1.0;
         }
-        round_to(out.clamp(self.min, self.max), decimals(step).max(decimals(self.min)))
+        // Inside by construction; the clamp is a no-op kept as a guard.
+        at(k.max(0.0)).clamp(self.min, self.max)
     }
 
     /// `value` moved by `n` steps (negative: down), snapped and clamped. An off-grid value
@@ -119,6 +127,22 @@ pub fn round_to(x: f64, d: u32) -> f64 {
         0.0
     } else {
         r
+    }
+}
+
+/// [`round_to`] for a sum whose float error comes from its largest term (`magnitude`): left
+/// alone when `d` places at that magnitude pass f64's spare digits, where rounding could go
+/// either way and break idempotence (a min of -22824.095999195077 makes every sum carry that
+/// min's error).
+pub fn round_near(x: f64, d: u32, magnitude: f64) -> f64 {
+    if d > 15 || magnitude * 10f64.powi(d as i32) >= 1e14 {
+        if x == 0.0 {
+            0.0
+        } else {
+            x
+        }
+    } else {
+        round_to(x, d)
     }
 }
 
@@ -214,6 +238,14 @@ mod tests {
         assert_eq!(r.snap(10.0), 9.0, "10 isn't reachable from 1 in steps of 2");
         assert_eq!(r.snap(-5.0), 1.0);
         assert_eq!(r.snap(f64::NAN), 1.0);
+    }
+
+    #[test]
+    fn a_max_just_off_the_grid_snaps_to_the_last_step_below_it() {
+        // Found by the property test: the nearest step (703117.194548) is 1e-10 above max.
+        let r = Range::new(0.0, 703_117.194_547_999_9, Some(1e-6));
+        assert_eq!(r.snap(1e300), 703_117.194_547);
+        assert_eq!(r.snap(703_117.194_547_999_9), 703_117.194_547);
     }
 
     #[test]

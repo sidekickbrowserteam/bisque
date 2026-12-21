@@ -11,3 +11,8 @@ cc 66b3d75cf41e3d22ded07dab904bb63cedb9a8769a108e68349c87b61821efd6 # shrinks to
 cc af5c66aad408bad561f6bd8c1aae03bf47fbb8b7599f798cd86a392d0f686fb3 # shrinks to a = 0.0, b = 776525.8116076861, step = Some(1e-6), v = 536325.2400037922
 cc 5af02e3577ae5fbfac9cdb29227cd4593873239b4261afc5ece9a280ee3e775c # shrinks to min = 57.83253110436108, span = 118.53415110564572, step = None, v = 175.84764727436752
 cc 6380bbede2b76788b8c82c0037672d01ea63f8a5457ba99852269077999f84e0 # shrinks to a = -4.479865685069282, b = 0.0, step = Some(0.01), v = 0.0
+cc 19eafe0754db2d06bd7f2668e5de9e0f686369d6a2a0ee4b3994408c853be356 # shrinks to min = Some(98822.86066876844), max = Some(34045.27383343668), step = Some(0.1), v = 167868.7770726169, grouping = false, tag = "en"
+cc 55333defc0334e8d3ccbbb43d75d8b7aaad93801f35d9a60ae219d74211499b7 # shrinks to min = Some(0.0), max = Some(-22824.095999195077), step = Some(0.001), v = Some(0.0), up = true
+cc 947c1a9564e0e27df8531a173f28500a6ea7f4ba782be036695ab6730a8b9622 # shrinks to min = Some(0.0), max = Some(-34877.240918085525), step = Some(0.001), v = 0.0
+cc 1991ae08835869e5611538ea6e9c11d81bab1ce91b1977fdd73e25e6c63df6f2 # shrinks to min = Some(60260.09556725878), max = Some(0.0), step = Some(0.001), v = 66809.95938818542
+cc 55a8514cb96350c426660a64d6a327c273b7129d764873a0321da106f6ff2881 # shrinks to a = 0.0, b = 703117.1945479999, step = Some(1e-6), v = 1e300

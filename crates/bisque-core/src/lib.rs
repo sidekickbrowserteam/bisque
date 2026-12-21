@@ -23,6 +23,7 @@ pub mod locale;
 pub mod modality;
 pub mod navigation;
 pub mod number;
+pub mod numberfield;
 pub mod position;
 pub mod press;
 pub mod radio;

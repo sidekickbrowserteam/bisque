@@ -6,6 +6,11 @@ use bisque_core::number::{self, Separators};
 use bisque_core::range::{Range, Thumbs};
 use proptest::prelude::*;
 
+/// 2000 cases by default; `PROPTEST_CASES=100000` searches harder.
+fn cases() -> u32 {
+    std::env::var("PROPTEST_CASES").ok().and_then(|v| v.parse().ok()).unwrap_or(2000)
+}
+
 fn any_f64() -> impl Strategy<Value = f64> {
     prop_oneof![-1e6..1e6f64, -10.0..10.0f64, Just(f64::NAN), Just(f64::INFINITY), Just(f64::NEG_INFINITY), Just(0.0), Just(-0.0), Just(1e300), Just(-1e-300),]
 }
@@ -37,7 +42,7 @@ fn on_grid(r: &Range, v: f64) -> bool {
 }
 
 proptest! {
-    #![proptest_config(ProptestConfig { cases: 2000, ..ProptestConfig::default() })]
+    #![proptest_config(ProptestConfig { cases: cases(), ..ProptestConfig::default() })]
 
     #[test]
     fn snap_is_finite_inside_on_the_grid_and_idempotent(a in any_f64(), b in any_f64(), step in steps(), v in any_f64()) {
@@ -162,6 +167,57 @@ proptest! {
         let s = Separators::of(tag);
         if number::parse(&text, s, true).is_some() && !text.trim().contains(' ') {
             prop_assert!(number::is_partial(text.trim(), s, true), "{text:?} parses but was refused while typing");
+        }
+    }
+}
+
+mod numberfield {
+    use super::cases;
+    use bisque_core::number::Separators;
+    use bisque_core::numberfield::{commit, text, Bounds, Commit};
+    use proptest::prelude::*;
+
+    fn opt() -> impl Strategy<Value = Option<f64>> {
+        prop_oneof![Just(None), (-1e5..1e5f64).prop_map(Some), Just(Some(0.0)), Just(Some(f64::NAN))]
+    }
+
+    fn step() -> impl Strategy<Value = Option<f64>> {
+        prop_oneof![Just(None), Just(Some(1.0)), Just(Some(0.1)), Just(Some(0.25)), Just(Some(5.0)), Just(Some(0.001)), Just(Some(-3.0))]
+    }
+
+    proptest! {
+        #![proptest_config(ProptestConfig { cases: cases(), ..ProptestConfig::default() })]
+
+        #[test]
+        fn snap_is_inside_and_idempotent(min in opt(), max in opt(), step in step(), v in -2e5..2e5f64) {
+            let b = Bounds::new(min, max, step);
+            let s = b.snap(v).unwrap();
+            prop_assert!(b.min.is_none_or(|m| s >= m) && b.max.is_none_or(|m| s <= m), "{s} outside {b:?}");
+            prop_assert_eq!(b.snap(s), Some(s));
+        }
+
+        #[test]
+        fn committing_the_shown_text_gives_the_value_back(min in opt(), max in opt(), step in step(), v in -2e5..2e5f64, grouping: bool,
+            tag in prop::sample::select(vec!["en", "de", "fr", "de-CH", "ru"])) {
+            let b = Bounds::new(min, max, step);
+            let s = Separators::of(tag);
+            let value = b.snap(v).unwrap();
+            let shown = text(Some(value), s, &b, grouping);
+            prop_assert_eq!(commit(&shown, s, &b, false), Commit::Value(value), "{} shown as {:?}", value, shown);
+        }
+
+        #[test]
+        fn a_step_moves_at_most_one_step_the_right_way(min in opt(), max in opt(), step in step(), v in prop::option::of(-2e5..2e5f64), up: bool) {
+            let b = Bounds::new(min, max, step);
+            let start = v.and_then(|v| b.snap(v));
+            let n = if up { 1.0 } else { -1.0 };
+            let to = b.step_by(start, n).unwrap();
+            if let Some(s) = start {
+                let noise = 1e-9 * s.abs().max(1.0);
+                if up { prop_assert!(to >= s && to - s <= b.step + noise) } else { prop_assert!(to <= s && s - to <= b.step + noise) }
+                prop_assert_eq!(b.can_step(start, up), to != s);
+            }
+            prop_assert_eq!(b.snap(to), Some(to));
         }
     }
 }

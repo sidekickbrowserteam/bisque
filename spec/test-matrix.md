@@ -331,6 +331,7 @@ Run by the user. Results go to `target/probe-report.txt`.
 | P15 | A Disclosure trigger has the ExpandCollapse pattern: Collapsed, Expand() opens, Collapse() closes | Core-AAM `aria-expanded` |
 | P16 | A Separator is a UIA Separator | Core-AAM separator |
 | P17 | A Slider is a UIA Slider with RangeValue (0..100, small 1, large 10); SetValue(40.4) reaches the app as 40 | Core-AAM slider |
+| P18 | A NumberField is a UIA Spinner (`spinbutton`) with RangeValue 0..10; SetValue(6.7) gives 7; Invoke on Increase gives 8 | Core-AAM spinbutton |
 
 ## Phase 2, group 1: ToggleButton, Switch, Link, RadioGroup (0015)
 
@@ -613,4 +614,67 @@ Base UI (BU). The record lists where they disagree.
 | SL43 | Random keys (against a model), clicks, drags, AT: invariants every step (8 seeds × 40) | ours | `random_use_keeps_every_invariant_and_matches_a_key_model` |
 | EF5 | A range slider is valid on every frame, also with bad values from outside | ours | `a_range_slider_is_valid_on_every_frame` |
 
-Planted bugs: group `phase2-values` (20); test-kit driver plants (9).
+Planted bugs: group `phase2-values` (21); test-kit driver plants (9).
+
+### NumberField core (unit + property tests)
+
+| ID | Case | Test |
+|---|---|---|
+| NFC1 | Bounds repaired (swapped, NaN, bad step) | `bounds_are_repaired` |
+| NFC2 | Commit rounds to the step from min and clamps (S1: step 5 → 6→5, 8→10, −8→−10) | `commit_rounds_to_the_step_from_min_and_clamps` |
+| NFC3 | Empty commits to no value; garbage reverts | `commit_empty_and_garbage` |
+| NFC4 | From empty: min going up, max going down, else 0 (S1) | `stepping_from_empty_starts_at_min_max_or_zero` |
+| NFC5 | Steps snap, clamp, never skip; no -0 | `stepping_snaps_clamps_and_never_skips` |
+| NFC6 | Page size | `page_size` |
+| NFC7 | Can step at the limits | `can_step_at_the_limits` |
+| NFC8 | Text with the step's decimals | `text_uses_the_step_decimals` |
+| NFC9 | A minus only when min allows | `negatives_only_when_min_allows` |
+| NFC10 | Hold schedule: none at 399 ms, one at 400, +60; touch 600; f64 boundaries | `hold_repeats_after_400_ms_then_every_60` |
+| NFC11 | Snap inside and idempotent for any bounds | `snap_is_inside_and_idempotent` |
+| NFC12 | Committing the shown text gives the value back (5 locales, grouping) | `committing_the_shown_text_gives_the_value_back` |
+| NFC13 | A step moves at most one step, the right way | `a_step_moves_at_most_one_step_the_right_way` |
+| NC14 | A max just off the grid snaps to the last step below it | `a_max_just_off_the_grid_snaps_to_the_last_step_below_it` |
+
+### NumberField
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| NF1 | spinbutton with value, min, max, step, jump, Increment/Decrement; labelled buttons | APG | `semantics_spinbutton_and_steppers` |
+| NF2 | The buttons are not Tab stops | APG | `the_buttons_are_not_tab_stops` |
+| NF3 | An empty field has no value | S1, BU | `an_empty_field_has_no_value` |
+| NF4 | The reader hears "Quantity, spin button" and the value | NVDA | `screen_reader_hears_name_role_and_value` |
+| NF5 | Up/Down step and stop at the limits; focus stays | RA, APG | `up_and_down_step_and_stop_at_the_limits` |
+| NF6 | Page keys and Shift+arrows move a page; unbounded: 10 steps | ours | `page_keys_and_shift_arrows_move_a_page` |
+| NF7 | Home/End to the limits only when there are limits, else the caret | BU | `home_and_end_go_to_the_limits_when_there_are_limits` |
+| NF8 | Held arrow repeats | RAC | `holding_an_arrow_repeats` |
+| NF9 | Ctrl/Alt+arrow do nothing | ours | `modifier_arrows_do_nothing` |
+| NF10 | Typing commits on Enter, not per key; Enter keeps focus | S1 | `typing_commits_on_enter_not_on_each_key` |
+| NF11 | Leaving the field commits | S1, BU | `leaving_the_field_commits` |
+| NF12 | Keyboard focus selects the text | S1 | `keyboard_focus_selects_the_text_so_typing_replaces_it` |
+| NF13 | Bad keys refused one by one; a bad paste refused whole; one decimal point | S1 | `characters_that_cannot_make_a_number_are_refused` |
+| NF14 | A minus only when the minimum allows it | S1, RA | `a_minus_only_when_the_minimum_allows_it` |
+| NF15 | Partial or invalid text reverts on blur, silently | S1 | `partial_or_invalid_text_reverts_on_blur` |
+| NF16 | Clearing the field empties the value | S1, BU | `clearing_the_field_empties_the_value` |
+| NF17 | Commit snaps to the step and clamps | S1 | `commit_snaps_to_the_step_and_clamps` |
+| NF18 | A decimal can start with a point | S1 | `a_decimal_starts_with_a_point` |
+| NF19 | Locale decimals and grouping; a lone dot is a decimal point | BU, S1 | `locale_decimals_and_grouping` |
+| NF20 | Percent input | BU | `percent_input` |
+| NF21 | Typed text then a step steps from the typed value | BU | `typed_text_then_a_step_steps_from_the_typed_value` |
+| NF22 | Stepping from empty starts at the min or max (or 0) | S1 | `stepping_from_empty_starts_at_the_min_or_max` |
+| NF23 | A value from outside shows even while focused, repaired silently (grid, NaN, huge) | ours | `a_value_from_outside_shows_even_while_focused_and_is_repaired_silently` |
+| NF24 | Absurd input (26 and 400 nines) stays finite | ours | `absurd_input_is_handled` |
+| NF25 | A button steps once on press and focuses the input | S1 | `a_button_press_steps_once_on_press_and_focuses_the_input` |
+| NF26 | Holding: none before 400 ms, then every 60 ms; stops on release | S1, BU | `holding_a_button_repeats_after_400_ms_then_every_60` |
+| NF27 | Holding stops at the limit; the button disables | S1, APG | `holding_stops_at_the_limit` |
+| NF28 | Leaving pauses; coming back steps again | BU | `leaving_the_button_pauses_and_coming_back_steps_again` |
+| NF29 | Right click does nothing; touch steps, doesn't focus, waits 600 ms | BU, RS | `right_click_and_touch_on_the_buttons` |
+| NF30 | Buttons disabled at the limits | APG | `the_buttons_are_disabled_at_the_limits` |
+| NF31 | Wheel only while focused and over it; Ctrl+wheel ignored | S1, BU | `the_wheel_steps_only_while_focused_and_ignores_zoom` |
+| NF32 | Disabled: inert, out of the Tab order | S1 | `disabled_is_inert_and_out_of_the_tab_order` |
+| NF33 | Read-only: focusable, unchangeable | S1 | `read_only_is_focusable_but_unchangeable` |
+| NF34 | AT Increment, Decrement, SetValue (number, text, garbage), Click on a button | UIA, S1 | `screen_reader_increment_decrement_and_set_value` |
+| NF35 | 100 keys at once, 20 fast clicks | ours | `a_hundred_keys_at_once_and_fast_clicks` |
+| NF36 | Random keys, typing, commits, buttons, wheel, AT (8 seeds × 40): value valid, node and text in sync | ours | `random_use_keeps_the_value_valid_and_the_text_in_sync` |
+| EF6 | A number field is valid on every frame, also with bad values from outside | ours | `a_number_field_is_valid_on_every_frame` |
+
+Planted bugs: group `phase2-numberfield` (20).

@@ -314,3 +314,52 @@ fn a_range_slider_is_valid_on_every_frame() {
         lint(&h, f, "no thumbs");
     }
 }
+
+#[test]
+fn a_number_field_is_valid_on_every_frame() {
+    let mut h = Harness::builder().with_size(egui::vec2(400.0, 200.0)).build_ui_state(
+        |ui, v: &mut Option<f64>| {
+            ui.horizontal(|ui| {
+                bisque_ui::NumberField::new("Qty", v).range(Some(0.0), Some(10.0), Some(0.5)).show(ui, |ui, p| {
+                    p.decrement(ui, |ui, _| ui.label("-"));
+                    p.input(ui, 60.0);
+                    p.increment(ui, |ui, _| ui.label("+"));
+                });
+            });
+        },
+        Some(9.5),
+    );
+    bisque_ui::install(&h.ctx);
+    let lint = |h: &Harness<'_, Option<f64>>, f: usize, what: &str| {
+        let problems = bisque_test::Lint::default().check(&h.root().accesskit_node());
+        assert!(problems.is_empty(), "{what}, frame {f}: {:?}", problems.iter().map(ToString::to_string).collect::<Vec<_>>());
+    };
+    for f in 0..4 {
+        h.step();
+        lint(&h, f, "start");
+    }
+    for (role, name, action) in
+        [(Role::Button, "Increase Qty", Action::Click), (Role::SpinButton, "Qty", Action::Focus), (Role::SpinButton, "Qty", Action::Decrement)]
+    {
+        let node = h.get_by_role_and_label(role, name).accesskit_node().locate();
+        h.event(Event::AccessKitActionRequest(ActionRequest { action, target_node: node.0, target_tree: node.1, data: None }));
+        for f in 0..3 {
+            h.step();
+            lint(&h, f, name);
+        }
+    }
+    for key in [Key::End, Key::ArrowUp, Key::Home, Key::Backspace, Key::Tab] {
+        h.key_press(key);
+        for f in 0..3 {
+            h.step();
+            lint(&h, f, "keys");
+        }
+    }
+    for v in [None, Some(f64::NAN), Some(1e308), Some(-4.0)] {
+        *h.state_mut() = v;
+        for f in 0..3 {
+            h.step();
+            lint(&h, f, "value from outside");
+        }
+    }
+}

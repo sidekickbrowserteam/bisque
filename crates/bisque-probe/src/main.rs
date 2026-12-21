@@ -44,6 +44,7 @@ pub struct Shared {
     pub copies: u32,
     pub details: bool,
     pub volume: f64,
+    pub qty: Option<f64>,
     pub done: Option<i32>,
 }
 
@@ -123,6 +124,13 @@ impl eframe::App for Fixture {
                 .panel(ui, |ui| {
                     ui.label("Shipping takes 3 days.");
                 });
+            ui.horizontal(|ui| {
+                bisque_ui::NumberField::new("Quantity", &mut s.qty).range(Some(0.0), Some(10.0), None).show(ui, |ui, p| {
+                    p.decrement(ui, |ui, _| ui.label(" - "));
+                    p.input(ui, 60.0);
+                    p.increment(ui, |ui, _| ui.label(" + "));
+                });
+            });
             bisque_ui::Slider::single("Volume", &mut s.volume).show(ui, egui::vec2(200.0, 20.0), |ui, st| {
                 let p = ui.painter();
                 p.line_segment([st.point_at(0.0), st.point_at(1.0)], ui.visuals().widgets.inactive.fg_stroke);

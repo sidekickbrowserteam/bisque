@@ -160,6 +160,7 @@ fn control_type_name(ct: UIA_CONTROLTYPE_ID) -> &'static str {
         UIA_ToolBarControlTypeId => "ToolBar",
         UIA_SeparatorControlTypeId => "Separator",
         UIA_SliderControlTypeId => "Slider",
+        UIA_SpinnerControlTypeId => "Spinner",
         _ => "element",
     }
 }
@@ -500,6 +501,25 @@ pub fn run(ctx: &egui::Context, shared: &Arc<Mutex<Shared>>, title: &str) -> Vec
             c.wait_state("volume 40", |s| s.volume == 40.0)?;
             poll(&c.ctx, || if unsafe { rv.CurrentValue().map_err(e)? } == 40.0 { Ok(()) } else { Err("app at 40, UIA Value not".into()) })?;
             Ok("Slider; RangeValue 0..100, small 1, large 10; SetValue(40.4) -> app 40, Value 40".into())
+        })(),
+    );
+
+    check(
+        "P18",
+        "a NumberField is a UIA Spinner with RangeValue; SetValue snaps; its buttons Invoke",
+        (|| {
+            let el = c.find("Quantity", UIA_SpinnerControlTypeId)?;
+            let role = string_prop(&el, UIA_AriaRolePropertyId);
+            let rv = unsafe { el.GetCurrentPatternAs::<IUIAutomationRangeValuePattern>(UIA_RangeValuePatternId).map_err(e)? };
+            unsafe { rv.SetValue(6.7).map_err(e)? };
+            c.wait_state("qty 7", |s| s.qty == Some(7.0))?;
+            c.invoke("Increase Quantity")?;
+            c.wait_state("qty 8", |s| s.qty == Some(8.0))?;
+            let (min, max) = unsafe { (rv.CurrentMinimum().map_err(e)?, rv.CurrentMaximum().map_err(e)?) };
+            if role != "spinbutton" || (min, max) != (0.0, 10.0) {
+                return Err(format!("role {role:?}, {min}..{max}"));
+            }
+            Ok("Spinner (spinbutton) 0..10; SetValue(6.7) -> 7; Invoke Increase -> 8".into())
         })(),
     );
 
