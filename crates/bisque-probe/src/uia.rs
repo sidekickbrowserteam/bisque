@@ -152,6 +152,9 @@ fn control_type_name(ct: UIA_CONTROLTYPE_ID) -> &'static str {
         UIA_ListControlTypeId => "List",
         UIA_ListItemControlTypeId => "ListItem",
         UIA_WindowControlTypeId => "Window",
+        UIA_RadioButtonControlTypeId => "RadioButton",
+        UIA_GroupControlTypeId => "Group",
+        UIA_HyperlinkControlTypeId => "Hyperlink",
         _ => "element",
     }
 }
@@ -343,6 +346,64 @@ pub fn run(ctx: &egui::Context, shared: &Arc<Mutex<Shared>>, title: &str) -> Vec
                 return Err(format!("role={role:?} description={desc:?}"));
             }
             Ok("alertdialog with FullDescription; focus on \"Cancel\"; Delete works".into())
+        })(),
+    );
+
+    // Phase 2, group 1 (0015).
+    let toggle = |name: &str, want_role: &str, flag: fn(&Shared) -> bool| -> R<String> {
+        let b = c.find(name, UIA_ButtonControlTypeId)?;
+        let role = string_prop(&b, UIA_AriaRolePropertyId);
+        let t = unsafe { b.GetCurrentPatternAs::<IUIAutomationTogglePattern>(UIA_TogglePatternId).map_err(e)? };
+        if unsafe { t.CurrentToggleState().map_err(e)? } != ToggleState_Off {
+            return Err("does not start Off".into());
+        }
+        unsafe { t.Toggle().map_err(e)? };
+        c.wait_state(name, flag)?;
+        poll(&c.ctx, || if unsafe { t.CurrentToggleState().map_err(e)? } == ToggleState_On { Ok(()) } else { Err("app on, UIA not On".into()) })?;
+        if role != want_role {
+            return Err(format!("AriaRole {role:?}, expected {want_role:?}"));
+        }
+        Ok(format!("Button, AriaRole {role:?}, Off -> Toggle() -> app on, UIA On"))
+    };
+    check("P9", "a ToggleButton is a UIA Button with the Toggle pattern", toggle("Bold", "button", |s| s.bold));
+    check("P10", "a Switch is a UIA Button with AriaRole switch and the Toggle pattern", toggle("Bluetooth", "switch", |s| s.bluetooth));
+
+    check(
+        "P11",
+        "a RadioGroup is a UIA Group of RadioButtons; SelectionItem.Select checks one",
+        (|| {
+            let g = c.find("Size", UIA_GroupControlTypeId)?;
+            let role = string_prop(&g, UIA_AriaRolePropertyId);
+            let m = c.find("Medium", UIA_RadioButtonControlTypeId)?;
+            let (pos, size) = (int_prop(&m, UIA_PositionInSetPropertyId), int_prop(&m, UIA_SizeOfSetPropertyId));
+            let si = unsafe { m.GetCurrentPatternAs::<IUIAutomationSelectionItemPattern>(UIA_SelectionItemPatternId).map_err(e)? };
+            unsafe { si.Select().map_err(e)? };
+            c.wait_state("size medium", |s| s.size == Some("m"))?;
+            poll(&c.ctx, || if unsafe { si.CurrentIsSelected().map_err(e)?.as_bool() } { Ok(()) } else { Err("app has Medium, UIA IsSelected false".into()) })?;
+            let small = c.find("Small", UIA_RadioButtonControlTypeId)?;
+            let small_si = unsafe { small.GetCurrentPatternAs::<IUIAutomationSelectionItemPattern>(UIA_SelectionItemPatternId).map_err(e)? };
+            let small_sel = unsafe { small_si.CurrentIsSelected().map_err(e)?.as_bool() };
+            if role != "radiogroup" || pos != Some(2) || size != Some(3) || small_sel {
+                return Err(format!("group role {role:?}, Medium {pos:?} of {size:?}, Small selected={small_sel}"));
+            }
+            Ok("Group radiogroup; Medium 2 of 3; Select() -> app Medium, IsSelected; Small not".into())
+        })(),
+    );
+
+    check(
+        "P12",
+        "a Link is a UIA Hyperlink: Invoke follows it, Value gives the URL",
+        (|| {
+            let l = c.find("Docs", UIA_HyperlinkControlTypeId)?;
+            let v = unsafe { l.GetCurrentPatternAs::<IUIAutomationValuePattern>(UIA_ValuePatternId).map_err(e)? };
+            let url = unsafe { v.CurrentValue().map_err(e)?.to_string() };
+            let inv = unsafe { l.GetCurrentPatternAs::<IUIAutomationInvokePattern>(UIA_InvokePatternId).map_err(e)? };
+            unsafe { inv.Invoke().map_err(e)? };
+            c.wait_state("docs followed", |s| s.docs == 1)?;
+            if url != "https://example.com/docs" {
+                return Err(format!("Value {url:?}"));
+            }
+            Ok("Hyperlink; Value is the URL; Invoke() follows once".into())
         })(),
     );
 

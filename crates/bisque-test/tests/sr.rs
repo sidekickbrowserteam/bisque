@@ -79,7 +79,7 @@ fn role_words_and_states() {
             n.set_label("Bold");
             n.set_toggled(Toggled::False);
         }),
-        "Bold, button, not pressed"
+        "Bold, toggle button, not pressed"
     );
     assert_eq!(
         phrase_of(|n| {

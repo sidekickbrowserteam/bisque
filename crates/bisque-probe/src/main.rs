@@ -25,7 +25,7 @@
 use std::sync::{Arc, Mutex};
 
 use bisque_ui::wireframe::Wireframe;
-use bisque_ui::{Button, Checkbox, Combobox, Item, Overlay};
+use bisque_ui::{Button, Checkbox, Combobox, Item, Link, Overlay, RadioGroup, Switch, ToggleButton};
 
 /// The fixture's state, shared with the probe thread.
 #[derive(Default, Clone, Debug)]
@@ -36,11 +36,16 @@ pub struct Shared {
     pub fruit: Option<&'static str>,
     pub deleted: bool,
     pub settings_presses: u32,
+    pub bold: bool,
+    pub bluetooth: bool,
+    pub size: Option<&'static str>,
+    pub docs: u32,
     pub done: Option<i32>,
 }
 
 struct Fixture {
     items: Vec<Item<&'static str>>,
+    sizes: Vec<Item<&'static str>>,
     s: Shared,
     shared: Arc<Mutex<Shared>>,
 }
@@ -73,6 +78,16 @@ impl eframe::App for Fixture {
             });
             Checkbox::new(&mut s.wifi, "Wi-Fi").show(ui, |ui, _| ui.label("Wi-Fi"));
             Combobox::new("Fruit", &self.items, &mut s.fruit).show(ui, &mut Wireframe);
+            ui.horizontal(|ui| {
+                ToggleButton::new(&mut s.bold, "Bold").show(ui, |ui, st| ui.label(if st.on { "[Bold]" } else { "Bold" }));
+                Switch::new(&mut s.bluetooth, "Bluetooth").show(ui, |ui, st| ui.label(if st.on { "Bluetooth: on" } else { "Bluetooth: off" }));
+            });
+            RadioGroup::new("Size", &self.sizes, &mut s.size).show(ui, |ui, item, st| {
+                ui.label(format!("{} {}", if st.checked { "(o)" } else { "( )" }, item.label));
+            });
+            if Link::new("Docs").url("https://example.com/docs").show(ui, |ui, _| ui.label("Docs")).followed.is_some() {
+                s.docs += 1;
+            }
         });
         let mut open = s.dialog;
         Overlay::dialog("settings", &mut open).label("Settings").description("Changes apply at once.").show(&ctx, |ui, _| {
@@ -109,8 +124,9 @@ fn main() {
     let shared = Arc::new(Mutex::new(Shared::default()));
     let items =
         vec![Item::new("apple", "Apple"), Item::new("banana", "Banana"), Item::new("blueberry", "Blueberry").disabled(true), Item::new("cherry", "Cherry")];
+    let sizes = vec![Item::new("s", "Small"), Item::new("m", "Medium"), Item::new("l", "Large")];
     let options =
-        eframe::NativeOptions { viewport: egui::ViewportBuilder::default().with_inner_size([460.0, 360.0]).with_title(uia_title()), ..Default::default() };
+        eframe::NativeOptions { viewport: egui::ViewportBuilder::default().with_inner_size([460.0, 480.0]).with_title(uia_title()), ..Default::default() };
     let for_app = shared.clone();
     let result = eframe::run_native(
         "bisque-probe",
@@ -120,7 +136,7 @@ fn main() {
             if !manual {
                 start_probe(cc.egui_ctx.clone(), for_app.clone());
             }
-            Ok(Box::new(Fixture { items, s: Shared::default(), shared: for_app }))
+            Ok(Box::new(Fixture { items, sizes, s: Shared::default(), shared: for_app }))
         }),
     );
     if let Err(e) = result {

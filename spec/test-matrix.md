@@ -322,4 +322,93 @@ Run by the user. Results go to `target/probe-report.txt`.
 | P6 | Under the modal, Invoke on a page button does nothing | ARIA `aria-modal`, 0011 |
 | P7 | Closing the dialog returns focus to its trigger | APG dialog |
 | P8 | An alert dialog has ARIA role `alertdialog` and its message as FullDescription; focus inside; its actions work | APG alertdialog |
+| P9 | A ToggleButton is a UIA Button with the Toggle pattern; Toggle() reaches the app | Core-AAM `aria-pressed` |
+| P10 | A Switch is a UIA Button with AriaRole `switch` and the Toggle pattern | Core-AAM switch |
+| P11 | A RadioGroup is a UIA Group (`radiogroup`) of RadioButtons with positions; SelectionItem.Select() checks one and only one | Core-AAM radio |
+| P12 | A Link is a UIA Hyperlink: Invoke() follows it once, Value gives the URL | Core-AAM link |
+
+## Phase 2, group 1: ToggleButton, Switch, Link, RadioGroup (0015)
+
+Sources: APG (radio, switch, button, link), React Aria (RAC, RSP, usePress/useLink), Radix,
+Base UI. See the record for where they disagree and which way we went.
+
+### RadioGroup (core)
+
+| ID | Case | Test |
+|---|---|---|
+| RC1 | Tab stop: the focused radio, else the checked one, else the first enabled; disabled and stale positions skipped | `tab_stop_prefers_focused_then_checked_then_first_enabled` |
+| RC2 | Arrows move, check and wrap | `arrows_move_check_and_wrap` |
+| RC3 | RTL swaps Left/Right only | `rtl_swaps_left_and_right_only` |
+| RC4 | Disabled radios are skipped | `disabled_radios_are_skipped` |
+| RC5 | Space checks only when unchecked | `space_checks_only_when_unchecked` |
+| RC6 | Read-only moves but never checks | `read_only_moves_but_never_checks` |
+| RC7 | An arrow on a lone enabled radio checks it | `a_lone_radio_is_checked_by_an_arrow` |
+| RC8 | Focus on a disabled or missing radio does nothing | `focus_on_a_disabled_or_missing_radio_does_nothing` |
+
+### RadioGroup (egui)
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| RG1 | Tab enters on the first radio when none is checked | APG | `tab_enters_on_the_first_radio_when_none_is_checked` |
+| RG2 | Tab enters on the checked radio | APG | `tab_enters_on_the_checked_radio` |
+| RG3 | One Tab stop: Tab and Shift+Tab never walk through the radios | RSP, RAC | `tab_does_not_walk_through_the_radios` |
+| RG4 | Shift+Tab with nothing checked lands on the first radio | APG, Radix, Base UI (RA differs) | `shift_tab_with_nothing_checked_lands_on_the_first_radio` |
+| RG5 | A disabled checked radio sends Tab to the first enabled one and stays checked | Base UI | `a_disabled_checked_radio_sends_tab_to_the_first_enabled_one` |
+| RG6 | A disabled first radio sends Tab to the next | RSP | `a_disabled_first_radio_sends_tab_to_the_next_enabled_one` |
+| RG7 | A disabled group is skipped by Tab | Base UI | `a_disabled_group_is_skipped_by_tab` |
+| RG8 | A value set from outside moves the Tab stop | RSP, Base UI | `a_value_changed_from_outside_moves_the_tab_stop` |
+| RG9 | A value set from outside leaves focus where it is | Base UI | `a_value_changed_from_outside_keeps_focus_where_it_is` |
+| RG10 | Removing the focused radio: Tab finds the checked one | Base UI | `removing_the_focused_radio_lets_tab_find_the_checked_one` |
+| RG11 | Arrows move, check and wrap, in all four directions | APG, RSP | `arrows_move_check_and_wrap` |
+| RG12 | Both axes work whatever the orientation | Radix | `both_axes_work_whatever_the_orientation` |
+| RG13 | Disabled radios (several in a row) are skipped | RSP, ariakit | `disabled_radios_are_skipped` |
+| RG14 | RTL swaps Left/Right, never Up/Down | RSP, Base UI | `rtl_swaps_left_and_right` |
+| RG15 | Ctrl, Alt or Cmd + arrow do nothing; Shift+arrow moves | Base UI | `arrows_with_ctrl_alt_or_cmd_do_nothing_but_shift_still_moves` |
+| RG16 | Holding an arrow keeps moving | RAC | `holding_an_arrow_keeps_moving` |
+| RG17 | An arrow on a lone enabled radio checks it | browsers | `an_arrow_on_a_lone_enabled_radio_checks_it` |
+| RG18 | Space checks on release, not on press; Space on the checked radio changes nothing | APG, Base UI | `space_checks_the_focused_radio_on_release` |
+| RG19 | Enter doesn't check | Base UI, Radix | `enter_does_not_check` |
+| RG20 | A click checks and focuses; clicking again doesn't uncheck or report | RSP, Radix | `a_click_checks_and_focuses_and_a_second_click_keeps_it_checked` |
+| RG21 | A disabled radio ignores clicks | RSP, Radix | `a_click_on_a_disabled_radio_does_nothing` |
+| RG22 | A tap checks | ours | `a_tap_checks` |
+| RG23 | Screen reader Focus moves without checking; Click checks | Radix | `screen_reader_click_checks_and_focus_moves_focus_without_checking` |
+| RG24 | Screen reader actions on a disabled radio do nothing | ours | `screen_reader_actions_on_a_disabled_radio_do_nothing` |
+| RG25 | Semantics: radiogroup with name, orientation, required, invalid, read-only, disabled; radios are its children with checked state and N of M | APG, RSP, RAC | `semantics_group_and_radios` |
+| RG26 | The screen reader hears the group, then "Medium, radio button, checked, 2 of 3" | NVDA | `screen_reader_hears_the_group_then_the_radio` |
+| RG27 | Read-only: focus moves; arrows, Space, clicks and AT never change the value | RAC, Base UI | `read_only_moves_focus_but_never_changes_the_value` |
+| RG28 | Hiding the group with a radio focused, then showing it, is clean | ours | `hiding_the_group_while_a_radio_has_focus_drops_focus_cleanly` |
+| RG29 | An empty group is valid and skipped | ours | `an_empty_group_is_valid_and_skipped` |
+| RG30 | A value that isn't an item checks nothing | ours | `a_value_that_is_not_an_item_checks_nothing` |
+| RG31 | 100 arrow presses at once land exactly | ours | `a_hundred_arrow_presses_in_one_frame_land_exactly` |
+| RG32 | 1000 radios stay cheap | ours | `a_thousand_radios_stay_cheap` |
+| RG33 | Random arrows, Space, clicks and disabling against a hand-written model (12 seeds × 40 steps): value, focus, checked states, Tab re-entry | ours | `random_use_matches_a_model` |
+
+### ToggleButton, Switch, Link
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| TG1 | A toggle button is a button with a pressed state, exposed even when not pressed | APG | `toggle_button_semantics` |
+| TG2 | A click toggles both ways | RAC, RSP | `toggle_button_click_toggles_both_ways` |
+| TG3 | Enter and Space toggle | APG | `toggle_button_enter_and_space_toggle` |
+| TG4 | A held Space toggles once | RAC | `toggle_button_held_space_toggles_once` |
+| TG5 | Controlled: the change is reported, but the state follows the app | RSP | `controlled_toggle_reports_but_does_not_change` |
+| TG6 | A switch has role switch and on/off | APG | `switch_semantics` |
+| TG7 | Space and Enter turn a switch on and off (RA leaves Enter to forms) | APG, Base UI | `switch_space_and_enter_turn_it_on_and_off` |
+| TG8 | A click and a tap toggle a switch | ariakit | `switch_click_and_tap_toggle` |
+| TG9 | Ctrl+Space / Ctrl+Enter don't toggle | ours | `shortcuts_with_ctrl_do_not_toggle` |
+| TG10 | Read-only: focusable, announced, never changes by click, keys or AT | RAC, RSP, Base UI | `read_only_is_focusable_announced_and_never_changes` |
+| TG11 | Disabled toggle, switch and link: skipped by Tab, inert to clicks and AT | RAC, Radix, useLink | `disabled_is_skipped_and_inert` |
+| TG12 | Screen reader activation toggles | ours | `screen_reader_activation_toggles` |
+| TG13 | The screen reader says "toggle button, not pressed" and "switch, on" | NVDA | `screen_reader_hears_the_states` |
+| TG14 | Fast clicking toggles exactly once per click | ours | `fast_clicking_toggles_exactly_once_per_click` |
+| TG15 | Dragging off before release cancels | React Aria usePress | `drag_off_cancels_the_toggle` |
+| TG16 | Disabling during a press cancels it | ours | `toggling_disabled_while_pressed_cancels` |
+| TG17 | Each control has one node with its own role | ours | `each_control_has_one_node_with_its_own_role` |
+| LK1 | A link has role link and its URL | APG, useLink | `link_semantics` |
+| LK2 | Enter follows a link; Space doesn't | usePress | `link_enter_follows_space_does_not` |
+| LK3 | A click, a tap and AT activation each follow once | RAC | `link_click_tap_and_screen_reader_follow` |
+| LK4 | A held Enter follows once | ours | `link_held_enter_follows_once` |
+
+Every one of these tests runs through `User`, so every frame of every test is also linted (0014).
+Planted bugs: group `phase2-toggles` in `xtask/mutants.txt` (15).
 

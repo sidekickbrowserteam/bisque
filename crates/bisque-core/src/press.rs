@@ -39,8 +39,10 @@ pub struct PressConfig {
 impl PressConfig {
     /// Enter and Space press (buttons, links styled as buttons).
     pub const BUTTON: Self = Self { enter: true, space: true, disabled: false };
-    /// Only Space presses (checkbox, switch, radio).
+    /// Only Space presses (checkbox, radio).
     pub const TOGGLE: Self = Self { enter: false, space: true, disabled: false };
+    /// Only Enter activates (links: Space scrolls the page in browsers, APG link).
+    pub const LINK: Self = Self { enter: true, space: false, disabled: false };
 
     /// The same keys, disabled or not.
     pub fn disabled(self, disabled: bool) -> Self {

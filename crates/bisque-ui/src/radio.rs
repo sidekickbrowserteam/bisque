@@ -1,0 +1,231 @@
+//! Radio group: one choice out of several (APG radio group; React Aria `useRadioGroup`, Radix
+//! and Base UI RadioGroup).
+//!
+//! - One Tab stop for the group (roving): the focused radio, else the checked one, else the
+//!   first enabled one. Shift+Tab lands there too (APG, Radix, Base UI; React Aria goes to
+//!   the last radio when none is checked).
+//! - Arrows (both axes, whatever the orientation) move **and check**, wrap, skip disabled
+//!   radios; Left/Right swap in right-to-left layouts. With Ctrl, Alt or Cmd held they do
+//!   nothing; Shift+arrow still moves (Base UI).
+//! - Space checks the focused radio (on release); Enter doesn't (left for forms).
+//! - A click or a screen reader's activation checks and focuses; checking never unchecks.
+//! - Read-only: focus moves, nothing changes. Disabled group: no Tab stop at all.
+
+use bisque_core::press::PressConfig;
+use bisque_core::radio::{self, RadioKey};
+use bisque_core::{locale::Arrow, Item, PointerType};
+use egui::{accesskit, Event, Key, Response, Ui, UiBuilder};
+
+use crate::control::{self, ControlState};
+
+/// What one radio looks like right now, for painting.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct RadioState {
+    /// It is the chosen one.
+    pub checked: bool,
+    /// Hover, press, focus, disabled.
+    pub control: ControlState,
+    /// The group is read-only.
+    pub read_only: bool,
+    /// The group is marked invalid.
+    pub invalid: bool,
+}
+
+/// What [`RadioGroup::show`] returns.
+pub struct RadioGroupOutput<K> {
+    /// The group's response.
+    pub response: Response,
+    /// The value changed this frame to this key, and how.
+    pub changed: Option<(K, PointerType)>,
+    /// Each radio's response, in order.
+    pub radios: Vec<Response>,
+}
+
+/// Which way the radios are laid out (exposed as `aria-orientation`; keys don't change).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Orientation {
+    /// One under the other (the default, as in React Aria).
+    #[default]
+    Vertical,
+    /// Side by side.
+    Horizontal,
+}
+
+/// A headless radio group bound to an `Option<K>`.
+pub struct RadioGroup<'a, K> {
+    label: String,
+    items: &'a [Item<K>],
+    value: &'a mut Option<K>,
+    disabled: bool,
+    read_only: bool,
+    required: bool,
+    invalid: bool,
+    orientation: Orientation,
+}
+
+impl<'a, K: Clone + PartialEq + std::hash::Hash + std::fmt::Debug> RadioGroup<'a, K> {
+    /// A group named `label` choosing among `items`, reading and writing `value`.
+    pub fn new(label: impl Into<String>, items: &'a [Item<K>], value: &'a mut Option<K>) -> Self {
+        Self { label: label.into(), items, value, disabled: false, read_only: false, required: false, invalid: false, orientation: Orientation::default() }
+    }
+    /// Disable the whole group.
+    pub fn disabled(mut self, disabled: bool) -> Self {
+        self.disabled = disabled;
+        self
+    }
+    /// Focusable and announced, but the value never changes.
+    pub fn read_only(mut self, read_only: bool) -> Self {
+        self.read_only = read_only;
+        self
+    }
+    /// A choice is required (announced; validation is yours).
+    pub fn required(mut self, required: bool) -> Self {
+        self.required = required;
+        self
+    }
+    /// The current value is invalid (announced).
+    pub fn invalid(mut self, invalid: bool) -> Self {
+        self.invalid = invalid;
+        self
+    }
+    /// How the radios are laid out (announced only).
+    pub fn orientation(mut self, orientation: Orientation) -> Self {
+        self.orientation = orientation;
+        self
+    }
+
+    /// Lay out every radio with `content`, in order, in the current layout (wrap the call in
+    /// `ui.horizontal` for a row).
+    pub fn show(self, ui: &mut Ui, mut content: impl FnMut(&mut Ui, &Item<K>, &RadioState)) -> RadioGroupOutput<K> {
+        let RadioGroup { label, items, value, disabled, read_only, required, invalid, orientation } = self;
+        let group_disabled = disabled || !ui.is_enabled();
+        let ctx = ui.ctx().clone();
+        let direction = crate::locale(&ctx).dir();
+        let is_disabled = |i: usize| group_disabled || items[i].disabled;
+        let mut changed = None;
+        let mut radios = Vec::with_capacity(items.len());
+
+        let inner = ui.scope_builder(UiBuilder::new().id_salt(("bisque::radiogroup", &label)).sense(egui::Sense::hover()), |ui| {
+            // The group's node first: AccessKit parents the radios to it only if it exists.
+            let group_id = ui.response().id;
+            crate::a11y(&ctx, group_id, |n| {
+                n.set_role(accesskit::Role::RadioGroup);
+                n.set_label(label.as_str());
+                n.set_orientation(match orientation {
+                    Orientation::Vertical => accesskit::Orientation::Vertical,
+                    Orientation::Horizontal => accesskit::Orientation::Horizontal,
+                });
+                if group_disabled {
+                    n.set_disabled();
+                }
+                if read_only {
+                    n.set_read_only();
+                }
+                if required {
+                    n.set_required();
+                }
+                if invalid {
+                    n.set_invalid(accesskit::Invalid::True);
+                }
+            });
+            let radio_id = |k: &K| group_id.with(("radio", k));
+            let focused = ctx.memory(|m| m.focused()).and_then(|f| items.iter().position(|it| radio_id(&it.key) == f));
+            let checked = value.as_ref().and_then(|v| items.iter().position(|it| &it.key == v));
+            let stop = radio::tab_stop(items.len(), checked, focused, is_disabled);
+
+            let mut focus_to: Option<usize> = None;
+            let mut check: Option<(usize, PointerType)> = None;
+            for (i, item) in items.iter().enumerate() {
+                let id = radio_id(&item.key);
+                let is_checked = checked == Some(i);
+                let shown = control::show_with_id(
+                    ui,
+                    id,
+                    is_disabled(i),
+                    stop == Some(i),
+                    PressConfig::TOGGLE,
+                    |c, _| RadioState { checked: is_checked, control: c, read_only, invalid },
+                    |ui, s| content(ui, item, s),
+                );
+                let response = shown.response;
+                if let Some(how) = shown.activated {
+                    focus_to = Some(i);
+                    if !read_only {
+                        check = Some((i, how));
+                    }
+                }
+                // A screen reader may focus any radio, not only the Tab stop.
+                if !is_disabled(i) && ctx.input(|inp| inp.has_accesskit_action_request(id, accesskit::Action::Focus)) {
+                    focus_to = Some(i);
+                }
+                let (enabled, pos, len) = (!is_disabled(i), i + 1, items.len());
+                let name = item.label.clone();
+                crate::a11y(&ctx, id, |n| {
+                    n.set_role(accesskit::Role::RadioButton);
+                    n.set_label(name);
+                    n.set_toggled(if is_checked { accesskit::Toggled::True } else { accesskit::Toggled::False });
+                    n.set_position_in_set(pos);
+                    n.set_size_of_set(len);
+                    if !enabled {
+                        n.set_disabled();
+                    }
+                    n.add_action(accesskit::Action::Click);
+                    n.add_action(accesskit::Action::Focus);
+                });
+                radios.push(response);
+            }
+
+            // Arrow keys, on the focused radio.
+            if let Some(f) = focused.filter(|&f| !is_disabled(f)) {
+                let keys: Vec<Arrow> = ctx.input(|inp| {
+                    inp.events
+                        .iter()
+                        .filter_map(|e| match e {
+                            Event::Key { key, pressed: true, modifiers, .. }
+                                if !(modifiers.ctrl || modifiers.alt || modifiers.command || modifiers.mac_cmd) =>
+                            {
+                                match key {
+                                    Key::ArrowUp => Some(Arrow::Up),
+                                    Key::ArrowDown => Some(Arrow::Down),
+                                    Key::ArrowLeft => Some(Arrow::Left),
+                                    Key::ArrowRight => Some(Arrow::Right),
+                                    _ => None,
+                                }
+                            }
+                            _ => None,
+                        })
+                        .collect()
+                });
+                let (mut at, mut now) = (f, checked);
+                for arrow in keys {
+                    let out = radio::on_key(items.len(), at, now, RadioKey::Arrow(arrow), direction, read_only, is_disabled);
+                    if let Some(t) = out.focus {
+                        at = t;
+                        focus_to = Some(t);
+                    }
+                    if let Some(c) = out.check {
+                        now = Some(c);
+                        check = Some((c, PointerType::Keyboard));
+                    }
+                }
+            }
+            if let Some(t) = focus_to {
+                ctx.memory_mut(|m| m.request_focus(radio_id(&items[t].key)));
+            }
+            if let Some((c, how)) = check {
+                if checked != Some(c) {
+                    *value = Some(items[c].key.clone());
+                    changed = Some((items[c].key.clone(), how));
+                }
+            }
+            group_id
+        });
+        let group_id = inner.inner;
+        let mut response = inner.response;
+        if changed.is_some() {
+            response.mark_changed();
+        }
+        crate::a11y(&ctx, group_id, |n| n.set_bounds(crate::bounds(response.rect)));
+        RadioGroupOutput { response, changed, radios }
+    }
+}

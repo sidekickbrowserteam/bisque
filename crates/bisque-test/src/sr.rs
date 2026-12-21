@@ -178,7 +178,10 @@ pub fn phrase(node: &AccessKitNode<'_>) -> String {
     if let Some(l) = &label {
         parts.push(l.clone());
     }
-    if let Some(r) = role_name(node.role()) {
+    if node.role() == Role::Button && node.toggled().is_some() {
+        // NVDA: a button with aria-pressed is a "toggle button".
+        parts.push("toggle button".to_owned());
+    } else if let Some(r) = role_name(node.role()) {
         parts.push(r.to_owned());
     }
     if let Some(level) = node.level().filter(|_| node.role() == Role::Heading) {

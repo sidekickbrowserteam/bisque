@@ -5,7 +5,7 @@
 //! lint after each frame.
 
 use bisque_ui::wireframe::Wireframe;
-use bisque_ui::{Button, Checkbox, Combobox, Item, Overlay};
+use bisque_ui::{Button, Checkbox, Combobox, Item, Link, Overlay, RadioGroup, Switch, ToggleButton};
 use egui::accesskit::{Action, ActionRequest, Role};
 use egui::{Event, Key, Modifiers, PointerButton};
 use egui_kittest::kittest::{NodeT, Queryable};
@@ -17,6 +17,9 @@ struct S {
     dialog: bool,
     alert: bool,
     fruit: Option<&'static str>,
+    bold: bool,
+    bluetooth: bool,
+    size: Option<&'static str>,
 }
 
 fn button(ui: &mut egui::Ui, label: &str) -> bool {
@@ -41,6 +44,13 @@ fn fixture(ui: &mut egui::Ui, s: &mut S) {
     });
     Checkbox::new(&mut s.wifi, "Wi-Fi").show(ui, |ui, _| ui.label("Wi-Fi"));
     Combobox::new("Fruit", &items, &mut s.fruit).show(ui, &mut Wireframe);
+    ToggleButton::new(&mut s.bold, "Bold").show(ui, |ui, _| ui.label("Bold"));
+    Switch::new(&mut s.bluetooth, "Bluetooth").show(ui, |ui, _| ui.label("Bluetooth"));
+    let sizes = [Item::new("s", "Small"), Item::new("m", "Medium"), Item::new("l", "Large")];
+    RadioGroup::new("Size", &sizes, &mut s.size).show(ui, |ui, item, _| {
+        ui.label(item.label.as_str());
+    });
+    Link::new("Docs").url("https://example.com/docs").show(ui, |ui, _| ui.label("Docs"));
     let mut open = s.dialog;
     Overlay::dialog("settings", &mut open).label("Settings").description("Changes apply at once.").show(&ctx, |ui, _| {
         button(ui, "Dark mode");
@@ -81,7 +91,7 @@ fn frames(h: &mut Harness<'_, S>, n: usize, what: &str) {
 }
 
 fn harness() -> Harness<'static, S> {
-    let h = Harness::builder().with_size(egui::vec2(460.0, 360.0)).build_ui_state(fixture, S::default());
+    let h = Harness::builder().with_size(egui::vec2(460.0, 480.0)).build_ui_state(fixture, S::default());
     bisque_ui::install(&h.ctx);
     h
 }
@@ -117,6 +127,18 @@ fn the_probe_sequence_is_valid_on_every_frame() {
     frames(&mut h, 6, "open alert");
     at(&mut h, Role::Button, "Delete", Action::Click);
     frames(&mut h, 6, "close alert");
+    at(&mut h, Role::Button, "Bold", Action::Click);
+    frames(&mut h, 4, "toggle button");
+    at(&mut h, Role::Switch, "Bluetooth", Action::Click);
+    frames(&mut h, 4, "switch");
+    at(&mut h, Role::RadioButton, "Medium", Action::Click);
+    frames(&mut h, 4, "radio");
+    at(&mut h, Role::RadioButton, "Large", Action::Focus);
+    frames(&mut h, 4, "radio focus");
+    h.key_press(Key::ArrowDown);
+    frames(&mut h, 4, "radio arrow");
+    at(&mut h, Role::Link, "Docs", Action::Click);
+    frames(&mut h, 4, "link");
 }
 
 #[test]

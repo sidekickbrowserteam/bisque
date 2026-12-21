@@ -550,3 +550,113 @@ file: crates/bisque-test/src/driver.rs
         let _ = self.h.run_ok();
         self.check();
         for _ in 0..0 {
+
+## group: phase2-toggles
+## about: Phase 2 group 1: ToggleButton, Switch, Link, RadioGroup (0015)
+## tests: -p bisque-ui -p bisque-core --lib --test radio --test toggle_link
+
+### radio: the checked radio beats the focused one as Tab stop
+file: crates/bisque-core/src/radio.rs
+--- old
+    focused.filter(usable).or(checked.filter(usable))
+--- new
+    checked.filter(usable).or(focused.filter(usable))
+
+### radio: a disabled checked radio stays the Tab stop
+file: crates/bisque-core/src/radio.rs
+--- old
+    focused.filter(usable).or(checked.filter(usable))
+--- new
+    focused.filter(usable).or(checked.filter(|i| *i < len))
+
+### radio: arrows stop at the ends
+file: crates/bisque-core/src/radio.rs
+--- old
+                Some(Step::Forward) => navigation::next(len, Some(focused), Wrap::Wrap, &disabled),
+--- new
+                Some(Step::Forward) => navigation::next(len, Some(focused), Wrap::Stop, &disabled),
+
+### radio: read-only arrows check
+file: crates/bisque-core/src/radio.rs
+--- old
+                Some(t) if t != focused => Outcome { focus: Some(t), check: (!read_only).then_some(t) },
+--- new
+                Some(t) if t != focused => Outcome { focus: Some(t), check: Some(t) },
+
+### radio: every radio is a Tab stop
+file: crates/bisque-ui/src/radio.rs
+--- old
+is_disabled(i), stop == Some(i), PressConfig::TOGGLE
+--- new
+is_disabled(i), true, PressConfig::TOGGLE
+
+### radio: Enter checks
+file: crates/bisque-ui/src/radio.rs
+--- old
+is_disabled(i), stop == Some(i), PressConfig::TOGGLE
+--- new
+is_disabled(i), stop == Some(i), PressConfig::BUTTON
+
+### radio: Ctrl+arrow moves
+file: crates/bisque-ui/src/radio.rs
+--- old
+Event::Key { key, pressed: true, modifiers, .. } if !(modifiers.ctrl || modifiers.alt || modifiers.command || modifiers.mac_cmd) =>
+--- new
+Event::Key { key, pressed: true, .. } =>
+
+### radio: left and right never swap in RTL
+file: crates/bisque-ui/src/radio.rs
+--- old
+RadioKey::Arrow(arrow), direction, read_only, is_disabled
+--- new
+RadioKey::Arrow(arrow), bisque_core::locale::Direction::Ltr, read_only, is_disabled
+
+### radio: a click checks but doesn't focus
+file: crates/bisque-ui/src/radio.rs
+--- old
+                if let Some(how) = shown.activated {
+                    focus_to = Some(i);
+--- new
+                if let Some(how) = shown.activated {
+
+### radio: clicking the checked radio reports a change
+file: crates/bisque-ui/src/radio.rs
+--- old
+                if checked != Some(c) {
+--- new
+                if true {
+
+### radio: a screen reader can't focus a radio that isn't the Tab stop
+file: crates/bisque-ui/src/radio.rs
+--- old
+                if !is_disabled(i) && ctx.input(|inp| inp.has_accesskit_action_request(id, accesskit::Action::Focus)) {
+--- new
+                if false {
+
+### toggle: read-only still toggles
+file: crates/bisque-ui/src/toggle.rs
+--- old
+                if let Some(how) = activated.filter(|_| !read_only) {
+--- new
+                if let Some(how) = activated {
+
+### switch: role is a button
+file: crates/bisque-ui/src/toggle.rs
+--- old
+            n.set_role(if kind == Kind::Switch { accesskit::Role::Switch } else { accesskit::Role::Button });
+--- new
+            n.set_role(accesskit::Role::Button);
+
+### link: Space follows
+file: crates/bisque-ui/src/link.rs
+--- old
+disabled, true, PressConfig::LINK,
+--- new
+disabled, true, PressConfig::BUTTON,
+
+### controls: no bounds
+file: crates/bisque-ui/src/control.rs
+--- old
+    crate::a11y(&response.ctx, response.id, |n| n.set_bounds(crate::bounds(rect)));
+--- new
+    let _ = rect;

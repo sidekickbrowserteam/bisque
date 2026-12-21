@@ -25,20 +25,20 @@ Status: ✅ done and tested · 🔜 planned (phase)
 ### Button ✅
 Enter, Space: activate on **release**. Holding does not repeat.
 
-### Toggle button 🔜 (2)
+### Toggle button ✅
 Enter, Space: toggle `pressed`.
 
-### Link 🔜 (2)
-Enter only (not Space).
+### Link ✅
+Enter only (not Space). A disabled link is not focusable.
 
 ### Checkbox ✅
 Space: toggle (mixed → checked). Enter: does nothing (left for form submission).
 
-### Switch 🔜 (2)
-Space (and Enter, per APG switch): toggle on/off.
+### Switch ✅
+Space and Enter: toggle on/off (APG, Radix, Base UI; React Aria leaves Enter to forms). Read-only: focusable, never changes.
 
-### Radio group 🔜 (2)
-Tab: into the group, onto the checked radio (or the first). Down/Right: next radio, **checks it**, wraps. Up/Left: previous, checks it, wraps. Space: check the focused radio if unchecked.
+### Radio group ✅
+Tab: into the group, onto the checked radio (or the first; Shift+Tab too). Down/Right: next radio, **checks it**, wraps, skips disabled. Up/Left: previous, checks it, wraps. Left/Right swap in RTL. Both axes work in any orientation. Ctrl/Alt/Cmd+arrow: nothing; Shift+arrow: moves. Space: check the focused radio (on release). Enter: nothing. Read-only: arrows move focus without checking.
 
 ### Tabs 🔜 (2)
 Tab: into the tab list onto the active tab, then to the panel. Left/Right (Up/Down if vertical): previous/next tab, wraps. Home/End: first/last tab. Automatic activation by default; manual mode activates on Enter/Space. Delete: close a closable tab (optional).
