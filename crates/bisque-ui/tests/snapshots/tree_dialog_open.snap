@@ -1,0 +1,18 @@
+Button "Settings"
+  Label value="Settings"
+Button "Delete file"
+  Label value="Delete file"
+Button "More"
+  Label value="More"
+CheckBox "Wi-Fi" [unchecked]
+  Label value="Wi-Fi"
+EditableComboBox "Fruit" [collapsed]
+  TextRun
+Button "Show suggestions" [collapsed]
+Dialog "Settings" [modal] description="Changes apply at once."
+  Button "Dark mode" [focused]
+    Label value="Dark mode"
+  Button "Close"
+    Label value="Close"
+Status [live]
+Alert [live]

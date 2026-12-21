@@ -320,6 +320,7 @@ fn tree_snapshot_while_open() {
     ] {
         assert!(tree.contains(line), "missing line\n  {line}\nin tree:\n{tree}");
     }
+    bisque_test::assert_snapshot!("tree_combobox_open", tree);
 }
 
 // --- positioning (Floating UI port, Base UI defaults) ----------------------------------------

@@ -26,10 +26,10 @@ it. Test IDs are rows in `spec/test-matrix.md`.
 | 2.4.3 Focus Order | Focus moves into overlays, wraps in a modal, returns to the trigger; a popover sits after its trigger in Tab order | ✅ | O1, O2, O3, O13, O17, O29–O33 |
 | 2.4.7 Focus Visible | Restored focus shows the ring after keyboard use, not after the mouse | ✅ | O28 |
 | 2.4.11 Focus Not Obscured (Minimum) | Focus is never left on the page under a modal | ✅ | O5, O25, O26 |
-| 2.5.8 Target Size (Minimum) | Hit targets of at least 24×24 | ➖ styling (Gesso) / lint planned | — |
+| 2.5.8 Target Size (Minimum) | Hit targets of at least 24×24, or spaced so the 24 circles don't intersect | ✅ lint rule (opt-in: `Lint::target_size(24.0)`) · ➖ sizes are Gesso's | LT7–LT11 |
 | 3.1.2 Language of Parts | Announcements carry their language | ✅ | L9 |
 | 4.1.2 Name, Role, Value | Dialogs named; alert dialogs described; combobox and listbox semantics | ✅ | O7, O27, C15, lint |
-| 4.1.3 Status Messages | Live regions present before use, polite/assertive, cleared, repeats spoken, still exposed under a modal | ✅ | A1–A7, O40 |
+| 4.1.3 Status Messages | Live regions present before use, polite/assertive, cleared, repeats spoken, still exposed under a modal | ✅ | A1–A7, O40; heard through the virtual screen reader: SR8, SS5, SS7 |
 
 ## WAI-ARIA 1.2 rules we enforce
 
@@ -115,6 +115,16 @@ it. Test IDs are rows in `spec/test-matrix.md`.
 | An overlay open on the first frame, or opened while nothing has focus, behaves | React Aria | ✅ | O58, O59 |
 | Two modals closed out of order: the page stays inert until both are gone | React Aria ariaHideOutside | ✅ | O60 |
 | A popup overlapping its trigger doesn't flicker; leaving the window cancels a pending open | Floating UI | ✅ | H20, H21 |
+
+## What is heard (virtual screen reader)
+
+ARIA-AT asserts what a screen reader conveys for each APG pattern: role, name, state, position. The virtual screen reader (`bisque_test::sr`) checks those for every component, in NVDA's words:
+- the dialog sessions: SS1, SS2, SS6
+- the popover: SS3
+- the checkbox: SS4
+- the combobox: SS5
+
+It is not a real screen reader. The platform adapters and each reader's verbosity settings are outside it, so the manual NVDA/Narrator pass in `SPIKE.md` stays.
 
 ## Deliberate deviations
 

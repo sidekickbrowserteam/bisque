@@ -1,0 +1,14 @@
+Label value="Pick a fruit"
+  TextRun value="Pick a fruit"
+EditableComboBox "Fruit" value="Cherry" [expanded] active="Cherry"
+  TextRun value="Cherry"
+Button "Show suggestions" [expanded]
+ListBox "Fruit"
+  ListBoxOption "Apple" (1 of 6)
+  ListBoxOption "Banana" (2 of 6)
+  ListBoxOption "Blueberry" [disabled] (3 of 6)
+  ListBoxOption "Cherry" [focused] [selected] (4 of 6)
+  ListBoxOption "Grape" (5 of 6)
+  ListBoxOption "Kiwi" (6 of 6)
+Status "6 options available." [live]
+Alert [live]

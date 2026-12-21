@@ -9,3 +9,6 @@ publish.workspace = true
 [dependencies]
 egui.workspace = true
 egui_kittest.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true

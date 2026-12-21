@@ -191,10 +191,6 @@ File: `bisque-ui/tests/battle_overlay.rs`. Every step runs the accessibility lin
 | U2 | Unset properties are left alone; `active_descendant(None)` clears | own | `unset_properties…`, `active_descendant_none_clears_it` |
 | U4 | Invalid `aria-posinset` isn't written | ARIA 1.2 | `aria_invalid_positions_are_not_written` |
 | U5 | NaN/∞ values, `min > max`, steps ≤ 0 aren't written | ARIA 1.2 | `nonsense_numbers_are_not_written` |
-| LT1 | Lint: unnamed dialogs fail (hidden/exiting ones don't) | ARIA 1.2, APG | `bisque-test/tests/lint.rs` `apg_dialogs_need_a_name` |
-| LT2 | Lint: alert dialogs need a description | APG | `apg_alert_dialogs_need_their_message…` |
-| LT3 | Lint: `modal` only on dialogs | ARIA 1.2 | `aria_modal_belongs_on_dialogs_only` |
-| LT4 | Lint: no hidden live regions | own | `hidden_live_regions_are_reported` |
 
 ## Locale: direction, RTL arrows, plurals, strings (core + egui, step 6)
 
@@ -217,7 +213,72 @@ Files: `lt` = `bisque-core/src/locale/tests.rs`, `bl` = `bisque-core/tests/battl
 | L12 | Direction + plural lookup < 2 µs, no allocation (measured ~150 ns) | own | bl `locale_lookups_are_cheap` |
 | L13 | Home/End/PageUp/PageDown never flip in RTL | React Spectrum Slider | ul `react_spectrum_home_end_and_page_keys…` |
 
-## Lint (`bisque_test::assert_accessible`, run after every frame in the battle tests)
+## Test kit (`bisque-test`, step 7)
 
-Interactive nodes have names (scrollbars excepted: ARIA doesn't require one), `controls` and
-`active_descendant` point at existing nodes. Planned: minimum target size (WCAG 2.5.8).
+The kit's own tests: `bisque-test/tests/{lint,sr,snapshot}.rs`, plus `bisque-ui/tests/{driver,screen_reader}.rs` with real widgets.
+
+### Lint
+
+Every frame of every battle test runs the lint, and so does every `User` call.
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| LT1 | Unnamed dialogs fail; hidden or exiting ones don't | ARIA 1.2, APG | `apg_dialogs_need_a_name` |
+| LT2 | Alert dialogs need a description | APG | `apg_alert_dialogs_need_their_message…` |
+| LT3 | `modal` only on dialogs | ARIA 1.2 | `aria_modal_belongs_on_dialogs_only` |
+| LT4 | No hidden live regions | own | `hidden_live_regions_are_reported` |
+| LT5 | Problems carry a rule id; `Lint::allow` silences one rule | own | `problems_carry_their_rule_id…` |
+| LT6 | Hidden subtrees aren't checked: not exposed, so not wrong | ARIA 1.2 | `a_hidden_subtree_is_not_checked` |
+| LT7 | WCAG 2.5.8: targets of 24×24 pass anywhere | WCAG 2.5.8 | `wcag_2_5_8_big_targets_pass` |
+| LT8 | WCAG 2.5.8: small targets pass when spaced (24 circles don't intersect) or alone | WCAG 2.5.8 spacing exception | `wcag_2_5_8_small_targets_pass_when_spaced` |
+| LT9 | WCAG 2.5.8: crowded small targets fail, also next to a big one | WCAG 2.5.8 | `wcag_2_5_8_crowded_small_targets_fail` |
+| LT10 | WCAG 2.5.8: disabled targets and scroll bars are exempt | WCAG 2.5.8 (user agent control) | `wcag_2_5_8_disabled_and_scrollbars…` |
+| LT11 | Property: a flagged target is always undersized; all-big layouts never fail | own | `wcag_2_5_8_only_undersized_targets…` (48 cases) |
+
+### Virtual screen reader
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| SR1 | NVDA order: name, role, states, value, position, description | NVDA, guidepup | `nvda_order_name_role_states…` |
+| SR2 | Role words and states: check box (checked, not checked, half checked), switch on/off, toggle button pressed, unavailable, heading level, slider value, empty edit "blank", read only, required | NVDA, ARIA-AT | `role_words_and_states` |
+| SR3 | Static text isn't read twice; whitespace and NBSP collapse; NaN isn't read | own | `static_text_is_read_once…`, `a_nan_value_is_not_read` |
+| SR4 | Focus moves are spoken; staying put is silent | NVDA | `focus_moves_are_spoken…` |
+| SR5 | State changes on the focused control are spoken alone ("checked", "expanded") | NVDA | `state_changes_on_the_focused_control…` |
+| SR6 | Entering a dialog reads the dialog first, once | NVDA focus ancestry | `entering_a_dialog_reads_the_dialog_first_once` |
+| SR7 | The active descendant is read as it moves | APG combobox, ARIA-AT | `the_active_descendant_is_read_as_it_moves` |
+| SR8 | Live regions: changes are read; first text, clearing and unchanged text are silent; the NBSP repeat is read | NVDA, Safari, React Aria announcer | `live_regions_read_changes…` |
+| SR9 | Hidden live regions are silent; assertive is read before polite | ARIA 1.2 | `hidden_live_regions_are_silent`, `assertive_regions_are_read_before_polite_ones` |
+| SR10 | `read_all`: reading order, hidden and empty containers skipped, button text not read twice (presentational children) | ARIA 1.2 | `read_all_walks_in_order…`, `the_page_reads_in_order` |
+| SR11 | Storm: 4 seeds × 250 random driver steps (keys, typing, clicks, taps, AT clicks) with the reader listening. Every phrase is well formed, and focus never sits on the page under the modal | own | `a_random_storm_with_the_screen_reader_listening…` |
+| SR12 | Cost: `observe` under 5 ms and `read_all` under 20 ms on a 10,000-item list (measured 6 µs and 42 µs) | own | `listening_to_a_big_open_list_is_cheap` |
+
+### Sessions with real widgets
+
+Each session has a speech snapshot in `bisque-ui/tests/snapshots/`, and its key phrases are also asserted.
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| SS1 | Dialog: "Settings, dialog, <description>" then the first control; Tab wraps without re-announcing; Escape reads the trigger | APG dialog, ARIA-AT | `apg_dialog_session` |
+| SS2 | Alert dialog: "alert dialog" with its message; the choice returns to the trigger | APG alertdialog | `apg_alert_dialog_session` |
+| SS3 | Popover: its panel is a non-modal dialog, then its content; Escape back to the trigger | Base UI, React Aria | `popover_session` |
+| SS4 | Checkbox: "checked" / "not checked" on Space and on a screen-reader click | APG checkbox, ARIA-AT | `checkbox_session` |
+| SS5 | Combobox: "collapsed, blank"; typing says "expanded" and the count; options read "Banana, option, 1 of 2"; disabled options are skipped; Enter says "collapsed" | APG combobox, ARIA-AT | `apg_combobox_session` |
+| SS6 | Opening with the mouse gives the same words, after the trigger | own | `shift_tab_and_mouse_reach_the_same_words` |
+| SS7 | The app's translations are spoken (Arabic dual form) | CLDR | `arabic_announcements_are_spoken_in_arabic` |
+| SS8 | Tree snapshots: open combobox and open dialog (modal and description shown) | own | `tree_combobox_open`, `tree_of_an_open_dialog` |
+
+### Snapshots and the driver
+
+| ID | Case | Test |
+|---|---|---|
+| SN1 | A missing snapshot is written and then matches; CRLF matches | `a_missing_snapshot_is_written…` |
+| SN2 | A missing snapshot fails on CI | `a_missing_snapshot_fails_on_ci` |
+| SN3 | A difference fails with a diff, writes `.snap.new`, and leaves the file untouched; `update` accepts it | `a_difference_fails_with_a_diff…` |
+| SN4 | A match removes a stale `.snap.new`; names can't escape the folder | `a_match_removes_a_stale_new_file`, `names_cannot_escape_the_folder` |
+| SN5 | The diff shows 2 lines of context, removals before additions, and skips the rest | `the_diff_shows_context…` |
+| SN6 | Property: the edit script rebuilds both sides; equal texts give an empty diff; the diff is no longer than both texts | `the_diff_rebuilds_both_sides`, `the_diff_is_never_longer…` |
+| DR1 | Controls are found by name; a button's own text isn't a second match | `controls_are_found_by_name…` |
+| DR2 | An ambiguous or missing name fails with the candidates and the tree; an unreachable `tab_to` fails instead of looping | `an_ambiguous_name…`, `a_missing_name…`, `tab_to_something_unreachable…` |
+| DR3 | Held keys with repeats; taps (and a mouse is a mouse again after a tap); drags; AT actions | `a_held_arrow…`, `a_tap_outside…`, `after_a_tap_the_mouse…`, `a_drag_out_of_a_dialog…`, `screen_reader_actions…` |
+| DR4 | Every step is linted; `new_unchecked` skips the lint | `the_driver_lints_every_step`, `unchecked_skips_the_lint` |
+

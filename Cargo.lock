@@ -363,6 +363,7 @@ version = "0.0.1"
 dependencies = [
  "egui",
  "egui_kittest",
+ "proptest",
 ]
 
 [[package]]

@@ -27,6 +27,7 @@ Unit tests are not enough. Every step also ships, in the same commit:
 - **Properties/fuzz** (proptest) for every machine's invariants.
 - **Planted bugs**: break the new code on purpose (or stash the fix) and check the new tests fail.
 - A row per requirement in `spec/test-matrix.md`; bugs found are listed in the record.
+- New egui tests use `bisque_test::User` (the driver: find by accessible name, every step settled, linted and heard by the virtual screen reader). Assert speech with `u.spoken()` for anything a screen-reader user hears, and keep each component's speech log and tree as snapshots (`assert_snapshot!`, files in `tests/snapshots/`, reviewed like code; accept changes with `BISQUE_UPDATE=1`).
 - Keep `spec/standards.md` current: every WCAG/ARIA/APG requirement a component touches gets a row with its status and test ID; mine the reference suites in `../bisque-refs` for cases (React Aria, Radix, Base UI, Floating UI, Ariakit, APG tests).
 
 ## Code rules
