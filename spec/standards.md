@@ -1,0 +1,124 @@
+# Standards conformance: requirement by requirement
+
+What each standard asks of the parts built so far, where Bisque meets it, and the test that proves
+it. Test IDs are rows in `spec/test-matrix.md`.
+
+- **Status:**
+  - ✅ met and tested
+  - ⚠️ met with a documented deviation
+  - 🔜 belongs to a component not built yet (Phase 2)
+  - ➖ the app's responsibility
+- **Kept in step:** when a component lands, its section moves from 🔜 to ✅ with test IDs.
+- **Sources:**
+  - WCAG 2.2 (w3.org/TR/WCAG22)
+  - WAI-ARIA 1.2 (w3.org/TR/wai-aria-1.2)
+  - ARIA Authoring Practices Guide (APG), with the regression tests in `bisque-refs/aria-practices/test/tests`
+  - React Aria, Radix, Base UI, Floating UI and Ariakit test suites, cloned in `bisque-refs`
+
+## WCAG 2.2 success criteria
+
+| SC | Requirement | Status | Where / tests |
+|---|---|---|---|
+| 1.3.1 Info and Relationships | Roles, names, states and relations in the tree (`controls`, `active_descendant`, `described_by`, position in set) | ✅ | A11y builder (U1–U5); lint on every battle-test frame; C15, C21, O7, O27 |
+| 1.4.13 Content on Hover or Focus | Dismissable (Escape), hoverable, persistent | ✅ core / 🔜 Tooltip widget | H12, H13 |
+| 2.1.1 Keyboard | Everything works by keyboard | ✅ | P*, C*, O1–O3, O17 |
+| 2.1.2 No Keyboard Trap | Escape and Tab leave every non-modal layer; a modal releases on close | ✅ | O3, O9, O17, O23 (storms: never stuck) |
+| 2.4.3 Focus Order | Focus moves into overlays, wraps in a modal, returns to the trigger; a popover sits after its trigger in Tab order | ✅ | O1, O2, O3, O13, O17, O29–O33 |
+| 2.4.7 Focus Visible | Restored focus shows the ring after keyboard use, not after the mouse | ✅ | O28 |
+| 2.4.11 Focus Not Obscured (Minimum) | Focus is never left on the page under a modal | ✅ | O5, O25, O26 |
+| 2.5.8 Target Size (Minimum) | Hit targets of at least 24×24 | ➖ styling (Gesso) / lint planned | — |
+| 3.1.2 Language of Parts | Announcements carry their language | ✅ | L9 |
+| 4.1.2 Name, Role, Value | Dialogs named; alert dialogs described; combobox and listbox semantics | ✅ | O7, O27, C15, lint |
+| 4.1.3 Status Messages | Live regions present before use, polite/assertive, cleared, repeats spoken, still exposed under a modal | ✅ | A1–A7, O40 |
+
+## WAI-ARIA 1.2 rules we enforce
+
+| Rule | Status | Where |
+|---|---|---|
+| `dialog` and `alertdialog` need an accessible name | ✅ | lint (LT1), O7 |
+| `aria-modal` only on dialogs, and only while the page is really inert | ✅ | lint (LT3), O5, O21 |
+| `aria-posinset` within 1..`aria-setsize` | ✅ | A11y builder (U4), lint |
+| `aria-valuenow` and the range are numbers (never NaN), min ≤ max, step > 0 | ✅ | A11y builder (U5) |
+| `aria-activedescendant` refers to an existing, enabled descendant | ✅ | lint, C21 |
+| `aria-controls` refers to existing nodes | ✅ | lint |
+| Live regions are not hidden | ✅ | lint (LT4) |
+| Inert content takes no AT actions (`aria-modal` / `inert`) | ✅ | O26, O38 (click, focus, increment are dropped) |
+
+## APG: Dialog (Modal)
+
+| Requirement | Status | Tests |
+|---|---|---|
+| On open, focus moves to an element inside | ✅ | O1, O29 (also when opened with the mouse) |
+| Focus goes to the element that suits the content (`initial_focus`) | ✅ | O30 |
+| With nothing focusable, the dialog itself takes focus | ✅ | O25 |
+| Tab / Shift+Tab cycle inside and wrap; disabled widgets are skipped | ✅ | O2, O31 |
+| Escape closes | ✅ | O3, O9 |
+| On close, focus returns to the invoking element (Escape, close button, app close, outside press) | ✅ | O3, O13, O32 |
+| If the invoking element is gone, focus goes to a logical place (the chain of overlays, or nowhere, without breaking anything) | ✅ | O33, O34 |
+| Focus doesn't fall onto the page when the focused element inside goes away | ✅ | O35 |
+| `role=dialog`, name, `aria-modal` | ✅ | O7 |
+| Optional `aria-describedby` (`Overlay::description`) | ✅ | O27 |
+| The page below is inert to pointer, keyboard, wheel and assistive technology | ✅ | O5, O26, O38, O39 |
+
+## APG: Alert Dialog
+
+| Requirement | Status | Tests |
+|---|---|---|
+| Everything a modal dialog requires | ✅ | as above |
+| `role=alertdialog` | ✅ | O8 |
+| **`aria-describedby` on the alert message (required)** | ✅ | O27; lint (LT2) fails without it |
+| Escape closes it (APG's alert dialog uses the modal dialog's keyboard rules; Radix and React Spectrum agree) | ✅ | O8 |
+| An outside press doesn't close it (Radix AlertDialog) | ✅ | O8 |
+| Focus starts on the least destructive action | ➖ app: `initial_focus` | O30 shows how |
+
+## APG: Combobox with list autocomplete
+
+| Requirement | Status | Tests |
+|---|---|---|
+| `role=combobox` (editable), `aria-expanded`, `aria-autocomplete=list`, `aria-haspopup=listbox` | ✅ | C15 |
+| `aria-controls` on the input while open | ⚠️ only while open (ARIA 1.2 allows it; the APG example sets it always) | lint |
+| `aria-activedescendant` on the highlighted option | ✅ | C21 |
+| The button is out of the Tab order, named, has `aria-expanded`, and controls the list | ✅ | C5, O41 |
+| Down / Alt+Down / Up / Enter / Escape (twice) / PageUp / PageDown | ✅ | C1, C3, C4 |
+| Left / Right / Home / End / editing keys stay in the input | ✅ | C2, C6, C7 |
+| An outside click closes the list; inside a dialog, clicking an option is inside the dialog | ✅ | C8, O15 |
+| The option count is announced, translated, with correct plurals | ✅ | L8 |
+| `aria-selected` on the highlighted option | ⚠️ we mark the chosen value (React Aria does the same); the highlight is announced through `aria-activedescendant` | — |
+
+## APG: Tooltip, Menu, Tabs, Slider (Phase 2)
+
+| Requirement | Status | Ready in |
+|---|---|---|
+| Tooltip: `role=tooltip`, the trigger is `described_by` it, opens on focus without delay, Escape closes it, closes on blur, doesn't reopen when the window gets focus back | 🔜 | core: hover intent, DelayGroup, Escape on the top layer (H*, X5) |
+| Menu: submenu opens with `inline_end` (Right, or Left in RTL) and closes with `inline_start`; Escape closes one level; Tab closes all | 🔜 | L4 (`inline_end`), O9, O17 |
+| Tabs, Toolbar, RadioGroup: Left/Right swap in RTL | 🔜 | L4 |
+| Slider: Left/Right swap in RTL; Home/End and PageUp/PageDown never swap | 🔜 | L4, L13 |
+
+## Behaviour from the battle-tested libraries
+
+| Behaviour | Source | Status | Tests |
+|---|---|---|---|
+| Escape goes to the top layer only, after its content had the key | Radix DismissableLayer, Floating UI `capture` | ✅ | O4, O9, O14 |
+| Mouse and pen dismiss on press; touch waits for the tap and cancels if released inside | Radix | ✅ | O42, O43 |
+| A modal backdrop closes on release; a drag out of a layer never closes it | Base UI, Radix Dialog | ✅ | O44–O47 |
+| Right and middle presses outside dismiss too | Radix | ✅ | O48 |
+| A press on a page closes a dialog and its non-modal child; a modal child closes alone | Radix | ✅ | O49, core X5 |
+| The trigger toggles; it is not an outside press | Radix, React Aria | ✅ | O16 |
+| Areas that float above everything (toasts) can be exempted, for presses and for focus | Floating UI, Ariakit | ✅ | O50 |
+| Dismissals can be vetoed (unsaved changes) | Ariakit, Floating UI | ✅ | O51 |
+| Escape during an IME composition belongs to the input method | Floating UI, Radix | ✅ | O52 |
+| Window blur and refocus don't dismiss; focus returns inside a dialog | Radix, React Aria | ✅ | O53, O54 |
+| An overlay opened by hover doesn't take focus | Base UI, Floating UI | ✅ | O55 |
+| `final_focus` | Base UI, Floating UI | ✅ | O56 |
+| A dialog opened from a popover item gives focus back along the chain | React Aria FocusScope | ✅ | O33 |
+| Tab skips an overlay that is animating out | Base UI | ✅ | O57 |
+| An overlay open on the first frame, or opened while nothing has focus, behaves | React Aria | ✅ | O58, O59 |
+| Two modals closed out of order: the page stays inert until both are gone | React Aria ariaHideOutside | ✅ | O60 |
+| A popup overlapping its trigger doesn't flicker; leaving the window cancels a pending open | Floating UI | ✅ | H20, H21 |
+
+## Deliberate deviations
+
+- **`ku` (Kurdish) is LTR:** CLDR and browsers say Latin script; React Aria's fallback list says RTL. See 0010.
+- **The safe hover area** is a convex hull around the exit point, not Base UI's quadrilateral: every straight path into the popup is safe. See 0008.
+- **Unrelated non-modal popups all close on an outside press**, as in Radix and Floating UI; React Aria closes only the top one. See X5.
+- **Combobox `aria-controls`** is set only while the list is open, so it never points at a node that doesn't exist.

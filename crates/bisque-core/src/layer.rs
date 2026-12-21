@@ -47,9 +47,10 @@ impl LayerConfig {
     pub const POPUP: Self = Self { modal: false, escape: true, outside_press: true, focus_outside: true };
     /// A modal dialog: blocks the page, closes on Escape and on a press outside (the backdrop).
     pub const DIALOG: Self = Self { modal: true, escape: true, outside_press: true, focus_outside: false };
-    /// An alert dialog: blocks the page and must be answered; Escape only if it has a cancel
-    /// action (set `escape` then).
-    pub const ALERT_DIALOG: Self = Self { modal: true, escape: false, outside_press: false, focus_outside: false };
+    /// An alert dialog: blocks the page; a press outside doesn't close it (Radix AlertDialog),
+    /// Escape does (APG: the modal dialog's keys; Radix, React Spectrum). For a dialog that must
+    /// be answered, turn `escape` off.
+    pub const ALERT_DIALOG: Self = Self { modal: true, escape: true, outside_press: false, focus_outside: false };
     /// A tooltip: Escape hides it; it never takes focus or presses.
     pub const TOOLTIP: Self = Self { modal: false, escape: true, outside_press: false, focus_outside: false };
 }

@@ -47,6 +47,8 @@ pub fn drive(response: &Response, config: PressConfig) -> PressResult {
     // Read outside `ctx.input`: egui's context lock is not re-entrant.
     let focused = response.has_focus();
     let lost_focus = response.lost_focus();
+    // Assistive-technology clicks on a widget under a modal layer are dropped (inert page).
+    let at_allowed = crate::host::at_actions_allowed(ctx, response.layer_id);
     ctx.input(|i| {
         let touch = i.any_touches();
         for event in &i.events {
@@ -85,7 +87,7 @@ pub fn drive(response: &Response, config: PressConfig) -> PressResult {
                 _ => {}
             }
         }
-        if i.has_accesskit_action_request(response.id, accesskit::Action::Click) {
+        if i.has_accesskit_action_request(response.id, accesskit::Action::Click) && at_allowed {
             inputs.push(PressInput::Virtual);
         }
     });

@@ -541,6 +541,10 @@ where
             n.set_role(Role::Button);
             n.set_label(locale.text().show_suggestions().into_owned());
             n.set_expanded(open);
+            if open {
+                // APG: the button controls the list too.
+                n.push_controlled(listbox_id.accesskit_id());
+            }
             n.set_bounds(crate::bounds(trigger_rect));
             n.add_action(accesskit::Action::Click);
             if disabled {

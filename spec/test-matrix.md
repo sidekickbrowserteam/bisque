@@ -109,6 +109,8 @@ Files: `h` = `bisque-core/src/hover/tests.rs`, `bh` = `bisque-core/tests/battle_
 | H17 | Deadlines always in the future (no busy repaint loop), none when idle; effects alternate; settles closed when the pointer leaves | own | h `deadlines_are_cleared…`, bh `storms_keep_the_machine_sane` |
 | H18 | Delay group: instant while warm, previous closes at once, at most one open; timeout window | FUI, Base UI, RA | h `floating_ui_*`, bh `a_delay_group…`, `sweeping_across_a_toolbar…` |
 | H19 | Update cost < 2 µs (measured ~70 ns) | own | bh `hover_updates_are_cheap` |
+| H20 | A popup overlapping its trigger doesn't flicker (every side) | Floating UI #1910 | bh `floating_ui_a_popup_overlapping_its_trigger…` |
+| H21 | The pointer leaving the window cancels a pending open | Floating UI | bh `floating_ui_the_pointer_leaving_the_window…` |
 | A1 | Polite and assertive regions; cleared after 7 s | RA LiveAnnouncer | an `announces_into…`, `react_aria_clears…` |
 | A2 | The same message twice is spoken twice (the name changes) | AccessKit | an `the_same_message_twice…` |
 | A3 | Only the latest batch is shown: nothing read twice; same-frame messages together | AccessKit | an `a_later_message_replaces…`, `messages_in_one_frame…` |
@@ -128,7 +130,7 @@ File: `bisque-ui/tests/battle_overlay.rs`. Every step runs the accessibility lin
 | O5 | Under a modal the page is inert; an outside press closes the dialog without activating the page | Radix Dialog | `a_click_on_the_page_below_a_modal…` |
 | O6 | The page is interactive again the frame after close (egui's modal layer lags a frame) | egui | `the_page_is_interactive_again…` |
 | O7 | Dialog node: role, name, modal, bounds | APG, WCAG 4.1.2 | `dialog_semantics_role_name_modal` |
-| O8 | Alert dialog: no Escape, no outside close, focus pulled back in | APG alertdialog | `apg_alert_dialog_ignores…` |
+| O8 | Alert dialog: an outside press doesn't close it (focus stays in), Escape does (APG keys, Radix, React Spectrum); "must answer" variant without Escape pulls focus back in | APG alertdialog | `apg_alert_dialog_ignores_outside_presses…`, `a_must_answer_alert_dialog…` |
 | O9 | Escape closes only the top layer; focus goes back step by step | Radix DismissableLayer | `radix_escape_closes_only_the_top_layer` |
 | O10 | A press in a child isn't outside its dialog; a press in the dialog closes only the child (and still activates) | Radix | `radix_a_press_in_a_child…`, `radix_a_press_in_the_dialog…` |
 | O11 | A child stays drawn above its dialog when the dialog is raised | egui | `the_child_stays_above_its_dialog…` |
@@ -149,6 +151,50 @@ File: `bisque-ui/tests/battle_overlay.rs`. Every step runs the accessibility lin
 | A7 | Through egui: a repeat changes the name; text clears after 7 s | AccessKit | `announcements_go_out_are_repeated…` |
 | T1 | AT actions per node: counts, `SetValue` data, NaN ignored | AccessKit | `at_actions_are_read_per_node…` |
 | HV1 | Hover opens after its delay with no input; egui is asked to wake at the deadline | FUI useHover | `hover_opens_after_its_delay…` |
+| O25 | A dialog with nothing focusable takes focus itself; Tab stays on it | APG, Radix, RA | `apg_a_dialog_with_nothing_focusable…` |
+| O26 | Assistive-technology focus and click on the page under a modal: pulled back in / dropped | ARIA `aria-modal`, `inert` | `aria_modal_screen_reader_focus…`, `aria_modal_screen_reader_click…` |
+| O27 | An alert dialog's message is its description | APG alertdialog | `apg_alert_dialog_has_its_message…` |
+| O28 | Restored focus shows the ring after keyboard use only | WCAG 2.4.7 | `wcag_2_4_7_restored_focus…` |
+| O29 | Opening with the mouse also moves focus in; a mouse close restores | APG, Base UI | `opening_with_the_mouse…` |
+| O30 | `initial_focus` picks the element | APG, Base UI | `apg_initial_focus…` |
+| O31 | The Tab trap skips disabled widgets, also when wrapping | RA FocusScope | `react_aria_the_tab_trap_skips_disabled…` |
+| O32 | A modal closed by an outside press returns focus to its trigger | Floating UI | `floating_ui_a_modal_closed_by_an_outside_press…` |
+| O33 | A dialog opened from a popover item restores to the popover's trigger (restore chain) | RA FocusScope | `react_aria_a_dialog_opened_from_a_popover_item…` |
+| O34 | Restore target removed while open: focus goes nowhere, no repaint loop, Tab restarts | RA | `react_aria_restore_target_removed_while_open` |
+| O35 | The focused widget inside a dialog disappears: focus recovers inside | Radix, Base UI | `radix_when_the_focused_widget_inside…` |
+| O36 | Restore target disabled while open: never focused | egui | `restore_target_disabled_while_open` |
+| O37 | After an outside close, a reopened dialog restores normally | Ariakit | `ariakit_after_an_outside_close…` |
+| O38 | AT actions (increment) on page widgets under a modal are dropped | ARIA `inert` | `aria_modal_screen_reader_actions_on_page_widgets_are_dropped` |
+| O39 | The wheel doesn't scroll the page under a modal (but does without one) | Radix (scroll lock) | `radix_wheel_over_the_page_under_a_modal…` |
+| O40 | Live regions stay exposed and working under a modal | RA, Base UI markOthers | `react_aria_live_regions_stay_exposed…` |
+| O41 | The combobox button controls the list while open | APG combobox | `apg_the_combobox_button_controls_the_list…` |
+| O42 | Touch outside dismisses on the tap, not on touch-down | Radix | `radix_a_touch_outside_dismisses_on_the_tap…` |
+| O43 | A touch that comes back inside doesn't dismiss | Radix | `radix_a_touch_that_comes_back_inside…` |
+| O44 | A modal backdrop closes on release, not press | Base UI, Radix Dialog | `base_ui_a_modal_backdrop_closes_on_release…` |
+| O45 | A drag from inside a dialog released outside doesn't close it | Base UI, Ariakit | `base_ui_a_drag_from_inside_a_dialog…` |
+| O46 | A press on the backdrop released inside doesn't close it | Base UI | `a_press_on_the_backdrop_released_inside…` |
+| O47 | A drag from inside a popover released outside doesn't close it | Base UI | `a_drag_from_inside_a_popover…` |
+| O48 | Right and middle presses outside dismiss | Radix | `radix_a_right_or_middle_press_outside…` |
+| O49 | A page press closes a dialog and its non-modal child together | Radix | `radix_a_page_press_closes_a_dialog_and_its_non_modal_child…` |
+| O50 | Exempt areas (toasts): presses and focus there aren't outside; unexempt areas are | Floating UI, Ariakit | `floating_ui_presses_on_an_exempt_area…` |
+| O51 | Vetoed dismissals keep it open (Escape, outside); the app can still close it | Ariakit, Floating UI | `ariakit_a_vetoed_dialog…` |
+| O52 | Escape during an IME composition doesn't close; after it, it does | Floating UI, Radix | `floating_ui_escape_during_an_ime_composition…` |
+| O53 | Window blur and refocus don't dismiss a popover | Radix | `radix_window_blur_and_refocus…` |
+| O54 | Focus is inside a dialog after the window comes back | RA | `react_aria_focus_returns_inside_a_dialog_after_the_window…` |
+| O55 | An overlay opened by hover doesn't take focus; Escape still closes it | Base UI, Floating UI | `base_ui_a_popover_opened_by_hover…` |
+| O56 | `final_focus` | Base UI, Floating UI | `base_ui_final_focus…` |
+| O57 | Tab skips a popover that is animating out | Base UI | `base_ui_tab_skips_a_popover_that_is_animating_out` |
+| O58 | An overlay open on the first frame closes cleanly | RA | `react_aria_an_overlay_open_on_the_first_frame…` |
+| O59 | A popover opened while nothing has focus tabs out safely (both ways) | RA | `react_aria_a_popover_opened_while_nothing_has_focus…` |
+| O60 | Two modals closed out of order: the page stays inert until both are gone | RA ariaHideOutside | `ra_two_modals_closed_out_of_order…` |
+| U1 | Every A11y property lands on the node | AccessKit | `a11y::tests::every_property_lands_on_the_node` |
+| U2 | Unset properties are left alone; `active_descendant(None)` clears | own | `unset_properties…`, `active_descendant_none_clears_it` |
+| U4 | Invalid `aria-posinset` isn't written | ARIA 1.2 | `aria_invalid_positions_are_not_written` |
+| U5 | NaN/∞ values, `min > max`, steps ≤ 0 aren't written | ARIA 1.2 | `nonsense_numbers_are_not_written` |
+| LT1 | Lint: unnamed dialogs fail (hidden/exiting ones don't) | ARIA 1.2, APG | `bisque-test/tests/lint.rs` `apg_dialogs_need_a_name` |
+| LT2 | Lint: alert dialogs need a description | APG | `apg_alert_dialogs_need_their_message…` |
+| LT3 | Lint: `modal` only on dialogs | ARIA 1.2 | `aria_modal_belongs_on_dialogs_only` |
+| LT4 | Lint: no hidden live regions | own | `hidden_live_regions_are_reported` |
 
 ## Locale: direction, RTL arrows, plurals, strings (core + egui, step 6)
 
@@ -169,6 +215,7 @@ Files: `lt` = `bisque-core/src/locale/tests.rs`, `bl` = `bisque-core/tests/battl
 | L10 | "Start" placements align to the right edge in RTL | Floating UI | ul `floating_ui_start_aligns_…` (2) |
 | L11 | Locale switches apply immediately; switching every frame while typing never mixes or goes stale | own | ul `switching_the_locale…`, `switching_locales_every_frame…` |
 | L12 | Direction + plural lookup < 2 µs, no allocation (measured ~150 ns) | own | bl `locale_lookups_are_cheap` |
+| L13 | Home/End/PageUp/PageDown never flip in RTL | React Spectrum Slider | ul `react_spectrum_home_end_and_page_keys…` |
 
 ## Lint (`bisque_test::assert_accessible`, run after every frame in the battle tests)
 

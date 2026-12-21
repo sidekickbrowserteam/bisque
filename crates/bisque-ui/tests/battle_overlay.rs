@@ -31,13 +31,55 @@ struct S {
     dismissals: Vec<(&'static str, DismissReason)>,
     dialog_state: Option<OverlayState>,
     app_keys: Vec<Key>,
+    /// The dialog shows only text: nothing inside can take focus.
+    empty_dialog: bool,
+    /// "Open dialog" is no longer drawn (removed while the dialog is open).
+    remove_trigger: bool,
+    /// "Open dialog" is disabled.
+    disable_trigger: bool,
+    /// Give the dialog `initial_focus` = the widget with this label (ids from last frame).
+    initial: Option<&'static str>,
+    /// Each button's id and state, by label (last frame).
+    ids: std::collections::HashMap<String, egui::Id>,
+    states: std::collections::HashMap<String, bisque_ui::ButtonState>,
+    /// "P2" in the popover opens the dialog and closes the popover (a menu item opening a dialog).
+    p2_opens_dialog: bool,
+    /// Pressing "First" removes it (the focused widget disappears inside the dialog).
+    first_removes_itself: bool,
+    first_gone: bool,
+    /// "More" is disabled.
+    disable_more: bool,
+    /// The dialog refuses every dismissal.
+    veto: bool,
+    /// `final_focus` for the dialog, by label.
+    final_target: Option<&'static str>,
+    /// A second, unrelated modal dialog ("Second", with button "S1"), opened by the app.
+    second: bool,
+    /// The popover opens without taking focus (hover cards, tooltips).
+    popover_no_focus: bool,
+    /// The popover animates out over this many seconds.
+    popover_anim: f32,
+    /// A toast area (button "Toast") that never counts as outside.
+    toast: bool,
+    toast_exempt: bool,
+    /// A scrollable page area and its offset.
+    scroll_offset: f32,
+    /// The alert dialog has no Escape (it must be answered).
+    must_answer: bool,
 }
 
 /// A button; returns its response and whether it was pressed this frame (also logged).
 fn btn(ui: &mut egui::Ui, s: &mut S, label: &str) -> (Response, bool) {
-    let out = Button::new(label).show(ui, |ui, _| {
+    btn_with(ui, s, label, false)
+}
+
+fn btn_with(ui: &mut egui::Ui, s: &mut S, label: &str, disabled: bool) -> (Response, bool) {
+    let out = Button::new(label).disabled(disabled).show(ui, |ui, state| {
         egui::Frame::new().inner_margin(6).show(ui, |ui| ui.label(label));
+        *state
     });
+    s.ids.insert(label.to_string(), out.response.id);
+    s.states.insert(label.to_string(), out.inner);
     if out.pressed.is_some() {
         s.pressed.push(label.to_string());
     }
@@ -54,7 +96,7 @@ fn scene(ui: &mut egui::Ui, s: &mut S) {
     let open_popover = ui
         .horizontal(|ui| {
             btn(ui, s, "Before");
-            if btn(ui, s, "Open dialog").1 {
+            if !s.remove_trigger && btn_with(ui, s, "Open dialog", s.disable_trigger).1 {
                 s.dialog = true;
             }
             let (open_popover, toggled) = btn(ui, s, "Open popover");
@@ -65,6 +107,21 @@ fn scene(ui: &mut egui::Ui, s: &mut S) {
             open_popover
         })
         .inner;
+    // A scrollable area on the page (wheel under a modal must not scroll it).
+    let out = egui::ScrollArea::vertical().id_salt("page scroll").max_height(60.0).show(ui, |ui| {
+        for i in 0..30 {
+            ui.label(format!("line {i}"));
+        }
+    });
+    s.scroll_offset = out.state.clamped_offset().y;
+    if s.toast {
+        let area = egui::Area::new(egui::Id::unique("toast")).order(egui::Order::Foreground).fixed_pos(egui::pos2(380.0, 340.0)).show(ui.ctx(), |ui| {
+            btn(ui, s, "Toast");
+        });
+        if s.toast_exempt {
+            bisque_ui::host::keep_overlays_open_on(ui.ctx(), area.response.layer_id);
+        }
+    }
 
     // The popover is shown at the end of the UI, far from its trigger in call order (the hard
     // case for Tab order).
@@ -74,10 +131,18 @@ fn scene(ui: &mut egui::Ui, s: &mut S) {
         if s.sticky_popover {
             overlay = overlay.layer(bisque_ui::core::layer::LayerConfig { focus_outside: false, outside_press: false, ..bisque_ui::core::layer::LayerConfig::POPUP });
         }
-        let out = overlay.show(&ctx, |ui, _| {
+        if s.popover_no_focus {
+            overlay = overlay.focus(bisque_ui::core::focus_scope::FocusScopeConfig { auto_focus: false, ..bisque_ui::core::focus_scope::FocusScopeConfig::POPUP });
+        }
+        let mut item_opens_dialog = false;
+        let out = overlay.animation(s.popover_anim).show(&ctx, |ui, _| {
             btn(ui, s, "P1");
-            btn(ui, s, "P2");
+            item_opens_dialog = btn(ui, s, "P2").1 && s.p2_opens_dialog;
         });
+        if item_opens_dialog {
+            open = false;
+            s.dialog = true;
+        }
         s.popover = open;
         if let Some(r) = out.dismissed {
             s.dismissals.push(("popover", r));
@@ -86,11 +151,32 @@ fn scene(ui: &mut egui::Ui, s: &mut S) {
 
     let mut open = s.dialog;
     let mut close = false;
-    let overlay = if s.alert { Overlay::alert_dialog("dialog", &mut open) } else { Overlay::dialog("dialog", &mut open) };
+    let mut overlay = if s.alert { Overlay::alert_dialog("dialog", &mut open) } else { Overlay::dialog("dialog", &mut open) };
+    if let Some(id) = s.initial.and_then(|l| s.ids.get(l)) {
+        overlay = overlay.initial_focus(*id);
+    }
+    if let Some(id) = s.final_target.and_then(|l| s.ids.get(l)) {
+        overlay = overlay.final_focus(*id);
+    }
+    if s.alert {
+        overlay = overlay.description("Delete the file? This can't be undone.");
+    }
+    if s.must_answer {
+        overlay = overlay.layer(bisque_ui::core::layer::LayerConfig { escape: false, ..bisque_ui::core::layer::LayerConfig::ALERT_DIALOG });
+    }
+    let veto = s.veto;
+    overlay = overlay.prevent_dismiss(move |_| veto);
     let out = overlay.label("Settings").animation(s.anim).show(&ctx, |ui, state| {
         s.dialog_state = Some(*state);
-        btn(ui, s, "First");
-        let (more, toggled) = btn(ui, s, "More");
+        if s.empty_dialog {
+            ui.label("Saved. Press Escape to close.");
+            return;
+        }
+        if !s.first_gone && btn(ui, s, "First").1 && s.first_removes_itself {
+            s.first_gone = true;
+        }
+        let disable_more = s.disable_more;
+        let (more, toggled) = btn_with(ui, s, "More", disable_more);
         if toggled {
             s.nested = !s.nested;
         }
@@ -122,6 +208,11 @@ fn scene(ui: &mut egui::Ui, s: &mut S) {
     if let Some(r) = out.dismissed {
         s.dismissals.push(("dialog", r));
     }
+    let mut second = s.second;
+    Overlay::dialog("second", &mut second).label("Second").show(&ctx, |ui, _| {
+        btn(ui, s, "S1");
+    });
+    s.second = second;
     // A second trigger drawn *after* the dialog (a status bar button): egui strips its focus
     // while last frame's modal layer still covers it.
     if btn(ui, s, "Late").1 {
@@ -152,7 +243,7 @@ fn harness(setup: impl FnOnce(&mut S)) -> Harness<'static, S> {
 }
 
 fn run(h: &mut Harness<'_, S>) {
-    if h.state().discard || h.state().anim > 0.0 {
+    if h.state().discard || h.state().anim > 0.0 || h.state().popover_anim > 0.0 {
         // Frames that keep asking for more (a discard, an animation): a few, not "until quiet".
         h.run_steps(3);
     } else {
@@ -312,16 +403,33 @@ fn dialog_semantics_role_name_modal() {
 // --- alert dialog ---------------------------------------------------------------------------------
 
 #[test]
-fn apg_alert_dialog_ignores_escape_and_outside_press_and_keeps_focus() {
+fn apg_alert_dialog_ignores_outside_presses_and_closes_on_escape() {
+    // APG alertdialog uses the modal dialog's keys (Escape closes); Radix AlertDialog blocks
+    // only outside interaction.
     let mut h = harness(|s| s.alert = true);
     open_dialog_by_keyboard(&mut h);
     assert!(h.query_by_role(Role::AlertDialog).is_some());
-    key(&mut h, Key::Escape);
-    assert!(h.state().dialog);
-    assert!(focused_label(&h).is_some_and(|l| ["First", "More", "Close"].contains(&l.as_str())), "focus pulled back in: {:?}", focused_label(&h));
     click_at(&mut h, Pos2::new(490.0, 390.0));
     assert!(h.state().dialog);
     assert!(h.state().dismissals.is_empty());
+    assert!(focused_label(&h).is_some_and(|l| ["First", "More", "Close"].contains(&l.as_str())), "focus stays inside: {:?}", focused_label(&h));
+    key(&mut h, Key::Escape);
+    assert!(!h.state().dialog);
+    assert_eq!(h.state().dismissals, [("dialog", DismissReason::Escape)]);
+    assert_eq!(focused_label(&h).as_deref(), Some("Open dialog"));
+}
+
+#[test]
+fn a_must_answer_alert_dialog_keeps_escape_and_pulls_focus_back_in() {
+    // With Escape turned off, egui still drops focus on Escape; the trap puts it back.
+    let mut h = harness(|s| {
+        s.alert = true;
+        s.must_answer = true;
+    });
+    open_dialog_by_keyboard(&mut h);
+    key(&mut h, Key::Escape);
+    assert!(h.state().dialog);
+    assert!(focused_label(&h).is_some_and(|l| ["First", "More", "Close"].contains(&l.as_str())), "focus pulled back in: {:?}", focused_label(&h));
 }
 
 // --- nesting: Escape and presses go to the right layer ----------------------------------------------------
@@ -924,4 +1032,540 @@ fn a_frame_with_fifty_nested_popovers_stays_fast() {
         h.step();
         assert_eq!(h.state().open.iter().filter(|o| **o).count(), left);
     }
+}
+
+
+// --- edge cases from the standards review ----------------------------------------------------------------
+
+#[test]
+fn apg_initial_focus_goes_to_the_chosen_element() {
+    // APG: focus the element that fits the task (e.g. the least destructive action).
+    let mut h = harness(|s| s.initial = Some("Close"));
+    // Learn the ids (the dialog content must have been drawn once).
+    open_dialog_by_keyboard(&mut h);
+    key(&mut h, Key::Escape);
+    key(&mut h, Key::Enter);
+    assert_eq!(focused_label(&h).as_deref(), Some("Close"));
+}
+
+#[test]
+fn opening_with_the_mouse_also_moves_focus_in() {
+    let mut h = harness(|_| {});
+    click(&mut h, "Open dialog");
+    assert_eq!(focused_label(&h).as_deref(), Some("First"));
+    click(&mut h, "Close");
+    assert_eq!(focused_label(&h).as_deref(), Some("Open dialog"), "restored after a mouse close too");
+}
+
+#[test]
+fn wcag_2_4_7_restored_focus_is_visible_after_keyboard_use_only() {
+    let mut h = harness(|_| {});
+    open_dialog_by_keyboard(&mut h);
+    key(&mut h, Key::Escape);
+    assert!(h.state().states["Open dialog"].focus_visible, "keyboard user sees where focus went");
+    click(&mut h, "Open dialog");
+    click(&mut h, "Close");
+    assert_eq!(focused_label(&h).as_deref(), Some("Open dialog"));
+    assert!(!h.state().states["Open dialog"].focus_visible, "no ring after mouse use");
+}
+
+#[test]
+fn apg_a_dialog_with_nothing_focusable_takes_focus_itself() {
+    // APG / Radix / React Aria: with no focusable content, the dialog container gets focus, so
+    // the screen reader reads it and keyboard focus isn't left on the page below.
+    let mut h = harness(|s| s.empty_dialog = true);
+    open_dialog_by_keyboard(&mut h);
+    let f = h.ctx.memory(|m| m.focused()).expect("something has focus");
+    let node = h.query_by(|n| n.locate().0 == f.accesskit_id()).expect("a node");
+    assert_eq!(node.accesskit_node().role(), Role::Dialog);
+    key(&mut h, Key::Tab);
+    assert_eq!(h.ctx.memory(|m| m.focused()), Some(f), "Tab stays on it");
+    key(&mut h, Key::Escape);
+    assert!(!h.state().dialog);
+    assert_eq!(focused_label(&h).as_deref(), Some("Open dialog"));
+}
+
+#[test]
+fn react_aria_restore_target_removed_while_open() {
+    let mut h = harness(|_| {});
+    open_dialog_by_keyboard(&mut h);
+    h.state_mut().remove_trigger = true;
+    run(&mut h);
+    key(&mut h, Key::Escape);
+    assert!(!h.state().dialog);
+    assert_eq!(h.ctx.memory(|m| m.focused()), None, "nothing to restore to: focus goes nowhere, no panic");
+    // No pending restore keeps the app repainting.
+    h.run();
+    key(&mut h, Key::Tab);
+    assert_eq!(focused_label(&h).as_deref(), Some("Before"), "Tab starts again from the top");
+}
+
+#[test]
+fn restore_target_disabled_while_open() {
+    let mut h = harness(|_| {});
+    open_dialog_by_keyboard(&mut h);
+    h.state_mut().disable_trigger = true;
+    run(&mut h);
+    key(&mut h, Key::Escape);
+    assert!(!h.state().dialog);
+    assert_ne!(focused_label(&h).as_deref(), Some("Open dialog"), "a disabled button never takes focus");
+    h.run();
+}
+
+fn at_action(h: &mut Harness<'_, S>, label: &str, action: Action) {
+    let node = h.get_by_role_and_label(Role::Button, label).accesskit_node().locate();
+    h.event(Event::AccessKitActionRequest(ActionRequest { action, target_node: node.0, target_tree: node.1, data: None }));
+    run(h);
+    run(h);
+}
+
+#[test]
+fn aria_modal_screen_reader_focus_on_the_page_is_pulled_back_in() {
+    let mut h = harness(|_| {});
+    open_dialog_by_keyboard(&mut h);
+    at_action(&mut h, "Before", Action::Focus);
+    assert!(h.state().dialog);
+    let l = focused_label(&h).unwrap_or_default();
+    assert!(["First", "More", "Close"].contains(&l.as_str()), "focus is back in the dialog, not on {l:?}");
+}
+
+#[test]
+fn aria_modal_screen_reader_click_on_the_page_does_nothing() {
+    // The page below a modal dialog is inert, for assistive technology too (aria-modal, inert).
+    let mut h = harness(|_| {});
+    open_dialog_by_keyboard(&mut h);
+    h.state_mut().pressed.clear();
+    at_action(&mut h, "Before", Action::Click);
+    assert!(!h.state().pressed.contains(&"Before".to_string()), "pressed: {:?}", h.state().pressed);
+    at_action(&mut h, "First", Action::Click);
+    assert!(h.state().pressed.contains(&"First".to_string()), "inside the dialog it works");
+}
+
+
+// --- dismissal: when a press counts (Radix DismissableLayer, Base UI, Floating UI useDismiss) ----------
+
+fn touch_at(h: &mut Harness<'_, S>, pos: Pos2, phase: egui::TouchPhase) {
+    h.event(Event::Touch { device_id: egui::TouchDeviceId(1), id: egui::TouchId(1), phase, pos, force: None });
+}
+
+fn tap_down(h: &mut Harness<'_, S>, pos: Pos2) {
+    touch_at(h, pos, egui::TouchPhase::Start);
+    h.event(Event::PointerMoved(pos));
+    h.event(Event::PointerButton { pos, button: PointerButton::Primary, pressed: true, modifiers: Modifiers::NONE });
+    run(h);
+}
+
+fn tap_up(h: &mut Harness<'_, S>, pos: Pos2) {
+    touch_at(h, pos, egui::TouchPhase::End);
+    h.event(Event::PointerMoved(pos));
+    h.event(Event::PointerButton { pos, button: PointerButton::Primary, pressed: false, modifiers: Modifiers::NONE });
+    run(h);
+}
+
+fn down(h: &mut Harness<'_, S>, pos: Pos2, button: PointerButton) {
+    h.event(Event::PointerMoved(pos));
+    h.event(Event::PointerButton { pos, button, pressed: true, modifiers: Modifiers::NONE });
+    run(h);
+}
+
+fn up(h: &mut Harness<'_, S>, pos: Pos2, button: PointerButton) {
+    h.event(Event::PointerMoved(pos));
+    h.event(Event::PointerButton { pos, button, pressed: false, modifiers: Modifiers::NONE });
+    run(h);
+}
+
+const EMPTY: Pos2 = Pos2::new(460.0, 380.0);
+
+#[test]
+fn radix_a_touch_outside_dismisses_on_the_tap_not_the_touch_down() {
+    let mut h = harness(|_| {});
+    click(&mut h, "Open popover");
+    tap_down(&mut h, EMPTY);
+    assert!(h.state().popover, "a scroll may be starting: not yet");
+    tap_up(&mut h, EMPTY);
+    assert!(!h.state().popover);
+}
+
+#[test]
+fn radix_a_touch_that_comes_back_inside_does_not_dismiss() {
+    let mut h = harness(|_| {});
+    click(&mut h, "Open popover");
+    let p1 = rect(&h, "P1").center();
+    tap_down(&mut h, EMPTY);
+    tap_up(&mut h, p1);
+    assert!(h.state().popover);
+}
+
+#[test]
+fn base_ui_a_modal_backdrop_closes_on_release_not_on_press() {
+    let mut h = harness(|_| {});
+    open_dialog_by_keyboard(&mut h);
+    down(&mut h, EMPTY, PointerButton::Primary);
+    assert!(h.state().dialog, "still open while the button is down");
+    up(&mut h, EMPTY, PointerButton::Primary);
+    assert!(!h.state().dialog);
+    assert_eq!(h.state().dismissals, [("dialog", DismissReason::OutsidePress)]);
+}
+
+#[test]
+fn base_ui_a_drag_from_inside_a_dialog_released_outside_does_not_close_it() {
+    // Selecting text in a dialog and letting go over the backdrop.
+    let mut h = harness(|_| {});
+    open_dialog_by_keyboard(&mut h);
+    let inside = h.get_by_role_and_label(Role::Dialog, "Settings").rect().left_top() + egui::vec2(2.0, 2.0);
+    down(&mut h, inside, PointerButton::Primary);
+    up(&mut h, EMPTY, PointerButton::Primary);
+    assert!(h.state().dialog);
+}
+
+#[test]
+fn a_press_on_the_backdrop_released_inside_the_dialog_does_not_close_it() {
+    let mut h = harness(|_| {});
+    open_dialog_by_keyboard(&mut h);
+    let first = rect(&h, "First").center();
+    down(&mut h, EMPTY, PointerButton::Primary);
+    up(&mut h, first, PointerButton::Primary);
+    assert!(h.state().dialog);
+}
+
+#[test]
+fn a_drag_from_inside_a_popover_released_outside_does_not_close_it() {
+    let mut h = harness(|_| {});
+    click(&mut h, "Open popover");
+    let p1 = rect(&h, "P1").center();
+    down(&mut h, p1, PointerButton::Primary);
+    up(&mut h, EMPTY, PointerButton::Primary);
+    assert!(h.state().popover);
+}
+
+#[test]
+fn radix_a_right_or_middle_press_outside_also_dismisses() {
+    for button in [PointerButton::Secondary, PointerButton::Middle] {
+        let mut h = harness(|_| {});
+        click(&mut h, "Open popover");
+        down(&mut h, EMPTY, button);
+        up(&mut h, EMPTY, button);
+        assert!(!h.state().popover, "{button:?}");
+    }
+}
+
+#[test]
+fn radix_a_page_press_closes_a_dialog_and_its_non_modal_child_together() {
+    // Radix: both layers get the outside press (only a *modal* child dismisses alone, see core).
+    let mut h = harness(|_| {});
+    open_nested(&mut h);
+    click_at(&mut h, EMPTY);
+    assert!(!h.state().nested && !h.state().dialog);
+}
+
+#[test]
+fn floating_ui_a_modal_closed_by_an_outside_press_returns_focus_to_its_trigger() {
+    let mut h = harness(|_| {});
+    open_dialog_by_keyboard(&mut h);
+    click_at(&mut h, EMPTY);
+    assert!(!h.state().dialog);
+    assert_eq!(focused_label(&h).as_deref(), Some("Open dialog"));
+}
+
+#[test]
+fn ariakit_after_an_outside_close_a_reopened_dialog_restores_normally() {
+    let mut h = harness(|_| {});
+    open_dialog_by_keyboard(&mut h);
+    click_at(&mut h, EMPTY);
+    key(&mut h, Key::Enter);
+    assert!(h.state().dialog);
+    key(&mut h, Key::Escape);
+    assert_eq!(focused_label(&h).as_deref(), Some("Open dialog"));
+}
+
+#[test]
+fn floating_ui_presses_on_an_exempt_area_are_not_outside() {
+    // A toast floating above the page: using it must not close a popover (Ariakit persistent
+    // elements, Floating UI third-party elements). Without the exemption it counts as outside.
+    for (exempt, stays_open) in [(true, true), (false, false)] {
+        let mut h = harness(|s| {
+            s.toast = true;
+            s.toast_exempt = exempt;
+        });
+        click(&mut h, "Open popover");
+        click(&mut h, "Toast");
+        assert_eq!(h.state().popover, stays_open, "exempt: {exempt}");
+        assert_eq!(h.state().pressed, ["Toast"]);
+    }
+}
+
+// --- focus: recovery, chains, final focus -------------------------------------------------------------
+
+#[test]
+fn radix_when_the_focused_widget_inside_a_dialog_disappears_focus_stays_inside() {
+    let mut h = harness(|s| s.first_removes_itself = true);
+    open_dialog_by_keyboard(&mut h);
+    assert_eq!(focused_label(&h).as_deref(), Some("First"));
+    key(&mut h, Key::Enter);
+    run(&mut h);
+    assert!(h.state().first_gone);
+    assert!(h.state().dialog);
+    let l = focused_label(&h).unwrap_or_default();
+    assert!(["More", "Close"].contains(&l.as_str()), "focus recovered inside, not on {l:?}");
+}
+
+#[test]
+fn react_aria_a_dialog_opened_from_a_popover_item_restores_to_the_popover_trigger() {
+    // FocusScope "tracks node to restore if the node to restore was removed in another part of
+    // the tree": the item is gone when the dialog closes; focus goes where the popover would
+    // have sent it.
+    let mut h = harness(|s| s.p2_opens_dialog = true);
+    open_popover_by_keyboard(&mut h);
+    key(&mut h, Key::Tab);
+    assert_eq!(focused_label(&h).as_deref(), Some("P2"));
+    key(&mut h, Key::Enter);
+    run(&mut h);
+    assert!(h.state().dialog && !h.state().popover);
+    assert_eq!(focused_label(&h).as_deref(), Some("First"));
+    key(&mut h, Key::Escape);
+    assert_eq!(focused_label(&h).as_deref(), Some("Open popover"));
+}
+
+#[test]
+fn base_ui_final_focus_sends_focus_elsewhere_on_close() {
+    let mut h = harness(|s| s.final_target = Some("After"));
+    open_dialog_by_keyboard(&mut h);
+    key(&mut h, Key::Escape);
+    assert_eq!(focused_label(&h).as_deref(), Some("After"));
+}
+
+#[test]
+fn react_aria_the_tab_trap_skips_disabled_widgets_also_when_wrapping() {
+    let mut h = harness(|s| s.disable_more = true);
+    open_dialog_by_keyboard(&mut h);
+    let mut seen = Vec::new();
+    for _ in 0..4 {
+        key(&mut h, Key::Tab);
+        seen.push(focused_label(&h).unwrap_or_default());
+    }
+    assert_eq!(seen, ["Close", "First", "Close", "First"]);
+    shift_tab(&mut h);
+    assert_eq!(focused_label(&h).as_deref(), Some("Close"));
+}
+
+#[test]
+fn base_ui_a_popover_opened_by_hover_does_not_take_focus() {
+    let mut h = harness(|s| s.popover_no_focus = true);
+    tab_to(&mut h, "Open popover");
+    h.state_mut().popover = true; // opened by hover intent
+    run(&mut h);
+    run(&mut h);
+    assert!(h.state().popover);
+    assert_eq!(focused_label(&h).as_deref(), Some("Open popover"), "focus stays on the trigger");
+    key(&mut h, Key::Escape);
+    assert!(!h.state().popover, "Escape still closes it");
+}
+
+#[test]
+fn react_aria_a_popover_opened_while_nothing_has_focus_tabs_out_safely() {
+    for backwards in [false, true] {
+        let mut h = harness(|_| {});
+        h.state_mut().popover = true;
+        run(&mut h);
+        run(&mut h);
+        assert_eq!(focused_label(&h).as_deref(), Some("P1"));
+        if backwards {
+            shift_tab(&mut h);
+        } else {
+            key(&mut h, Key::Tab);
+            key(&mut h, Key::Tab);
+        }
+        run(&mut h);
+        assert!(!h.state().popover, "tabbed out: closed");
+        h.run();
+    }
+}
+
+#[test]
+fn react_aria_an_overlay_open_on_the_first_frame_closes_cleanly() {
+    let mut h = harness(|s| s.dialog = true);
+    run(&mut h);
+    assert_eq!(focused_label(&h).as_deref(), Some("First"));
+    key(&mut h, Key::Escape);
+    assert!(!h.state().dialog);
+    assert_eq!(h.ctx.memory(|m| m.focused()), None, "nowhere to go back to");
+    key(&mut h, Key::Tab);
+    assert_eq!(focused_label(&h).as_deref(), Some("Before"));
+}
+
+#[test]
+fn base_ui_tab_skips_a_popover_that_is_animating_out() {
+    let mut h = harness(|s| s.popover_anim = 0.25);
+    open_popover_by_keyboard(&mut h);
+    h.run_steps(20);
+    key_once(&mut h, Key::Escape);
+    assert!(!h.state().popover);
+    assert_eq!(focused_label(&h).as_deref(), Some("Open popover"));
+    key_once(&mut h, Key::Tab);
+    assert_eq!(focused_label(&h).as_deref(), Some("After"), "not into the fading popover");
+    h.run_steps(30);
+}
+
+// --- input methods, window focus, vetoes --------------------------------------------------------------
+
+#[test]
+fn floating_ui_escape_during_an_ime_composition_does_not_close_the_dialog() {
+    let mut h = harness(|_| {});
+    open_dialog_by_keyboard(&mut h);
+    h.event(Event::Ime(egui::ImeEvent::Preedit { text: "ka".into(), active_range_chars: None }));
+    run(&mut h);
+    key(&mut h, Key::Escape);
+    assert!(h.state().dialog, "Escape cancelled the composition");
+    h.event(Event::Ime(egui::ImeEvent::Preedit { text: String::new(), active_range_chars: None }));
+    run(&mut h);
+    key(&mut h, Key::Escape);
+    assert!(!h.state().dialog, "after the composition, Escape closes");
+}
+
+#[test]
+fn radix_window_blur_and_refocus_do_not_dismiss_a_popover() {
+    let mut h = harness(|_| {});
+    open_popover_by_keyboard(&mut h);
+    h.event(Event::WindowFocused(false));
+    run(&mut h);
+    h.event(Event::WindowFocused(true));
+    run(&mut h);
+    assert!(h.state().popover);
+    assert!(h.state().dismissals.is_empty());
+}
+
+#[test]
+fn react_aria_focus_returns_inside_a_dialog_after_the_window_comes_back() {
+    let mut h = harness(|_| {});
+    open_dialog_by_keyboard(&mut h);
+    key(&mut h, Key::Tab);
+    h.event(Event::WindowFocused(false));
+    run(&mut h);
+    h.event(Event::WindowFocused(true));
+    run(&mut h);
+    let l = focused_label(&h).unwrap_or_default();
+    assert!(["First", "More", "Close"].contains(&l.as_str()), "{l:?}");
+}
+
+#[test]
+fn ariakit_a_vetoed_dialog_stays_open_for_escape_and_outside_press() {
+    let mut h = harness(|s| s.veto = true);
+    open_dialog_by_keyboard(&mut h);
+    h.state_mut().app_keys.clear();
+    key(&mut h, Key::Escape);
+    click_at(&mut h, EMPTY);
+    assert!(h.state().dialog);
+    assert!(h.state().dismissals.is_empty());
+    assert!(!h.state().app_keys.contains(&Key::Escape), "a vetoed Escape is still the dialog's key");
+    key(&mut h, Key::Tab);
+    key(&mut h, Key::Tab);
+    key(&mut h, Key::Enter); // "Close": the app closes it itself
+    assert!(!h.state().dialog);
+}
+
+// --- modality across several layers -------------------------------------------------------------------
+
+#[test]
+fn ra_two_modals_closed_out_of_order_keep_the_page_inert_until_both_are_gone() {
+    let mut h = harness(|_| {});
+    open_dialog_by_keyboard(&mut h);
+    h.state_mut().second = true;
+    run(&mut h);
+    run(&mut h);
+    assert_eq!(focused_label(&h).as_deref(), Some("S1"));
+    h.state_mut().dialog = false; // the lower one closes first
+    run(&mut h);
+    run(&mut h);
+    assert_eq!(focused_label(&h).as_deref(), Some("S1"), "focus stays in the remaining modal");
+    click(&mut h, "Before");
+    assert!(h.state().pressed.is_empty(), "the page is still inert under the second modal");
+    assert!(!h.state().second, "that press outside closed the second one (on release)");
+    click(&mut h, "Before");
+    assert_eq!(h.state().pressed, ["Before"], "both gone: the page works");
+}
+
+#[test]
+fn radix_wheel_over_the_page_under_a_modal_does_not_scroll_it() {
+    let mut h = harness(|_| {});
+    let over = Pos2::new(30.0, 60.0);
+    h.event(Event::PointerMoved(over));
+    h.event(Event::MouseWheel { unit: egui::MouseWheelUnit::Point, delta: egui::vec2(0.0, -40.0), modifiers: Modifiers::NONE, phase: egui::TouchPhase::Move, source: egui::MouseWheelSource::Wheel });
+    h.run_steps(30);
+    let scrolled = h.state().scroll_offset;
+    assert!(scrolled > 0.0, "the wheel scrolls the page normally ({scrolled})");
+    open_dialog_by_keyboard(&mut h);
+    h.event(Event::PointerMoved(over));
+    h.event(Event::MouseWheel { unit: egui::MouseWheelUnit::Point, delta: egui::vec2(0.0, -40.0), modifiers: Modifiers::NONE, phase: egui::TouchPhase::Move, source: egui::MouseWheelSource::Wheel });
+    h.run_steps(30);
+    assert_eq!(h.state().scroll_offset, scrolled, "inert page: no scrolling");
+}
+
+#[test]
+fn react_aria_live_regions_stay_exposed_and_working_under_a_modal() {
+    let mut h = harness(|_| {});
+    open_dialog_by_keyboard(&mut h);
+    bisque_ui::announce(&h.ctx, "Saved", Politeness::Polite);
+    run(&mut h);
+    run(&mut h);
+    let node = h.get_by_role(Role::Status).accesskit_node();
+    assert!(!node.is_hidden());
+    assert_eq!(node.label().as_deref().map(|l| l.trim_end_matches('\u{a0}')), Some("Saved"));
+}
+
+#[test]
+fn apg_alert_dialog_has_its_message_as_description() {
+    let mut h = harness(|s| s.alert = true);
+    open_dialog_by_keyboard(&mut h);
+    let d = h.get_by_role(Role::AlertDialog).accesskit_node();
+    assert_eq!(d.description().as_deref(), Some("Delete the file? This can't be undone."));
+}
+
+#[test]
+fn apg_the_combobox_button_controls_the_list_while_open() {
+    let mut h = harness(|s| s.combobox = true);
+    open_dialog_by_keyboard(&mut h);
+    h.get_by_role(Role::EditableComboBox).focus();
+    run(&mut h);
+    key(&mut h, Key::ArrowDown);
+    let button = h.get_by_role_and_label(Role::Button, "Show suggestions").accesskit_node();
+    let list = h.get_by_role(Role::ListBox).accesskit_node().locate().0;
+    assert!(button.data().controls().contains(&list));
+}
+
+#[derive(Default)]
+struct Behind {
+    modal: bool,
+    got: u32,
+}
+
+#[test]
+fn aria_modal_screen_reader_actions_on_page_widgets_are_dropped() {
+    // A slider on the page: TalkBack/VoiceOver swipe to increment. Under a modal dialog the
+    // page is inert, so AtActions::read reports nothing for it.
+    let mut h = Harness::new_ui_state(
+        |ui, s: &mut Behind| {
+            let r = ui.allocate_response(egui::vec2(100.0, 20.0), egui::Sense::click());
+            bisque_ui::A11y::new(r.id).role(Role::Slider).label("Volume").numeric(5.0, 0.0, 10.0, None).action(Action::Increment).write(ui.ctx());
+            s.got += AtActions::read(ui.ctx(), r.id).increment;
+            let mut open = s.modal;
+            Overlay::dialog("behind", &mut open).label("Modal").show(ui.ctx(), |ui, _| {
+                Button::new("OK").show(ui, |ui, _| ui.label("OK"));
+            });
+        },
+        Behind::default(),
+    );
+    bisque_ui::install(&h.ctx);
+    h.run();
+    let node = h.get_by_role_and_label(Role::Slider, "Volume").accesskit_node().locate();
+    let inc = |h: &mut Harness<'_, Behind>| {
+        h.event(Event::AccessKitActionRequest(ActionRequest { action: Action::Increment, target_node: node.0, target_tree: node.1, data: None }));
+        h.run();
+    };
+    inc(&mut h);
+    assert_eq!(h.state().got, 1, "works on an ordinary page");
+    h.state_mut().modal = true;
+    h.run();
+    h.run();
+    inc(&mut h);
+    assert_eq!(h.state().got, 1, "dropped under the modal");
 }

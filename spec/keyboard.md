@@ -56,7 +56,7 @@ Right/Up: +step. Left/Down: −step. Page Up/Page Down: ± large step. Home/End:
 Up/Down: ± step. Page Up/Page Down: ± large step. Home/End: min/max. Typing edits; Enter commits.
 
 ### Dialog / Alert dialog 🔜 (2)
-Tab/Shift+Tab: cycle **inside** the dialog (trap). Escape: close (alert dialog: only if it has a cancel action). Focus moves into the dialog on open and returns on close.
+Tab/Shift+Tab: cycle **inside** the dialog (trap). Escape: close (alert dialogs too, as in APG, Radix and React Spectrum; an outside press doesn't close an alert dialog; turn `escape` off for one that must be answered). Focus moves into the dialog on open and returns on close.
 
 ### Popover 🔜 (2)
 Escape: close, focus returns to the trigger. Tab: moves through its content; leaving it closes a non-modal popover.

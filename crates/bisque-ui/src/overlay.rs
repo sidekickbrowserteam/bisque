@@ -71,6 +71,9 @@ pub struct Overlay<'a> {
     trigger: Option<(Id, Rect)>,
     animation: f32,
     initial_focus: Option<Id>,
+    final_focus: Option<Id>,
+    description: Option<String>,
+    prevent: Option<Box<dyn Fn(DismissReason) -> bool + 'a>>,
 }
 
 impl<'a> Overlay<'a> {
@@ -88,6 +91,9 @@ impl<'a> Overlay<'a> {
             trigger: None,
             animation: 0.0,
             initial_focus: None,
+            final_focus: None,
+            description: None,
+            prevent: None,
         }
     }
 
@@ -160,9 +166,31 @@ impl<'a> Overlay<'a> {
         self
     }
 
+    /// Give focus to this widget when it closes, instead of back to where it came from
+    /// (Base UI `finalFocus`, Floating UI `returnFocus`). Only if focus was inside when it closed.
+    pub fn final_focus(mut self, id: Id) -> Self {
+        self.final_focus = Some(id);
+        self
+    }
+
+    /// Its accessible description (`aria-describedby`): the message of an alert dialog (APG
+    /// requires one there), or what a dialog is for.
+    pub fn description(mut self, text: impl Into<String>) -> Self {
+        self.description = Some(text.into());
+        self
+    }
+
+    /// Veto dismissals: return `true` to keep it open (a form with unsaved changes asks first).
+    /// Covers Escape, outside presses and focus leaving; closing it yourself always works.
+    pub fn prevent_dismiss(mut self, prevent: impl Fn(DismissReason) -> bool + 'a) -> Self {
+        self.prevent = Some(Box::new(prevent));
+        self
+    }
+
     /// Show it (call every frame, open or not, so it can animate out and give focus back).
     pub fn show<R>(self, ctx: &Context, content: impl FnOnce(&mut Ui, &OverlayState) -> R) -> OverlayOutput<R> {
-        let Self { id, open, layer: config, focus, role, label, place, trigger, animation, initial_focus } = self;
+        let Self { id, open, layer: config, focus, role, label, place, trigger, animation, initial_focus, final_focus, description, prevent } = self;
+        let vetoed = |reason| prevent.as_ref().is_some_and(|p| p(reason));
         let host = host::host(ctx);
         let layer = LayerId::new(Order::Foreground, id);
         let node_id = id.with("node");
@@ -174,7 +202,7 @@ impl<'a> Overlay<'a> {
             let mut h = lock(&host);
             let frame = h.frame;
             let parent = h.showing.last().copied();
-            if let Some(reason) = h.dismissed.remove(&id).filter(|_| *open) {
+            if let Some(reason) = h.dismissed.remove(&id).filter(|r| *open && !vetoed(*r)) {
                 *open = false;
                 dismissed = Some(reason);
             }
@@ -196,6 +224,10 @@ impl<'a> Overlay<'a> {
                         auto_focus_pending: focus.auto_focus,
                         initial_focus,
                         last_focus: focused,
+                        self_focus: false,
+                        content_id: None,
+                        final_focus,
+                        restore_layer: focused.and_then(|f| layer_of(ctx, f)),
                     },
                 );
             } else if !*open && in_stack {
@@ -215,6 +247,8 @@ impl<'a> Overlay<'a> {
                 r.seen = frame;
                 r.trigger = trigger;
                 r.config = config;
+                r.initial_focus = initial_focus;
+                r.final_focus = final_focus;
             }
         }
 
@@ -252,12 +286,35 @@ impl<'a> Overlay<'a> {
                         if !order.is_empty() {
                             rec2.auto_focus_pending = false;
                             request = rec.initial_focus.filter(|i| order.contains(i)).or(order.first().copied());
+                        } else if let Some(content) = rec.content_id.filter(|_| host::layer_drawn(ctx, layer)) {
+                            // Drawn, and nothing inside takes focus: the dialog itself does (APG;
+                            // Radix and React Aria focus the container), so a screen reader reads it
+                            // and focus isn't left on the page below.
+                            rec2.auto_focus_pending = false;
+                            rec2.self_focus = true;
+                            request = Some(content);
                         }
                     } else if let Some(scope) = rec2.scope.as_mut() {
                         if rec.contain {
-                            // Back to where it was, or the first focusable if it never got in.
-                            request = scope.focus_moved(focused.as_ref(), false).or_else(|| focusables(ctx, layer).first().copied());
-                        } else if changed && config.focus_outside && focused.is_some() && focused != trigger_id {
+                            // Back to where it was; if that widget is gone (it was removed, or became
+                            // disabled), the first focusable inside, or the dialog itself.
+                            request = scope
+                                .focus_moved(focused.as_ref(), false)
+                                .filter(|w| focusables(ctx, layer).contains(w))
+                                .or_else(|| focusables(ctx, layer).first().copied())
+                                .or(rec.content_id.filter(|_| rec.self_focus));
+                            if request.is_none() && rec.content_id.is_some() {
+                                // Nothing focusable is left: the dialog takes focus itself.
+                                rec2.self_focus = true;
+                                request = rec.content_id;
+                            }
+                        } else if changed
+                            && config.focus_outside
+                            && focused.is_some()
+                            && focused != trigger_id
+                            && !focused.and_then(|f| layer_of(ctx, f)).is_some_and(|l| h.exempt_prev.contains(&l) || h.exempt.contains(&l))
+                            && !vetoed(DismissReason::FocusOutside)
+                        {
                             let outside = h.stack.focus_moved(focused.and_then(|f| layer_of(ctx, f)).and_then(|l| {
                                 h.recs.iter().find(|(_, r)| r.layer == l).map(|(id, _)| *id)
                             }));
@@ -279,8 +336,13 @@ impl<'a> Overlay<'a> {
                 *open = false;
                 let mut h = lock(&host);
                 let closed = h.stack.remove(id);
-                // Focus already moved on: nothing to restore.
+                // Focus already moved on: nothing to restore. Remember where it would have gone,
+                // for a dialog opened from inside this popover.
                 for c in &closed {
+                    let back = h.recs.get(c).map(|r| (r.layer, r.scope.as_ref().and_then(|s| s.restore_to().copied()), r.restore_layer));
+                    if let Some((l, t, tl)) = back {
+                        h.remember_closed(l, t, tl);
+                    }
                     if let Some(r) = h.recs.get_mut(c) {
                         r.scope = None;
                     }
@@ -314,6 +376,8 @@ impl<'a> Overlay<'a> {
             h.recs.get(&id).and_then(|r| r.parent).and_then(|p| h.recs.get(&p)).map(|r| r.layer)
         };
         let label_text = label.clone();
+        let self_focus = lock(&host).recs.get(&id).is_some_and(|r| r.self_focus);
+        let mut content_id = None;
         let response = Area::new(id)
             .order(Order::Foreground)
             .fixed_pos(pos)
@@ -324,15 +388,22 @@ impl<'a> Overlay<'a> {
                 if let Some(l) = &label_text {
                     builder = builder.accessibility_label(l.clone());
                 }
+                let description = description.clone();
                 if !*open {
                     // Animating out: inert.
                     builder = builder.disabled();
+                } else if self_focus {
+                    builder = builder.sense(egui::Sense::focusable_noninteractive());
                 }
                 ui.scope_builder(builder, |ui| {
+                    content_id = Some(ui.unique_id());
                     let inner = content(ui, &state);
                     // Bounds too: screen readers highlight and hit-test the dialog by them.
-                    A11y::new(ui.unique_id())
-                        .modal(config.modal && *open)
+                    let mut node = A11y::new(ui.unique_id());
+                    if let Some(d) = description {
+                        node = node.description(d);
+                    }
+                    node.modal(config.modal && *open)
                         .hidden(!*open)
                         .bounds(ui.min_rect())
                         .write(ui.ctx());
@@ -347,6 +418,7 @@ impl<'a> Overlay<'a> {
             }
             if let Some(r) = h.recs.get_mut(&id) {
                 r.rect = response.response.rect;
+                r.content_id = content_id;
             }
         }
         if let Some(parent) = parent_layer {
@@ -354,9 +426,11 @@ impl<'a> Overlay<'a> {
         }
 
         // Escape: the top layer only, and only if its content didn't use the key.
-        if *open && config.escape {
+        // During an IME composition, Escape cancels the composition (Floating UI, Radix).
+        let composing = lock(&host).composing;
+        if *open && config.escape && !composing {
             let top = lock(&host).stack.top() == Some(id);
-            if top && ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape)) {
+            if top && ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape)) && !vetoed(DismissReason::Escape) {
                 *open = false;
                 dismissed = Some(DismissReason::Escape);
                 let mut h = lock(&host);
@@ -394,14 +468,28 @@ fn restore_focus(ctx: &Context, host: &std::sync::Mutex<host::Host>, target: Id)
 /// Close `closed` (the overlay `id` and what was opened from it): returns where focus goes.
 fn close(ctx: &Context, h: &mut host::Host, closed: &[Id], id: Id, focused: Option<Id>) -> Option<Id> {
     let inside = focused.is_some_and(|f| layer_of(ctx, f).is_some_and(|l| closed.iter().any(|c| h.recs.get(c).is_some_and(|r| r.layer == l))));
-    let scope = h.recs.get_mut(&id).and_then(|r| r.scope.take());
+    for c in closed {
+        let back = h.recs.get(c).map(|r| (r.layer, r.scope.as_ref().and_then(|s| s.restore_to().copied()), r.restore_layer));
+        if let Some((l, t, tl)) = back {
+            h.remember_closed(l, t, tl);
+        }
+    }
+    let rec = h.recs.get_mut(&id);
+    let (scope, final_focus, restore_layer) = match rec {
+        Some(r) => (r.scope.take(), r.final_focus, r.restore_layer),
+        None => (None, None, None),
+    };
     for c in closed {
         if *c != id {
             h.recs.remove(c);
         }
     }
     // Escape makes egui drop focus first (focus is then "nowhere", which counts as inside).
-    scope.and_then(|s| s.close(focused.as_ref(), inside || focused.is_none(), |w| widget_exists(ctx, *w)))
+    let target = scope.and_then(|s| s.close(focused.as_ref(), inside || focused.is_none(), |_| true))?;
+    match final_focus {
+        Some(f) if widget_exists(ctx, f) => Some(f),
+        _ => h.resolve_restore(ctx, Some(target), restore_layer),
+    }
 }
 
 /// Register a popup that manages itself (a Combobox list) as a layer opened from the current
@@ -431,6 +519,10 @@ pub(crate) fn passive_layer(ctx: &Context, id: Id, layer: LayerId, rect: Rect) {
             auto_focus_pending: false,
             initial_focus: None,
             last_focus: None,
+            self_focus: false,
+            content_id: None,
+            final_focus: None,
+            restore_layer: None,
         },
     );
     drop(h);

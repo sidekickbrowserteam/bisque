@@ -35,6 +35,14 @@ pub(crate) struct Rec {
     pub initial_focus: Option<Id>,
     /// Focus as last seen, to notice when it moves.
     pub last_focus: Option<Id>,
+    /// Nothing inside can take focus: the container itself is focusable and takes it (APG).
+    pub self_focus: bool,
+    /// The content `Ui`'s id (the dialog node), once drawn.
+    pub content_id: Option<Id>,
+    /// Where focus goes on close instead of where it came from (`Overlay::final_focus`).
+    pub final_focus: Option<Id>,
+    /// The layer focus came from when it opened (to follow the chain if that widget is gone).
+    pub restore_layer: Option<LayerId>,
 }
 
 #[derive(Default)]
@@ -52,9 +60,49 @@ pub(crate) struct Host {
     pub pending_focus: Option<Id>,
     /// The live regions have been in the tree for at least one frame.
     pub regions_ready: bool,
+    /// Overlays that closed recently: their layer, and where their focus went back to (with that
+    /// widget's own layer). Lets a dialog opened from a menu item that is now gone give focus to
+    /// the menu's trigger instead (React Aria FocusScope "node to restore was removed").
+    pub closed: Vec<(LayerId, Option<Id>, Option<LayerId>)>,
+    /// Outside presses waiting for their release: touch (Radix: dismiss on the tap, not the touch
+    /// down) and presses outside a modal layer (Radix/Base UI: the backdrop closes on click).
+    pub pending_outside: Vec<Id>,
+    /// An IME composition is in progress: Escape and Tab belong to the input method.
+    pub composing: bool,
+    /// A finger is down (from its touch-start until its end): the pointer press it makes is a
+    /// touch. Kept across frames, as the platform may deliver the touch and the press apart.
+    pub touching: bool,
+    /// Layers where presses are never "outside" any overlay (toasts, a status bar), this frame
+    /// and last frame.
+    pub exempt: Vec<LayerId>,
+    pub exempt_prev: Vec<LayerId>,
 }
 
 impl Host {
+    /// An overlay closed: remember where its focus went back to.
+    pub fn remember_closed(&mut self, layer: LayerId, restore: Option<Id>, restore_layer: Option<LayerId>) {
+        self.closed.retain(|(l, _, _)| *l != layer);
+        self.closed.push((layer, restore, restore_layer));
+        if self.closed.len() > 32 {
+            self.closed.remove(0);
+        }
+    }
+
+    /// Where focus should go for `target` (from `layer`): `target` if it still exists, else
+    /// where the overlay that held it gave focus back to, and so on.
+    pub fn resolve_restore(&self, ctx: &Context, mut target: Option<Id>, mut layer: Option<LayerId>) -> Option<Id> {
+        for _ in 0..8 {
+            let t = target?;
+            if widget_exists(ctx, t) {
+                return Some(t);
+            }
+            let (_, next, next_layer) = self.closed.iter().rev().find(|(l, _, _)| Some(*l) == layer)?;
+            target = *next;
+            layer = *next_layer;
+        }
+        None
+    }
+
     /// The top-most overlay containing `pos` (its content, or for a non-modal overlay its
     /// trigger), by stack order.
     pub fn hit(&self, pos: egui::Pos2) -> Option<Id> {
@@ -131,9 +179,33 @@ pub(crate) fn focusables(ctx: &Context, layer: LayerId) -> Vec<Id> {
     })
 }
 
+/// Was anything in `layer` drawn visibly last pass? (A new `Area` spends its first frame in an
+/// invisible sizing pass.)
+pub(crate) fn layer_drawn(ctx: &Context, layer: LayerId) -> bool {
+    ctx.viewport(|v| v.prev_pass.widgets.get_layer(layer).any(|w| w.visible))
+}
+
 /// The layer a widget was in (previous pass).
 pub(crate) fn layer_of(ctx: &Context, id: Id) -> Option<LayerId> {
     ctx.viewport(|v| v.prev_pass.widgets.order(id).map(|(layer, _)| layer))
+}
+
+/// May assistive-technology actions on a widget in `layer` act? Not below a modal layer: the
+/// page under a modal dialog is inert for screen readers too (`aria-modal`, `inert`).
+pub fn at_actions_allowed(ctx: &Context, layer: LayerId) -> bool {
+    ctx.memory(|m| m.allows_interaction(layer))
+}
+
+/// Presses on `layer` this frame are never outside an overlay: call every frame for areas that
+/// float above everything and must not close popups when used (toasts, a status bar). Without it
+/// a press on any egui `Area` that isn't an overlay counts as outside (Floating UI "third party
+/// elements", Ariakit persistent elements).
+pub fn keep_overlays_open_on(ctx: &Context, layer: LayerId) {
+    let host = host(ctx);
+    let mut h = lock(&host);
+    if !h.exempt.contains(&layer) {
+        h.exempt.push(layer);
+    }
 }
 
 pub(crate) fn widget_exists(ctx: &Context, id: Id) -> bool {
@@ -164,6 +236,8 @@ impl egui::Plugin for BisquePlugin {
         h.frame += 1;
         h.dismissed.clear();
         h.showing.clear();
+        let exempt = std::mem::take(&mut h.exempt);
+        h.exempt_prev = exempt;
 
         // Overlays not shown last pass are gone: close them (and what was opened from them).
         // Focus given back last frame and then dropped by egui (the trigger was below the closing
@@ -177,20 +251,63 @@ impl egui::Plugin for BisquePlugin {
                 if let Some(rec) = h.recs.remove(&closed) {
                     let inside = focused.is_some_and(|f| layer_of(ctx, f) == Some(rec.layer));
                     if let Some(scope) = rec.scope {
-                        restore = scope.close(focused.as_ref(), inside, |w| widget_exists(ctx, *w)).or(restore);
+                        let back = scope.restore_to().copied();
+                        h.remember_closed(rec.layer, back, rec.restore_layer);
+                        let target = scope.close(focused.as_ref(), inside, |_| true);
+                        restore = h.resolve_restore(ctx, rec.final_focus.or(target), rec.restore_layer).or(restore);
                     }
                 }
             }
             h.recs.remove(&id);
         }
 
-        // Outside presses, decided once for every overlay against last frame's rectangles.
+        // IME composition: Escape cancels the composition, Tab may pick a candidate.
         for event in &input.events {
-            if let Event::PointerButton { pos, pressed: true, .. } = event {
-                let hit = h.hit(*pos);
-                for id in h.stack.press(hit).dismiss {
-                    h.dismissed.entry(id).or_insert(DismissReason::OutsidePress);
+            if let Event::Ime(ime) = event {
+                h.composing = match ime {
+                    egui::ImeEvent::Preedit { text, .. } => !text.is_empty(),
+                    _ => false,
+                };
+            }
+        }
+
+        // Outside presses, decided once for every overlay against last frame's rectangles.
+        // Mouse and pen dismiss non-modal overlays on press (Radix DismissableLayer). Touch waits
+        // for the tap to end (a scroll starting outside must not close anything), and so does a
+        // press outside a modal layer (the backdrop closes on click: a drag that starts on it
+        // and ends inside doesn't). A press that starts inside and ends outside never closes.
+        for event in &input.events {
+            match event {
+                Event::Touch { phase: egui::TouchPhase::Start, .. } => h.touching = true,
+                Event::Touch { phase: egui::TouchPhase::End | egui::TouchPhase::Cancel, .. } => h.touching = false,
+                Event::PointerButton { pos, pressed: true, .. } => {
+                    h.pending_outside.clear();
+                    if ctx.layer_id_at(*pos).is_some_and(|l| h.exempt_prev.contains(&l)) {
+                        continue;
+                    }
+                    let hit = h.hit(*pos);
+                    for id in h.stack.press(hit).dismiss {
+                        let modal = h.recs.get(&id).is_some_and(|r| r.config.modal);
+                        if h.touching || modal {
+                            h.pending_outside.push(id);
+                        } else {
+                            h.dismissed.entry(id).or_insert(DismissReason::OutsidePress);
+                        }
+                    }
                 }
+                Event::PointerButton { pos, pressed: false, .. } => {
+                    let pending = std::mem::take(&mut h.pending_outside);
+                    if pending.is_empty() {
+                        continue;
+                    }
+                    let hit = h.hit(*pos);
+                    let still_outside = h.stack.press(hit).dismiss;
+                    for id in pending.into_iter().filter(|id| still_outside.contains(id)) {
+                        h.dismissed.entry(id).or_insert(DismissReason::OutsidePress);
+                    }
+                }
+                Event::PointerGone | Event::WindowFocused(false) => h.pending_outside.clear(),
+                _ => {}
             }
         }
 
@@ -203,7 +320,7 @@ impl egui::Plugin for BisquePlugin {
             }
             _ => None,
         });
-        if let (Some(backwards), Some(f)) = (tab, focused) {
+        if let (Some(backwards), Some(f), false) = (tab, focused, h.composing) {
             let in_layer = layer_of(ctx, f);
             let owner = h
                 .recs
@@ -217,6 +334,7 @@ impl egui::Plugin for BisquePlugin {
                 let target = rec.scope.as_ref().and_then(|s| s.restore_to().copied()).filter(|t| widget_exists(ctx, *t));
                 if let Some(target) = target.filter(|_| leaving) {
                     restore = Some(target);
+                    h.remember_closed(rec.layer, Some(target), rec.restore_layer);
                     for closed in h.stack.ids().filter(|l| h.descends(*l, id)).collect::<Vec<_>>() {
                         h.dismissed.insert(closed, DismissReason::FocusOutside);
                     }

@@ -313,3 +313,17 @@ fn results_arriving_while_open_are_announced_in_the_locale() {
     run(&mut h);
     assert_eq!(status(&h), "3 Optionen verfügbar.");
 }
+
+#[test]
+fn react_spectrum_home_end_and_page_keys_never_flip_in_rtl() {
+    // Slider tables "(home/end, rtl)" and "(page up/down, rtl)": only Left/Right flip.
+    for tag in ["en", "ar"] {
+        let l = Locale::new(tag);
+        for k in [Key::Home, Key::End, Key::PageUp, Key::PageDown] {
+            for axis in [Axis::X, Axis::Y] {
+                assert_eq!(l.arrow_step(k, axis), None, "{tag} {k:?}: not an arrow, logical already");
+            }
+        }
+        assert_eq!(l.arrow_step(Key::ArrowDown, Axis::Y), Some(Step::Forward), "{tag}");
+    }
+}

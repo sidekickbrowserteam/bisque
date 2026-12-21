@@ -182,13 +182,16 @@ impl A11y {
         self
     }
 
-    /// `aria-posinset` / `aria-setsize`, 1-based position.
+    /// `aria-posinset` / `aria-setsize`, 1-based position. Not written unless
+    /// `1 <= position <= of` (ARIA).
     pub fn position(mut self, position: usize, of: usize) -> Self {
         self.position = Some((position, of));
         self
     }
 
-    /// A numeric value with its range and step (sliders, spin buttons).
+    /// A numeric value with its range and step (sliders, spin buttons). Non-finite numbers are not
+    /// written (a screen reader would say "NaN"), nor a range with `min > max`, nor a step that
+    /// isn't positive.
     pub fn numeric(mut self, value: f64, min: f64, max: f64, step: Option<f64>) -> Self {
         self.numeric = Some((value, min, max, step));
         self
@@ -272,15 +275,19 @@ impl A11y {
         for action in self.actions {
             n.add_action(action);
         }
-        if let Some((position, of)) = self.position {
+        if let Some((position, of)) = self.position.filter(|(p, of)| (1..=*of).contains(p)) {
             n.set_position_in_set(position);
             n.set_size_of_set(of);
         }
         if let Some((value, min, max, step)) = self.numeric {
-            n.set_numeric_value(value);
-            n.set_min_numeric_value(min);
-            n.set_max_numeric_value(max);
-            if let Some(step) = step {
+            if value.is_finite() {
+                n.set_numeric_value(value);
+            }
+            if min.is_finite() && max.is_finite() && min <= max {
+                n.set_min_numeric_value(min);
+                n.set_max_numeric_value(max);
+            }
+            if let Some(step) = step.filter(|s| s.is_finite() && *s > 0.0) {
                 n.set_numeric_value_step(step);
             }
         }
@@ -324,6 +331,10 @@ pub struct AtActions {
 impl AtActions {
     /// Read this frame's requests for `id`.
     pub fn read(ctx: &Context, id: Id) -> Self {
+        // Below a modal layer the widget is inert: its actions are dropped.
+        if crate::host::layer_of(ctx, id).is_some_and(|l| !crate::host::at_actions_allowed(ctx, l)) {
+            return Self::default();
+        }
         ctx.input(|i| {
             let count = |action| i.accesskit_action_requests(id, action).count();
             let mut out = Self {
@@ -356,5 +367,104 @@ impl AtActions {
     /// Did anything arrive?
     pub fn any(&self) -> bool {
         *self != Self::default()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use bisque_core::locale::Direction;
+
+    fn node(a: A11y) -> accesskit::Node {
+        let mut n = accesskit::Node::new(Role::Unknown);
+        a.apply(&mut n);
+        n
+    }
+
+    #[test]
+    fn every_property_lands_on_the_node() {
+        let other = Id::unique("bisque::test::other");
+        let n = node(
+            A11y::new(Id::NULL)
+                .role(Role::Slider)
+                .label("Volume")
+                .description("Output level")
+                .value("5 of 10")
+                .expanded(true)
+                .selected(true)
+                .toggled(Toggled::Mixed)
+                .disabled(true)
+                .hidden(true)
+                .modal(true)
+                .read_only(true)
+                .required(true)
+                .live(Live::Assertive)
+                .language("de")
+                .text_direction(Direction::Rtl)
+                .has_popup(HasPopup::Listbox)
+                .controls(other)
+                .labelled_by(other)
+                .described_by(other)
+                .active_descendant(Some(other))
+                .bounds(Rect::from_min_max(egui::pos2(1.0, 2.0), egui::pos2(3.0, 4.0)))
+                .action(Action::Increment)
+                .position(2, 5)
+                .numeric(5.0, 0.0, 10.0, Some(0.5)),
+        );
+        assert_eq!(n.role(), Role::Slider);
+        assert_eq!(n.label(), Some("Volume"));
+        assert_eq!(n.description(), Some("Output level"));
+        assert_eq!(n.value(), Some("5 of 10"));
+        assert_eq!(n.is_expanded(), Some(true));
+        assert_eq!(n.is_selected(), Some(true));
+        assert_eq!(n.toggled(), Some(Toggled::Mixed));
+        assert!(n.is_disabled() && n.is_hidden() && n.is_modal() && n.is_read_only() && n.is_required());
+        assert_eq!(n.live(), Some(Live::Assertive));
+        assert_eq!(n.language(), Some("de"));
+        assert_eq!(n.text_direction(), Some(accesskit::TextDirection::RightToLeft));
+        assert_eq!(n.has_popup(), Some(HasPopup::Listbox));
+        let o = other.accesskit_id();
+        assert_eq!((n.controls(), n.labelled_by(), n.described_by()), (&[o][..], &[o][..], &[o][..]));
+        assert_eq!(n.active_descendant(), Some(o));
+        assert!(n.bounds().is_some());
+        assert!(n.supports_action(Action::Increment));
+        assert_eq!((n.position_in_set(), n.size_of_set()), (Some(2), Some(5)));
+        assert_eq!((n.numeric_value(), n.min_numeric_value(), n.max_numeric_value(), n.numeric_value_step()), (Some(5.0), Some(0.0), Some(10.0), Some(0.5)));
+    }
+
+    #[test]
+    fn unset_properties_are_left_alone() {
+        let mut n = accesskit::Node::new(Role::Button);
+        n.set_label("Keep");
+        n.set_expanded(false);
+        A11y::new(Id::NULL).description("more").apply(&mut n);
+        assert_eq!((n.role(), n.label(), n.is_expanded()), (Role::Button, Some("Keep"), Some(false)));
+        assert!(!n.is_disabled() && !n.is_hidden());
+    }
+
+    #[test]
+    fn active_descendant_none_clears_it() {
+        let mut n = accesskit::Node::new(Role::ComboBox);
+        n.set_active_descendant(Id::unique("bisque::test::other").accesskit_id());
+        A11y::new(Id::NULL).active_descendant(None).apply(&mut n);
+        assert_eq!(n.active_descendant(), None);
+    }
+
+    #[test]
+    fn aria_invalid_positions_are_not_written() {
+        for (p, of) in [(0, 3), (4, 3), (1, 0)] {
+            let n = node(A11y::new(Id::NULL).position(p, of));
+            assert_eq!((n.position_in_set(), n.size_of_set()), (None, None), "{p} of {of}");
+        }
+        let n = node(A11y::new(Id::NULL).position(3, 3));
+        assert_eq!(n.position_in_set(), Some(3));
+    }
+
+    #[test]
+    fn nonsense_numbers_are_not_written() {
+        let n = node(A11y::new(Id::NULL).numeric(f64::NAN, 10.0, 0.0, Some(-1.0)));
+        assert_eq!((n.numeric_value(), n.min_numeric_value(), n.max_numeric_value(), n.numeric_value_step()), (None, None, None, None));
+        let n = node(A11y::new(Id::NULL).numeric(3.0, f64::NEG_INFINITY, 5.0, Some(f64::INFINITY)));
+        assert_eq!((n.numeric_value(), n.min_numeric_value(), n.numeric_value_step()), (Some(3.0), None, None));
     }
 }

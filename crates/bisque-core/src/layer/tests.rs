@@ -135,16 +135,19 @@ fn a_press_below_a_modal_is_blocked_and_closes_the_modal_if_it_allows() {
 }
 
 #[test]
-fn alert_dialog_ignores_escape_and_outside_press() {
+fn apg_alert_dialog_closes_on_escape_but_not_on_outside_press() {
+    // APG alertdialog uses the modal dialog's keys; Radix AlertDialog prevents only outside
+    // interaction; React Spectrum keeps keyboard dismiss on.
     let s = stack(&[(1, None, LayerConfig::ALERT_DIALOG)]);
-    assert_eq!(s.escape(), None);
+    assert_eq!(s.escape(), Some(1));
     let out = s.press(None);
     assert!(out.dismiss.is_empty() && out.blocked);
 }
 
 #[test]
 fn escape_does_not_fall_through_to_lower_layers() {
-    let s = stack(&[(1, None, LayerConfig::POPUP), (2, None, LayerConfig::ALERT_DIALOG)]);
+    let must_answer = LayerConfig { escape: false, ..LayerConfig::ALERT_DIALOG };
+    let s = stack(&[(1, None, LayerConfig::POPUP), (2, None, must_answer)]);
     assert_eq!(s.escape(), None);
     assert_eq!(LayerStack::<u32>::new().escape(), None);
 }

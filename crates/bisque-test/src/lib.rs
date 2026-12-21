@@ -87,6 +87,9 @@ pub fn tree(root: &AccessKitNode<'_>) -> String {
 /// - The active descendant is not disabled.
 /// - Combobox roles say whether they are expanded.
 /// - Options live inside a listbox; position-in-set never exceeds the set size.
+/// - Dialogs and alert dialogs have a name; an alert dialog has a description, its message
+///   (APG). Only dialogs are modal.
+/// - Live regions are never hidden (their announcements would be silent).
 pub fn lint(root: &AccessKitNode<'_>) -> Vec<String> {
     let mut problems = Vec::new();
     let mut stack = vec![*root];
@@ -123,6 +126,18 @@ pub fn lint(root: &AccessKitNode<'_>) -> Vec<String> {
             if parent.is_none_or(|p| p.role() != Role::ListBox) {
                 problems.push(format!("option outside a listbox: {what}"));
             }
+        }
+        if matches!(role, Role::Dialog | Role::AlertDialog) && !named && !data.is_hidden() {
+            problems.push(format!("dialog without a name: {what}"));
+        }
+        if role == Role::AlertDialog && !data.is_hidden() && data.description().is_none_or(|d| d.trim().is_empty()) && data.described_by().is_empty() {
+            problems.push(format!("alert dialog without a description (its message): {what}"));
+        }
+        if data.is_modal() && !matches!(role, Role::Dialog | Role::AlertDialog) {
+            problems.push(format!("modal on a role that isn't a dialog: {what}"));
+        }
+        if data.live().is_some_and(|l| l != egui::accesskit::Live::Off) && data.is_hidden() {
+            problems.push(format!("hidden live region: {what}"));
         }
         if let (Some(p), Some(n)) = (node.position_in_set(), node.size_of_set()) {
             if p == 0 || p > n {

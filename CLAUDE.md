@@ -27,6 +27,7 @@ Unit tests are not enough. Every step also ships, in the same commit:
 - **Properties/fuzz** (proptest) for every machine's invariants.
 - **Planted bugs**: break the new code on purpose (or stash the fix) and check the new tests fail.
 - A row per requirement in `spec/test-matrix.md`; bugs found are listed in the record.
+- Keep `spec/standards.md` current: every WCAG/ARIA/APG requirement a component touches gets a row with its status and test ID; mine the reference suites in `../bisque-refs` for cases (React Aria, Radix, Base UI, Floating UI, Ariakit, APG tests).
 
 ## Code rules
 - `bisque-core` never depends on egui. Machines are sans-IO: events in, effects out, time passed in.

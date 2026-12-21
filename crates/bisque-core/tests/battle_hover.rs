@@ -478,3 +478,50 @@ fn announcing_is_cheap_even_when_flooded() {
     assert!(elapsed.as_millis() < 500);
     assert!(a.text(Politeness::Polite).len() < 64, "bounded text");
 }
+
+#[test]
+fn floating_ui_a_popup_overlapping_its_trigger_does_not_flicker() {
+    // floating-ui #1910: a popup drawn over part of its trigger. The pointer resting in the
+    // overlap must not open/close/open... every frame.
+    for side in Side::ALL {
+        let reference = Rect::new(100.0, 100.0, 80.0, 30.0);
+        let floating = match side {
+            Side::Bottom => Rect::new(100.0, 120.0, 120.0, 80.0),
+            Side::Top => Rect::new(100.0, 30.0, 120.0, 80.0),
+            Side::Right => Rect::new(170.0, 90.0, 100.0, 60.0),
+            Side::Left => Rect::new(10.0, 90.0, 100.0, 60.0),
+        };
+        let cfg = HoverConfig { open_delay: 0.1, close_delay: 0.1, ..SAFE };
+        let mut s = Sim::new(cfg, reference, floating, side);
+        let overlap = Point::new(
+            (reference.x.max(floating.x) + reference.right().min(floating.right())) / 2.0,
+            (reference.y.max(floating.y) + reference.bottom().min(floating.bottom())) / 2.0,
+        );
+        s.step(overlap, 0.0);
+        s.idle(overlap, 0.5);
+        assert!(s.m.is_open(), "{side:?}");
+        let before = s.effects.len();
+        for _ in 0..240 {
+            s.step(overlap, 1.0 / 120.0);
+        }
+        assert_eq!(s.effects.len(), before, "{side:?}: flickered {:?}", &s.effects[before..]);
+    }
+}
+
+#[test]
+fn floating_ui_the_pointer_leaving_the_window_cancels_a_pending_open() {
+    let reference = Rect::new(0.0, 0.0, 50.0, 20.0);
+    let cfg = HoverConfig { open_delay: 0.5, ..SAFE };
+    let mut s = Sim::new(cfg, reference, Rect::new(0.0, 25.0, 100.0, 100.0), Side::Bottom);
+    s.step(Point::new(10.0, 10.0), 0.0);
+    s.now += 0.1;
+    s.frame(None, false); // pointer gone (left the window)
+    while let Some(d) = s.m.next_deadline() {
+        s.now = d;
+        s.frame(None, false);
+    }
+    s.now += 1.0;
+    s.frame(None, false);
+    assert!(!s.m.is_open());
+    assert!(s.effects.is_empty(), "never opened: {:?}", s.effects);
+}
