@@ -1204,3 +1204,77 @@ file: crates/bisque-ui/src/numberfield.rs
         if enabled && crate::AtActions::read(&ctx, sid).click {
 --- new
         if enabled && false {
+
+## group: phase2-meter
+## about: Phase 2 group 3 step 3: Meter and ProgressBar (0017)
+## tests: -p bisque-ui -p bisque-test --test meter --test every_frame --lib
+
+### meter: NaN is passed through
+file: crates/bisque-ui/src/meter.rs
+--- old
+        let v = if self.value.is_nan() { self.range.min } else { self.value };
+--- new
+        let v = self.value;
+
+### progress: infinity is a value, not indeterminate
+file: crates/bisque-ui/src/meter.rs
+--- old
+        let v = self.value.filter(|v| v.is_finite());
+--- new
+        let v = self.value.filter(|v| !v.is_nan());
+
+### meter: values aren't clamped
+file: crates/bisque-ui/src/meter.rs
+--- old
+    let value = value.map(|v| v.clamp(range.min, range.max));
+--- new
+    let value = value.map(|v| v);
+
+### meter: the fraction of an empty range is NaN
+file: crates/bisque-ui/src/meter.rs
+--- old
+    let fraction = value.map_or(0.0, |v| range.fraction(v));
+--- new
+    let fraction = value.map_or(0.0, |v| (v - range.min) / (range.max - range.min));
+
+### progress: complete one step early
+file: crates/bisque-ui/src/meter.rs
+--- old
+    let complete = role == accesskit::Role::ProgressIndicator && value.is_some_and(|v| v >= range.max);
+--- new
+    let complete = role == accesskit::Role::ProgressIndicator && value.is_some_and(|v| v >= range.max - 0.5);
+
+### meter: a meter can be complete
+file: crates/bisque-ui/src/meter.rs
+--- old
+    let complete = role == accesskit::Role::ProgressIndicator && value.is_some_and(|v| v >= range.max);
+--- new
+    let complete = value.is_some_and(|v| v >= range.max);
+
+### meter: percent text truncates instead of rounding
+file: crates/bisque-ui/src/meter.rs
+--- old
+            format!("{}%", number::format((fraction * 100.0).round(), seps, Some(0), true))
+--- new
+            format!("{}%", number::format((fraction * 100.0).floor(), seps, Some(0), true))
+
+### meter: not read-only to assistive technology
+file: crates/bisque-ui/src/meter.rs
+--- old
+        n.set_read_only();
+--- new
+
+### progress: indeterminate exposes a value of 0
+file: crates/bisque-ui/src/meter.rs
+--- old
+        if let Some(v) = value {
+            n.set_numeric_value(v);
+        }
+--- new
+        n.set_numeric_value(value.unwrap_or(0.0));
+
+### sr: a meter has no role word
+file: crates/bisque-test/src/sr.rs
+--- old
+        Role::Meter => "meter",
+--- new

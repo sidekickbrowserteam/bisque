@@ -2,7 +2,7 @@
 
 - **Date:** 2026-12-21
 - **Phase:** 2, group 3
-- **Status:** steps 1–2 done (numeric core + Slider, NumberField); Meter and ProgressBar next
+- **Status:** done in tests (steps 1–3: numeric core + Slider, NumberField, Meter + ProgressBar); probe checks P17–P19 and the manual screen-reader checklist need a user run
 - **Commits:** see `git log -- docs/changes/0017-*`
 
 ## What
@@ -57,6 +57,18 @@
 - **States:** disabled, and read-only (focusable, unchangeable).
 
 **Probe:** P18, a UIA Spinner with RangeValue, and its buttons through Invoke.
+
+### Step 3: Meter and ProgressBar
+
+- **`Meter`:** a measurement in a known range.
+- **`ProgressBar`:** a task's progress; with no value, it's indeterminate.
+- Both are headless: you give the size and paint from `MeterState` (rect, clamped value, fraction, complete).
+- Values are clamped; an empty range reads 0%.
+- The value text is a locale percentage by default, or your own `format`.
+- Both are read-only to assistive technology (UIA RangeValue `IsReadOnly`) and not focusable.
+- The virtual screen reader now names the `meter` role.
+
+**Probe:** P19.
 
 **Plant fixes from the 0016 full run** (committed separately): a stale screen-reader plant, and dead radio focus code.
 
@@ -143,6 +155,11 @@ The first two fixes apply to the slider's `range` too.
 - A real timing bug: repeats fired a frame late at exact boundaries.
 - Two test mistakes: `type_text` is a paste, not keystrokes; and the clock was read after the press had settled.
 
+**Meter and ProgressBar:**
+- 13 tests ported from APG, React Aria/Spectrum and Base UI.
+- One every-frame accessibility check over NaN, infinite, empty, swapped and NaN ranges.
+- `phase2-meter`: 10 of 10 planted bugs caught. The first run caught 8; the two misses showed gaps in my tests: no meter at its maximum, and no fractional percentage. Both tests were added.
+
 **Planted bugs:** `phase2-numberfield` 20 of 20 caught. The plant for the tolerance bug above is caught by its new unit test. A plant on an unreachable guard was dropped, and the guard became a plain clamp.
 
 **Slider:**
@@ -165,9 +182,10 @@ The first two fixes apply to the slider's `range` too.
 - **egui delivers a burst of key events over several frames.** Commit counting is per frame, not per key: one commit per frame whose keys changed the value.
 
 ## Follow-ups
-- Step 3: Meter and ProgressBar.
+- Meter/ProgressBar: the percentage is always "N%". Some locales space it ("25 %" in French and German), and that would need locale percent patterns.
+- PLAN.md's definition of done also asks for the manual NVDA/VoiceOver/Narrator checklist. It hasn't been run for Phase 2 yet.
 - NumberField: IME composition is not handled specially (the combobox does it). Currency and unit formats are not supported (percent only).
-- The user runs the probe; P13–P18 are new.
+- The user runs the probe; P13–P19 are new.
 
 ## References
 - APG slider, multi-thumb slider (and their regression tests: `slider_slider-multithumb.js`, `slider_slider-temperature.js`)

@@ -61,6 +61,7 @@ pub fn role_name(role: Role) -> Option<&'static str> {
         Role::Heading => "heading",
         Role::Tooltip => "tool tip",
         Role::ProgressIndicator => "progress bar",
+        Role::Meter => "meter",
         Role::Group => "grouping",
         Role::Toolbar => "tool bar",
         Role::Tree => "tree view",
@@ -224,6 +225,7 @@ fn children_presentational(role: Role) -> bool {
             | Role::Tab
             | Role::Slider
             | Role::ProgressIndicator
+            | Role::Meter
             | Role::Image
             | Role::ScrollBar
             | Role::Splitter

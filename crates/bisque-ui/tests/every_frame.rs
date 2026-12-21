@@ -363,3 +363,30 @@ fn a_number_field_is_valid_on_every_frame() {
         }
     }
 }
+
+#[test]
+fn meters_and_progress_bars_are_valid_on_every_frame() {
+    let mut h = Harness::builder().with_size(egui::vec2(400.0, 200.0)).build_ui_state(
+        |ui, v: &mut (f64, Option<f64>, f64, f64)| {
+            bisque_ui::Meter::new("Disk", v.0).range(v.2, v.3).show(ui, egui::vec2(100.0, 8.0), |_, _| {});
+            bisque_ui::ProgressBar::new("Upload", v.1).range(v.2, v.3).show(ui, egui::vec2(100.0, 8.0), |_, _| {});
+        },
+        (25.0, Some(40.0), 0.0, 100.0),
+    );
+    bisque_ui::install(&h.ctx);
+    let cases = [
+        (25.0, Some(40.0), 0.0, 100.0),
+        (f64::NAN, None, 0.0, 100.0),
+        (500.0, Some(f64::INFINITY), 5.0, 5.0),
+        (-3.0, Some(-1.0), 100.0, -100.0),
+        (1.0, Some(1.0), f64::NAN, f64::NEG_INFINITY),
+    ];
+    for (i, c) in cases.into_iter().enumerate() {
+        *h.state_mut() = c;
+        for f in 0..3 {
+            h.step();
+            let problems = bisque_test::Lint::default().check(&h.root().accesskit_node());
+            assert!(problems.is_empty(), "case {i}, frame {f}: {:?}", problems.iter().map(ToString::to_string).collect::<Vec<_>>());
+        }
+    }
+}

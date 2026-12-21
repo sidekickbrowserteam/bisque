@@ -55,6 +55,9 @@ Right/Up: +step, Left/Down: −step, on any orientation; Left/Right swap in RTL,
 ### Number field / Spin button ✅
 Up/Down: ± step. Shift+Up/Down and Page Up/Down: ± a page (a tenth of the range in whole steps when bounded, else 10 steps). Home/End: min/max when there is one, else the caret. Ctrl/Alt+arrow: nothing. Held keys repeat. Typing: keys that can't make a number are refused (a minus only when the minimum allows it); Enter and leaving the field commit (snap to the step, clamp; garbage reverts; empty = no value). Keyboard focus selects the text. Buttons: not Tab stops, step on press, repeat after 400 ms (touch 600) every 60 ms, disabled at the limits. Wheel: only while focused and over it; Ctrl+wheel ignored. AT: Increment, Decrement, SetValue; Click on the buttons.
 
+### Meter / ProgressBar ✅
+No keys: not focusable (APG meter; ARIA progressbar). Read by a screen reader in reading order: name, role, value text (a percentage by default).
+
 ### Dialog / Alert dialog 🔜 (2)
 Tab/Shift+Tab: cycle **inside** the dialog (trap). Escape: close (alert dialogs too, as in APG, Radix and React Spectrum; an outside press doesn't close an alert dialog; turn `escape` off for one that must be answered). Focus moves into the dialog on open and returns on close.
 

@@ -131,6 +131,13 @@ impl eframe::App for Fixture {
                     p.increment(ui, |ui, _| ui.label(" + "));
                 });
             });
+            bisque_ui::ProgressBar::new("Upload", Some(40.0)).show(ui, egui::vec2(200.0, 6.0), |ui, st| {
+                ui.painter().rect_filled(
+                    egui::Rect::from_min_size(st.rect.min, egui::vec2(st.rect.width() * st.fraction as f32, st.rect.height())),
+                    2.0,
+                    ui.visuals().selection.bg_fill,
+                );
+            });
             bisque_ui::Slider::single("Volume", &mut s.volume).show(ui, egui::vec2(200.0, 20.0), |ui, st| {
                 let p = ui.painter();
                 p.line_segment([st.point_at(0.0), st.point_at(1.0)], ui.visuals().widgets.inactive.fg_stroke);

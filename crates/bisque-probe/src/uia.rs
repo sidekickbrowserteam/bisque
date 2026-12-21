@@ -161,6 +161,7 @@ fn control_type_name(ct: UIA_CONTROLTYPE_ID) -> &'static str {
         UIA_SeparatorControlTypeId => "Separator",
         UIA_SliderControlTypeId => "Slider",
         UIA_SpinnerControlTypeId => "Spinner",
+        UIA_ProgressBarControlTypeId => "ProgressBar",
         _ => "element",
     }
 }
@@ -520,6 +521,21 @@ pub fn run(ctx: &egui::Context, shared: &Arc<Mutex<Shared>>, title: &str) -> Vec
                 return Err(format!("role {role:?}, {min}..{max}"));
             }
             Ok("Spinner (spinbutton) 0..10; SetValue(6.7) -> 7; Invoke Increase -> 8".into())
+        })(),
+    );
+
+    check(
+        "P19",
+        "a ProgressBar is a UIA ProgressBar with a read-only RangeValue",
+        (|| {
+            let el = c.find("Upload", UIA_ProgressBarControlTypeId)?;
+            let rv = unsafe { el.GetCurrentPatternAs::<IUIAutomationRangeValuePattern>(UIA_RangeValuePatternId).map_err(e)? };
+            let (v, ro) = unsafe { (rv.CurrentValue().map_err(e)?, rv.CurrentIsReadOnly().map_err(e)?.as_bool()) };
+            let role = string_prop(&el, UIA_AriaRolePropertyId);
+            if v != 40.0 || !ro || role != "progressbar" {
+                return Err(format!("value {v}, read-only {ro}, role {role:?}"));
+            }
+            Ok("ProgressBar (progressbar); Value 40; IsReadOnly".into())
         })(),
     );
 

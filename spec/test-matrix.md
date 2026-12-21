@@ -332,6 +332,7 @@ Run by the user. Results go to `target/probe-report.txt`.
 | P16 | A Separator is a UIA Separator | Core-AAM separator |
 | P17 | A Slider is a UIA Slider with RangeValue (0..100, small 1, large 10); SetValue(40.4) reaches the app as 40 | Core-AAM slider |
 | P18 | A NumberField is a UIA Spinner (`spinbutton`) with RangeValue 0..10; SetValue(6.7) gives 7; Invoke on Increase gives 8 | Core-AAM spinbutton |
+| P19 | A ProgressBar is a UIA ProgressBar (`progressbar`) with RangeValue 40, IsReadOnly | Core-AAM progressbar |
 
 ## Phase 2, group 1: ToggleButton, Switch, Link, RadioGroup (0015)
 
@@ -678,3 +679,24 @@ Planted bugs: group `phase2-values` (21); test-kit driver plants (9).
 | EF6 | A number field is valid on every frame, also with bad values from outside | ours | `a_number_field_is_valid_on_every_frame` |
 
 Planted bugs: group `phase2-numberfield` (20).
+
+### Meter and ProgressBar
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| MT1 | meter: labelled, value, min, max, "25%", read-only, not focusable | APG, RA | `meter_semantics` |
+| MT2 | progress bar: labelled, value, "40%", read-only | RA | `progress_semantics` |
+| MT3 | Indeterminate (none, NaN, ±∞): range, no value, no value text | RA, RAC, BU | `indeterminate_progress_has_a_range_but_no_value` |
+| MT4 | Values outside are clamped; a NaN meter reads its minimum | S1, BU | `values_outside_are_clamped` |
+| MT5 | Custom and negative ranges (−5..5: 0 → 50%) | S1, RAC | `a_custom_range_and_negative_values` |
+| MT6 | An empty range reads 0%, not NaN (also with a non-zero bound) | RAC, BU | `an_empty_range_reads_zero_percent_not_nan` |
+| MT7 | A broken range (swapped, NaN, infinite) is repaired | ours | `a_broken_range_is_repaired` |
+| MT8 | Custom value text; locale grouping in percentages | S1, BU | `custom_value_text_and_locale_percent` |
+| MT9 | Progress complete at or past max; a meter never | BU | `progress_is_complete_at_its_maximum` |
+| MT10 | Neither is a Tab stop | APG | `neither_is_a_tab_stop` |
+| MT11 | The reader says "Disk, meter, 25%", "Upload, progress bar, 40%" in order | NVDA | `screen_reader_reads_them_in_order` |
+| MT12 | 200 frames of changing values stay consistent | ours | `changing_values_every_frame_stays_consistent` |
+| MT13 | The percentage rounds (33.7 → 34%, 2 of 3 → 67%) | RA | `the_percentage_rounds_to_the_nearest_whole` |
+| EF7 | Valid on every frame with NaN, ∞, empty, swapped and NaN ranges | ours | `meters_and_progress_bars_are_valid_on_every_frame` |
+
+Planted bugs: group `phase2-meter` (10).
