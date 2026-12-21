@@ -12,8 +12,9 @@ use bisque_ui::core::position::Placement;
 use bisque_ui::core::toggle::Checked;
 use bisque_ui::wireframe::{self, Wireframe};
 use bisque_ui::{
-    Accordion, Button, ButtonState, Checkbox, Combobox, Dialog, Disclosure, Item, Link, Locale, Meter, MeterState, NumberField, Orientation, Priority,
-    ProgressBar, RadioGroup, Separator, Slider, SliderState, StepperState, Switch, TabState, Tabs, ToastOptions, Toasts, ToggleButton, Toolbar, Tooltip,
+    Accordion, Button, ButtonState, Checkbox, Combobox, Dialog, Disclosure, Item, Link, Locale, MenuButton, MenuButtonState, MenuItemState, Meter, MeterState,
+    NumberField, Orientation, Priority, ProgressBar, RadioGroup, Separator, Slider, SliderState, StepperState, Switch, TabState, Tabs, ToastOptions, Toasts,
+    ToggleButton, Toolbar, Tooltip,
 };
 use egui::{Color32, CornerRadius, Margin, Pos2, RichText, Sense, Stroke, Ui, Vec2};
 
@@ -46,11 +47,13 @@ pub enum Page {
     Toasts,
     /// Combobox.
     Combobox,
+    /// MenuButton, Menu.
+    Menus,
 }
 
 impl Page {
     /// Every page, in sidebar order.
-    pub const ALL: [Page; 13] = [
+    pub const ALL: [Page; 14] = [
         Page::Buttons,
         Page::Choices,
         Page::Radio,
@@ -64,6 +67,7 @@ impl Page {
         Page::Tooltips,
         Page::Toasts,
         Page::Combobox,
+        Page::Menus,
     ];
 
     /// Its name in the sidebar.
@@ -82,6 +86,7 @@ impl Page {
             Page::Tooltips => "Tooltips",
             Page::Toasts => "Toasts",
             Page::Combobox => "Combobox",
+            Page::Menus => "Menus",
         }
     }
 }
@@ -148,6 +153,11 @@ pub struct Gallery {
     // Toasts.
     toasts: Toasts<bool>,
     toast_count: u32,
+    // Menus.
+    word_wrap: bool,
+    line_numbers: bool,
+    zoom: &'static str,
+    sort: &'static str,
     // Combobox.
     fruit: Option<u32>,
     city: Option<u32>,
@@ -201,6 +211,10 @@ impl Default for Gallery {
             name: "Ada".into(),
             toasts: Toasts::new("gallery", 3),
             toast_count: 0,
+            word_wrap: true,
+            line_numbers: false,
+            zoom: "100",
+            sort: "name",
             fruit: None,
             city: Some(2),
             fixed: Some(1),
@@ -289,6 +303,7 @@ impl Gallery {
                         Page::Tooltips => self.tooltips(ui, &mut log),
                         Page::Toasts => self.toasts_page(ui, &mut log),
                         Page::Combobox => self.combobox(ui, &mut log),
+                        Page::Menus => self.menus(ui, &mut log),
                     }
                 });
             });
@@ -896,6 +911,85 @@ impl Gallery {
         });
     }
 
+    fn menus(&mut self, ui: &mut Ui, log: &mut Vec<String>) {
+        cards(ui, |ui| {
+            card(ui, "Menu button", "Enter, Space or Down opens on the first item, Up on the last; a click opens with none. Arrows, Home/End, letters. Press, drag to an item and let go to choose in one move.", |ui| {
+                let out = MenuButton::new("Edit").show(
+                    ui,
+                    |ui, st| menu_trigger_look(ui, st, "Edit"),
+                    |ui, m| {
+                        menu_frame(ui, |ui| {
+                            for (label, disabled) in [("Undo", false), ("Redo", true)] {
+                                if m.item(ui, label, disabled, |ui, st| menu_item_look(ui, st, label, None)).chosen.is_some() {
+                                    log.push(format!("Edit > {label}"));
+                                }
+                            }
+                            m.separator(ui, |ui| {
+                                ui.separator();
+                            });
+                            for (label, keys) in [("Cut", "Ctrl+X"), ("Copy", "Ctrl+C"), ("Paste", "Ctrl+V"), ("Delete", "Del")] {
+                                if m.item(ui, label, false, |ui, st| menu_item_look(ui, st, label, Some(keys))).chosen.is_some() {
+                                    log.push(format!("Edit > {label}"));
+                                }
+                            }
+                        });
+                    },
+                );
+                if let Some(r) = out.dismissed {
+                    log.push(format!("Edit menu dismissed: {r:?}"));
+                }
+            });
+            card(ui, "Checkbox and radio items", "Space changes one and keeps the menu open; Enter or a click changes it and closes.", |ui| {
+                MenuButton::new("View").show(
+                    ui,
+                    |ui, st| menu_trigger_look(ui, st, "View"),
+                    |ui, m| {
+                        menu_frame(ui, |ui| {
+                            for (value, label) in [(&mut self.word_wrap, "Word wrap"), (&mut self.line_numbers, "Line numbers")] {
+                                if m.checkbox(ui, value, label, false, |ui, st| menu_item_look(ui, st, label, None)).chosen.is_some() {
+                                    log.push(format!("{label}: {}", if *value { "on" } else { "off" }));
+                                }
+                            }
+                            m.separator(ui, |ui| {
+                                ui.separator();
+                            });
+                            m.group(ui, "Zoom", |ui, m| {
+                                ui.label(RichText::new("Zoom").weak().small());
+                                for (key, label) in [("75", "75%"), ("100", "100%"), ("150", "150%")] {
+                                    if m.radio(ui, &mut self.zoom, key, label, false, |ui, st| menu_item_look(ui, st, label, None)).chosen.is_some() {
+                                        log.push(format!("Zoom: {label}"));
+                                    }
+                                }
+                            });
+                        });
+                    },
+                );
+                ui.label(
+                    RichText::new(format!("Word wrap {}, line numbers {}, zoom {}%", on_off(self.word_wrap), on_off(self.line_numbers), self.zoom)).weak(),
+                );
+            });
+            card(ui, "Keeps open, no wrap, above", "Choosing doesn't close it; Down stops at the end.", |ui| {
+                MenuButton::new("Sort").keep_open(true).wrap(false).placement(Placement::TOP_START, 4.0).show(
+                    ui,
+                    |ui, st| menu_trigger_look(ui, st, "Sort"),
+                    |ui, m| {
+                        menu_frame(ui, |ui| {
+                            for (key, label) in [("name", "Name"), ("date", "Date modified"), ("size", "Size"), ("kind", "Kind")] {
+                                if m.radio(ui, &mut self.sort, key, label, false, |ui, st| menu_item_look(ui, st, label, None)).chosen.is_some() {
+                                    log.push(format!("Sort by {label}"));
+                                }
+                            }
+                        });
+                    },
+                );
+                ui.label(RichText::new(format!("Sorted by {}", self.sort)).weak());
+            });
+            card(ui, "Disabled", "", |ui| {
+                MenuButton::new("Share").disabled(true).show(ui, |ui, st| menu_trigger_look(ui, st, "Share"), |_, _| ());
+            });
+        });
+    }
+
     fn combobox(&mut self, ui: &mut Ui, log: &mut Vec<String>) {
         let fruits: Vec<Item<u32>> =
             ["Apple", "Apricot", "Banana", "Blueberry", "Cherry", "Grape", "Kiwi", "Lemon", "Mango", "Orange", "Peach", "Pear", "Plum"]
@@ -953,6 +1047,14 @@ fn card(ui: &mut Ui, title: &str, note: &str, add: impl FnOnce(&mut Ui)) {
             add(ui);
         });
     });
+}
+
+fn on_off(on: bool) -> &'static str {
+    if on {
+        "on"
+    } else {
+        "off"
+    }
 }
 
 fn note_close(log: &mut Vec<String>, what: &str, dismissed: Option<bisque_ui::core::layer::DismissReason>, closed: bool) {
@@ -1099,6 +1201,38 @@ fn radio_look(ui: &mut Ui, checked: bool, c: &bisque_ui::ControlState, label: &s
             ui.painter().circle_filled(rect.center(), 4.0, if c.disabled { v.weak_text_color() } else { v.selection.bg_fill });
         }
         ui.label(text(ui, label, c.disabled));
+    });
+}
+
+fn menu_trigger_look(ui: &mut Ui, st: &MenuButtonState, label: &str) {
+    face(ui, st.hovered, st.pressed || st.open, st.focused, st.focus_visible, st.disabled, false)
+        .show(ui, |ui| ui.add(egui::Label::new(text(ui, &format!("{label} v"), st.disabled)).extend()));
+}
+
+fn menu_frame(ui: &mut Ui, add: impl FnOnce(&mut Ui)) {
+    egui::Frame::popup(ui.style()).inner_margin(Margin::same(4)).show(ui, |ui| {
+        ui.set_min_width(180.0);
+        add(ui);
+    });
+}
+
+fn menu_item_look(ui: &mut Ui, st: &MenuItemState, label: &str, shortcut: Option<&str>) {
+    let v = ui.visuals().clone();
+    let fill = if st.highlighted && !st.disabled { v.selection.bg_fill } else { Color32::TRANSPARENT };
+    let stroke = if st.focus_visible { wireframe::stroke(ui, false, true, true, false) } else { Stroke::NONE };
+    egui::Frame::new().inner_margin(Margin::symmetric(8, 4)).corner_radius(3).fill(fill).stroke(stroke).show(ui, |ui| {
+        ui.set_width(170.0);
+        ui.horizontal(|ui| {
+            if let Some(on) = st.checked {
+                ui.add(egui::Label::new(RichText::new(if on { "[x]" } else { "[ ]" }).monospace()).extend());
+            }
+            ui.add(egui::Label::new(text(ui, label, st.disabled)).extend());
+            if let Some(k) = shortcut {
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    ui.label(RichText::new(k).weak().small());
+                });
+            }
+        });
     });
 }
 

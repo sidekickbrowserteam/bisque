@@ -817,3 +817,55 @@ The demo app as an integration test: every component on one screen, the tree lin
 | GA7 | Locale and theme switches on three pages | ours | `theme_and_locale_switch_without_breaking_anything` |
 | GA8 | Random keys and clicks on every page | ours | `random_input_on_every_page_keeps_the_tree_valid` |
 | GA9 | No control under the side panels at 1180, 900, 760 px | ours | `no_control_hides_under_the_side_panels_at_any_width` |
+
+## Phase 2, group 5, step 1: MenuButton and Menu (0020)
+
+Sources: APG Menu Button and Menu (APG), React Aria `useMenuTrigger` / `useMenu` / `useMenuItem` tests (RX), Radix `DropdownMenu` (RS), Base UI `Menu` (BU).
+
+### Menu core (unit + property)
+
+| Id | What | Source | Test |
+|---|---|---|---|
+| MC1 | Keyboard and screen readers open on the first item; pointers on none | RX | `keyboard_and_screen_readers_land_on_the_first_item_pointers_on_none` |
+| MC2 | First/last skip disabled items; none when all are disabled | RX, RS | `targets_skip_disabled_items` |
+| MC3 | Space keeps checkable items open; everything else closes; keep_open wins | APG | `space_keeps_checkable_items_open_and_everything_else_closes` |
+| MC4 | Property: the target is the first/last enabled item, in range | ours | `a_menu_opens_on_its_first_or_last_enabled_item` |
+
+### MenuButton and Menu
+
+| Id | What | Source | Test |
+|---|---|---|---|
+| MN1 | Trigger: haspopup=menu, expanded, controls only while open; the menu is named by it | APG, RX | `the_trigger_says_it_opens_a_menu_and_controls_it_only_while_open` |
+| MN2 | Enter, Space, Down open on the first item; Up on the last | APG, RX | `enter_space_and_down_open_on_the_first_item_and_up_on_the_last` |
+| MN3 | A mouse press opens with no item focused; its release doesn't close; Down/Up enter | RX, RS | `a_mouse_press_opens_with_no_item_focused_and_arrows_then_enter_the_menu` |
+| MN4 | A second click on the trigger closes it | RS, BU | `clicking_the_trigger_again_closes_it` |
+| MN5 | Arrows skip disabled items and wrap; Home/End | APG, RX | `arrows_move_skip_disabled_items_and_wrap_and_home_end_go_to_the_ends` |
+| MN6 | `wrap(false)` stops at the ends | RX, RS | `without_wrap_the_ends_stop` |
+| MN7 | Enter chooses, closes, focus back on the trigger | APG | `enter_chooses_an_item_closes_the_menu_and_focus_returns_to_the_trigger` |
+| MN8 | Space on checkbox/radio items keeps the menu open; Enter closes; Space on an action closes | APG | `space_on_a_checkbox_or_radio_item_keeps_the_menu_open_and_enter_closes_it` |
+| MN9 | A click chooses; a disabled item does nothing | RS, RX | `a_click_chooses_and_a_disabled_item_does_nothing` |
+| MN10 | Press on the trigger, drag, release on an item chooses it | RS, BU | `press_on_the_trigger_drag_to_an_item_and_release_chooses_it` |
+| MN11 | A drag released on a disabled item chooses nothing; then disarmed | ours | `a_drag_released_on_a_disabled_item_or_off_the_menu_chooses_nothing` |
+| MN12 | The pointer moving onto an item focuses it without a ring; disabled items don't | RS, RX | `the_pointer_moving_onto_an_item_makes_it_current_without_a_focus_ring` |
+| MN13 | A menu opening under a resting pointer highlights nothing | RS | `a_menu_opening_under_a_resting_pointer_highlights_nothing` |
+| MN14 | Escape closes, focus back on the trigger; a second Escape passes | APG | `escape_closes_and_returns_focus_to_the_trigger` |
+| MN15 | Tab / Shift+Tab close and move on from the trigger | APG, RX | `tab_closes_the_menu_and_moves_on_as_if_it_followed_its_trigger` |
+| MN16 | Tab from a mouse-opened menu skips its items | ours | `tab_from_a_mouse_opened_menu_skips_its_items` |
+| MN17 | A press outside closes; a press on another menu button switches | RS | `a_press_outside_closes_and_a_press_on_another_menu_button_switches` |
+| MN18 | Typeahead jumps, cycles, skips disabled; Space is part of a search | APG, RX | `typeahead_jumps_cycles_skips_disabled_and_space_is_part_of_a_search` |
+| MN19 | Typeahead from the trigger of a mouse-opened menu | RX | `typeahead_works_from_the_trigger_of_a_mouse_opened_menu` |
+| MN20 | A screen reader's click opens on the first item and chooses items | RX | `a_screen_reader_click_opens_on_the_first_item_and_chooses_items` |
+| MN21 | Roles, positions, set size, checked states, a named group, a separator | APG | `items_have_roles_positions_states_and_groups` |
+| MN22 | A disabled trigger never opens | RX | `a_disabled_trigger_never_opens` |
+| MN23 | `keep_open` menus stay open after choosing | RX | `keep_open_menus_stay_open_after_choosing` |
+| MN24 | The screen reader hears the items and their roles | ours | `the_screen_reader_hears_the_menu_and_each_item` |
+| MN25 | Fifty open/close rounds in five ways leave no overlay behind | ours | `opening_and_closing_fifty_times_in_every_way_leaves_nothing_behind` |
+| MN26 | Holding Down cycles without breaking | ours | `holding_down_cycles_the_menu_without_breaking` |
+| MN27 | 300 random keys and clicks: at most one menu, a valid tree | ours | `mashing_keys_and_clicks_keeps_one_menu_at_most_and_a_valid_tree` |
+| MB1 | Model: 40 random menus × 40 random keys, focus/open/choices match the model | ours | `keys_on_random_menus_match_the_model` |
+| MB2 | Model: typeahead on random menus lands on the enabled item for the letter | ours | `typeahead_on_random_menus_lands_on_an_enabled_item_starting_with_the_letter` |
+| MB3 | Model: random pointer sweeps focus only enabled items; leaving keeps focus | ours | `pointer_sweeps_over_random_menus_focus_only_enabled_items` |
+| EF9 | Every way of opening, moving and closing a menu is valid on every frame | ours | `menus_are_valid_on_every_frame` |
+| GA10 | The gallery's menus page: open, choose, log | ours | `the_menus_page_opens_and_chooses` |
+
+Planted bugs: group `phase2-menu` (33).

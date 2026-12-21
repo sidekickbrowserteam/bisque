@@ -478,3 +478,72 @@ fn dialogs_popovers_tooltips_and_toasts_are_valid_on_every_frame() {
         check(&h, "tooltip gone", f);
     }
 }
+
+#[test]
+fn menus_are_valid_on_every_frame() {
+    // EF9: every way of opening, moving in and closing a menu, linted on every single frame
+    // (the first frame of the menu is egui's invisible sizing pass: the trigger must not
+    // point `controls` at it).
+    struct M {
+        check: bool,
+        zoom: u8,
+    }
+    let mut h = Harness::builder().with_size(egui::vec2(500.0, 360.0)).with_step_dt(1.0 / 60.0).build_ui_state(
+        |ui, m: &mut M| {
+            ui.horizontal(|ui| {
+                bisque_ui::MenuButton::new("File").show(
+                    ui,
+                    |ui, _| {
+                        ui.label("File");
+                    },
+                    |ui, p| {
+                        p.item(ui, "New", false, |ui, _| ui.label("New"));
+                        p.item(ui, "Open", true, |ui, _| ui.label("Open"));
+                        p.separator(ui, |ui| {
+                            ui.separator();
+                        });
+                        p.checkbox(ui, &mut m.check, "Autosave", false, |ui, _| ui.label("Autosave"));
+                        p.group(ui, "Zoom", |ui, p| {
+                            for (k, l) in [(1u8, "Small"), (2, "Large")] {
+                                p.radio(ui, &mut m.zoom, k, l, false, |ui, _| ui.label(l));
+                            }
+                        });
+                    },
+                );
+                bisque_ui::Button::new("After").show(ui, |ui, _| ui.label("After"));
+            });
+        },
+        M { check: false, zoom: 1 },
+    );
+    bisque_ui::install(&h.ctx);
+    let check = |h: &Harness<'_, M>, what: &str, f: usize| {
+        let problems = bisque_test::Lint::default().check(&h.root().accesskit_node());
+        assert!(problems.is_empty(), "{what}, frame {f}: {:?}", problems.iter().map(ToString::to_string).collect::<Vec<_>>());
+    };
+    let run = |h: &mut Harness<'_, M>, what: &str| {
+        for f in 0..8 {
+            h.step();
+            check(h, what, f);
+        }
+    };
+    run(&mut h, "start");
+    h.get_by_label("File").focus();
+    run(&mut h, "focus");
+    for key in [Key::Enter, Key::ArrowDown, Key::ArrowDown, Key::Space, Key::ArrowUp, Key::End, Key::Home, Key::Escape, Key::ArrowUp, Key::Tab] {
+        h.key_press(key);
+        run(&mut h, &format!("{key:?}"));
+    }
+    let file = h.get_by_label("File").rect().center();
+    h.event(Event::PointerButton { pos: file, button: PointerButton::Primary, pressed: true, modifiers: Modifiers::NONE });
+    run(&mut h, "mouse down opens");
+    let new = h.get_by_label("New").rect().center();
+    h.event(Event::PointerMoved(new));
+    run(&mut h, "drag onto New");
+    h.event(Event::PointerButton { pos: new, button: PointerButton::Primary, pressed: false, modifiers: Modifiers::NONE });
+    run(&mut h, "release chooses");
+    let (target_node, target_tree) = h.get_by_label("File").accesskit_node().locate();
+    h.event(Event::AccessKitActionRequest(ActionRequest { action: Action::Click, target_node, target_tree, data: None }));
+    run(&mut h, "screen reader opens");
+    h.key_press(Key::Escape);
+    run(&mut h, "closed");
+}

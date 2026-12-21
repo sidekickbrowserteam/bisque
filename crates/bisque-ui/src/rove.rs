@@ -55,16 +55,31 @@ pub(crate) fn focused_in(ctx: &Context, entries: &[Entry]) -> Option<usize> {
 
 /// Start a scope. `preferred` is a position in the previous frame's items.
 pub(crate) fn push(ctx: &Context, scope: Id, orientation: Orientation, preferred: impl FnOnce(&[Entry]) -> Option<usize>) {
+    push_with(ctx, scope, orientation, preferred, true);
+}
+
+/// Start a scope where only the focused item is a Tab stop (a menu: Tab from its trigger must
+/// not land in it, and Tab from an item leaves it). `push` with `default_stop: false`.
+pub(crate) fn push_focused_only(ctx: &Context, scope: Id, orientation: Orientation) {
+    push_with(ctx, scope, orientation, |_| None, false);
+}
+
+fn push_with(ctx: &Context, scope: Id, orientation: Orientation, preferred: impl FnOnce(&[Entry]) -> Option<usize>, default_stop: bool) {
     let prev = previous(ctx, scope);
     let focused = ctx.memory(|m| m.focused());
     let stop = if prev.is_empty() {
         None
     } else {
         let at = focused_in(ctx, &prev);
-        let pref = preferred(&prev);
-        roving::tab_stop(prev.len(), at, pref, |i| prev[i].disabled)
+        if default_stop {
+            let pref = preferred(&prev);
+            roving::tab_stop(prev.len(), at, pref, |i| prev[i].disabled)
+        } else {
+            at.filter(|&i| !prev[i].disabled)
+        }
     };
-    let frame = Frame { scope, orientation, stop, begun: 0, stop_given: false, focused, entries: Vec::new() };
+    // Without a default stop, "nothing chosen" means no stop at all.
+    let frame = Frame { scope, orientation, stop, begun: 0, stop_given: !default_stop, focused, entries: Vec::new() };
     with_stack(ctx, |s| s.push(Some(frame)));
 }
 

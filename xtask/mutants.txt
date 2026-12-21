@@ -1523,3 +1523,240 @@ file: crates/bisque-core/src/tooltip.rs
 --- new
         if entered_focus || f.focus_visible {
             return self.set(true);
+
+## group: phase2-menu
+## about: Phase 2 group 5 step 1: MenuButton and Menu (0020)
+## tests: -p bisque-ui -p bisque-core --test menu --test battle_menu --test every_frame --test battle_overlays --lib
+
+### menu core: a screen reader's click opens with no item focused
+file: crates/bisque-core/src/menu.rs
+--- old
+            PointerType::Keyboard | PointerType::Virtual => FocusStrategy::First,
+            PointerType::Mouse | PointerType::Pen | PointerType::Touch => FocusStrategy::None,
+--- new
+            PointerType::Keyboard => FocusStrategy::First,
+            PointerType::Virtual | PointerType::Mouse | PointerType::Pen | PointerType::Touch => FocusStrategy::None,
+
+### menu core: Space on a checkbox item closes the menu
+file: crates/bisque-core/src/menu.rs
+--- old
+    !(by_space && kind != ItemKind::Action)
+--- new
+    let _ = (by_space, kind);
+    true
+
+### menu core: keep_open is ignored
+file: crates/bisque-core/src/menu.rs
+--- old
+    if keep_open {
+        return false;
+    }
+--- new
+
+### menu: the trigger doesn't say it opens a menu
+file: crates/bisque-ui/src/menu.rs
+--- old
+            n.set_has_popup(accesskit::HasPopup::Menu);
+--- new
+
+### menu: the trigger never says it is expanded
+file: crates/bisque-ui/src/menu.rs
+--- old
+            n.set_expanded(open);
+--- new
+            n.set_expanded(false);
+
+### menu: the trigger doesn't control the menu
+file: crates/bisque-ui/src/menu.rs
+--- old
+                n.push_controlled(c.accesskit_id());
+--- new
+                let _ = c;
+
+### menu: the menu has no name
+file: crates/bisque-ui/src/menu.rs
+--- old
+            .label(label.clone())
+--- new
+
+### menu: a mouse press focuses the first item
+file: crates/bisque-ui/src/menu.rs
+--- old
+                m.pending = open.then_some(FocusStrategy::None);
+--- new
+                m.pending = open.then_some(FocusStrategy::First);
+
+### menu: the release of the opening click closes it again
+file: crates/bisque-ui/src/menu.rs
+--- old
+            } else if let Some(how) = shown.activated.filter(|p| !matches!(p, PointerType::Mouse | PointerType::Pen)) {
+--- new
+            } else if let Some(how) = shown.activated {
+
+### menu: Up on the trigger opens on the first item
+file: crates/bisque-ui/src/menu.rs
+--- old
+                for (key, strategy) in [(Key::ArrowDown, FocusStrategy::First), (Key::ArrowUp, FocusStrategy::Last)] {
+--- new
+                for (key, strategy) in [(Key::ArrowDown, FocusStrategy::First), (Key::ArrowUp, FocusStrategy::First)] {
+
+### menu: Down on the trigger doesn't open it
+file: crates/bisque-ui/src/menu.rs
+--- old
+                for (key, strategy) in [(Key::ArrowDown, FocusStrategy::First), (Key::ArrowUp, FocusStrategy::Last)] {
+--- new
+                for (key, strategy) in [(Key::ArrowUp, FocusStrategy::Last)] {
+
+### menu: wrap(false) still wraps
+file: crates/bisque-ui/src/menu.rs
+--- old
+                let rover = Roving { orientation: Orientation::Vertical, wrap: if wrap { Wrap::Wrap } else { Wrap::Stop }, direction: crate::locale(&ctx).dir() };
+--- new
+                let rover = Roving { orientation: Orientation::Vertical, wrap: Wrap::Wrap, direction: crate::locale(&ctx).dir() };
+
+### menu: arrows don't move in the menu
+file: crates/bisque-ui/src/menu.rs
+--- old
+                if let Some(t) = rove::navigate(&ctx, &entries, rover) {
+                    ctx.memory_mut(|mm| mm.request_focus(entries[t].focus));
+--- new
+                if let Some(t) = rove::navigate(&ctx, &entries, rover).filter(|_| false) {
+                    ctx.memory_mut(|mm| mm.request_focus(entries[t].focus));
+
+### menu: the opening focus strategy is never applied
+file: crates/bisque-ui/src/menu.rs
+--- old
+                    if let Some(t) = strategy.target(entries.len(), |i| entries[i].disabled) {
+--- new
+                    if let Some(t) = strategy.target(entries.len(), |i| entries[i].disabled).filter(|_| false) {
+
+### menu: the opening strategy may land on a disabled item
+file: crates/bisque-ui/src/menu.rs
+--- old
+                    if let Some(t) = strategy.target(entries.len(), |i| entries[i].disabled) {
+--- new
+                    if let Some(t) = strategy.target(entries.len(), |_| false) {
+
+### menu: a release never disarms the drag
+file: crates/bisque-ui/src/menu.rs
+--- old
+        if ctx.input(|i| i.pointer.any_released()) {
+            m.armed = false;
+        }
+--- new
+
+### menu: choosing an item doesn't close the menu
+file: crates/bisque-ui/src/menu.rs
+--- old
+        if close && open {
+--- new
+        if false && close && open {
+
+### menu: typeahead from the trigger is ignored
+file: crates/bisque-ui/src/menu.rs
+--- old
+                let typing_from = focus_in_menu.map(Some).or(response.has_focus().then_some(None));
+--- new
+                let typing_from = focus_in_menu.map(Some);
+
+### menu: Space in a search chooses the item
+file: crates/bisque-ui/src/menu.rs
+--- old
+                ctx.input_mut(|i| i.events.retain(|e| !matches!(e, Event::Key { key: Key::Space, pressed: true, .. })));
+--- new
+
+### menu: typeahead lands on disabled items
+file: crates/bisque-ui/src/menu.rs
+--- old
+        if let Some(i) = t.type_char(ch, now, at, prev.len(), |i| labels[i].as_str(), |i| prev[i].disabled) {
+--- new
+        if let Some(i) = t.type_char(ch, now, at, prev.len(), |i| labels[i].as_str(), |_| false) {
+
+### menu: the first item is a Tab stop while the trigger has focus
+file: crates/bisque-ui/src/menu.rs
+--- old
+                rove::push_focused_only(&ctx, scope, Orientation::Vertical);
+--- new
+                rove::push(&ctx, scope, Orientation::Vertical, |_| None);
+
+### menu: a release over an item chooses it without a press
+file: crates/bisque-ui/src/menu.rs
+--- old
+        if chosen.is_none() && enabled && self.armed && over && ctx.input(|i| i.pointer.primary_released()) {
+--- new
+        if chosen.is_none() && enabled && over && ctx.input(|i| i.pointer.primary_released()) {
+
+### menu: press-drag-release doesn't choose
+file: crates/bisque-ui/src/menu.rs
+--- old
+        if chosen.is_none() && enabled && self.armed && over && ctx.input(|i| i.pointer.primary_released()) {
+--- new
+        if chosen.is_none() && enabled && self.armed && over && ctx.input(|i| i.pointer.primary_released()) && false {
+
+### menu: the pointer resting where the menu opens focuses an item
+file: crates/bisque-ui/src/menu.rs
+--- old
+        if enabled && over && !response.has_focus() && ctx.input(|i| i.pointer.delta() != Vec2::ZERO && !i.any_touches()) {
+--- new
+        if enabled && over && !response.has_focus() && ctx.input(|i| !i.any_touches()) {
+
+### menu: the pointer moving onto an item doesn't focus it
+file: crates/bisque-ui/src/menu.rs
+--- old
+        if enabled && over && !response.has_focus() && ctx.input(|i| i.pointer.delta() != Vec2::ZERO && !i.any_touches()) {
+--- new
+        if false && enabled && over && !response.has_focus() && ctx.input(|i| i.pointer.delta() != Vec2::ZERO && !i.any_touches()) {
+
+### menu: Space isn't told apart from Enter
+file: crates/bisque-ui/src/menu.rs
+--- old
+            let by_space = how == PointerType::Keyboard && ctx.input(|i| i.key_released(Key::Space));
+--- new
+            let by_space = how == PointerType::Keyboard;
+
+### menu: a checkbox item has the plain item role
+file: crates/bisque-ui/src/menu.rs
+--- old
+            ItemKind::Checkbox => Role::MenuItemCheckBox,
+--- new
+            ItemKind::Checkbox => Role::MenuItem,
+
+### menu: checkable items don't say whether they are checked
+file: crates/bisque-ui/src/menu.rs
+--- old
+                n.set_toggled(if c { accesskit::Toggled::True } else { accesskit::Toggled::False });
+--- new
+                let _ = c;
+
+### menu: positions start at zero
+file: crates/bisque-ui/src/menu.rs
+--- old
+            n.set_position_in_set(index + 1);
+--- new
+            n.set_position_in_set(index);
+
+### menu: the set size counts only the items so far
+file: crates/bisque-ui/src/menu.rs
+--- old
+                let mut parts = MenuParts { ctx: ctx.clone(), labels: Vec::new(), close: false, keep_open, armed: m.armed, count: prev.len(), index: 0 };
+--- new
+                let mut parts = MenuParts { ctx: ctx.clone(), labels: Vec::new(), close: false, keep_open, armed: m.armed, count: 0, index: 0 };
+
+### menu: a group isn't a group
+file: crates/bisque-ui/src/menu.rs
+--- old
+        let builder = UiBuilder::new().id_salt(("bisque::menu-group", &label)).accessibility_role(Role::Group).accessibility_label(label);
+--- new
+        let builder = UiBuilder::new().id_salt(("bisque::menu-group", &label)).accessibility_label(label);
+
+### menu: a checkbox item doesn't toggle its value
+file: crates/bisque-ui/src/menu.rs
+--- old
+            *checked = !*checked;
+--- new
+
+### menu: a radio item doesn't set its value
+file: crates/bisque-ui/src/menu.rs
+--- old
+            *value = key;
+--- new

@@ -203,3 +203,29 @@ fn no_control_hides_under_the_side_panels_at_any_width() {
         }
     }
 }
+
+#[test]
+fn the_menus_page_opens_and_chooses() {
+    let mut u = user();
+    go(&mut u, Page::Menus);
+    u.tab_to("Edit");
+    u.key(Key::Enter);
+    u.settle();
+    assert_eq!(u.focused().as_deref(), Some("Undo"));
+    u.key(Key::ArrowDown);
+    assert_eq!(u.focused().as_deref(), Some("Cut"), "Redo is disabled");
+    u.key(Key::Enter);
+    u.settle();
+    assert!(u.query_by_role(Role::Menu).is_none());
+    assert_eq!(u.focused().as_deref(), Some("Edit"));
+    // Space on a checkbox item keeps the View menu open.
+    u.tab_to("View");
+    u.key(Key::Enter);
+    u.settle();
+    u.key(Key::Space);
+    u.settle();
+    assert!(u.query_by_role(Role::Menu).is_some());
+    u.key(Key::Escape);
+    u.settle();
+    assert!(u.query_by_role(Role::Menu).is_none());
+}

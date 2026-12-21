@@ -20,6 +20,7 @@ pub mod geometry;
 pub mod hover;
 pub mod layer;
 pub mod locale;
+pub mod menu;
 pub mod modality;
 pub mod navigation;
 pub mod number;

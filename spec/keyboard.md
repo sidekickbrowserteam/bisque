@@ -15,10 +15,10 @@ Status: ✅ done and tested · 🔜 planned (phase)
 | Focus ring | Shown after keyboard or assistive-technology input, hidden after a pointer press. | ✅ |
 | Escape | Closes the top-most open layer only (popup, menu, dialog); otherwise passes through. Never drops focus from a control. | ✅ Combobox, Button, Checkbox · ✅ core layer stack (`layer`) · 🔜 egui wiring (1, step 5) |
 | Return focus | Closing a popup/menu/dialog returns focus to what opened it. | ✅ core (`focus_scope`) · 🔜 egui wiring (1, step 5) |
-| Disabled items in composites | Stay focusable/discoverable where APG says so (menu items, tabs, options); never activate. | ✅ Combobox options (skipped by arrows, as React Aria) · 🔜 others |
+| Disabled items in composites | Stay discoverable (in the tree, marked disabled); never activate. APG lets menu items, tabs and options stay focusable; egui can't focus a disabled widget, so arrows skip them, as React Aria and Radix do. | ✅ Combobox options, menu items, tabs (skipped by arrows) |
 | Key repeat | Never activates repeatedly; navigation keys may repeat. | ✅ |
 | RTL | Left/Right swap along rows in right-to-left layouts (`Locale::arrow_step`); Up/Down, Home/End never swap; "into" (open submenu, expand) is `inline_end`: Right in LTR, Left in RTL. | ✅ core + ui (0010); used by Phase 2 widgets |
-| Typeahead | In lists, menus, trees and selects, typing letters moves to the next item starting with them (1 s buffer, same letter cycles). | ✅ core (`typeahead`) · 🔜 wired per component (2) |
+| Typeahead | In lists, menus, trees and selects, typing letters moves to the next item starting with them (1 s buffer, same letter cycles). | ✅ core (`typeahead`) · ✅ Menu · 🔜 other components (2) |
 
 ## Per component
 
@@ -67,9 +67,10 @@ Enter/Space on the trigger: toggle (a press on the trigger while open closes it)
 ### Tooltip ✅
 Shown at once when keyboard focus arrives on its trigger (not on focus from a click), and after 600 ms of hover (at once within 400 ms of another tooltip). Escape: hide it without moving focus; the Escape goes no further (a dialog around it stays open). Activating the trigger (click, Enter, Space) hides it. Hidden by Escape or a press, it stays hidden until the pointer and focus leave. Hoverable: the pointer can cross to it (WCAG 1.4.13). Touch never shows it. One at a time. Never focusable.
 
-### Menu button / Menu / Submenu 🔜 (2)
-On the button: Enter, Space, Down: open, focus first item. Up: open, focus last item.
-In the menu: Down/Up: next/previous item (wraps). Home/End: first/last. Enter, Space: activate (checkbox/radio items toggle and may stay open). Right: open submenu, Left: close submenu (swapped in RTL: `inline_end`/`inline_start`). Escape: close, focus returns to the button. Tab: close the menu and move on. Typeahead.
+### Menu button / Menu ✅ · Submenu 🔜 (2, group 5 step 2)
+On the button: Enter, Space, Down: open, focus the first item. Up: open, focus the last item. A mouse press opens at once with no item focused (focus stays on the button; Down/Up then go to the first/last item, letters search); pressing again closes. Press, drag onto an item and release: chooses it. A touch opens on release.
+In the menu: Down/Up: next/previous item (wraps by default; `wrap(false)` stops). Home/End: first/last. Disabled items are skipped by keys and typeahead, as in React Aria and Radix (egui can't focus a disabled widget), and stay in the tree for screen readers. Letters: typeahead (1 s; same letter cycles; Space is part of a search in progress). The pointer moving onto an item focuses it, without a ring. Enter, a click or a screen reader's click: choose, close, focus back on the button. Space: the same, except that checkbox and radio items change and the menu stays open (APG). Escape: close, focus back on the button. Tab / Shift+Tab: close, and move on as if the menu followed its button. A press outside: close.
+Submenus (next step): Right opens, Left closes (swapped in RTL: `inline_end`/`inline_start`).
 
 ### Menubar 🔜 (2)
 Left/Right: previous/next menu. Down: open the menu. Plus everything under Menu.

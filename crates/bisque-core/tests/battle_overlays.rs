@@ -1,4 +1,4 @@
-//! Property and model tests for the toast queue and the tooltip machine (0018). Any number of
+//! Property and model tests for the toast queue, the tooltip machine (0018) and menu focus (0020). Any number of
 //! cases with `PROPTEST_CASES`.
 
 use bisque_core::toast::{ToastQueue, MIN_TIMEOUT};
@@ -146,6 +146,29 @@ proptest! {
             if change == Some(TooltipChange::Opened) && !f.focus_visible && !f.warm {
                 let since = hovered_since.unwrap_or(now);
                 prop_assert!(now - since >= config.delay - 1e-6, "opened by hover after {} s", now - since);
+            }
+        }
+    }
+}
+
+proptest! {
+    #![proptest_config(ProptestConfig { cases: cases(), ..ProptestConfig::default() })]
+
+    /// A menu opens on its first or last enabled item, or on none when every item is disabled
+    /// or the pointer opened it; the target is always an enabled item in range.
+    #[test]
+    fn a_menu_opens_on_its_first_or_last_enabled_item(disabled in proptest::collection::vec(any::<bool>(), 0..20)) {
+        use bisque_core::menu::FocusStrategy;
+        let len = disabled.len();
+        let is_disabled = |i: usize| disabled[i];
+        let first = (0..len).find(|&i| !disabled[i]);
+        let last = (0..len).rev().find(|&i| !disabled[i]);
+        prop_assert_eq!(FocusStrategy::First.target(len, is_disabled), first);
+        prop_assert_eq!(FocusStrategy::Last.target(len, is_disabled), last);
+        prop_assert_eq!(FocusStrategy::None.target(len, is_disabled), None);
+        for s in [FocusStrategy::First, FocusStrategy::Last] {
+            if let Some(t) = s.target(len, is_disabled) {
+                prop_assert!(t < len && !disabled[t]);
             }
         }
     }
