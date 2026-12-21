@@ -41,7 +41,8 @@ impl Region {
             return String::new();
         }
         let mut text = self.batch.join(" ");
-        if self.revision % 2 == 1 {
+        // The first announcement is clean text; every second one carries the marker.
+        if self.revision.is_multiple_of(2) {
             text.push('\u{a0}');
         }
         text

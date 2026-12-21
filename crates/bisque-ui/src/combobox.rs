@@ -114,7 +114,6 @@ pub struct ComboboxOutput<K> {
 #[derive(Clone, Default)]
 struct Memory {
     popup_rect: Option<Rect>,
-    announcement: String,
     /// An input method (IME) composition is in progress: its keys aren't ours.
     composing: bool,
     /// The list's scroll offset last frame (to scroll a row into view without laying it out).
@@ -209,7 +208,6 @@ where
         let input_id = id.with("input");
         let listbox_id = id.with("listbox");
         let trigger_id = id.with("trigger");
-        let status_id = id.with("status");
         let memory_id = id.with("memory");
         let disabled = self.disabled || !ui.is_enabled();
 
@@ -225,6 +223,7 @@ where
             ..Props::new(self.items, selected_before.as_ref())
         };
         let mut fx: Vec<Effect<K>> = Vec::new();
+        let mut announcements: Vec<String> = Vec::new();
         m.sync(&props, &mut fx);
 
         // Keys the combobox wants, taken before the text field sees them.
@@ -386,6 +385,10 @@ where
             let scroll_offset = mem.scroll_offset;
             let mut new_offset = None;
 
+            // A layer opened from the enclosing overlay (if any): a press in the list isn't
+            // outside a dialog it sits in, and egui keeps the list above that dialog.
+            let popup_layer = egui::LayerId::new(Order::Foreground, id.with("popup"));
+            crate::overlay::passive_layer(&ctx, id.with("popup"), popup_layer, popup_rect);
             Area::new(id.with("popup")).order(Order::Foreground).fixed_pos(pos).constrain(false).show(&ctx, |ui| {
                 ui.set_min_size(popup_rect.size());
                 ui.set_max_width(popup_rect.width());
@@ -488,7 +491,7 @@ where
                 }
                 Effect::FocusInput => ctx.memory_mut(|mem| mem.request_focus(input_id)),
                 Effect::ScrollIntoView(_) => {} // done while laying out the options
-                Effect::Announce(message) => mem.announcement = message,
+                Effect::Announce(message) => announcements.push(message),
             }
         }
         // Let the input text follow a selection made this frame.
@@ -503,8 +506,12 @@ where
         m.sync(&props, &mut fx);
         for effect in fx.drain(..) {
             if let Effect::Announce(message) = effect {
-                mem.announcement = message;
+                announcements.push(message);
             }
+        }
+        // Through the shared live region: cleared after a while, repeats spoken again.
+        for message in announcements {
+            crate::host::announce(&ctx, message, bisque_core::announce::Politeness::Polite);
         }
 
         // Accessibility: the input is an editable combobox.
@@ -537,12 +544,6 @@ where
             if disabled {
                 n.set_disabled();
             }
-        });
-        let announcement = mem.announcement.clone();
-        crate::a11y(&ctx, status_id, |n| {
-            n.set_role(Role::Status);
-            n.set_live(accesskit::Live::Polite);
-            n.set_label(announcement);
         });
 
         // A choice made by a press shows in the text field next frame; make sure there is one.

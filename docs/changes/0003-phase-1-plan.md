@@ -16,7 +16,7 @@ steps that each land with tests, a change record and a commit, so the phase can 
 | 3 | Focus scopes (contain, restore, auto-focus) and the layer stack (Escape and outside-press go to the top layer only) | core | ✅ | 0006 |
 | 3a | Battle tests and stress tests for everything so far (test matrix in `spec/test-matrix.md`) | all | ✅ | 0007 |
 | 4 | Hover intent (submenus: safe triangle, delays); announcer queue (polite/assertive, clear after) | core | ✅ | 0008 |
-| 5 | egui layer: overlay host + presence (mount/unmount with exit animation), focus manager, `A11y` builder, AT-action routing, announcer node | ui | 🔜 | |
+| 5 | egui layer: overlay host + presence (mount/unmount with exit animation), focus manager, `A11y` builder, AT-action routing, announcer node | ui | ✅ | 0009 |
 | 6 | i18n basics: RTL arrow flip, overridable strings (“No results.”, counts) | core, ui | 🔜 | |
 | 7 | Test kit: user-event driver, tree snapshot format (insta), virtual screen reader v1, lint v1 | test | 🔜 | |
 | 8 | CI on Windows/macOS/Linux; L2 probes | build | 🔜 | |

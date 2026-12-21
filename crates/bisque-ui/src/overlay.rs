@@ -1,0 +1,443 @@
+//! The overlay host: popovers, dialogs, menus and other layers above the page.
+//!
+//! An [`Overlay`] puts its content in an egui `Area` and takes part in Bisque's layer stack:
+//! - **Dismissal** (Radix `DismissableLayer`): Escape closes the top layer only, after the
+//!   content had its chance to use the key; a press outside closes every layer it isn't inside
+//!   (a press in a child popup is inside its parents), never layers below a modal one; focus
+//!   leaving a non-modal popup closes it. The trigger counts as inside, so clicking it toggles
+//!   instead of closing and reopening.
+//! - **Focus** (React Aria `FocusScope`): focus moves into the overlay when it opens, a modal
+//!   overlay traps Tab and keeps focus inside (egui's modal layer; the page below is inert), Tab
+//!   out of a non-modal popup goes to what follows its trigger, and on close focus returns to
+//!   where it was, if it was still inside.
+//! - **Presence** (Radix `Presence`, Base UI transitions): with an animation time, the content
+//!   stays mounted while it animates out, but is hidden from assistive technology, can't be
+//!   focused or clicked, and no longer traps focus or blocks the page.
+//! - **Positioning**: anchored to a rectangle with the Floating UI port, or centered.
+//!
+//! Overlays shown inside an overlay's content are its children (submenus, a popover in a
+//! dialog), and egui keeps them drawn above it.
+
+use bisque_core::focus_scope::{FocusScope, FocusScopeConfig};
+use bisque_core::geometry::Side;
+use bisque_core::layer::{DismissReason, LayerConfig};
+use bisque_core::position::{Config, Placement};
+use egui::accesskit::Role;
+use egui::{Area, Context, Id, Key, LayerId, Modifiers, Order, Pos2, Rect, Response, Ui, UiBuilder, Vec2};
+
+use crate::a11y::A11y;
+use crate::host::{self, focusables, layer_of, lock, widget_exists, Rec};
+
+#[derive(Clone, Copy, Debug)]
+enum Place {
+    Centered,
+    At(Pos2),
+    Anchored { anchor: Rect, placement: Placement, gap: f32 },
+}
+
+/// What the content sees.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct OverlayState {
+    /// Open (not animating out).
+    pub open: bool,
+    /// 0 → 1 as it animates in, 1 → 0 out. Use it for opacity or scale.
+    pub presence: f32,
+    /// The side of the anchor it ended up on (after flipping), for anchored overlays.
+    pub side: Option<Side>,
+}
+
+/// The result of [`Overlay::show`].
+#[derive(Debug)]
+pub struct OverlayOutput<R> {
+    /// The content's return value, if it was shown.
+    pub inner: Option<R>,
+    /// It closed this frame because of this (the `open` flag is already false).
+    pub dismissed: Option<DismissReason>,
+    /// The content's rectangle, if shown.
+    pub rect: Option<Rect>,
+    /// The overlay's accessibility node, for the trigger's `aria-controls`.
+    pub node_id: Id,
+}
+
+/// A layer above the page. See the module docs.
+pub struct Overlay<'a> {
+    id: Id,
+    open: &'a mut bool,
+    layer: LayerConfig,
+    focus: FocusScopeConfig,
+    role: Role,
+    label: Option<String>,
+    place: Place,
+    trigger: Option<(Id, Rect)>,
+    animation: f32,
+    initial_focus: Option<Id>,
+}
+
+impl<'a> Overlay<'a> {
+    /// A non-modal popover: closes on Escape, outside press and focus leaving; focus moves in and
+    /// comes back.
+    pub fn popover(id_salt: impl std::hash::Hash + std::fmt::Debug, open: &'a mut bool) -> Self {
+        Self {
+            id: Id::unique(("bisque::overlay", id_salt)),
+            open,
+            layer: LayerConfig::POPUP,
+            focus: FocusScopeConfig::POPUP,
+            role: Role::Dialog,
+            label: None,
+            place: Place::Centered,
+            trigger: None,
+            animation: 0.0,
+            initial_focus: None,
+        }
+    }
+
+    /// A modal dialog: traps focus, the page below is inert, closes on Escape and outside press.
+    pub fn dialog(id_salt: impl std::hash::Hash + std::fmt::Debug, open: &'a mut bool) -> Self {
+        Self { layer: LayerConfig::DIALOG, focus: FocusScopeConfig::MODAL, ..Self::popover(id_salt, open) }
+    }
+
+    /// A modal alert dialog: like a dialog, but only an explicit choice closes it (no Escape, no
+    /// outside press), and its role is `alertdialog`.
+    pub fn alert_dialog(id_salt: impl std::hash::Hash + std::fmt::Debug, open: &'a mut bool) -> Self {
+        Self { layer: LayerConfig::ALERT_DIALOG, role: Role::AlertDialog, ..Self::dialog(id_salt, open) }
+    }
+
+    /// Its accessible name (dialogs need one).
+    pub fn label(mut self, label: impl Into<String>) -> Self {
+        self.label = Some(label.into());
+        self
+    }
+
+    /// Its role (default `dialog`; menus and listboxes set theirs).
+    pub fn role(mut self, role: Role) -> Self {
+        self.role = role;
+        self
+    }
+
+    /// Override the dismissal rules.
+    pub fn layer(mut self, config: LayerConfig) -> Self {
+        self.layer = config;
+        self
+    }
+
+    /// Override the focus rules.
+    pub fn focus(mut self, config: FocusScopeConfig) -> Self {
+        self.focus = config;
+        self
+    }
+
+    /// Anchor it to `anchor` on `placement` with a `gap` (flips and shifts to stay on screen).
+    pub fn anchor(mut self, anchor: Rect, placement: Placement, gap: f32) -> Self {
+        self.place = Place::Anchored { anchor, placement, gap };
+        self
+    }
+
+    /// Put its top-left corner at `pos`.
+    pub fn at(mut self, pos: Pos2) -> Self {
+        self.place = Place::At(pos);
+        self
+    }
+
+    /// The trigger that opens it: anchors to it (unless anchored otherwise), and a press on it
+    /// or focus on it doesn't count as outside.
+    pub fn trigger(mut self, trigger: &Response) -> Self {
+        self.trigger = Some((trigger.id, trigger.rect));
+        if matches!(self.place, Place::Centered) && !self.layer.modal {
+            self.place = Place::Anchored { anchor: trigger.rect, placement: Placement::BOTTOM_START, gap: 4.0 };
+        }
+        self
+    }
+
+    /// Animate in and out over this many seconds (see [`OverlayState::presence`]).
+    pub fn animation(mut self, seconds: f32) -> Self {
+        self.animation = seconds.max(0.0);
+        self
+    }
+
+    /// Focus this widget on open instead of the first focusable one.
+    pub fn initial_focus(mut self, id: Id) -> Self {
+        self.initial_focus = Some(id);
+        self
+    }
+
+    /// Show it (call every frame, open or not, so it can animate out and give focus back).
+    pub fn show<R>(self, ctx: &Context, content: impl FnOnce(&mut Ui, &OverlayState) -> R) -> OverlayOutput<R> {
+        let Self { id, open, layer: config, focus, role, label, place, trigger, animation, initial_focus } = self;
+        let host = host::host(ctx);
+        let layer = LayerId::new(Order::Foreground, id);
+        let node_id = id.with("node");
+        let focused = ctx.memory(|m| m.focused());
+        let mut dismissed = None;
+
+        // Open / close transitions and dismissals decided by the host.
+        {
+            let mut h = lock(&host);
+            let frame = h.frame;
+            let parent = h.showing.last().copied();
+            if let Some(reason) = h.dismissed.remove(&id).filter(|_| *open) {
+                *open = false;
+                dismissed = Some(reason);
+            }
+            let in_stack = h.stack.contains(id);
+            if *open && !in_stack {
+                h.stack.push(id, parent, config);
+                let (scope, _) = FocusScope::open(focus, focused, &[]);
+                h.recs.insert(
+                    id,
+                    Rec {
+                        layer,
+                        parent,
+                        config,
+                        rect: Rect::NOTHING,
+                        trigger,
+                        seen: frame,
+                        scope: Some(scope),
+                        contain: focus.contain,
+                        auto_focus_pending: focus.auto_focus,
+                        initial_focus,
+                        last_focus: focused,
+                    },
+                );
+            } else if !*open && in_stack {
+                let closed = h.stack.remove(id);
+                let restore = close(ctx, &mut h, &closed, id, focused);
+                // Children close with it; their owners see it next time they show.
+                for child in closed.into_iter().filter(|c| *c != id) {
+                    h.dismissed.entry(child).or_insert(dismissed.unwrap_or(DismissReason::FocusOutside));
+                }
+                drop(h);
+                if let Some(target) = restore {
+                    restore_focus(ctx, &host, target);
+                }
+                h = lock(&host);
+            }
+            if let Some(r) = h.recs.get_mut(&id) {
+                r.seen = frame;
+                r.trigger = trigger;
+                r.config = config;
+            }
+        }
+
+        let presence = if animation > 0.0 {
+            ctx.animate_bool_with_time(id.with("presence"), *open, animation)
+        } else {
+            ctx.animate_bool_with_time(id.with("presence"), *open, 0.0);
+            if *open { 1.0 } else { 0.0 }
+        };
+        let mounted = *open || presence > 0.0;
+        if !mounted {
+            return OverlayOutput { inner: None, dismissed, rect: None, node_id };
+        }
+
+        // Focus: auto focus, keep it inside a trap, close when it leaves a popup.
+        if *open {
+            let mut request = None;
+            {
+                let mut h = lock(&host);
+                let inside = focused.is_some_and(|f| layer_of(ctx, f).is_some_and(|l| h.layer_within(id, l)));
+                let trigger_id = trigger.map(|(t, _)| t);
+                let rec = h.recs.get(&id).cloned();
+                if let Some(rec) = rec {
+                    let changed = focused != rec.last_focus;
+                    let mut rec2 = rec.clone();
+                    if inside {
+                        // Focus is in: auto focus is done, and this is where a trap pulls back to.
+                        rec2.auto_focus_pending = false;
+                        if let Some(scope) = rec2.scope.as_mut() {
+                            scope.focus_moved(focused.as_ref(), true);
+                        }
+                    } else if rec.auto_focus_pending {
+                        // Last frame's widgets: none on the very first frame, so this waits a frame.
+                        let order = focusables(ctx, layer);
+                        if !order.is_empty() {
+                            rec2.auto_focus_pending = false;
+                            request = rec.initial_focus.filter(|i| order.contains(i)).or(order.first().copied());
+                        }
+                    } else if let Some(scope) = rec2.scope.as_mut() {
+                        if rec.contain {
+                            // Back to where it was, or the first focusable if it never got in.
+                            request = scope.focus_moved(focused.as_ref(), false).or_else(|| focusables(ctx, layer).first().copied());
+                        } else if changed && config.focus_outside && focused.is_some() && focused != trigger_id {
+                            let outside = h.stack.focus_moved(focused.and_then(|f| layer_of(ctx, f)).and_then(|l| {
+                                h.recs.iter().find(|(_, r)| r.layer == l).map(|(id, _)| *id)
+                            }));
+                            if outside.contains(&id) {
+                                for other in outside {
+                                    if other != id {
+                                        h.dismissed.entry(other).or_insert(DismissReason::FocusOutside);
+                                    }
+                                }
+                                dismissed = Some(DismissReason::FocusOutside);
+                            }
+                        }
+                    }
+                    rec2.last_focus = focused;
+                    h.recs.insert(id, rec2);
+                }
+            }
+            if dismissed == Some(DismissReason::FocusOutside) && *open {
+                *open = false;
+                let mut h = lock(&host);
+                let closed = h.stack.remove(id);
+                // Focus already moved on: nothing to restore.
+                for c in &closed {
+                    if let Some(r) = h.recs.get_mut(c) {
+                        r.scope = None;
+                    }
+                }
+            }
+            if let Some(target) = request {
+                ctx.memory_mut(|m| m.request_focus(target));
+            }
+        }
+
+        // Position from last frame's size (egui sizes a new area invisibly first).
+        let size = lock(&host).recs.get(&id).map(|r| r.rect.size()).filter(|s| s.x > 0.0).unwrap_or(Vec2::ZERO);
+        let screen = ctx.content_rect();
+        let (pos, side) = match place {
+            Place::Centered => (screen.center() - size / 2.0, None),
+            Place::At(p) => (p, None),
+            Place::Anchored { anchor, placement, gap } => {
+                let config = Config::popup(placement, crate::position::boundary(ctx), gap);
+                let p = crate::position::place(anchor, size, &config);
+                (crate::position::from_core(p.rect()).min, Some(p.placement.side))
+            }
+        };
+        let state = OverlayState { open: *open, presence, side };
+
+        // Children find their parent while this content runs.
+        lock(&host).showing.push(id);
+        let parent_layer = {
+            let h = lock(&host);
+            h.recs.get(&id).and_then(|r| r.parent).and_then(|p| h.recs.get(&p)).map(|r| r.layer)
+        };
+        let label_text = label.clone();
+        let response = Area::new(id)
+            .order(Order::Foreground)
+            .fixed_pos(pos)
+            .constrain(false)
+            .interactable(*open)
+            .show(ctx, |ui| {
+                let mut builder = UiBuilder::new().id_salt("bisque::overlay::content").accessibility_role(role);
+                if let Some(l) = &label_text {
+                    builder = builder.accessibility_label(l.clone());
+                }
+                if !*open {
+                    // Animating out: inert.
+                    builder = builder.disabled();
+                }
+                ui.scope_builder(builder, |ui| {
+                    let inner = content(ui, &state);
+                    // Bounds too: screen readers highlight and hit-test the dialog by them.
+                    A11y::new(ui.unique_id())
+                        .modal(config.modal && *open)
+                        .hidden(!*open)
+                        .bounds(ui.min_rect())
+                        .write(ui.ctx());
+                    inner
+                })
+                .inner
+            });
+        {
+            let mut h = lock(&host);
+            if h.showing.last() == Some(&id) {
+                h.showing.pop();
+            }
+            if let Some(r) = h.recs.get_mut(&id) {
+                r.rect = response.response.rect;
+            }
+        }
+        if let Some(parent) = parent_layer {
+            ctx.set_sublayer(parent, layer);
+        }
+
+        // Escape: the top layer only, and only if its content didn't use the key.
+        if *open && config.escape {
+            let top = lock(&host).stack.top() == Some(id);
+            if top && ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape)) {
+                *open = false;
+                dismissed = Some(DismissReason::Escape);
+                let mut h = lock(&host);
+                let closed = h.stack.remove(id);
+                let restore = close(ctx, &mut h, &closed, id, ctx.memory(|m| m.focused()).or(focused));
+                drop(h);
+                if let Some(target) = restore {
+                    restore_focus(ctx, &host, target);
+                }
+                ctx.request_repaint();
+            }
+        }
+
+        // A modal overlay makes the page inert and traps Tab (egui's modal layer). Set last, once
+        // we know it is still open: egui applies it to the *next* frame, and a modal layer left
+        // over from a closing dialog would make egui drop the focus we just gave back.
+        if *open && config.modal {
+            ctx.memory_mut(|m| m.set_modal_layer(layer));
+        }
+
+        OverlayOutput { inner: Some(response.inner), dismissed, rect: Some(response.response.rect), node_id }
+    }
+}
+
+/// Give focus back to `target` now and once more at the start of the next frame (if focus
+/// went nowhere meanwhile): the trigger may be drawn after the overlay, below last frame's modal
+/// layer, where egui drops focus.
+fn restore_focus(ctx: &Context, host: &std::sync::Mutex<host::Host>, target: Id) {
+    lock(host).pending_focus = Some(target);
+    ctx.memory_mut(|m| m.request_focus(target));
+    // The second try happens next frame: make sure there is one.
+    ctx.request_repaint();
+}
+
+/// Close `closed` (the overlay `id` and what was opened from it): returns where focus goes.
+fn close(ctx: &Context, h: &mut host::Host, closed: &[Id], id: Id, focused: Option<Id>) -> Option<Id> {
+    let inside = focused.is_some_and(|f| layer_of(ctx, f).is_some_and(|l| closed.iter().any(|c| h.recs.get(c).is_some_and(|r| r.layer == l))));
+    let scope = h.recs.get_mut(&id).and_then(|r| r.scope.take());
+    for c in closed {
+        if *c != id {
+            h.recs.remove(c);
+        }
+    }
+    // Escape makes egui drop focus first (focus is then "nowhere", which counts as inside).
+    scope.and_then(|s| s.close(focused.as_ref(), inside || focused.is_none(), |w| widget_exists(ctx, *w)))
+}
+
+/// Register a popup that manages itself (a Combobox list) as a layer opened from the current
+/// overlay, so presses in it aren't outside its parent and egui keeps it above. Call every
+/// frame it is shown.
+pub(crate) fn passive_layer(ctx: &Context, id: Id, layer: LayerId, rect: Rect) {
+    let host = host::host(ctx);
+    let mut h = lock(&host);
+    let frame = h.frame;
+    let parent = h.showing.last().copied();
+    if !h.stack.contains(id) {
+        let config = LayerConfig { modal: false, escape: false, outside_press: false, focus_outside: false };
+        h.stack.push(id, parent, config);
+    }
+    let parent_layer = parent.and_then(|p| h.recs.get(&p)).map(|r| r.layer);
+    h.recs.insert(
+        id,
+        Rec {
+            layer,
+            parent,
+            config: LayerConfig { modal: false, escape: false, outside_press: false, focus_outside: false },
+            rect,
+            trigger: None,
+            seen: frame,
+            scope: None,
+            contain: false,
+            auto_focus_pending: false,
+            initial_focus: None,
+            last_focus: None,
+        },
+    );
+    drop(h);
+    if let Some(parent) = parent_layer {
+        ctx.set_sublayer(parent, layer);
+    }
+}
+
+/// Is any overlay open in `ctx`?
+pub fn any_open(ctx: &Context) -> bool {
+    !lock(&host::host(ctx)).stack.is_empty()
+}

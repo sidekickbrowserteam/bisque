@@ -9,10 +9,14 @@
 
 #![forbid(unsafe_code)]
 
+pub mod a11y;
 pub mod button;
 pub mod checkbox;
 pub mod combobox;
+pub mod host;
+pub mod hover;
 pub mod modality;
+pub mod overlay;
 pub mod position;
 pub mod press;
 pub mod wireframe;
@@ -20,7 +24,12 @@ pub mod wireframe;
 pub use bisque_core as core;
 pub use bisque_core::{Change, Item, PointerType};
 pub use button::{Button, ButtonState};
+pub use a11y::{A11y, AtActions, SetValue};
 pub use checkbox::{Checkbox, CheckboxState};
+pub use bisque_core::announce::Politeness;
+pub use host::{announce, install};
+pub use hover::{Hover, HoverOutput};
+pub use overlay::{Overlay, OverlayOutput, OverlayState};
 pub use combobox::{Combobox, ComboboxLook, ComboboxOutput};
 
 /// Write the AccessKit node of `id`, if accessibility is on this frame (no cost otherwise).

@@ -115,6 +115,41 @@ Files: `h` = `bisque-core/src/hover/tests.rs`, `bh` = `bisque-core/tests/battle_
 | A4 | Floods bounded (last 3), 200k announcements < 500 ms | own | an `a_flood…`, bh `announcing_is_cheap…` |
 | A5 | Never stale text, revision bumps with every change, deadlines in the future | own | bh `the_announcer_stays_clean` |
 
+## Overlay host, focus manager, announcer, AT actions (egui, step 5)
+
+File: `bisque-ui/tests/battle_overlay.rs`. Every step runs the accessibility lint.
+
+| ID | Requirement | Source | Test |
+|---|---|---|---|
+| O1 | Opening a dialog moves focus inside (first focusable, or `initial_focus`) | APG dialog, RA FocusScope | `apg_dialog_moves_focus_inside_on_open` |
+| O2 | Tab and Shift+Tab wrap inside a modal dialog | APG, WCAG 2.1.2 | `apg_dialog_traps_tab_and_shift_tab` |
+| O3 | Escape closes and returns focus to the trigger; so does a Close button | APG, WCAG 2.4.3 | `apg_escape_closes…`, `closing_with_a_button…` |
+| O4 | Escape used by an overlay isn't seen by the app; with nothing open it is | Radix | `escape_is_not_leaked…` |
+| O5 | Under a modal the page is inert; an outside press closes the dialog without activating the page | Radix Dialog | `a_click_on_the_page_below_a_modal…` |
+| O6 | The page is interactive again the frame after close (egui's modal layer lags a frame) | egui | `the_page_is_interactive_again…` |
+| O7 | Dialog node: role, name, modal, bounds | APG, WCAG 4.1.2 | `dialog_semantics_role_name_modal` |
+| O8 | Alert dialog: no Escape, no outside close, focus pulled back in | APG alertdialog | `apg_alert_dialog_ignores…` |
+| O9 | Escape closes only the top layer; focus goes back step by step | Radix DismissableLayer | `radix_escape_closes_only_the_top_layer` |
+| O10 | A press in a child isn't outside its dialog; a press in the dialog closes only the child (and still activates) | Radix | `radix_a_press_in_a_child…`, `radix_a_press_in_the_dialog…` |
+| O11 | A child stays drawn above its dialog when the dialog is raised | egui | `the_child_stays_above_its_dialog…` |
+| O12 | Closing a dialog closes its children; focus restored once | Radix | `closing_the_dialog_closes_its_child…` |
+| O13 | Focus returns to a trigger drawn after the dialog (Escape and app close) | egui | `focus_returns_to_a_trigger_drawn_after_the_dialog` |
+| O14 | Escape goes to the top layer even when a lower one is drawn first | own | `escape_closes_the_top_layer_even_when…` |
+| O15 | A combobox list in a dialog is part of it; Escape: list, then dialog | Radix, APG | `a_combobox_list_in_a_dialog_is_part_of_it` |
+| O16 | Clicking the trigger of an open popover toggles it (no close + reopen) | Radix, RA useOverlayTrigger | `clicking_the_trigger…`, `clicking_a_trigger_fast…` |
+| O17 | Tab out of a popover goes after its trigger, Shift+Tab before it; it closes | RA FocusScope | `react_aria_tab_out…`, `react_aria_shift_tab_out…` |
+| O18 | Focus moved elsewhere (AT) closes a popover; focus stays | Radix | `focus_moved_elsewhere_by_assistive_technology…` |
+| O19 | Outside click closes a popover and still activates its target | Radix | `an_outside_click_closes_the_popover…` |
+| O20 | An overlay no longer shown is pruned; focus restored; no stale layer | own, egui | `an_overlay_whose_owner_stops_showing_it…` |
+| O21 | Exit animation: inert, AT-hidden, not modal, then unmounted; reopen during exit | Radix Presence, Base UI | `radix_presence_an_exiting_dialog…`, `reopening_during_the_exit…` |
+| O22 | Multi-pass frames: open, trap and close once | egui | `multi_pass_frames_open_trap_and_close_cleanly` |
+| O23 | Stress: 200 open/close rounds; 40 random storms × 60 steps with invariants (stack = app state, no orphan child, focus kept in the dialog), page usable after | own | `open_close_spam…`, `random_storms_over_nested_overlays…` |
+| O24 | 50 nested popovers < 8 ms per frame (measured 1.1 ms); 50 Escapes close one each | own | `a_frame_with_fifty_nested_popovers_stays_fast` |
+| A6 | Live regions exist (empty) before the first announcement | RA LiveAnnouncer | `react_aria_live_regions_exist…` |
+| A7 | Through egui: a repeat changes the name; text clears after 7 s | AccessKit | `announcements_go_out_are_repeated…` |
+| T1 | AT actions per node: counts, `SetValue` data, NaN ignored | AccessKit | `at_actions_are_read_per_node…` |
+| HV1 | Hover opens after its delay with no input; egui is asked to wake at the deadline | FUI useHover | `hover_opens_after_its_delay…` |
+
 ## Lint (`bisque_test::assert_accessible`, run after every frame in the battle tests)
 
 Interactive nodes have names (scrollbars excepted: ARIA doesn't require one), `controls` and
