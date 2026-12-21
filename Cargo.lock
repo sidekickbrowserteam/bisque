@@ -358,6 +358,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "bisque-probe"
+version = "0.0.1"
+dependencies = [
+ "bisque-ui",
+ "eframe",
+ "egui",
+ "windows",
+]
+
+[[package]]
 name = "bisque-test"
 version = "0.0.1"
 dependencies = [
@@ -3158,6 +3168,10 @@ name = "xml-rs"
 version = "0.8.29"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e450f9b2ed1dff33c94c12589a87338689467b9c4f5d8a5710bd09a847d2c8a7"
+
+[[package]]
+name = "xtask"
+version = "0.0.1"
 
 [[package]]
 name = "yoke"

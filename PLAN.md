@@ -231,7 +231,7 @@ Each phase has an **exit check**. We don't move on until it passes.
 ### Phase 1: Foundations, ~4–6 weeks
 - core: `collection`, `selection`, `typeahead`, `focus`, `layer`, `position` (Floating UI port), `hover_intent`, `announce`, `i18n`.
 - ui: focus manager plugin, overlay host + presence, `A11y` builder, AT-action routing, announcer node.
-- test: user-event driver, tree snapshot format, virtual SR v1, a11y lint v1, story corpus format, CI on 3 OSes.
+- test: user-event driver, tree snapshot format, virtual SR v1, a11y lint v1, story corpus format, CI on 3 OSes. *(Done in 0012–0013, except the story corpus. "CI" became the local gate `cargo xtask check`, because the repo is private and local; the Windows UIA probe exists, and the Linux and macOS probes come with those platforms.)*
 - **Exit check:** each primitive has unit tests, property tests and conformance tests; L2 probes pass on Windows/macOS/Linux.
 
 ### Phase 2: Components, in order of difficulty

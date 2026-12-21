@@ -6,7 +6,7 @@
 //!   accessible name; every call settles the frames, lints the tree and listens.
 //! - [`sr`]: a virtual screen reader. What NVDA would say, phrase by phrase, so tests assert
 //!   speech: [`sr::phrase`], [`sr::read_all`], [`sr::VirtualSr`].
-//! - [`lint`]: accessibility rules over the whole tree (our "axe"), each with an id, and
+//! - [`lint()`]: accessibility rules over the whole tree (our "axe"), each with an id, and
 //!   configurable through [`Lint`], including WCAG 2.5.8 target size.
 //! - [`tree`]: a stable text dump of the AccessKit tree, and [`assert_snapshot!`] to keep it
 //!   (or a speech log) in a reviewed file.

@@ -1,0 +1,159 @@
+//! # bisque-probe: the L2 platform probe (PLAN §6.1)
+//!
+//! The kittest tests (L1) check the AccessKit tree Bisque builds. This checks the next hop:
+//! what the operating system's accessibility API, the one screen readers use, actually
+//! exposes. On Windows that is UI Automation (NVDA, Narrator and JAWS read it).
+//!
+//! It opens a small window with the fixture (buttons, a checkbox, a combobox, a dialog, an
+//! alert dialog, the announcer's live regions). A second thread connects to it as a UI
+//! Automation client, exactly as a screen reader would, and checks:
+//! - names, control types, ARIA roles, descriptions, live settings and positions;
+//! - focus;
+//! - that UI Automation patterns (Invoke, Toggle, ExpandCollapse) drive the widgets;
+//! - that the page under a modal dialog ignores them.
+//!
+//! Then it writes `target/probe-report.txt`, prints it, closes the window, and exits with 1
+//! if anything failed.
+//!
+//! Run: `vc cargo run -p bisque-probe --profile fast`. The window shows for a few seconds;
+//! don't touch the mouse or keyboard meanwhile. `-- --manual` only shows the fixture, for
+//! trying it with NVDA or Narrator by hand.
+//!
+//! Unsafe code is needed for the COM calls, and lives only in this crate, which is a dev
+//! tool and isn't shipped.
+
+use std::sync::{Arc, Mutex};
+
+use bisque_ui::wireframe::Wireframe;
+use bisque_ui::{Button, Checkbox, Combobox, Item, Overlay};
+
+/// The fixture's state, shared with the probe thread.
+#[derive(Default, Clone, Debug)]
+pub struct Shared {
+    pub wifi: bool,
+    pub dialog: bool,
+    pub alert: bool,
+    pub fruit: Option<&'static str>,
+    pub deleted: bool,
+    pub settings_presses: u32,
+    pub done: Option<i32>,
+}
+
+struct Fixture {
+    items: Vec<Item<&'static str>>,
+    s: Shared,
+    shared: Arc<Mutex<Shared>>,
+}
+
+fn button(ui: &mut egui::Ui, label: &str) -> bool {
+    Button::new(label)
+        .show(ui, |ui, _| {
+            egui::Frame::new().inner_margin(6).show(ui, |ui| ui.label(label));
+        })
+        .pressed
+        .is_some()
+}
+
+impl eframe::App for Fixture {
+    fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        // The probe thread may change the state (it never does; it only reads), but it decides
+        // when we're done.
+        let done = self.shared.lock().unwrap().done;
+        let ctx = ui.ctx().clone();
+        let s = &mut self.s;
+        egui::CentralPanel::default().show(ui, |ui| {
+            ui.horizontal(|ui| {
+                if button(ui, "Settings") {
+                    s.dialog = true;
+                    s.settings_presses += 1;
+                }
+                if button(ui, "Delete file") {
+                    s.alert = true;
+                }
+            });
+            Checkbox::new(&mut s.wifi, "Wi-Fi").show(ui, |ui, _| ui.label("Wi-Fi"));
+            Combobox::new("Fruit", &self.items, &mut s.fruit).show(ui, &mut Wireframe);
+        });
+        let mut open = s.dialog;
+        Overlay::dialog("settings", &mut open).label("Settings").description("Changes apply at once.").show(&ctx, |ui, _| {
+            button(ui, "Dark mode");
+            if button(ui, "Close") {
+                s.dialog = false;
+            }
+        });
+        s.dialog &= open;
+        let mut open = s.alert;
+        Overlay::alert_dialog("delete", &mut open).label("Delete file?").description("This can't be undone.").show(&ctx, |ui, _| {
+            if button(ui, "Cancel") {
+                s.alert = false;
+            }
+            if button(ui, "Delete") {
+                s.alert = false;
+                s.deleted = true;
+            }
+        });
+        s.alert &= open;
+        let mut shared = self.shared.lock().unwrap();
+        *shared = Shared { done, ..s.clone() };
+        if done.is_some() {
+            ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+        }
+    }
+}
+
+#[cfg(windows)]
+mod uia;
+
+fn main() {
+    let manual = std::env::args().any(|a| a == "--manual");
+    let shared = Arc::new(Mutex::new(Shared::default()));
+    let items =
+        vec![Item::new("apple", "Apple"), Item::new("banana", "Banana"), Item::new("blueberry", "Blueberry").disabled(true), Item::new("cherry", "Cherry")];
+    let options =
+        eframe::NativeOptions { viewport: egui::ViewportBuilder::default().with_inner_size([460.0, 360.0]).with_title(uia_title()), ..Default::default() };
+    let for_app = shared.clone();
+    let result = eframe::run_native(
+        "bisque-probe",
+        options,
+        Box::new(move |cc| {
+            bisque_ui::install(&cc.egui_ctx);
+            if !manual {
+                start_probe(cc.egui_ctx.clone(), for_app.clone());
+            }
+            Ok(Box::new(Fixture { items, s: Shared::default(), shared: for_app }))
+        }),
+    );
+    if let Err(e) = result {
+        eprintln!("bisque-probe: the window failed: {e}");
+        std::process::exit(2);
+    }
+    let code = shared.lock().unwrap().done.unwrap_or(0);
+    std::process::exit(code);
+}
+
+fn uia_title() -> &'static str {
+    "Bisque probe"
+}
+
+#[cfg(windows)]
+fn start_probe(ctx: egui::Context, shared: Arc<Mutex<Shared>>) {
+    std::thread::spawn(move || {
+        let report = uia::run(&ctx, &shared, uia_title());
+        let failed = report.iter().any(|r| !r.ok);
+        let text = uia::format(&report);
+        println!("{text}");
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/probe-report.txt");
+        if let Err(e) = std::fs::write(&path, &text) {
+            eprintln!("bisque-probe: can't write {}: {e}", path.display());
+        }
+        shared.lock().unwrap().done = Some(i32::from(failed));
+        ctx.request_repaint();
+    });
+}
+
+#[cfg(not(windows))]
+fn start_probe(ctx: egui::Context, shared: Arc<Mutex<Shared>>) {
+    eprintln!("bisque-probe: only the Windows (UI Automation) probe exists so far; AT-SPI and NSAccessibility come later");
+    shared.lock().unwrap().done = Some(0);
+    ctx.request_repaint();
+}

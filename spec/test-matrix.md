@@ -265,7 +265,7 @@ Each session has a speech snapshot in `bisque-ui/tests/snapshots/`, and its key 
 | SS5 | Combobox: "collapsed, blank"; typing says "expanded" and the count; options read "Banana, option, 1 of 2"; disabled options are skipped; Enter says "collapsed" | APG combobox, ARIA-AT | `apg_combobox_session` |
 | SS6 | Opening with the mouse gives the same words, after the trigger | own | `shift_tab_and_mouse_reach_the_same_words` |
 | SS7 | The app's translations are spoken (Arabic dual form) | CLDR | `arabic_announcements_are_spoken_in_arabic` |
-| SS8 | Tree snapshots: open combobox and open dialog (modal and description shown) | own | `tree_combobox_open`, `tree_of_an_open_dialog` |
+| SS8 | Tree snapshots: open combobox and open dialog (modal and description shown) | own | `tree_snapshot_while_open`, `tree_of_an_open_dialog` |
 
 ### Snapshots and the driver
 
@@ -281,4 +281,35 @@ Each session has a speech snapshot in `bisque-ui/tests/snapshots/`, and its key 
 | DR2 | An ambiguous or missing name fails with the candidates and the tree; an unreachable `tab_to` fails instead of looping | `an_ambiguous_name…`, `a_missing_name…`, `tab_to_something_unreachable…` |
 | DR3 | Held keys with repeats; taps (and a mouse is a mouse again after a tap); drags; AT actions | `a_held_arrow…`, `a_tap_outside…`, `after_a_tap_the_mouse…`, `a_drag_out_of_a_dialog…`, `screen_reader_actions…` |
 | DR4 | Every step is linted; `new_unchecked` skips the lint | `the_driver_lints_every_step`, `unchecked_skips_the_lint` |
+
+## Local gate and platform probe (step 8)
+
+### `cargo xtask`
+
+| ID | Case | Test |
+|---|---|---|
+| XT1 | Mutants are matched ignoring whitespace, so formatting doesn't make them stale | `whitespace_is_ignored_when_matching` |
+| XT2 | Stale and ambiguous mutants are reported, never planted | `stale_and_ambiguous_mutants_are_reported` |
+| XT3 | The mutants file format parses: groups, empty replacements, duplicate names refused | `the_file_format_parses` |
+| XT4 | Every mutant in `xtask/mutants.txt` still finds its code, on every `cargo test` | `the_real_mutants_file_parses_and_none_is_stale` |
+| XT5 | Test names in the docs are picked out of Markdown: prefixes with `…`, and `module::tests::name` | `test_names_are_picked_out_of_markdown` |
+| XT6 | Prefix and exact names resolve to real functions | `prefixes_and_exact_names_resolve` |
+| XT7 | Change records need their sections; Tested from 0004 on | `records_need_their_sections` |
+| XT8 | The gate's own mutants are caught (group `xtask`) | `cargo xtask mutants --group xtask` |
+
+### L2 probe: Windows UI Automation (`bisque-probe`)
+
+Run by the user. Results go to `target/probe-report.txt`.
+
+| ID | Case | Source |
+|---|---|---|
+| P0 | The window is found through UI Automation by process and title | UIA |
+| P1 | A Button is a UIA Button: named, keyboard focusable, Invoke pattern | Core-AAM button |
+| P2 | A Checkbox is a UIA CheckBox. Toggle() reaches the app, and the state follows (Off to On) | Core-AAM checkbox |
+| P3 | A Combobox is a UIA ComboBox with ARIA role `combobox`. Expand() shows 4 list items: the first is 1 of 4, Blueberry disabled. Collapse() removes them | Core-AAM combobox, APG |
+| P4 | The announcer's live regions have LiveSetting Polite and Assertive | Core-AAM `aria-live` |
+| P5 | A modal dialog is a UIA Window with IsDialog, WindowPattern.IsModal and FullDescription; focus moves inside | Core-AAM dialog, APG |
+| P6 | Under the modal, Invoke on a page button does nothing | ARIA `aria-modal`, 0011 |
+| P7 | Closing the dialog returns focus to its trigger | APG dialog |
+| P8 | An alert dialog has ARIA role `alertdialog` and its message as FullDescription; focus inside; its actions work | APG alertdialog |
 

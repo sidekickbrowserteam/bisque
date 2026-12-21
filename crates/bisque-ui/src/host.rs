@@ -211,7 +211,7 @@ pub(crate) fn assertive_id() -> Id {
     Id::unique("bisque::live::assertive")
 }
 
-/// The plugin. Holds no state itself (it lives in [`Host`], reachable from widgets).
+/// The plugin. Holds no state itself (it lives in `Host`, reachable from widgets).
 #[derive(Default)]
 pub struct BisquePlugin;
 

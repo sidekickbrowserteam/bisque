@@ -1,0 +1,500 @@
+# Planted bugs ("mutants"), run by `cargo xtask mutants`.
+#
+# Each mutant replaces one piece of code with a broken version, runs its group's tests and
+# must make at least one test fail. A mutant whose code can't be found any more is reported
+# as stale: update it with the code, or drop it if the behaviour is gone.
+#
+# Code is matched ignoring whitespace, so formatting changes don't make mutants stale.
+#
+# Format:
+#   ## group: <name>        a group of mutants, run with one test command
+#   ## about: <text>
+#   ## tests: <cargo test arguments>
+#   ### <mutant name>
+#   file: <path>
+#   --- old
+#   <code>
+#   --- new
+#   <code, may be empty>
+
+## group: overlay
+## about: Overlay host, focus, restore (step 5, docs/changes/0009)
+## tests: -p bisque-ui --test battle_overlay
+
+### trigger not inside
+file: crates/bisque-ui/src/host.rs
+--- old
+|| (!r.config.modal && r.trigger.is_some_and(|(_, t)| t.contains(pos)))
+--- new
+
+
+### modal layer set before Escape (moved)
+file: crates/bisque-ui/src/overlay.rs
+--- old
+        // Escape: the top layer only
+--- new
+        if *open && config.modal {
+            ctx.memory_mut(|m| m.set_modal_layer(layer));
+        }
+        // Escape: the top layer only
+
+### no modal layer
+file: crates/bisque-ui/src/overlay.rs
+--- old
+        if *open && config.modal {
+            ctx.memory_mut(|m| m.set_modal_layer(layer));
+        }
+
+        OverlayOutput
+--- new
+        OverlayOutput
+
+### no sublayer
+file: crates/bisque-ui/src/overlay.rs
+--- old
+        if let Some(parent) = parent_layer {
+            ctx.set_sublayer(parent, layer);
+        }
+
+        // Escape
+--- new
+        // Escape
+
+### stale never pruned
+file: crates/bisque-ui/src/host.rs
+--- old
+filter(|(_, r)| r.seen + 1 < frame)
+--- new
+filter(|(_, r)| r.seen + 1 < frame && false)
+
+### trap forgets last focus
+file: crates/bisque-ui/src/overlay.rs
+--- old
+                        if let Some(scope) = rec2.scope.as_mut() {
+                            scope.focus_moved(focused.as_ref(), true);
+                        }
+--- new
+
+
+### Escape not top-only
+file: crates/bisque-ui/src/overlay.rs
+--- old
+let top = lock(&host).stack.top() == Some(id);
+--- new
+let top = true;
+
+### combobox list not a child layer
+file: crates/bisque-ui/src/combobox.rs
+--- old
+crate::overlay::passive_layer(&ctx, id.with("popup"), popup_layer, popup_rect);
+--- new
+let _ = (popup_layer, popup_rect);
+
+### no re-restore after modal drop
+file: crates/bisque-ui/src/host.rs
+--- old
+let mut restore = h.pending_focus.take().filter(
+--- new
+let mut restore = h.pending_focus.take().filter(|_| false).filter(
+
+### exiting dialog still modal
+file: crates/bisque-ui/src/overlay.rs
+--- old
+if *open && config.modal {
+            ctx.memory_mut(|m| m.set_modal_layer(layer));
+--- new
+if config.modal {
+            ctx.memory_mut(|m| m.set_modal_layer(layer));
+
+### tab-out not handled
+file: crates/bisque-ui/src/host.rs
+--- old
+if let Some(target) = target.filter(|_| leaving) {
+--- new
+if let Some(target) = target.filter(|_| leaving && false) {
+
+### no deadline repaint (hover)
+file: crates/bisque-ui/src/hover.rs
+--- old
+ctx.request_repaint_after(std::time::Duration::from_secs_f64((deadline - now).max(0.0)));
+--- new
+let _ = deadline;
+
+### NaN set_value accepted
+file: crates/bisque-ui/src/a11y.rs
+--- old
+Some(ActionData::NumericValue(v)) if v.is_finite() =>
+--- new
+Some(ActionData::NumericValue(v)) =>
+
+## group: locale
+## about: Locale and RTL (step 6, 0010)
+## tests: -p bisque-core -p bisque-ui
+
+### ku treated as RTL
+file: crates/bisque-core/src/locale.rs
+--- old
+const RTL_LANGS: [&str; 29] = [
+    "ae",
+--- new
+const RTL_LANGS: [&str; 29] = [
+    "ku",
+
+### English at the first announce site
+file: crates/bisque-ui/src/combobox.rs
+--- old
+                Effect::Announce(message) => announcements.push(message.text(locale.text())),
+--- new
+                Effect::Announce(message) => announcements.push(message.text(&bisque_core::locale::English)),
+
+### English at the sync announce site
+file: crates/bisque-ui/src/combobox.rs
+--- old
+                announcements.push(message.text(locale.text()));
+            }
+--- new
+                announcements.push(message.text(&bisque_core::locale::English));
+            }
+
+## group: hardening
+## about: Standards hardening (0011)
+## tests: -p bisque-ui -p bisque-test
+
+### AT click not gated
+file: crates/bisque-ui/src/press.rs
+--- old
+accesskit::Action::Click) && at_allowed {
+--- new
+accesskit::Action::Click) {
+
+### AtActions not gated
+file: crates/bisque-ui/src/a11y.rs
+--- old
+if crate::host::layer_of(ctx, id).is_some_and(|l| !crate::host::at_actions_allowed(ctx, l)) {
+--- new
+if false {
+
+### empty dialog never self-focuses
+file: crates/bisque-ui/src/overlay.rs
+--- old
+} else if let Some(content) = rec.content_id.filter(|_| host::layer_drawn(ctx, layer)) {
+--- new
+} else if let Some(content) = rec.content_id.filter(|_| false) {
+
+### self focus on the sizing pass
+file: crates/bisque-ui/src/overlay.rs
+--- old
+rec.content_id.filter(|_| host::layer_drawn(ctx, layer))
+--- new
+rec.content_id
+
+### touch not deferred
+file: crates/bisque-ui/src/host.rs
+--- old
+Event::Touch { phase: egui::TouchPhase::Start, .. } => h.touching = true,
+--- new
+Event::Touch { phase: egui::TouchPhase::Start, .. } => h.touching = false,
+
+### modal backdrop on press
+file: crates/bisque-ui/src/host.rs
+--- old
+if h.touching || modal {
+--- new
+if h.touching {
+
+### release not re-checked
+file: crates/bisque-ui/src/host.rs
+--- old
+for id in pending.into_iter().filter(|id| still_outside.contains(id)) {
+--- new
+let _ = &still_outside;
+                    for id in pending.into_iter() {
+
+### IME Escape closes
+file: crates/bisque-ui/src/overlay.rs
+--- old
+if *open && config.escape && !composing {
+--- new
+if *open && config.escape {
+
+### exempt presses ignored
+file: crates/bisque-ui/src/host.rs
+--- old
+if ctx.layer_id_at(*pos).is_some_and(|l| h.exempt_prev.contains(&l)) {
+--- new
+if false {
+
+### exempt focus ignored
+file: crates/bisque-ui/src/overlay.rs
+--- old
+&& !focused.and_then(|f| layer_of(ctx, f)).is_some_and(|l| h.exempt_prev.contains(&l) || h.exempt.contains(&l))
+--- new
+
+
+### no restore chain
+file: crates/bisque-ui/src/host.rs
+--- old
+            if widget_exists(ctx, t) {
+                return Some(t);
+            }
+--- new
+            return Some(t);
+
+### recovery to a gone widget
+file: crates/bisque-ui/src/overlay.rs
+--- old
+                                .filter(|w| focusables(ctx, layer).contains(w))
+
+--- new
+
+
+### final focus ignored
+file: crates/bisque-ui/src/overlay.rs
+--- old
+        Some(f) if widget_exists(ctx, f) => Some(f),
+--- new
+        Some(f) if false => Some(f),
+
+### veto ignored on Escape
+file: crates/bisque-ui/src/overlay.rs
+--- old
+consume_key(Modifiers::NONE, Key::Escape)) && !vetoed(DismissReason::Escape) {
+--- new
+consume_key(Modifiers::NONE, Key::Escape)) {
+
+### veto ignored on outside
+file: crates/bisque-ui/src/overlay.rs
+--- old
+h.dismissed.remove(&id).filter(|r| *open && !vetoed(*r))
+--- new
+h.dismissed.remove(&id).filter(|_| *open)
+
+### description not written
+file: crates/bisque-ui/src/overlay.rs
+--- old
+                        node = node.description(d);
+--- new
+                        let _ = d;
+
+### combobox button controls nothing
+file: crates/bisque-ui/src/combobox.rs
+--- old
+                n.push_controlled(listbox_id.accesskit_id());
+            }
+            n.set_bounds(crate::bounds(trigger_rect));
+--- new
+            }
+            n.set_bounds(crate::bounds(trigger_rect));
+
+### lint: unnamed dialogs pass
+file: crates/bisque-test/src/lint.rs
+--- old
+report(Rule::DialogName, format!("dialog without a name: {}", what()));
+--- new
+
+
+### posinset not validated
+file: crates/bisque-ui/src/a11y.rs
+--- old
+.filter(|(p, of)| (1..=*of).contains(p))
+--- new
+
+
+### NaN numeric written
+file: crates/bisque-ui/src/a11y.rs
+--- old
+            if value.is_finite() {
+                n.set_numeric_value(value);
+--- new
+            {
+                n.set_numeric_value(value);
+
+## group: test-kit
+## about: The test kit (step 7, 0012)
+## tests: -p bisque-test -p bisque-ui
+
+### sr: entered dialogs not read
+file: crates/bisque-test/src/sr.rs
+--- old
+                        if !self.containers.contains(&c.locate().0) {
+--- new
+                        if false {
+
+### sr: active descendant silent
+file: crates/bisque-test/src/sr.rs
+--- old
+            if let Some(a) = active {
+--- new
+            if let Some(a) = active.filter(|_| false) {
+
+### sr: born-with-text regions read
+file: crates/bisque-test/src/sr.rs
+--- old
+                None => false,
+--- new
+                None => !text.trim().is_empty(),
+
+### sr: repeats compared cleaned
+file: crates/bisque-test/src/sr.rs
+--- old
+                Some(old) => *old != text,
+--- new
+                Some(old) => clean(old) != clean(&text),
+
+### sr: assertive not first
+file: crates/bisque-test/src/sr.rs
+--- old
+        live.sort_by_key(|(l, _, _)| if *l == Live::Assertive { 0 } else { 1 });
+--- new
+
+
+### sr: hidden subtrees exposed
+file: crates/bisque-test/src/sr.rs
+--- old
+    node.children().filter(|c| !c.data().is_hidden())
+--- new
+    node.children()
+
+### sr: states before the role
+file: crates/bisque-test/src/sr.rs
+--- old
+    if let Some(r) = role_name(node.role()) {
+        parts.push(r.to_owned());
+    }
+--- new
+    let role_word = role_name(node.role());
+
+### sr: state changes silent
+file: crates/bisque-test/src/sr.rs
+--- old
+                if !self.focus_states.contains(s) {
+--- new
+                if false {
+
+### sr: read_all reads button text
+file: crates/bisque-test/src/sr.rs
+--- old
+        if children_presentational(role) {
+            return;
+        }
+--- new
+
+
+### sr: position not read
+file: crates/bisque-test/src/sr.rs
+--- old
+        parts.push(format!("{p} of {n}"));
+--- new
+        let _ = (p, n);
+
+### snapshot: mismatch passes
+file: crates/bisque-test/src/snapshot.rs
+--- old
+        Some(old) if old == value => {
+--- new
+        Some(_) => {
+
+### snapshot: CRLF not normalised
+file: crates/bisque-test/src/snapshot.rs
+--- old
+    let mut s = text.replace("\r\n", "\n");
+--- new
+    let mut s = text.to_owned();
+
+### snapshot: names unchecked
+file: crates/bisque-test/src/snapshot.rs
+--- old
+!name.is_empty() && name.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '_' | '-' | '.')) && !name.starts_with('.'),
+--- new
+true,
+
+### diff: removals and additions swapped
+file: crates/bisque-test/src/snapshot.rs
+--- old
+            ops.push(('-', a[i]));
+            i += 1;
+        } else {
+            ops.push(('+', b[j]));
+--- new
+            ops.push(('+', a[i]));
+            i += 1;
+        } else {
+            ops.push(('-', b[j]));
+
+### lint: spacing exception ignored
+file: crates/bisque-test/src/lint.rs
+--- old
+            if dx * dx + dy * dy < r * r {
+--- new
+            if true {
+
+### lint: allow ignored
+file: crates/bisque-test/src/lint.rs
+--- old
+        problems.retain(|p| !self.allowed.contains(&p.rule));
+--- new
+
+
+### driver: no lint
+file: crates/bisque-test/src/driver.rs
+--- old
+        if let Some(lint) = &self.lint {
+            lint.assert(&node);
+        }
+--- new
+
+
+### driver: first match wins
+file: crates/bisque-test/src/driver.rs
+--- old
+            (1, _) => interactive[0],
+            (0, 1) => 0,
+--- new
+            (_, n) if n > 0 => 0,
+
+### driver: touch end not sent
+file: crates/bisque-test/src/driver.rs
+--- old
+        self.touch(pos, egui::TouchPhase::End);
+--- new
+
+
+### driver: repeats not sent
+file: crates/bisque-test/src/driver.rs
+--- old
+            self.h.event(Event::Key { key, physical_key: None, pressed: true, repeat: true, modifiers: Modifiers::NONE });
+--- new
+
+
+## group: xtask
+## about: The local gate itself (step 8, 0013)
+## tests: -p xtask
+
+### xtask: prefixes never resolve
+file: xtask/src/docs.rs
+--- old
+Some(prefix) => fns.range(prefix.to_owned()..).next().is_some_and(|f| f.starts_with(prefix)),
+--- new
+Some(_) => false,
+
+### xtask: Tested not required
+file: xtask/src/docs.rs
+--- old
+    if number >= 4 {
+        required.push("Tested");
+    }
+--- new
+
+### xtask: whitespace matters when matching
+file: xtask/src/mutants.rs
+--- old
+let src: Vec<(usize, char)> = source.char_indices().filter(|(_, c)| !c.is_whitespace()).collect();
+--- new
+let src: Vec<(usize, char)> = source.char_indices().collect();
+
+### xtask: ambiguous mutants accepted
+file: xtask/src/mutants.rs
+--- old
+        [(a, b)] => Ok(format!("{}{}{}", &source[..*a], new.trim(), &source[*b..])),
+--- new
+        [(a, b), ..] => Ok(format!("{}{}{}", &source[..*a], new.trim(), &source[*b..])),

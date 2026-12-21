@@ -3,3 +3,4 @@ linker = "rust-lld.exe"
 
 [alias]
 t = "test --profile fast"
+xtask = "run --offline --quiet --profile fast -p xtask --"

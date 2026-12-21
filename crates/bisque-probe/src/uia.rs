@@ -1,0 +1,350 @@
+//! The UI Automation client: finds the fixture window and checks it the way a screen reader
+//! reads it.
+
+// The Windows API's constant names (`UIA_ButtonControlTypeId`) are used as patterns.
+#![allow(non_upper_case_globals)]
+
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
+
+use windows::core::BSTR;
+use windows::Win32::System::Com::{CoCreateInstance, CoInitializeEx, CLSCTX_INPROC_SERVER, COINIT_MULTITHREADED};
+use windows::Win32::System::Threading::GetCurrentProcessId;
+use windows::Win32::System::Variant::VARIANT;
+use windows::Win32::UI::Accessibility::*;
+
+use crate::Shared;
+
+/// One check: its id (a row in spec/test-matrix.md), what it asserts, and what was seen.
+pub struct Row {
+    pub id: &'static str,
+    pub what: &'static str,
+    pub ok: bool,
+    pub detail: String,
+}
+
+pub fn format(rows: &[Row]) -> String {
+    let passed = rows.iter().filter(|r| r.ok).count();
+    let mut s = format!("bisque-probe (UI Automation): {passed}/{} passed\n\n", rows.len());
+    for r in rows {
+        s.push_str(&format!("{} {:<4} {}\n       {}\n", if r.ok { "PASS" } else { "FAIL" }, r.id, r.what, r.detail));
+    }
+    s
+}
+
+type R<T> = Result<T, String>;
+
+fn e(err: windows::core::Error) -> String {
+    format!("{err}")
+}
+
+struct Client {
+    uia: IUIAutomation,
+    window: IUIAutomationElement,
+    ctx: egui::Context,
+    shared: Arc<Mutex<Shared>>,
+}
+
+/// Wait up to 3 s for `f` to give `Ok`, repainting so AccessKit sends tree updates.
+fn poll<T>(ctx: &egui::Context, mut f: impl FnMut() -> R<T>) -> R<T> {
+    let start = Instant::now();
+    loop {
+        match f() {
+            Ok(v) => return Ok(v),
+            Err(err) if start.elapsed() > Duration::from_secs(3) => return Err(err),
+            Err(_) => {
+                ctx.request_repaint();
+                std::thread::sleep(Duration::from_millis(50));
+            }
+        }
+    }
+}
+
+impl Client {
+    fn state(&self) -> Shared {
+        self.shared.lock().unwrap().clone()
+    }
+
+    fn cond(&self, prop: UIA_PROPERTY_ID, value: VARIANT) -> R<IUIAutomationCondition> {
+        unsafe { self.uia.CreatePropertyCondition(prop, &value).map_err(e) }
+    }
+
+    /// All descendants of the window matching `prop == value`.
+    fn all(&self, prop: UIA_PROPERTY_ID, value: VARIANT) -> R<Vec<IUIAutomationElement>> {
+        let c = self.cond(prop, value)?;
+        unsafe {
+            let arr = self.window.FindAll(TreeScope_Descendants, &c).map_err(e)?;
+            let n = arr.Length().map_err(e)?;
+            (0..n).map(|i| arr.GetElement(i).map_err(e)).collect()
+        }
+    }
+
+    /// The one element named `name` with control type `ct`, waiting for it to appear.
+    fn find(&self, name: &str, ct: UIA_CONTROLTYPE_ID) -> R<IUIAutomationElement> {
+        poll(&self.ctx, || {
+            let a = self.cond(UIA_NamePropertyId, VARIANT::from(BSTR::from(name)))?;
+            let b = self.cond(UIA_ControlTypePropertyId, VARIANT::from(ct.0))?;
+            unsafe {
+                let both = self.uia.CreateAndCondition(&a, &b).map_err(e)?;
+                self.window.FindFirst(TreeScope_Descendants, &both).map_err(|_| format!("no {} named {name:?}", control_type_name(ct)))
+            }
+        })
+    }
+
+    fn gone(&self, name: &str, ct: UIA_CONTROLTYPE_ID) -> R<()> {
+        poll(&self.ctx, || match self.find_now(name, ct) {
+            Some(_) => Err(format!("{name:?} is still there")),
+            None => Ok(()),
+        })
+    }
+
+    fn find_now(&self, name: &str, ct: UIA_CONTROLTYPE_ID) -> Option<IUIAutomationElement> {
+        let a = self.cond(UIA_NamePropertyId, VARIANT::from(BSTR::from(name))).ok()?;
+        let b = self.cond(UIA_ControlTypePropertyId, VARIANT::from(ct.0)).ok()?;
+        unsafe {
+            let both = self.uia.CreateAndCondition(&a, &b).ok()?;
+            self.window.FindFirst(TreeScope_Descendants, &both).ok()
+        }
+    }
+
+    fn focused_name(&self) -> R<String> {
+        unsafe { self.uia.GetFocusedElement().and_then(|f| f.CurrentName()).map(|n| n.to_string()).map_err(e) }
+    }
+
+    fn wait_focus(&self, name: &str) -> R<()> {
+        poll(&self.ctx, || {
+            let f = self.focused_name()?;
+            if f == name {
+                Ok(())
+            } else {
+                Err(format!("focus is on {f:?}, expected {name:?}"))
+            }
+        })
+    }
+
+    fn wait_state(&self, what: &str, f: impl Fn(&Shared) -> bool) -> R<()> {
+        poll(&self.ctx, || if f(&self.state()) { Ok(()) } else { Err(format!("the app never saw: {what}")) })
+    }
+
+    fn invoke(&self, name: &str) -> R<()> {
+        let el = self.find(name, UIA_ButtonControlTypeId)?;
+        unsafe { el.GetCurrentPatternAs::<IUIAutomationInvokePattern>(UIA_InvokePatternId).and_then(|p| p.Invoke()).map_err(e) }
+    }
+}
+
+fn string_prop(el: &IUIAutomationElement, prop: UIA_PROPERTY_ID) -> String {
+    unsafe { el.GetCurrentPropertyValue(prop).ok().and_then(|v| BSTR::try_from(&v).ok()).map(|b| b.to_string()).unwrap_or_default() }
+}
+
+fn int_prop(el: &IUIAutomationElement, prop: UIA_PROPERTY_ID) -> Option<i32> {
+    unsafe { el.GetCurrentPropertyValue(prop).ok().and_then(|v| i32::try_from(&v).ok()) }
+}
+
+fn bool_prop(el: &IUIAutomationElement, prop: UIA_PROPERTY_ID) -> Option<bool> {
+    unsafe { el.GetCurrentPropertyValue(prop).ok().and_then(|v| bool::try_from(&v).ok()) }
+}
+
+fn control_type_name(ct: UIA_CONTROLTYPE_ID) -> &'static str {
+    match ct {
+        UIA_ButtonControlTypeId => "Button",
+        UIA_CheckBoxControlTypeId => "CheckBox",
+        UIA_ComboBoxControlTypeId => "ComboBox",
+        UIA_ListControlTypeId => "List",
+        UIA_ListItemControlTypeId => "ListItem",
+        UIA_WindowControlTypeId => "Window",
+        _ => "element",
+    }
+}
+
+fn connect(ctx: &egui::Context, shared: &Arc<Mutex<Shared>>, title: &str) -> R<Client> {
+    unsafe {
+        CoInitializeEx(None, COINIT_MULTITHREADED).ok().map_err(e)?;
+        let uia: IUIAutomation = CoCreateInstance(&CUIAutomation, None, CLSCTX_INPROC_SERVER).map_err(e)?;
+        let root = uia.GetRootElement().map_err(e)?;
+        let pid = VARIANT::from(GetCurrentProcessId() as i32);
+        let by_pid = uia.CreatePropertyCondition(UIA_ProcessIdPropertyId, &pid).map_err(e)?;
+        let by_name = uia.CreatePropertyCondition(UIA_NamePropertyId, &VARIANT::from(BSTR::from(title))).map_err(e)?;
+        let both = uia.CreateAndCondition(&by_pid, &by_name).map_err(e)?;
+        let start = Instant::now();
+        let window = loop {
+            if let Ok(w) = root.FindFirst(TreeScope_Children, &both) {
+                break w;
+            }
+            if start.elapsed() > Duration::from_secs(10) {
+                return Err("the probe window never appeared to UI Automation".into());
+            }
+            ctx.request_repaint();
+            std::thread::sleep(Duration::from_millis(100));
+        };
+        Ok(Client { uia, window, ctx: ctx.clone(), shared: shared.clone() })
+    }
+}
+
+pub fn run(ctx: &egui::Context, shared: &Arc<Mutex<Shared>>, title: &str) -> Vec<Row> {
+    let mut rows = Vec::new();
+    let mut check = |id, what, r: R<String>| {
+        let (ok, detail) = match r {
+            Ok(d) => (true, d),
+            Err(d) => (false, d),
+        };
+        rows.push(Row { id, what, ok, detail });
+    };
+    let c = match connect(ctx, shared, title) {
+        Ok(c) => c,
+        Err(err) => {
+            check("P0", "connect to the window through UI Automation", Err(err));
+            return rows;
+        }
+    };
+    check("P0", "connect to the window through UI Automation", Ok("found by process id and title".into()));
+
+    check(
+        "P1",
+        "a Bisque Button is a UIA Button: named, focusable, invokable",
+        (|| {
+            let b = c.find("Settings", UIA_ButtonControlTypeId)?;
+            let focusable = unsafe { b.CurrentIsKeyboardFocusable().map_err(e)?.as_bool() };
+            let invoke = unsafe { b.GetCurrentPatternAs::<IUIAutomationInvokePattern>(UIA_InvokePatternId).is_ok() };
+            if focusable && invoke {
+                Ok("Button \"Settings\", IsKeyboardFocusable, Invoke pattern".into())
+            } else {
+                Err(format!("focusable={focusable} invoke={invoke}"))
+            }
+        })(),
+    );
+
+    check(
+        "P2",
+        "the Checkbox is a UIA CheckBox; Toggle reaches the app and the state follows",
+        (|| {
+            let cb = c.find("Wi-Fi", UIA_CheckBoxControlTypeId)?;
+            let t = unsafe { cb.GetCurrentPatternAs::<IUIAutomationTogglePattern>(UIA_TogglePatternId).map_err(e)? };
+            let before = unsafe { t.CurrentToggleState().map_err(e)? };
+            if before != ToggleState_Off {
+                return Err(format!("starts {before:?}, expected Off"));
+            }
+            unsafe { t.Toggle().map_err(e)? };
+            c.wait_state("wifi on", |s| s.wifi)?;
+            poll(&c.ctx, || {
+                let now = unsafe { t.CurrentToggleState().map_err(e)? };
+                if now == ToggleState_On {
+                    Ok(())
+                } else {
+                    Err(format!("app is on but UIA says {now:?}"))
+                }
+            })?;
+            Ok("Off -> Toggle() -> app on, UIA On".into())
+        })(),
+    );
+
+    check(
+        "P3",
+        "the Combobox is a UIA ComboBox; Expand shows the list with positions; Collapse hides it",
+        (|| {
+            let cb = c.find("Fruit", UIA_ComboBoxControlTypeId)?;
+            let ec = unsafe { cb.GetCurrentPatternAs::<IUIAutomationExpandCollapsePattern>(UIA_ExpandCollapsePatternId).map_err(e)? };
+            let role = string_prop(&cb, UIA_AriaRolePropertyId);
+            unsafe { ec.Expand().map_err(e)? };
+            let items = poll(&c.ctx, || {
+                let items = c.all(UIA_ControlTypePropertyId, VARIANT::from(UIA_ListItemControlTypeId.0))?;
+                if items.len() == 4 {
+                    Ok(items)
+                } else {
+                    Err(format!("{} list items, expected 4", items.len()))
+                }
+            })?;
+            let first = &items[0];
+            let (pos, size) = (int_prop(first, UIA_PositionInSetPropertyId), int_prop(first, UIA_SizeOfSetPropertyId));
+            let disabled = items.iter().filter(|i| bool_prop(i, UIA_IsEnabledPropertyId) == Some(false)).count();
+            let state = unsafe { ec.CurrentExpandCollapseState().map_err(e)? };
+            unsafe { ec.Collapse().map_err(e)? };
+            c.gone("Apple", UIA_ListItemControlTypeId)?;
+            if role != "combobox" || pos != Some(1) || size != Some(4) || disabled != 1 || state != ExpandCollapseState_Expanded {
+                return Err(format!("role={role:?} first item {pos:?} of {size:?}, {disabled} disabled, state {state:?}"));
+            }
+            Ok("role combobox; Expanded with 4 items (1 of 4 first, Blueberry disabled); Collapse removes them".into())
+        })(),
+    );
+
+    check(
+        "P4",
+        "the announcer's live regions are exposed with LiveSetting polite and assertive",
+        (|| {
+            let polite = c.all(UIA_LiveSettingPropertyId, VARIANT::from(Polite.0))?.len();
+            let assertive = c.all(UIA_LiveSettingPropertyId, VARIANT::from(Assertive.0))?.len();
+            if polite >= 1 && assertive >= 1 {
+                Ok(format!("{polite} polite, {assertive} assertive"))
+            } else {
+                Err(format!("{polite} polite, {assertive} assertive"))
+            }
+        })(),
+    );
+
+    check(
+        "P5",
+        "a modal Dialog: UIA Window, IsDialog, IsModal, description, focus moves inside",
+        (|| {
+            c.invoke("Settings")?;
+            c.wait_state("dialog open", |s| s.dialog)?;
+            let d = c.find("Settings", UIA_WindowControlTypeId)?;
+            let is_dialog = bool_prop(&d, UIA_IsDialogPropertyId);
+            let modal =
+                unsafe { d.GetCurrentPatternAs::<IUIAutomationWindowPattern>(UIA_WindowPatternId).and_then(|w| w.CurrentIsModal()).map(|b| b.as_bool()).ok() };
+            let desc = string_prop(&d, UIA_FullDescriptionPropertyId);
+            c.wait_focus("Dark mode")?;
+            if is_dialog != Some(true) || modal != Some(true) || desc != "Changes apply at once." {
+                return Err(format!("IsDialog={is_dialog:?} IsModal={modal:?} description={desc:?}"));
+            }
+            Ok("Window \"Settings\", IsDialog, IsModal, FullDescription; focus on \"Dark mode\"".into())
+        })(),
+    );
+
+    check(
+        "P6",
+        "under the modal, Invoke on a page button does nothing",
+        (|| {
+            let before = c.state().settings_presses;
+            // The alert's trigger is on the page, under the open dialog.
+            let _ = c.invoke("Delete file");
+            std::thread::sleep(Duration::from_millis(400));
+            let s = c.state();
+            if s.alert || s.settings_presses != before {
+                return Err("the page reacted under the modal".into());
+            }
+            Ok("ignored (aria-modal inertness reaches UIA)".into())
+        })(),
+    );
+
+    check(
+        "P7",
+        "closing the dialog returns focus to its trigger",
+        (|| {
+            c.invoke("Close")?;
+            c.wait_state("dialog closed", |s| !s.dialog)?;
+            c.gone("Settings", UIA_WindowControlTypeId)?;
+            c.wait_focus("Settings")?;
+            Ok("dialog gone; focus on \"Settings\"".into())
+        })(),
+    );
+
+    check(
+        "P8",
+        "an Alert dialog: role alertdialog, its message as description, focus inside",
+        (|| {
+            c.invoke("Delete file")?;
+            c.wait_state("alert open", |s| s.alert)?;
+            let d = c.find("Delete file?", UIA_WindowControlTypeId)?;
+            let role = string_prop(&d, UIA_AriaRolePropertyId);
+            let desc = string_prop(&d, UIA_FullDescriptionPropertyId);
+            c.wait_focus("Cancel")?;
+            c.invoke("Delete")?;
+            c.wait_state("deleted", |s| s.deleted && !s.alert)?;
+            if role != "alertdialog" || desc != "This can't be undone." {
+                return Err(format!("role={role:?} description={desc:?}"));
+            }
+            Ok("alertdialog with FullDescription; focus on \"Cancel\"; Delete works".into())
+        })(),
+    );
+
+    rows
+}

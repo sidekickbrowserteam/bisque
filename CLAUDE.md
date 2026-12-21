@@ -8,6 +8,15 @@ SPIKE.md and docs/changes/.
   `.\vc.cmd cargo clippy --workspace --all-targets --profile fast`,
   `.\vc.cmd cargo run -p bisque-ui --example spike --profile fast`.
 - Long runs: redirect to `target\test.log` and read it; a test that hangs usually means a lock re-entry (below).
+- **Before every commit:** `.\vc.cmd cargo xtask check` (fmt, clippy with warnings as errors, all
+  tests, docs with warnings as errors, and the docs consistency check). It must pass.
+- **At the end of every step:** `.\vc.cmd cargo xtask check --full`, which also runs the mutants (about an hour).
+- **Planted bugs live in `xtask/mutants.txt`**, never in throwaway scripts. Add the step's plants
+  there; `cargo xtask mutants --group G` runs one group; a stale mutant fails the run (and the
+  `xtask` unit tests), so update it with the code.
+- **L2 platform probe:** `.\vc.cmd cargo run -p bisque-probe --profile fast` opens a window and checks it
+  through UI Automation. It writes `target/probe-report.txt`. The user runs it (no GUI from the
+  agent, see the launcher rules); read the report afterwards.
 
 ## Documenting every change (required)
 - Every phase, and every change to behavior, public API or a PLAN.md decision, gets a record in

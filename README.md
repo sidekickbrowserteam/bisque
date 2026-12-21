@@ -7,3 +7,16 @@ They work like React Aria and Base UI, in Rust, for desktop, Android and web.
 The styled layer that goes on top will be called **Gesso**.
 
 **Status: Phase 0 spike done (see SPIKE.md); Phase 1 (foundations) in progress, see docs/changes/0003-phase-1-plan.md. Plan: PLAN.md; research: research/; keyboard spec: spec/keyboard.md; test matrix: spec/test-matrix.md.
+
+## Working on it
+
+Run cargo inside the MSVC environment (`vc.cmd`):
+
+| Command | What it does |
+|---|---|
+| `vc cargo t` | All tests (`fast` profile) |
+| `vc cargo xtask check` | The local gate: fmt, clippy, tests, docs, docs consistency. Run before every commit |
+| `vc cargo xtask check --full` | The gate plus every planted bug in `xtask/mutants.txt` (about an hour) |
+| `vc cargo xtask mutants --list` | The planted bugs and whether each still finds its code |
+| `vc cargo run -p bisque-probe --profile fast` | The Windows UI Automation probe: opens a window, checks it like a screen reader, writes `target/probe-report.txt` |
+| `vc cargo run -p bisque-ui --example spike --profile fast` | The Phase 0 demo |
