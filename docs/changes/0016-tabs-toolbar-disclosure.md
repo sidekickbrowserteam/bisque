@@ -76,6 +76,15 @@ These are PLAN.md's second group. They are the first components that need focus 
 
 **Suite:** `cargo xtask check` passes.
 
+**Full planted-bug run** (all 109, after the commit): 107 caught. The two misses were in the
+plants, not the widgets, and are fixed in a follow-up commit:
+- `sr: states before the role` no longer compiled: group 1 changed that code (toggle buttons).
+  Retargeted; caught by 11 tests.
+- `radio: a screen reader can't focus a radio that isn't the Tab stop` wasn't caught because the
+  radio's own Focus handling had become dead code: the control core now does it for every
+  control. The duplicate is removed; the core's plant (`control: a screen reader can't focus a
+  roving item`) covers it.
+
 ## Learned
 - **egui's `id_salt` ids depend on position.** Any control whose id must survive layout changes, which means anything focusable, needs an explicit, stable id.
 - **kittest's label query hides labelling nodes on purpose** (for label/input pairs). For controls that label regions, ask for `include_labels`.

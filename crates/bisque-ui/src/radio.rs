@@ -149,10 +149,7 @@ impl<'a, K: Clone + PartialEq + std::hash::Hash + std::fmt::Debug> RadioGroup<'a
                         check = Some((i, how));
                     }
                 }
-                // A screen reader may focus any radio, not only the Tab stop.
-                if !is_disabled(i) && ctx.input(|inp| inp.has_accesskit_action_request(id, accesskit::Action::Focus)) {
-                    focus_to = Some(i);
-                }
+                // A screen reader may focus any radio: the control core handles it (modal-aware).
                 let (enabled, pos, len) = (!is_disabled(i), i + 1, items.len());
                 let name = item.label.clone();
                 crate::a11y(&ctx, id, |n| {

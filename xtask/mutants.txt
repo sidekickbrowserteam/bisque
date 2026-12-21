@@ -358,11 +358,14 @@ file: crates/bisque-test/src/sr.rs
 ### sr: states before the role
 file: crates/bisque-test/src/sr.rs
 --- old
-    if let Some(r) = role_name(node.role()) {
+    } else if let Some(r) = role_name(node.role()) {
         parts.push(r.to_owned());
     }
 --- new
-    let role_word = role_name(node.role());
+    } else if let Some(r) = role_name(node.role()) {
+        parts.extend(states(node).into_iter().map(str::to_owned));
+        parts.push(r.to_owned());
+    }
 
 ### sr: state changes silent
 file: crates/bisque-test/src/sr.rs
@@ -647,13 +650,6 @@ file: crates/bisque-ui/src/radio.rs
                 if checked != Some(c) {
 --- new
                 if true {
-
-### radio: a screen reader can't focus a radio that isn't the Tab stop
-file: crates/bisque-ui/src/radio.rs
---- old
-                if !is_disabled(i) && ctx.input(|inp| inp.has_accesskit_action_request(id, accesskit::Action::Focus)) {
---- new
-                if false {
 
 ### toggle: read-only still toggles
 file: crates/bisque-ui/src/toggle.rs
