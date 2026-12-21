@@ -43,6 +43,7 @@ pub struct Shared {
     pub section: Option<&'static str>,
     pub copies: u32,
     pub details: bool,
+    pub volume: f64,
     pub done: Option<i32>,
 }
 
@@ -122,6 +123,13 @@ impl eframe::App for Fixture {
                 .panel(ui, |ui| {
                     ui.label("Shipping takes 3 days.");
                 });
+            bisque_ui::Slider::single("Volume", &mut s.volume).show(ui, egui::vec2(200.0, 20.0), |ui, st| {
+                let p = ui.painter();
+                p.line_segment([st.point_at(0.0), st.point_at(1.0)], ui.visuals().widgets.inactive.fg_stroke);
+                for t in &st.thumbs {
+                    p.circle_filled(t.rect.center(), 6.0, ui.visuals().widgets.active.fg_stroke.color);
+                }
+            });
         });
         let mut open = s.dialog;
         Overlay::dialog("settings", &mut open).label("Settings").description("Changes apply at once.").show(&ctx, |ui, _| {

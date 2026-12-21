@@ -159,6 +159,7 @@ fn control_type_name(ct: UIA_CONTROLTYPE_ID) -> &'static str {
         UIA_TabItemControlTypeId => "TabItem",
         UIA_ToolBarControlTypeId => "ToolBar",
         UIA_SeparatorControlTypeId => "Separator",
+        UIA_SliderControlTypeId => "Slider",
         _ => "element",
     }
 }
@@ -479,6 +480,26 @@ pub fn run(ctx: &egui::Context, shared: &Arc<Mutex<Shared>>, title: &str) -> Vec
                 return Err("no Separator element".into());
             }
             Ok(format!("{} Separator element(s)", all.len()))
+        })(),
+    );
+
+    // Phase 2, group 3 (0017).
+    check(
+        "P17",
+        "a Slider is a UIA Slider with RangeValue; SetValue reaches the app, snapped",
+        (|| {
+            let el = c.find("Volume", UIA_SliderControlTypeId)?;
+            let rv = unsafe { el.GetCurrentPatternAs::<IUIAutomationRangeValuePattern>(UIA_RangeValuePatternId).map_err(e)? };
+            let (min, max, small, large) = unsafe {
+                (rv.CurrentMinimum().map_err(e)?, rv.CurrentMaximum().map_err(e)?, rv.CurrentSmallChange().map_err(e)?, rv.CurrentLargeChange().map_err(e)?)
+            };
+            if (min, max, small, large) != (0.0, 100.0, 1.0, 10.0) {
+                return Err(format!("min {min} max {max} small {small} large {large}"));
+            }
+            unsafe { rv.SetValue(40.4).map_err(e)? };
+            c.wait_state("volume 40", |s| s.volume == 40.0)?;
+            poll(&c.ctx, || if unsafe { rv.CurrentValue().map_err(e)? } == 40.0 { Ok(()) } else { Err("app at 40, UIA Value not".into()) })?;
+            Ok("Slider; RangeValue 0..100, small 1, large 10; SetValue(40.4) -> app 40, Value 40".into())
         })(),
     );
 

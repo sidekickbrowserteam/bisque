@@ -452,9 +452,28 @@ file: crates/bisque-test/src/driver.rs
 --- old
             (1, _, _) => clickable[0],
             (_, 1, _) => interactive[0],
+            (_, 0, _) if controls.len() == 1 => controls[0],
             (_, 0, 1) => 0,
 --- new
             (_, _, n) if n > 0 => 0,
+
+### driver: a group swallows the slider inside it
+file: crates/bisque-test/src/driver.rs
+--- old
+            .filter(|n| {
+                let d = n.accesskit_node();
+                d.data().supports_action(Action::Click) || d.data().supports_action(Action::Focus)
+            })
+            .map(|n| n.accesskit_node().locate().0)
+--- new
+            .map(|n| n.accesskit_node().locate().0)
+
+### driver: a disabled control ties with its container
+file: crates/bisque-test/src/driver.rs
+--- old
+            (_, 0, _) if controls.len() == 1 => controls[0],
+--- new
+            (_, 0, _) if controls.len() == 1 && false => controls[0],
 
 ### driver: a control's own text counts as a second match
 file: crates/bisque-test/src/driver.rs
@@ -885,3 +904,147 @@ file: crates/bisque-ui/src/disclosure.rs
         if enabled && toggled.is_none() && ((at.expand && !*open) || (at.collapse && *open && can_close)) {
 --- new
         if enabled && toggled.is_none() && ((at.expand && !*open) || (at.collapse && *open)) {
+
+## group: phase2-values
+## about: Phase 2 group 3: numeric core (range, number, slider keys) and the Slider (0017)
+## tests: -p bisque-core -p bisque-ui --lib --test battle_range --test slider
+
+### thumbs: the gap isn't kept from the lower neighbour
+file: crates/bisque-core/src/range.rs
+--- old
+        let lo = if index == 0 { self.range.min } else { values[index - 1] + g };
+--- new
+        let lo = if index == 0 { self.range.min } else { values[index - 1] };
+
+### range: an off-grid value skips a grid point going up
+file: crates/bisque-core/src/range.rs
+--- old
+            pos.ceil() + n - 1.0
+--- new
+            pos.ceil() + n
+
+### range: on-grid test ignores float noise
+file: crates/bisque-core/src/range.rs
+--- old
+        let on_grid = (pos - near).abs() <= noise;
+--- new
+        let on_grid = (pos - near).abs() <= 1e-12;
+
+### range: page is a raw tenth, off the step grid
+file: crates/bisque-core/src/range.rs
+--- old
+        (tenth / step).round().max(1.0) * step
+--- new
+        tenth.max(step)
+
+### range: stacked thumbs always give the first
+file: crates/bisque-core/src/range.rs
+--- old
+                    if value > values[bi] {
+--- new
+                    if false {
+
+### slider keys: RTL doesn't swap
+file: crates/bisque-core/src/slider.rs
+--- old
+                Arrow::Right => !rtl,
+                Arrow::Left => rtl,
+--- new
+                Arrow::Right => true,
+                Arrow::Left => false,
+
+### slider keys: Shift+arrow is a single step
+file: crates/bisque-core/src/slider.rs
+--- old
+            if shift {
+                Move::Pages(n)
+--- new
+            if shift {
+                Move::Steps(n)
+
+### slider keys: a move ignores the thumb's neighbours
+file: crates/bisque-core/src/slider.rs
+--- old
+    range.snap(target).clamp(lo, hi)
+--- new
+    range.snap(target)
+
+### slider: values from outside aren't repaired
+file: crates/bisque-ui/src/slider.rs
+--- old
+        thumbs.normalize(values);
+--- new
+
+### slider: grabbing a thumb jumps its centre to the pointer
+file: crates/bisque-ui/src/slider.rs
+--- old
+                        let offset = fraction_at(pos) - range.fraction(values[i]);
+--- new
+                        let offset = 0.0 * (fraction_at(pos) - range.fraction(values[i]));
+
+### slider: a press on the track doesn't focus the thumb
+file: crates/bisque-ui/src/slider.rs
+--- old
+                            drag = Some(Drag { thumb: i, offset: 0.0, start });
+                            responses[i].request_focus();
+--- new
+                            drag = Some(Drag { thumb: i, offset: 0.0, start });
+
+### slider: a drag commits even when back at the start
+file: crates/bisque-ui/src/slider.rs
+--- old
+                        committed |= values[d.thumb] != d.start;
+--- new
+                        committed = true;
+
+### slider: keys commit when nothing changed
+file: crates/bisque-ui/src/slider.rs
+--- old
+                    committed |= values[i] != before;
+--- new
+                    committed |= before == before;
+
+### slider: arrows move focus away from the thumb
+file: crates/bisque-ui/src/slider.rs
+--- old
+                crate::press::hold_focus(&r);
+--- new
+
+### slider: each thumb announces the whole range, not its own
+file: crates/bisque-ui/src/slider.rs
+--- old
+                    node.set_min_numeric_value(lo);
+                    node.set_max_numeric_value(hi);
+--- new
+                    node.set_min_numeric_value(range.min.min(lo));
+                    node.set_max_numeric_value(range.max.max(hi));
+
+### slider: RTL track not mirrored for the pointer
+file: crates/bisque-ui/src/slider.rs
+--- old
+            if rtl {
+                1.0 - f
+--- new
+            if false {
+                1.0 - f
+
+### slider: vertical track upside down
+file: crates/bisque-ui/src/slider.rs
+--- old
+        Orientation::Vertical if track.height() > 0.0 => (track.bottom() - p.y) / track.height(),
+--- new
+        Orientation::Vertical if track.height() > 0.0 => (p.y - track.top()) / track.height(),
+
+### slider: ctrl+arrow moves it
+file: crates/bisque-ui/src/slider.rs
+--- old
+                Event::Key { key, pressed: true, modifiers, .. } if !(modifiers.ctrl || modifiers.alt || modifiers.command || modifiers.mac_cmd) => {
+--- new
+                Event::Key { key, pressed: true, modifiers, .. } if { let _ = modifiers; true } => {
+
+### slider: a screen reader's text value is ignored
+file: crates/bisque-ui/src/slider.rs
+--- old
+                        Some(crate::SetValue::Text(t)) => number::parse(t, seps, false),
+--- new
+                        Some(crate::SetValue::Text(t)) => { let _ = (t, seps); None }

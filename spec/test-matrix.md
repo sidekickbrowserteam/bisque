@@ -330,6 +330,7 @@ Run by the user. Results go to `target/probe-report.txt`.
 | P14 | A Toolbar is a UIA ToolBar (`toolbar`); Invoke on a button inside reaches the app once | Core-AAM toolbar |
 | P15 | A Disclosure trigger has the ExpandCollapse pattern: Collapsed, Expand() opens, Collapse() closes | Core-AAM `aria-expanded` |
 | P16 | A Separator is a UIA Separator | Core-AAM separator |
+| P17 | A Slider is a UIA Slider with RangeValue (0..100, small 1, large 10); SetValue(40.4) reaches the app as 40 | Core-AAM slider |
 
 ## Phase 2, group 1: ToggleButton, Switch, Link, RadioGroup (0015)
 
@@ -531,3 +532,85 @@ ariakit. The record lists where they disagree.
 
 Planted bugs: group `phase2-structure` (22) and `control` (4) in `xtask/mutants.txt`; the
 test-kit driver plants were updated for the new `find` (7).
+
+## Phase 2, group 3: numeric core and Slider (0017)
+
+Sources: APG slider and multi-thumb slider, React Aria/Spectrum (RA, RSt, S1, RAC), Radix,
+Base UI (BU). The record lists where they disagree.
+
+### Numeric core (unit + property tests, 2000 cases each)
+
+| ID | Case | Test |
+|---|---|---|
+| NC1 | Snap counts steps from min and never passes max | `snap_counts_steps_from_min_and_never_passes_max` |
+| NC2 | Float steps land on round numbers (0.1+0.2 = 0.3) | `float_steps_land_on_round_numbers` |
+| NC3 | Broken ranges (swapped, NaN, infinite, empty) are repaired | `broken_ranges_are_repaired` |
+| NC4 | Page is a tenth of the range in whole steps (S1) | `page_is_a_tenth_in_whole_steps` |
+| NC5 | Fractions round-trip | `fractions_round_trip`, `fraction_round_trips` |
+| NC6 | Thumbs never cross and keep their gap | `thumbs_never_cross_and_keep_their_gap`, `thumbs_stay_ordered_apart_and_inside` |
+| NC7 | Normalize sorts, snaps, spreads | `normalize_sorts_snaps_and_spreads` |
+| NC8 | Closest thumb; stacked ties (RA) | `closest_thumb_and_ties`, `closest_thumb_is_closest` |
+| NC9 | Snap: finite, inside, on the grid, idempotent for any input | `snap_is_finite_inside_on_the_grid_and_idempotent` |
+| NC10 | A step never goes the wrong way or skips a value | `a_step_up_never_goes_down_and_never_skips_a_value` |
+| NC11 | Off-grid values step to the next grid point (Radix) | `an_off_grid_value_moves_to_the_next_grid_point_without_skipping` |
+| NC12 | Fractional and tiny minimums keep their precision (Radix) | `fractional_min_keeps_its_precision` |
+| NC13 | Slider keys: RTL swaps Left/Right only; Shift/Page = page; Home/End = thumb bounds | `up_and_right_increase_left_swaps_in_rtl_up_never_does`, `shift_arrows_and_page_keys_move_a_page_home_end_go_to_the_bounds`, `apply_steps_pages_and_bounds` |
+| NU1 | Separators by locale | `separators_by_locale` |
+| NU2 | Parse in each locale: lone dot as decimal, Unicode minus, full-width digits, percent | `parse_in_each_locale` |
+| NU3 | Non-numbers are rejected | `parse_rejects_non_numbers` |
+| NU4 | Partial input while typing | `partial_input_while_typing` |
+| NU5 | Format with grouping and decimals, no -0 | `format_with_grouping_and_decimals` |
+| NU6 | format → parse round-trips in 10 locales | `format_and_parse_round_trip`, `format_then_parse_gives_the_number_back` |
+| NU7 | Parsing never panics on any text | `parse_never_panics_and_is_finite` |
+| NU8 | What parses was accepted while typing | `whatever_parses_was_a_valid_partial` |
+
+### Slider
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| SL1 | group + slider: value, min, max, step, jump, value text, orientation, actions | APG, BU | `semantics_single` |
+| SL2 | Each thumb's min/max is its neighbour (+ gap) | APG multi-thumb | `semantics_range_each_thumb_is_bounded_by_its_neighbour` |
+| SL3 | Default thumb names for several thumbs | ours | `default_thumb_names_for_several_thumbs` |
+| SL4 | Value text: step decimals, locale grouping, custom format | S1, BU | `value_text_uses_the_step_decimals_or_a_custom_format` |
+| SL5 | Vertical announces its orientation | BU | `vertical_announces_its_orientation` |
+| SL6 | The reader hears "Volume, slider, 50", then the new value | NVDA | `screen_reader_hears_name_role_and_value` |
+| SL7 | Arrows step, commit each time, keep focus | APG, S1 | `arrows_step_up_and_down_and_commit_each_time` |
+| SL8 | Step size respected | S1 | `the_step_size_is_respected` |
+| SL9 | At the ends keys do nothing and commit nothing | S1, Radix | `at_the_ends_keys_do_nothing_and_commit_nothing` |
+| SL10 | RTL swaps Left/Right, not Up/Down | BU, S1 | `rtl_swaps_left_and_right_but_not_up_and_down` |
+| SL11 | Vertical takes all four arrows | BU | `vertical_takes_all_four_arrows` |
+| SL12 | Page keys and Shift+arrow: a tenth in whole steps | S1, Radix, BU | `page_keys_and_shift_arrows_move_a_tenth_in_whole_steps` |
+| SL13 | Home/End | APG, BU | `home_and_end` |
+| SL14 | Home/End on a range stop at the neighbour (+ gap) | APG, BU | `home_and_end_on_a_range_stop_at_the_neighbour` |
+| SL15 | Thumbs never cross by keyboard; focus stays | APG, S1 | `thumbs_never_cross_by_keyboard` |
+| SL16 | Ctrl/Alt/Cmd+arrow do nothing | ours | `modifier_arrows_do_nothing` |
+| SL17 | Held arrow and Page keys repeat | RAC | `holding_an_arrow_or_page_key_repeats` |
+| SL18 | Float steps land on round numbers | BU, S1 | `float_steps_land_on_round_numbers` |
+| SL19 | Values from outside: clamped, ordered, NaN repaired, silently | S1, BU | `values_from_outside_are_put_in_range_and_order_silently` |
+| SL20 | No step: any value; off-grid steps to the next point | Radix | `an_off_grid_value_steps_to_the_next_grid_point` |
+| SL21 | Fractional minimum keeps its precision | Radix | `a_fractional_minimum_keeps_its_precision` |
+| SL22 | Track press moves the thumb on press, focuses, commits on release | RAC, RA, BU | `pressing_the_track_moves_the_thumb_and_focuses_it` |
+| SL23 | Dragging reports every move, commits once | RSt | `dragging_follows_the_pointer_and_commits_once_on_release` |
+| SL24 | Grab offset kept | Radix, BU | `grabbing_a_thumb_off_centre_keeps_the_grab_point` |
+| SL25 | Clicking a thumb changes and commits nothing, focuses | BU, RSt | `clicking_a_thumb_without_moving_changes_and_commits_nothing` |
+| SL26 | A drag back to the start commits nothing | Radix | `a_drag_that_returns_to_the_start_commits_nothing` |
+| SL27 | Dragging past the ends clamps | ours | `dragging_past_the_ends_clamps` |
+| SL28 | Vertical: bottom is the minimum | RA | `vertical_drag_bottom_is_the_minimum` |
+| SL29 | RTL track fills from the right | BU | `rtl_track_fills_from_the_right` |
+| SL30 | Closest thumb moves and stops at its neighbour | RA, APG | `the_closest_thumb_moves_and_stops_at_its_neighbour` |
+| SL31 | Stacked thumbs: before → lower, after → upper | RA | `stacked_thumbs_before_moves_the_lower_after_moves_the_upper` |
+| SL32 | Right click and Ctrl+click do nothing | BU | `right_click_and_ctrl_click_do_nothing` |
+| SL33 | Touch drags | S1 | `touch_drags_too` |
+| SL34 | A vanished pointer still commits, once | Radix, BU | `a_pointer_that_vanishes_mid_drag_still_commits` |
+| SL35 | Every thumb is a Tab stop, in order | RAC, BU | `every_thumb_is_a_tab_stop_in_order` |
+| SL36 | Disabled ignores keys, pointer and AT; out of the Tab order | S1, BU | `disabled_ignores_everything_and_leaves_the_tab_order` |
+| SL37 | AT Increment, Decrement, SetValue (number, text, nonsense) | UIA, S1, BU | `screen_reader_increment_decrement_and_set_value` |
+| SL38 | AT SetValue respects neighbours | APG | `screen_reader_set_value_respects_neighbours` |
+| SL39 | AT Focus | ours | `screen_reader_focus` |
+| SL40 | Minimum gap holds for keys, pointer and AT | Radix, BU | `min_steps_between_thumbs_holds_for_keys_pointer_and_screen_reader` |
+| SL41 | 100 presses at once, 30 fast clicks | ours | `a_hundred_presses_in_one_frame_and_fast_clicks` |
+| SL42 | Range changed (shrunk, swapped, NaN step, no thumbs) under it | ours | `a_range_that_changes_under_the_slider_stays_valid` |
+| SL43 | Random keys (against a model), clicks, drags, AT: invariants every step (8 seeds × 40) | ours | `random_use_keeps_every_invariant_and_matches_a_key_model` |
+| EF5 | A range slider is valid on every frame, also with bad values from outside | ours | `a_range_slider_is_valid_on_every_frame` |
+
+Planted bugs: group `phase2-values` (20); test-kit driver plants (9).

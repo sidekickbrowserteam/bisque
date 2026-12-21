@@ -1,0 +1,217 @@
+//! Locale-aware numbers for number fields and value text: parsing what people type, checking
+//! partial input while they type, and formatting (React Aria `NumberParser` /
+//! `@internationalized/number`, reduced to decimal numbers).
+//!
+//! Separators come from the language tag. Parsing is lenient where it's safe: grouping
+//! separators anywhere are ignored, the Unicode minus (U+2212) and full-width digits are
+//! accepted, and in comma-decimal locales a lone `.` with other than three digits after it is
+//! read as the decimal point (people type `1.5` on any keyboard).
+
+/// A locale's decimal and grouping separators.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Separators {
+    /// The decimal point.
+    pub decimal: char,
+    /// The thousands separator.
+    pub group: char,
+}
+
+impl Separators {
+    /// The separators for a BCP 47 tag (language and region).
+    pub fn of(tag: &str) -> Self {
+        let lower = tag.to_ascii_lowercase();
+        let mut parts = lower.split(['-', '_']);
+        let lang = parts.next().unwrap_or("");
+        let region = parts.find(|p| p.len() == 2).unwrap_or("");
+        let comma = |group| Self { decimal: ',', group };
+        let dot = |group| Self { decimal: '.', group };
+        match (lang, region) {
+            ("de", "ch") | ("it", "ch") | ("rm", _) => dot('’'),
+            ("fr", "ch") => comma('\u{202F}'),
+            ("en", "za") => comma('\u{A0}'),
+            ("es", "mx" | "us") => dot(','),
+            ("fr", _) => comma('\u{202F}'),
+            ("de" | "es" | "it" | "nl" | "pt" | "id" | "tr" | "da" | "el" | "ro" | "hr" | "sl" | "sr" | "vi", _) => comma('.'),
+            ("ru" | "uk" | "pl" | "cs" | "sk" | "fi" | "sv" | "nb" | "no" | "hu" | "bg" | "lt" | "lv" | "et", _) => comma('\u{A0}'),
+            _ => dot(','),
+        }
+    }
+}
+
+fn normalize_char(c: char) -> char {
+    match c {
+        '\u{2212}' | '\u{FE63}' | '\u{FF0D}' => '-',
+        '\u{FF10}'..='\u{FF19}' => char::from_u32(c as u32 - 0xFF10 + '0' as u32).unwrap_or(c),
+        '\u{0660}'..='\u{0669}' => char::from_u32(c as u32 - 0x0660 + '0' as u32).unwrap_or(c),
+        _ => c,
+    }
+}
+
+fn is_group(c: char, s: Separators) -> bool {
+    c == s.group || matches!(c, ' ' | '\u{A0}' | '\u{202F}' | '\'' | '’') && s.decimal != c
+}
+
+/// Parse `text` as a number in this locale. `None` for anything that isn't one (an empty
+/// field, `-`, `1.2.3`, letters). A trailing `%` divides by 100 when `percent` is set.
+pub fn parse(text: &str, s: Separators, percent: bool) -> Option<f64> {
+    let text: String = text.trim().chars().map(normalize_char).collect();
+    let (text, pct) = match text.strip_suffix('%') {
+        Some(t) => (t.trim_end().to_owned(), true),
+        None => (text, false),
+    };
+    if text.is_empty() {
+        return None;
+    }
+    let decimal = effective_decimal(&text, s);
+    let mut out = String::new();
+    let mut seen_decimal = false;
+    for (i, c) in text.chars().enumerate() {
+        match c {
+            '0'..='9' => out.push(c),
+            '-' | '+' if i == 0 => out.push(c),
+            c if c == decimal && !seen_decimal => {
+                seen_decimal = true;
+                out.push('.');
+            }
+            c if c != decimal && (is_group(c, s) || c == s.group || (decimal != s.decimal && c == s.decimal)) => {}
+            _ => return None,
+        }
+    }
+    if !out.chars().any(|c| c.is_ascii_digit()) {
+        return None;
+    }
+    let v: f64 = out.parse().ok()?;
+    let v = if pct && percent { v / 100.0 } else { v };
+    v.is_finite().then_some(v)
+}
+
+/// The decimal point actually used in `text`: the locale's, except that a lone `.` in a
+/// comma-decimal locale, not followed by exactly three digits, is a decimal point.
+fn effective_decimal(text: &str, s: Separators) -> char {
+    if s.decimal == ',' && !text.contains(',') && text.matches('.').count() == 1 {
+        let after = text.split('.').nth(1).unwrap_or("");
+        if after.chars().filter(char::is_ascii_digit).count() != 3 {
+            return '.';
+        }
+    }
+    s.decimal
+}
+
+/// Whether `text` could still become a number while typing (React Aria
+/// `isValidPartialNumber`): empty, a sign, a decimal point alone, digits with separators.
+/// `allow_negative` is false when the minimum is ≥ 0.
+pub fn is_partial(text: &str, s: Separators, allow_negative: bool) -> bool {
+    let text: String = text.chars().map(normalize_char).collect();
+    let text = text.strip_suffix('%').unwrap_or(&text);
+    let mut decimals = 0;
+    for (i, c) in text.chars().enumerate() {
+        match c {
+            '0'..='9' => {}
+            '-' if i == 0 && allow_negative => {}
+            '+' if i == 0 => {}
+            c if c == s.decimal || c == '.' => {
+                decimals += 1;
+                if decimals > 1 && s.decimal == '.' {
+                    return false;
+                }
+            }
+            c if is_group(c, s) || c == s.group => {}
+            _ => return false,
+        }
+    }
+    true
+}
+
+/// Format `value` with `fraction_digits` decimals (`None`: as many as needed, up to 12) and
+/// grouping, in this locale.
+pub fn format(value: f64, s: Separators, fraction_digits: Option<u32>, grouping: bool) -> String {
+    if !value.is_finite() {
+        return String::new();
+    }
+    let digits = fraction_digits.unwrap_or_else(|| crate::range::decimals(value));
+    let text = format!("{:.*}", digits as usize, value.abs());
+    let (int, frac) = text.split_once('.').unwrap_or((&text, ""));
+    let mut out = String::new();
+    if value < 0.0 && text.chars().any(|c| c.is_ascii_digit() && c != '0') {
+        out.push('-');
+    }
+    let n = int.len();
+    for (i, c) in int.chars().enumerate() {
+        if grouping && i > 0 && (n - i) % 3 == 0 {
+            out.push(s.group);
+        }
+        out.push(c);
+    }
+    if !frac.is_empty() {
+        out.push(s.decimal);
+        out.push_str(frac);
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const EN: Separators = Separators { decimal: '.', group: ',' };
+    const DE: Separators = Separators { decimal: ',', group: '.' };
+
+    #[test]
+    fn separators_by_locale() {
+        assert_eq!(Separators::of("en-US"), EN);
+        assert_eq!(Separators::of("de-DE"), DE);
+        assert_eq!(Separators::of("fr").decimal, ',');
+        assert_eq!(Separators::of("de-CH"), Separators { decimal: '.', group: '’' });
+        assert_eq!(Separators::of("ar").decimal, '.');
+    }
+
+    #[test]
+    fn parse_in_each_locale() {
+        assert_eq!(parse("1,234.5", EN, false), Some(1234.5));
+        assert_eq!(parse("1.234,5", DE, false), Some(1234.5));
+        assert_eq!(parse("1.5", DE, false), Some(1.5), "a lone dot that isn't grouping");
+        assert_eq!(parse("1.500", DE, false), Some(1500.0), "a lone dot before three digits groups");
+        assert_eq!(parse("−3", EN, false), Some(-3.0), "Unicode minus");
+        assert_eq!(parse("１２", EN, false), Some(12.0), "full-width digits");
+        assert_eq!(parse("  7 ", EN, false), Some(7.0));
+        assert_eq!(parse("50%", EN, true), Some(0.5));
+        assert_eq!(parse(".5", EN, false), Some(0.5));
+    }
+
+    #[test]
+    fn parse_rejects_non_numbers() {
+        for t in ["", "-", ".", "1.2.3", "abc", "1-2", "1e5", "--1", "NaN", "inf"] {
+            assert_eq!(parse(t, EN, false), None, "{t:?}");
+        }
+    }
+
+    #[test]
+    fn partial_input_while_typing() {
+        for t in ["", "-", "1.", ".", "1,2", "-0.0"] {
+            assert!(is_partial(t, EN, true), "{t:?}");
+        }
+        assert!(!is_partial("-", EN, false), "no minus when min ≥ 0");
+        assert!(!is_partial("1a", EN, true));
+        assert!(!is_partial("1..2", EN, true));
+        assert!(is_partial("1,5", DE, true));
+    }
+
+    #[test]
+    fn format_with_grouping_and_decimals() {
+        assert_eq!(format(1234567.891, EN, Some(2), true), "1,234,567.89");
+        assert_eq!(format(1234.5, DE, None, true), "1.234,5");
+        assert_eq!(format(-0.001, EN, Some(1), false), "0.0", "no -0");
+        assert_eq!(format(-12.0, EN, None, true), "-12");
+        assert_eq!(format(f64::NAN, EN, None, true), "");
+    }
+
+    #[test]
+    fn format_and_parse_round_trip() {
+        for tag in ["en", "de", "fr", "de-CH", "ru", "en-ZA"] {
+            let s = Separators::of(tag);
+            for v in [0.0, 1.5, -1234.25, 1_000_000.0, 0.125] {
+                assert_eq!(parse(&format(v, s, None, true), s, false), Some(v), "{tag} {v}");
+            }
+        }
+    }
+}

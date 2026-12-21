@@ -1,0 +1,13 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 7855a4145b9ce7da0da06b7ca1a0bb739893ae1a9fb924bcbdb0422be752d4af # shrinks to min = 0.0, span = 112.38954072102217, step = Some(1.0), v = 123.75086781787329
+cc ec9df9f8a5311e096e9af2eaea2fe7835c32b765d630e7688dad6bf8d6b71937 # shrinks to a = 0.0, b = -92634.87600699559, step = Some(1.0), v = 0.0
+cc 45107d73249e83d1a01b153402e1c1130d03cead480affd2a61ec7edbff97c90 # shrinks to min = -22.685593509608452, span = 43.632747546109776, step = Some(1e-6), v = -355.1098758982607
+cc 66b3d75cf41e3d22ded07dab904bb63cedb9a8769a108e68349c87b61821efd6 # shrinks to a = 0.0, b = -1e-300, step = Some(1.0), v = NaN
+cc af5c66aad408bad561f6bd8c1aae03bf47fbb8b7599f798cd86a392d0f686fb3 # shrinks to a = 0.0, b = 776525.8116076861, step = Some(1e-6), v = 536325.2400037922
+cc 5af02e3577ae5fbfac9cdb29227cd4593873239b4261afc5ece9a280ee3e775c # shrinks to min = 57.83253110436108, span = 118.53415110564572, step = None, v = 175.84764727436752
+cc 6380bbede2b76788b8c82c0037672d01ea63f8a5457ba99852269077999f84e0 # shrinks to a = -4.479865685069282, b = 0.0, step = Some(0.01), v = 0.0

@@ -159,8 +159,16 @@ impl<'a, S> User<'a, S> {
         // trigger labels its panel (a tab its tab panel), so it would find the panel instead.
         let matched: Vec<_> =
             self.h.query_all(egui_kittest::kittest::By::new().label(name).include_labels()).filter(|n| !n.accesskit_node().data().is_hidden()).collect();
-        // A control's own text (a label inside a button) is not a second candidate.
-        let ids: Vec<_> = matched.iter().map(|n| n.accesskit_node().locate().0).collect();
+        // A control's own text (a label inside a button) is not a second candidate. Only a
+        // control swallows what's inside it: a slider inside a group of the same name stays.
+        let ids: Vec<_> = matched
+            .iter()
+            .filter(|n| {
+                let d = n.accesskit_node();
+                d.data().supports_action(Action::Click) || d.data().supports_action(Action::Focus)
+            })
+            .map(|n| n.accesskit_node().locate().0)
+            .collect();
         let inside_a_match = |n: &egui_kittest::Node<'_>| {
             let mut p = n.accesskit_node().parent();
             while let Some(a) = p {
@@ -180,9 +188,14 @@ impl<'a, S> User<'a, S> {
             .collect();
         // A control beats a region it labels: a tab and its focusable tab panel share a name.
         let clickable: Vec<usize> = interactive.iter().copied().filter(|&i| all[i].accesskit_node().data().supports_action(Action::Click)).collect();
+        // A disabled control has no actions: then a control beats a container of the same name
+        // (a disabled slider in its group).
+        let container = |i: usize| matches!(all[i].accesskit_node().role(), Role::Group | Role::Region | Role::GenericContainer | Role::TabPanel | Role::Pane);
+        let controls: Vec<usize> = (0..all.len()).filter(|&i| !container(i)).collect();
         let pick = match (clickable.len(), interactive.len(), all.len()) {
             (1, _, _) => clickable[0],
             (_, 1, _) => interactive[0],
+            (_, 0, _) if controls.len() == 1 => controls[0],
             (_, 0, 1) => 0,
             _ => {
                 let list: Vec<String> = all.iter().map(|n| crate::describe(&n.accesskit_node())).collect();

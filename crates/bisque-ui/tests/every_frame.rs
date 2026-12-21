@@ -270,3 +270,47 @@ fn group_2_widgets_are_valid_on_every_frame() {
     h.state_mut().tab = Some("zzz");
     frames_g(&mut h, 4, "tab value from outside, invalid");
 }
+
+#[test]
+fn a_range_slider_is_valid_on_every_frame() {
+    let mut h = Harness::builder().with_size(egui::vec2(400.0, 200.0)).build_ui_state(
+        |ui, v: &mut Vec<f64>| {
+            bisque_ui::Slider::new("Price", v).min_steps_between(2).thumb_labels(["Min", "Max"]).show(ui, egui::vec2(200.0, 20.0), |_, _| {});
+        },
+        vec![20.0, 70.0],
+    );
+    bisque_ui::install(&h.ctx);
+    let lint = |h: &Harness<'_, Vec<f64>>, f: usize, what: &str| {
+        let problems = bisque_test::Lint::default().check(&h.root().accesskit_node());
+        assert!(problems.is_empty(), "{what}, frame {f}: {:?}", problems.iter().map(ToString::to_string).collect::<Vec<_>>());
+    };
+    for f in 0..4 {
+        h.step();
+        lint(&h, f, "start");
+    }
+    for (name, action) in [("Min", Action::Increment), ("Max", Action::Decrement), ("Min", Action::Focus)] {
+        let node = h.get_by_role_and_label(Role::Slider, name).accesskit_node().locate();
+        h.event(Event::AccessKitActionRequest(ActionRequest { action, target_node: node.0, target_tree: node.1, data: None }));
+        for f in 0..3 {
+            h.step();
+            lint(&h, f, name);
+        }
+    }
+    for key in [Key::End, Key::PageDown, Key::Home] {
+        h.key_press(key);
+        for f in 0..3 {
+            h.step();
+            lint(&h, f, "keys");
+        }
+    }
+    *h.state_mut() = vec![500.0, f64::NAN, -3.0];
+    for f in 0..4 {
+        h.step();
+        lint(&h, f, "values from outside: three, unordered, NaN");
+    }
+    h.state_mut().clear();
+    for f in 0..3 {
+        h.step();
+        lint(&h, f, "no thumbs");
+    }
+}

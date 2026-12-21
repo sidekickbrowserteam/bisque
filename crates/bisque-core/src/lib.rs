@@ -22,11 +22,14 @@ pub mod layer;
 pub mod locale;
 pub mod modality;
 pub mod navigation;
+pub mod number;
 pub mod position;
 pub mod press;
 pub mod radio;
+pub mod range;
 pub mod roving;
 pub mod selection;
+pub mod slider;
 pub mod toggle;
 pub mod typeahead;
 
