@@ -17,7 +17,7 @@ use bisque_ui::{
     Accordion, Autocomplete, Button, ButtonState, Checkbox, Collection, Column, Combobox, ContextMenu, Dialog, Disclosure, Expanded, Grid, GridCell,
     GridHeader, Item, Link, ListBox, ListOptionState, Locale, MenuButton, MenuButtonState, MenuItemState, Menubar, Meter, MeterState, NumberField, Orientation,
     Priority, ProgressBar, RadioGroup, ScrollArea, ScrollBar, Select, SelectState, Selection, Separator, ShowBars, Slider, SliderState, Sort, StepperState,
-    Switch, TabState, Tabs, ToastOptions, Toasts, ToggleButton, Toolbar, Tooltip, Tree, TreeData, TreeNode, TreeRow,
+    Switch, TabState, Tabs, Tag, TagGroup, ToastOptions, Toasts, ToggleButton, Toolbar, Tooltip, Tree, TreeData, TreeNode, TreeRow,
 };
 use egui::{Color32, CornerRadius, Margin, Pos2, RichText, Sense, Stroke, Ui, Vec2};
 
@@ -52,6 +52,8 @@ pub enum Page {
     Toasts,
     /// ListBox.
     ListBox,
+    /// TagGroup.
+    Tags,
     /// Tree.
     Trees,
     /// Grid.
@@ -66,7 +68,7 @@ pub enum Page {
 
 impl Page {
     /// Every page, in sidebar order.
-    pub const ALL: [Page; 19] = [
+    pub const ALL: [Page; 20] = [
         Page::Buttons,
         Page::Choices,
         Page::Radio,
@@ -81,6 +83,7 @@ impl Page {
         Page::Tooltips,
         Page::Toasts,
         Page::ListBox,
+        Page::Tags,
         Page::Trees,
         Page::Grids,
         Page::Select,
@@ -105,6 +108,7 @@ impl Page {
             Page::Tooltips => "Tooltips",
             Page::Toasts => "Toasts",
             Page::ListBox => "List box",
+            Page::Tags => "Tags",
             Page::Trees => "Tree",
             Page::Grids => "Grid",
             Page::Select => "Select",
@@ -189,6 +193,7 @@ pub struct Gallery {
     // Tree.
     forest: Forest,
     tables: Tables,
+    labels: Labels,
     // Combobox.
     fruit: Option<u32>,
     city: Option<u32>,
@@ -233,6 +238,35 @@ impl Default for Forest {
             big: TreeData::new((0..100).map(folder)),
             open_big: Expanded::from_keys((0..100).map(|f| f * 100)),
             entry: None,
+        }
+    }
+}
+
+/// The Tags page's tags and values.
+struct Labels {
+    pets: Collection<u32>,
+    filters: Collection<u32>,
+    marked: Selection<u32>,
+    size: Option<u32>,
+    sizes: Collection<u32>,
+}
+
+impl Labels {
+    fn pets() -> Collection<u32> {
+        let names = ["Cat", "Dog", "Hamster", "Rabbit", "Parrot", "Tortoise", "Goldfish"];
+        Collection::new((0..).zip(names).map(|(i, n)| Item::new(i, n).disabled(n == "Tortoise")).collect())
+    }
+}
+
+impl Default for Labels {
+    fn default() -> Self {
+        let list = |names: &[&str]| Collection::new((0..).zip(names).map(|(i, n)| Item::new(i, *n)).collect());
+        Self {
+            pets: Self::pets(),
+            filters: list(&["News", "Travel", "Food", "Science", "Music", "Sport"]),
+            marked: Selection::from_keys([1, 3]),
+            size: Some(1),
+            sizes: list(&["Small", "Medium", "Large"]),
         }
     }
 }
@@ -381,6 +415,7 @@ impl Default for Gallery {
             sort: "name",
             forest: Forest::default(),
             tables: Tables::default(),
+            labels: Labels::default(),
             lists: Lists::default(),
             fruit: None,
             city: Some(2),
@@ -478,6 +513,7 @@ impl Gallery {
                         Page::ListBox => self.list_box(ui, &mut log),
                         Page::Trees => self.trees(ui, &mut log),
                         Page::Grids => self.grids(ui, &mut log),
+                        Page::Tags => self.tags(ui, &mut log),
                         Page::Select => self.select(ui, &mut log),
                         Page::Combobox => self.combobox(ui, &mut log),
                         Page::Menus => self.menus(ui, &mut log),
@@ -1563,6 +1599,60 @@ impl Gallery {
         });
     }
 
+    fn tags(&mut self, ui: &mut Ui, log: &mut Vec<String>) {
+        let Labels { pets, filters, marked, size, sizes } = &mut self.labels;
+        let without = |all: &Collection<u32>, gone: &[u32]| Collection::new(all.items().iter().filter(|t| !gone.contains(&t.key)).cloned().collect());
+        cards(ui, |ui| {
+            card(ui, "Removable", "Arrows move; Delete or Backspace removes; Tab goes to the current tag's button. Tortoise is disabled.", |ui| {
+                let removed = TagGroup::new("Pets", pets).removable(true).show(ui, tag_face).removed;
+                for k in &removed {
+                    log.push(format!("Removed {}", pets.item(k).map_or("", |i| &i.label)));
+                }
+                if !removed.is_empty() {
+                    *pets = without(pets, &removed);
+                }
+                if pets.is_empty() {
+                    ui.label("No pets");
+                }
+                ui.add_space(8.0);
+                if Button::new("Put them back")
+                    .show(ui, |ui, b| {
+                        let r = ui.label("Put them back");
+                        focus_ring(ui, r.rect, b.focus_visible);
+                    })
+                    .pressed
+                    .is_some()
+                {
+                    *pets = Labels::pets();
+                }
+            });
+            card(ui, "Several can be chosen", "Space or a click chooses. Delete on a chosen one removes all the chosen.", |ui| {
+                let out = TagGroup::multiple("Filters", filters, marked).removable(true).show(ui, tag_face);
+                if !out.removed.is_empty() {
+                    log.push(format!("Filters: {} removed", out.removed.len()));
+                    *filters = without(filters, &out.removed);
+                }
+                if out.changed.is_some() {
+                    let n = marked.keys_in_order(filters, &bisque_ui::core::SelectionConfig::MULTIPLE).count();
+                    log.push(format!("Filters: {n} chosen"));
+                }
+            });
+            card(ui, "One choice", "The choice follows the arrow keys.", |ui| {
+                if TagGroup::single("Size", sizes, size).follow_focus(true).disallow_empty(true).show(ui, tag_face).changed.is_some() {
+                    log.push(format!("Size: {}", size.and_then(|k| sizes.item(&k)).map_or("none", |i| &i.label)));
+                }
+            });
+            card(ui, "With an action", "Enter, Space or a click runs it.", |ui| {
+                if let Some((k, _)) = TagGroup::new("Topics", sizes).actions(true).show(ui, tag_face).action {
+                    log.push(format!("Topic: {}", sizes.item(&k).map_or("", |i| &i.label)));
+                }
+            });
+            card(ui, "Disabled", "", |ui| {
+                TagGroup::new("Locked tags", sizes).removable(true).disabled(true).show(ui, tag_face);
+            });
+        });
+    }
+
     fn select(&mut self, ui: &mut Ui, log: &mut Vec<String>) {
         let Lists { fruits, food, rows, drink, toppings, line, .. } = &mut self.lists;
         let popup = crate::theme::popup_frame(ui);
@@ -1620,8 +1710,8 @@ impl Gallery {
                     log.push(format!("Snack: {:?}", c.value.and_then(|k| food.item(&k)).map(|i| i.label.clone())));
                 }
             });
-            card(ui, "Several", "Choosing keeps the list open; Tab chooses nothing.", |ui| {
-                let out = Combobox::multiple("Recipe", food, recipe).placeholder("Add something").show(ui, &mut Wireframe);
+            card(ui, "Several, as chips", "Choosing keeps the list open. Left goes to the chips; Backspace in the empty field removes the last.", |ui| {
+                let out = Combobox::multiple("Recipe", food, recipe).placeholder("Add something").chips(tag_face).show(ui, &mut Wireframe);
                 let config = bisque_ui::core::SelectionConfig::MULTIPLE;
                 let chosen: Vec<&str> = recipe.keys_in_order(food, &config).filter_map(|k| food.item(k)).map(|i| i.label.as_str()).collect();
                 ui.label(if chosen.is_empty() { "Nothing yet".to_owned() } else { chosen.join(", ") });
@@ -1696,6 +1786,34 @@ fn tree_row(ui: &mut Ui, item: &Item<u32>, row: &mut TreeRow<'_>) {
             let c = r.center();
             let points = if open { [(-4.0, -2.0), (0.0, 2.0), (4.0, -2.0)] } else { [(-2.0, -4.0), (2.0, 0.0), (-2.0, 4.0)] };
             ui.painter().line(points.map(|(x, y)| c + Vec2::new(x, y)).to_vec(), Stroke::new(1.6, text));
+        });
+    });
+}
+
+/// A tag: a rounded box with its name and a cross.
+fn tag_face(ui: &mut Ui, item: &Item<u32>, tag: &mut Tag) {
+    let v = ui.visuals().clone();
+    let (fill, text) = match tag {
+        Tag { disabled: true, .. } => (v.faint_bg_color, v.weak_text_color()),
+        Tag { selected: true, .. } => (v.selection.bg_fill, v.selection.stroke.color),
+        Tag { pressed: true, .. } => (v.widgets.active.weak_bg_fill, v.text_color()),
+        Tag { hovered: true, .. } => (v.widgets.hovered.weak_bg_fill, v.text_color()),
+        _ => (v.faint_bg_color, v.text_color()),
+    };
+    let ring = if tag.focus_visible { Stroke::new(2.0, v.strong_text_color()) } else { Stroke::new(2.0, Color32::TRANSPARENT) };
+    egui::Frame::new().fill(fill).stroke(ring).corner_radius(10.0).inner_margin(Margin::symmetric(8, 2)).show(ui, |ui| {
+        ui.visuals_mut().override_text_color = Some(text);
+        ui.label(&item.label);
+        tag.remove(ui, |ui, b| {
+            let (rect, _) = ui.allocate_exact_size(Vec2::splat(16.0), Sense::hover());
+            if b.hovered {
+                ui.painter().rect_filled(rect, 8.0, text.gamma_multiply(0.2));
+            }
+            let c = rect.shrink(5.0);
+            let line = Stroke::new(1.5, text);
+            ui.painter().line_segment([c.left_top(), c.right_bottom()], line);
+            ui.painter().line_segment([c.right_top(), c.left_bottom()], line);
+            focus_ring(ui, rect, b.focus_visible);
         });
     });
 }

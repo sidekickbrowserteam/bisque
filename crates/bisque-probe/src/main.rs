@@ -65,6 +65,9 @@ pub struct Shared {
     /// The grid's row and order.
     pub member: Option<&'static str>,
     pub order: Option<bisque_ui::Sort>,
+    /// The tags chosen and removed.
+    pub marked: Selection<&'static str>,
+    pub removed: Vec<&'static str>,
     /// How far the scroll area is scrolled.
     pub history: f32,
     /// The probe asks the app to receive Shift+F10 (UIA can't send keys).
@@ -281,6 +284,16 @@ impl eframe::App for Fixture {
                 |ui, h| drop(ui.label(h.label)),
                 |ui, c| drop(c.text(ui, if c.column == 0 { &c.row.label } else { c.row.key })),
             );
+        });
+        egui::Area::new(egui::Id::unique("labels")).fixed_pos(egui::pos2(460.0, 500.0)).show(&ctx, |ui| {
+            ui.set_width(180.0);
+            let names = [("urgent", "Urgent"), ("later", "Later"), ("done", "Done")];
+            let tags = Collection::new(names.iter().filter(|n| !s.removed.contains(&n.0)).map(|n| Item::new(n.0, n.1)).collect());
+            let out = bisque_ui::TagGroup::multiple("Labels", &tags, &mut s.marked).removable(true).show(ui, |ui, item, tag| {
+                ui.label(&item.label);
+                tag.remove(ui, |ui, _| drop(ui.label("x")));
+            });
+            s.removed.extend(out.removed);
         });
         let (settings, delete) = triggers.expect("drawn");
         Dialog::new("settings", &mut s.dialog).trigger(&settings).show(&ctx, |ui, parts| {

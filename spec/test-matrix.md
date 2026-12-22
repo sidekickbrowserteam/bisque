@@ -1262,3 +1262,40 @@ Planted bugs: group `phase2-tree` (45).
 | GR27 | Valid on every frame; 100k rows < 8 ms per frame; the gallery page | egui, own | `a_grid_is_valid_on_every_frame`, st `a_hundred_thousand_row_grid_stays_fast`, `the_grid_page_sorts_selects_edits_and_prints` |
 
 Planted bugs: group `phase2-grid` (63).
+
+## Phase 2, group 7, step 4: TagGroup and Combobox chips (0036)
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| TG1 | Roles, names, place, selected, disabled | React Aria | `react_aria_the_group_and_its_tags_say_what_they_are` (snapshot) |
+| TG2 | A tag's description is joined with the hint | React Aria | `react_aria_a_description_is_joined_with_the_hint_to_remove` |
+| TG3 | What a screen reader says | NVDA | `react_aria_tag_group_session` (snapshot) |
+| TG4 | One Tab stop, then the current tag's button; back again | React Aria | `react_aria_one_tab_stop_then_the_current_tags_button`, `an_arrow_on_the_button_goes_back_to_the_tags` |
+| TG5 | Arrows go round, Home, End, typeahead, RTL | React Aria | `react_aria_arrows_go_round_and_up_and_down_work_too` |
+| TG6 | Removing moves on; after the last the group keeps focus | React Aria | `react_aria_removing_moves_on_and_the_last_one_leaves_focus_on_the_group`, `react_aria_when_the_rest_is_disabled_the_group_keeps_focus` |
+| TG7 | The button removes; the next tag becomes current | React Aria | `react_aria_the_button_removes_and_the_next_tag_becomes_current`, `a_press_on_a_button_the_app_ignores_changes_nothing_else` |
+| TG8 | Holding the key goes on removing; several keys in one slow frame | React Aria, browsers | `react_aria_holding_the_key_goes_on_removing`, `holding_enter_or_space_acts_once`, `several_presses_in_one_slow_frame_remove_one_after_the_other` |
+| TG9 | Disabled tags and groups | React Aria | `react_aria_disabled_tags_cannot_be_removed`, `a_disabled_tag_looks_neither_hovered_nor_pressed_and_does_nothing` |
+| TG10 | Delete takes all selected ones, the button only its own | React Aria | `a_selected_tag_takes_the_others_along_but_its_button_does_not` |
+| TG11 | Selection, actions, hover and press looks | React Aria | `react_aria_tags_can_be_selected`, `react_aria_actions_run_on_a_press_or_on_enter_and_a_double_click`, `react_aria_only_tags_that_do_something_look_hovered_and_pressed`, `a_finger_that_moves_away_and_back_presses_nothing` |
+| TG12 | Assistive technology: focus, choose, remove | AccessKit | `a_screen_reader_can_focus_choose_and_remove`, `a_screen_readers_click_takes_the_focus_along`, P34 |
+| TG13 | Unused keys are the app's | own | `keys_the_group_does_not_use_reach_the_app` |
+| TG14 | Wrapping, both directions; never a frame in the wrong place | egui | `tags_wrap_and_are_never_shown_in_the_wrong_place` |
+| TG15 | In a toolbar; two groups with one name | own | `a_group_in_a_toolbar_is_one_of_its_items_and_two_with_one_name_stay_apart` |
+| TG16 | Random keys match a model; any input keeps it valid | own | `keys_on_random_tags_match_the_model`, core property test, st `a_storm_of_input_keeps_the_tree_valid` |
+| TG17 | Valid on every frame; 300 tags < 16 ms per frame; the gallery page | egui, own | `tags_and_chips_are_valid_on_every_frame`, st `three_hundred_tags_stay_fast`, `the_tags_page_removes_chooses_and_acts` |
+| CH1 | Arrows from the input through the chips and back, RTL | Base UI | `base_ui_arrows_go_to_the_chips_through_them_and_back`, `base_ui_the_arrows_are_mirrored_in_rtl` |
+| CH2 | Only from the start of the text | Base UI | `base_ui_only_from_the_start_of_the_text` |
+| CH3 | Backspace in the empty input | Base UI | `base_ui_backspace_in_the_empty_input_removes_the_last_chip` |
+| CH4 | Delete and Backspace on a chip | Base UI | `base_ui_delete_and_backspace_remove_a_chip_and_go_to_the_next` |
+| CH5 | Enter, Space, Down, Up and typing go back | Base UI | `base_ui_enter_space_arrows_and_typing_go_back_to_the_input` |
+| CH6 | No Tab stop | Base UI | `the_chips_are_no_tab_stop` |
+| CH7 | A press focuses the input, keeps list and highlight | Base UI | `base_ui_a_press_on_the_chips_focuses_the_input_and_keeps_the_list` |
+| CH8 | A press on a popup over the chips is the popup's | egui | `a_press_on_a_popup_over_the_chips_is_not_theirs` |
+| CH9 | A chip the filter hides | Base UI | `base_ui_a_filtered_out_chip_can_be_removed` |
+| CH10 | Disabled | Base UI | `base_ui_a_disabled_combobox_has_disabled_chips` |
+| CH11 | Screen readers | AccessKit | `a_screen_reader_can_remove_a_chip_and_hears_them` (snapshot), `a_screen_reader_that_removes_a_chip_from_elsewhere_lands_in_the_input` |
+| CH12 | Other widgets keep their state when chips come and go | egui | `chips_that_come_and_go_change_no_other_state` |
+| CH13 | Several keys in one slow frame | browsers | `several_keys_in_one_slow_frame_all_count` |
+
+Planted bugs: group `phase2-tags` (66).

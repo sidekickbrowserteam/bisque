@@ -1,0 +1,21 @@
+Button "Before"
+  Label value="Before"
+Grid "Fruit, chosen"
+  Row
+    GridCell "Apple" description="Press Delete to remove tag."
+      Label value="Apple"
+      Button "Remove Apple"
+        Label value="x"
+  Row
+    GridCell "Banana" description="Press Delete to remove tag."
+      Label value="Banana"
+      Button "Remove Banana"
+        Label value="x"
+EditableComboBox "Fruit" [focused] [collapsed] description="Apple, Banana"
+  TextRun
+Button "Show suggestions" [collapsed]
+EditableComboBox "Other" [collapsed]
+  TextRun
+Button "Show suggestions" [collapsed]
+Status [live]
+Alert [live]

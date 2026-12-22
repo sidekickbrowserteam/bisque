@@ -15,17 +15,19 @@
 //!   named by it. Sections without a match disappear.
 //! - [`Combobox::multiple`] binds a [`Selection`]: choosing toggles, the list stays open, and the
 //!   input is described by what is chosen.
+//!   [`Combobox::chips`] shows it as tags that can be removed.
 //! - A polite live region announces how many options are available.
 
 use std::hash::Hash;
 
 use crate::listbox::{named_group, Row, Rows};
+use crate::tag_group::{Leave, Tag, TagGroup};
 use bisque_core::collection::{contains_words, Filter};
 use bisque_core::combobox::{self as machine, Effect, Event, Key as CKey, Props, SelectReason};
 use bisque_core::navigation::Wrap;
 use bisque_core::press::PressConfig;
 use bisque_core::{Change, Collection, Item, Section, Selection, SelectionConfig};
-use egui::text::{CCursor, CCursorRange};
+use egui::text::{CCursor, CCursorRange, CharIndex};
 use egui::{
     accesskit, Area, EventFilter, Frame, Id, Key, KeyboardShortcut, Modifiers, Order, Rect, Response, Role, ScrollArea, Sense, TextEdit, Ui, UiBuilder, Vec2,
 };
@@ -189,6 +191,9 @@ type Run = (Option<usize>, Vec<(Row, Rect)>);
 
 const MULTIPLE: SelectionConfig = SelectionConfig::MULTIPLE;
 
+/// Draws a chosen option as a chip.
+type Chips<'a, K> = Box<dyn FnMut(&mut Ui, &Item<K>, &mut Tag) + 'a>;
+
 /// A headless combobox bound to an `Option<K>`, or with [`Combobox::multiple`] to a [`Selection`].
 pub struct Combobox<'a, K: Eq + Hash> {
     label: String,
@@ -205,6 +210,7 @@ pub struct Combobox<'a, K: Eq + Hash> {
     disabled: bool,
     filter: Option<Filter<'a>>,
     id_salt: Option<Id>,
+    chips: Option<Chips<'a, K>>,
 }
 
 impl<'a, K> Combobox<'a, K>
@@ -242,6 +248,7 @@ where
             disabled: false,
             filter: None,
             id_salt: None,
+            chips: None,
         }
     }
 
@@ -289,12 +296,21 @@ where
         self
     }
 
+    /// Show what is chosen as chips above the input ([`Combobox::multiple`] only), each drawn by
+    /// `chip`; draw its remove button with [`Tag::remove`]. As in Base UI, the chips are no Tab
+    /// stop: Left at the start of the input goes to the last one, and Backspace in the empty input
+    /// removes it.
+    pub fn chips(mut self, chip: impl FnMut(&mut Ui, &Item<K>, &mut Tag) + 'a) -> Self {
+        self.chips = Some(Box::new(chip));
+        self
+    }
+
     /// Show the combobox.
     pub fn show(self, ui: &mut Ui, look: &mut impl ComboboxLook<K>) -> ComboboxOutput<K> {
         self.run(ui, look).0
     }
 
-    pub(crate) fn run(self, ui: &mut Ui, look: &mut impl ComboboxLook<K>) -> (ComboboxOutput<K>, TextOutput) {
+    pub(crate) fn run(mut self, ui: &mut Ui, look: &mut impl ComboboxLook<K>) -> (ComboboxOutput<K>, TextOutput) {
         let ctx = ui.ctx().clone();
         let id = match self.id_salt {
             Some(salt) => ui.make_persistent_id(("bisque::combobox", salt)),
@@ -311,6 +327,36 @@ where
         let filter: Filter<'_> = self.filter.unwrap_or(&contains_words);
         let ComboboxItems { items, sections } = self.items;
         let mut value = self.value;
+        let locale = crate::locale::locale(&ctx);
+
+        // The chips, before anything looks at the selection: what is removed is gone at once.
+        let mut unchosen = Vec::new();
+        let mut chips = ChipsShown { group: Id::NULL, keys: Vec::new(), rect: Rect::NOTHING };
+        let mut leave = None;
+        if let (Some(chip), Value::Multiple(all, chosen)) = (&mut self.chips, &mut value) {
+            let tags = Collection::new(chosen.keys_in_order(all, &MULTIPLE).filter_map(|k| all.item(k)).cloned().collect());
+            if !tags.is_empty() {
+                let name = locale.text().chosen(&self.label).into_owned();
+                let group = TagGroup::new(name, &tags).removable(true).disabled(disabled).chips();
+                // Its own id: the input's doesn't depend on whether there are chips.
+                let out = ui.scope_builder(UiBuilder::new().scope_id(id.with("chips")), |ui| group.run(ui, chip)).inner;
+                unchosen = out.0.removed;
+                chips = ChipsShown { group: out.0.response.id, keys: tags.items().iter().map(|t| t.key.clone()).collect(), rect: out.0.response.rect };
+                leave = out.1;
+            } else {
+                // egui numbers the widgets after this one: the same with chips and without.
+                ui.skip_ahead_auto_ids(1);
+            }
+        }
+        // A press on the chips is one on the field: the input has the focus, and an open list
+        // stays open (Base UI).
+        let pressed_at = ctx.input(|i| i.pointer.interact_pos().filter(|_| i.pointer.any_pressed() || i.pointer.any_released()));
+        // Not through a popup that covers them, nor where they are scrolled out of view.
+        let shown = chips.rect.intersect(ui.clip_rect());
+        let on_chips = !disabled && pressed_at.is_some_and(|p| shown.contains(p) && ctx.layer_id_at(p) == Some(ui.layer_id()));
+        if leave.is_some() || on_chips {
+            ctx.memory_mut(|m| m.request_focus(input_id));
+        }
         let selected_before = match &value {
             Value::Single(v) => (**v).clone(),
             Value::Multiple(..) | Value::Text(_) => None,
@@ -333,15 +379,17 @@ where
             filter,
             ..Props::new(items, selected_before.as_ref())
         };
-        let mut fx: Vec<Effect<K>> = Vec::new();
+        let mut fx: Vec<Effect<K>> = unchosen.into_iter().map(|k| Effect::Toggle(Change::new(k, SelectReason::Removed))).collect();
         let mut announcements: Vec<String> = Vec::new();
-        let locale = crate::locale::locale(&ctx);
         if let Value::Text(text) = &value {
             if text.as_str() != m.value() {
                 m.set_value(text);
             }
         }
         m.sync(&props, &mut fx);
+        if leave == Some(Leave::Open) {
+            m.send(&props, Event::Key(CKey::Down), &mut fx);
+        }
 
         // Keys the combobox wants, taken before the text field sees them.
         let had_focus = ctx.memory(|mem| mem.has_focus(input_id));
@@ -377,7 +425,31 @@ where
             // Each press, in order: a slow frame can hold several. Outside `input_mut`, as the
             // app's filter may use the context.
             let mut events = ui.input_mut(|i| std::mem::take(&mut i.events));
+            // From the input to the chips: only from the start of its text, and before typing.
+            let mut at_start = !chips.keys.is_empty() && caret_at_start(&ctx, input_id);
+            let mut empty = m.text.is_empty();
+            let back = [Key::ArrowLeft, Key::ArrowRight][usize::from(locale.is_rtl())];
+            let mut to_chips = false;
             events.retain(|event| {
+                if to_chips {
+                    return true;
+                }
+                if let egui::Event::Key { key, pressed: true, modifiers, .. } = event {
+                    if at_start && *key == back && !modifiers.any() {
+                        crate::tag_group::enter_at_end(&ctx, chips.group);
+                        to_chips = true;
+                        return false;
+                    }
+                    if empty && *key == Key::Backspace && !modifiers.any() {
+                        if let Some(last) = chips.keys.pop() {
+                            fx.push(Effect::Toggle(Change::new(last, SelectReason::Removed)));
+                            return false;
+                        }
+                    }
+                }
+                if matches!(event, egui::Event::Text(_) | egui::Event::Paste(_)) {
+                    (at_start, empty) = (false, false);
+                }
                 let egui::Event::Key { key, pressed: true, modifiers, repeat, .. } = event else { return true };
                 let Some(&(_, _, ck)) = KEYS.iter().find(|(m, k, _)| k == key && modifiers.matches_logically(*m)) else { return true };
                 if m.wants_key(&props, ck) {
@@ -469,7 +541,9 @@ where
             // A click on our own trigger or popup takes egui focus away; those clicks give it back.
             let pointer = ctx.input(|i| i.pointer.interact_pos());
             let ours = pointer.is_some_and(|p| trigger_rect.contains(p) || mem.popup_rect.is_some_and(|r| r.contains(p)));
-            if !ours {
+            if on_chips {
+                input.request_focus();
+            } else if !ours {
                 m.send(&props, Event::Blur, &mut fx);
             }
         }
@@ -790,6 +864,19 @@ where
         }
         (ComboboxOutput { response: input, changed, toggled, open }, text_output)
     }
+}
+
+/// The chips as they were drawn.
+struct ChipsShown<K> {
+    group: Id,
+    keys: Vec<K>,
+    rect: Rect,
+}
+
+/// Is the caret at the start of the input's text, with nothing selected after it?
+fn caret_at_start(ctx: &egui::Context, input: Id) -> bool {
+    let range = TextEdit::load_state(ctx, input).and_then(|s| s.cursor.char_range());
+    range.is_none_or(|r| r.primary.index == CharIndex(0) && r.secondary.index == CharIndex(0))
 }
 
 /// The accessibility node of one option.

@@ -140,6 +140,18 @@ it. Test IDs are rows in `spec/test-matrix.md`.
 | Ctrl+Space selects the column; selecting cells | ➖ not offered | — |
 | `aria-readonly` on cells that can't be edited | ➖ not set | — |
 
+## TagGroup (React Aria; no APG pattern)
+
+| Requirement | Status | Tests |
+|---|---|---|
+| `role=grid` of rows with one `gridcell`; `role=group` when empty | ✅ | TG1, TG6, P34 |
+| Each remove button is named "Remove" and the tag's name | ✅ | TG1 |
+| A tag is described by how to remove it, after its own description | ✅ | TG2 |
+| Focus on the current tag | ✅ as the group's active descendant; React Aria moves focus itself | TG4 |
+| The remove button is reachable with Tab | ✅ the current tag's only | TG4 |
+| Focus is never lost when a tag goes | ✅ | TG6, TG7, TG12 |
+| Chips of a combobox: `role=toolbar` (Base UI) | ⚠️ a grid, as every TagGroup | CH11 |
+
 ## APG: Select-only combobox (Select)
 
 | Requirement | Status | Tests |

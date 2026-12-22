@@ -983,6 +983,51 @@ fn a_tree_is_valid_on_every_frame() {
     }
 }
 
+/// Removing, wrapping, and tags that come and go: valid on each frame. Also as a combobox's chips.
+#[test]
+fn tags_and_chips_are_valid_on_every_frame() {
+    use bisque_ui::{Collection, Combobox, Item, Selection, TagGroup};
+    let numbered = |r: std::ops::Range<usize>| Collection::new(r.map(|i| Item::new(i, format!("Tag {i}")).disabled(i % 5 == 1)).collect());
+    let options = Collection::new((0..9).map(|i| Item::new(i, format!("Option {i}"))).collect());
+    let scene = move |ui: &mut egui::Ui, (tags, many): &mut (Collection<usize>, Selection<usize>)| {
+        let removed = TagGroup::new("Tags", tags).removable(true).show(ui, |ui, item, tag| {
+            ui.label(&item.label);
+            tag.remove(ui, |ui, _| drop(ui.label("x")));
+        });
+        if !removed.removed.is_empty() {
+            *tags = Collection::new(tags.items().iter().filter(|t| !removed.removed.contains(&t.key)).cloned().collect());
+        }
+        let chips = Combobox::multiple("Options", &options, many).chips(|ui, item, tag| {
+            ui.label(&item.label);
+            tag.remove(ui, |ui, _| drop(ui.label("x")));
+        });
+        chips.show(ui, &mut bisque_ui::wireframe::Wireframe);
+    };
+    let mut h = Harness::builder().with_size(egui::vec2(300.0, 400.0)).build_ui_state(scene, (numbered(0..12), Selection::from_keys(0..6)));
+    bisque_ui::install(&h.ctx);
+    let frames = |h: &mut Harness<'_, _>, what: &str| {
+        for f in 0..4 {
+            h.step();
+            let problems = bisque_test::Lint::default().check(&h.root().accesskit_node());
+            assert!(problems.is_empty(), "{what}, frame {f}: {:?}", problems.iter().map(ToString::to_string).collect::<Vec<_>>());
+        }
+    };
+    frames(&mut h, "start");
+    for key in [Key::Tab, Key::Delete, Key::End, Key::Backspace, Key::Tab, Key::Enter, Key::Tab, Key::Tab, Key::Backspace, Key::ArrowLeft] {
+        h.key_press(key);
+        frames(&mut h, &format!("{key:?}"));
+    }
+    for key in [Key::Delete, Key::ArrowLeft, Key::Backspace, Key::ArrowDown, Key::Enter, Key::Escape] {
+        h.key_press(key);
+        frames(&mut h, &format!("chips, {key:?}"));
+    }
+    for (tags, many) in [(0..0, 0..0), (0..30, 0..9), (5..6, 3..4), (40..60, 0..0), (0..0, 0..9)] {
+        let what = format!("{tags:?} {many:?}");
+        *h.state_mut() = (numbered(tags), Selection::from_keys(many));
+        frames(&mut h, &what);
+    }
+}
+
 /// Sorting, scrolling both ways, editing, and rows and columns that come and go: valid on each frame.
 #[test]
 fn a_grid_is_valid_on_every_frame() {

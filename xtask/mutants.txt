@@ -4745,3 +4745,488 @@ file: crates/bisque-test/src/sr.rs
 Some(SortDirection::Descending) => out.push("sorted descending"),
 --- new
 
+## group: phase2-tags
+## about: TagGroup and the chips of a Combobox: removing, moving, Tab stops, layout, what is said (docs/changes/0036)
+## tests: -p bisque-core -p bisque-ui --lib --test tag_group --test combobox_chips
+
+### tags: no selection: Space is still taken
+file: crates/bisque-core/src/tags.rs
+--- old
+Key::List(listbox::Key::Space | listbox::Key::Enter) if !props.interactive() => Outcome::default(),
+--- new
+Key::List(listbox::Key::Space | listbox::Key::Enter) if !props.interactive() => Outcome { handled: true, ..Outcome::default() },
+
+### tags: Delete works when tags can't be removed
+file: crates/bisque-core/src/tags.rs
+--- old
+self.list.active().cloned().filter(|_| props.removable)
+--- new
+self.list.active().cloned()
+
+### tags: Delete on a selected tag removes only that one
+file: crates/bisque-core/src/tags.rs
+--- old
+let removed: Vec<K> = if all {
+--- new
+let removed: Vec<K> = if all && false {
+
+### tags: Delete always removes the selected ones
+file: crates/bisque-core/src/tags.rs
+--- old
+let removed: Vec<K> = if all {
+--- new
+let removed: Vec<K> = if all || !selection.is_empty() {
+
+### tags: a second Delete in a frame removes the same tag
+file: crates/bisque-core/src/tags.rs
+--- old
+                self.gone.extend(removed.iter().cloned());
+--- new
+
+
+### tags: the button removes when tags can't be removed or twice
+file: crates/bisque-core/src/tags.rs
+--- old
+if !props.removable || self.gone.contains(key) || !self.activate(props, key) {
+--- new
+if !self.activate(props, key) {
+
+### tags: after a removal the previous tag comes first
+file: crates/bisque-core/src/tags.rs
+--- old
+(at..props.tags.len()).find(usable).or_else(|| (0..at).rev().find(usable))
+--- new
+(0..at).rev().find(usable).or_else(|| (at..props.tags.len()).find(usable))
+
+### tags: after the last tag none is current
+file: crates/bisque-core/src/tags.rs
+--- old
+(at..props.tags.len()).find(usable).or_else(|| (0..at).rev().find(usable))
+--- new
+(at..props.tags.len()).find(usable)
+
+### tags: a press without selection doesn't move
+file: crates/bisque-core/src/tags.rs
+--- old
+return Outcome { handled: self.activate(props, key), ..Outcome::default() };
+--- new
+return Outcome::default();
+
+### tags: arrows stop at the ends
+file: crates/bisque-ui/src/tag_group.rs
+--- old
+wrap: if chips { Wrap::Stop } else { Wrap::Wrap }
+--- new
+wrap: Wrap::Stop
+
+### tags: an empty group is a grid
+file: crates/bisque-ui/src/tag_group.rs
+--- old
+if tags.is_empty() { accesskit::Role::Group } else { accesskit::Role::Grid }
+--- new
+accesskit::Role::Grid
+
+### tags: an empty group is a Tab stop
+file: crates/bisque-ui/src/tag_group.rs
+--- old
+has_focus || (!chips && !tags.is_empty() && slot
+--- new
+has_focus || (!chips && slot
+
+### tags: the group loses focus with its last tag
+file: crates/bisque-ui/src/tag_group.rs
+--- old
+let focusable = has_focus || (
+--- new
+let focusable = (
+
+### tags: chips are a Tab stop
+file: crates/bisque-ui/src/tag_group.rs
+--- old
+has_focus || (!chips && !tags.is_empty()
+--- new
+has_focus || (!tags.is_empty()
+
+### tags: a removed button takes the focus along
+file: crates/bisque-ui/src/tag_group.rs
+--- old
+if mem.entered.as_ref().is_some_and(|k| tags.index_of(k).is_none())
+--- new
+if false && mem.entered.as_ref().is_some_and(|k| tags.index_of(k).is_none())
+
+### tags: no description
+file: crates/bisque-ui/src/tag_group.rs
+--- old
+n.set_description(description.as_str());
+--- new
+let _ = &description;
+
+### tags: multiple selection isn't said
+file: crates/bisque-ui/src/tag_group.rs
+--- old
+                        n.set_multiselectable();
+--- new
+
+
+### tags: no number of rows
+file: crates/bisque-ui/src/tag_group.rs
+--- old
+                    n.set_row_count(tags.len());
+--- new
+
+
+### tags: chips are entered at the first
+file: crates/bisque-ui/src/tag_group.rs
+--- old
+                if at_end {
+--- new
+                if false && at_end {
+
+### tags: every tag's button is a Tab stop
+file: crates/bisque-ui/src/tag_group.rs
+--- old
+is_active && !env.chips && env.near);
+--- new
+!env.chips && env.near);
+
+### tags: no button is a Tab stop
+file: crates/bisque-ui/src/tag_group.rs
+--- old
+is_active && !env.chips && env.near);
+--- new
+false);
+
+### tags: a chip's button is a Tab stop
+file: crates/bisque-ui/src/tag_group.rs
+--- old
+is_active && !env.chips && env.near);
+--- new
+is_active && env.near);
+
+### tags: the button is a Tab stop when focus is elsewhere
+file: crates/bisque-ui/src/tag_group.rs
+--- old
+is_active && !env.chips && env.near);
+--- new
+is_active && !env.chips);
+
+### tags: tags don't wrap
+file: crates/bisque-ui/src/tag_group.rs
+--- old
+if at.x > 0.0 && at.x + guess.x > width + 0.5 {
+--- new
+if false && at.x > 0.0 && at.x + guess.x > width + 0.5 {
+
+### tags: lines overlap when tags differ in height
+file: crates/bisque-ui/src/tag_group.rs
+--- old
+line = line.max(size.y);
+--- new
+line = size.y.min(4.0);
+
+### tags: right to left starts on the left
+file: crates/bisque-ui/src/tag_group.rs
+--- old
+let left = if rtl { -at.x } else { at.x };
+--- new
+let left = at.x;
+
+### tags: a frame with tags in the wrong place is shown
+file: crates/bisque-ui/src/tag_group.rs
+--- old
+                ctx.request_discard("tags are placed by their sizes");
+--- new
+
+
+### tags: a finger that scrolls presses
+file: crates/bisque-ui/src/tag_group.rs
+--- old
+pass.pressed.filter(|p| p.1 != PointerType::Touch || !mem.dragged)
+--- new
+pass.pressed
+
+### tags: a reader's click leaves focus where it was
+file: crates/bisque-ui/src/tag_group.rs
+--- old
+                to_group |= by == PointerType::Virtual;
+            }
+            if let Some((key, by)) = pass.removed
+--- new
+            }
+            if let Some((key, by)) = pass.removed
+
+### tags: a reader's Focus does nothing
+file: crates/bisque-ui/src/tag_group.rs
+--- old
+to_group |= mem.tags.activate(&props, &key);
+--- new
+let _ = &key;
+
+### tags: removing by button doesn't tell the app
+file: crates/bisque-ui/src/tag_group.rs
+--- old
+sum.removed.extend(out.removed);
+                if chips
+--- new
+let _ = out.removed;
+                if chips
+
+### tags: a removed chip's button keeps the focus
+file: crates/bisque-ui/src/tag_group.rs
+--- old
+                if chips {
+                    leave = Some(Leave::Input);
+                } else {
+--- new
+                if chips {
+                } else {
+
+### tags: the last chip leaves focus nowhere
+file: crates/bisque-ui/src/tag_group.rs
+--- old
+if chips && !sum.removed.is_empty() && mem.tags.is_empty(&props) {
+--- new
+if false {
+
+### tags: in a toolbar the group is no item
+file: crates/bisque-ui/src/tag_group.rs
+--- old
+ids: vec![id], disabled: disabled || tags.is_empty()
+--- new
+ids: vec![id], disabled: true
+
+### tags: Alt combinations are taken
+file: crates/bisque-ui/src/tag_group.rs
+--- old
+            if m.alt {
+                return true;
+            }
+            let ahead
+--- new
+            let ahead
+
+### tags: Space on a button is the tag's
+file: crates/bisque-ui/src/tag_group.rs
+--- old
+Key::Space | Key::Enter if on_button => return true,
+--- new
+Key::Space | Key::Enter if on_button && false => return true,
+
+### tags: Down on a chip doesn't open
+file: crates/bisque-ui/src/tag_group.rs
+--- old
+*leave = Some(Leave::Open);
+--- new
+*leave = Some(Leave::Input);
+
+### tags: Enter on a chip does nothing
+file: crates/bisque-ui/src/tag_group.rs
+--- old
+                Key::Space | Key::Enter if chips => {
+                    *leave = Some(Leave::Input);
+--- new
+                Key::Space | Key::Enter if chips => {
+
+### tags: right to left: arrows aren't mirrored
+file: crates/bisque-ui/src/tag_group.rs
+--- old
+Key::ArrowRight => TKey::List(ahead[usize::from(rtl)]),
+--- new
+Key::ArrowRight => TKey::List(ahead[0]),
+
+### tags: Ctrl+Backspace removes
+file: crates/bisque-ui/src/tag_group.rs
+--- old
+Key::Delete | Key::Backspace if !m.any() => TKey::Remove,
+--- new
+Key::Delete | Key::Backspace => TKey::Remove,
+
+### tags: Backspace doesn't remove
+file: crates/bisque-ui/src/tag_group.rs
+--- old
+Key::Delete | Key::Backspace if !m.any() => TKey::Remove,
+--- new
+Key::Delete if !m.any() => TKey::Remove,
+
+### tags: the arrow past the last chip stays
+file: crates/bisque-ui/src/tag_group.rs
+--- old
+if chips && k == TKey::List(LKey::Next) && group.is_last(props) {
+--- new
+if false {
+
+### tags: holding Enter goes on
+file: crates/bisque-ui/src/tag_group.rs
+--- old
+if *repeat && matches!(k, TKey::List(LKey::Space | LKey::Enter | LKey::SelectAll | LKey::Escape)) {
+--- new
+if false && *repeat {
+
+### tags: holding Delete removes one
+file: crates/bisque-ui/src/tag_group.rs
+--- old
+if *repeat && matches!(k, TKey::List(
+--- new
+if *repeat && matches!(k, TKey::Remove | TKey::List(
+
+### tags: typing on a chip stays there
+file: crates/bisque-ui/src/tag_group.rs
+--- old
+                *leave = Some(Leave::Input);
+                return true;
+--- new
+                return true;
+
+### tags: a click on the button presses the tag
+file: crates/bisque-ui/src/tag_group.rs
+--- old
+PressConfig::BUTTON.disabled(env.on_button && !at_click)
+--- new
+PressConfig::BUTTON
+
+### tags: tags without use look hovered
+file: crates/bisque-ui/src/tag_group.rs
+--- old
+hovered: env.interactive && !disabled &&
+--- new
+hovered: !disabled &&
+
+### tags: tags without use look pressed
+file: crates/bisque-ui/src/tag_group.rs
+--- old
+pressed: env.interactive && press.is_pressed
+--- new
+pressed: press.is_pressed
+
+### tags: every tag has the ring
+file: crates/bisque-ui/src/tag_group.rs
+--- old
+focus_visible: is_active && env.ring
+--- new
+focus_visible: env.ring
+
+### tags: a tag's description isn't joined
+file: crates/bisque-ui/src/tag_group.rs
+--- old
+[inner.inner.as_str(), env.hint.as_str()]
+--- new
+["", env.hint.as_str()]
+
+### tags: no hint to remove
+file: crates/bisque-ui/src/tag_group.rs
+--- old
+[inner.inner.as_str(), env.hint.as_str()]
+--- new
+[inner.inner.as_str(), ""]
+
+### tags: tags without use offer Click
+file: crates/bisque-ui/src/tag_group.rs
+--- old
+            if env.interactive {
+                n.add_action
+--- new
+            if true {
+                n.add_action
+
+### tags: selected isn't said
+file: crates/bisque-ui/src/tag_group.rs
+--- old
+            n.set_selected(selected);
+--- new
+
+
+### tags: a disabled tag isn't said
+file: crates/bisque-ui/src/tag_group.rs
+--- old
+    crate::a11y(ctx, id, |n| {
+        n.set_role(accesskit::Role::GridCell);
+--- new
+    let disabled = disabled && false;
+    crate::a11y(ctx, id, |n| {
+        n.set_role(accesskit::Role::GridCell);
+
+### tags: no chips shift the widgets after them
+file: crates/bisque-ui/src/combobox.rs
+--- old
+                ui.skip_ahead_auto_ids(1);
+--- new
+
+
+### tags: a press on the chips takes the focus away
+file: crates/bisque-ui/src/combobox.rs
+--- old
+if leave.is_some() || on_chips {
+--- new
+if leave.is_some() {
+
+### tags: leaving the chips goes nowhere
+file: crates/bisque-ui/src/combobox.rs
+--- old
+if leave.is_some() || on_chips {
+--- new
+if on_chips {
+
+### tags: a press through a popup is the chips'
+file: crates/bisque-ui/src/combobox.rs
+--- old
+ && ctx.layer_id_at(p) == Some(ui.layer_id()));
+--- new
+);
+
+### tags: a press on the chips closes the list
+file: crates/bisque-ui/src/combobox.rs
+--- old
+            if on_chips {
+                input.request_focus();
+            } else if !ours {
+--- new
+            if !ours {
+
+### tags: a disabled combobox has live chips
+file: crates/bisque-ui/src/combobox.rs
+--- old
+TagGroup::new(name, &tags).removable(true).disabled(disabled).chips()
+--- new
+TagGroup::new(name, &tags).removable(true).chips()
+
+### tags: an arrow on a chip doesn't open the list
+file: crates/bisque-ui/src/combobox.rs
+--- old
+if leave == Some(Leave::Open) {
+--- new
+if false {
+
+### tags: Left goes to the chips from anywhere
+file: crates/bisque-ui/src/combobox.rs
+--- old
+if at_start && *key == back && !modifiers.any() {
+--- new
+if *key == back && !modifiers.any() {
+
+### tags: right to left: Left goes to the chips
+file: crates/bisque-ui/src/combobox.rs
+--- old
+let back = [Key::ArrowLeft, Key::ArrowRight][usize::from(locale.is_rtl())];
+--- new
+let back = Key::ArrowLeft;
+
+### tags: Backspace in text removes a chip
+file: crates/bisque-ui/src/combobox.rs
+--- old
+if empty && *key == Key::Backspace
+--- new
+if *key == Key::Backspace
+
+### tags: Backspace takes the first chip
+file: crates/bisque-ui/src/combobox.rs
+--- old
+if let Some(last) = chips.keys.pop() {
+--- new
+if let Some(last) = chips.keys.first().cloned() {
+
+### tags: a removed chip has the wrong reason
+file: crates/bisque-ui/src/combobox.rs
+--- old
+Change::new(k, SelectReason::Removed)
+--- new
+Change::new(k, SelectReason::Enter)

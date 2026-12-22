@@ -298,6 +298,38 @@ fn the_grid_page_sorts_selects_edits_and_prints() {
 }
 
 #[test]
+fn the_tags_page_removes_chooses_and_acts() {
+    let mut u = user();
+    go(&mut u, Page::Tags);
+    u.tab_to("Pets");
+    u.key(Key::Delete);
+    assert!(u.exists("Removed Cat"));
+    u.tab();
+    u.key(Key::Enter);
+    assert!(u.exists("Removed Dog"));
+    u.hold(Key::Backspace, 6);
+    u.let_go(Key::Backspace);
+    u.settle();
+    assert_eq!(u.focused().as_deref(), Some("Pets"));
+    u.click("Put them back");
+    u.tab_to("Filters");
+    u.key(Key::Space);
+    assert!(u.exists("Filters: 1 chosen"), "it starts on the first chosen one");
+    u.key(Key::Delete);
+    assert!(u.exists("Filters: 1 removed"));
+    u.tab_to("Size");
+    u.key(Key::ArrowRight);
+    assert!(u.exists("Size: Large"));
+    u.tab_to("Topics");
+    u.key(Key::Enter);
+    assert!(u.exists("Topic: Small"));
+    go(&mut u, Page::Combobox);
+    u.tab_to("Recipe");
+    u.key(Key::Backspace);
+    assert!(u.exists("Recipe: 0 chosen"));
+}
+
+#[test]
 fn the_select_page_opens_chooses_and_types() {
     let mut u = user();
     go(&mut u, Page::Select);

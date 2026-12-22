@@ -65,6 +65,8 @@ pub enum SelectReason {
     Tab,
     /// The input was emptied.
     Cleared,
+    /// Its chip was removed, or Backspace in the empty input took the last one.
+    Removed,
 }
 
 /// Keys the combobox handles. The egui layer maps raw keys to these.

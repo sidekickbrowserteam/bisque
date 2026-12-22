@@ -948,5 +948,26 @@ pub fn run(ctx: &egui::Context, shared: &Arc<Mutex<Shared>>, title: &str) -> Vec
         })(),
     );
 
+    check(
+        "P34",
+        "a TagGroup: UIA DataGrid; a tag is chosen, and its button removes it and moves on",
+        (|| {
+            c.find("Labels", UIA_DataGridControlTypeId)?;
+            let tag = c.find("Urgent", UIA_DataItemControlTypeId)?;
+            let said = string_prop(&tag, UIA_FullDescriptionPropertyId);
+            unsafe { tag.GetCurrentPatternAs::<IUIAutomationSelectionItemPattern>(UIA_SelectionItemPatternId).and_then(|p| p.AddToSelection()).map_err(e)? };
+            c.wait_state("Urgent chosen", |s| !s.marked.is_empty())?;
+            c.wait_focus("Urgent")?;
+            activate(&c.find("Remove Urgent", UIA_ButtonControlTypeId)?)?;
+            c.wait_state("Urgent removed", |s| s.removed == ["urgent"])?;
+            c.gone("Urgent", UIA_DataItemControlTypeId)?;
+            c.wait_focus("Later")?;
+            if !said.contains("Press Delete") {
+                return Err(format!("described as {said:?}"));
+            }
+            Ok(format!("DataGrid of DataItems described as {said:?}; AddToSelection chooses; Invoke on \"Remove Urgent\" removes it and focus goes to Later"))
+        })(),
+    );
+
     rows
 }

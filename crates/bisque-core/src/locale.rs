@@ -344,6 +344,21 @@ pub trait Strings: Send + Sync + 'static {
         Cow::Borrowed("Close")
     }
 
+    /// The button that removes a tag (React Aria).
+    fn remove(&self, tag: &str) -> Cow<'_, str> {
+        Cow::Owned(format!("Remove {tag}"))
+    }
+
+    /// How a tag is removed with the keyboard (React Aria).
+    fn remove_hint(&self) -> Cow<'_, str> {
+        Cow::Borrowed("Press Delete to remove tag.")
+    }
+
+    /// The name of the chips of a combobox called `label`.
+    fn chosen(&self, label: &str) -> Cow<'_, str> {
+        Cow::Owned(format!("{label}, chosen"))
+    }
+
     /// A grid's rows were sorted (React Aria).
     fn sorted_by(&self, column: &str, descending: bool) -> Cow<'_, str> {
         let order = if descending { "descending" } else { "ascending" };

@@ -1,0 +1,22 @@
+Button "Before"
+  Label value="Before"
+Grid "Animals" active="Dog" description="Your pets."
+  Row
+    GridCell "Cat" description="Press Delete to remove tag."
+      Label value="Cat"
+      Button "Remove Cat"
+        Label value="x"
+  Row
+    GridCell "Dog" [focused] [selected] description="Barks. Press Delete to remove tag."
+      Label value="Dog"
+      Button "Remove Dog"
+        Label value="x"
+  Row
+    GridCell "Kangaroo" [disabled]
+      Label value="Kangaroo" [disabled]
+      Button "Remove Kangaroo" [disabled]
+        Label value="x" [disabled]
+Button "After"
+  Label value="After"
+Status [live]
+Alert [live]

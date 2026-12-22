@@ -136,6 +136,18 @@ With **multiple** selection (React Aria, Base UI) these differ:
 | Down / Up on a closed list | Open on the first chosen option. |
 | Typing | Emptying the text never changes the choice. |
 
+With **chips** (Base UI). They are no Tab stop:
+
+| Key | Behavior |
+|---|---|
+| Left at the start of the input's text (Right in RTL) | Go to the last chip; the list closes. |
+| Backspace in the empty input | Remove the last chip. |
+| On a chip: Left / Right, Home / End | Move among the chips; the arrow past the last one goes back to the input. |
+| On a chip: Delete / Backspace | Remove it; go to the next chip, else the previous, else the input. |
+| On a chip: Enter, Space, typing | Back to the input; a typed character lands there. |
+| On a chip: Down / Up | Back to the input, and open the list. |
+| A press on a chip or its button | Focus the input; an open list stays open. |
+
 ## Autocomplete
 
 A Combobox whose text is the value (Base UI, React Aria `SearchAutocomplete`). Only the differences:
@@ -165,6 +177,18 @@ One Tab stop: the tree. It enters on the selected node, or the closed one around
 
 - Closing a parent around the current node makes the parent current, also when the app closes it.
 - The toggle opens and closes with the pointer. It is no Tab stop and isn't in the tree: the node says it is expanded.
+
+### TagGroup ✅
+React Aria; there is no APG pattern. The first Tab stop is the group, on the selected tag or the first; the second is the current tag's remove button. The current tag is the group's `aria-activedescendant`. An empty group is no Tab stop.
+
+| Key | Behavior |
+|---|---|
+| Right / Left (swapped in RTL), Down / Up | The next / previous tag; round at the ends. |
+| Home / End, typing | As Listbox. |
+| Delete / Backspace | Remove the current tag; if it is selected, all selected ones. Holding it goes on. The tag in its place becomes current, else the one before; after the last one the group keeps focus. |
+| Space, Enter, Ctrl+A, Escape, Shift with a move, `follow_focus` | As Listbox, if tags can be selected or have an action; otherwise they pass through. |
+| Space, Enter on the remove button | Remove that tag only. The other keys work there as on the tag. |
+| AT actions | Focus on tags, Click on the remove button; Click on tags that do something. |
 
 ### Grid ✅
 One Tab stop: the grid. It enters on the selected row (single selection), else where it was, else on the first row; the column stays. The current cell is the grid's `aria-activedescendant`.

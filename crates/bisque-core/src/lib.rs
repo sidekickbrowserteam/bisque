@@ -35,6 +35,7 @@ pub mod roving;
 pub mod scroll;
 pub mod selection;
 pub mod slider;
+pub mod tags;
 pub mod toast;
 pub mod toggle;
 pub mod tooltip;
