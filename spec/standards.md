@@ -123,6 +123,23 @@ it. Test IDs are rows in `spec/test-matrix.md`.
 | Horizontal trees: `aria-orientation` | ➖ not offered | — |
 | No controls inside nodes (that is a treegrid) | ➖ app: nodes are read by their label only | — |
 
+## APG: Grid (data grids) and Sortable Table
+
+| Requirement | Status | Tests |
+|---|---|---|
+| `role=grid`, named; `row`, `columnheader`, `gridcell` | ✅ | GR1, GR2, P33 |
+| `aria-rowcount`, `aria-colcount`, `aria-rowindex`, `aria-colindex`, right also when not all rows are in the tree | ⚠️ set, but AccessKit passes none of them on; the current cell's description names its row and column | GR1, GR3 |
+| `aria-selected` on what can be selected; `aria-multiselectable` | ✅ on rows and their cells | GR1 |
+| `aria-sort` on the sorted column only | ✅ and a change is announced | GR1, GR3, P33 |
+| Focus on the grid, `aria-activedescendant` on the current cell | ✅ | GR4 |
+| Arrows stop at the edges; Home, End, with Ctrl; Page Up / Down | ✅ | GR5–GR7 |
+| Headers can get focus only if they do something | ✅ | GR8 |
+| Enter or F2 goes into a cell, Escape or F2 leaves; Escape may undo | ✅ | GR14, GR15 |
+| Controls in cells are not in the page's Tab order | ✅ Bisque's buttons, switches, toggles; ➖ other widgets are the app's (use `edit`) | GR13 |
+| Shift+Space selects the row, Ctrl+A all | ✅ | GR9 |
+| Ctrl+Space selects the column; selecting cells | ➖ not offered | — |
+| `aria-readonly` on cells that can't be edited | ➖ not set | — |
+
 ## APG: Select-only combobox (Select)
 
 | Requirement | Status | Tests |

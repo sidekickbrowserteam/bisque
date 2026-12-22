@@ -17,6 +17,7 @@ pub mod collection;
 pub mod combobox;
 pub mod focus_scope;
 pub mod geometry;
+pub mod grid;
 pub mod hover;
 pub mod layer;
 pub mod listbox;

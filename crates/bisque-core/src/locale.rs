@@ -343,6 +343,12 @@ pub trait Strings: Send + Sync + 'static {
     fn close(&self) -> Cow<'_, str> {
         Cow::Borrowed("Close")
     }
+
+    /// A grid's rows were sorted (React Aria).
+    fn sorted_by(&self, column: &str, descending: bool) -> Cow<'_, str> {
+        let order = if descending { "descending" } else { "ascending" };
+        Cow::Owned(format!("sorted by column {column} in {order} order"))
+    }
 }
 
 /// The built-in English strings.

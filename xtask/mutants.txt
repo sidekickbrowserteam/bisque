@@ -4216,3 +4216,532 @@ n.set_level(level.saturating_sub(1));
 --- new
 n.set_level(level);
 
+
+## group: phase2-grid
+## about: Grid: moving by cell, header and sorting, entering and editing cells, descriptions, scrolling (docs/changes/0035)
+## tests: -p bisque-core -p bisque-ui -p bisque-test --lib --test grid --test sr
+
+### grid: Right goes past the last column
+file: crates/bisque-core/src/grid.rs
+--- old
+Key::Next => (self.column + 1).min(last),
+--- new
+Key::Next => self.column + 1,
+
+
+### grid: Right wraps to the first column
+file: crates/bisque-core/src/grid.rs
+--- old
+Key::Next => (self.column + 1).min(last),
+--- new
+Key::Next => (self.column + 1) % (last + 1),
+
+
+### grid: Home goes to the last column
+file: crates/bisque-core/src/grid.rs
+--- old
+Key::Home => 0,
+                    _ => last,
+--- new
+Key::Home => last,
+                    _ => last,
+
+
+### grid: Ctrl+Home stays in the row
+file: crates/bisque-core/src/grid.rs
+--- old
+if !modifiers.toggle || matches!(key, Key::Next | Key::Prev) {
+--- new
+if true {
+
+
+### grid: Ctrl+End goes to the first row
+file: crates/bisque-core/src/grid.rs
+--- old
+let to = if key == Key::Home {
+--- new
+let to = if true {
+
+
+### grid: Up from the first row stays
+file: crates/bisque-core/src/grid.rs
+--- old
+self.in_header = self.list.active() == before.as_ref();
+--- new
+self.in_header = false;
+
+
+### grid: Up always goes to the header
+file: crates/bisque-core/src/grid.rs
+--- old
+self.in_header = self.list.active() == before.as_ref();
+--- new
+self.in_header = true;
+
+
+### grid: a header without sorting can be entered
+file: crates/bisque-core/src/grid.rs
+--- old
+Key::Row(listbox::Key::Prev) if props.header() && !modifiers.shift =>
+--- new
+Key::Row(listbox::Key::Prev) if !modifiers.shift =>
+
+
+### grid: Shift+Up leaves the range for the header
+file: crates/bisque-core/src/grid.rs
+--- old
+if props.header() && !modifiers.shift =>
+--- new
+if props.header() =>
+
+
+### grid: Space in the header selects the row below
+file: crates/bisque-core/src/grid.rs
+--- old
+Key::Row(listbox::Key::Space | listbox::Key::Enter) if self.in_header => self.press_header(props, self.column),
+--- new
+
+
+
+### grid: a header that doesn't sort sorts
+file: crates/bisque-core/src/grid.rs
+--- old
+if !props.sortable.get(column).is_some_and(|s| *s) {
+--- new
+if column >= props.sortable.len() {
+
+
+### grid: the column isn't clamped when columns go
+file: crates/bisque-core/src/grid.rs
+--- old
+self.column = self.column.min(props.sortable.len().saturating_sub(1));
+--- new
+
+
+
+### grid: no columns: a cell stays current
+file: crates/bisque-core/src/grid.rs
+--- old
+*self = Self::default();
+--- new
+
+
+
+### grid: no rows: nothing is current
+file: crates/bisque-core/src/grid.rs
+--- old
+self.in_header = true;
+        }
+        changed
+--- new
+}
+        changed
+
+
+### grid: the header goes: it stays current
+file: crates/bisque-core/src/grid.rs
+--- old
+if self.in_header && !props.header() {
+--- new
+if false {
+
+
+### grid: typing in the header stays there
+file: crates/bisque-core/src/grid.rs
+--- old
+self.in_header &= !out.handled;
+--- new
+
+
+
+### grid: typing without columns picks a row
+file: crates/bisque-core/src/grid.rs
+--- old
+if props.sortable.is_empty() {
+            return Outcome::default();
+        }
+        let out = self.list.type_char(
+--- new
+let out = self.list.type_char(
+
+
+### grid: focus always enters on a row
+file: crates/bisque-core/src/grid.rs
+--- old
+if props.sortable.is_empty() || (self.in_header && props.header()) {
+--- new
+if props.sortable.is_empty() {
+
+
+### grid: a second press doesn't turn the sort around
+file: crates/bisque-core/src/grid.rs
+--- old
+s.column == column && !s.descending
+--- new
+s.column == column && s.descending
+
+
+### grid: no active descendant
+file: crates/bisque-ui/src/grid.rs
+--- old
+crate::a11y(&ctx, id, |n| n.set_active_descendant(node));
+--- new
+let _ = node;
+
+
+### grid: the header isn't counted as a row
+file: crates/bisque-ui/src/grid.rs
+--- old
+n.set_row_count(rows.len() + 1);
+--- new
+n.set_row_count(rows.len());
+
+
+### grid: not announced as multiselectable
+file: crates/bisque-ui/src/grid.rs
+--- old
+if config.mode == SelectionMode::Multiple {
+                    n.set_multiselectable();
+--- new
+if false {
+                    n.set_multiselectable();
+
+
+### grid: cells count from one
+file: crates/bisque-ui/src/grid.rs
+--- old
+n.set_role(accesskit::Role::GridCell);
+                    n.set_column_index(column);
+--- new
+n.set_role(accesskit::Role::GridCell);
+                    n.set_column_index(column + 1);
+
+
+### grid: the sort direction is swapped
+file: crates/bisque-ui/src/grid.rs
+--- old
+if descending { accesskit::SortDirection::Descending } else { accesskit::SortDirection::Ascending }
+--- new
+if descending { accesskit::SortDirection::Ascending } else { accesskit::SortDirection::Descending }
+
+
+### grid: a sort is not announced
+file: crates/bisque-ui/src/grid.rs
+--- old
+crate::announce(&ctx, words, Politeness::Assertive);
+--- new
+let _ = words;
+
+
+### grid: the row is never described
+file: crates/bisque-ui/src/grid.rs
+--- old
+if env.said.row && cell.name != item.label {
+--- new
+if false {
+
+
+### grid: the row is described twice
+file: crates/bisque-ui/src/grid.rs
+--- old
+if env.said.row && cell.name != item.label {
+--- new
+if env.said.row {
+
+
+### grid: the column is described on every move
+file: crates/bisque-ui/src/grid.rs
+--- old
+if env.said.column {
+--- new
+if true {
+
+
+### grid: the column is never described
+file: crates/bisque-ui/src/grid.rs
+--- old
+if env.said.column {
+--- new
+if false {
+
+
+### grid: an edited cell has no name
+file: crates/bisque-ui/src/grid.rs
+--- old
+if cell.name.is_empty() && cell.editing {
+--- new
+if false {
+
+
+### grid: Right and Left don't swap in RTL
+file: crates/bisque-ui/src/grid.rs
+--- old
+Key::ArrowRight => [GKey::Next, GKey::Prev][usize::from(rtl)],
+--- new
+Key::ArrowRight => GKey::Next,
+
+
+### grid: columns aren't mirrored in RTL
+file: crates/bisque-ui/src/grid.rs
+--- old
+let (from, to) = if self.rtl { (row.width() - to, row.width() - from) } else { (from, to) };
+--- new
+
+
+
+### grid: RTL starts at the wrong end
+file: crates/bisque-ui/src/grid.rs
+--- old
+if rtl && scrolls_x && !mem.placed {
+--- new
+if false {
+
+
+### grid: Alt+arrows are taken
+file: crates/bisque-ui/src/grid.rs
+--- old
+if m.alt {
+                return true;
+            }
+--- new
+
+
+
+### grid: F2 is swallowed where there is nothing to enter
+file: crates/bisque-ui/src/grid.rs
+--- old
+if *key == Key::F2 {
+                        return true;
+                    }
+--- new
+if *key == Key::F2 {
+                        return false;
+                    }
+
+
+### grid: holding a key selects again and again
+file: crates/bisque-ui/src/grid.rs
+--- old
+if *repeat && matches!(k,
+--- new
+if false && matches!(k,
+
+
+### grid: holding Enter goes into the cell
+file: crates/bisque-ui/src/grid.rs
+--- old
+enter = !*repeat && grid.active()
+--- new
+enter = grid.active()
+
+
+### grid: used keys reach the app
+file: crates/bisque-ui/src/grid.rs
+--- old
+if events.len() != before {
+--- new
+if false {
+
+
+### grid: keys after Enter in one frame move the grid
+file: crates/bisque-ui/src/grid.rs
+--- old
+_ if enter => true,
+--- new
+
+
+
+### grid: Escape doesn't leave a cell
+file: crates/bisque-ui/src/grid.rs
+--- old
+if ctx.input_mut(|i| i.consume_key(none, Key::Escape) || i.consume_key(none, Key::F2)) {
+--- new
+if ctx.input_mut(|i| i.consume_key(none, Key::F2)) {
+
+
+### grid: F2 doesn't leave a cell
+file: crates/bisque-ui/src/grid.rs
+--- old
+if ctx.input_mut(|i| i.consume_key(none, Key::Escape) || i.consume_key(none, Key::F2)) {
+--- new
+if ctx.input_mut(|i| i.consume_key(none, Key::Escape)) {
+
+
+### grid: Escape keeps an edit
+file: crates/bisque-ui/src/grid.rs
+--- old
+if mem.entered.is_some() && ctx.memory(|m| m.focused().is_none()) && ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, Key::Escape)) {
+--- new
+if false {
+
+
+### grid: leaving loses an edit
+file: crates/bisque-ui/src/grid.rs
+--- old
+editing: [&env.entered, &env.left].iter()
+--- new
+editing: [&env.entered].iter()
+
+
+### grid: a control that goes away takes the focus along
+file: crates/bisque-ui/src/grid.rs
+--- old
+to_grid |= mem.entered.is_some() && ctx.memory(|m| m.focused()).is_some_and(|f| lost(&f));
+--- new
+let _ = lost;
+
+
+### grid: a disabled cell can be edited
+file: crates/bisque-ui/src/grid.rs
+--- old
+self.editable = !self.disabled;
+--- new
+self.editable = true;
+
+
+### grid: a click on a control selects its row
+file: crates/bisque-ui/src/grid.rs
+--- old
+disabled || (env.on_control && !at_click)
+--- new
+disabled
+
+
+### grid: a field isn't one of the cell's controls
+file: crates/bisque-ui/src/grid.rs
+--- old
+pass.controls.push(control);
+--- new
+let _ = control;
+
+
+### grid: an out-of-view current row leaves the tree
+file: crates/bisque-ui/src/grid.rs
+--- old
+for index in before.into_iter().chain(first..last).chain(after) {
+--- new
+let _ = (before, after);
+                for index in first..last {
+
+
+### grid: every row is laid out
+file: crates/bisque-ui/src/grid.rs
+--- old
+let last = ((view.max.y / row_height).ceil().max(0.0) as usize).min(rows.len()).max(first);
+--- new
+let last = rows.len().max(first);
+
+
+### grid: the keyboard doesn't scroll down
+file: crates/bisque-ui/src/grid.rs
+--- old
+to[1] = into_view(
+--- new
+let _ = into_view(
+
+
+### grid: the keyboard doesn't scroll sideways
+file: crates/bisque-ui/src/grid.rs
+--- old
+.filter(|_| scrolls_x);
+--- new
+.filter(|_| false);
+
+
+### grid: the header doesn't scroll sideways
+file: crates/bisque-ui/src/grid.rs
+--- old
+header_rect.min - Vec2::new(mem.scroll.x, 0.0)
+--- new
+header_rect.min
+
+
+### grid: into view: the far edge is ignored
+file: crates/bisque-ui/src/grid.rs
+--- old
+let to = if at < offset { at } else { offset.max((at + size - view).min(at)) };
+--- new
+let to = if at < offset { at } else { offset };
+
+
+### grid: a column's width is ignored
+file: crates/bisque-ui/src/grid.rs
+--- old
+edges.push(edges[edges.len() - 1] + c.width.unwrap_or(share));
+--- new
+edges.push(edges[edges.len() - 1] + share);
+
+
+### grid: a scrolling finger presses
+file: crates/bisque-ui/src/grid.rs
+--- old
+let scrolled = |by: PointerType| by == PointerType::Touch && mem.dragged;
+--- new
+let scrolled = |_: PointerType| false;
+
+
+### grid: two clicks on a header count once
+file: crates/bisque-ui/src/grid.rs
+--- old
+for _ in 0..times {
+--- new
+for _ in 0..times.min(1) {
+
+
+### grid: a reader's focus on a cell is ignored
+file: crates/bisque-ui/src/grid.rs
+--- old
+pass.at_focus = Some(at());
+--- new
+
+
+
+### grid: a reader's focus on a header is ignored
+file: crates/bisque-ui/src/grid.rs
+--- old
+pass.at_focus = Some(Cell { row: None, column });
+--- new
+
+
+
+### grid: a reader's click leaves focus where it was
+file: crates/bisque-ui/src/grid.rs
+--- old
+to_grid |= by == PointerType::Virtual;
+            }
+            if let Some((column, by, times))
+--- new
+}
+            if let Some((column, by, times))
+
+
+### grid: in a toolbar every grid is a Tab stop
+file: crates/bisque-ui/src/grid.rs
+--- old
+let focusable = slot.is_none_or(|s| s.stop);
+--- new
+let focusable = true;
+
+
+### grid: controls are Tab stops before the cell is entered
+file: crates/bisque-ui/src/grid.rs
+--- old
+crate::rove::push_cell(ctx, controls_id(id), entered);
+--- new
+crate::rove::push_cell(ctx, controls_id(id), true);
+
+
+### grid: only the first control of an entered cell is a Tab stop
+file: crates/bisque-ui/src/rove.rs
+--- old
+_ if f.all => !disabled,
+--- new
+
+
+
+### grid: test kit: the sort direction is not said
+file: crates/bisque-test/src/sr.rs
+--- old
+Some(SortDirection::Descending) => out.push("sorted descending"),
+--- new
+

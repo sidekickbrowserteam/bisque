@@ -156,8 +156,9 @@ impl Lint {
         let mut report = |rule, message: String| problems.push(Problem { rule, message });
         let named = node.label().is_some_and(|l| !l.trim().is_empty());
         let interactive = data.supports_action(Action::Focus) || data.supports_action(Action::Click);
-        // ARIA 1.2 doesn't require a name for these (egui's ScrollArea scrollbars are unnamed).
-        let name_optional = matches!(role, Role::Label | Role::ScrollBar);
+        // ARIA 1.2 doesn't require a name for these (egui's ScrollArea scrollbars are unnamed, and
+        // a cell may be empty).
+        let name_optional = matches!(role, Role::Label | Role::ScrollBar | Role::GridCell);
         if interactive && !named && !name_optional {
             report(Rule::Name, format!("no accessible name: {}", what()));
         }

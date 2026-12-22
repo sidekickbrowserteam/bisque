@@ -166,8 +166,28 @@ One Tab stop: the tree. It enters on the selected node, or the closed one around
 - Closing a parent around the current node makes the parent current, also when the app closes it.
 - The toggle opens and closes with the pointer. It is no Tab stop and isn't in the tree: the node says it is expanded.
 
-### Grid / Table 🔜 (2)
-Arrows: move by cell. Home/End: first/last cell in the row; Ctrl+Home/End: first/last cell in the grid. Page Down/Up: by a page. Enter/F2: edit or enter the cell's widget; Escape: leave it. Selection as Listbox (Shift+Space row, Ctrl+Space column, optional).
+### Grid ✅
+One Tab stop: the grid. It enters on the selected row (single selection), else where it was, else on the first row; the column stays. The current cell is the grid's `aria-activedescendant`.
+
+| Key | Behavior |
+|---|---|
+| Right / Left (swapped in RTL) | The next / previous cell; stops at the edges. |
+| Down / Up, Page Down / Page Up, typing | As Listbox, by row; the column stays. Up from the first row goes to the header if a column sorts; Down comes back. |
+| Home / End | The first / last cell of the row. With Ctrl: of the grid's first / last row. |
+| Space, Enter in the header | Sort by the column; again: the other way round. A column that doesn't sort: nothing. |
+| Space, Shift+Space, Shift+Up / Down, Ctrl+Shift+Home / End, Ctrl+A, Escape, `follow_focus` | As Listbox, on rows. Moving sideways never selects. |
+| Enter | A cell with controls or that can be edited: go into it. Otherwise select, or run the row's action (`actions`, or no selection). |
+| F2 | Go into the cell; passes through when there is nothing in it. |
+| AT actions | Click and Focus on cells and headers. |
+
+In a cell:
+
+| Key | Behavior |
+|---|---|
+| Tab / Shift+Tab | The cell's next / previous control; past the last one out of the grid, before the first one back to the cell. |
+| F2 | Back to the cell; an edit is kept. |
+| Escape | Back to the cell; an edit is given up. |
+| Everything else | The control's. |
 
 ### Toast ✅
 Announced without taking focus: politely, or assertively for high priority. F6: move to the "Notifications" region; F6 inside it: back where focus was (ignored with no toasts). Tab from the region: each toast (focusable), then its buttons. Escape: close the focused toast; focus moves to the toast now in its place, or back where it was when none is left. Timers pause while the pointer is over the toasts, focus is in them, or the window is in the background.

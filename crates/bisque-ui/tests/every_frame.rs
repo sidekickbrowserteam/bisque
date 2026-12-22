@@ -982,3 +982,54 @@ fn a_tree_is_valid_on_every_frame() {
         }
     }
 }
+
+/// Sorting, scrolling both ways, editing, and rows and columns that come and go: valid on each frame.
+#[test]
+fn a_grid_is_valid_on_every_frame() {
+    use bisque_ui::{Collection, Column, Grid, Item, NumberField, Sort};
+    struct S {
+        rows: usize,
+        columns: usize,
+        sort: Option<Sort>,
+        one: Option<usize>,
+        number: Option<f64>,
+    }
+    let scene = |ui: &mut egui::Ui, s: &mut S| {
+        let rows = Collection::new((0..s.rows).map(|i| Item::new(i, format!("Row {i}")).disabled(i % 5 == 1)).collect());
+        let columns: Vec<Column> = (0..s.columns).map(|i| Column::new(format!("Column {i}")).sortable(i == 0)).collect();
+        let S { sort, one, number, .. } = s;
+        Grid::single("Table", &columns, &rows, one).sort(sort).row_height(20.0).max_height(100.0).show(
+            ui,
+            |ui, h| drop(ui.label(h.label)),
+            |ui, c| {
+                if c.column == 1 && c.edit() {
+                    NumberField::new("Number", number).show(ui, |ui, f| drop(f.input(ui, 50.0)));
+                } else {
+                    let text = format!("Cell {}.{}", c.row.key, c.column);
+                    c.text(ui, text);
+                }
+            },
+        );
+    };
+    let start = S { rows: 50, columns: 6, sort: None, one: None, number: Some(1.0) };
+    let mut h = Harness::builder().with_size(egui::vec2(300.0, 260.0)).build_ui_state(scene, start);
+    bisque_ui::install(&h.ctx);
+    let frames = |h: &mut Harness<'_, _>, what: &str| {
+        for f in 0..4 {
+            h.step();
+            let problems = bisque_test::Lint::default().check(&h.root().accesskit_node());
+            assert!(problems.is_empty(), "{what}, frame {f}: {:?}", problems.iter().map(ToString::to_string).collect::<Vec<_>>());
+        }
+    };
+    frames(&mut h, "start");
+    let keys = [Key::Tab, Key::ArrowUp, Key::Space, Key::ArrowDown, Key::PageDown, Key::End, Key::PageDown, Key::Home, Key::ArrowRight, Key::F2];
+    for key in keys.into_iter().chain([Key::Num5, Key::F2, Key::Enter, Key::Escape, Key::Enter, Key::Tab]) {
+        h.key_press(key);
+        frames(&mut h, &format!("{key:?}"));
+    }
+    h.key_press(Key::Tab);
+    for (rows, columns) in [(3, 6), (0, 6), (0, 0), (50, 0), (50, 1), (50, 6)] {
+        (h.state_mut().rows, h.state_mut().columns) = (rows, columns);
+        frames(&mut h, &format!("{rows} rows of {columns}"));
+    }
+}

@@ -5,7 +5,7 @@
 use bisque_gallery::{Gallery, Page};
 use bisque_test::User;
 use egui::accesskit::Role;
-use egui::{Key, Pos2};
+use egui::{Key, Modifiers, Pos2};
 use egui_kittest::kittest::{NodeT, Queryable};
 use egui_kittest::Harness;
 
@@ -259,6 +259,42 @@ fn the_tree_page_opens_selects_and_runs() {
     u.key(Key::End);
     u.key(Key::Enter);
     assert!(u.exists("Big tree: File 100.99"));
+}
+
+#[test]
+fn the_grid_page_sorts_selects_edits_and_prints() {
+    let mut u = user();
+    go(&mut u, Page::Grids);
+    u.tab_to("Files");
+    u.key(Key::End);
+    u.chord(Modifiers::COMMAND, Key::Home);
+    u.key(Key::End);
+    u.key(Key::ArrowUp);
+    u.key(Key::Enter);
+    assert!(u.exists("Sorted by size"));
+    u.key(Key::ArrowDown);
+    u.key(Key::Space);
+    assert!(u.exists("File: notes.txt"), "the smallest that isn't disabled");
+    u.tab_to("Folder");
+    u.key(Key::ArrowDown);
+    assert!(u.exists("Folder: 1 selected"));
+    u.key(Key::Enter);
+    assert!(u.exists("Opened letter.docx"));
+    u.tab_to("Print");
+    u.key(Key::ArrowRight);
+    u.key(Key::F2);
+    u.chord(Modifiers::COMMAND, Key::A);
+    u.type_text("7");
+    u.key(Key::F2);
+    assert!(u.exists("7 copies of notes.txt"));
+    u.key(Key::ArrowRight);
+    u.key(Key::Enter);
+    u.key(Key::Enter);
+    assert!(u.exists("Printed notes.txt"));
+    u.tab_to("Big grid");
+    u.chord(Modifiers::COMMAND, Key::End);
+    u.key(Key::Enter);
+    assert!(u.exists("Big grid: Row 10000"));
 }
 
 #[test]

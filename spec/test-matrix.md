@@ -1228,3 +1228,37 @@ Planted bugs: group `phase2-slow-frames` (6).
 | TR26 | Valid on every frame; 10k nodes < 8 ms per frame; 100k levels deep; the gallery page | egui, own | `a_tree_is_valid_on_every_frame`, st `a_ten_thousand_node_tree_stays_fast`, core `a_very_deep_tree_is_fine`, `the_tree_page_opens_selects_and_runs` |
 
 Planted bugs: group `phase2-tree` (45).
+
+## Phase 2, group 7, step 3: Grid (0035)
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| GR1 | Roles, name, counts, place, selected, disabled, sort direction | APG | `apg_the_grid_its_rows_and_cells_say_what_they_are` |
+| GR2 | Cells are inside their rows, the header first | APG | `apg_tree_of_a_grid` (snapshot) |
+| GR3 | What a screen reader says: the column when moving sideways, the row when moving up or down, a new sort | NVDA | `apg_grid_session` (snapshot) |
+| GR4 | One Tab stop; enters on the selected row or the first, in the column it was in | APG | `apg_one_tab_stop_that_enters_on_the_selected_row_or_the_first` |
+| GR5 | Arrows, Home, End, Ctrl+Home, Ctrl+End; stop at the edges | APG | `apg_arrows_move_by_cell_and_stop_at_the_edges`, core tests |
+| GR6 | Right-to-left: keys and columns | React Aria | `react_aria_right_to_left_mirrors_the_arrows_and_the_columns`, `right_to_left_starts_at_the_first_column` |
+| GR7 | Page keys; only the rows in view are laid out; the header stays | APG | `page_keys_and_ctrl_end_scroll_the_rows` |
+| GR8 | Up to a header that sorts; Space, Enter and a click sort, and again the other way | APG, React Aria | `react_aria_up_goes_to_a_header_that_sorts_and_space_sorts`, `react_aria_clicking_a_header_sorts_by_it` |
+| GR9 | Rows are selected from any cell, with ranges, Ctrl+A and Escape | APG, React Aria | `space_and_enter_select_the_row_from_any_cell` |
+| GR10 | Selection follows focus between rows only | own | `selection_follows_focus_between_rows_not_along_them` |
+| GR11 | Typeahead finds rows and keeps the column | React Aria | `react_aria_typeahead_finds_rows_and_keeps_the_column` |
+| GR12 | Actions with Enter and a click | React Aria | `react_aria_rows_with_an_action_run_it` |
+| GR13 | Controls in cells are no Tab stops until entered; a click on one is only its own | APG, React Aria | `controls_in_cells_are_no_tab_stops_until_entered`, `react_aria_clicking_a_control_presses_it_and_not_the_row` |
+| GR14 | Enter and F2 go in, Escape and F2 come back | APG | `apg_enter_and_f2_go_into_a_cell_and_escape_and_f2_come_back`, `enter_goes_in_once_and_the_keys_after_it_are_the_controls` |
+| GR15 | Editing in place: F2, Tab and a click elsewhere keep it, Escape doesn't | APG | `apg_a_cell_is_edited_in_place_and_f2_keeps_what_was_typed`, `apg_escape_gives_up_an_edit_and_leaving_keeps_it` |
+| GR16 | An edited cell scrolled away, past the header, keeps focus | own | `an_edited_cell_stays_when_it_is_scrolled_away`, `a_focused_control_that_goes_away_gives_focus_back_to_the_grid`, `a_click_in_the_field_of_a_cell_is_the_fields` |
+| GR17 | Unused keys and Alt combinations are the app's | own | `keys_the_grid_does_not_use_reach_the_app` |
+| GR18 | A click anywhere in a cell; a finger that scrolls | own | `a_click_selects_the_row_makes_the_cell_current_and_keeps_focus`, `a_finger_that_scrolls_selects_nothing` |
+| GR19 | Column widths; scrolling sideways with the headers | own | `columns_share_the_room_and_scroll_sideways_with_their_headers` |
+| GR20 | The current cell stays in the tree when scrolled away | AccessKit | `the_current_cell_stays_in_the_tree_when_scrolled_away` |
+| GR21 | Sorting, removing rows and columns, an empty grid, an empty cell | React Aria | `react_aria_sorting_and_removing_rows_keep_the_current_cell`, `an_empty_cell_is_fine_and_says_its_column` |
+| GR22 | Assistive technology: focus, choose, sort | AccessKit | `a_screen_reader_can_focus_choose_and_sort`, `how_it_was_pressed_is_reported`, P33 |
+| GR23 | A disabled grid | own | `a_disabled_grid_is_no_tab_stop_and_ignores_everything` |
+| GR24 | Two grids with one name; a grid in a toolbar | own | `two_grids_with_one_name_and_a_grid_in_a_toolbar_stay_apart` |
+| GR25 | Several keys or clicks in one slow frame; held keys | browsers | `many_keys_in_one_frame_all_count_in_order`, `two_clicks_on_a_header_in_one_frame_both_count`, `held_keys_move_on_but_act_once` |
+| GR26 | Random grids match a model; any input keeps it valid | own | `keys_on_random_grids_match_the_model`, core pp `any_keys_keep_a_usable_current_cell`, st `a_storm_of_input_keeps_the_tree_valid_and_the_selection_legal` |
+| GR27 | Valid on every frame; 100k rows < 8 ms per frame; the gallery page | egui, own | `a_grid_is_valid_on_every_frame`, st `a_hundred_thousand_row_grid_stays_fast`, `the_grid_page_sorts_selects_edits_and_prints` |
+
+Planted bugs: group `phase2-grid` (63).

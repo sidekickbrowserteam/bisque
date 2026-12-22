@@ -26,6 +26,8 @@ struct Frame {
     scope: Id,
     orientation: Orientation,
     stop: Option<usize>,
+    /// Every enabled item is a Tab stop.
+    all: bool,
     begun: usize,
     stop_given: bool,
     focused: Option<Id>,
@@ -64,6 +66,17 @@ pub(crate) fn push_focused_only(ctx: &Context, scope: Id, orientation: Orientati
     push_with(ctx, scope, orientation, |_| None, false);
 }
 
+/// Start the scope of a grid cell's controls: every enabled one is a Tab stop while focus is in the
+/// cell (`entered`), and none otherwise.
+pub(crate) fn push_cell(ctx: &Context, scope: Id, entered: bool) {
+    push_with(ctx, scope, Orientation::Horizontal, |_| None, false);
+    with_stack(ctx, |s| {
+        if let Some(Some(f)) = s.last_mut() {
+            f.all = entered;
+        }
+    });
+}
+
 fn push_with(ctx: &Context, scope: Id, orientation: Orientation, preferred: impl FnOnce(&[Entry]) -> Option<usize>, default_stop: bool) {
     let prev = previous(ctx, scope);
     let focused = ctx.memory(|m| m.focused());
@@ -79,7 +92,7 @@ fn push_with(ctx: &Context, scope: Id, orientation: Orientation, preferred: impl
         }
     };
     // Without a default stop, "nothing chosen" means no stop at all.
-    let frame = Frame { scope, orientation, stop, begun: 0, stop_given: !default_stop, focused, entries: Vec::new() };
+    let frame = Frame { scope, orientation, stop, all: false, begun: 0, stop_given: !default_stop, focused, entries: Vec::new() };
     with_stack(ctx, |s| s.push(Some(frame)));
 }
 
@@ -121,6 +134,7 @@ pub(crate) fn begin_item(ctx: &Context, disabled: bool) -> Option<Slot> {
         let stop = match f.stop {
             // Nothing chosen from last frame (first frame, or nothing was usable): the first
             // enabled item takes it.
+            _ if f.all => !disabled,
             None => !f.stop_given && !disabled,
             Some(i) => i == index && !disabled,
         };

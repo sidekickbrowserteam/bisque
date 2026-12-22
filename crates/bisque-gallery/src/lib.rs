@@ -14,10 +14,10 @@ use bisque_ui::core::position::Placement;
 use bisque_ui::core::toggle::Checked;
 use bisque_ui::wireframe::{self, Wireframe};
 use bisque_ui::{
-    Accordion, Autocomplete, Button, ButtonState, Checkbox, Collection, Combobox, ContextMenu, Dialog, Disclosure, Expanded, Item, Link, ListBox,
-    ListOptionState, Locale, MenuButton, MenuButtonState, MenuItemState, Menubar, Meter, MeterState, NumberField, Orientation, Priority, ProgressBar,
-    RadioGroup, ScrollArea, ScrollBar, Select, SelectState, Selection, Separator, ShowBars, Slider, SliderState, StepperState, Switch, TabState, Tabs,
-    ToastOptions, Toasts, ToggleButton, Toolbar, Tooltip, Tree, TreeData, TreeNode, TreeRow,
+    Accordion, Autocomplete, Button, ButtonState, Checkbox, Collection, Column, Combobox, ContextMenu, Dialog, Disclosure, Expanded, Grid, GridCell,
+    GridHeader, Item, Link, ListBox, ListOptionState, Locale, MenuButton, MenuButtonState, MenuItemState, Menubar, Meter, MeterState, NumberField, Orientation,
+    Priority, ProgressBar, RadioGroup, ScrollArea, ScrollBar, Select, SelectState, Selection, Separator, ShowBars, Slider, SliderState, Sort, StepperState,
+    Switch, TabState, Tabs, ToastOptions, Toasts, ToggleButton, Toolbar, Tooltip, Tree, TreeData, TreeNode, TreeRow,
 };
 use egui::{Color32, CornerRadius, Margin, Pos2, RichText, Sense, Stroke, Ui, Vec2};
 
@@ -54,6 +54,8 @@ pub enum Page {
     ListBox,
     /// Tree.
     Trees,
+    /// Grid.
+    Grids,
     /// Select.
     Select,
     /// Combobox.
@@ -64,7 +66,7 @@ pub enum Page {
 
 impl Page {
     /// Every page, in sidebar order.
-    pub const ALL: [Page; 18] = [
+    pub const ALL: [Page; 19] = [
         Page::Buttons,
         Page::Choices,
         Page::Radio,
@@ -80,6 +82,7 @@ impl Page {
         Page::Toasts,
         Page::ListBox,
         Page::Trees,
+        Page::Grids,
         Page::Select,
         Page::Combobox,
         Page::Menus,
@@ -103,6 +106,7 @@ impl Page {
             Page::Toasts => "Toasts",
             Page::ListBox => "List box",
             Page::Trees => "Tree",
+            Page::Grids => "Grid",
             Page::Select => "Select",
             Page::Combobox => "Combobox",
             Page::Menus => "Menus",
@@ -184,6 +188,7 @@ pub struct Gallery {
     lists: Lists,
     // Tree.
     forest: Forest,
+    tables: Tables,
     // Combobox.
     fruit: Option<u32>,
     city: Option<u32>,
@@ -227,6 +232,47 @@ impl Default for Forest {
             open_contents: Expanded::new(),
             big: TreeData::new((0..100).map(folder)),
             open_big: Expanded::from_keys((0..100).map(|f| f * 100)),
+            entry: None,
+        }
+    }
+}
+
+/// What the Grid page shows.
+struct Tables {
+    /// Name, kind, size in KB, number of copies.
+    data: Vec<(&'static str, &'static str, u32, Option<f64>)>,
+    files: Collection<u32>,
+    columns: Vec<Column>,
+    sort: Option<Sort>,
+    file: Option<u32>,
+    marked: Selection<u32>,
+    order_columns: Vec<Column>,
+    big: Collection<u32>,
+    big_columns: Vec<Column>,
+    entry: Option<u32>,
+}
+
+impl Default for Tables {
+    fn default() -> Self {
+        let data = vec![
+            ("budget.xlsx", "Sheet", 48, Some(1.0)),
+            ("holiday.jpg", "Picture", 3_200, Some(4.0)),
+            ("letter.docx", "Document", 21, Some(2.0)),
+            ("notes.txt", "Text", 2, Some(1.0)),
+            ("secrets.env", "Text", 1, None),
+            ("song.mp3", "Music", 5_400, Some(1.0)),
+        ];
+        let item = |(i, d): (u32, &(&str, &str, u32, Option<f64>))| Item::new(i, d.0).disabled(d.0 == "secrets.env");
+        Self {
+            files: Collection::new((0..).zip(&data).map(item).collect()),
+            data,
+            columns: vec![Column::new("Name").sortable(true), Column::new("Kind").width(84.0), Column::new("Size").width(84.0).sortable(true)],
+            sort: None,
+            file: Some(2),
+            marked: Selection::new(),
+            order_columns: vec![Column::new("Name"), Column::new("Copies").width(72.0), Column::new("Tools").width(84.0)],
+            big: Collection::new((0..10_000).map(|i| Item::new(i, format!("Row {}", i + 1))).collect()),
+            big_columns: std::iter::once(Column::new("Row")).chain((1..12).map(|c| Column::new(format!("Column {c}")))).collect(),
             entry: None,
         }
     }
@@ -334,6 +380,7 @@ impl Default for Gallery {
             zoom: "100",
             sort: "name",
             forest: Forest::default(),
+            tables: Tables::default(),
             lists: Lists::default(),
             fruit: None,
             city: Some(2),
@@ -430,6 +477,7 @@ impl Gallery {
                         Page::Toasts => self.toasts_page(ui, &mut log),
                         Page::ListBox => self.list_box(ui, &mut log),
                         Page::Trees => self.trees(ui, &mut log),
+                        Page::Grids => self.grids(ui, &mut log),
                         Page::Select => self.select(ui, &mut log),
                         Page::Combobox => self.combobox(ui, &mut log),
                         Page::Menus => self.menus(ui, &mut log),
@@ -1437,6 +1485,84 @@ impl Gallery {
         });
     }
 
+    fn grids(&mut self, ui: &mut Ui, log: &mut Vec<String>) {
+        let Tables { data, files, columns, sort, file, marked, order_columns, big, big_columns, entry } = &mut self.tables;
+        let name = |rows: &Collection<u32>, k: Option<&u32>| k.and_then(|k| rows.item(k)).map_or("none".to_owned(), |i| i.label.clone());
+        cards(ui, |ui| {
+            let mut sorted = false;
+            let of = |c: &GridCell<'_, u32>| {
+                let d = data[c.row.key as usize];
+                [d.0.to_owned(), d.1.to_owned(), format!("{} KB", d.2)][c.column].clone()
+            };
+            card(ui, "Sorting", "Arrows move by cell; Up from the first row goes to the header. Enter, Space or a click there sorts.", |ui| {
+                let out = Grid::single("Files", columns, files, file).sort(sort).show(ui, header_cell, |ui, c| grid_cell(ui, c, of(c)));
+                sorted |= out.sorted;
+                if out.changed.is_some() {
+                    log.push(format!("File: {}", name(files, file.as_ref())));
+                }
+            });
+            card(ui, "Like a file manager", "The selection follows focus; Ctrl and Shift keep more. Enter or a double click runs the action.", |ui| {
+                let grid = Grid::multiple("Folder", columns, files, marked).sort(sort).follow_focus(true).actions(true);
+                let out = grid.show(ui, header_cell, |ui, c| grid_cell(ui, c, of(c)));
+                sorted |= out.sorted;
+                if out.changed.is_some() {
+                    let count = marked.keys_in_order(files, &bisque_ui::core::SelectionConfig::MULTIPLE).count();
+                    log.push(format!("Folder: {count} selected"));
+                }
+                if let Some((k, _)) = out.action {
+                    log.push(format!("Opened {}", name(files, Some(&k))));
+                }
+            });
+            card(ui, "Editing", "Enter or F2 edits a number or goes to a row's button; F2 and Tab keep it, Escape doesn't.", |ui| {
+                Grid::action("Print", order_columns, files).show(ui, header_cell, |ui, c| {
+                    let d = &mut data[c.row.key as usize];
+                    let column = c.column;
+                    match column {
+                        0 => grid_cell(ui, c, d.0.to_owned()),
+                        1 if c.edit() => {
+                            cell_face(ui, c);
+                            let field = NumberField::new(format!("Copies of {}", d.0), &mut d.3).range(Some(0.0), Some(99.0), None);
+                            if field.show(ui, |ui, f| drop(f.input(ui, 48.0))).changed.is_some() {
+                                log.push(format!("{} copies of {}", d.3.unwrap_or(0.0), d.0));
+                            }
+                        }
+                        1 => grid_cell(ui, c, d.3.map_or("-".to_owned(), |n| n.to_string())),
+                        _ => {
+                            cell_face(ui, c);
+                            c.name("Tools");
+                            let print = Button::new(format!("Print {}", d.0)).show(ui, |ui, b| {
+                                let r = ui.label("Print");
+                                focus_ring(ui, r.rect, b.focus_visible);
+                            });
+                            if print.pressed.is_some() {
+                                log.push(format!("Printed {}", d.0));
+                            }
+                        }
+                    }
+                });
+            });
+            card(ui, "Ten thousand rows", "Twelve columns that scroll sideways with their headers. Only the rows in view are laid out.", |ui| {
+                let grid = Grid::single("Big grid", big_columns, big, entry).max_height(196.0);
+                let out = grid.show(ui, header_cell, |ui, c| {
+                    let text = if c.column == 0 { c.row.label.clone() } else { (c.row.key as usize * c.column).to_string() };
+                    grid_cell(ui, c, text);
+                });
+                if out.changed.is_some() {
+                    log.push(format!("Big grid: {}", name(big, entry.as_ref())));
+                }
+            });
+            if let Some(by) = sort.filter(|_| sorted) {
+                let mut rows = files.items().to_vec();
+                rows.sort_by_key(|i| if by.column == 0 { (0, i.label.clone()) } else { (data[i.key as usize].2, String::new()) });
+                if by.descending {
+                    rows.reverse();
+                }
+                *files = Collection::new(rows);
+                log.push(format!("Sorted by {}{}", ["name", "kind", "size"][by.column], if by.descending { ", descending" } else { "" }));
+            }
+        });
+    }
+
     fn select(&mut self, ui: &mut Ui, log: &mut Vec<String>) {
         let Lists { fruits, food, rows, drink, toppings, line, .. } = &mut self.lists;
         let popup = crate::theme::popup_frame(ui);
@@ -1572,6 +1698,51 @@ fn tree_row(ui: &mut Ui, item: &Item<u32>, row: &mut TreeRow<'_>) {
             ui.painter().line(points.map(|(x, y)| c + Vec2::new(x, y)).to_vec(), Stroke::new(1.6, text));
         });
     });
+}
+
+/// A cell of a grid: its text on the row's background, a ring when keys act on it.
+fn grid_cell(ui: &mut Ui, cell: &mut GridCell<'_, u32>, text: String) {
+    let color = cell_face(ui, cell);
+    ui.visuals_mut().override_text_color = Some(color);
+    cell.text(ui, text);
+}
+
+fn cell_face(ui: &mut Ui, cell: &GridCell<'_, u32>) -> Color32 {
+    let v = ui.visuals().clone();
+    let (fill, text) = match cell {
+        GridCell { disabled: true, .. } => (Color32::TRANSPARENT, v.weak_text_color()),
+        GridCell { selected: true, .. } => (v.selection.bg_fill, v.selection.stroke.color),
+        GridCell { pressed: true, .. } => (v.widgets.active.weak_bg_fill, v.text_color()),
+        GridCell { hovered: true, .. } => (v.widgets.hovered.weak_bg_fill, v.text_color()),
+        _ => (Color32::TRANSPARENT, v.text_color()),
+    };
+    let rect = ui.max_rect();
+    ui.painter().rect_filled(rect, 0.0, fill);
+    if cell.focus_visible {
+        ui.painter().rect_stroke(rect.shrink(1.0), 3.0, Stroke::new(2.0, v.strong_text_color()), egui::StrokeKind::Inside);
+    }
+    ui.add_space(8.0);
+    text
+}
+
+/// A column's header, with an arrow for the way it sorts.
+fn header_cell(ui: &mut Ui, h: &GridHeader<'_>) {
+    let v = ui.visuals().clone();
+    let rect = ui.max_rect();
+    let fill = if h.hovered { v.widgets.hovered.weak_bg_fill } else { v.faint_bg_color };
+    ui.painter().rect_filled(rect, 0.0, fill);
+    ui.painter().hline(rect.x_range(), rect.bottom() - 0.5, v.widgets.noninteractive.bg_stroke);
+    if h.focus_visible {
+        ui.painter().rect_stroke(rect.shrink(1.0), 3.0, Stroke::new(2.0, v.strong_text_color()), egui::StrokeKind::Inside);
+    }
+    ui.add_space(8.0);
+    ui.label(theme::strong(h.label));
+    if let Some(descending) = h.sorted {
+        let (r, _) = ui.allocate_exact_size(Vec2::splat(12.0), Sense::hover());
+        let y = if descending { 2.0 } else { -2.0 };
+        let points = [(-4.0, -y), (0.0, y), (4.0, -y)].map(|(x, y)| r.center() + Vec2::new(x, y));
+        ui.painter().line(points.to_vec(), Stroke::new(1.6, v.text_color()));
+    }
 }
 
 /// One option of a list box: a full-width row, a check when selected, a ring when keys act on it.

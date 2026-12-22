@@ -26,8 +26,8 @@ use std::sync::{Arc, Mutex};
 
 use bisque_ui::wireframe::Wireframe;
 use bisque_ui::{
-    Button, Checkbox, Collection, Combobox, ContextMenu, Dialog, Disclosure, Item, Link, ListBox, MenuButton, Menubar, RadioGroup, Select, Selection,
-    Separator, Switch, Tabs, ToastOptions, Toasts, ToggleButton, Toolbar, Tree, TreeData, TreeNode,
+    Button, Checkbox, Collection, Column, Combobox, ContextMenu, Dialog, Disclosure, Grid, Item, Link, ListBox, MenuButton, Menubar, RadioGroup, Select,
+    Selection, Separator, Switch, Tabs, ToastOptions, Toasts, ToggleButton, Toolbar, Tree, TreeData, TreeNode,
 };
 
 /// The fixture's state, shared with the probe thread.
@@ -62,6 +62,9 @@ pub struct Shared {
     /// The tree's choice and open nodes.
     pub file: Option<&'static str>,
     pub open: bisque_ui::Expanded<&'static str>,
+    /// The grid's row and order.
+    pub member: Option<&'static str>,
+    pub order: Option<bisque_ui::Sort>,
     /// How far the scroll area is scrolled.
     pub history: f32,
     /// The probe asks the app to receive Shift+F10 (UIA can't send keys).
@@ -78,6 +81,8 @@ struct Fixture {
     sizes: Vec<Item<&'static str>>,
     colours: Collection<&'static str>,
     files: TreeData<&'static str>,
+    team: Collection<&'static str>,
+    columns: [Column; 2],
     s: Shared,
     shared: Arc<Mutex<Shared>>,
     toasts: Toasts<()>,
@@ -268,6 +273,15 @@ impl eframe::App for Fixture {
                 });
             });
         });
+        egui::Area::new(egui::Id::unique("team")).fixed_pos(egui::pos2(460.0, 560.0)).show(&ctx, |ui| {
+            ui.set_width(180.0);
+            let Shared { member, order, .. } = s;
+            Grid::single("Team", &self.columns, &self.team, member).sort(order).row_height(20.0).show(
+                ui,
+                |ui, h| drop(ui.label(h.label)),
+                |ui, c| drop(c.text(ui, if c.column == 0 { &c.row.label } else { c.row.key })),
+            );
+        });
         let (settings, delete) = triggers.expect("drawn");
         Dialog::new("settings", &mut s.dialog).trigger(&settings).show(&ctx, |ui, parts| {
             parts.title(ui, "Settings", |ui| ui.heading("Settings"));
@@ -323,8 +337,10 @@ fn main() {
         TreeNode::new("src", "src").children([TreeNode::new("lib", "lib.rs"), TreeNode::new("main", "main.rs")]),
         TreeNode::new("readme", "README.md"),
     ]);
+    let team = Collection::new(vec![Item::new("Engineer", "Ada"), Item::new("Manager", "Cleo")]);
+    let columns = [Column::new("Name"), Column::new("Job").sortable(true)];
     let options =
-        eframe::NativeOptions { viewport: egui::ViewportBuilder::default().with_inner_size([480.0, 680.0]).with_title(uia_title()), ..Default::default() };
+        eframe::NativeOptions { viewport: egui::ViewportBuilder::default().with_inner_size([660.0, 680.0]).with_title(uia_title()), ..Default::default() };
     let for_app = shared.clone();
     let result = eframe::run_native(
         "bisque-probe",
@@ -334,7 +350,18 @@ fn main() {
             if !manual {
                 start_probe(cc.egui_ctx.clone(), for_app.clone());
             }
-            Ok(Box::new(Fixture { items, sizes, colours, files, s: Shared::default(), shared: for_app, toasts: Toasts::new("probe", 3), toast_added: false }))
+            Ok(Box::new(Fixture {
+                items,
+                sizes,
+                colours,
+                files,
+                team,
+                columns,
+                s: Shared::default(),
+                shared: for_app,
+                toasts: Toasts::new("probe", 3),
+                toast_added: false,
+            }))
         }),
     );
     if let Err(e) = result {

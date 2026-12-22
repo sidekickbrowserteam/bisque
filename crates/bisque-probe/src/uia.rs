@@ -176,6 +176,8 @@ fn control_type_name(ct: UIA_CONTROLTYPE_ID) -> &'static str {
         UIA_MenuItemControlTypeId => "MenuItem",
         UIA_TreeControlTypeId => "Tree",
         UIA_TreeItemControlTypeId => "TreeItem",
+        UIA_DataGridControlTypeId => "DataGrid",
+        UIA_DataItemControlTypeId => "DataItem",
         _ => "element",
     }
 }
@@ -917,6 +919,32 @@ pub fn run(ctx: &egui::Context, shared: &Arc<Mutex<Shared>>, title: &str) -> Vec
                 return Err(format!("src {at_root:?}, main.rs {at_child:?} (level, position, size)"));
             }
             Ok("Tree; src level 1, 1 of 2; main.rs level 2, 2 of 2: Expand, Select and Collapse reach the app; focus goes to src when it closes".into())
+        })(),
+    );
+
+    check(
+        "P33",
+        "a Grid: UIA DataGrid; its header sorts through Invoke, and a cell selects its row and takes focus",
+        (|| {
+            c.find("Team", UIA_DataGridControlTypeId)?;
+            let role = UIA_DataItemControlTypeId;
+            let header = c.find("Job", role)?;
+            let aria = |el: &IUIAutomationElement| string_prop(el, UIA_AriaPropertiesPropertyId);
+            let before = aria(&header);
+            activate(&header)?;
+            c.wait_state("sorted by job", |s| s.order.is_some_and(|o| o.column == 1 && !o.descending))?;
+            c.wait_focus("Job")?;
+            let sorted = poll(&c.ctx, || Some(aria(&header)).filter(|a| a.contains("sort=ascending")).ok_or(format!("the header says {:?}", aria(&header))))?;
+            let cell = c.find("Manager", role)?;
+            let role_name = string_prop(&cell, UIA_AriaRolePropertyId);
+            unsafe { cell.GetCurrentPatternAs::<IUIAutomationSelectionItemPattern>(UIA_SelectionItemPatternId).and_then(|p| p.Select()).map_err(e)? };
+            c.wait_state("the manager's row chosen", |s| s.member == Some("Manager"))?;
+            c.wait_focus("Manager")?;
+            let said = string_prop(&cell, UIA_FullDescriptionPropertyId);
+            if role_name != "gridcell" || before.contains("sort=") || !said.contains("Cleo") {
+                return Err(format!("the cell is a {role_name:?} described as {said:?}; the header said {before:?} before"));
+            }
+            Ok(format!("DataGrid; header after Invoke: {sorted}; SelectionItem.Select on Manager chooses the row; described as {said:?}"))
         })(),
     );
 

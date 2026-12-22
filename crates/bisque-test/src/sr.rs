@@ -20,7 +20,7 @@
 
 use std::collections::HashMap;
 
-use egui::accesskit::{Live, NodeId, Role, Toggled};
+use egui::accesskit::{Live, NodeId, Role, SortDirection, Toggled};
 use egui_kittest::kittest::AccessKitNode;
 
 use crate::is_structural;
@@ -67,6 +67,7 @@ pub fn role_name(role: Role) -> Option<&'static str> {
         Role::Tree => "tree view",
         Role::TreeItem => "tree view item",
         Role::Grid | Role::Table => "table",
+        Role::ColumnHeader => "column header",
         Role::ScrollBar => "scroll bar",
         Role::Image => "graphic",
         Role::Splitter => "separator",
@@ -142,6 +143,11 @@ fn states(node: &AccessKitNode<'_>) -> Vec<&'static str> {
     }
     if data.is_selected() == Some(true) && matches!(role, Role::ListBoxOption | Role::Tab | Role::TreeItem | Role::Row | Role::Cell | Role::GridCell) {
         out.push("selected");
+    }
+    match data.sort_direction() {
+        Some(SortDirection::Ascending) => out.push("sorted ascending"),
+        Some(SortDirection::Descending) => out.push("sorted descending"),
+        _ => {}
     }
     if node.is_disabled() {
         out.push("unavailable");

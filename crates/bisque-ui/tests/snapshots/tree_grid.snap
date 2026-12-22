@@ -1,0 +1,56 @@
+Button "Before"
+  Label value="Before"
+Grid "People" active="Ada"
+  Row
+    ColumnHeader "Name"
+      Label value="Name"
+    ColumnHeader "Job"
+      Label value="Job"
+    ColumnHeader "Age"
+      Label value="Age"
+  Row "Ada" [selected]
+    GridCell "Ada" [focused] [selected] description="Name"
+      Label value="Ada"
+    GridCell "Engineer" [selected]
+      Label value="Engineer"
+    GridCell "36" [selected]
+      Label value="36"
+  Row "Ben" [disabled]
+    GridCell "Ben" [disabled]
+      Label value="Ben" [disabled]
+    GridCell "Designer" [disabled]
+      Label value="Designer" [disabled]
+    GridCell "41" [disabled]
+      Label value="41" [disabled]
+  Row "Cleo"
+    GridCell "Cleo"
+      Label value="Cleo"
+    GridCell "Manager"
+      Label value="Manager"
+    GridCell "29"
+      Label value="29"
+  Row "Dan"
+    GridCell "Dan"
+      Label value="Dan"
+    GridCell "Engineer"
+      Label value="Engineer"
+    GridCell "52"
+      Label value="52"
+  Row "Eve"
+    GridCell "Eve"
+      Label value="Eve"
+    GridCell "Analyst"
+      Label value="Analyst"
+    GridCell "33"
+      Label value="33"
+  Row "Finn"
+    GridCell "Finn"
+      Label value="Finn"
+    GridCell "Designer"
+      Label value="Designer"
+    GridCell "47"
+      Label value="47"
+Button "After"
+  Label value="After"
+Status [live]
+Alert [live]
