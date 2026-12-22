@@ -57,6 +57,8 @@ pub struct Shared {
     pub theme: Option<&'static str>,
     /// The multiple combobox's choice.
     pub palette: Selection<&'static str>,
+    /// The autocomplete's text.
+    pub search: String,
     /// The probe asks the app to receive Shift+F10 (UIA can't send keys).
     pub press_context_key: bool,
     /// Toasts shown.
@@ -239,6 +241,7 @@ impl eframe::App for Fixture {
         egui::Area::new(egui::Id::unique("palette")).fixed_pos(egui::pos2(260.0, 330.0)).show(&ctx, |ui| {
             ui.spacing_mut().text_edit_width = 180.0;
             Combobox::multiple("Palette", &self.colours, &mut s.palette).show(ui, &mut Wireframe);
+            bisque_ui::Autocomplete::new("Search", &self.colours, &mut s.search).show(ui, &mut Wireframe);
         });
         let (settings, delete) = triggers.expect("drawn");
         Dialog::new("settings", &mut s.dialog).trigger(&settings).show(&ctx, |ui, parts| {

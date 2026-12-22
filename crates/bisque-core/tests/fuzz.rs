@@ -295,6 +295,76 @@ proptest! {
     }
 }
 
+proptest! {
+    #![proptest_config(ProptestConfig::with_cases(1000))]
+
+    /// Free text, whatever the user does and whatever suggestions come and go:
+    /// - the value changes only by editing, choosing, or accepting a completion; never by moving,
+    ///   hovering, opening or Escape;
+    /// - the input shows the value, except for a completion, which needs `inline` and an open list;
+    /// - the list never shows empty;
+    /// - a choice is an enabled option, and its label is then the value.
+    #[test]
+    fn free_text_invariants(
+        disabled in prop::collection::vec(any::<bool>(), 10),
+        inline: bool,
+        auto_highlight: bool,
+        steps in prop::collection::vec((step(), 0..=10usize), 0..60),
+    ) {
+        let all: Vec<Item<usize>> = LABELS.iter().enumerate().map(|(i, l)| Item::new(i, *l).disabled(disabled[i])).collect();
+        let mut m: Combobox<usize> = Combobox::default();
+        let mut value = String::new();
+        for (s, items) in steps {
+            let mut fx = Vec::new();
+            let props = Props { free_text: true, inline, auto_highlight, ..Props::new(&all[..items], None) };
+            m.sync(&props, &mut fx);
+            prop_assert_eq!(m.value(), value.as_str());
+            let shown = |m: &Combobox<usize>, i: &usize| m.is_open() && m.visible().contains(i);
+            let event = match s {
+                Step::Type(c) => { m.text.push(c); Some(Event::TextEdited) }
+                Step::Backspace => { m.text.pop(); Some(Event::TextEdited) }
+                Step::Clear => { m.text.clear(); Some(Event::TextEdited) }
+                // Never taken, or not always, but always sent.
+                Step::Key(k) => (m.wants_key(&props, k) || matches!(k, Key::Tab | Key::Caret | Key::Enter | Key::Escape)).then_some(Event::Key(k)),
+                Step::Trigger => None,
+                Step::Option(i) => shown(&m, &i).then_some(Event::OptionPressed(i, PointerType::Mouse)),
+                Step::Hover(i) => shown(&m, &i).then_some(Event::OptionHovered(i)),
+                Step::AtFocus(i) => shown(&m, &i).then_some(Event::OptionFocusRequested(i)),
+                Step::Expand => Some(Event::Expand),
+                Step::Collapse => Some(Event::Collapse),
+                Step::Blur => Some(Event::Blur),
+            };
+            let edited = matches!(event, Some(Event::TextEdited));
+            let pressed = matches!(event, Some(Event::OptionPressed(..)));
+            let accepts = matches!(event, Some(Event::Key(Key::Tab | Key::Caret | Key::AltUp | Key::Enter) | Event::Collapse | Event::Blur));
+            let (field, typed) = (m.text.clone(), value.clone());
+            if let Some(e) = event {
+                m.send(&props, e, &mut fx);
+            }
+            m.sync(&props, &mut fx);
+            value = m.value().to_owned();
+            let chosen: Vec<usize> = fx.iter().filter_map(|e| if let Effect::Select(c) = e { Some(c.value.expect("never cleared")) } else { None }).collect();
+            prop_assert!(chosen.len() <= 1);
+            if let Some(&k) = chosen.first() {
+                prop_assert!((accepts || pressed) && !all[k].disabled && k < items);
+                prop_assert_eq!(value.as_str(), LABELS[k]);
+            } else if edited || accepts {
+                prop_assert_eq!(&value, &field, "what the field showed");
+            } else {
+                prop_assert_eq!(&value, &typed);
+            }
+            if m.text != value {
+                prop_assert!(inline && m.is_open() && m.highlighted().is_some());
+            }
+            if m.is_open() {
+                prop_assert!(!m.visible().is_empty());
+            } else {
+                prop_assert_eq!(m.highlighted(), None);
+            }
+        }
+    }
+}
+
 // --- positioning: metamorphic ------------------------------------------------------------------------
 
 fn placement() -> impl Strategy<Value = Placement> {

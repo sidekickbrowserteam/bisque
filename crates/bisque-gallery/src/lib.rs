@@ -14,9 +14,9 @@ use bisque_ui::core::position::Placement;
 use bisque_ui::core::toggle::Checked;
 use bisque_ui::wireframe::{self, Wireframe};
 use bisque_ui::{
-    Accordion, Button, ButtonState, Checkbox, Collection, Combobox, ContextMenu, Dialog, Disclosure, Item, Link, ListBox, ListOptionState, Locale, MenuButton,
-    MenuButtonState, MenuItemState, Menubar, Meter, MeterState, NumberField, Orientation, Priority, ProgressBar, RadioGroup, Select, SelectState, Selection,
-    Separator, Slider, SliderState, StepperState, Switch, TabState, Tabs, ToastOptions, Toasts, ToggleButton, Toolbar, Tooltip,
+    Accordion, Autocomplete, Button, ButtonState, Checkbox, Collection, Combobox, ContextMenu, Dialog, Disclosure, Item, Link, ListBox, ListOptionState,
+    Locale, MenuButton, MenuButtonState, MenuItemState, Menubar, Meter, MeterState, NumberField, Orientation, Priority, ProgressBar, RadioGroup, Select,
+    SelectState, Selection, Separator, Slider, SliderState, StepperState, Switch, TabState, Tabs, ToastOptions, Toasts, ToggleButton, Toolbar, Tooltip,
 };
 use egui::{Color32, CornerRadius, Margin, Pos2, RichText, Sense, Stroke, Ui, Vec2};
 
@@ -193,6 +193,9 @@ struct Lists {
     /// The comboboxes' choices.
     snack: Option<u32>,
     recipe: Selection<u32>,
+    /// The autocompletes' text.
+    search: String,
+    note: String,
     toppings: Selection<u32>,
     line: Option<u32>,
 }
@@ -216,6 +219,8 @@ impl Default for Lists {
             drink: None,
             snack: None,
             recipe: Selection::from_keys([0]),
+            search: String::new(),
+            note: String::new(),
             toppings: Selection::from_keys([0, 11]),
             line: Some(4_999),
         }
@@ -1332,7 +1337,7 @@ impl Gallery {
                     log.push(format!("City: {:?}", c.value.and_then(|k| cities.get(k as usize)).map(|i| i.label.clone())));
                 }
             });
-            let Lists { food, snack, recipe, .. } = &mut self.lists;
+            let Lists { food, snack, recipe, search, note, .. } = &mut self.lists;
             card(ui, "In sections", "Sections without a match disappear.", |ui| {
                 if let Some(c) = Combobox::new("Snack", &*food, snack).placeholder("Pick a snack").show(ui, &mut Wireframe).changed {
                     log.push(format!("Snack: {:?}", c.value.and_then(|k| food.item(&k)).map(|i| i.label.clone())));
@@ -1345,6 +1350,17 @@ impl Gallery {
                 ui.label(if chosen.is_empty() { "Nothing yet".to_owned() } else { chosen.join(", ") });
                 if out.toggled.is_some() {
                     log.push(format!("Recipe: {} chosen", chosen.len()));
+                }
+            });
+            card(ui, "Autocomplete", "Any text will do; the list only suggests. Enter searches.", |ui| {
+                let out = Autocomplete::new("Find food", &*food, search).placeholder("Find food").show(ui, &mut Wireframe);
+                if out.submitted {
+                    log.push(format!("Searched: {search}"));
+                }
+            });
+            card(ui, "Autocomplete, inline", "The arrow keys fill in the suggestion; Escape puts your text back.", |ui| {
+                if Autocomplete::new("Note", &*food, note).inline(true).show(ui, &mut Wireframe).response.changed() {
+                    log.push(format!("Note: {note}"));
                 }
             });
             card(ui, "Disabled", "", |ui| {

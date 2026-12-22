@@ -136,6 +136,19 @@ With **multiple** selection (React Aria, Base UI) these differ:
 | Down / Up on a closed list | Open on the first chosen option. |
 | Typing | Emptying the text never changes the choice. |
 
+## Autocomplete
+
+A Combobox whose text is the value (Base UI, React Aria `SearchAutocomplete`). Only the differences:
+
+| Key | Behavior |
+|---|---|
+| Enter | A suggestion is highlighted: fill it in and close. None: close, and the key goes on to the app (`submitted`). |
+| Escape | Close and keep the typed text. On a closed list it goes on to the app. |
+| Tab / Shift+Tab | Keep what the field shows; close and move on. Never chooses. |
+| Down / Up on a closed list | Open the whole list on the suggestion the text names, else the first / last. |
+| Down / Up / PageDown / PageUp, inline | Also show the suggestion in the field. The value stays the typed text until Enter, Tab, a caret key, an edit or leaving accepts it; Escape puts the typed text back. |
+| Typing | The list shows only with a match; emptying the text closes it. |
+
 ### Tree 🔜 (2)
 Down/Up: next/previous visible node. Right: expand, or move to the first child. Left: collapse, or move to the parent. Home/End: first/last visible node. Enter: activate. `*`: expand all siblings. Typeahead. Multi select as Listbox.
 

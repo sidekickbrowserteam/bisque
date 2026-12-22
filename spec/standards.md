@@ -87,6 +87,8 @@ it. Test IDs are rows in `spec/test-matrix.md`.
 | `aria-selected` on the highlighted option | ⚠️ we mark the chosen value (React Aria does the same); the highlight is announced through `aria-activedescendant` | — |
 | Multiple selection (not in the APG): `aria-multiselectable`, `aria-selected`, the choice as the input's description | ✅ | CM1, P29 |
 | Grouped options: `role=group` with a name | ✅ | CM9 |
+| `aria-autocomplete` = `list`, `both`, `inline` or none, as the Autocomplete works | ⚠️ `both` and `inline` fill in the highlighted suggestion (Base UI); the APG also completes while typing, with the rest selected | AC2 |
+| Autocomplete: suggestions have no `aria-selected` (nothing is selected; optional in ARIA 1.2) | ✅ | AC1, P30 |
 
 ## APG: Listbox
 

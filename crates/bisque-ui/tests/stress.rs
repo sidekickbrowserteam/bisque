@@ -426,6 +426,32 @@ fn a_multiple_combobox_with_ten_thousand_options_in_sections_stays_fast() {
 }
 
 #[test]
+fn an_autocomplete_over_ten_thousand_suggestions_stays_fast() {
+    let items = items(10_000);
+    let mut h = Harness::builder().with_size(egui::vec2(400.0, 400.0)).build_ui_state(
+        move |ui, text: &mut String| drop(bisque_ui::Autocomplete::new("Items", &items, text).inline(true).show(ui, &mut Wireframe)),
+        String::new(),
+    );
+    bisque_ui::install(&h.ctx);
+    h.run();
+    h.get_by_role(Role::EditableComboBox).focus();
+    h.run();
+    let mut timed = |event: fn(&Harness<'_, String>)| {
+        let start = Instant::now();
+        for _ in 0..30 {
+            event(&h);
+            h.step();
+        }
+        start.elapsed() / 30
+    };
+    let moving = timed(|h| h.key_press(Key::ArrowDown));
+    let typing = timed(|h| h.event(Event::Text("1".into())));
+    eprintln!("autocomplete over 10k: {moving:?} per frame moving, {typing:?} typing");
+    assert!(moving < Duration::from_millis(8), "{moving:?} per frame");
+    assert!(typing < Duration::from_millis(40), "{typing:?} per frame");
+}
+
+#[test]
 fn an_idle_frame_is_cheap() {
     let mut h = harness(100);
     let per_frame = time_frames(&mut h, 200, |h| h.event(Event::PointerMoved(Pos2::new(250.0, 250.0))));

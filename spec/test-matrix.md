@@ -346,6 +346,7 @@ Run at the end of every step. Results go to `target/probe-report.txt`.
 | P27 | A multiple ListBox: UIA List (`listbox`), CanSelectMultiple; ListItems with AddToSelection, RemoveFromSelection, SetFocus | Core-AAM listbox |
 | P28 | A Select: UIA ComboBox with its value; Expand() opens a List with focus on its first option; Select() on an option chooses and closes | Core-AAM combobox |
 | P29 | A multiple Combobox: its List has CanSelectMultiple; AddToSelection on two options chooses both and leaves it open; the input's FullDescription names them; Collapse closes | Core-AAM combobox, listbox |
+| P30 | An Autocomplete: Expand opens its List; Invoke on a suggestion fills in the value and closes; suggestions aren't SelectionItems | Core-AAM combobox |
 | P21 | A toast: Group "Notifications" > Window "Welcome back" (`dialog`); Invoke on its action closes it, the region goes | Core-AAM region, dialog |
 
 ## Phase 2, group 1: ToggleButton, Switch, Link, RadioGroup (0015)
@@ -1128,3 +1129,29 @@ Planted bugs: group `set-position` in `xtask/mutants.txt` (16).
 | CM17 | The gallery page | own | `the_combobox_page_chooses_in_sections_and_several` |
 
 Planted bugs: group `phase2-combobox` (22).
+
+### Autocomplete (0031)
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| AC1 | An editable combobox without a trigger; suggestions have positions and no selected state | APG, ARIA | `it_is_an_editable_combobox_without_a_trigger` |
+| AC2 | `aria-autocomplete` says what it does | ARIA | `aria_autocomplete_says_what_it_does` |
+| AC3 | Typing opens the matches; Enter, a click, a tap and AT Click fill the field; each change is reported | RA | `react_aria_typing_opens_the_matches_and_choosing_fills_the_input`, `react_aria_a_press_a_tap_and_a_screen_reader_choose`, core `free_text_is_the_value_and_a_suggestion_fills_it_in` |
+| AC4 | No list without a match or without text | RA | `react_aria_no_list_without_a_match_or_without_text`, core `free_text_no_list_shows_without_suggestions_and_none_for_no_text` |
+| AC5 | Arrows open the whole list, on the suggestion the text names | RA, own | `react_aria_arrows_open_the_whole_list`, core `free_text_opens_on_the_suggestion_it_names` |
+| AC6 | Enter without a highlight submits, once while held, not with Ctrl; the app may clear the text then | Base UI, own | `base_ui_enter_without_a_highlight_submits_the_text`, `holding_enter_submits_once`, `the_app_can_clear_the_text_when_it_is_submitted` |
+| AC7 | Escape closes and keeps the text; the next one is the app's | Base UI | `escape_closes_the_list_keeps_the_text_and_then_belongs_to_the_app`, core `free_text_takes_enter_only_with_a_highlight_and_escape_only_while_open` |
+| AC8 | Tab and leaving keep the typed text | Base UI | `base_ui_tab_and_leaving_keep_the_typed_text`, core `free_text_tab_and_leaving_keep_what_was_typed` |
+| AC9 | Inline: the field follows the keyboard, not the pointer; the value and the filter stay with the typed text; Escape puts it back | Base UI | `base_ui_inline_shows_the_highlight_and_the_value_stays_what_was_typed`, core `base_ui_inline_the_text_follows_the_keyboard_and_filtering_the_typed_text`, `inline_page_keys_complete_and_opening_completes_too` |
+| AC10 | Inline: accepted by Enter, Tab, leaving, a caret key and editing | APG, own | `inline_a_suggestion_is_accepted_by_enter_tab_a_click_elsewhere_and_a_caret_key`, `base_ui_inline_typing_goes_on_after_the_suggestion`, `apg_backspace_after_a_suggestion_edits_it`, core `inline_a_completion_is_accepted_by_tab_leaving_a_caret_key_and_editing` |
+| AC11 | A value set by the app replaces a completion, which also goes with its option | Base UI | `base_ui_a_value_set_by_the_app_replaces_the_suggestion`, core `inline_a_completion_goes_when_its_option_does_or_the_caller_sets_the_value` |
+| AC12 | Suggestions that arrive later open the list, unless Enter, Escape, Tab or leaving called it off | Base UI | `base_ui_suggestions_that_arrive_later_open_the_list`, core `free_text_enter_escape_tab_and_blur_call_off_a_waiting_list` |
+| AC13 | Automatic highlight: Enter chooses the first, the typing isn't overwritten, also for suggestions that arrive after a caret key | Base UI | `base_ui_auto_highlight_makes_enter_choose_the_first`, core `inline_an_automatic_highlight_does_not_overwrite_the_typing`, `an_automatic_highlight_takes_suggestions_that_arrive_after_a_caret_key_and_typing` |
+| AC14 | Enter that commits IME text neither chooses nor submits | Base UI | `base_ui_enter_that_commits_ime_text_neither_chooses_nor_submits` |
+| AC15 | Disabled; sections; what a screen reader hears | RA, own | `react_aria_disabled_takes_nothing`, `sections_group_the_suggestions`, `screen_reader_hears_an_autocomplete` |
+| AC16 | Any input: the value changes only as above, and every change is reported | own | fz `free_text_invariants`, `a_storm_of_input_reports_every_change` |
+| AC17 | Valid on every frame; 10k suggestions: < 8 ms moving, < 40 ms typing; the gallery cards | egui, own | `an_autocomplete_is_valid_on_every_frame`, st `an_autocomplete_over_ten_thousand_suggestions_stays_fast`, `the_autocompletes_suggest_complete_and_search` |
+| C31 | Combobox and Autocomplete: typing goes on at the end of a text that was filled in | egui | `typing_goes_on_at_the_end_after_a_choice`, `typing_goes_on_at_the_end_of_a_suggestion` |
+| C32 | Combobox: Backspace and Delete in an empty input do nothing | egui | `backspace_and_delete_in_an_empty_input_do_nothing` |
+
+Planted bugs: group `phase2-autocomplete` (30).

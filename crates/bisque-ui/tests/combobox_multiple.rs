@@ -242,6 +242,37 @@ fn a_caret_key_drops_an_automatic_highlight_so_tab_chooses_nothing() {
     }
 }
 
+/// A single combobox; the caret and Backspace belong to both kinds.
+#[test]
+fn typing_goes_on_at_the_end_after_a_choice() {
+    for by_key in [true, false] {
+        let mut u = on_input(S { many: None, custom: true, ..S::default() });
+        u.type_text("wa");
+        if by_key {
+            u.key(Key::ArrowDown);
+            u.key(Key::Enter);
+        } else {
+            u.click("Walnut");
+        }
+        u.type_text("s");
+        assert_eq!(text(&u), "Walnuts", "by key: {by_key}");
+    }
+}
+
+#[test]
+fn backspace_and_delete_in_an_empty_input_do_nothing() {
+    for single in [true, false] {
+        for key in [Key::Backspace, Key::Delete] {
+            let mut u = on_input(S { many: (!single).then(Selection::new), ..S::default() });
+            u.key(key);
+            assert!(!is_open(&u), "{key:?} opens nothing");
+            u.key(Key::ArrowDown);
+            u.key(key);
+            assert_eq!(active(&u).as_deref(), Some("Apple"), "{key:?} keeps the highlight");
+        }
+    }
+}
+
 #[test]
 fn react_aria_it_opens_on_the_first_chosen_option() {
     let mut u = on_input(chosen(&[5, 4]));

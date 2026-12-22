@@ -10,6 +10,7 @@
 #![forbid(unsafe_code)]
 
 pub mod a11y;
+pub mod autocomplete;
 pub mod button;
 pub mod checkbox;
 pub mod combobox;
@@ -41,6 +42,7 @@ pub mod tooltip;
 pub mod wireframe;
 
 pub use a11y::{A11y, AtActions, SetValue};
+pub use autocomplete::{Autocomplete, AutocompleteOutput};
 pub use bisque_core as core;
 pub use bisque_core::announce::Politeness;
 pub use bisque_core::{Change, Collection, Item, PointerType, Selection};

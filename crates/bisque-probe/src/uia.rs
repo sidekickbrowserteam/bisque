@@ -829,5 +829,28 @@ pub fn run(ctx: &egui::Context, shared: &Arc<Mutex<Shared>>, title: &str) -> Vec
         })(),
     );
 
+    check(
+        "P30",
+        "an Autocomplete: a suggestion is invoked, not selected, and fills in the value",
+        (|| {
+            let input = c.find("Search", UIA_ComboBoxControlTypeId)?;
+            activate(&input)?;
+            let list = c.find("Search", UIA_ListControlTypeId)?;
+            let option = unsafe {
+                let cond = c.cond(UIA_NamePropertyId, VARIANT::from(BSTR::from("Green")))?;
+                list.FindFirst(TreeScope_Descendants, &cond).map_err(e)?
+            };
+            let selectable = unsafe { option.GetCurrentPatternAs::<IUIAutomationSelectionItemPattern>(UIA_SelectionItemPatternId) }.is_ok();
+            unsafe { option.GetCurrentPatternAs::<IUIAutomationInvokePattern>(UIA_InvokePatternId).and_then(|p| p.Invoke()).map_err(e)? };
+            c.wait_state("Green filled in", |s| s.search == "Green")?;
+            c.gone("Search", UIA_ListControlTypeId)?;
+            let value = string_prop(&c.find("Search", UIA_ComboBoxControlTypeId)?, UIA_ValueValuePropertyId);
+            if selectable || value != "Green" {
+                return Err(format!("a selection item: {selectable}, value {value:?}"));
+            }
+            Ok("ComboBox; Expand opens the List; Invoke on Green: value Green, closed; no SelectionItem pattern".into())
+        })(),
+    );
+
     rows
 }

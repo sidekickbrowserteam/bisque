@@ -256,6 +256,24 @@ fn the_combobox_page_chooses_in_sections_and_several() {
 }
 
 #[test]
+fn the_autocompletes_suggest_complete_and_search() {
+    let mut u = user();
+    go(&mut u, Page::Combobox);
+    u.tab_to("Find food");
+    u.type_text("pasta");
+    u.key(Key::Enter);
+    assert!(u.exists("Searched: pasta"), "logged");
+    u.tab_to("Note");
+    u.type_text("a");
+    u.key(Key::ArrowDown);
+    u.key(Key::Escape);
+    assert!(u.exists("Note: a"));
+    u.key(Key::ArrowDown);
+    u.key(Key::Enter);
+    assert!(u.query_by_role(Role::ListBox).is_none());
+}
+
+#[test]
 fn the_menus_page_opens_and_chooses() {
     let mut u = user();
     go(&mut u, Page::Menus);

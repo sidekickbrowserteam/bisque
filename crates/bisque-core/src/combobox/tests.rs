@@ -706,3 +706,232 @@ fn base_ui_sections_without_a_match_disappear() {
         assert_eq!(h.m.highlighted(), Some(&want));
     }
 }
+
+// ---- free text (Autocomplete) ----
+
+/// A free-text combobox: the value is text; `chosen` is what was picked.
+struct Free {
+    m: Combobox<&'static str>,
+    items: Vec<Item<&'static str>>,
+    value: String,
+    inline: bool,
+    auto: bool,
+    chosen: Vec<(&'static str, SelectReason)>,
+    said: Vec<Message>,
+}
+
+impl Free {
+    fn new(inline: bool) -> Self {
+        let items =
+            vec![Item::new("apple", "Apple"), Item::new("apricot", "Apricot"), Item::new("avocado", "Avocado").disabled(true), Item::new("banana", "Banana")];
+        Self { m: Combobox::default(), items, value: String::new(), inline, auto: false, chosen: vec![], said: vec![] }
+    }
+
+    /// One frame, as the egui layer does it.
+    fn step(&mut self, event: Option<Event<&'static str>>) {
+        self.frame(None, event);
+    }
+
+    fn frame(&mut self, edit: Option<&str>, event: Option<Event<&'static str>>) {
+        let items = self.items.clone();
+        let props = Props { free_text: true, inline: self.inline, auto_highlight: self.auto, ..Props::new(&items, None) };
+        let mut fx = Vec::new();
+        if self.value != self.m.value() {
+            self.m.set_value(&self.value);
+        }
+        self.m.sync(&props, &mut fx);
+        if let Some(text) = edit {
+            self.m.text = text.to_owned();
+        }
+        if let Some(e) = event {
+            self.m.send(&props, e, &mut fx);
+        }
+        self.m.sync(&props, &mut fx);
+        self.value = self.m.value().to_owned();
+        for e in fx {
+            match e {
+                Effect::Select(c) => self.chosen.push((c.value.expect("free text is never cleared by a choice"), c.reason)),
+                Effect::Announce(m) => self.said.push(m),
+                Effect::Toggle(_) => panic!("not multiple"),
+                _ => {}
+            }
+        }
+    }
+
+    fn key(&mut self, key: Key) {
+        self.step(Some(Event::Key(key)));
+    }
+
+    fn type_text(&mut self, text: &str) {
+        self.frame(Some(text), Some(Event::TextEdited));
+    }
+
+    fn shown(&self) -> Vec<&'static str> {
+        self.m.visible().iter().map(|&i| self.items[i].key).collect()
+    }
+
+    /// (text in the input, value, open, highlighted)
+    fn state(&self) -> (&str, &str, bool, Option<&'static str>) {
+        (&self.m.text, &self.value, self.m.is_open(), self.m.highlighted().copied())
+    }
+}
+
+#[test]
+fn free_text_is_the_value_and_a_suggestion_fills_it_in() {
+    let mut f = Free::new(false);
+    f.type_text("ap");
+    assert_eq!((f.state(), f.shown()), (("ap", "ap", true, None), vec!["apple", "apricot"]));
+    f.key(Key::Down);
+    assert_eq!(f.state(), ("ap", "ap", true, Some("apple")), "moving doesn't change the text");
+    f.key(Key::Enter);
+    assert_eq!(f.state(), ("Apple", "Apple", false, None));
+    f.step(None);
+    assert_eq!((f.state(), f.chosen.as_slice()), (("Apple", "Apple", false, None), &[("apple", SelectReason::Enter)][..]));
+}
+
+#[test]
+fn free_text_no_list_shows_without_suggestions_and_none_for_no_text() {
+    let mut f = Free::new(false);
+    f.type_text("zz");
+    assert!(!f.m.is_open() && f.m.open_reason().is_none());
+    assert_eq!(f.said, [], "a list that isn't there isn't counted");
+    f.items.push(Item::new("pizza", "Pizzza"));
+    f.step(None);
+    assert!(f.m.is_open(), "suggestions that come later show (Base UI, asynchronous items)");
+    assert_eq!(f.said, [Message::OptionCount(1)]);
+    f.type_text("");
+    assert_eq!(f.state(), ("", "", false, None));
+    f.step(None);
+    assert!(!f.m.is_open());
+}
+
+#[test]
+fn free_text_enter_escape_tab_and_blur_call_off_a_waiting_list() {
+    for e in [Event::Key(Key::Enter), Event::Key(Key::Escape), Event::Key(Key::Tab), Event::Blur] {
+        let mut f = Free::new(false);
+        f.type_text("zz");
+        f.step(Some(e.clone()));
+        f.items.push(Item::new("pizza", "Pizzza"));
+        f.step(None);
+        assert_eq!(f.state(), ("zz", "zz", false, None), "{e:?}");
+    }
+}
+
+#[test]
+fn free_text_tab_and_leaving_keep_what_was_typed() {
+    for e in [Event::Key(Key::Tab), Event::Blur, Event::Key(Key::AltUp), Event::Collapse, Event::Key(Key::Escape)] {
+        let mut f = Free::new(false);
+        f.type_text("ap");
+        f.key(Key::Down);
+        f.step(Some(e.clone()));
+        assert_eq!((f.state(), f.chosen.len()), (("ap", "ap", false, None), 0), "{e:?}");
+    }
+}
+
+#[test]
+fn free_text_takes_enter_only_with_a_highlight_and_escape_only_while_open() {
+    let mut f = Free::new(false);
+    let wants = |f: &Free, key| f.m.wants_key(&Props { free_text: true, ..Props::new(&f.items, None) }, key);
+    f.type_text("ap");
+    assert!(!wants(&f, Key::Enter) && wants(&f, Key::Escape));
+    f.key(Key::Down);
+    assert!(wants(&f, Key::Enter));
+    f.key(Key::Escape);
+    assert!(!wants(&f, Key::Enter) && !wants(&f, Key::Escape), "a dialog around it gets the next Escape");
+    f.type_text("zz");
+    assert!(!wants(&f, Key::Escape), "nothing shows");
+}
+
+#[test]
+fn base_ui_inline_the_text_follows_the_keyboard_and_filtering_the_typed_text() {
+    let mut f = Free::new(true);
+    f.type_text("ap");
+    f.key(Key::Down);
+    assert_eq!((f.state(), f.shown()), (("Apple", "ap", true, Some("apple")), vec!["apple", "apricot"]));
+    f.key(Key::Down);
+    assert_eq!((f.state(), f.shown()), (("Apricot", "ap", true, Some("apricot")), vec!["apple", "apricot"]));
+    f.step(Some(Event::OptionHovered("apple")));
+    assert_eq!(f.state(), ("Apricot", "ap", true, Some("apple")), "hovering doesn't touch the text");
+    f.key(Key::Escape);
+    assert_eq!(f.state(), ("ap", "ap", false, None));
+}
+
+#[test]
+fn inline_a_completion_is_accepted_by_tab_leaving_a_caret_key_and_editing() {
+    for e in [Event::Key(Key::Tab), Event::Blur, Event::Key(Key::AltUp), Event::Collapse, Event::Key(Key::Caret), Event::Key(Key::Enter)] {
+        let mut f = Free::new(true);
+        f.type_text("ap");
+        f.key(Key::Down);
+        f.step(Some(e.clone()));
+        assert_eq!((f.m.text.as_str(), f.value.as_str(), f.m.highlighted()), ("Apple", "Apple", None), "{e:?}");
+        assert_eq!(f.chosen.len(), usize::from(e == Event::Key(Key::Enter)), "{e:?}");
+    }
+    let mut f = Free::new(true);
+    f.type_text("ap");
+    f.key(Key::Down);
+    f.type_text("Appleb");
+    assert_eq!(f.state(), ("Appleb", "Appleb", false, None));
+    f.type_text("Ap");
+    f.key(Key::Escape);
+    assert_eq!(f.state(), ("Ap", "Ap", false, None), "the first typed text is long gone");
+}
+
+#[test]
+fn inline_a_completion_goes_when_its_option_does_or_the_caller_sets_the_value() {
+    let mut f = Free::new(true);
+    f.type_text("ap");
+    f.key(Key::Down);
+    f.items.remove(0);
+    f.step(None);
+    assert_eq!(f.state(), ("ap", "ap", true, None));
+    f.key(Key::Down);
+    f.value = "ba".to_owned();
+    f.step(None);
+    assert_eq!((f.state(), f.shown()), (("ba", "ba", true, None), vec!["banana"]));
+}
+
+#[test]
+fn inline_page_keys_complete_and_opening_completes_too() {
+    let mut f = Free::new(true);
+    f.key(Key::Down);
+    assert_eq!(f.state(), ("Apple", "", true, Some("apple")));
+    f.key(Key::PageDown);
+    assert_eq!(f.state(), ("Banana", "", true, Some("banana")));
+    f.key(Key::PageUp);
+    f.key(Key::Escape);
+    assert_eq!(f.state(), ("", "", false, None));
+}
+
+#[test]
+fn an_automatic_highlight_takes_suggestions_that_arrive_after_a_caret_key_and_typing() {
+    let mut f = Free::new(false);
+    f.auto = true;
+    f.type_text("ap");
+    f.key(Key::Caret);
+    f.type_text("piz");
+    f.items.push(Item::new("pizza", "Pizza"));
+    f.step(None);
+    assert_eq!(f.state(), ("piz", "piz", true, Some("pizza")));
+}
+
+#[test]
+fn inline_an_automatic_highlight_does_not_overwrite_the_typing() {
+    let mut f = Free::new(true);
+    f.auto = true;
+    f.type_text("ap");
+    assert_eq!(f.state(), ("ap", "ap", true, Some("apple")));
+    f.key(Key::Enter);
+    assert_eq!(f.state(), ("Apple", "Apple", false, None));
+}
+
+#[test]
+fn free_text_opens_on_the_suggestion_it_names() {
+    let mut f = Free::new(false);
+    f.value = "Banana".to_owned();
+    f.key(Key::Down);
+    assert_eq!((f.state(), f.shown().len()), (("Banana", "Banana", true, Some("banana")), 4));
+    let mut f = Free::new(false);
+    f.value = "Avocado".to_owned();
+    f.key(Key::Down);
+    assert_eq!(f.m.highlighted(), Some(&"apple"), "a disabled one can't be highlighted");
+}

@@ -862,3 +862,36 @@ fn a_multiple_combobox_with_sections_is_valid_on_every_frame() {
     h.state_mut().0 = items(0);
     frames(&mut h, "no options");
 }
+
+#[test]
+fn an_autocomplete_is_valid_on_every_frame() {
+    for inline in [false, true] {
+        struct L(Vec<Item<u32>>, String);
+        let items = |n: u32| (0..n).map(|i| Item::new(i, format!("Row {i}")).disabled(i % 7 == 3)).collect::<Vec<_>>();
+        let mut h = Harness::builder().with_size(egui::vec2(300.0, 260.0)).build_ui_state(
+            |ui, l: &mut L| drop(bisque_ui::Autocomplete::new("Rows", &l.0, &mut l.1).inline(inline).show(ui, &mut Wireframe)),
+            L(items(50), String::new()),
+        );
+        bisque_ui::install(&h.ctx);
+        let frames = |h: &mut Harness<'_, L>, what: &str| {
+            for f in 0..4 {
+                h.step();
+                let problems = bisque_test::Lint::default().check(&h.root().accesskit_node());
+                assert!(problems.is_empty(), "{what}, frame {f}: {:?}", problems.iter().map(ToString::to_string).collect::<Vec<_>>());
+            }
+        };
+        frames(&mut h, "start");
+        for key in [Key::Tab, Key::ArrowDown, Key::PageDown, Key::PageDown, Key::Escape, Key::ArrowUp, Key::Enter, Key::Backspace] {
+            h.key_press(key);
+            frames(&mut h, &format!("{key:?}"));
+        }
+        h.key_press(Key::ArrowDown);
+        frames(&mut h, "a suggestion");
+        h.state_mut().0 = vec![];
+        frames(&mut h, "no suggestions");
+        h.state_mut().0 = items(50);
+        frames(&mut h, "suggestions again");
+        h.state_mut().1 = "zz".to_owned();
+        frames(&mut h, "a value without a match");
+    }
+}

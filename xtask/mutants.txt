@@ -2853,6 +2853,234 @@ is_structural(p.role()) || p.role() == Role::Group) {
 --- new
 is_structural(p.role())) {
 
+## group: phase2-autocomplete
+## about: Autocomplete: free text with suggestions; the caret and Backspace fixes (docs/changes/0031)
+## tests: -p bisque-core -p bisque-ui --lib --test fuzz --test autocomplete --test combobox_multiple --test combobox --test battle_combobox --test every_frame
+
+### autocomplete: typing after a caret key never highlights
+file: crates/bisque-core/src/combobox.rs
+--- old
+                self.caret_moved = false;
+--- new
+
+
+### autocomplete: an empty list shows
+file: crates/bisque-core/src/combobox.rs
+--- old
+self.open.filter(|_| !self.free_text || !self.visible.is_empty())
+--- new
+self.open
+
+### autocomplete: emptying the text leaves the list open
+file: crates/bisque-core/src/combobox.rs
+--- old
+if props.free_text && self.text.is_empty() {
+--- new
+if false {
+
+### autocomplete: Tab chooses the highlighted suggestion
+file: crates/bisque-core/src/combobox.rs
+--- old
+props.multiple.is_none() && !props.free_text;
+--- new
+props.multiple.is_none();
+
+### autocomplete: Enter without a highlight is taken
+file: crates/bisque-core/src/combobox.rs
+--- old
+Key::Enter if self.free_text => self.is_open() && self.highlighted.is_some(),
+--- new
+
+
+### autocomplete: Tab doesn't call off a waiting list
+file: crates/bisque-core/src/combobox.rs
+--- old
+} else if self.open.is_some() {
+                    self.commit(props);
+--- new
+} else if self.is_open() {
+                    self.commit(props);
+
+### autocomplete: Escape keeps the completion
+file: crates/bisque-core/src/combobox.rs
+--- old
+                self.close();
+                self.drop_completion();
+                self.revert(props);
+--- new
+                self.close();
+                self.accept();
+                self.revert(props);
+
+### autocomplete: the completion filters the list
+file: crates/bisque-core/src/combobox.rs
+--- old
+let query = if self.filtering { self.typed.as_deref().unwrap_or(&self.text) }
+--- new
+let query = if self.filtering { self.text.as_str() }
+
+### autocomplete: the second completion counts as typed
+file: crates/bisque-core/src/combobox.rs
+--- old
+self.typed.get_or_insert(typed);
+--- new
+self.typed = Some(typed);
+
+### autocomplete: completes without inline
+file: crates/bisque-core/src/combobox.rs
+--- old
+if moves && props.inline {
+--- new
+if moves && props.free_text {
+
+### autocomplete: hovering completes
+file: crates/bisque-core/src/combobox.rs
+--- old
+let moves = matches!(event, Event::Key(Key::Down | Key::Up | Key::PageDown | Key::PageUp));
+--- new
+let moves = matches!(event, Event::Key(Key::Down | Key::Up | Key::PageDown | Key::PageUp) | Event::OptionHovered(_));
+
+### autocomplete: page keys don't complete
+file: crates/bisque-core/src/combobox.rs
+--- old
+Event::Key(Key::Down | Key::Up | Key::PageDown | Key::PageUp)
+--- new
+Event::Key(Key::Down | Key::Up)
+
+### autocomplete: a caret key doesn't accept
+file: crates/bisque-core/src/combobox.rs
+--- old
+                self.caret_moved = true;
+                self.accept();
+--- new
+                self.caret_moved = true;
+
+### autocomplete: leaving doesn't accept
+file: crates/bisque-core/src/combobox.rs
+--- old
+        self.close();
+        self.accept();
+        if !props
+--- new
+        self.close();
+        if !props
+
+### autocomplete: leaving empties the field
+file: crates/bisque-core/src/combobox.rs
+--- old
+if !props.allow_custom_value && !props.free_text {
+--- new
+if !props.allow_custom_value {
+ self.text.clear();
+
+### autocomplete: a completion outlives its option
+file: crates/bisque-core/src/combobox.rs
+--- old
+                // Its completion goes with it.
+                self.drop_completion();
+--- new
+
+
+### autocomplete: the app's value doesn't replace a completion
+file: crates/bisque-core/src/combobox.rs
+--- old
+    pub fn set_value(&mut self, value: &str) {
+        self.typed = None;
+--- new
+    pub fn set_value(&mut self, value: &str) {
+
+### autocomplete: doesn't open on the suggestion the text names
+file: crates/bisque-core/src/combobox.rs
+--- old
+None if props.free_text => (0..self.visible.len()).find(|&p| props.items[self.visible[p]].label == self.text),
+--- new
+None if props.free_text => None,
+
+### autocomplete: the caret stays put when the text is replaced
+file: crates/bisque-ui/src/combobox.rs
+--- old
+state.cursor.set_char_range(Some(CCursorRange::one(end)));
+--- new
+let _ = end;
+
+### autocomplete: Backspace in an empty field counts as typing
+file: crates/bisque-ui/src/combobox.rs
+--- old
+let edited = m.text != mem.shown;
+--- new
+let edited = input.changed();
+
+### autocomplete: the app's value is ignored
+file: crates/bisque-ui/src/combobox.rs
+--- old
+m.set_value(text);
+--- new
+
+
+### autocomplete: the list doesn't hear of an Enter it doesn't take
+file: crates/bisque-ui/src/combobox.rs
+--- old
+                    m.send(&props, Event::Key(ck), &mut fx);
+                    text_output
+--- new
+                    text_output
+
+### autocomplete: a held Enter submits again
+file: crates/bisque-ui/src/combobox.rs
+--- old
+pressed: true, repeat: false, modifiers, ..
+--- new
+pressed: true, modifiers, ..
+
+### autocomplete: Ctrl+Enter submits
+file: crates/bisque-ui/src/combobox.rs
+--- old
+*k == key && modifiers.matches_logically(Modifiers::NONE)
+--- new
+*k == key && !modifiers.alt
+
+### autocomplete: Escape submits
+file: crates/bisque-ui/src/combobox.rs
+--- old
+text_output.submitted |= ck == CKey::Enter;
+--- new
+text_output.submitted = true;
+
+### autocomplete: a completion is reported as a change
+file: crates/bisque-ui/src/combobox.rs
+--- old
+input.flags.set(egui::response::Flags::CHANGED, text_output.changed);
+--- new
+input.flags.set(egui::response::Flags::CHANGED, text_output.changed || edited);
+
+### autocomplete: a choice isn't reported as a change
+file: crates/bisque-ui/src/combobox.rs
+--- old
+input.flags.set(egui::response::Flags::CHANGED, text_output.changed);
+--- new
+
+
+### autocomplete: suggestions say they aren't selected
+file: crates/bisque-ui/src/combobox.rs
+--- old
+(!free_text).then_some(selected)
+--- new
+Some(selected)
+
+### autocomplete: inline isn't told to screen readers
+file: crates/bisque-ui/src/autocomplete.rs
+--- old
+(true, true) => Some(accesskit::AutoComplete::Both),
+--- new
+(true, true) => Some(accesskit::AutoComplete::List),
+
+### autocomplete: filtered(false) still filters
+file: crates/bisque-ui/src/autocomplete.rs
+--- old
+combobox = combobox.filter(&|_, _| true);
+--- new
+
+
 ## group: phase2-combobox
 ## about: Combobox: multiple selection and sections (docs/changes/0030)
 ## tests: -p bisque-core -p bisque-ui --lib --test fuzz --test combobox_multiple --test combobox --test battle_combobox --test every_frame
@@ -2903,7 +3131,7 @@ self.text.is_empty() && (props.multiple.is_some() || props.selected.is_some())
 ### combobox multiple: closing keeps the search text
 file: crates/bisque-core/src/combobox.rs
 --- old
-        if props.multiple.is_some() {
+        if props.multiple.is_some() || props.free_text {
             self.commit(props);
 --- new
         if props.multiple.is_none() {
