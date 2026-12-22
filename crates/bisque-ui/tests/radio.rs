@@ -383,8 +383,7 @@ fn semantics_group_and_radios() {
     let radios: Vec<_> = g.children().filter(|c| c.role() == Role::RadioButton).collect();
     assert_eq!(radios.len(), 3, "the radios are the group's children");
     for (i, r) in radios.iter().enumerate() {
-        assert_eq!(r.data().position_in_set(), Some(i + 1));
-        assert_eq!(r.data().size_of_set(), Some(3));
+        assert_eq!(bisque_test::set_position(r), Some((i + 1, 3)));
         assert_eq!(r.toggled(), Some(if i == 1 { Toggled::True } else { Toggled::False }));
     }
     let u = user(S { disabled: true, ..S::default() });

@@ -18,8 +18,8 @@ SPIKE.md and docs/changes/.
   first meets the target that caught it last time (`target/mutants-first.txt`), then its whole group; a stale mutant fails the run (and the
   `xtask` unit tests), so update it with the code.
 - **L2 platform probe:** `.\vc.cmd cargo run -p bisque-probe --profile fast` opens a window and checks it
-  through UI Automation. It writes `target/probe-report.txt`. The user runs it (no GUI from the
-  agent, see the launcher rules); read the report afterwards.
+  through UI Automation. It writes `target/probe-report.txt`. The agent runs it, at the end of every step
+  (the user asked for that on 2026-12-22; it sends no system-wide keys or clicks), with a time limit, and reads the report.
 
 ## Documenting every change (required)
 - Every phase, and every change to behavior, public API or a PLAN.md decision, gets a record in
@@ -55,6 +55,9 @@ Unit tests are not enough. Every step also ships, in the same commit:
   `active_descendant`, `labelled_by`, `described_by`) point only at nodes in the same frame's tree:
   AccessKit unwraps them, and the app crashes under a screen reader otherwise (0014). Watch egui's
   sizing passes: a new `Area` exposes nothing on its first frame.
+- **Positions count from 0, and the set size goes on the container** (`position_in_set` on the item,
+  `size_of_set` on the listbox, menu, tab list or radio group). ARIA does both differently; AccessKit's
+  adapters add the 1 and read the size from an ancestor (0029). Assert with `bisque_test::set_position`.
 - **Focusable things need stable ids.** egui's `id_salt` mixes in a position counter, so ids
   change when something above comes or goes, and focus is dropped. Build controls on
   `control::show` (stable ids, roving scopes, bounds, AT Focus) rather than on `scope_builder`.

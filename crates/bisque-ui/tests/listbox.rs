@@ -157,7 +157,7 @@ fn apg_the_list_and_its_options_say_what_they_are() {
     assert_eq!(options.len(), 6);
     for (i, o) in options.iter().enumerate() {
         assert_eq!(o.data().is_selected(), Some(i == 1), "aria-selected on every option");
-        assert_eq!((o.position_in_set(), o.size_of_set()), (Some(i + 1), Some(6)));
+        assert_eq!(bisque_test::set_position(o), Some((i + 1, 6)));
         assert_eq!(o.is_disabled(), i == 2);
     }
     u.state_mut().multiple = true;
@@ -582,7 +582,7 @@ fn a_long_list_shows_only_its_rows_and_follows_the_keyboard() {
         assert!(list.expand(0.5).contains_rect(u.rect(&name)), "{key:?}: {name} is in view");
     }
     let last = u.query_all_by_role(Role::ListBoxOption).last().unwrap().accesskit_node();
-    assert_eq!(last.size_of_set(), Some(10_000));
+    assert_eq!(bisque_test::set_position(&last).map(|p| p.1), Some(10_000));
     // Scrolled away with the wheel, the current option stays in the tree and keys go on from it.
     u.key(Key::Home);
     for _ in 0..10 {

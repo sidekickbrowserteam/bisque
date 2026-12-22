@@ -189,7 +189,7 @@ File: `bisque-ui/tests/battle_overlay.rs`. Every step runs the accessibility lin
 | O60 | Two modals closed out of order: the page stays inert until both are gone | RA ariaHideOutside | `ra_two_modals_closed_out_of_order…` |
 | U1 | Every A11y property lands on the node | AccessKit | `a11y::tests::every_property_lands_on_the_node` |
 | U2 | Unset properties are left alone; `active_descendant(None)` clears | own | `unset_properties…`, `active_descendant_none_clears_it` |
-| U4 | Invalid `aria-posinset` isn't written | ARIA 1.2 | `aria_invalid_positions_are_not_written` |
+| U4 | A position counts from 1 in the builder and is written from 0; position 0 isn't written; the size goes on the container | ARIA 1.2, AccessKit | `aria_invalid_positions_are_not_written` |
 | U5 | NaN/∞ values, `min > max`, steps ≤ 0 aren't written | ARIA 1.2 | `nonsense_numbers_are_not_written` |
 
 ## Locale: direction, RTL arrows, plurals, strings (core + egui, step 6)
@@ -309,10 +309,11 @@ Each session has a speech snapshot in `bisque-ui/tests/snapshots/`, and its key 
 | XT9 | `--shard I/N` parses, counted from one | `shards_parse_and_are_counted_from_one` |
 | XT10 | A mutant copy follows edits, new files and removals, leaves equal files alone (warm builds) | `a_mirror_follows_edits_new_files_and_removals_and_leaves_equal_files_alone` |
 | XT8 | The gate's own mutants are caught (group `xtask`) | `cargo xtask mutants --group xtask` |
+| XT11 | A mutant run that was cut short says so and stops: never "not caught" | `a_run_cut_short_is_not_a_missed_mutant` |
 
 ### L2 probe: Windows UI Automation (`bisque-probe`)
 
-Run by the user. Results go to `target/probe-report.txt`.
+Run at the end of every step. Results go to `target/probe-report.txt`.
 
 | ID | Case | Source |
 |---|---|---|
@@ -322,7 +323,7 @@ Run by the user. Results go to `target/probe-report.txt`.
 | P3 | A Combobox is a UIA ComboBox with ARIA role `combobox`. Expand() shows 4 list items: the first is 1 of 4, Blueberry disabled. Collapse() removes them | Core-AAM combobox, APG |
 | P4 | The announcer's live regions have LiveSetting Polite and Assertive | Core-AAM `aria-live` |
 | P5 | A modal dialog is a UIA Window with IsDialog, WindowPattern.IsModal and FullDescription; focus moves inside | Core-AAM dialog, APG |
-| P6 | Under the modal, Invoke on a page button does nothing | ARIA `aria-modal`, 0011 |
+| P6 | Under the modal, Invoke on a page button does nothing, and the dialog stays open | ARIA `aria-modal`, 0011 |
 | P7 | Closing the dialog returns focus to its trigger | APG dialog |
 | P8 | An alert dialog has ARIA role `alertdialog` and its message as FullDescription; focus inside; its actions work | APG alertdialog |
 | P9 | A ToggleButton is a UIA Button with the Toggle pattern; Toggle() reaches the app | Core-AAM `aria-pressed` |
@@ -1093,3 +1094,12 @@ Tests: `crates/bisque-ui/tests/select.rs`; snapshots `sr_*` and `tree_*` in `tes
 | C30 | Combobox: an arrow key right after the wheel keeps the option in view | egui | `an_arrow_key_right_after_the_wheel_keeps_the_option_in_view` |
 
 Planted bugs: group `phase2-select` (33).
+
+### Positions in a set (0029)
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| SP1 | Read as AccessKit's adapters do: from 0 on the item, the size on an ancestor, never the item's own | AccessKit | `accesskit_positions_count_from_zero_and_the_container_has_the_size` |
+| SP2 | Combobox, ListBox, menus, radios and tabs say "N of M" that way | Core-AAM | `options_carry_position_selection_and_disabled_state`, `items_have_roles_positions_states_and_groups`, probe P3, P11, P13, P22, P27 |
+
+Planted bugs: group `set-position` in `xtask/mutants.txt` (16).

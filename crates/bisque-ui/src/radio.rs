@@ -102,6 +102,7 @@ impl<'a, K: Clone + PartialEq + std::hash::Hash + std::fmt::Debug> RadioGroup<'a
             crate::a11y(&ctx, group_id, |n| {
                 n.set_role(accesskit::Role::RadioGroup);
                 n.set_label(label.as_str());
+                n.set_size_of_set(items.len());
                 n.set_orientation(match orientation {
                     Orientation::Vertical => accesskit::Orientation::Vertical,
                     Orientation::Horizontal => accesskit::Orientation::Horizontal,
@@ -150,14 +151,13 @@ impl<'a, K: Clone + PartialEq + std::hash::Hash + std::fmt::Debug> RadioGroup<'a
                     }
                 }
                 // A screen reader may focus any radio: the control core handles it (modal-aware).
-                let (enabled, pos, len) = (!is_disabled(i), i + 1, items.len());
+                let enabled = !is_disabled(i);
                 let name = item.label.clone();
                 crate::a11y(&ctx, id, |n| {
                     n.set_role(accesskit::Role::RadioButton);
                     n.set_label(name);
                     n.set_toggled(if is_checked { accesskit::Toggled::True } else { accesskit::Toggled::False });
-                    n.set_position_in_set(pos);
-                    n.set_size_of_set(len);
+                    n.set_position_in_set(i);
                     if !enabled {
                         n.set_disabled();
                     }

@@ -162,6 +162,8 @@ enum Outcome {
     Missed,
     Stale(String),
     CompileError,
+    /// Cargo or the tests were cut short: this says nothing about the mutant.
+    NotRun(String),
 }
 
 /// Run one mutant. `first` is the test target that caught it last time: if that still catches it,
@@ -193,20 +195,33 @@ fn test(root: &Path, m: &Mutant, tests: &[String]) -> Outcome {
     let mut args = vec!["test".to_owned(), "--offline".into(), "--no-fail-fast".into(), "--profile".into(), "fast".into()];
     args.extend(tests.iter().cloned());
     let out = Command::new(std::env::var("CARGO").unwrap_or_else(|_| "cargo".into())).args(&args).current_dir(root).output();
-    let Ok(out) = out else { return Outcome::CompileError };
+    let out = match out {
+        Ok(out) => out,
+        Err(e) => return Outcome::NotRun(format!("can't start cargo: {e}")),
+    };
     let text = format!("{}{}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
-    if text.contains("error[E") || text.contains("error: could not compile") {
+    let outcome = judge(out.status.success(), &text);
+    if let (Outcome::Caught(_), Some(target)) = (&outcome, failed_target(&text)) {
+        note_hint(&m.name, &target);
+    }
+    outcome
+}
+
+/// What cargo's output says about the mutant. Only a run in which every test passed misses it.
+fn judge(success: bool, text: &str) -> Outcome {
+    // A compiler that was killed "could not compile" either, but not "due to" an error it found.
+    if text.contains("error[E") || text.lines().any(|l| l.starts_with("error: could not compile") && l.contains(" due to ")) {
         return Outcome::CompileError;
     }
     let failed: Vec<String> = text.lines().filter_map(|l| l.strip_prefix("test ")?.strip_suffix(" ... FAILED").map(str::to_owned)).collect();
-    if failed.is_empty() {
-        Outcome::Missed
-    } else {
-        if let Some(target) = failed_target(&text) {
-            note_hint(&m.name, &target);
-        }
-        Outcome::Caught(failed)
+    if !failed.is_empty() {
+        return Outcome::Caught(failed);
     }
+    if success && text.contains("test result: ok") {
+        return Outcome::Missed;
+    }
+    let why = text.lines().rev().find(|l| l.starts_with("error")).unwrap_or("no test results");
+    Outcome::NotRun(why.to_owned())
 }
 
 /// Plant every selected mutant; true if all are caught.
@@ -249,10 +264,15 @@ pub fn run(filter: &Filter) -> bool {
             Outcome::Missed => "NOT CAUGHT".into(),
             Outcome::Stale(e) => format!("STALE ({e})"),
             Outcome::CompileError => "COMPILE ERROR (the mutant no longer fits the code)".into(),
+            Outcome::NotRun(e) => format!("NOT RUN ({e})"),
         };
         eprintln!("[{}/{}] {}: {} ({secs:.0} s)", i + 1, chosen.len(), m.name, line);
         if !matches!(outcome, Outcome::Caught(_)) {
             bad.push(format!("{} / {}: {line}", m.group, m.name));
+        }
+        if matches!(outcome, Outcome::NotRun(_)) {
+            eprintln!("stopped: the tests were cut short, so {} mutants have no result", chosen.len() - i);
+            break;
         }
     }
     eprintln!("\nmutants: {caught}/{} caught in {:.0} s", chosen.len(), start.elapsed().as_secs_f32());
@@ -351,6 +371,17 @@ mod tests {
         let src = "fn f() {\n    if a &&\n        b {\n        go();\n    }\n}\n";
         assert_eq!(find(src, "if a && b {").len(), 1);
         assert_eq!(plant(src, "if a && b {", "if a {").unwrap(), "fn f() {\n    if a {\n        go();\n    }\n}\n");
+    }
+
+    #[test]
+    fn a_run_cut_short_is_not_a_missed_mutant() {
+        assert!(matches!(judge(true, "test a ... ok\ntest result: ok. 1 passed"), Outcome::Missed));
+        assert!(matches!(judge(false, "test a ... FAILED\ntest result: FAILED."), Outcome::Caught(f) if f == ["a"]));
+        assert!(matches!(judge(false, "error: could not compile `x` (lib) due to 1 previous error"), Outcome::CompileError));
+        let killed = "error: could not compile `x` (lib)\n\nCaused by:\n  process didn't exit successfully";
+        for (ok, text) in [(false, ""), (true, ""), (false, killed), (false, "test a ... ok\nerror: test failed, to rerun pass `--lib`")] {
+            assert!(matches!(judge(ok, text), Outcome::NotRun(_)), "{text:?}");
+        }
     }
 
     #[test]

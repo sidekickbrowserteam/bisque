@@ -195,7 +195,7 @@ pub fn phrase(node: &AccessKitNode<'_>) -> String {
             parts.push(v);
         }
     }
-    if let (Some(p), Some(n)) = (node.position_in_set(), node.size_of_set()) {
+    if let Some((p, n)) = crate::set_position(node) {
         parts.push(format!("{p} of {n}"));
     }
     if let Some(d) = node.description().map(|d| clean(&d)).filter(|d| !d.is_empty()) {

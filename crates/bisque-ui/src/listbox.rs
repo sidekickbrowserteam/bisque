@@ -371,6 +371,7 @@ where
             crate::a11y(&ctx, id, |n| {
                 n.set_role(accesskit::Role::ListBox);
                 n.set_label(label.as_str());
+                n.set_size_of_set(items.len());
                 if mode == SelectionMode::Multiple {
                     n.set_multiselectable();
                 }
@@ -667,8 +668,7 @@ where
             if env.config.mode != SelectionMode::None {
                 n.set_selected(selected);
             }
-            n.set_position_in_set(at + 1);
-            n.set_size_of_set(env.items.len());
+            n.set_position_in_set(at);
             if disabled {
                 n.set_disabled();
             } else {

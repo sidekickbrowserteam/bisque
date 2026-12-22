@@ -124,12 +124,11 @@ impl<'a, K: Clone + PartialEq + std::hash::Hash + std::fmt::Debug> Tabs<'a, K> {
                     list.selected = None;
                 }
             }
-            let len = list.tabs.len();
+            crate::a11y(&ctx, id, |n| n.set_size_of_set(list.tabs.len()));
             for (i, (k, tid, _)) in list.tabs.iter().enumerate() {
                 let sel = list.selected.as_ref() == Some(k);
                 crate::a11y(&ctx, *tid, |n| {
-                    n.set_position_in_set(i + 1);
-                    n.set_size_of_set(len);
+                    n.set_position_in_set(i);
                     n.set_selected(sel);
                 });
             }

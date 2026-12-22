@@ -60,6 +60,8 @@ pub struct Shared {
     /// Toasts shown.
     pub toasts: usize,
     pub done: Option<i32>,
+    /// Checks finished so far, shown in the window.
+    pub checked: usize,
 }
 
 struct Fixture {
@@ -128,9 +130,7 @@ impl eframe::App for Fixture {
     }
 
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
-        // The probe thread may change the state (it never does; it only reads), but it decides
-        // when we're done.
-        let done = self.shared.lock().unwrap().done;
+        let checked = self.shared.lock().unwrap().checked;
         let ctx = ui.ctx().clone();
         let s = &mut self.s;
         if !std::mem::replace(&mut self.toast_added, true) {
@@ -138,6 +138,7 @@ impl eframe::App for Fixture {
         }
         let mut triggers = None;
         egui::CentralPanel::default().show(ui, |ui| {
+            ui.label(format!("Checking, please wait: {checked} checks done. This window closes itself."));
             ui.horizontal(|ui| {
                 let (settings, pressed) = button_r(ui, "Settings");
                 if pressed {
@@ -260,7 +261,9 @@ impl eframe::App for Fixture {
         });
         s.toasts = self.toasts.keys().len();
         let mut shared = self.shared.lock().unwrap();
-        *shared = Shared { done, press_context_key: shared.press_context_key, ..s.clone() };
+        // What the probe thread sets stays as it is now, not as it was when the frame began.
+        let done = shared.done;
+        *shared = Shared { done, checked: shared.checked, press_context_key: shared.press_context_key, ..s.clone() };
         if done.is_some() {
             ctx.send_viewport_cmd(egui::ViewportCommand::Close);
         }
@@ -295,12 +298,28 @@ fn main() {
         eprintln!("bisque-probe: the window failed: {e}");
         std::process::exit(2);
     }
-    let code = shared.lock().unwrap().done.unwrap_or(0);
-    std::process::exit(code);
+    let (done, checked) = {
+        let s = shared.lock().unwrap();
+        (s.done, s.checked)
+    };
+    if done.is_none() && !manual {
+        eprintln!("bisque-probe: the window was closed after {checked} checks, before the probe finished");
+        std::process::exit(3);
+    }
+    std::process::exit(done.unwrap_or(0));
 }
 
 fn uia_title() -> &'static str {
     "Bisque probe"
+}
+
+/// Written after every check, so a run that is cut short still says how far it got.
+#[cfg(windows)]
+pub(crate) fn write_report(text: &str) {
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/probe-report.txt");
+    if let Err(e) = std::fs::write(&path, text) {
+        eprintln!("bisque-probe: can't write {}: {e}", path.display());
+    }
 }
 
 #[cfg(windows)]
@@ -310,10 +329,7 @@ fn start_probe(ctx: egui::Context, shared: Arc<Mutex<Shared>>) {
         let failed = report.iter().any(|r| !r.ok);
         let text = uia::format(&report);
         println!("{text}");
-        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/probe-report.txt");
-        if let Err(e) = std::fs::write(&path, &text) {
-            eprintln!("bisque-probe: can't write {}: {e}", path.display());
-        }
+        write_report(&text);
         shared.lock().unwrap().done = Some(i32::from(failed));
         ctx.request_repaint();
     });

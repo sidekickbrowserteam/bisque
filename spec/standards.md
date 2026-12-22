@@ -139,7 +139,7 @@ it. Test IDs are rows in `spec/test-matrix.md`.
 | Right, Enter, Space open a submenu on its first item; Left, Escape close it and focus its item; mirrored in RTL | ✅ | SM3, SM4, SM7 |
 | Escape closes one level; Tab closes every menu | ✅ | SM14, MN15 |
 | Focus returns to what opened it | ✅ | MN7, SM5, AE2 |
-| Position and set size on each item, per menu | ✅ | SM16 |
+| Position on each item, set size on its menu | ✅ | SM16 |
 
 ## Context menu (no APG pattern: Radix, React Aria, platform conventions)
 

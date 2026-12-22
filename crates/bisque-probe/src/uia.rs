@@ -79,16 +79,9 @@ impl Client {
         }
     }
 
-    /// The one element named `name` with control type `ct`, waiting for it to appear.
+    /// The first element named `name` with control type `ct`, waiting for it to appear.
     fn find(&self, name: &str, ct: UIA_CONTROLTYPE_ID) -> R<IUIAutomationElement> {
-        poll(&self.ctx, || {
-            let a = self.cond(UIA_NamePropertyId, VARIANT::from(BSTR::from(name)))?;
-            let b = self.cond(UIA_ControlTypePropertyId, VARIANT::from(ct.0))?;
-            unsafe {
-                let both = self.uia.CreateAndCondition(&a, &b).map_err(e)?;
-                self.window.FindFirst(TreeScope_Descendants, &both).map_err(|_| format!("no {} named {name:?}", control_type_name(ct)))
-            }
-        })
+        poll(&self.ctx, || self.find_now(name, ct).ok_or_else(|| format!("no {} named {name:?}", control_type_name(ct))))
     }
 
     fn gone(&self, name: &str, ct: UIA_CONTROLTYPE_ID) -> R<()> {
@@ -98,13 +91,16 @@ impl Client {
         })
     }
 
+    /// Only the app's own content: the title bar has a Button named "Close" too, and invoking that
+    /// one closes the probe.
     fn find_now(&self, name: &str, ct: UIA_CONTROLTYPE_ID) -> Option<IUIAutomationElement> {
-        let a = self.cond(UIA_NamePropertyId, VARIANT::from(BSTR::from(name))).ok()?;
-        let b = self.cond(UIA_ControlTypePropertyId, VARIANT::from(ct.0)).ok()?;
-        unsafe {
-            let both = self.uia.CreateAndCondition(&a, &b).ok()?;
-            self.window.FindFirst(TreeScope_Descendants, &both).ok()
-        }
+        let named = self.all(UIA_NamePropertyId, VARIANT::from(BSTR::from(name))).ok()?;
+        named.into_iter().find(|el| unsafe { el.CurrentControlType() }.is_ok_and(|t| t == ct) && !self.in_title_bar(el))
+    }
+
+    fn in_title_bar(&self, el: &IUIAutomationElement) -> bool {
+        unsafe { self.uia.RawViewWalker().and_then(|w| w.GetParentElement(el)).and_then(|p| p.CurrentControlType()) }
+            .is_ok_and(|t| t == UIA_TitleBarControlTypeId)
     }
 
     fn focused_name(&self) -> R<String> {
@@ -205,12 +201,15 @@ fn connect(ctx: &egui::Context, shared: &Arc<Mutex<Shared>>, title: &str) -> R<C
 
 pub fn run(ctx: &egui::Context, shared: &Arc<Mutex<Shared>>, title: &str) -> Vec<Row> {
     let mut rows = Vec::new();
-    let mut check = |id, what, r: R<String>| {
+    let mut check = |id: &'static str, what: &'static str, r: R<String>| {
         let (ok, detail) = match r {
             Ok(d) => (true, d),
             Err(d) => (false, d),
         };
+        eprintln!("{} {id}: {}", if ok { "ok  " } else { "FAIL" }, if ok { what } else { detail.as_str() });
         rows.push(Row { id, what, ok, detail });
+        crate::write_report(&format!("UNFINISHED: the probe is running or was cut short.\n{}", format(&rows)));
+        shared.lock().unwrap().checked = rows.len();
     };
     let c = match connect(ctx, shared, title) {
         Ok(c) => c,
@@ -269,7 +268,13 @@ pub fn run(ctx: &egui::Context, shared: &Arc<Mutex<Shared>>, title: &str) -> Vec
             let role = string_prop(&cb, UIA_AriaRolePropertyId);
             unsafe { ec.Expand().map_err(e)? };
             let items = poll(&c.ctx, || {
-                let items = c.all(UIA_ControlTypePropertyId, VARIANT::from(UIA_ListItemControlTypeId.0))?;
+                // The page has another list, always shown: only the combobox's own options count.
+                let list = c.find_now("Fruit", UIA_ListControlTypeId).ok_or("no List named \"Fruit\"")?;
+                let options = c.cond(UIA_ControlTypePropertyId, VARIANT::from(UIA_ListItemControlTypeId.0))?;
+                let items: Vec<_> = unsafe {
+                    let found = list.FindAll(TreeScope_Descendants, &options).map_err(e)?;
+                    (0..found.Length().map_err(e)?).map(|i| found.GetElement(i).map_err(e)).collect::<R<_>>()?
+                };
                 if items.len() == 4 {
                     Ok(items)
                 } else {
@@ -333,6 +338,9 @@ pub fn run(ctx: &egui::Context, shared: &Arc<Mutex<Shared>>, title: &str) -> Vec
             let s = c.state();
             if s.alert || s.settings_presses != before {
                 return Err("the page reacted under the modal".into());
+            }
+            if !s.dialog {
+                return Err("the press on the page closed the dialog".into());
             }
             Ok("ignored (aria-modal inertness reaches UIA)".into())
         })(),
@@ -524,7 +532,12 @@ pub fn run(ctx: &egui::Context, shared: &Arc<Mutex<Shared>>, title: &str) -> Vec
         (|| {
             let el = c.find("Quantity", UIA_SpinnerControlTypeId)?;
             let role = string_prop(&el, UIA_AriaRolePropertyId);
-            let rv = unsafe { el.GetCurrentPatternAs::<IUIAutomationRangeValuePattern>(UIA_RangeValuePatternId).map_err(e)? };
+            // The field starts empty, and AccessKit offers no RangeValue without a value.
+            c.invoke("Increase Quantity")?;
+            c.wait_state("a first quantity", |s| s.qty.is_some())?;
+            let rv = poll(&c.ctx, || unsafe {
+                el.GetCurrentPatternAs::<IUIAutomationRangeValuePattern>(UIA_RangeValuePatternId).map_err(|_| "no RangeValue".to_owned())
+            })?;
             unsafe { rv.SetValue(6.7).map_err(e)? };
             c.wait_state("qty 7", |s| s.qty == Some(7.0))?;
             c.invoke("Increase Quantity")?;

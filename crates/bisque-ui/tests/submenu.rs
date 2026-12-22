@@ -399,14 +399,14 @@ fn submenu_items_count_in_their_own_menu_and_typeahead_reaches_them() {
     open_file(&mut u);
     u.frames(2);
     let n = u.find("Share").accesskit_node();
-    assert_eq!((n.data().position_in_set(), n.data().size_of_set()), (Some(2), Some(5)));
+    assert_eq!(bisque_test::set_position(&n), Some((2, 5)));
     u.type_text("s");
     assert_eq!(u.focused().as_deref(), Some("Share"));
     u.key(Key::ArrowRight);
     u.settle();
     u.frames(2);
     let n = u.find("More").accesskit_node();
-    assert_eq!((n.data().position_in_set(), n.data().size_of_set()), (Some(4), Some(5)));
+    assert_eq!(bisque_test::set_position(&n), Some((4, 5)));
     u.type_text("c");
     assert_eq!(u.focused().as_deref(), Some("Copy link"), "typeahead in the submenu");
 }

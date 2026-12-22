@@ -293,13 +293,6 @@ report(Rule::DialogName, format!("dialog without a name: {}", what()));
 --- new
 
 
-### posinset not validated
-file: crates/bisque-ui/src/a11y.rs
---- old
-.filter(|(p, of)| (1..=*of).contains(p))
---- new
-
-
 ### NaN numeric written
 file: crates/bisque-ui/src/a11y.rs
 --- old
@@ -545,6 +538,129 @@ file: xtask/src/mutants.rs
         [(a, b)] => Ok(format!("{}{}{}", &source[..*a], new.trim(), &source[*b..])),
 --- new
         [(a, b), ..] => Ok(format!("{}{}{}", &source[..*a], new.trim(), &source[*b..])),
+
+### xtask: a run cut short counts as missed
+file: xtask/src/mutants.rs
+--- old
+if success && text.contains("test result: ok") {
+--- new
+if success || !text.is_empty() {
+
+## group: set-position
+## about: Positions count from 0 and the size is on the container, as AccessKit reads them (0029)
+## tests: -p bisque-ui -p bisque-test --lib --test lint --test sr --test combobox --test listbox --test menu --test submenu --test radio --test tabs
+
+### a11y: position 1 is written as 1
+file: crates/bisque-ui/src/a11y.rs
+--- old
+self.position.and_then(|p| p.checked_sub(1))
+--- new
+self.position
+
+### a11y: the set size isn't written
+file: crates/bisque-ui/src/a11y.rs
+--- old
+            n.set_size_of_set(items);
+--- new
+            let _ = items;
+
+### combobox: positions count from one
+file: crates/bisque-ui/src/combobox.rs
+--- old
+        n.set_position_in_set(position);
+--- new
+        n.set_position_in_set(position + 1);
+
+### listbox: positions count from one
+file: crates/bisque-ui/src/listbox.rs
+--- old
+n.set_position_in_set(at);
+--- new
+n.set_position_in_set(at + 1);
+
+### menu: positions count from one
+file: crates/bisque-ui/src/menu.rs
+--- old
+n.set_position_in_set(index)
+--- new
+n.set_position_in_set(index + 1)
+
+### radio: positions count from one
+file: crates/bisque-ui/src/radio.rs
+--- old
+n.set_position_in_set(i);
+--- new
+n.set_position_in_set(i + 1);
+
+### tabs: positions count from one
+file: crates/bisque-ui/src/tabs.rs
+--- old
+n.set_position_in_set(i);
+--- new
+n.set_position_in_set(i + 1);
+
+### combobox: the container has no set size
+file: crates/bisque-ui/src/combobox.rs
+--- old
+n.set_size_of_set(visible.len());
+--- new
+
+
+### listbox: the container has no set size
+file: crates/bisque-ui/src/listbox.rs
+--- old
+n.set_size_of_set(items.len());
+--- new
+
+
+### radio: the container has no set size
+file: crates/bisque-ui/src/radio.rs
+--- old
+n.set_size_of_set(items.len());
+--- new
+
+
+### menu: the container has no set size
+file: crates/bisque-ui/src/menu.rs
+--- old
+crate::a11y(ctx, ui.unique_id(), |n| n.set_size_of_set(parts.index));
+--- new
+
+
+### tabs: the container has no set size
+file: crates/bisque-ui/src/tabs.rs
+--- old
+crate::a11y(&ctx, id, |n| n.set_size_of_set(list.tabs.len()));
+--- new
+
+
+### test kit: an item's own set size is read
+file: crates/bisque-test/src/lib.rs
+--- old
+let mut parent = node.parent();
+--- new
+let mut parent = Some(*node);
+
+### test kit: positions are read as counted from one
+file: crates/bisque-test/src/lib.rs
+--- old
+let position = node.position_in_set()? + 1;
+--- new
+let position = node.position_in_set()?;
+
+### lint: a position past the end is fine
+file: crates/bisque-test/src/lint.rs
+--- old
+Some((p, n)) if p > n =>
+--- new
+Some((p, n)) if p > n + 9 =>
+
+### lint: a position without a set size is fine
+file: crates/bisque-test/src/lint.rs
+--- old
+None => report(Rule::PositionInSet, format!("a position, but no container with a set size: {}", what())),
+--- new
+None => {}
 
 ## group: every-frame
 ## about: Valid trees on every frame (0014: the probe's AccessKit panic)
@@ -1808,20 +1924,6 @@ file: crates/bisque-ui/src/menu.rs
 --- new
                 let _ = c;
 
-### menu: positions start at zero
-file: crates/bisque-ui/src/menu.rs
---- old
-            n.set_position_in_set(index + 1);
---- new
-            n.set_position_in_set(index);
-
-### menu: the set size counts only the items so far
-file: crates/bisque-ui/src/menu.rs
---- old
-            count: prev.len(),
---- new
-            count: 0,
-
 ### menu: a group isn't a group
 file: crates/bisque-ui/src/menu.rs
 --- old
@@ -2619,13 +2721,6 @@ file: crates/bisque-ui/src/listbox.rs
 n.set_selected(selected);
 --- new
 let _ = selected;
-
-### listbox: position counts from zero
-file: crates/bisque-ui/src/listbox.rs
---- old
-n.set_position_in_set(at + 1);
---- new
-n.set_position_in_set(at);
 
 ### listbox: groups have no name
 file: crates/bisque-ui/src/listbox.rs

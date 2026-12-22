@@ -33,10 +33,10 @@ fn nvda_order_name_role_states_value_position_description() {
         n.set_role(Role::ListBoxOption);
         n.set_label("Banana");
         n.set_selected(true);
-        n.set_position_in_set(2);
+        n.set_position_in_set(1);
         n.set_size_of_set(6);
     });
-    assert_eq!(p, "Banana, option, selected, 2 of 6");
+    assert_eq!(p, "Banana, option, selected", "a size on the item itself is never read (AccessKit)");
 }
 
 #[test]
@@ -204,23 +204,19 @@ fn scene(ui: &mut egui::Ui, s: &mut Scene) {
     buttons.push(check.id);
     // A listbox whose option is the input's active descendant.
     let input = ui.allocate_response(egui::vec2(80.0, 20.0), Sense::click());
-    let list = ui.allocate_response(egui::vec2(80.0, 40.0), Sense::hover());
     let mut options = Vec::new();
-    for (i, name) in ["Apple", "Banana"].into_iter().enumerate() {
-        let o = ui.allocate_response(egui::vec2(80.0, 20.0), Sense::hover());
-        let parent = list.id;
-        ctx.accesskit_node_builder(o.id, move |n| {
-            n.set_role(Role::ListBoxOption);
-            n.set_label(name);
-            n.set_position_in_set(i + 1);
-            n.set_size_of_set(2);
-        });
-        let _ = parent;
-        options.push(o.id);
-    }
-    ctx.accesskit_node_builder(list.id, |n| {
-        n.set_role(Role::ListBox);
-        n.set_label("Fruit");
+    let list = egui::UiBuilder::new().id_salt("list").accessibility_role(Role::ListBox).accessibility_label("Fruit");
+    ui.scope_builder(list, |ui| {
+        ctx.accesskit_node_builder(ui.unique_id(), |n| n.set_size_of_set(2));
+        for (i, name) in ["Apple", "Banana"].into_iter().enumerate() {
+            let o = ui.allocate_response(egui::vec2(80.0, 20.0), Sense::hover());
+            ctx.accesskit_node_builder(o.id, move |n| {
+                n.set_role(Role::ListBoxOption);
+                n.set_label(name);
+                n.set_position_in_set(i);
+            });
+            options.push(o.id);
+        }
     });
     let active = s.active.map(|i| options[i]);
     ctx.accesskit_node_builder(input.id, move |n| {

@@ -258,7 +258,13 @@ fn fast_typing_and_deleting_keeps_the_list_consistent() {
     h.run();
     lint(&h);
     let text = h.get_by_role(Role::EditableComboBox).value().unwrap_or_default();
-    let shown = h.get_by_role(Role::ListBox).accesskit_node().children().find(|n| n.role() == Role::ListBoxOption).and_then(|n| n.size_of_set()).unwrap_or(0);
+    let shown = h
+        .get_by_role(Role::ListBox)
+        .accesskit_node()
+        .children()
+        .find(|n| n.role() == Role::ListBoxOption)
+        .and_then(|n| bisque_test::set_position(&n))
+        .map_or(0, |p| p.1);
     let expected = items(1000).iter().filter(|i| bisque_ui::core::collection::contains_words(&i.label, &text)).count();
     assert_eq!(shown, expected, "set size for {text:?} (rows are virtualized)");
 }

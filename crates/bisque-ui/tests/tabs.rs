@@ -98,7 +98,7 @@ fn semantics_tablist_tabs_and_panel() {
     assert_eq!(tabs.len(), 3);
     let p = u.get_by_role_and_label(Role::Tab, "Privacy").accesskit_node();
     assert_eq!(p.data().is_selected(), Some(true));
-    assert_eq!((p.data().position_in_set(), p.data().size_of_set()), (Some(2), Some(3)));
+    assert_eq!(bisque_test::set_position(&p), Some((2, 3)));
     assert_eq!(u.find("General").accesskit_node().data().is_selected(), Some(false));
     let panel = u.get_by_role(Role::TabPanel).accesskit_node();
     assert_eq!(panel.data().labelled_by(), [p.locate().0], "the panel is labelled by its tab");

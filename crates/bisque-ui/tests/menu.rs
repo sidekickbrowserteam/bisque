@@ -481,8 +481,7 @@ fn items_have_roles_positions_states_and_groups() {
             _ => Role::MenuItem,
         };
         assert_eq!(n.role(), role, "{name}");
-        assert_eq!(n.data().position_in_set(), Some(i + 1), "{name}");
-        assert_eq!(n.data().size_of_set(), Some(ITEMS.len()), "{name}");
+        assert_eq!(bisque_test::set_position(&n), Some((i + 1, ITEMS.len())), "{name}");
     }
     assert!(u.find("Paste").accesskit_node().is_disabled());
     assert_eq!(u.find("Medium").accesskit_node().data().toggled(), Some(Toggled::True));

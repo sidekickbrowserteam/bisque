@@ -245,7 +245,6 @@ fn run_menu<R>(ctx: &Context, id: Id, m: &mut Mem, open: &mut bool, spec: Spec<'
             close: false,
             keep_open: spec.keep_open,
             armed: spec.armed,
-            count: prev.len(),
             index: 0,
             hold_hover: hold,
             resume_hover: m.held && !hold,
@@ -253,6 +252,7 @@ fn run_menu<R>(ctx: &Context, id: Id, m: &mut Mem, open: &mut bool, spec: Spec<'
             child_open: false,
         };
         let r = menu(ui, &mut parts);
+        crate::a11y(ctx, ui.unique_id(), |n| n.set_size_of_set(parts.index));
         let entries = rove::pop(ctx);
         close = parts.close;
         traversing = parts.traversing;
@@ -869,8 +869,7 @@ pub struct MenuParts {
     close: bool,
     keep_open: bool,
     armed: bool,
-    /// Items last frame (the set size), and this item's index.
-    count: usize,
+    /// The next item's index; after the last one, the set size.
     index: usize,
     /// The pointer was on its way to an open submenu last frame (items above the submenu's
     /// item are drawn before it knows this frame): items don't take focus from hovering.
@@ -1141,11 +1140,8 @@ impl MenuParts {
             response.request_focus();
         }
         response.widget_info(|| WidgetInfo::labeled(Role::MenuItem, enabled, label));
-        let (index, count) = (self.index, self.count.max(self.index + 1));
-        crate::a11y(ctx, response.id, |n| {
-            n.set_position_in_set(index + 1);
-            n.set_size_of_set(count);
-        });
+        let index = self.index;
+        crate::a11y(ctx, response.id, |n| n.set_position_in_set(index));
         self.index += 1;
         self.labels.push(label.to_owned());
         Shown { response, activated: shown.activated, released_here, inner: shown.inner }

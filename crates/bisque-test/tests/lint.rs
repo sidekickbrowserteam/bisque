@@ -2,7 +2,7 @@
 
 use egui::accesskit::{Live, Role};
 use egui::UiBuilder;
-use egui_kittest::kittest::NodeT;
+use egui_kittest::kittest::{NodeT, Queryable};
 use egui_kittest::Harness;
 
 /// A tree with one extra node built by `f` (on a widget so it has an AccessKit node).
@@ -268,4 +268,44 @@ fn options_may_sit_in_a_group_but_only_inside_a_listbox() {
     };
     assert!(!fires(&tree(Role::ListBox), "[option-parent]"));
     assert!(fires(&tree(Role::Group), "[option-parent]"));
+}
+
+/// An item at `position` (from 0, as AccessKit counts) in a list that says it has `size` items.
+fn lint_of_item(position: usize, size: Option<usize>, own_size: Option<usize>) -> (Vec<String>, Option<(usize, usize)>) {
+    let mut h = Harness::new_ui(move |ui| {
+        let ctx = ui.ctx().clone();
+        ui.scope_builder(UiBuilder::new().id_salt("list").accessibility_role(Role::List).accessibility_label("Fruit"), |ui| {
+            ctx.accesskit_node_builder(ui.unique_id(), |n| {
+                if let Some(s) = size {
+                    n.set_size_of_set(s);
+                }
+            });
+            let r = ui.allocate_response(egui::vec2(10.0, 10.0), egui::Sense::hover());
+            ctx.accesskit_node_builder(r.id, |n| {
+                n.set_role(Role::ListItem);
+                n.set_label("Apple");
+                n.set_position_in_set(position);
+                if let Some(s) = own_size {
+                    n.set_size_of_set(s);
+                }
+            });
+        });
+    });
+    h.run();
+    let item = h.get_by_role(Role::ListItem).accesskit_node();
+    let position = bisque_test::set_position(&item);
+    (bisque_test::lint(&h.root().accesskit_node()), position)
+}
+
+/// What a screen reader is told on Windows ("2 of 0" before 0029): the position counts from 0, and
+/// the size is the container's.
+#[test]
+fn accesskit_positions_count_from_zero_and_the_container_has_the_size() {
+    let (p, at) = lint_of_item(0, Some(2), None);
+    assert!(p.is_empty(), "{p:?}");
+    assert_eq!(at, Some((1, 2)));
+    let (p, at) = lint_of_item(1, Some(2), Some(9));
+    assert_eq!((p.len(), at), (0, Some((2, 2))), "the item's own size isn't used");
+    assert!(fires(&lint_of_item(2, Some(2), None).0, "position 3 of 2"));
+    assert!(fires(&lint_of_item(0, None, Some(2)).0, "no container with a set size"));
 }

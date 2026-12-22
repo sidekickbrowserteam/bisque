@@ -33,7 +33,7 @@ pub enum Rule {
     ModalRole,
     /// Live regions are not hidden: their announcements would be silent (WCAG 4.1.3).
     LiveHidden,
-    /// `position_in_set` is within 1..=`size_of_set` (ARIA 1.2).
+    /// An item with a position is within its container's `size_of_set` (ARIA 1.2, AccessKit).
     PositionInSet,
     /// An enabled node that says it is expanded or collapsed offers the action that changes it:
     /// Windows gives such a node no Invoke, so without Expand a screen reader can't open it.
@@ -208,9 +208,11 @@ impl Lint {
         if data.is_modal() && !matches!(role, Role::Dialog | Role::AlertDialog) {
             report(Rule::ModalRole, format!("modal on a role that isn't a dialog: {}", what()));
         }
-        if let (Some(p), Some(n)) = (node.position_in_set(), node.size_of_set()) {
-            if p == 0 || p > n {
-                report(Rule::PositionInSet, format!("position {p} of {n}: {}", what()));
+        if node.position_in_set().is_some() {
+            match crate::set_position(node) {
+                Some((p, n)) if p > n => report(Rule::PositionInSet, format!("position {p} of {n}: {}", what())),
+                Some(_) => {}
+                None => report(Rule::PositionInSet, format!("a position, but no container with a set size: {}", what())),
             }
         }
     }

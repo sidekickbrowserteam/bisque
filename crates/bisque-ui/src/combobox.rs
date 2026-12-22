@@ -387,6 +387,7 @@ where
                 crate::a11y(&ctx, listbox_id, |n| {
                     n.set_role(Role::ListBox);
                     n.set_label(label.as_str());
+                    n.set_size_of_set(visible.len());
                     n.set_bounds(crate::bounds(listbox.rect));
                 });
                 ui.spacing_mut().item_spacing.y = 0.0;
@@ -439,7 +440,7 @@ where
                                 pressed: press.is_pressed,
                             };
                             look.option(ui, orect, item, &state);
-                            option_node(&ctx, option_id, item, state.selected, position, count, orect);
+                            option_node(&ctx, option_id, item, state.selected, position, orect);
                             first_row.get_or_insert((position, orect));
                         }
                         // The highlighted option is the screen reader's active descendant: keep
@@ -453,7 +454,7 @@ where
                                 let orect = first_rect.translate(Vec2::new(0.0, dy));
                                 let option_id = listbox_id.with(&item.key);
                                 ui.interact(orect, option_id, Sense::hover());
-                                option_node(&ctx, option_id, item, selected == Some(&item.key), hp, count, orect);
+                                option_node(&ctx, option_id, item, selected == Some(&item.key), hp, orect);
                             }
                         }
                     });
@@ -554,7 +555,7 @@ where
 }
 
 /// The accessibility node of one option.
-fn option_node<K>(ctx: &egui::Context, id: Id, item: &Item<K>, selected: bool, position: usize, count: usize, rect: Rect) {
+fn option_node<K>(ctx: &egui::Context, id: Id, item: &Item<K>, selected: bool, position: usize, rect: Rect) {
     crate::a11y(ctx, id, |n| {
         n.set_role(Role::ListBoxOption);
         n.set_label(item.label.as_str());
@@ -563,8 +564,7 @@ fn option_node<K>(ctx: &egui::Context, id: Id, item: &Item<K>, selected: bool, p
             n.set_disabled();
         }
         n.set_bounds(crate::bounds(rect));
-        n.set_position_in_set(position + 1);
-        n.set_size_of_set(count);
+        n.set_position_in_set(position);
         n.add_action(accesskit::Action::Click);
         n.add_action(accesskit::Action::Focus);
     });

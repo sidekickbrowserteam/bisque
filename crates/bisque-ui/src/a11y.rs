@@ -38,7 +38,8 @@ pub struct A11y {
     active_descendant: Option<Option<Id>>,
     bounds: Option<Rect>,
     actions: Vec<Action>,
-    position: Option<(usize, usize)>,
+    position: Option<usize>,
+    set_size: Option<usize>,
     numeric: Option<(f64, f64, f64, Option<f64>)>,
 }
 
@@ -182,10 +183,17 @@ impl A11y {
         self
     }
 
-    /// `aria-posinset` / `aria-setsize`, 1-based position. Not written unless
-    /// `1 <= position <= of` (ARIA).
-    pub fn position(mut self, position: usize, of: usize) -> Self {
-        self.position = Some((position, of));
+    /// An item's `aria-posinset`, from 1 as in ARIA (0 is not written). The container says how many
+    /// there are: [`A11y::set_size`].
+    pub fn position(mut self, position: usize) -> Self {
+        self.position = Some(position);
+        self
+    }
+
+    /// `aria-setsize`, written on the container (the listbox, menu, tab list), not on its items as
+    /// in ARIA: AccessKit reads it from there.
+    pub fn set_size(mut self, items: usize) -> Self {
+        self.set_size = Some(items);
         self
     }
 
@@ -275,9 +283,12 @@ impl A11y {
         for action in self.actions {
             n.add_action(action);
         }
-        if let Some((position, of)) = self.position.filter(|(p, of)| (1..=*of).contains(p)) {
-            n.set_position_in_set(position);
-            n.set_size_of_set(of);
+        // AccessKit counts from 0, and its adapters add the 1.
+        if let Some(index) = self.position.and_then(|p| p.checked_sub(1)) {
+            n.set_position_in_set(index);
+        }
+        if let Some(items) = self.set_size {
+            n.set_size_of_set(items);
         }
         if let Some((value, min, max, step)) = self.numeric {
             if value.is_finite() {
@@ -408,7 +419,8 @@ mod tests {
                 .active_descendant(Some(other))
                 .bounds(Rect::from_min_max(egui::pos2(1.0, 2.0), egui::pos2(3.0, 4.0)))
                 .action(Action::Increment)
-                .position(2, 5)
+                .position(2)
+                .set_size(5)
                 .numeric(5.0, 0.0, 10.0, Some(0.5)),
         );
         assert_eq!(n.role(), Role::Slider);
@@ -428,7 +440,7 @@ mod tests {
         assert_eq!(n.active_descendant(), Some(o));
         assert!(n.bounds().is_some());
         assert!(n.supports_action(Action::Increment));
-        assert_eq!((n.position_in_set(), n.size_of_set()), (Some(2), Some(5)));
+        assert_eq!((n.position_in_set(), n.size_of_set()), (Some(1), Some(5)));
         assert_eq!((n.numeric_value(), n.min_numeric_value(), n.max_numeric_value(), n.numeric_value_step()), (Some(5.0), Some(0.0), Some(10.0), Some(0.5)));
     }
 
@@ -452,12 +464,9 @@ mod tests {
 
     #[test]
     fn aria_invalid_positions_are_not_written() {
-        for (p, of) in [(0, 3), (4, 3), (1, 0)] {
-            let n = node(A11y::new(Id::NULL).position(p, of));
-            assert_eq!((n.position_in_set(), n.size_of_set()), (None, None), "{p} of {of}");
-        }
-        let n = node(A11y::new(Id::NULL).position(3, 3));
-        assert_eq!(n.position_in_set(), Some(3));
+        assert_eq!(node(A11y::new(Id::NULL).position(0)).position_in_set(), None);
+        let n = node(A11y::new(Id::NULL).position(3));
+        assert_eq!((n.position_in_set(), n.size_of_set()), (Some(2), None), "from 0, and no size on the item");
     }
 
     #[test]

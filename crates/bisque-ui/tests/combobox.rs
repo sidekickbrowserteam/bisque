@@ -123,8 +123,7 @@ fn options_carry_position_selection_and_disabled_state() {
     press(&mut h, Key::ArrowDown);
     let blueberry = h.get_by_role_and_label(Role::ListBoxOption, "Blueberry");
     assert!(blueberry.accesskit_node().is_disabled());
-    assert_eq!(blueberry.accesskit_node().position_in_set(), Some(3));
-    assert_eq!(blueberry.accesskit_node().size_of_set(), Some(6));
+    assert_eq!(bisque_test::set_position(&blueberry.accesskit_node()), Some((3, 6)));
     let cherry = h.get_by_role_and_label(Role::ListBoxOption, "Cherry");
     assert_eq!(cherry.accesskit_node().data().is_selected(), Some(true));
 }

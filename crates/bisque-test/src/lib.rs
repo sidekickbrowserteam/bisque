@@ -34,6 +34,21 @@ pub(crate) fn is_structural(role: Role) -> bool {
     matches!(role, Role::GenericContainer | Role::Unknown | Role::ScrollView | Role::Pane)
 }
 
+/// Where an item is in its set, as "N of M" from 1, or `None` if a screen reader isn't told both.
+/// Read as AccessKit's adapters read it: the item's position counts from 0, and the size is that of
+/// the nearest ancestor that has one, never the item's own.
+pub fn set_position(node: &AccessKitNode<'_>) -> Option<(usize, usize)> {
+    let position = node.position_in_set()? + 1;
+    let mut parent = node.parent();
+    while let Some(p) = parent {
+        if let Some(size) = p.size_of_set() {
+            return Some((position, size));
+        }
+        parent = p.parent();
+    }
+    None
+}
+
 /// One line describing a node: role, name and the states a screen reader would mention.
 pub fn describe(node: &AccessKitNode<'_>) -> String {
     let mut s = format!("{:?}", node.role());
@@ -64,7 +79,7 @@ pub fn describe(node: &AccessKitNode<'_>) -> String {
     if node.is_disabled() {
         s.push_str(" [disabled]");
     }
-    if let (Some(p), Some(n)) = (node.position_in_set(), node.size_of_set()) {
+    if let Some((p, n)) = set_position(node) {
         let _ = write!(s, " ({p} of {n})");
     }
     if let Some(active) = node.active_descendant() {
