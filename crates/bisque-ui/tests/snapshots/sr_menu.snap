@@ -1,0 +1,13 @@
+Before, button
+Edit, button, collapsed
+Edit, menu
+Cut, menu item, 1 of 8
+Copy, menu item, 2 of 8
+Word wrap, check menu item, not checked, 4 of 8
+checked
+Zoom, grouping
+Small, radio menu item, not checked, 5 of 8
+Medium, radio menu item, checked, 6 of 8
+Large, radio menu item, not checked, 7 of 8
+Small, radio menu item, not checked, 5 of 8
+Edit, button, collapsed

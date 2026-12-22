@@ -1558,7 +1558,7 @@ file: crates/bisque-ui/src/menu.rs
 --- old
         crate::a11y(&ctx, id, |n| {
             n.set_has_popup(accesskit::HasPopup::Menu);
-            n.set_expanded(open);
+            crate::write_expanded(n, open, enabled);
             if let Some(c) = controls {
                 n.push_controlled(c.accesskit_id());
             }
@@ -1568,7 +1568,7 @@ file: crates/bisque-ui/src/menu.rs
         MenuButtonOutput {
 --- new
         crate::a11y(&ctx, id, |n| {
-            n.set_expanded(open);
+            crate::write_expanded(n, open, enabled);
             if let Some(c) = controls {
                 n.push_controlled(c.accesskit_id());
             }
@@ -1582,7 +1582,7 @@ file: crates/bisque-ui/src/menu.rs
 --- old
         crate::a11y(&ctx, id, |n| {
             n.set_has_popup(accesskit::HasPopup::Menu);
-            n.set_expanded(open);
+            crate::write_expanded(n, open, enabled);
             if let Some(c) = controls {
                 n.push_controlled(c.accesskit_id());
             }
@@ -1593,7 +1593,7 @@ file: crates/bisque-ui/src/menu.rs
 --- new
         crate::a11y(&ctx, id, |n| {
             n.set_has_popup(accesskit::HasPopup::Menu);
-            n.set_expanded(false);
+            crate::write_expanded(n, false, enabled);
             if let Some(c) = controls {
                 n.push_controlled(c.accesskit_id());
             }
@@ -1607,7 +1607,7 @@ file: crates/bisque-ui/src/menu.rs
 --- old
         crate::a11y(&ctx, id, |n| {
             n.set_has_popup(accesskit::HasPopup::Menu);
-            n.set_expanded(open);
+            crate::write_expanded(n, open, enabled);
             if let Some(c) = controls {
                 n.push_controlled(c.accesskit_id());
             }
@@ -1618,7 +1618,7 @@ file: crates/bisque-ui/src/menu.rs
 --- new
         crate::a11y(&ctx, id, |n| {
             n.set_has_popup(accesskit::HasPopup::Menu);
-            n.set_expanded(open);
+            crate::write_expanded(n, open, enabled);
             if let Some(c) = controls {
                 let _ = c;
             }
@@ -1646,7 +1646,7 @@ file: crates/bisque-ui/src/menu.rs
 ### menu: the release of the opening click closes it again
 file: crates/bisque-ui/src/menu.rs
 --- old
-            } else if let Some(how) = shown.activated.filter(|p| !matches!(p, PointerType::Mouse | PointerType::Pen)) {
+            } else if let Some(how) = opened_by(&ctx, id, shown.activated, open) {
                 open = !open;
                 m.pending = open.then_some(FocusStrategy::for_pointer(how));
             }
@@ -1879,7 +1879,7 @@ file: crates/bisque-ui/src/menu.rs
 ### submenu: Enter chooses nothing and opens nothing
 file: crates/bisque-ui/src/menu.rs
 --- old
-            if let Some(how) = shown.activated {
+            if let Some(how) = shown.activated.or((asked && !was_open).then_some(PointerType::Virtual)) {
                 // Enter, Space, a click: open (not choose). A click leaves focus on the item.
                 open = true;
 --- new
@@ -1941,11 +1941,11 @@ file: crates/bisque-ui/src/menu.rs
 --- old
         crate::a11y(&ctx, item_id, |n| {
             n.set_has_popup(accesskit::HasPopup::Menu);
-            n.set_expanded(open);
+            crate::write_expanded(n, open, enabled);
 --- new
         crate::a11y(&ctx, item_id, |n| {
             n.set_has_popup(accesskit::HasPopup::Menu);
-            n.set_expanded(false);
+            crate::write_expanded(n, false, enabled);
 
 ### submenu: placement isn't mirrored in RTL
 file: crates/bisque-ui/src/menu.rs
@@ -2178,7 +2178,7 @@ file: crates/bisque-ui/src/menu.rs
 file: crates/bisque-ui/src/menu.rs
 --- old
             n.set_has_popup(accesskit::HasPopup::Menu);
-            n.set_expanded(open);
+            crate::write_expanded(n, open, enabled);
             if let Some(c) = controls {
                 n.push_controlled(c.accesskit_id());
             }
@@ -2188,7 +2188,7 @@ file: crates/bisque-ui/src/menu.rs
         MenubarMenuOutput
 --- new
             n.set_has_popup(accesskit::HasPopup::Menu);
-            n.set_expanded(false);
+            crate::write_expanded(n, false, enabled);
             if let Some(c) = controls {
                 n.push_controlled(c.accesskit_id());
             }
@@ -2366,3 +2366,85 @@ file: crates/bisque-ui/src/menu.rs
             let h = hover.update(&ctx, &response, floating, side, m.child_open);
 --- new
             let h = hover.update(&ctx, &response, floating, side, false);
+
+## group: expand-action
+## about: A screen reader's Expand and Collapse, and actions on inert widgets (0026)
+## tests: -p bisque-ui --test at_expand --test submenu
+
+### expand: requests are ignored everywhere
+file: crates/bisque-ui/src/lib.rs
+--- old
+        at.expand
+    }
+--- new
+        false
+    }
+
+### expand: Collapse is ignored
+file: crates/bisque-ui/src/lib.rs
+--- old
+        at.collapse
+    } else {
+--- new
+        false
+    } else {
+
+### expand: the action isn't offered
+file: crates/bisque-ui/src/lib.rs
+--- old
+        n.add_action(if open { Action::Collapse } else { Action::Expand });
+--- new
+        let _ = (Action::Collapse, Action::Expand);
+
+### expand: Expand on an open thing toggles it
+file: crates/bisque-ui/src/lib.rs
+--- old
+        at.collapse
+    } else {
+--- new
+        at.collapse || at.expand
+    } else {
+
+### expand: a submenu can't be collapsed
+file: crates/bisque-ui/src/menu.rs
+--- old
+            if asked && was_open {
+--- new
+            if asked && was_open && false {
+
+### expand: a disabled dialog trigger expands
+file: crates/bisque-ui/src/dialog.rs
+--- old
+is_some_and(|t| trigger_enabled && crate::expand_requested
+--- new
+is_some_and(|t| crate::expand_requested
+
+### expand: the combobox button ignores Expand
+file: crates/bisque-ui/src/combobox.rs
+--- old
+        if trigger_press.activated.is_some() || (!disabled && crate::expand_requested(&ctx, trigger_id, m.is_open())) {
+--- new
+        if trigger_press.activated.is_some() {
+
+### expand: a combobox under a modal still opens
+file: crates/bisque-ui/src/combobox.rs
+--- old
+            let at = crate::AtActions::read(&ctx, input_id);
+--- new
+            let mut at = crate::AtActions::default();
+            at.expand = ctx.input(|i| i.has_accesskit_action_request(input_id, accesskit::Action::Expand));
+
+### expand: a context menu under a modal still opens
+file: crates/bisque-ui/src/menu.rs
+--- old
+            let at_action = crate::AtActions::read(&ctx, target.id).show_context_menu;
+--- new
+            let at_action = ctx.input(|i| i.has_accesskit_action_request(target.id, accesskit::Action::ShowContextMenu));
+
+### long press: doesn't open a context menu
+file: crates/bisque-ui/src/menu.rs
+--- old
+            if let Some(pos) = right_click.or(long_press) {
+--- new
+            let _ = long_press;
+            if let Some(pos) = right_click {

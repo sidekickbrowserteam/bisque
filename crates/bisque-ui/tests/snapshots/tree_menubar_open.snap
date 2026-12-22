@@ -1,0 +1,24 @@
+Button "Before"
+  Label value="Before"
+MenuBar "App"
+  MenuItem "File" [expanded]
+    Label value="File"
+  MenuItem "Edit" [collapsed]
+    Label value="Edit"
+  MenuItem "Help" [collapsed] [disabled]
+    Label value="Help" [disabled]
+  MenuItem "Format" [collapsed]
+    Label value="Format"
+Button "After"
+  Label value="After"
+Menu "File"
+  MenuItem "New" [focused] (1 of 4)
+    Label value="New"
+  MenuItem "Open" (2 of 4)
+    Label value="Open"
+  MenuItem "Recent" [collapsed] (3 of 4)
+    Label value="Recent >"
+  MenuItem "Quit" (4 of 4)
+    Label value="Quit"
+Status [live]
+Alert [live]

@@ -275,13 +275,11 @@ where
             }
         }
         if !disabled {
-            let (expand, collapse) = ctx.input(|i| {
-                (i.has_accesskit_action_request(input_id, accesskit::Action::Expand), i.has_accesskit_action_request(input_id, accesskit::Action::Collapse))
-            });
-            if expand {
+            let at = crate::AtActions::read(&ctx, input_id);
+            if at.expand {
                 m.send(&props, Event::Expand, &mut fx);
             }
-            if collapse {
+            if at.collapse {
                 m.send(&props, Event::Collapse, &mut fx);
             }
         }
@@ -332,7 +330,7 @@ where
         // The trigger: pressable, not focusable (APG: the button is outside the tab order).
         let trigger = ui.interact(trigger_rect, trigger_id, Sense::CLICK);
         let trigger_press = crate::press::drive(&trigger, PressConfig::BUTTON.disabled(disabled));
-        if trigger_press.activated.is_some() {
+        if trigger_press.activated.is_some() || (!disabled && crate::expand_requested(&ctx, trigger_id, m.is_open())) {
             m.send(&props, Event::TriggerPressed, &mut fx);
         }
         look.trigger(
@@ -527,7 +525,7 @@ where
         crate::a11y(&ctx, trigger_id, |n| {
             n.set_role(Role::Button);
             n.set_label(locale.text().show_suggestions().into_owned());
-            n.set_expanded(open);
+            crate::write_expanded(n, open, !disabled);
             if open && listbox_exposed {
                 // APG: the button controls the list too.
                 n.push_controlled(listbox_id.accesskit_id());

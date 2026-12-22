@@ -214,3 +214,31 @@ fn dangling_relations_are_reported_without_panicking() {
     assert!(p.iter().any(|x| x.contains("`controls` points at a missing node")), "{p:?}");
     assert!(p.iter().any(|x| x.contains("`described_by` points at a missing node")), "{p:?}");
 }
+
+#[test]
+fn something_that_expands_must_offer_expand_or_collapse() {
+    use egui::accesskit::Action;
+    let node = |open: bool, action: Option<Action>, disabled: bool| {
+        let mut h = Harness::new_ui(move |ui| {
+            let r = ui.allocate_response(egui::vec2(10.0, 10.0), egui::Sense::hover());
+            ui.ctx().accesskit_node_builder(r.id, |n| {
+                n.set_role(Role::Button);
+                n.set_label("Menu");
+                n.set_expanded(open);
+                if let Some(a) = action {
+                    n.add_action(a);
+                }
+                if disabled {
+                    n.set_disabled();
+                }
+            });
+        });
+        h.run();
+        bisque_test::lint(&h.root().accesskit_node())
+    };
+    assert!(fires(&node(false, None, false), "[expand-action] no Expand action"));
+    assert!(fires(&node(true, Some(Action::Expand), false), "no Collapse action"), "the wrong way round");
+    assert!(node(false, Some(Action::Expand), false).is_empty());
+    assert!(node(true, Some(Action::Collapse), false).is_empty());
+    assert!(node(false, None, true).is_empty(), "disabled: nothing to do");
+}

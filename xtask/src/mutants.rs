@@ -20,6 +20,15 @@ pub struct Filter {
     pub group: Option<String>,
     pub name: Option<String>,
     pub list: bool,
+    /// Only every `n`th mutant, starting at the `i`th (from 0).
+    pub shard: Option<(usize, usize)>,
+}
+
+/// Parse `--shard I/N` (I from 1).
+pub fn parse_shard(s: &str) -> Option<(usize, usize)> {
+    let (i, n) = s.split_once('/')?;
+    let (i, n) = (i.parse::<usize>().ok()?, n.parse::<usize>().ok()?);
+    (1..=n).contains(&i).then(|| (i - 1, n))
 }
 
 /// Parse the mutants file (format in its header).
@@ -175,6 +184,9 @@ pub fn run(filter: &Filter) -> bool {
         .iter()
         .filter(|m| filter.group.as_ref().is_none_or(|g| &m.group == g))
         .filter(|m| filter.name.as_ref().is_none_or(|n| m.name.contains(n.as_str())))
+        .enumerate()
+        .filter(|(i, _)| filter.shard.is_none_or(|(k, n)| i % n == k))
+        .map(|(_, m)| m)
         .collect();
     if filter.list {
         for m in &chosen {
@@ -210,6 +222,82 @@ pub fn run(filter: &Filter) -> bool {
     bad.is_empty()
 }
 
+/// Bring `to` in line with the workspace's own files (tracked and new, not ignored). Files that
+/// are already equal aren't touched, so the copy's incremental builds stay warm.
+fn mirror(from: &Path, to: &Path) -> Result<(), String> {
+    let list = |dir: &Path, args: &[&str]| -> Result<Vec<String>, String> {
+        let out = Command::new("git").args(args).current_dir(dir).output().map_err(|e| format!("git: {e}"))?;
+        if !out.status.success() {
+            return Err(String::from_utf8_lossy(&out.stderr).into_owned());
+        }
+        Ok(String::from_utf8_lossy(&out.stdout).split('\0').filter(|f| !f.is_empty()).map(str::to_owned).collect())
+    };
+    let files = list(from, &["ls-files", "-z", "--cached", "--others", "--exclude-standard"])?;
+    let manifest = to.join("target").join("mirrored.txt");
+    let before = fs::read_to_string(&manifest).unwrap_or_default();
+    // A file that went away here goes away there (only files an earlier mirror put there).
+    for gone in before.lines().filter(|f| !files.iter().any(|x| x == f) || !from.join(f).exists()) {
+        let _ = fs::remove_file(to.join(gone));
+    }
+    for f in files.iter().filter(|f| from.join(f).is_file()) {
+        let (src, dst) = (from.join(f), to.join(f));
+        let bytes = fs::read(&src).map_err(|e| format!("{f}: {e}"))?;
+        if fs::read(&dst).is_ok_and(|b| b == bytes) {
+            continue;
+        }
+        if let Some(dir) = dst.parent() {
+            fs::create_dir_all(dir).map_err(|e| format!("{f}: {e}"))?;
+        }
+        fs::write(&dst, bytes).map_err(|e| format!("{f}: {e}"))?;
+    }
+    fs::create_dir_all(to.join("target")).map_err(|e| e.to_string())?;
+    fs::write(&manifest, files.join("\n")).map_err(|e| e.to_string())
+}
+
+/// Run the selected mutants in `jobs` private copies of the workspace at once
+/// (`target/mutants/<n>`): each plants its bugs in its own files, so they can't see each other's
+/// and the working tree isn't touched. True if all are caught in every copy.
+pub fn run_parallel(filter: &Filter, jobs: usize) -> bool {
+    let root = crate::root();
+    let threads = std::thread::available_parallelism().map_or(4, |n| n.get());
+    let build_jobs = (threads / jobs).max(1).to_string();
+    let mut running = Vec::new();
+    let mut ok = true;
+    for i in 1..=jobs {
+        let copy = root.join("target").join("mutants").join(i.to_string());
+        let log = root.join("target").join(format!("mutants-{i}.log"));
+        let started = fs::create_dir_all(&copy).map_err(|e| e.to_string()).and_then(|()| mirror(&root, &copy)).and_then(|()| {
+            let file = fs::File::create(&log).map_err(|e| e.to_string())?;
+            let mut cmd = Command::new(std::env::var("CARGO").unwrap_or_else(|_| "cargo".into()));
+            cmd.args(["run", "--offline", "--quiet", "--profile", "fast", "-p", "xtask", "--", "mutants", "--shard", &format!("{i}/{jobs}")]);
+            if let Some(g) = &filter.group {
+                cmd.args(["--group", g]);
+            }
+            if let Some(n) = &filter.name {
+                cmd.args(["--name", n]);
+            }
+            // Cargo sets these for this process; the copy must find its own.
+            cmd.env_remove("CARGO_MANIFEST_DIR").env_remove("CARGO_TARGET_DIR").env("CARGO_BUILD_JOBS", &build_jobs).env("RUST_TEST_THREADS", &build_jobs);
+            cmd.current_dir(&copy).stdout(file.try_clone().map_err(|e| e.to_string())?).stderr(file).spawn().map_err(|e| e.to_string())
+        });
+        match started {
+            Ok(child) => running.push((i, log, child)),
+            Err(e) => {
+                eprintln!("copy {i}: {e}");
+                ok = false;
+            }
+        }
+    }
+    for (i, log, mut child) in running {
+        let passed = child.wait().is_ok_and(|s| s.success());
+        let text = fs::read_to_string(&log).unwrap_or_default();
+        let summary = text.rfind("\nmutants: ").map_or("no summary: it didn't finish", |at| text[at..].trim());
+        eprintln!("copy {i}/{jobs}: {summary} (log: {})", log.display());
+        ok &= passed;
+    }
+    ok
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -219,6 +307,40 @@ mod tests {
         let src = "fn f() {\n    if a &&\n        b {\n        go();\n    }\n}\n";
         assert_eq!(find(src, "if a && b {").len(), 1);
         assert_eq!(plant(src, "if a && b {", "if a {").unwrap(), "fn f() {\n    if a {\n        go();\n    }\n}\n");
+    }
+
+    #[test]
+    fn shards_parse_and_are_counted_from_one() {
+        assert_eq!(parse_shard("1/3"), Some((0, 3)));
+        assert_eq!(parse_shard("3/3"), Some((2, 3)));
+        for bad in ["0/3", "4/3", "3", "a/b", "1/0", ""] {
+            assert_eq!(parse_shard(bad), None, "{bad:?}");
+        }
+    }
+
+    #[test]
+    fn a_mirror_follows_edits_new_files_and_removals_and_leaves_equal_files_alone() {
+        let base = std::env::temp_dir().join(format!("bisque-mirror-{}", std::process::id()));
+        let (from, to) = (base.join("from"), base.join("to"));
+        fs::create_dir_all(from.join("d")).unwrap();
+        assert!(Command::new("git").args(["init", "-q"]).current_dir(&from).status().unwrap().success());
+        fs::write(from.join("a.txt"), "a").unwrap();
+        fs::write(from.join("d/b.txt"), "b").unwrap();
+        fs::write(from.join("skip.log"), "x").unwrap();
+        fs::write(from.join(".gitignore"), "*.log\n").unwrap();
+        mirror(&from, &to).unwrap();
+        assert_eq!(fs::read_to_string(to.join("d/b.txt")).unwrap(), "b");
+        assert!(!to.join("skip.log").exists(), "ignored files stay behind");
+        let stamp = fs::metadata(to.join("a.txt")).unwrap().modified().unwrap();
+        fs::write(from.join("d/b.txt"), "changed").unwrap();
+        fs::write(from.join("c.txt"), "c").unwrap();
+        fs::remove_file(from.join(".gitignore")).unwrap();
+        fs::remove_file(from.join("skip.log")).unwrap();
+        mirror(&from, &to).unwrap();
+        assert_eq!(fs::read_to_string(to.join("d/b.txt")).unwrap(), "changed");
+        assert!(to.join("c.txt").exists() && !to.join(".gitignore").exists());
+        assert_eq!(fs::metadata(to.join("a.txt")).unwrap().modified().unwrap(), stamp, "an equal file isn't rewritten");
+        fs::remove_dir_all(&base).unwrap();
     }
 
     #[test]

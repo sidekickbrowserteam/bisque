@@ -233,6 +233,7 @@ Every frame of every battle test runs the lint, and so does every `User` call.
 | LT8 | WCAG 2.5.8: small targets pass when spaced (24 circles don't intersect) or alone | WCAG 2.5.8 spacing exception | `wcag_2_5_8_small_targets_pass_when_spaced` |
 | LT9 | WCAG 2.5.8: crowded small targets fail, also next to a big one | WCAG 2.5.8 | `wcag_2_5_8_crowded_small_targets_fail` |
 | LT10 | WCAG 2.5.8: disabled targets and scroll bars are exempt | WCAG 2.5.8 (user agent control) | `wcag_2_5_8_disabled_and_scrollbars…` |
+| LT12 | What says expanded or collapsed offers Collapse or Expand, unless disabled | AccessKit `is_invocable`, UIA | `something_that_expands_must_offer_expand_or_collapse` |
 | LT11 | Property: a flagged target is always undersized; all-big layouts never fail | own | `wcag_2_5_8_only_undersized_targets…` (48 cases) |
 
 ### Virtual screen reader
@@ -305,6 +306,8 @@ Each session has a speech snapshot in `bisque-ui/tests/snapshots/`, and its key 
 | XT5 | Test names in the docs are picked out of Markdown: prefixes with `…`, and `module::tests::name` | `test_names_are_picked_out_of_markdown` |
 | XT6 | Prefix and exact names resolve to real functions | `prefixes_and_exact_names_resolve` |
 | XT7 | Change records need their sections; Tested from 0004 on | `records_need_their_sections` |
+| XT9 | `--shard I/N` parses, counted from one | `shards_parse_and_are_counted_from_one` |
+| XT10 | A mutant copy follows edits, new files and removals, leaves equal files alone (warm builds) | `a_mirror_follows_edits_new_files_and_removals_and_leaves_equal_files_alone` |
 | XT8 | The gate's own mutants are caught (group `xtask`) | `cargo xtask mutants --group xtask` |
 
 ### L2 probe: Windows UI Automation (`bisque-probe`)
@@ -314,7 +317,7 @@ Run by the user. Results go to `target/probe-report.txt`.
 | ID | Case | Source |
 |---|---|---|
 | P0 | The window is found through UI Automation by process and title | UIA |
-| P1 | A Button is a UIA Button: named, keyboard focusable, Invoke pattern | Core-AAM button |
+| P1 | A plain Button (Cut) is a UIA Button: named, keyboard focusable, Invoke pattern | Core-AAM button |
 | P2 | A Checkbox is a UIA CheckBox. Toggle() reaches the app, and the state follows (Off to On) | Core-AAM checkbox |
 | P3 | A Combobox is a UIA ComboBox with ARIA role `combobox`. Expand() shows 4 list items: the first is 1 of 4, Blueberry disabled. Collapse() removes them | Core-AAM combobox, APG |
 | P4 | The announcer's live regions have LiveSetting Polite and Assertive | Core-AAM `aria-live` |
@@ -334,6 +337,11 @@ Run by the user. Results go to `target/probe-report.txt`.
 | P18 | A NumberField is a UIA Spinner (`spinbutton`) with RangeValue 0..10; SetValue(6.7) gives 7; Invoke on Increase gives 8 | Core-AAM spinbutton |
 | P19 | A ProgressBar is a UIA ProgressBar (`progressbar`) with RangeValue 40, IsReadOnly | Core-AAM progressbar |
 | P20 | A Dialog trigger: AriaProperties `haspopup=dialog`; ExpandCollapse Collapsed, Expanded while open; focus back after Close | Core-AAM aria-haspopup, aria-expanded |
+| P22 | A MenuButton: `haspopup=menu`, Collapsed; Expand() opens a UIA Menu (`menu`), Expanded, focus on its first item (1 of 3); Invoke chooses, closes, focus back | Core-AAM menu |
+| P23 | A checkbox item: `menuitemcheckbox`; Toggle() reaches the app and closes the menu | Core-AAM menuitemcheckbox |
+| P24 | A submenu item: `haspopup=menu`, ExpandCollapse; choosing inside closes both menus | Core-AAM aria-expanded |
+| P25 | A ContextMenu: focus its target through UIA, Shift+F10 opens a UIA Menu on its first item | platform |
+| P26 | A Menubar: UIA MenuBar (`menubar`) of MenuItems that Expand() into Menus | Core-AAM menubar |
 | P21 | A toast: Group "Notifications" > Window "Welcome back" (`dialog`); Invoke on its action closes it, the region goes | Core-AAM region, dialog |
 
 ## Phase 2, group 1: ToggleButton, Switch, Link, RadioGroup (0015)
@@ -970,3 +978,28 @@ Planted bugs: group `phase2-safe-triangle` (6).
 | ID | What | Source | Test |
 |---|---|---|---|
 | GA14 | No sub-pixel binning; every text style a whole number of pixels at 100/125/150/175 % | ours | `text_is_crisp_no_subpixel_binning_and_whole_pixel_sizes_at_any_scale` |
+
+### Group 5 closed: what is heard, long press, Expand (0026)
+
+Tests: `crates/bisque-ui/tests/{menu,submenu,menubar,at_expand}.rs`; snapshots in `tests/snapshots/` (four `sr_*`, four `tree_*`).
+
+| ID | What | Source | Test |
+|---|---|---|---|
+| MS1 | A menu button session, heard | APG, ARIA-AT | `apg_menu_button_session` |
+| MS2 | Submenus, heard | APG | `apg_submenu_session` |
+| MS3 | A context menu, heard | ours | `context_menu_session` |
+| MS4 | A menubar, heard | APG | `apg_menubar_session` |
+| MS5 | Trees: menu, submenu, context menu, menubar | APG | `tree_of_an_open_menu`, `tree_of_open_submenus`, `tree_of_an_open_context_menu`, `tree_of_a_menubar_with_a_menu_open` |
+| CX7 | A long press opens at the finger; holding on and lifting change nothing; a tap then chooses | RX, RS | `a_long_press_opens_the_context_menu_under_the_finger_and_lifting_chooses_nothing` |
+| CX8 | A tap, a drag, a press elsewhere, a disabled menu: nothing opens | RX | `a_tap_or_a_finger_that_moves_away_opens_no_context_menu` |
+| CX9 | A tap outside closes it, five times over | ours | `a_long_press_menu_closes_on_a_tap_outside_and_opens_again` |
+| CX10 | A long mouse press isn't a long press | RS | `a_long_mouse_press_is_not_a_long_press` |
+| AE1 | Expand opens a menu (button, bar) on its first item, Collapse closes it; the state it has already changes nothing | UIA ExpandCollapse | `expand_opens_a_menu_on_its_first_item_and_collapse_closes_it` |
+| AE2 | Expand and Collapse on a submenu item; focus comes back to it | UIA | `expand_and_collapse_work_on_a_submenu_item` |
+| AE3 | Expand on a dialog's trigger | UIA | `expand_opens_a_dialog_through_its_trigger` |
+| AE4 | Expand and Collapse on a combobox's button | UIA | `expand_and_collapse_work_on_a_comboboxs_button` |
+| AE5 | Disabled things neither offer nor obey it | ours | `disabled_things_do_not_expand` |
+| AE6 | Under a modal dialog the page ignores Expand and ShowContextMenu | ARIA `aria-modal` | `nothing_on_the_page_expands_under_a_modal_dialog` |
+| AE7 | Stress: 100 mixed requests: one menu at most, nothing left | ours | `a_hundred_mixed_expand_and_collapse_requests_leave_nothing_open` |
+
+Planted bugs: group `expand-action` (10).

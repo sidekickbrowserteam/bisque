@@ -1,0 +1,29 @@
+Button "Before"
+  Label value="Before"
+Button "Edit" [expanded]
+  Label value="Edit"
+Button "View" [collapsed]
+  Label value="View"
+Button "After"
+  Label value="After"
+Menu "Edit"
+  MenuItem "Cut" [focused] (1 of 8)
+    Label value="Cut"
+  MenuItem "Copy" (2 of 8)
+    Label value="Copy"
+  MenuItem "Paste" [disabled] (3 of 8)
+    Label value="Paste" [disabled]
+  Splitter
+  MenuItemCheckBox "Word wrap" [unchecked] (4 of 8)
+    Label value="  Word wrap"
+  Group "Zoom"
+    MenuItemRadio "Small" [unchecked] (5 of 8)
+      Label value="Small"
+    MenuItemRadio "Medium" [checked] (6 of 8)
+      Label value="Medium"
+    MenuItemRadio "Large" [unchecked] (7 of 8)
+      Label value="Large"
+  MenuItem "Delete" (8 of 8)
+    Label value="Delete"
+Status [live]
+Alert [live]

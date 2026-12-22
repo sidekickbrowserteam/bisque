@@ -35,6 +35,9 @@ pub enum Rule {
     LiveHidden,
     /// `position_in_set` is within 1..=`size_of_set` (ARIA 1.2).
     PositionInSet,
+    /// An enabled node that says it is expanded or collapsed offers the action that changes it:
+    /// Windows gives such a node no Invoke, so without Expand a screen reader can't open it.
+    ExpandAction,
     /// Targets are at least the minimum size, or spaced so a circle of that diameter around
     /// each touches no other target (WCAG 2.5.8). Off unless [`Lint::target_size`] is set.
     TargetSize,
@@ -54,6 +57,7 @@ impl Rule {
             Self::ModalRole => "modal-role",
             Self::LiveHidden => "live-hidden",
             Self::PositionInSet => "posinset",
+            Self::ExpandAction => "expand-action",
             Self::TargetSize => "target-size",
         }
     }
@@ -178,6 +182,12 @@ impl Lint {
         }
         if matches!(role, Role::ComboBox | Role::EditableComboBox) && data.is_expanded().is_none() {
             report(Rule::ComboboxExpanded, format!("combobox without expanded state: {}", what()));
+        }
+        if let Some(open) = data.is_expanded().filter(|_| !node.is_disabled()) {
+            let action = if open { Action::Collapse } else { Action::Expand };
+            if !data.supports_action(action) {
+                report(Rule::ExpandAction, format!("no {action:?} action: {}", what()));
+            }
         }
         if role == Role::ListBoxOption {
             let mut parent = node.parent();

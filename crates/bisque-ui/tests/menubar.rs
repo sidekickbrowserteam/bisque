@@ -1,7 +1,7 @@
 //! Menubar (Phase 2, group 5, step 3): APG Menubar (Navigation Menubar and Editor Menubar
 //! examples), Radix `Menubar`, plus battle tests.
 
-use bisque_test::User;
+use bisque_test::{assert_snapshot, User};
 use bisque_ui::core::locale::Direction;
 use bisque_ui::{Button, Locale, MenuParts, Menubar, PointerType};
 use egui::accesskit::{Action, HasPopup, Role};
@@ -508,4 +508,31 @@ fn a_menu_disabled_while_open_closes() {
     u.settle();
     assert!(menus(&u).is_empty());
     assert_eq!(u.state().open, None);
+}
+
+#[test]
+fn apg_menubar_session() {
+    let mut u = user(S::default());
+    u.tab_to("File");
+    u.spoken();
+    u.key(Key::ArrowRight);
+    u.key(Key::ArrowDown);
+    u.key(Key::ArrowDown);
+    u.key(Key::ArrowRight);
+    u.settle();
+    u.key(Key::Space);
+    u.key(Key::Escape);
+    u.settle();
+    assert_eq!(u.focused().as_deref(), Some("Format"));
+    assert!(u.state().bold);
+    assert_snapshot!("sr_menubar", u.sr().log().join("\n"));
+}
+
+#[test]
+fn tree_of_a_menubar_with_a_menu_open() {
+    let mut u = user(S::default());
+    u.tab_to("File");
+    u.key(Key::Enter);
+    u.settle();
+    assert_snapshot!("tree_menubar_open", bisque_test::tree(&u.root().accesskit_node()));
 }

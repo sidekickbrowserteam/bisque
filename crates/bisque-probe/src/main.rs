@@ -25,7 +25,10 @@
 use std::sync::{Arc, Mutex};
 
 use bisque_ui::wireframe::Wireframe;
-use bisque_ui::{Button, Checkbox, Combobox, Dialog, Disclosure, Item, Link, RadioGroup, Separator, Switch, Tabs, ToastOptions, Toasts, ToggleButton, Toolbar};
+use bisque_ui::{
+    Button, Checkbox, Combobox, ContextMenu, Dialog, Disclosure, Item, Link, MenuButton, Menubar, RadioGroup, Separator, Switch, Tabs, ToastOptions, Toasts,
+    ToggleButton, Toolbar,
+};
 
 /// The fixture's state, shared with the probe thread.
 #[derive(Default, Clone, Debug)]
@@ -45,6 +48,11 @@ pub struct Shared {
     pub details: bool,
     pub volume: f64,
     pub qty: Option<f64>,
+    /// Menu items chosen, in order.
+    pub chosen: Vec<&'static str>,
+    pub word_wrap: bool,
+    /// The probe asks the app to receive Shift+F10 (UIA can't send keys).
+    pub press_context_key: bool,
     /// Toasts shown.
     pub toasts: usize,
     pub done: Option<i32>,
@@ -70,7 +78,50 @@ fn button_r(ui: &mut egui::Ui, label: &str) -> (egui::Response, bool) {
     (out.response, out.pressed.is_some())
 }
 
+/// A menu button with a submenu and a checkbox item, a context menu and a menubar.
+fn menus(ui: &mut egui::Ui, s: &mut Shared) {
+    let Shared { chosen, word_wrap, .. } = s;
+    let mut item = |ui: &mut egui::Ui, m: &mut bisque_ui::MenuParts, label: &'static str| {
+        if m.item(ui, label, false, |ui, _| ui.label(label)).chosen.is_some() {
+            chosen.push(label);
+        }
+    };
+    MenuButton::new("Actions").show(
+        ui,
+        |ui, _| {
+            ui.label("Actions");
+        },
+        |ui, m| {
+            item(ui, m, "Duplicate");
+            m.checkbox(ui, word_wrap, "Word wrap", false, |ui, st| ui.label(if st.checked == Some(true) { "x Word wrap" } else { "Word wrap" }));
+            m.submenu(
+                ui,
+                "Share",
+                false,
+                |ui, _| {
+                    ui.label("Share >");
+                },
+                |ui, m| item(ui, m, "Email"),
+            );
+        },
+    );
+    let canvas = Button::new("Canvas").show(ui, |ui, _| ui.label("Canvas"));
+    ContextMenu::new("Canvas actions").show(&canvas.response, |ui, m| item(ui, m, "Paste"));
+    Menubar::new("App").show(ui, |ui, bar| {
+        bar.menu(ui, "File", false, |ui, _| drop(ui.label("File")), |ui, m| item(ui, m, "Quit"));
+        bar.menu(ui, "Help", false, |ui, _| drop(ui.label("Help")), |ui, m| item(ui, m, "About"));
+    });
+}
+
 impl eframe::App for Fixture {
+    fn raw_input_hook(&mut self, _ctx: &egui::Context, raw: &mut egui::RawInput) {
+        if std::mem::take(&mut self.shared.lock().unwrap().press_context_key) {
+            for pressed in [true, false] {
+                raw.events.push(egui::Event::Key { key: egui::Key::F10, physical_key: None, pressed, repeat: false, modifiers: egui::Modifiers::SHIFT });
+            }
+        }
+    }
+
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         // The probe thread may change the state (it never does; it only reads), but it decides
         // when we're done.
@@ -159,6 +210,7 @@ impl eframe::App for Fixture {
                 }
             });
         });
+        egui::Area::new(egui::Id::unique("menus")).fixed_pos(egui::pos2(260.0, 40.0)).show(&ctx, |ui| menus(ui, s));
         let (settings, delete) = triggers.expect("drawn");
         Dialog::new("settings", &mut s.dialog).trigger(&settings).show(&ctx, |ui, parts| {
             parts.title(ui, "Settings", |ui| ui.heading("Settings"));
@@ -186,7 +238,7 @@ impl eframe::App for Fixture {
         });
         s.toasts = self.toasts.keys().len();
         let mut shared = self.shared.lock().unwrap();
-        *shared = Shared { done, ..s.clone() };
+        *shared = Shared { done, press_context_key: shared.press_context_key, ..s.clone() };
         if done.is_some() {
             ctx.send_viewport_cmd(egui::ViewportCommand::Close);
         }

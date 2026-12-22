@@ -10,9 +10,11 @@ SPIKE.md and docs/changes/.
 - Long runs: redirect to `target\test.log` and read it; a test that hangs usually means a lock re-entry (below).
 - **Before every commit:** `.\vc.cmd cargo xtask check` (fmt, clippy with warnings as errors, all
   tests, docs with warnings as errors, and the docs consistency check). It must pass.
-- **At the end of every step:** `.\vc.cmd cargo xtask check --full`, which also runs the mutants (about an hour).
+- **At the end of every step:** `.\vc.cmd cargo xtask check --full`, which also runs the mutants, in three private copies of the
+  workspace at once (`target/mutants/`), so the working tree isn't touched. Time-budget tests are only
+  trustworthy on an idle machine: rerun one that fails while the mutants run.
 - **Planted bugs live in `xtask/mutants.txt`**, never in throwaway scripts. Add the step's plants
-  there; `cargo xtask mutants --group G` runs one group; a stale mutant fails the run (and the
+  there; `cargo xtask mutants --group G` runs one group (`--jobs N` in N copies at once); a stale mutant fails the run (and the
   `xtask` unit tests), so update it with the code.
 - **L2 platform probe:** `.\vc.cmd cargo run -p bisque-probe --profile fast` opens a window and checks it
   through UI Automation. It writes `target/probe-report.txt`. The user runs it (no GUI from the
@@ -44,6 +46,9 @@ Unit tests are not enough. Every step also ships, in the same commit:
 - Never use `Response::clicked()` for activation; use `press::drive` (activation on release, no repeats).
 - **egui's context lock is not re-entrant:** don't call `Response`/`Context` methods inside
   `ctx.input/data/memory` closures. Read values first.
+- **Anything that writes `expanded` handles Expand and Collapse** (`write_expanded`, `expand_requested`):
+  Windows offers no Invoke on it, so a screen reader there has no other way in (0026; lint `expand-action`).
+  Read AT requests with `AtActions::read`, never straight from the input: it drops them under a modal.
 - Every component writes its full AccessKit semantics and handles AccessKit actions as events.
 - **Every frame's tree must be valid, not only the settled one.** Relations (`controls`,
   `active_descendant`, `labelled_by`, `described_by`) point only at nodes in the same frame's tree:

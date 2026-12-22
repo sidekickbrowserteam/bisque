@@ -127,8 +127,18 @@ impl Client {
     }
 
     fn invoke(&self, name: &str) -> R<()> {
-        let el = self.find(name, UIA_ButtonControlTypeId)?;
-        unsafe { el.GetCurrentPatternAs::<IUIAutomationInvokePattern>(UIA_InvokePatternId).and_then(|p| p.Invoke()).map_err(e) }
+        activate(&self.find(name, UIA_ButtonControlTypeId)?)
+    }
+}
+
+/// Activate it as a screen reader does: Invoke, or Expand for something that expands (AccessKit
+/// offers no Invoke there, as UIA asks: a control has one or the other).
+fn activate(el: &IUIAutomationElement) -> R<()> {
+    unsafe {
+        if let Ok(p) = el.GetCurrentPatternAs::<IUIAutomationInvokePattern>(UIA_InvokePatternId) {
+            return p.Invoke().map_err(e);
+        }
+        el.GetCurrentPatternAs::<IUIAutomationExpandCollapsePattern>(UIA_ExpandCollapsePatternId).and_then(|p| p.Expand()).map_err(e)
     }
 }
 
@@ -162,6 +172,9 @@ fn control_type_name(ct: UIA_CONTROLTYPE_ID) -> &'static str {
         UIA_SliderControlTypeId => "Slider",
         UIA_SpinnerControlTypeId => "Spinner",
         UIA_ProgressBarControlTypeId => "ProgressBar",
+        UIA_MenuControlTypeId => "Menu",
+        UIA_MenuBarControlTypeId => "MenuBar",
+        UIA_MenuItemControlTypeId => "MenuItem",
         _ => "element",
     }
 }
@@ -212,11 +225,11 @@ pub fn run(ctx: &egui::Context, shared: &Arc<Mutex<Shared>>, title: &str) -> Vec
         "P1",
         "a Bisque Button is a UIA Button: named, focusable, invokable",
         (|| {
-            let b = c.find("Settings", UIA_ButtonControlTypeId)?;
+            let b = c.find("Cut", UIA_ButtonControlTypeId)?;
             let focusable = unsafe { b.CurrentIsKeyboardFocusable().map_err(e)?.as_bool() };
             let invoke = unsafe { b.GetCurrentPatternAs::<IUIAutomationInvokePattern>(UIA_InvokePatternId).is_ok() };
             if focusable && invoke {
-                Ok("Button \"Settings\", IsKeyboardFocusable, Invoke pattern".into())
+                Ok("Button \"Cut\", IsKeyboardFocusable, Invoke pattern".into())
             } else {
                 Err(format!("focusable={focusable} invoke={invoke}"))
             }
@@ -581,6 +594,130 @@ pub fn run(ctx: &egui::Context, shared: &Arc<Mutex<Shared>>, title: &str) -> Vec
             c.wait_state("toast closed", |s| s.toasts == 0)?;
             c.gone("Notifications", UIA_GroupControlTypeId)?;
             Ok("Group \"Notifications\" > Window \"Welcome back\" (dialog); Dismiss closes it".into())
+        })(),
+    );
+
+    // Phase 2, group 5 (0020, 0022, 0023, 0026).
+    let expand_state = |el: &IUIAutomationElement| -> R<ExpandCollapseState> {
+        let ec = unsafe { el.GetCurrentPatternAs::<IUIAutomationExpandCollapsePattern>(UIA_ExpandCollapsePatternId).map_err(e)? };
+        unsafe { ec.CurrentExpandCollapseState().map_err(e) }
+    };
+    let haspopup_menu = |el: &IUIAutomationElement| -> R<()> {
+        let aria = string_prop(el, UIA_AriaPropertiesPropertyId);
+        if aria.contains("haspopup=menu") {
+            Ok(())
+        } else {
+            Err(format!("AriaProperties {aria:?}, expected haspopup=menu"))
+        }
+    };
+
+    check(
+        "P22",
+        "a MenuButton: haspopup=menu; Expand opens a UIA Menu of MenuItems, Expanded; choosing closes it",
+        (|| {
+            let t = c.find("Actions", UIA_ButtonControlTypeId)?;
+            haspopup_menu(&t)?;
+            let closed = expand_state(&t)?;
+            activate(&t)?;
+            let menu = c.find("Actions", UIA_MenuControlTypeId)?;
+            let role = string_prop(&menu, UIA_AriaRolePropertyId);
+            c.wait_focus("Duplicate")?;
+            let open = expand_state(&t)?;
+            let first = c.find("Duplicate", UIA_MenuItemControlTypeId)?;
+            let (pos, size) = (int_prop(&first, UIA_PositionInSetPropertyId), int_prop(&first, UIA_SizeOfSetPropertyId));
+            activate(&first)?;
+            c.wait_state("Duplicate chosen", |s| s.chosen == ["Duplicate"])?;
+            c.gone("Actions", UIA_MenuControlTypeId)?;
+            c.wait_focus("Actions")?;
+            if role != "menu" || closed != ExpandCollapseState_Collapsed || open != ExpandCollapseState_Expanded || (pos, size) != (Some(1), Some(3)) {
+                return Err(format!("role {role:?}, closed {closed:?}, open {open:?}, first {pos:?} of {size:?}"));
+            }
+            Ok("haspopup=menu; Collapsed -> Expand() -> Menu, Expanded, focus on item 1 of 3; Invoke chooses, closes, focus back".into())
+        })(),
+    );
+
+    check(
+        "P23",
+        "a checkbox menu item has role menuitemcheckbox and the Toggle pattern",
+        (|| {
+            activate(&c.find("Actions", UIA_ButtonControlTypeId)?)?;
+            c.wait_focus("Duplicate")?;
+            let w = c.find("Word wrap", UIA_CheckBoxControlTypeId)?;
+            let role = string_prop(&w, UIA_AriaRolePropertyId);
+            let t = unsafe { w.GetCurrentPatternAs::<IUIAutomationTogglePattern>(UIA_TogglePatternId).map_err(e)? };
+            let before = unsafe { t.CurrentToggleState().map_err(e)? };
+            unsafe { t.Toggle().map_err(e)? };
+            c.wait_state("word wrap on", |s| s.word_wrap)?;
+            c.gone("Actions", UIA_MenuControlTypeId)?;
+            if role != "menuitemcheckbox" || before != ToggleState_Off {
+                return Err(format!("role {role:?}, starts {before:?}"));
+            }
+            Ok("menuitemcheckbox, Off -> Toggle() -> app on, menu closed".into())
+        })(),
+    );
+
+    check(
+        "P24",
+        "a submenu item: haspopup=menu, ExpandCollapse; Expand opens its Menu; choosing closes both",
+        (|| {
+            activate(&c.find("Actions", UIA_ButtonControlTypeId)?)?;
+            let share = c.find("Share", UIA_MenuItemControlTypeId)?;
+            haspopup_menu(&share)?;
+            let closed = expand_state(&share)?;
+            activate(&share)?;
+            c.find("Share", UIA_MenuControlTypeId)?;
+            c.wait_focus("Email")?;
+            let open = expand_state(&share)?;
+            activate(&c.find("Email", UIA_MenuItemControlTypeId)?)?;
+            c.wait_state("Email chosen", |s| s.chosen.last() == Some(&"Email"))?;
+            c.gone("Share", UIA_MenuControlTypeId)?;
+            c.gone("Actions", UIA_MenuControlTypeId)?;
+            if closed != ExpandCollapseState_Collapsed || open != ExpandCollapseState_Expanded {
+                return Err(format!("closed {closed:?}, open {open:?}"));
+            }
+            Ok("haspopup=menu; Collapsed -> Expand() -> Menu \"Share\", Expanded; Email closes both".into())
+        })(),
+    );
+
+    check(
+        "P25",
+        "a ContextMenu: Shift+F10 on its target, focused through UIA, opens a UIA Menu",
+        (|| {
+            // AccessKit's Windows adapter doesn't implement ShowContextMenu, so on Windows the
+            // keys are the way in: focus the target as a screen reader does, then press them.
+            let t = c.find("Canvas", UIA_ButtonControlTypeId)?;
+            unsafe { t.SetFocus().map_err(e)? };
+            c.wait_focus("Canvas")?;
+            c.shared.lock().unwrap().press_context_key = true;
+            c.find("Canvas actions", UIA_MenuControlTypeId)?;
+            c.wait_focus("Paste")?;
+            activate(&c.find("Paste", UIA_MenuItemControlTypeId)?)?;
+            c.wait_state("Paste chosen", |s| s.chosen.last() == Some(&"Paste"))?;
+            c.gone("Canvas actions", UIA_MenuControlTypeId)?;
+            Ok("SetFocus(), Shift+F10 -> Menu \"Canvas actions\", focus on Paste; Invoke chooses".into())
+        })(),
+    );
+
+    check(
+        "P26",
+        "a Menubar is a UIA MenuBar of MenuItems that open Menus",
+        (|| {
+            let bar = c.find("App", UIA_MenuBarControlTypeId)?;
+            let role = string_prop(&bar, UIA_AriaRolePropertyId);
+            let file = c.find("File", UIA_MenuItemControlTypeId)?;
+            haspopup_menu(&file)?;
+            let closed = expand_state(&file)?;
+            activate(&file)?;
+            c.find("File", UIA_MenuControlTypeId)?;
+            c.wait_focus("Quit")?;
+            let open = expand_state(&file)?;
+            activate(&c.find("Quit", UIA_MenuItemControlTypeId)?)?;
+            c.wait_state("Quit chosen", |s| s.chosen.last() == Some(&"Quit"))?;
+            c.wait_focus("File")?;
+            if role != "menubar" || closed != ExpandCollapseState_Collapsed || open != ExpandCollapseState_Expanded {
+                return Err(format!("role {role:?}, closed {closed:?}, open {open:?}"));
+            }
+            Ok("MenuBar (menubar); File: haspopup=menu, Expanded while open; Quit closes it, focus back".into())
         })(),
     );
 

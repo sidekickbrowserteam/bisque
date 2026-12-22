@@ -4,7 +4,7 @@
 
 use std::collections::HashMap;
 
-use bisque_test::User;
+use bisque_test::{assert_snapshot, User};
 use bisque_ui::core::layer::DismissReason;
 use bisque_ui::{Button, MenuButton, MenuItemState, PointerType};
 use egui::accesskit::{Action, HasPopup, Role, Toggled};
@@ -530,6 +530,34 @@ fn the_screen_reader_hears_the_menu_and_each_item() {
     u.key(Key::ArrowUp);
     let spoken = u.spoken().join(" | ");
     assert!(spoken.contains("Large") && spoken.contains("radio menu item"), "{spoken}");
+}
+
+#[test]
+fn apg_menu_button_session() {
+    let mut u = user(S::default());
+    u.tab_to("Edit");
+    u.spoken();
+    u.key(Key::ArrowDown);
+    u.key(Key::ArrowDown);
+    u.key(Key::ArrowDown);
+    u.key(Key::Space);
+    assert_eq!(u.sr().last(), Some("checked"), "Space on a checkbox item changes it in place");
+    for _ in 0..3 {
+        u.key(Key::ArrowDown);
+    }
+    u.type_text("s");
+    u.key(Key::Enter);
+    u.settle();
+    assert_eq!(u.focused().as_deref(), Some("Edit"));
+    assert_eq!(u.state().zoom, "small");
+    assert_snapshot!("sr_menu", u.sr().log().join("\n"));
+}
+
+#[test]
+fn tree_of_an_open_menu() {
+    let mut u = user(S::default());
+    open_with(&mut u, Key::Enter);
+    assert_snapshot!("tree_menu_open", bisque_test::tree(&u.root().accesskit_node()));
 }
 
 // --- battle -----------------------------------------------------------------------------------

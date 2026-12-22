@@ -73,6 +73,27 @@ pub(crate) fn a11y(ctx: &egui::Context, id: egui::Id, write: impl FnOnce(&mut eg
     ctx.accesskit_node_builder(id, write);
 }
 
+/// An assistive technology asks for the other state of something that expands: Expand while
+/// closed, Collapse while open. Anything that writes `expanded` must handle it: Windows offers
+/// no Invoke on such a node, so this is the only way a screen reader there can open it (0026).
+pub(crate) fn expand_requested(ctx: &egui::Context, id: egui::Id, open: bool) -> bool {
+    let at = AtActions::read(ctx, id);
+    if open {
+        at.collapse
+    } else {
+        at.expand
+    }
+}
+
+/// Write `expanded` and offer the action that changes it.
+pub(crate) fn write_expanded(n: &mut egui::accesskit::Node, open: bool, enabled: bool) {
+    use egui::accesskit::Action;
+    n.set_expanded(open);
+    if enabled {
+        n.add_action(if open { Action::Collapse } else { Action::Expand });
+    }
+}
+
 /// AccessKit bounds from an egui rectangle (egui stores bounds in points, as egui itself does).
 pub(crate) fn bounds(rect: egui::Rect) -> egui::accesskit::Rect {
     egui::accesskit::Rect { x0: rect.min.x.into(), y0: rect.min.y.into(), x1: rect.max.x.into(), y1: rect.max.y.into() }

@@ -3,8 +3,9 @@
 //! - `check`: fmt, clippy (warnings are errors), every test, docs (warnings are errors), and
 //!   the docs' own consistency: every test the test matrix and standards name exists, and
 //!   every change record has its sections. `check --full` also runs the mutants.
-//! - `mutants [--group G] [--name TEXT] [--list]`: plant each bug from `xtask/mutants.txt`,
-//!   run its group's tests, and require a failure. Stale mutants (code not found) fail too.
+//! - `mutants [--group G] [--name TEXT] [--list] [--jobs N | --shard I/N]`: plant each bug from `xtask/mutants.txt`,
+//!   run its group's tests, and require a failure. Stale mutants (code not found) fail too. `--jobs N` splits them over N
+//!   private copies of the workspace (`target/mutants/`) running at once; `check --full` does so.
 //!
 //! Run it inside the MSVC environment: `vc cargo xtask check`.
 
@@ -15,7 +16,7 @@ use std::process::{Command, ExitCode};
 use std::time::Instant;
 
 fn usage() -> ExitCode {
-    eprintln!("usage: cargo xtask check [--full] | mutants [--group G] [--name TEXT] [--list]");
+    eprintln!("usage: cargo xtask check [--full] | mutants [--group G] [--name TEXT] [--list] [--jobs N | --shard I/N]");
     ExitCode::from(2)
 }
 
@@ -34,6 +35,9 @@ pub fn cargo(args: &[&str], env: &[(&str, &str)]) -> bool {
 pub fn root() -> std::path::PathBuf {
     std::path::Path::new(env!("CARGO_MANIFEST_DIR")).parent().expect("xtask sits in the workspace").to_path_buf()
 }
+
+/// Copies `check --full` runs the mutants in at once: each needs about 4 threads and 1.5 GB.
+const FULL_JOBS: usize = 3;
 
 fn check(full: bool) -> ExitCode {
     let mut results: Vec<(&str, bool, f32)> = Vec::new();
@@ -54,14 +58,14 @@ fn check(full: bool) -> ExitCode {
         problems.is_empty()
     });
     if full {
-        step("mutants", &mut || mutants::run(&mutants::Filter::default()));
+        step("mutants", &mut || mutants::run_parallel(&mutants::Filter::default(), FULL_JOBS));
     }
     eprintln!("\n--- check ---");
     for (name, ok, secs) in &results {
         eprintln!("{} {name:<18} {secs:>7.1} s", if *ok { "ok  " } else { "FAIL" });
     }
     if !full {
-        eprintln!("(mutants skipped: `cargo xtask check --full` runs them, about an hour)");
+        eprintln!("(mutants skipped: `cargo xtask check --full` runs them)");
     }
     if results.iter().all(|(_, ok, _)| *ok) {
         ExitCode::SUCCESS
@@ -80,16 +84,26 @@ fn main() -> ExitCode {
         },
         Some("mutants") => {
             let mut filter = mutants::Filter::default();
+            let mut jobs = 1;
             let mut rest = args[1..].iter();
             while let Some(a) = rest.next() {
                 match a.as_str() {
                     "--group" => filter.group = rest.next().cloned(),
                     "--name" => filter.name = rest.next().cloned(),
                     "--list" => filter.list = true,
+                    "--jobs" => match rest.next().and_then(|n| n.parse().ok()).filter(|n| (1..=16).contains(n)) {
+                        Some(n) => jobs = n,
+                        None => return usage(),
+                    },
+                    "--shard" => match rest.next().and_then(|s| mutants::parse_shard(s)) {
+                        Some(s) => filter.shard = Some(s),
+                        None => return usage(),
+                    },
                     _ => return usage(),
                 }
             }
-            if mutants::run(&filter) {
+            let ok = if jobs > 1 && !filter.list { mutants::run_parallel(&filter, jobs) } else { mutants::run(&filter) };
+            if ok {
                 ExitCode::SUCCESS
             } else {
                 ExitCode::FAILURE

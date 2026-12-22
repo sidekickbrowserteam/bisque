@@ -1,0 +1,15 @@
+Button "File" [collapsed]
+  Label value="File"
+Button "Canvas"
+  Label value="Canvas"
+Button "After"
+  Label value="After"
+Menu "Canvas actions"
+  MenuItem "Cut" (1 of 3)
+    Label value="Cut"
+  MenuItem "Paste" (2 of 3)
+    Label value="Paste"
+  MenuItem "Arrange" [collapsed] (3 of 3)
+    Label value="Arrange >"
+Status [live]
+Alert [live]

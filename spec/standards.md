@@ -20,7 +20,7 @@ it. Test IDs are rows in `spec/test-matrix.md`.
 | SC | Requirement | Status | Where / tests |
 |---|---|---|---|
 | 1.3.1 Info and Relationships | Roles, names, states and relations in the tree (`controls`, `active_descendant`, `described_by`, position in set) | ✅ | A11y builder (U1–U5); lint on every battle-test frame; C15, C21, O7, O27 |
-| 1.4.13 Content on Hover or Focus | Dismissable (Escape), hoverable, persistent | ✅ core / 🔜 Tooltip widget | H12, H13 |
+| 1.4.13 Content on Hover or Focus | Dismissable (Escape), hoverable, persistent | ✅ | H12, H13; matrix "Tooltip" (0018) |
 | 2.1.1 Keyboard | Everything works by keyboard | ✅ | P*, C*, O1–O3, O17 |
 | 2.1.2 No Keyboard Trap | Escape and Tab leave every non-modal layer; a modal releases on close | ✅ | O3, O9, O17, O23 (storms: never stuck) |
 | 2.4.3 Focus Order | Focus moves into overlays, wraps in a modal, returns to the trigger; a popover sits after its trigger in Tab order | ✅ | O1, O2, O3, O13, O17, O29–O33 |
@@ -42,6 +42,7 @@ it. Test IDs are rows in `spec/test-matrix.md`.
 | `aria-activedescendant` refers to an existing, enabled descendant | ✅ | lint, C21 |
 | `aria-controls` refers to existing nodes | ✅ | lint |
 | Live regions are not hidden | ✅ | lint (LT4) |
+| `aria-expanded` things offer Expand / Collapse (Windows gives them no Invoke) | ✅ | lint (LT12), AE1–AE7 |
 | Inert content takes no AT actions (`aria-modal` / `inert`) | ✅ | O26, O38 (click, focus, increment are dropped) |
 
 ## APG: Dialog (Modal)
@@ -85,14 +86,59 @@ it. Test IDs are rows in `spec/test-matrix.md`.
 | The option count is announced, translated, with correct plurals | ✅ | L8 |
 | `aria-selected` on the highlighted option | ⚠️ we mark the chosen value (React Aria does the same); the highlight is announced through `aria-activedescendant` | — |
 
-## APG: Tooltip, Menu, Tabs, Slider (Phase 2)
+## APG: Menu Button
 
-| Requirement | Status | Ready in |
+| Requirement | Status | Tests |
 |---|---|---|
-| Tooltip: `role=tooltip`, the trigger is `described_by` it, opens on focus without delay, Escape closes it, closes on blur, doesn't reopen when the window gets focus back | 🔜 | core: hover intent, DelayGroup, Escape on the top layer (H*, X5) |
-| Menu: submenu opens with `inline_end` (Right, or Left in RTL) and closes with `inline_start`; Escape closes one level; Tab closes all | 🔜 | L4 (`inline_end`), O9, O17 |
-| Tabs, Toolbar, RadioGroup: Left/Right swap in RTL | 🔜 | L4 |
-| Slider: Left/Right swap in RTL; Home/End and PageUp/PageDown never swap | 🔜 | L4, L13 |
+| `role=button`, `aria-haspopup=menu`, `aria-expanded` | ✅ | MN1 |
+| `aria-controls` on the button | ⚠️ only while open (optional in the APG; it never points at a missing node) | MN1, lint |
+| Enter, Space: open, focus the first item | ✅ | `apg_menu_button_session`, MB1 |
+| Down (optional): open on the first item; Up (optional): on the last | ✅ | MB1 |
+| The menu is labelled by its button | ✅ | MN1, `tree_of_an_open_menu` |
+| An assistive technology can open and close it: Click, Expand, Collapse | ✅ | AE1, P22 |
+
+## APG: Menu, submenus
+
+| Requirement | Status | Tests |
+|---|---|---|
+| Roles `menu`, `menuitem`, `menuitemcheckbox`, `menuitemradio` (in a named `group`), `separator` | ✅ | `tree_of_an_open_menu` |
+| `aria-checked` on checkbox and radio items | ✅ | MN8, `apg_menu_button_session` |
+| `aria-disabled` items stay in the tree | ⚠️ arrows skip them (React Aria, Radix); the APG lets them take focus | `tree_of_an_open_menu`, MB1 |
+| Down, Up (wrapping), Home, End; a printable character | ✅ | MB1, MB2 |
+| Enter chooses and closes; Space on a checkbox or radio item changes it and stays open | ✅ | MN7, MN8 |
+| A parent item: `aria-haspopup=menu`, `aria-expanded` | ✅ | SM1, P24 |
+| Right, Enter, Space open a submenu on its first item; Left, Escape close it and focus its item; mirrored in RTL | ✅ | SM3, SM4, SM7 |
+| Escape closes one level; Tab closes every menu | ✅ | SM14, MN15 |
+| Focus returns to what opened it | ✅ | MN7, SM5, AE2 |
+| Position and set size on each item, per menu | ✅ | SM16 |
+
+## Context menu (no APG pattern: Radix, React Aria, platform conventions)
+
+| Requirement | Status | Tests |
+|---|---|---|
+| Right-click, at the pointer | ✅ | CX1 |
+| Shift+F10 and the Menu key, on the first item; Escape gives focus back (WCAG 2.1.1) | ✅ | CX2 |
+| A long press opens it; lifting the finger neither chooses nor closes; a tap or drag doesn't open it | ✅ | CX7–CX10 |
+| `ShowContextMenu` is offered to assistive technology | ⚠️ met in the tree; AccessKit's Windows adapter doesn't pass it on, so there the keys are the way in | CX3, P25 |
+
+## APG: Menubar
+
+| Requirement | Status | Tests |
+|---|---|---|
+| `role=menubar`, named, horizontal; items are `menuitem` with `aria-haspopup=menu` and `aria-expanded` | ✅ | MBR1, P26 |
+| One Tab stop; Left, Right (wrapping, mirrored in RTL), Home, End | ✅ | MBR13, MBB1 |
+| Down, Enter, Space open on the first item; Up on the last | ✅ | `apg_menubar_session`, MBB1 |
+| Left / Right inside a menu open the neighbouring one; Right on a parent item opens its submenu | ✅ | MBR5, MBR6 |
+| Escape closes and focuses the bar item | ✅ | MBR7 |
+| Bar items carry position and set size | ⚠️ not set: optional when every item is in the tree (ARIA 1.2) | — |
+
+## APG: Tooltip, Tabs, Toolbar, Radio Group, Slider
+
+| Requirement | Status | Tests |
+|---|---|---|
+| Tooltip: `role=tooltip`, `described_by`, opens on focus at once, Escape and blur close it, doesn't reopen on window focus | ✅ | matrix "Tooltip" (0018) |
+| Tabs, Toolbar, RadioGroup: Left/Right swap in RTL | ✅ | matrix "Tabs", "Toolbar", "RadioGroup" (0015, 0016) |
+| Slider: Left/Right swap in RTL; Home/End and PageUp/PageDown never swap | ✅ | matrix "Slider" (0017) |
 
 ## Behaviour from the battle-tested libraries
 
@@ -123,8 +169,9 @@ ARIA-AT asserts what a screen reader conveys for each APG pattern: role, name, s
 - the popover: SS3
 - the checkbox: SS4
 - the combobox: SS5
+- menus, submenus, context menus, the menubar: MS1–MS4
 
-The next hop is the platform. `bisque-probe` (rows P0–P8) checks what Windows UI Automation exposes: control types, ARIA roles, toggle, expand and modal state, live settings, descriptions, focus, and inertness under a modal, driven through UIA patterns as a screen reader would. AT-SPI (Linux) and NSAccessibility (macOS) probes come later.
+The next hop is the platform. `bisque-probe` (rows P0–P26) checks what Windows UI Automation exposes: control types, ARIA roles, toggle, expand and modal state, live settings, descriptions, focus, and inertness under a modal, driven through UIA patterns as a screen reader would. AT-SPI (Linux) and NSAccessibility (macOS) probes come later.
 
 The virtual screen reader is not a real screen reader. The platform adapters and each reader's verbosity settings are outside it, so the manual NVDA/Narrator pass in `SPIKE.md` stays.
 

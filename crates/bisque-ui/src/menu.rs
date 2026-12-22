@@ -286,6 +286,13 @@ fn run_menu<R>(ctx: &Context, id: Id, m: &mut Mem, open: &mut bool, spec: Spec<'
     Ran { out, close, back }
 }
 
+/// How a menu's trigger was activated, other than by a mouse press (which acts on the way down):
+/// its key, a tap, or a screen reader's click, expand or collapse.
+fn opened_by(ctx: &Context, id: Id, activated: Option<PointerType>, open: bool) -> Option<PointerType> {
+    let pressed = activated.filter(|p| !matches!(p, PointerType::Mouse | PointerType::Pen));
+    pressed.or_else(|| crate::expand_requested(ctx, id, open).then_some(PointerType::Virtual))
+}
+
 /// Down/Up while focus is "home" (the trigger, a context menu's target) and the menu is open:
 /// move into it.
 fn home_keys(ctx: &Context, m: &mut Mem, open: &mut bool) {
@@ -370,7 +377,7 @@ impl MenuButton {
                 open = !open;
                 m.pending = open.then_some(FocusStrategy::None);
                 m.armed = open;
-            } else if let Some(how) = shown.activated.filter(|p| !matches!(p, PointerType::Mouse | PointerType::Pen)) {
+            } else if let Some(how) = opened_by(&ctx, id, shown.activated, open) {
                 open = !open;
                 m.pending = open.then_some(FocusStrategy::for_pointer(how));
             }
@@ -412,7 +419,7 @@ impl MenuButton {
         let controls = ran.out.node_id.filter(|_| open);
         crate::a11y(&ctx, id, |n| {
             n.set_has_popup(accesskit::HasPopup::Menu);
-            n.set_expanded(open);
+            crate::write_expanded(n, open, enabled);
             if let Some(c) = controls {
                 n.push_controlled(c.accesskit_id());
             }
@@ -478,7 +485,7 @@ impl ContextMenu {
             let right_click = right_click.filter(|p| on_target(*p));
             let long_press = if target.long_touched() { ctx.input(|i| i.pointer.interact_pos()) } else { None };
             let key = target.has_focus() && ctx.input_mut(|i| i.consume_key(Modifiers::SHIFT, Key::F10) || i.consume_key(Modifiers::NONE, Key::Menu));
-            let at_action = ctx.input(|i| i.has_accesskit_action_request(target.id, accesskit::Action::ShowContextMenu));
+            let at_action = crate::AtActions::read(&ctx, target.id).show_context_menu;
             if let Some(pos) = right_click.or(long_press) {
                 open = true;
                 m.anchor = Some(Rect::from_min_size(pos, Vec2::ZERO));
@@ -727,7 +734,7 @@ impl MenubarParts {
                 open = !open;
                 m.pending = open.then_some(FocusStrategy::None);
                 self.mem.armed = open;
-            } else if let Some(how) = shown.activated.filter(|p| !matches!(p, PointerType::Mouse | PointerType::Pen)) {
+            } else if let Some(how) = opened_by(&ctx, id, shown.activated, open) {
                 open = !open;
                 m.pending = open.then_some(FocusStrategy::for_pointer(how));
             } else if over && moved && !touch && !open && self.mem.open.is_some() {
@@ -794,7 +801,7 @@ impl MenubarParts {
         let controls = ran.out.node_id.filter(|_| open);
         crate::a11y(&ctx, id, |n| {
             n.set_has_popup(accesskit::HasPopup::Menu);
-            n.set_expanded(open);
+            crate::write_expanded(n, open, enabled);
             if let Some(c) = controls {
                 n.push_controlled(c.accesskit_id());
             }
@@ -947,9 +954,14 @@ impl MenuParts {
 
         let mut open = m.open;
         if enabled {
-            if let Some(how) = shown.activated {
+            let asked = crate::expand_requested(&ctx, item_id, was_open);
+            if let Some(how) = shown.activated.or((asked && !was_open).then_some(PointerType::Virtual)) {
                 // Enter, Space, a click: open (not choose). A click leaves focus on the item.
                 open = true;
+                if !response.has_focus() {
+                    // A screen reader can open it from anywhere: closing it comes back here.
+                    response.request_focus();
+                }
                 m.pending = Some(FocusStrategy::for_pointer(how));
                 hover.set_open(&ctx, true);
             }
@@ -978,6 +990,10 @@ impl MenuParts {
                 } else {
                     open = false;
                 }
+            }
+            if asked && was_open {
+                open = false;
+                hover.set_open(&ctx, false);
             }
             self.traversing |= h.traversing && open;
         } else {
@@ -1021,7 +1037,7 @@ impl MenuParts {
         let controls = ran.out.node_id.filter(|_| open);
         crate::a11y(&ctx, item_id, |n| {
             n.set_has_popup(accesskit::HasPopup::Menu);
-            n.set_expanded(open);
+            crate::write_expanded(n, open, enabled);
             if let Some(c) = controls {
                 n.push_controlled(c.accesskit_id());
             }

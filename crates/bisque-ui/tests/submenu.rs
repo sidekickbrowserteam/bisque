@@ -2,7 +2,7 @@
 //! `DropdownMenu.Sub` and `ContextMenu`, React Aria `SubmenuTrigger` and `useMenuTrigger` with
 //! `trigger="longPress"`, Floating UI `safePolygon`, plus battle tests.
 
-use bisque_test::User;
+use bisque_test::{assert_snapshot, User};
 use bisque_ui::core::locale::Direction;
 use bisque_ui::{Button, ContextMenu, Locale, MenuButton, MenuParts, PointerType};
 use egui::accesskit::{Action, HasPopup, Role};
@@ -513,6 +513,139 @@ fn a_context_menu_has_submenus_too() {
     assert_eq!(chosen(&u), ["Bring to front"]);
     assert!(menus(&u).is_empty());
     assert_eq!(u.focused().as_deref(), Some("Canvas"));
+}
+
+// --- what is heard ----------------------------------------------------------------------------
+
+#[test]
+fn apg_submenu_session() {
+    let mut u = user(S::default());
+    u.tab_to("File");
+    u.spoken();
+    u.key(Key::Enter);
+    u.key(Key::ArrowDown);
+    u.key(Key::ArrowRight);
+    u.key(Key::End);
+    u.key(Key::ArrowUp);
+    u.key(Key::ArrowRight);
+    u.key(Key::ArrowLeft);
+    u.key(Key::Escape);
+    u.key(Key::Escape);
+    u.settle();
+    assert_eq!(u.sr().last(), Some("File, button, collapsed"), "back on the trigger");
+    assert_snapshot!("sr_submenu", u.sr().log().join("\n"));
+}
+
+#[test]
+fn context_menu_session() {
+    let mut u = user(S::default());
+    u.tab_to("Canvas");
+    u.spoken();
+    u.chord(Modifiers::SHIFT, Key::F10);
+    u.key(Key::ArrowDown);
+    u.key(Key::Escape);
+    u.settle();
+    assert_eq!(u.sr().last(), Some("Canvas, button"));
+    assert_snapshot!("sr_context_menu", u.sr().log().join("\n"));
+}
+
+#[test]
+fn tree_of_open_submenus() {
+    let mut u = user(S::default());
+    open_file(&mut u);
+    u.key(Key::ArrowDown);
+    u.key(Key::ArrowRight);
+    u.settle();
+    assert_snapshot!("tree_submenu_open", bisque_test::tree(&u.root().accesskit_node()));
+}
+
+#[test]
+fn tree_of_an_open_context_menu() {
+    let mut u = user(S::default());
+    u.right_click("Canvas");
+    u.settle();
+    assert_snapshot!("tree_context_menu_open", bisque_test::tree(&u.root().accesskit_node()));
+}
+
+// --- long press (React Aria `trigger="longPress"`, Radix ContextMenu on touch) ---------------
+
+/// Hold a finger at `at` for `frames` frames (60 per second; egui's long press is 0.8 s).
+fn hold_finger(u: &mut User<'_, S>, at: Pos2, frames: usize) {
+    u.touch_down(at);
+    u.frames(frames);
+}
+
+#[test]
+fn a_long_press_opens_the_context_menu_under_the_finger_and_lifting_chooses_nothing() {
+    let mut u = user(S::default());
+    let at = u.rect("Canvas").center();
+    hold_finger(&mut u, at, 60);
+    assert_eq!(menus(&u), ["Canvas actions"], "open while the finger is still down");
+    let menu = u.get_by_role(Role::Menu).rect();
+    assert!((menu.left() - at.x).abs() < 4.0 && (menu.top() - at.y).abs() < 6.0, "at the finger: {menu:?} vs {at:?}");
+    assert!(u.state().looks.values().all(|l| !l.highlighted), "nothing is current");
+    u.frames(60);
+    assert_eq!(menus(&u), ["Canvas actions"], "holding on doesn't reopen or close it");
+    u.touch_up(at);
+    u.frames(5);
+    assert_eq!(menus(&u), ["Canvas actions"], "lifting the finger is not a tap outside");
+    assert!(chosen(&u).is_empty(), "and chooses nothing");
+    u.tap("Paste");
+    u.settle();
+    assert_eq!(chosen(&u), ["Paste"]);
+    assert_eq!(u.state().chosen[0].1, PointerType::Touch);
+    assert!(menus(&u).is_empty());
+}
+
+#[test]
+fn a_tap_or_a_finger_that_moves_away_opens_no_context_menu() {
+    let mut u = user(S::default());
+    let canvas = u.rect("Canvas");
+    u.tap_at(canvas.center());
+    u.frames(60);
+    assert!(menus(&u).is_empty(), "a tap is a click");
+    // A scroll or a drag: it moves before the time is up.
+    u.touch_down(canvas.center());
+    u.frames(10);
+    u.harness().event(Event::PointerMoved(canvas.center() + egui::vec2(25.0, 0.0)));
+    u.frames(80);
+    u.touch_up(canvas.center() + egui::vec2(25.0, 0.0));
+    assert!(menus(&u).is_empty(), "a drag isn't a long press");
+    // Elsewhere, and disabled.
+    hold_finger(&mut u, Pos2::new(790.0, 490.0), 80);
+    u.touch_up(Pos2::new(790.0, 490.0));
+    assert!(menus(&u).is_empty());
+    let mut u = user(S { context_disabled: true, ..S::default() });
+    hold_finger(&mut u, canvas.center(), 80);
+    u.touch_up(canvas.center());
+    assert!(menus(&u).is_empty(), "disabled");
+}
+
+#[test]
+fn a_long_press_menu_closes_on_a_tap_outside_and_opens_again() {
+    let mut u = user(S::default());
+    let at = u.rect("Canvas").center();
+    for round in 0..5 {
+        hold_finger(&mut u, at, 60);
+        u.touch_up(at);
+        u.settle();
+        assert_eq!(menus(&u), ["Canvas actions"], "round {round}");
+        u.tap_at(Pos2::new(790.0, 490.0));
+        u.settle();
+        assert!(menus(&u).is_empty(), "round {round}");
+    }
+    assert!(chosen(&u).is_empty());
+}
+
+#[test]
+fn a_long_mouse_press_is_not_a_long_press() {
+    let mut u = user(S::default());
+    let at = u.rect("Canvas").center();
+    u.press_at(at, PointerButton::Primary);
+    u.frames(80);
+    assert!(menus(&u).is_empty(), "a mouse has a second button");
+    u.release_at(at, PointerButton::Primary);
+    assert!(menus(&u).is_empty());
 }
 
 // --- battle -------------------------------------------------------------------------------

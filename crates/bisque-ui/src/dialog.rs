@@ -203,6 +203,12 @@ impl<'a> Dialog<'a> {
     /// Show it (every frame, open or not).
     pub fn show<R>(self, ctx: &Context, content: impl FnOnce(&mut Ui, &mut DialogParts) -> R) -> DialogOutput<R> {
         let Self { kind, key, open, label, trigger, anchor, modal, animation, initial_focus, final_focus, prevent } = self;
+        // A screen reader's Expand or Collapse on the trigger (Windows offers no Invoke on
+        // something that expands, so the button's own press never sees it).
+        let trigger_enabled = trigger.as_ref().is_some_and(|t| t.enabled());
+        if trigger.as_ref().is_some_and(|t| trigger_enabled && crate::expand_requested(ctx, t.id, *open)) {
+            *open = !*open;
+        }
         let cancel_key = key.with("cancel");
         let remembered_cancel: Option<Id> = ctx.data(|d| d.get_temp(cancel_key));
         let mut overlay = match kind {
@@ -288,7 +294,7 @@ impl<'a> Dialog<'a> {
             let controls = out.node_id.filter(|_| is_open);
             crate::a11y(ctx, t.id, |n| {
                 n.set_has_popup(accesskit::HasPopup::Dialog);
-                n.set_expanded(is_open);
+                crate::write_expanded(n, is_open, trigger_enabled);
                 if let Some(c) = controls {
                     n.push_controlled(c.accesskit_id());
                 }

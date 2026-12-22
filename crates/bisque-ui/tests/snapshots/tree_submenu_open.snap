@@ -1,0 +1,30 @@
+Button "File" [expanded]
+  Label value="File"
+Button "Canvas"
+  Label value="Canvas"
+Button "After"
+  Label value="After"
+Menu "File"
+  MenuItem "New" (1 of 5)
+    Label value="New"
+  MenuItem "Share" [expanded] (2 of 5)
+    Label value="Share >"
+  MenuItem "Rename" (3 of 5)
+    Label value="Rename"
+  MenuItem "Duplicate" (4 of 5)
+    Label value="Duplicate"
+  MenuItem "Delete" (5 of 5)
+    Label value="Delete"
+Menu "Share"
+  MenuItem "Email" [focused] (1 of 5)
+    Label value="Email"
+  MenuItem "Messages" (2 of 5)
+    Label value="Messages"
+  MenuItem "Airdrop" (3 of 5)
+    Label value="Airdrop"
+  MenuItem "More" [collapsed] (4 of 5)
+    Label value="More >"
+  MenuItem "Copy link" (5 of 5)
+    Label value="Copy link"
+Status [live]
+Alert [live]
