@@ -20,6 +20,7 @@ struct S {
     items: Vec<Item<usize>>,
     selected: Option<usize>,
     presses: Vec<PointerType>,
+    press_count: usize,
     button: ButtonState,
     checked: bool,
     toggles: usize,
@@ -39,6 +40,7 @@ fn harness(n: usize) -> Harness<'static, S> {
             });
             s.button = out.inner;
             s.presses.extend(out.pressed);
+            s.press_count += out.presses;
             let out = Checkbox::new(&mut s.checked, "Subscribe").show(ui, |ui, st| {
                 ui.label("Subscribe");
                 st.pressed
@@ -65,6 +67,17 @@ fn down(h: &Harness<'_, S>, pos: Pos2) {
 
 fn up(h: &Harness<'_, S>, pos: Pos2) {
     h.event(Event::PointerButton { pos, button: PointerButton::Primary, pressed: false, modifiers: Modifiers::NONE });
+}
+
+/// Deliver `events` in one frame: `step` gives each queued event a frame of its own.
+fn one_frame(h: &mut Harness<'_, S>, events: impl IntoIterator<Item = Event>) {
+    h.input_mut().events.extend(events);
+    h.step();
+    h.run();
+}
+
+fn repeated(key: Key) -> Event {
+    Event::Key { key, physical_key: None, pressed: true, repeat: true, modifiers: Modifiers::NONE }
 }
 
 fn repeat(h: &Harness<'_, S>, key: Key) {
@@ -122,12 +135,58 @@ fn ten_clicks_inside_one_slow_frame_all_count() {
     // A slow frame (e.g. a big layout) delivers many events at once.
     let mut h = harness(10);
     let at = save(&h).center();
-    for _ in 0..10 {
-        down(&h, at);
-        up(&h, at);
-    }
+    down(&h, at);
+    up(&h, at);
     h.run();
-    assert_eq!(h.state().presses.len(), 10);
+    let button = |pressed| Event::PointerButton { pos: at, button: PointerButton::Primary, pressed, modifiers: Modifiers::NONE };
+    one_frame(&mut h, (0..20).map(|i| button(i % 2 == 0)));
+    assert_eq!(h.state().press_count, 11);
+}
+
+#[test]
+fn two_clicks_on_a_checkbox_in_one_slow_frame_cancel_out() {
+    let mut h = harness(10);
+    let at = h.get_by_role(Role::CheckBox).rect().center();
+    down(&h, at);
+    up(&h, at);
+    h.run();
+    let button = |pressed| Event::PointerButton { pos: at, button: PointerButton::Primary, pressed, modifiers: Modifiers::NONE };
+    one_frame(&mut h, [true, false, true, false].map(button));
+    assert_eq!((h.state().checked, h.state().toggles), (true, 1), "still checked");
+    one_frame(&mut h, [true, false, true, false, true, false].map(button));
+    assert_eq!((h.state().checked, h.state().toggles), (false, 2));
+}
+
+#[test]
+fn clicks_in_one_slow_frame_on_a_switch_and_a_disclosure() {
+    use bisque_ui::{Disclosure, Switch};
+    let mut h = Harness::new_ui_state(
+        |ui, (on, open): &mut (bool, bool)| {
+            Switch::new(on, "Wi-Fi").show(ui, |ui, _| ui.label("Wi-Fi"));
+            Disclosure::new("More", open).trigger(ui, |ui, _| drop(ui.label("More"))).panel(ui, |ui| drop(ui.label("Text")));
+        },
+        (false, false),
+    );
+    bisque_ui::install(&h.ctx);
+    h.run();
+    for name in ["Wi-Fi", "More"] {
+        let at = h.get_all_by_label(name).find(|n| matches!(n.accesskit_node().role(), Role::Switch | Role::Button)).unwrap().rect().center();
+        h.event(Event::PointerMoved(at));
+        h.run();
+        let mut clicks = |n: usize| {
+            for i in 0..2 * n {
+                h.input_mut().events.push(Event::PointerButton { pos: at, button: PointerButton::Primary, pressed: i % 2 == 0, modifiers: Modifiers::NONE });
+            }
+            h.step();
+            h.run();
+            if name == "Wi-Fi" {
+                h.state().0
+            } else {
+                h.state().1
+            }
+        };
+        assert_eq!([clicks(1), clicks(2), clicks(3)], [true, true, false], "{name}");
+    }
 }
 
 #[test]
@@ -206,20 +265,11 @@ fn many_repeats_in_one_frame_all_count() {
     let mut h = harness(1000);
     input_focus(&mut h);
     h.key_down(Key::ArrowDown);
-    for _ in 0..40 {
-        repeat(&h, Key::ArrowDown);
-    }
-    h.run();
+    one_frame(&mut h, (0..40).map(|_| repeated(Key::ArrowDown)));
     assert_eq!(active_index(&h), Some(40));
-    for _ in 0..1000 {
-        repeat(&h, Key::ArrowDown);
-    }
-    h.run();
+    one_frame(&mut h, (0..1000).map(|_| repeated(Key::ArrowDown)));
     assert_eq!(active_index(&h), Some(999), "stops at the end (no wrap), never past it");
-    for _ in 0..2000 {
-        repeat(&h, Key::ArrowUp);
-    }
-    h.run();
+    one_frame(&mut h, (0..2000).map(|_| repeated(Key::ArrowUp)));
     assert_eq!(active_index(&h), Some(0));
     lint(&h);
 }

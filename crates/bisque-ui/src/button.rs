@@ -25,6 +25,9 @@ pub struct ButtonOutput<R> {
     pub response: Response,
     /// Activated this frame, and how. Use this, not `response.clicked()`.
     pub pressed: Option<PointerType>,
+    /// How many times this frame: more than one only when a slow frame holds several clicks. For
+    /// a button where each one counts (a stepper).
+    pub presses: usize,
     /// What your content closure returned.
     pub inner: R,
 }
@@ -70,6 +73,6 @@ impl Button {
         let shown = crate::control::show(ui, ("bisque::button", label.clone()), disabled, true, PressConfig::BUTTON, state, content);
         let enabled = !disabled && shown.response.enabled();
         shown.response.widget_info(|| WidgetInfo::labeled(Role::Button, enabled, &label));
-        ButtonOutput { response: shown.response, pressed: shown.activated, inner: shown.inner }
+        ButtonOutput { response: shown.response, pressed: shown.activated, presses: shown.times, inner: shown.inner }
     }
 }

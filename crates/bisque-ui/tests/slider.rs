@@ -650,10 +650,7 @@ fn min_steps_between_thumbs_holds_for_keys_pointer_and_screen_reader() {
 fn a_hundred_presses_in_one_frame_and_fast_clicks() {
     let mut u = user(S::default());
     focus(&mut u, "Volume");
-    for _ in 0..100 {
-        u.harness().event(egui::Event::Key { key: Key::ArrowRight, physical_key: None, pressed: true, repeat: true, modifiers: Modifiers::NONE });
-    }
-    u.settle();
+    u.one_frame((0..100).map(|_| egui::Event::Key { key: Key::ArrowRight, physical_key: None, pressed: true, repeat: true, modifiers: Modifiers::NONE }));
     assert_eq!(value(&u, "Volume"), 100.0);
     // Radix commits per key; we commit once per frame whose keys changed the value.
     let commits = u.state().commits;

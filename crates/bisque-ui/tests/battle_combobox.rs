@@ -219,9 +219,9 @@ fn home_moves_the_caret_not_the_highlight() {
 fn many_characters_in_one_frame_filter_correctly() {
     let mut h = harness(8, |_| {});
     focus(&mut h, 0);
-    for c in ["E", "l", "d"] {
-        h.event(Event::Text(c.into()));
-    }
+    // Not queued with `event`: the harness gives each queued event a frame of its own.
+    h.input_mut().events.extend(["E", "l", "d"].map(|c| Event::Text(c.into())));
+    h.step();
     run(&mut h);
     assert_eq!(text(&h, 0), "Eld");
     let options: Vec<String> = h.get_all_by_role(Role::ListBoxOption).map(|n| n.accesskit_node().label().unwrap_or_default()).collect();

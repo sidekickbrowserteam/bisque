@@ -82,11 +82,12 @@ fn trigger(
             disabled,
             true,
             PressConfig::BUTTON,
-            |c, activated| {
-                if let Some(how) = activated.filter(|_| !*open || can_close) {
-                    *open = !*open;
-                    toggled = Some(how);
+            |c, press| {
+                let before = *open;
+                for _ in 0..press.times {
+                    *open = !*open || !can_close;
                 }
+                toggled = press.activated.filter(|_| *open != before);
                 DisclosureState { open: *open, control: c }
             },
             content,

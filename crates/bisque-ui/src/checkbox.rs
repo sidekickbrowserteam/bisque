@@ -63,12 +63,16 @@ impl<'a> Checkbox<'a> {
     pub fn show<R>(self, ui: &mut Ui, content: impl FnOnce(&mut Ui, &CheckboxState) -> R) -> CheckboxOutput<R> {
         let Checkbox { checked, label, mixed, disabled } = self;
         let mut toggled = None;
-        let state = |c: crate::ControlState, activated: Option<PointerType>| {
+        let state = |c: crate::ControlState, press: crate::press::PressResult| {
             let mut state = if mixed { Checked::Mixed } else { Checked::from(*checked) };
-            if let Some(how) = activated {
+            let before = state;
+            // Each click counts, also when a slow frame holds two.
+            for _ in 0..press.times {
                 state = state.toggled();
+            }
+            if state != before {
                 *checked = state == Checked::True;
-                toggled = Some(how);
+                toggled = press.activated;
             }
             CheckboxState { checked: state, hovered: c.hovered, pressed: c.pressed, focused: c.focused, focus_visible: c.focus_visible, disabled: c.disabled }
         };

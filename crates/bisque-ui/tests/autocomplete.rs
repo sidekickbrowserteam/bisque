@@ -255,7 +255,7 @@ fn escape_closes_the_list_keeps_the_text_and_then_belongs_to_the_app() {
     u.key(Key::Escape);
     assert_eq!((is_open(&u), value(&u), u.state().escapes), (false, "ap", 0), "base_ui: the typed value stays");
     u.key(Key::Escape);
-    assert_eq!((value(&u), u.state().escapes), ("ap", 1));
+    assert_eq!((value(&u), u.state().escapes, u.state().submitted.len()), ("ap", 1, 0), "nor does Escape submit");
 }
 
 #[test]

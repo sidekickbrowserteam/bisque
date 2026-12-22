@@ -454,10 +454,8 @@ fn a_value_that_is_not_an_item_checks_nothing() {
 fn a_hundred_arrow_presses_in_one_frame_land_exactly() {
     let mut u = user(S::default());
     u.tab_to("Small");
-    for _ in 0..100 {
-        u.harness().key_press(Key::ArrowDown);
-    }
-    u.settle();
+    let key = |pressed| egui::Event::Key { key: Key::ArrowDown, physical_key: None, pressed, repeat: false, modifiers: egui::Modifiers::NONE };
+    u.one_frame((0..200).map(|i| key(i % 2 == 0)));
     // 100 steps over 3: 100 % 3 = 1. No press is lost or doubled.
     assert_eq!((u.focused().as_deref(), u.state().value), (Some("Medium"), Some("m")));
     assert_eq!(u.state().changes.last(), Some(&"m"));

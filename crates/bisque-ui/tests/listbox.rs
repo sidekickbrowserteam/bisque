@@ -684,10 +684,9 @@ fn two_lists_with_one_name_and_a_list_in_a_toolbar_stay_apart() {
 #[test]
 fn many_keys_in_one_frame_all_count_in_order() {
     let mut u = on_list(S { multiple: true, ..S::default() });
-    for key in [Key::ArrowDown, Key::Space, Key::ArrowDown, Key::Space, Key::ArrowDown] {
-        u.harness().key_press(key);
-    }
-    u.settle();
+    let key = |key, pressed| Event::Key { key, physical_key: None, pressed, repeat: false, modifiers: Modifiers::NONE };
+    let keys = [Key::ArrowDown, Key::Space, Key::ArrowDown, Key::Space, Key::ArrowDown];
+    u.one_frame(keys.into_iter().flat_map(|k| [key(k, true), key(k, false)]));
     assert_eq!((many(&u), active(&u).as_deref()), (vec![1, 3], Some("Grape")));
 }
 

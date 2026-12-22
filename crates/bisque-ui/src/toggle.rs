@@ -58,10 +58,11 @@ impl Toggle<'_> {
             disabled,
             true,
             PressConfig::BUTTON,
-            |control, activated| {
-                if let Some(how) = activated.filter(|_| !read_only) {
+            |control, press| {
+                // Two clicks in one slow frame cancel out.
+                if !read_only && press.times % 2 == 1 {
                     *on = !*on;
-                    toggled = Some(how);
+                    toggled = press.activated;
                 }
                 ToggleState { on: *on, control, read_only }
             },

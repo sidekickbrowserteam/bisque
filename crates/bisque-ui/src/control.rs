@@ -7,6 +7,8 @@ use bisque_core::press::PressConfig;
 use bisque_core::PointerType;
 use egui::{Response, Sense, Ui, UiBuilder};
 
+use crate::press::PressResult;
+
 /// What a control looks like right now, for painting.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct ControlState {
@@ -25,6 +27,8 @@ pub struct ControlState {
 pub(crate) struct Shown<R> {
     pub response: Response,
     pub activated: Option<PointerType>,
+    /// How many times this frame.
+    pub times: usize,
     pub inner: R,
 }
 
@@ -36,7 +40,7 @@ pub(crate) fn show<S, R>(
     disabled: bool,
     focusable: bool,
     config: PressConfig,
-    state: impl FnOnce(ControlState, Option<PointerType>) -> S,
+    state: impl FnOnce(ControlState, PressResult) -> S,
     content: impl FnOnce(&mut Ui, &S) -> R,
 ) -> Shown<R> {
     let id = stable_id(ui, salt);
@@ -73,7 +77,7 @@ pub(crate) fn show_with_id<S, R>(
     disabled: bool,
     focusable: bool,
     config: PressConfig,
-    state: impl FnOnce(ControlState, Option<PointerType>) -> S,
+    state: impl FnOnce(ControlState, PressResult) -> S,
     content: impl FnOnce(&mut Ui, &S) -> R,
 ) -> Shown<R> {
     show_inner(ui, UiBuilder::new().scope_id(id), disabled, focusable, config, state, content)
@@ -85,7 +89,7 @@ fn show_inner<S, R>(
     disabled: bool,
     focusable: bool,
     config: PressConfig,
-    state: impl FnOnce(ControlState, Option<PointerType>) -> S,
+    state: impl FnOnce(ControlState, PressResult) -> S,
     content: impl FnOnce(&mut Ui, &S) -> R,
 ) -> Shown<R> {
     let disabled = disabled || !ui.is_enabled();
@@ -98,7 +102,7 @@ fn show_inner<S, R>(
     if disabled {
         builder = builder.disabled();
     }
-    let mut activated = None;
+    let mut result = PressResult::default();
     let inner = ui.scope_builder(builder, |ui| {
         if disabled {
             ui.disable();
@@ -108,7 +112,7 @@ fn show_inner<S, R>(
         let response = ui.response();
         crate::press::hold_focus(&response);
         let press = crate::press::drive(&response, config.disabled(disabled));
-        activated = press.activated;
+        result = press;
         let base = ControlState {
             hovered: crate::press::is_over(&response),
             pressed: press.is_pressed,
@@ -116,7 +120,7 @@ fn show_inner<S, R>(
             focus_visible: response.has_focus() && crate::modality::focus_visible(ui.ctx()),
             disabled,
         };
-        let s = state(base, activated);
+        let s = state(base, press);
         content(ui, &s)
     });
     let mut response = inner.response;
@@ -136,8 +140,8 @@ fn show_inner<S, R>(
     }
     let rect = response.rect;
     crate::a11y(&response.ctx, response.id, |n| n.set_bounds(crate::bounds(rect)));
-    if activated.is_some() {
+    if result.activated.is_some() {
         response.mark_changed();
     }
-    Shown { response, activated, inner: inner.inner }
+    Shown { response, activated: result.activated, times: result.times, inner: inner.inner }
 }

@@ -1185,3 +1185,13 @@ Planted bugs: group `phase2-autocomplete` (30).
 | SA22 | Only rows in view are laid out; 10k rows: < 8 ms per frame; valid on every frame; the gallery page | egui, own | `rows_out_of_view_are_not_laid_out`, st `scrolling_ten_thousand_rows_stays_fast`, `a_scroll_area_is_valid_on_every_frame`, `the_scroll_area_page_scrolls_by_keyboard` |
 
 Planted bugs: group `phase2-scroll-area` (38).
+
+### Several clicks or keys in one slow frame (0033)
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| SF1 | Every click on a button is counted | browsers | st `ten_clicks_inside_one_slow_frame_all_count` |
+| SF2 | Two clicks on a checkbox, switch or disclosure cancel out, three don't; a panel that must stay open does | browsers | st `two_clicks_on_a_checkbox_in_one_slow_frame_cancel_out`, st `clicks_in_one_slow_frame_on_a_switch_and_a_disclosure` |
+| SF3 | Every arrow key counts in a combobox, a list box, a radio group and a slider | browsers | st `many_repeats_in_one_frame_all_count`, `many_keys_in_one_frame_all_count_in_order`, `a_hundred_arrow_presses_in_one_frame_land_exactly`, `a_hundred_presses_in_one_frame_and_fast_clicks` |
+
+Planted bugs: group `phase2-slow-frames` (6).

@@ -13,6 +13,8 @@ use egui::{accesskit, Event, Key, Response};
 pub struct PressResult {
     /// The target was activated this frame, and how.
     pub activated: Option<PointerType>,
+    /// How many times: a slow frame can hold several clicks.
+    pub times: usize,
     /// Show the pressed look.
     pub is_pressed: bool,
 }
@@ -111,6 +113,7 @@ pub fn drive(response: &Response, config: PressConfig) -> PressResult {
             PressEvent::Press(p) => Some(*p),
             _ => None,
         }),
+        times: out.iter().filter(|e| matches!(e, PressEvent::Press(_))).count(),
         is_pressed: press.is_pressed(),
     }
 }

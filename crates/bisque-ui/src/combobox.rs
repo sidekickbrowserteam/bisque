@@ -374,15 +374,24 @@ where
                 (Modifiers::NONE, Key::Enter, CKey::Enter),
                 (Modifiers::NONE, Key::Escape, CKey::Escape),
             ];
-            for (modifiers, key, ck) in KEYS {
-                if m.wants_key(&props, ck) && ui.input_mut(|i| i.consume_key(modifiers, key)) {
+            // Each press, in order: a slow frame can hold several. Outside `input_mut`, as the
+            // app's filter may use the context.
+            let mut events = ui.input_mut(|i| std::mem::take(&mut i.events));
+            events.retain(|event| {
+                let egui::Event::Key { key, pressed: true, modifiers, repeat, .. } = event else { return true };
+                let Some(&(_, _, ck)) = KEYS.iter().find(|(m, k, _)| k == key && modifiers.matches_logically(*m)) else { return true };
+                if m.wants_key(&props, ck) {
                     m.send(&props, Event::Key(ck), &mut fx);
-                } else if free_text && matches!(ck, CKey::Enter | CKey::Escape) && ui.input(|i| pressed(i, key)) {
+                    return false;
+                }
+                if free_text && matches!(ck, CKey::Enter | CKey::Escape) && !repeat {
                     // Not ours to take, but the list hears of it.
                     m.send(&props, Event::Key(ck), &mut fx);
                     text_output.submitted |= ck == CKey::Enter;
                 }
-            }
+                true
+            });
+            ui.input_mut(|i| i.events = events);
             // Keys we watch but leave in place: Tab still moves focus, the rest move the caret.
             let (tab, caret) = ui.input(|i| {
                 let caret = [Key::ArrowLeft, Key::ArrowRight, Key::Home, Key::End].iter().any(|&k| i.key_pressed(k));
@@ -781,12 +790,6 @@ where
         }
         (ComboboxOutput { response: input, changed, toggled, open }, text_output)
     }
-}
-
-/// Was `key` pressed, not held, and without Ctrl or Command?
-fn pressed(input: &egui::InputState, key: Key) -> bool {
-    let is = |e: &egui::Event| matches!(e, egui::Event::Key { key: k, pressed: true, repeat: false, modifiers, .. } if *k == key && modifiers.matches_logically(Modifiers::NONE));
-    input.events.iter().any(is)
 }
 
 /// The accessibility node of one option.

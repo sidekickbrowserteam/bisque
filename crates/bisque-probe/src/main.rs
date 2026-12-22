@@ -295,6 +295,11 @@ mod uia;
 
 fn main() {
     let manual = std::env::args().any(|a| a == "--manual");
+    // Replaces the last run's report: a crash before the first check must not leave it standing.
+    #[cfg(windows)]
+    if !manual {
+        write_report("UNFINISHED: the window hasn't opened yet, or never did.\n");
+    }
     let shared = Arc::new(Mutex::new(Shared::default()));
     let items =
         vec![Item::new("apple", "Apple"), Item::new("banana", "Banana"), Item::new("blueberry", "Blueberry").disabled(true), Item::new("cherry", "Cherry")];

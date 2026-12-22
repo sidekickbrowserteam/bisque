@@ -799,9 +799,9 @@ file: crates/bisque-ui/src/radio.rs
 ### toggle: read-only still toggles
 file: crates/bisque-ui/src/toggle.rs
 --- old
-                if let Some(how) = activated.filter(|_| !read_only) {
+                if !read_only && press.times % 2 == 1 {
 --- new
-                if let Some(how) = activated {
+                if press.times % 2 == 1 {
 
 ### switch: role is a button
 file: crates/bisque-ui/src/toggle.rs
@@ -851,7 +851,7 @@ file: crates/bisque-ui/src/control.rs
 ### control: activation doesn't mark the response changed
 file: crates/bisque-ui/src/control.rs
 --- old
-    if activated.is_some() {
+    if result.activated.is_some() {
         response.mark_changed();
     }
 --- new
@@ -3028,16 +3028,16 @@ file: crates/bisque-ui/src/combobox.rs
 ### autocomplete: a held Enter submits again
 file: crates/bisque-ui/src/combobox.rs
 --- old
-pressed: true, repeat: false, modifiers, ..
+matches!(ck, CKey::Enter | CKey::Escape) && !repeat
 --- new
-pressed: true, modifiers, ..
+matches!(ck, CKey::Enter | CKey::Escape)
 
 ### autocomplete: Ctrl+Enter submits
 file: crates/bisque-ui/src/combobox.rs
 --- old
-*k == key && modifiers.matches_logically(Modifiers::NONE)
+k == key && modifiers.matches_logically(*m)
 --- new
-*k == key && !modifiers.alt
+k == key && (*key == Key::Enter || modifiers.matches_logically(*m))
 
 ### autocomplete: Escape submits
 file: crates/bisque-ui/src/combobox.rs
@@ -3796,4 +3796,53 @@ file: crates/bisque-ui/src/scroll_area.rs
 mem.keep_focus = Some(keep);
 --- new
 
+## group: phase2-slow-frames
+## about: Several clicks or keys in one slow frame (docs/changes/0033)
+## tests: -p bisque-ui --test stress --test disclosure --test toggle_link --test combobox
 
+### slow frame: combobox: a key counts once a frame
+file: crates/bisque-ui/src/combobox.rs
+--- old
+m.send(&props, Event::Key(ck), &mut fx); return false;
+--- new
+if !std::mem::replace(&mut text_output.submitted, true) { m.send(&props, Event::Key(ck), &mut fx); } return false;
+
+
+### slow frame: a press is counted once a frame
+file: crates/bisque-ui/src/press.rs
+--- old
+times: out.iter().filter(|e| matches!(e, PressEvent::Press(_))).count(),
+--- new
+times: usize::from(out.iter().any(|e| matches!(e, PressEvent::Press(_)))),
+
+
+### slow frame: checkbox: two clicks in one frame are one
+file: crates/bisque-ui/src/checkbox.rs
+--- old
+for _ in 0..press.times {
+--- new
+for _ in 0..press.times.min(1) {
+
+
+### slow frame: toggle: two clicks in one frame are one
+file: crates/bisque-ui/src/toggle.rs
+--- old
+if !read_only && press.times % 2 == 1 {
+--- new
+if !read_only && press.times > 0 {
+
+
+### slow frame: disclosure: two clicks in one frame are one
+file: crates/bisque-ui/src/disclosure.rs
+--- old
+for _ in 0..press.times {
+--- new
+for _ in 0..press.times.min(1) {
+
+
+### slow frame: disclosure: a panel that must stay open closes
+file: crates/bisque-ui/src/disclosure.rs
+--- old
+*open = !*open || !can_close;
+--- new
+*open = !*open;
