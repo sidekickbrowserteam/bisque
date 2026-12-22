@@ -17,6 +17,7 @@ pub struct Mutant {
 
 #[derive(Default)]
 pub struct Filter {
+    /// Groups, separated by commas.
     pub group: Option<String>,
     pub name: Option<String>,
     pub list: bool,
@@ -224,6 +225,12 @@ fn judge(success: bool, text: &str) -> Outcome {
     Outcome::NotRun(why.to_owned())
 }
 
+/// The first of `groups` (separated by commas) that has no mutants: a typo would otherwise run
+/// nothing and pass.
+fn unknown_group<'a>(all: &[Mutant], groups: &'a str) -> Option<&'a str> {
+    groups.split(',').find(|g| !all.iter().any(|m| m.group == *g))
+}
+
 /// Plant every selected mutant; true if all are caught.
 pub fn run(filter: &Filter) -> bool {
     let file = crate::root().join("xtask").join("mutants.txt");
@@ -234,9 +241,13 @@ pub fn run(filter: &Filter) -> bool {
             return false;
         }
     };
+    if let Some(g) = filter.group.as_ref().and_then(|g| unknown_group(&all, g)) {
+        eprintln!("no group {g:?} in {}", file.display());
+        return false;
+    }
     let chosen: Vec<&Mutant> = all
         .iter()
-        .filter(|m| filter.group.as_ref().is_none_or(|g| &m.group == g))
+        .filter(|m| filter.group.as_ref().is_none_or(|g| g.split(',').any(|g| m.group == g)))
         .filter(|m| filter.name.as_ref().is_none_or(|n| m.name.contains(n.as_str())))
         .enumerate()
         .filter(|(i, _)| filter.shard.is_none_or(|(k, n)| i % n == k))
@@ -382,6 +393,14 @@ mod tests {
         for (ok, text) in [(false, ""), (true, ""), (false, killed), (false, "test a ... ok\nerror: test failed, to rerun pass `--lib`")] {
             assert!(matches!(judge(ok, text), Outcome::NotRun(_)), "{text:?}");
         }
+    }
+
+    #[test]
+    fn a_misspelt_group_is_reported() {
+        let all = parse(&fs::read_to_string(crate::root().join("xtask").join("mutants.txt")).unwrap()).unwrap();
+        assert_eq!(unknown_group(&all, "xtask,overlay"), None);
+        assert_eq!(unknown_group(&all, "xtask,overlays"), Some("overlays"));
+        assert_eq!(unknown_group(&all, ""), Some(""));
     }
 
     #[test]

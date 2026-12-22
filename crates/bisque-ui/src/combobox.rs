@@ -11,15 +11,20 @@
 //!   any click elsewhere, so the blur caused by those clicks is ignored and focus is handed back.
 //! - AccessKit `Expand`/`Collapse` on the input, `Click` on options and the trigger, and `Focus` on
 //!   options (which moves the highlight) are all handled.
+//! - Give it a [`Collection`] with sections and each gets a heading; screen readers hear a group
+//!   named by it. Sections without a match disappear.
+//! - [`Combobox::multiple`] binds a [`Selection`]: choosing toggles, the list stays open, and the
+//!   input is described by what is chosen.
 //! - A polite live region announces how many options are available.
 
 use std::hash::Hash;
 
+use crate::listbox::{named_group, Row, Rows};
 use bisque_core::collection::{contains_words, Filter};
 use bisque_core::combobox::{self as machine, Effect, Event, Key as CKey, Props, SelectReason};
 use bisque_core::navigation::Wrap;
 use bisque_core::press::PressConfig;
-use bisque_core::{Change, Item};
+use bisque_core::{Change, Collection, Item, Section, Selection, SelectionConfig};
 use egui::{
     accesskit, Area, EventFilter, Frame, Id, Key, KeyboardShortcut, Modifiers, Order, Rect, Response, Role, ScrollArea, Sense, TextEdit, Ui, UiBuilder, Vec2,
 };
@@ -96,6 +101,11 @@ pub trait ComboboxLook<K> {
     fn popup(&mut self, ui: &Ui, rect: Rect);
     /// Paint one option.
     fn option(&mut self, ui: &Ui, rect: Rect, item: &Item<K>, state: &OptionState);
+    /// Paint a section's heading (default: its title, weak). It is as high as an option.
+    fn heading(&mut self, ui: &Ui, rect: Rect, title: &str) {
+        let at = rect.left_center() + Vec2::new(self.text_margin().x, 0.0);
+        ui.painter().text(at, egui::Align2::LEFT_CENTER, title, egui::TextStyle::Small.resolve(ui.style()), ui.visuals().weak_text_color());
+    }
     /// Paint what shows when nothing matches; `text` is the locale's "No results." string.
     fn empty(&mut self, ui: &Ui, rect: Rect, text: &str);
 }
@@ -106,6 +116,9 @@ pub struct ComboboxOutput<K> {
     pub response: Response,
     /// The selection changed this frame (already written to your value), and why.
     pub changed: Option<Change<Option<K>, SelectReason>>,
+    /// Multiple selection: the option that was chosen or dropped this frame (your selection already
+    /// says which), and why.
+    pub toggled: Option<Change<K, SelectReason>>,
     /// The list is open.
     pub open: bool,
 }
@@ -119,13 +132,56 @@ struct Memory {
     scroll_offset: f32,
     /// See [`crate::hold_scroll`].
     hold: bool,
+    /// Bring the highlight into view: it moved after the list was laid out.
+    reveal: bool,
 }
 
-/// A headless combobox bound to an `Option<K>`.
-pub struct Combobox<'a, K> {
-    label: String,
+/// The options of a [`Combobox`]: a list of items, or a [`Collection`] with its sections.
+#[derive(Clone, Copy, Debug)]
+pub struct ComboboxItems<'a, K> {
     items: &'a [Item<K>],
-    selected: &'a mut Option<K>,
+    sections: &'a [Section],
+}
+
+impl<'a, K> From<&'a [Item<K>]> for ComboboxItems<'a, K> {
+    fn from(items: &'a [Item<K>]) -> Self {
+        Self { items, sections: &[] }
+    }
+}
+
+impl<'a, K> From<&'a Vec<Item<K>>> for ComboboxItems<'a, K> {
+    fn from(items: &'a Vec<Item<K>>) -> Self {
+        Self { items, sections: &[] }
+    }
+}
+
+impl<'a, K, const N: usize> From<&'a [Item<K>; N]> for ComboboxItems<'a, K> {
+    fn from(items: &'a [Item<K>; N]) -> Self {
+        Self { items, sections: &[] }
+    }
+}
+
+impl<'a, K: Clone + Eq + Hash> From<&'a Collection<K>> for ComboboxItems<'a, K> {
+    fn from(c: &'a Collection<K>) -> Self {
+        Self { items: c.items(), sections: c.sections() }
+    }
+}
+
+enum Value<'a, K: Eq + Hash> {
+    Single(&'a mut Option<K>),
+    Multiple(&'a Collection<K>, &'a mut Selection<K>),
+}
+
+/// Rows of one section (or of none), and where they go.
+type Run = (Option<usize>, Vec<(Row, Rect)>);
+
+const MULTIPLE: SelectionConfig = SelectionConfig::MULTIPLE;
+
+/// A headless combobox bound to an `Option<K>`, or with [`Combobox::multiple`] to a [`Selection`].
+pub struct Combobox<'a, K: Eq + Hash> {
+    label: String,
+    items: ComboboxItems<'a, K>,
+    value: Value<'a, K>,
     placeholder: Option<String>,
     allow_custom_value: bool,
     auto_highlight: bool,
@@ -137,14 +193,25 @@ pub struct Combobox<'a, K> {
 
 impl<'a, K> Combobox<'a, K>
 where
-    K: Clone + PartialEq + Hash + std::fmt::Debug + Send + Sync + 'static,
+    K: Clone + Eq + Hash + std::fmt::Debug + Send + Sync + 'static,
 {
-    /// A combobox named `label` choosing one of `items` into `selected`.
-    pub fn new(label: impl Into<String>, items: &'a [Item<K>], selected: &'a mut Option<K>) -> Self {
+    /// A combobox named `label` choosing one of `items` into `selected`. `items` is a list of
+    /// [`Item`]s, or a [`Collection`] if it has sections.
+    pub fn new(label: impl Into<String>, items: impl Into<ComboboxItems<'a, K>>, selected: &'a mut Option<K>) -> Self {
+        Self::of(label.into(), items.into(), Value::Single(selected))
+    }
+
+    /// A combobox choosing any number of `items`. The list stays open while choosing. Show what is
+    /// chosen near the input; screen readers hear it as the input's description.
+    pub fn multiple(label: impl Into<String>, items: &'a Collection<K>, selected: &'a mut Selection<K>) -> Self {
+        Self::of(label.into(), items.into(), Value::Multiple(items, selected))
+    }
+
+    fn of(label: String, items: ComboboxItems<'a, K>, value: Value<'a, K>) -> Self {
         Self {
-            label: label.into(),
+            label,
             items,
-            selected,
+            value,
             placeholder: None,
             allow_custom_value: false,
             auto_highlight: false,
@@ -215,13 +282,25 @@ where
         let mut m: machine::Combobox<K> = ctx.data(|d| d.get_temp(id)).unwrap_or_default();
         let mut mem: Memory = ctx.data(|d| d.get_temp(memory_id)).unwrap_or_default();
         let filter: Filter<'_> = self.filter.unwrap_or(&contains_words);
-        let selected_before = self.selected.clone();
+        let ComboboxItems { items, sections } = self.items;
+        let mut value = self.value;
+        let selected_before = match &value {
+            Value::Single(v) => (**v).clone(),
+            Value::Multiple(..) => None,
+        };
+        let is_chosen = |k: &K| match &value {
+            Value::Single(_) => false,
+            Value::Multiple(all, chosen) => chosen.is_selected(all, &MULTIPLE, k),
+        };
+        let multiple = matches!(value, Value::Multiple(..));
         let props = Props {
+            sections,
+            multiple: multiple.then_some(&is_chosen as &dyn Fn(&K) -> bool),
             allow_custom_value: self.allow_custom_value,
             auto_highlight: self.auto_highlight,
             wrap: self.wrap,
             filter,
-            ..Props::new(self.items, selected_before.as_ref())
+            ..Props::new(items, selected_before.as_ref())
         };
         let mut fx: Vec<Effect<K>> = Vec::new();
         let mut announcements: Vec<String> = Vec::new();
@@ -349,14 +428,18 @@ where
         // adapter panic (0014).
         let mut listbox_exposed = false;
         if m.is_open() {
+            let reveal = std::mem::take(&mut mem.reveal).then(|| m.highlighted().cloned()).flatten();
             let scroll_to = fx.iter().rev().find_map(|e| match e {
                 Effect::ScrollIntoView(k) => Some(k.clone()),
                 _ => None,
             });
+            let scroll_to = scroll_to.or(reveal);
             crate::hold_scroll(&ctx, &mut mem.hold, scroll_to.is_some());
             let option_height = look.option_height(ui);
             let visible = m.visible().to_vec();
-            let content_height = (visible.len().max(1) as f32 * option_height).min(look.max_popup_height());
+            let shown_sections = m.visible_sections(&props);
+            let rows = Rows::new(&shown_sections, visible.len());
+            let content_height = (rows.count.max(1) as f32 * option_height).min(look.max_popup_height());
             // Floating UI port, Base UI defaults: below, start-aligned; flips up when there's no
             // room; the list shrinks to the room left (and scrolls).
             let mut config =
@@ -368,8 +451,7 @@ where
             mem.popup_rect = Some(popup_rect);
             let highlighted = m.highlighted().cloned();
             let pointer_moved = ctx.input(|i| i.pointer.delta() != Vec2::ZERO);
-            let selected = selected_before.as_ref();
-            let items = self.items;
+            let is_selected = |k: &K| if multiple { is_chosen(k) } else { selected_before.as_ref() == Some(k) };
             let label = &self.label;
             let scroll_offset = mem.scroll_offset;
             let mut new_offset = None;
@@ -388,11 +470,13 @@ where
                     n.set_role(Role::ListBox);
                     n.set_label(label.as_str());
                     n.set_size_of_set(visible.len());
+                    if multiple {
+                        n.set_multiselectable();
+                    }
                     n.set_bounds(crate::bounds(listbox.rect));
                 });
                 ui.spacing_mut().item_spacing.y = 0.0;
-                let count = visible.len();
-                if count == 0 {
+                if visible.is_empty() {
                     let (erect, _) = ui.allocate_exact_size(Vec2::new(popup_rect.width(), option_height), Sense::hover());
                     look.empty(ui, erect, &locale.text().no_results());
                     return;
@@ -402,7 +486,9 @@ where
                 // row into view is computed from its index, since it may not be laid out.
                 let mut area = ScrollArea::vertical().max_height(content_height).auto_shrink([false, true]);
                 if let Some(at) = scroll_to.as_ref().and_then(|k| visible.iter().position(|&i| &items[i].key == k)) {
-                    let (top, bottom) = (at as f32 * option_height, (at + 1) as f32 * option_height);
+                    // The first option of a section brings its heading along.
+                    let row = rows.row_of(at);
+                    let (top, bottom) = ((row - usize::from(rows.heading_above(at))) as f32 * option_height, (row + 1) as f32 * option_height);
                     let current = scroll_offset;
                     let target = if top < current {
                         top
@@ -415,46 +501,87 @@ where
                         area = area.vertical_scroll_offset(target);
                     }
                 }
-                let output = area.show_rows(ui, option_height, count, |ui, rows| {
+                let highlighted_at = highlighted.as_ref().and_then(|k| visible.iter().position(|&i| &items[i].key == k));
+                let output = area.show_rows(ui, option_height, rows.count, |ui, range| {
                     ui.scope_builder(UiBuilder::new().accessibility_parent(listbox_id), |ui| {
-                        let mut first_row: Option<(usize, Rect)> = None;
-                        for position in rows.clone() {
-                            let item = &items[visible[position]];
-                            let option_id = listbox_id.with(&item.key);
-                            let (orect, _) = ui.allocate_exact_size(Vec2::new(popup_rect.width(), option_height), Sense::hover());
-                            let response = ui.interact(orect, option_id, Sense::CLICK);
-                            let press = crate::press::drive(&response, PressConfig::BUTTON.disabled(disabled || item.disabled));
-                            if response.hovered() && pointer_moved {
-                                option_events.push(Event::OptionHovered(item.key.clone()));
-                            }
-                            if ctx.input(|i| i.has_accesskit_action_request(option_id, accesskit::Action::Focus)) {
-                                option_events.push(Event::OptionFocusRequested(item.key.clone()));
-                            }
-                            if let Some(pointer) = press.activated {
-                                option_events.push(Event::OptionPressed(item.key.clone(), pointer));
-                            }
-                            let state = OptionState {
-                                highlighted: highlighted.as_ref() == Some(&item.key),
-                                selected: selected == Some(&item.key),
-                                disabled: item.disabled,
-                                pressed: press.is_pressed,
+                        let (origin, first) = (ui.max_rect().min, range.start);
+                        let rect_of = |row: usize| {
+                            let y = (row as f32 - first as f32) * option_height;
+                            Rect::from_min_size(origin + Vec2::new(0.0, y), Vec2::new(popup_rect.width(), option_height))
+                        };
+                        // Runs of rows by section: each becomes a group.
+                        let mut runs: Vec<Run> = Vec::new();
+                        for row in range.clone() {
+                            let what = rows.at(row);
+                            let section = match what {
+                                Row::Heading(n) => Some(n),
+                                Row::Option(at) => rows.section(at),
                             };
-                            look.option(ui, orect, item, &state);
-                            option_node(&ctx, option_id, item, state.selected, position, orect);
-                            first_row.get_or_insert((position, orect));
+                            match runs.last_mut() {
+                                Some((s, run)) if *s == section => run.push((what, rect_of(row))),
+                                _ => runs.push((section, vec![(what, rect_of(row))])),
+                            }
                         }
-                        // The highlighted option is the screen reader's active descendant: keep
-                        // it in the tree even when scrolled out of view (React Aria's virtualizer
+                        // The highlighted option is the screen reader's active descendant: keep it
+                        // in the tree even when scrolled out of view (React Aria's virtualizer
                         // persists the focused item the same way).
-                        let hp = highlighted.as_ref().and_then(|k| visible.iter().position(|&i| &items[i].key == k));
-                        if let (Some(hp), Some((first, first_rect))) = (hp, first_row) {
-                            if !rows.contains(&hp) {
-                                let item = &items[visible[hp]];
-                                let dy = (hp as f32 - first as f32) * option_height;
-                                let orect = first_rect.translate(Vec2::new(0.0, dy));
-                                let option_id = listbox_id.with(&item.key);
-                                ui.interact(orect, option_id, Sense::hover());
-                                option_node(&ctx, option_id, item, selected == Some(&item.key), hp, orect);
+                        if let Some(at) = highlighted_at.filter(|&at| !range.contains(&rows.row_of(at))) {
+                            let (section, row) = (rows.section(at), (Row::Option(at), rect_of(rows.row_of(at))));
+                            match runs.iter_mut().find(|(s, _)| *s == section) {
+                                Some((_, run)) => run.push(row),
+                                None => runs.push((section, vec![row])),
+                            }
+                        }
+                        for (section, run) in runs {
+                            let add = |ui: &mut Ui| {
+                                for (row, orect) in run {
+                                    let position = match row {
+                                        Row::Heading(n) => {
+                                            // For the eye only: the group's name says it.
+                                            look.heading(ui, orect, &shown_sections[n].title);
+                                            ui.advance_cursor_after_rect(orect);
+                                            continue;
+                                        }
+                                        Row::Option(at) => at,
+                                    };
+                                    let item = &items[visible[position]];
+                                    let option_id = listbox_id.with(&item.key);
+                                    let selected = is_selected(&item.key);
+                                    if !range.contains(&rows.row_of(position)) {
+                                        ui.interact(orect, option_id, Sense::hover());
+                                        option_node(&ctx, option_id, item, selected, position, orect);
+                                        continue;
+                                    }
+                                    let response = ui.interact(orect, option_id, Sense::CLICK);
+                                    ui.advance_cursor_after_rect(orect);
+                                    let press = crate::press::drive(&response, PressConfig::BUTTON.disabled(disabled || item.disabled));
+                                    if response.hovered() && pointer_moved {
+                                        option_events.push(Event::OptionHovered(item.key.clone()));
+                                    }
+                                    if ctx.input(|i| i.has_accesskit_action_request(option_id, accesskit::Action::Focus)) {
+                                        option_events.push(Event::OptionFocusRequested(item.key.clone()));
+                                    }
+                                    if let Some(pointer) = press.activated {
+                                        option_events.push(Event::OptionPressed(item.key.clone(), pointer));
+                                    }
+                                    let state = OptionState {
+                                        highlighted: highlighted.as_ref() == Some(&item.key),
+                                        selected,
+                                        disabled: item.disabled,
+                                        pressed: press.is_pressed,
+                                    };
+                                    look.option(ui, orect, item, &state);
+                                    option_node(&ctx, option_id, item, selected, position, orect);
+                                }
+                            };
+                            match section {
+                                // By the items' section, so the id stays while filtering.
+                                Some(n) => {
+                                    let first_item = visible[shown_sections[n].range.start];
+                                    let of = sections.partition_point(|s| s.range.end <= first_item);
+                                    named_group(ui, listbox_id.with(("bisque::section", of)), &shown_sections[n].title, add);
+                                }
+                                None => add(ui),
                             }
                         }
                     });
@@ -468,17 +595,28 @@ where
             mem.popup_rect = None;
             mem.scroll_offset = 0.0;
         }
+        let before = fx.len();
         for event in option_events {
             m.send(&props, event, &mut fx);
         }
+        // Choosing brought back the whole list, which is laid out next frame.
+        mem.reveal = fx[before..].iter().any(|e| matches!(e, Effect::ScrollIntoView(_)));
 
         // Carry out the effects.
-        let mut changed = None;
+        let (mut changed, mut toggled) = (None, None);
         for effect in fx.drain(..) {
             match effect {
                 Effect::Select(change) => {
-                    *self.selected = change.value.clone();
+                    if let Value::Single(v) = &mut value {
+                        **v = change.value.clone();
+                    }
                     changed = Some(change);
+                }
+                Effect::Toggle(change) => {
+                    if let Value::Multiple(all, chosen) = &mut value {
+                        chosen.toggle(all, &MULTIPLE, &change.value);
+                    }
+                    toggled = Some(change);
                 }
                 Effect::FocusInput => ctx.memory_mut(|mem| mem.request_focus(input_id)),
                 Effect::ScrollIntoView(_) => {} // done while laying out the options
@@ -486,13 +624,22 @@ where
             }
         }
         // Let the input text follow a selection made this frame.
-        let selected_now = self.selected.clone();
+        let selected_now = match &value {
+            Value::Single(v) => (**v).clone(),
+            Value::Multiple(..) => None,
+        };
+        let is_chosen = |k: &K| match &value {
+            Value::Single(_) => false,
+            Value::Multiple(all, chosen) => chosen.is_selected(all, &MULTIPLE, k),
+        };
         let props = Props {
+            sections,
+            multiple: multiple.then_some(&is_chosen as &dyn Fn(&K) -> bool),
             allow_custom_value: self.allow_custom_value,
             auto_highlight: self.auto_highlight,
             wrap: self.wrap,
             filter,
-            ..Props::new(self.items, selected_now.as_ref())
+            ..Props::new(items, selected_now.as_ref())
         };
         m.sync(&props, &mut fx);
         for effect in fx.drain(..) {
@@ -514,6 +661,13 @@ where
             n.set_expanded(open);
             n.set_has_popup(accesskit::HasPopup::Listbox);
             n.set_auto_complete(accesskit::AutoComplete::List);
+            // The text is only a search: what is chosen is the input's description (React Aria).
+            if let Value::Multiple(all, chosen) = &value {
+                let labels: Vec<&str> = chosen.keys_in_order(all, &MULTIPLE).filter_map(|k| all.item(k)).map(|i| i.label.as_str()).collect();
+                if !labels.is_empty() {
+                    n.set_description(labels.join(", "));
+                }
+            }
             if disabled {
                 n.set_disabled();
             }
@@ -542,7 +696,7 @@ where
         });
 
         // A choice made by a press shows in the text field next frame; make sure there is one.
-        let repaint = changed.is_some();
+        let repaint = changed.is_some() || toggled.is_some();
         ctx.data_mut(|d| {
             d.insert_temp(id, m);
             d.insert_temp(memory_id, mem);
@@ -550,7 +704,7 @@ where
         if repaint {
             ctx.request_repaint();
         }
-        ComboboxOutput { response: input, changed, open }
+        ComboboxOutput { response: input, changed, toggled, open }
     }
 }
 

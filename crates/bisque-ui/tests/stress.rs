@@ -392,6 +392,39 @@ fn typing_into_a_ten_thousand_item_list_stays_fast() {
     assert!(per_frame < Duration::from_millis(40), "{per_frame:?} per frame");
 }
 
+/// Ten thousand options in 100 sections, multiple selection, none or all of them chosen.
+#[test]
+fn a_multiple_combobox_with_ten_thousand_options_in_sections_stays_fast() {
+    use bisque_ui::core::{Collection, Selection};
+    for all in [false, true] {
+        let part = |n: usize| (n * 100..n * 100 + 100).map(|i| Item::new(i, format!("Item {i}"))).collect::<Vec<_>>();
+        let items = Collection::with_sections((0..100).map(|n| (format!("Part {n}"), part(n))));
+        let chosen = if all { Selection::from_keys(0..10_000) } else { Selection::new() };
+        let mut h = Harness::builder()
+            .with_size(egui::vec2(400.0, 400.0))
+            .build_ui_state(move |ui, chosen: &mut Selection<usize>| drop(Combobox::multiple("Items", &items, chosen).show(ui, &mut Wireframe)), chosen);
+        bisque_ui::install(&h.ctx);
+        h.run();
+        h.get_by_role(Role::EditableComboBox).focus();
+        h.run();
+        h.key_press(Key::ArrowDown);
+        h.run();
+        let timed = |h: &mut Harness<'_, Selection<usize>>, input: fn(&Harness<'_, Selection<usize>>)| {
+            let start = Instant::now();
+            for _ in 0..30 {
+                input(h);
+                h.step();
+            }
+            start.elapsed() / 30
+        };
+        let moving = timed(&mut h, |h| h.key_press(Key::ArrowDown));
+        let typing = timed(&mut h, |h| h.event(Event::Text("1".into())));
+        eprintln!("10k in sections, all chosen: {all}: {moving:?} per frame moving, {typing:?} typing");
+        assert!(moving < Duration::from_millis(8), "all chosen: {all}: {moving:?} per frame");
+        assert!(typing < Duration::from_millis(40), "all chosen: {all}: {typing:?} per frame");
+    }
+}
+
 #[test]
 fn an_idle_frame_is_cheap() {
     let mut h = harness(100);

@@ -13,6 +13,9 @@ use windows::Win32::System::Threading::GetCurrentProcessId;
 use windows::Win32::System::Variant::VARIANT;
 use windows::Win32::UI::Accessibility::*;
 
+use bisque_ui::core::SelectionConfig;
+use bisque_ui::{Collection, Item};
+
 use crate::Shared;
 
 /// One check: its id (a row in spec/test-matrix.md), what it asserts, and what was seen.
@@ -787,6 +790,42 @@ pub fn run(ctx: &egui::Context, shared: &Arc<Mutex<Shared>>, title: &str) -> Vec
                 return Err(format!("closed {closed:?}, open {open:?}, value {value:?}"));
             }
             Ok("ComboBox, Collapsed -> Expand() -> List, focus on Red; Select() on Green: value Green, closed, focus back".into())
+        })(),
+    );
+
+    check(
+        "P29",
+        "a multiple Combobox: its List takes several, stays open, and the input is described by the choice",
+        (|| {
+            // A `Selection` also has an anchor, so compare the chosen keys.
+            let colours = Collection::new(["red", "green", "blue"].map(|k| Item::new(k, k)).to_vec());
+            let chosen = |s: &bisque_ui::core::Selection<&'static str>| s.keys_in_order(&colours, &SelectionConfig::MULTIPLE).copied().collect::<Vec<_>>();
+            let input = c.find("Palette", UIA_ComboBoxControlTypeId)?;
+            activate(&input)?;
+            let list = c.find("Palette", UIA_ListControlTypeId)?;
+            let multiple = unsafe {
+                let p = list.GetCurrentPatternAs::<IUIAutomationSelectionPattern>(UIA_SelectionPatternId).map_err(e)?;
+                p.CurrentCanSelectMultiple().map_err(e)?.as_bool()
+            };
+            let add = |name: &str| -> R<()> {
+                unsafe {
+                    let cond = c.cond(UIA_NamePropertyId, VARIANT::from(BSTR::from(name)))?;
+                    let option = list.FindFirst(TreeScope_Descendants, &cond).map_err(e)?;
+                    option.GetCurrentPatternAs::<IUIAutomationSelectionItemPattern>(UIA_SelectionItemPatternId).and_then(|p| p.AddToSelection()).map_err(e)
+                }
+            };
+            add("Red")?;
+            c.wait_state("Red chosen", |s| chosen(&s.palette) == ["red"])?;
+            add("Blue")?;
+            c.wait_state("Red and Blue chosen", |s| chosen(&s.palette) == ["red", "blue"])?;
+            let open = expand_state(&input)?;
+            let description = string_prop(&input, UIA_FullDescriptionPropertyId);
+            unsafe { input.GetCurrentPatternAs::<IUIAutomationExpandCollapsePattern>(UIA_ExpandCollapsePatternId).and_then(|p| p.Collapse()).map_err(e)? };
+            c.gone("Palette", UIA_ListControlTypeId)?;
+            if !multiple || open != ExpandCollapseState_Expanded || description != "Red, Blue" {
+                return Err(format!("multiple {multiple}, {open:?}, description {description:?}"));
+            }
+            Ok("CanSelectMultiple; AddToSelection on Red and Blue: both chosen, still open; FullDescription \"Red, Blue\"; Collapse closes".into())
         })(),
     );
 

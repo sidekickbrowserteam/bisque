@@ -1,0 +1,19 @@
+Button "Before"
+  Label value="Before"
+EditableComboBox "Food" [expanded] active="Banana" description="Banana, Carrot"
+  TextRun
+Button "Show suggestions" [expanded]
+Button "After"
+  Label value="After"
+ListBox "Food"
+  Group "Fruit"
+    ListBoxOption "Apple" (1 of 6)
+    ListBoxOption "Banana" [focused] [selected] (2 of 6)
+    ListBoxOption "Blueberry" [disabled] (3 of 6)
+  Group "Roots"
+    ListBoxOption "Beet" (4 of 6)
+    ListBoxOption "Carrot" [selected] (5 of 6)
+  Group "Nuts"
+    ListBoxOption "Walnut" (6 of 6)
+Status "6 options available." [live]
+Alert [live]

@@ -539,6 +539,13 @@ file: xtask/src/mutants.rs
 --- new
         [(a, b), ..] => Ok(format!("{}{}{}", &source[..*a], new.trim(), &source[*b..])),
 
+### xtask: a misspelt group runs nothing and passes
+file: xtask/src/mutants.rs
+--- old
+groups.split(',').find(|g| !all.iter().any(|m| m.group == *g))
+--- new
+groups.split(',').find(|_| all.is_empty())
+
 ### xtask: a run cut short counts as missed
 file: xtask/src/mutants.rs
 --- old
@@ -2725,7 +2732,7 @@ let _ = selected;
 ### listbox: groups have no name
 file: crates/bisque-ui/src/listbox.rs
 --- old
-node.set_label(title.as_str());
+node.set_label(title);
 --- new
 
 
@@ -2845,6 +2852,175 @@ file: crates/bisque-test/src/lint.rs
 is_structural(p.role()) || p.role() == Role::Group) {
 --- new
 is_structural(p.role())) {
+
+## group: phase2-combobox
+## about: Combobox: multiple selection and sections (docs/changes/0030)
+## tests: -p bisque-core -p bisque-ui --lib --test fuzz --test combobox_multiple --test combobox --test battle_combobox --test every_frame
+
+### combobox multiple: choosing closes a multiple list
+file: crates/bisque-core/src/combobox.rs
+--- old
+self.highlighted = Some(key.clone());
+            if self.filtering {
+--- new
+self.close();
+            if self.filtering {
+
+### combobox multiple: choosing keeps the search text
+file: crates/bisque-core/src/combobox.rs
+--- old
+                self.text.clear();
+                self.filtering = false;
+                out.push(Effect::ScrollIntoView(key));
+--- new
+                self.filtering = false;
+                out.push(Effect::ScrollIntoView(key));
+
+### combobox multiple: the chosen option isn't brought into view
+file: crates/bisque-core/src/combobox.rs
+--- old
+                out.push(Effect::ScrollIntoView(key));
+            }
+            return;
+--- new
+            }
+            return;
+
+### combobox multiple: Tab toggles
+file: crates/bisque-core/src/combobox.rs
+--- old
+self.is_open() && props.multiple.is_none()
+--- new
+self.is_open()
+
+### combobox multiple: emptying the text clears the choice
+file: crates/bisque-core/src/combobox.rs
+--- old
+self.text.is_empty() && props.multiple.is_none() && props.selected.is_some()
+--- new
+self.text.is_empty() && (props.multiple.is_some() || props.selected.is_some())
+
+### combobox multiple: closing keeps the search text
+file: crates/bisque-core/src/combobox.rs
+--- old
+        if props.multiple.is_some() {
+            self.commit(props);
+--- new
+        if props.multiple.is_none() {
+            self.commit(props);
+
+### combobox multiple: opens on the first option, not the chosen one
+file: crates/bisque-core/src/combobox.rs
+--- old
+Some(chosen) => (0..self.visible.len()).find(|&p| !self.disabled(props, p) && chosen(&props.items[self.visible[p]].key)),
+--- new
+Some(_) => None,
+
+### combobox multiple: a disabled chosen option hides the next chosen one
+file: crates/bisque-core/src/combobox.rs
+--- old
+find(|&p| !self.disabled(props, p) && chosen(
+--- new
+find(|&p| chosen(
+
+### combobox multiple: sections without a match stay
+file: crates/bisque-core/src/combobox.rs
+--- old
+shown.filter(|s| !s.range.is_empty()).collect()
+--- new
+shown.collect()
+
+### combobox multiple: section ranges are off by one
+file: crates/bisque-core/src/combobox.rs
+--- old
+self.visible.partition_point(|&i| i < item)
+--- new
+self.visible.partition_point(|&i| i <= item)
+
+### combobox multiple: an automatic highlight comes back after a caret key
+file: crates/bisque-core/src/combobox.rs
+--- old
+props.auto_highlight && self.filtering && !self.caret_moved
+--- new
+props.auto_highlight && self.filtering
+
+### combobox multiple: not multiselectable
+file: crates/bisque-ui/src/combobox.rs
+--- old
+n.set_multiselectable();
+--- new
+
+
+### combobox multiple: options don't say they are chosen
+file: crates/bisque-ui/src/combobox.rs
+--- old
+if multiple { is_chosen(k) } else { selected_before.as_ref() == Some(k) }
+--- new
+selected_before.as_ref() == Some(k)
+
+### combobox multiple: the input isn't described by the choice
+file: crates/bisque-ui/src/combobox.rs
+--- old
+n.set_description(labels.join(", "));
+--- new
+
+
+### combobox multiple: the toggle isn't written
+file: crates/bisque-ui/src/combobox.rs
+--- old
+chosen.toggle(all, &MULTIPLE, &change.value);
+--- new
+let _ = (all, chosen);
+
+### combobox multiple: the toggle isn't reported
+file: crates/bisque-ui/src/combobox.rs
+--- old
+toggled = Some(change);
+--- new
+drop(change);
+
+### combobox multiple: the highlight is left out of view after choosing
+file: crates/bisque-ui/src/combobox.rs
+--- old
+mem.reveal = fx[before..].iter().any(|e| matches!(e, Effect::ScrollIntoView(_)));
+--- new
+mem.reveal = false; let _ = before;
+
+### combobox multiple: the heading stays above the view
+file: crates/bisque-ui/src/combobox.rs
+--- old
+row - usize::from(rows.heading_above(at))
+--- new
+row - usize::from(rows.heading_above(at)) * 0
+
+### combobox multiple: a section is no group
+file: crates/bisque-ui/src/combobox.rs
+--- old
+named_group(ui, listbox_id.with(("bisque::section", of)), &shown_sections[n].title, add);
+--- new
+{ let _ = of; add(ui); }
+
+### combobox multiple: a group's id changes while filtering
+file: crates/bisque-ui/src/combobox.rs
+--- old
+listbox_id.with(("bisque::section", of))
+--- new
+listbox_id.with(("bisque::section", of, n))
+
+### combobox multiple: the group doesn't surround its options
+file: crates/bisque-ui/src/combobox.rs
+--- old
+                                    ui.advance_cursor_after_rect(orect);
+                                    let press
+--- new
+                                    let press
+
+### combobox multiple: headings have no room in the popup
+file: crates/bisque-ui/src/combobox.rs
+--- old
+rows.count.max(1) as f32
+--- new
+visible.len().max(1) as f32
 
 ## group: phase2-select
 ## about: Select (docs/changes/0028)

@@ -55,6 +55,8 @@ pub struct Shared {
     pub colours: Selection<&'static str>,
     /// The select's choice.
     pub theme: Option<&'static str>,
+    /// The multiple combobox's choice.
+    pub palette: Selection<&'static str>,
     /// The probe asks the app to receive Shift+F10 (UIA can't send keys).
     pub press_context_key: bool,
     /// Toasts shown.
@@ -233,6 +235,10 @@ impl eframe::App for Fixture {
                     ui.label(&item.label);
                 },
             );
+        });
+        egui::Area::new(egui::Id::unique("palette")).fixed_pos(egui::pos2(260.0, 330.0)).show(&ctx, |ui| {
+            ui.spacing_mut().text_edit_width = 180.0;
+            Combobox::multiple("Palette", &self.colours, &mut s.palette).show(ui, &mut Wireframe);
         });
         let (settings, delete) = triggers.expect("drawn");
         Dialog::new("settings", &mut s.dialog).trigger(&settings).show(&ctx, |ui, parts| {

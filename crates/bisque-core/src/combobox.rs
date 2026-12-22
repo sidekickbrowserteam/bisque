@@ -19,6 +19,10 @@
 //! - Leaving the input closes the list and puts back the selected option's text unless custom
 //!   values are allowed. Emptying the input clears the selection.
 //! - Disabled options are shown but skipped by the keyboard and can't be chosen.
+//! - **Multiple** selection ([`Props::multiple`]; React Aria, Base UI): choosing toggles an option,
+//!   empties the text and leaves the list open with the highlight where it is. Tab chooses nothing.
+//!   The text is only a search: closing empties it, and emptying it never touches the choice.
+//! - **Sections** without a matching option disappear with their heading.
 //! - The number of options is announced when the list opens and whenever it changes.
 //!
 //! The machine owns the input text (`text`). The selected value belongs to the caller and comes in
@@ -26,7 +30,7 @@
 //! [`Effect::Select`] (PLAN.md D4).
 
 use crate::change::Change;
-use crate::collection::Item;
+use crate::collection::{Item, Section};
 use crate::locale::Message;
 use crate::modality::PointerType;
 use crate::navigation::{self, Wrap};
@@ -110,6 +114,8 @@ pub enum Event<K> {
 pub enum Effect<K> {
     /// Ask the caller to change the selected value.
     Select(Change<Option<K>, SelectReason>),
+    /// Multiple selection: ask the caller to choose this option, or to drop it if it is chosen.
+    Toggle(Change<K, SelectReason>),
     /// Put keyboard focus (back) in the input.
     FocusInput,
     /// Scroll the list so this option is visible.
@@ -122,8 +128,12 @@ pub enum Effect<K> {
 pub struct Props<'a, K> {
     /// All options, in display order.
     pub items: &'a [Item<K>],
-    /// The selected option's key.
+    /// The sections of `items` (none for a flat list).
+    pub sections: &'a [Section],
+    /// The selected option's key (single selection).
     pub selected: Option<&'a K>,
+    /// Multiple selection: is this option chosen? `selected` is then not used.
+    pub multiple: Option<&'a dyn Fn(&K) -> bool>,
     /// Keep text that matches no option when the input loses focus.
     pub allow_custom_value: bool,
     /// Highlight the first match while typing, so Enter picks it.
@@ -140,7 +150,17 @@ impl<'a, K> Props<'a, K> {
     /// Defaults: no custom values, no auto-highlight, arrows stop at the ends, pages of 10,
     /// word-contains filter.
     pub fn new(items: &'a [Item<K>], selected: Option<&'a K>) -> Self {
-        Self { items, selected, allow_custom_value: false, auto_highlight: false, wrap: Wrap::Stop, page_size: 10, filter: &crate::collection::contains_words }
+        Self {
+            items,
+            sections: &[],
+            selected,
+            multiple: None,
+            allow_custom_value: false,
+            auto_highlight: false,
+            wrap: Wrap::Stop,
+            page_size: 10,
+            filter: &crate::collection::contains_words,
+        }
     }
 }
 
@@ -152,6 +172,8 @@ pub struct Combobox<K> {
     open: Option<OpenReason>,
     highlighted: Option<K>,
     filtering: bool,
+    /// A caret key dropped the highlight: no automatic one until the text changes.
+    caret_moved: bool,
     visible: Vec<usize>,
     /// The selection seen last frame; `None` until the first sync.
     last_selected: Option<Option<K>>,
@@ -160,7 +182,16 @@ pub struct Combobox<K> {
 
 impl<K> Default for Combobox<K> {
     fn default() -> Self {
-        Self { text: String::new(), open: None, highlighted: None, filtering: false, visible: Vec::new(), last_selected: None, announced_count: None }
+        Self {
+            text: String::new(),
+            open: None,
+            highlighted: None,
+            filtering: false,
+            caret_moved: false,
+            visible: Vec::new(),
+            last_selected: None,
+            announced_count: None,
+        }
     }
 }
 
@@ -183,6 +214,15 @@ impl<K: Clone + PartialEq> Combobox<K> {
     /// Indices into [`Props::items`] of the options to show, in order.
     pub fn visible(&self) -> &[usize] {
         &self.visible
+    }
+
+    /// The sections with an option to show, each with its range in [`Combobox::visible`]. Empty for
+    /// a flat list.
+    pub fn visible_sections(&self, props: &Props<'_, K>) -> Vec<Section> {
+        // `visible` is in item order, so each section is one run of it.
+        let at = |item: usize| self.visible.partition_point(|&i| i < item);
+        let shown = props.sections.iter().map(|s| Section { title: s.title.clone(), range: at(s.range.start)..at(s.range.end) });
+        shown.filter(|s| !s.range.is_empty()).collect()
     }
 
     /// Should the egui layer take this key away from the text input (and from egui's own focus
@@ -223,7 +263,7 @@ impl<K: Clone + PartialEq> Combobox<K> {
                 self.highlighted = None;
             }
         }
-        if self.is_open() && self.highlighted.is_none() && props.auto_highlight && self.filtering {
+        if self.is_open() && self.highlighted.is_none() && props.auto_highlight && self.filtering && !self.caret_moved {
             self.highlight(props, navigation::first(self.visible.len(), |p| self.disabled(props, p)), out);
         }
 
@@ -244,8 +284,9 @@ impl<K: Clone + PartialEq> Combobox<K> {
         match event {
             Event::TextEdited => {
                 self.filtering = true;
+                self.caret_moved = false;
                 self.refilter(props);
-                if self.text.is_empty() && props.selected.is_some() {
+                if self.text.is_empty() && props.multiple.is_none() && props.selected.is_some() {
                     out.push(Effect::Select(Change::new(None, SelectReason::Cleared)));
                 }
                 self.open.get_or_insert(OpenReason::Typing);
@@ -258,7 +299,7 @@ impl<K: Clone + PartialEq> Combobox<K> {
             Event::Key(Key::Down) | Event::Key(Key::Up) if !self.is_open() => {
                 self.open_list(props, OpenReason::Arrow);
                 let len = self.visible.len();
-                let from_selected = props.selected.and_then(|k| self.position_of(props, k)).filter(|&p| !self.disabled(props, p));
+                let from_selected = self.chosen_position(props);
                 let target = from_selected.or_else(|| match event {
                     Event::Key(Key::Down) => navigation::first(len, |p| self.disabled(props, p)),
                     _ => navigation::last(len, |p| self.disabled(props, p)),
@@ -280,7 +321,7 @@ impl<K: Clone + PartialEq> Combobox<K> {
                     self.open_list(props, OpenReason::Arrow);
                 }
             }
-            Event::Key(Key::AltUp) => self.close(),
+            Event::Key(Key::AltUp) => self.dismiss(props),
             Event::Key(Key::PageDown) => {
                 let from = self.highlighted_position(props);
                 let to = navigation::page_down(len, from, props.page_size, |p| self.disabled(props, p));
@@ -303,22 +344,23 @@ impl<K: Clone + PartialEq> Combobox<K> {
                 self.revert(props);
             }
             Event::Key(Key::Tab) => {
-                if let Some(key) = self.highlighted.clone().filter(|_| self.is_open()) {
+                if let Some(key) = self.highlighted.clone().filter(|_| self.is_open() && props.multiple.is_none()) {
                     self.choose(props, key, SelectReason::Tab, out);
                 } else if self.is_open() {
                     self.commit(props);
                 }
             }
-            Event::Key(Key::Caret) => self.highlighted = None,
+            Event::Key(Key::Caret) => {
+                self.highlighted = None;
+                self.caret_moved = true;
+            }
             Event::TriggerPressed => {
                 if self.is_open() {
-                    self.close();
+                    self.dismiss(props);
                 } else {
                     self.open_list(props, OpenReason::Trigger);
-                    let at_selected = props.selected.and_then(|k| self.position_of(props, k));
-                    if let Some(p) = at_selected.filter(|&p| !self.disabled(props, p)) {
-                        self.highlight(props, Some(p), out);
-                    }
+                    let at_selected = self.chosen_position(props);
+                    self.highlight(props, at_selected, out);
                 }
                 out.push(Effect::FocusInput);
             }
@@ -338,7 +380,7 @@ impl<K: Clone + PartialEq> Combobox<K> {
                     self.open_list(props, OpenReason::Assistive);
                 }
             }
-            Event::Collapse => self.close(),
+            Event::Collapse => self.dismiss(props),
             Event::Blur => {
                 self.close();
                 self.commit(props);
@@ -361,6 +403,15 @@ impl<K: Clone + PartialEq> Combobox<K> {
 
     fn position_of(&self, props: &Props<'_, K>, key: &K) -> Option<usize> {
         self.visible.iter().position(|&i| &props.items[i].key == key)
+    }
+
+    /// Where the list opens: the selected option, or the first chosen one, if it can be highlighted.
+    fn chosen_position(&self, props: &Props<'_, K>) -> Option<usize> {
+        let at = match props.multiple {
+            Some(chosen) => (0..self.visible.len()).find(|&p| !self.disabled(props, p) && chosen(&props.items[self.visible[p]].key)),
+            None => props.selected.and_then(|k| self.position_of(props, k)),
+        };
+        at.filter(|&p| !self.disabled(props, p))
     }
 
     fn highlighted_position(&self, props: &Props<'_, K>) -> Option<usize> {
@@ -392,7 +443,28 @@ impl<K: Clone + PartialEq> Combobox<K> {
         self.highlighted = None;
     }
 
+    /// Closed by its trigger, Alt+Up or an assistive technology. In a multiple list the text was
+    /// only a search, so it goes too.
+    fn dismiss(&mut self, props: &Props<'_, K>) {
+        if props.multiple.is_some() {
+            self.commit(props);
+        } else {
+            self.close();
+        }
+    }
+
     fn choose(&mut self, props: &Props<'_, K>, key: K, reason: SelectReason, out: &mut Vec<Effect<K>>) {
+        if props.multiple.is_some() {
+            out.push(Effect::Toggle(Change::new(key.clone(), reason)));
+            self.highlighted = Some(key.clone());
+            if self.filtering {
+                // The whole list is back: the option isn't where it was.
+                self.text.clear();
+                self.filtering = false;
+                out.push(Effect::ScrollIntoView(key));
+            }
+            return;
+        }
         if let Some(label) = label_of(props, Some(&key)) {
             self.text = label.to_owned();
         }

@@ -6,7 +6,7 @@ use bisque_core::combobox::{Combobox, Effect, Event, Key, Props, SelectReason};
 use bisque_core::navigation::Wrap;
 use bisque_core::position::{self, Config, Placement};
 use bisque_core::press::{Press, PressConfig, PressEvent, PressInput, PressKey};
-use bisque_core::{Item, PointerType, Rect};
+use bisque_core::{Collection, Item, PointerType, Rect};
 use proptest::prelude::*;
 
 // --- press ------------------------------------------------------------------------------------------
@@ -169,7 +169,8 @@ proptest! {
                 Step::Type(c) => { m.text.push(c); Some(Event::TextEdited) }
                 Step::Backspace => { m.text.pop(); Some(Event::TextEdited) }
                 Step::Clear => { m.text.clear(); Some(Event::TextEdited) }
-                Step::Key(k) => m.wants_key(&props, k).then_some(Event::Key(k)),
+                // Tab and the caret keys are never taken, but always sent.
+                Step::Key(k) => (m.wants_key(&props, k) || matches!(k, Key::Tab | Key::Caret)).then_some(Event::Key(k)),
                 Step::Trigger => Some(Event::TriggerPressed),
                 Step::Option(i) => (m.is_open() && m.visible().contains(&i)).then_some(Event::OptionPressed(i, PointerType::Mouse)),
                 Step::Hover(i) => (m.is_open() && m.visible().contains(&i)).then_some(Event::OptionHovered(i)),
@@ -207,6 +208,88 @@ proptest! {
                 let expected = selected.map_or("", |k| items[k].label.as_str());
                 prop_assert_eq!(m.text.as_str(), expected);
                 prop_assert!(!m.is_open());
+            }
+        }
+    }
+}
+
+proptest! {
+    #![proptest_config(ProptestConfig::with_cases(1000))]
+
+    /// Multiple selection with sections, whatever the user does:
+    /// - only Enter or a press on an enabled option toggles, and never `Select`;
+    /// - a toggle leaves the list open with that option highlighted, and the text empty;
+    /// - the shown sections cover the shown options exactly, in order, and none is empty;
+    /// - a closed list has no search text (without custom values).
+    #[test]
+    fn multiple_combobox_invariants(
+        disabled in prop::collection::vec(any::<bool>(), 10),
+        cuts in prop::collection::vec(0..=10usize, 0..4),
+        allow_custom_value: bool,
+        auto_highlight: bool,
+        steps in prop::collection::vec(step(), 0..60),
+    ) {
+        let item = |i: usize| Item::new(i, LABELS[i]).disabled(disabled[i]);
+        let mut cuts = cuts;
+        cuts.extend([0, 10]);
+        cuts.sort_unstable();
+        let items = Collection::with_sections(cuts.windows(2).map(|w| (format!("{}", w[0]), (w[0]..w[1]).map(item).collect())));
+        let mut m: Combobox<usize> = Combobox::default();
+        let mut chosen = std::collections::BTreeSet::new();
+        for s in steps {
+            let mut fx = Vec::new();
+            let is_chosen = |k: &usize| chosen.contains(k);
+            let props = Props { sections: items.sections(), multiple: Some(&is_chosen), allow_custom_value, auto_highlight, ..Props::new(items.items(), None) };
+            m.sync(&props, &mut fx);
+            let shown = |m: &Combobox<usize>, i: &usize| m.is_open() && m.visible().contains(i);
+            let typed = matches!(s, Step::Type(_) | Step::Backspace | Step::Clear);
+            let event = match s {
+                Step::Type(c) => { m.text.push(c); Some(Event::TextEdited) }
+                Step::Backspace => { m.text.pop(); Some(Event::TextEdited) }
+                Step::Clear => { m.text.clear(); Some(Event::TextEdited) }
+                // Tab and the caret keys are never taken, but always sent.
+                Step::Key(k) => (m.wants_key(&props, k) || matches!(k, Key::Tab | Key::Caret)).then_some(Event::Key(k)),
+                Step::Trigger => Some(Event::TriggerPressed),
+                Step::Option(i) => shown(&m, &i).then_some(Event::OptionPressed(i, PointerType::Mouse)),
+                Step::Hover(i) => shown(&m, &i).then_some(Event::OptionHovered(i)),
+                Step::AtFocus(i) => shown(&m, &i).then_some(Event::OptionFocusRequested(i)),
+                Step::Expand => Some(Event::Expand),
+                Step::Collapse => Some(Event::Collapse),
+                Step::Blur => Some(Event::Blur),
+            };
+            let may_toggle = matches!(event, Some(Event::Key(Key::Enter) | Event::OptionPressed(..)));
+            if let Some(e) = event {
+                m.send(&props, e, &mut fx);
+            }
+            let sections = m.visible_sections(&props);
+            let covered: Vec<usize> = sections.iter().flat_map(|s| s.range.clone()).collect();
+            prop_assert_eq!(covered, (0..m.visible().len()).collect::<Vec<_>>());
+            for s in &sections {
+                prop_assert!(!s.range.is_empty());
+                let whole = items.sections().iter().find(|w| w.title == s.title && !w.range.is_empty()).unwrap();
+                prop_assert!(s.range.clone().all(|at| whole.range.contains(&m.visible()[at])));
+            }
+            let mut toggles = Vec::new();
+            for effect in fx {
+                match effect {
+                    Effect::Select(c) => prop_assert!(false, "selected {:?}", c),
+                    Effect::Toggle(c) => toggles.push(c.value),
+                    Effect::ScrollIntoView(k) => prop_assert!(m.visible().contains(&k)),
+                    _ => {}
+                }
+            }
+            prop_assert!(toggles.len() <= usize::from(may_toggle));
+            for k in toggles {
+                prop_assert!(!items.is_disabled(k));
+                prop_assert!(m.is_open());
+                prop_assert_eq!(m.highlighted(), Some(&k));
+                if !chosen.remove(&k) {
+                    chosen.insert(k);
+                }
+            }
+            if !m.is_open() && !allow_custom_value && !typed {
+                prop_assert_eq!(m.text.as_str(), "");
+                prop_assert_eq!(m.highlighted(), None);
             }
         }
     }

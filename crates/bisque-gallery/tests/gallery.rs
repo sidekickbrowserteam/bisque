@@ -241,6 +241,21 @@ fn the_select_page_opens_chooses_and_types() {
 }
 
 #[test]
+fn the_combobox_page_chooses_in_sections_and_several() {
+    let mut u = user();
+    go(&mut u, Page::Combobox);
+    u.tab_to("Recipe");
+    u.key(Key::ArrowDown);
+    assert!(u.query_all_by_role(Role::Group).count() > 1, "sections");
+    u.key(Key::ArrowDown);
+    u.key(Key::Enter);
+    assert!(u.exists("Recipe: 2 chosen"), "logged");
+    assert!(u.query_by_role(Role::ListBox).is_some(), "still open");
+    u.key(Key::Escape);
+    assert!(u.query_by_role(Role::ListBox).is_none());
+}
+
+#[test]
 fn the_menus_page_opens_and_chooses() {
     let mut u = user();
     go(&mut u, Page::Menus);

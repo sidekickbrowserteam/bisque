@@ -190,6 +190,9 @@ struct Lists {
     chosen_files: Selection<u32>,
     row: Option<u32>,
     drink: Option<u32>,
+    /// The comboboxes' choices.
+    snack: Option<u32>,
+    recipe: Selection<u32>,
     toppings: Selection<u32>,
     line: Option<u32>,
 }
@@ -211,6 +214,8 @@ impl Default for Lists {
             chosen_files: Selection::new(),
             row: None,
             drink: None,
+            snack: None,
+            recipe: Selection::from_keys([0]),
             toppings: Selection::from_keys([0, 11]),
             line: Some(4_999),
         }
@@ -1325,6 +1330,21 @@ impl Gallery {
             card(ui, "With a value", "", |ui| {
                 if let Some(c) = Combobox::new("City", &cities, &mut self.city).show(ui, &mut Wireframe).changed {
                     log.push(format!("City: {:?}", c.value.and_then(|k| cities.get(k as usize)).map(|i| i.label.clone())));
+                }
+            });
+            let Lists { food, snack, recipe, .. } = &mut self.lists;
+            card(ui, "In sections", "Sections without a match disappear.", |ui| {
+                if let Some(c) = Combobox::new("Snack", &*food, snack).placeholder("Pick a snack").show(ui, &mut Wireframe).changed {
+                    log.push(format!("Snack: {:?}", c.value.and_then(|k| food.item(&k)).map(|i| i.label.clone())));
+                }
+            });
+            card(ui, "Several", "Choosing keeps the list open; Tab chooses nothing.", |ui| {
+                let out = Combobox::multiple("Recipe", food, recipe).placeholder("Add something").show(ui, &mut Wireframe);
+                let config = bisque_ui::core::SelectionConfig::MULTIPLE;
+                let chosen: Vec<&str> = recipe.keys_in_order(food, &config).filter_map(|k| food.item(k)).map(|i| i.label.as_str()).collect();
+                ui.label(if chosen.is_empty() { "Nothing yet".to_owned() } else { chosen.join(", ") });
+                if out.toggled.is_some() {
+                    log.push(format!("Recipe: {} chosen", chosen.len()));
                 }
             });
             card(ui, "Disabled", "", |ui| {

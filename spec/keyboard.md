@@ -126,6 +126,16 @@ One Tab stop: the list. It enters on the selected option (single selection), els
 | Typing | Filter and open the list (optionally highlight the first match). Emptying the text clears the selection. |
 | AT actions | Expand/Collapse on the input, Click/Focus on options, Click on the trigger. |
 
+With **multiple** selection (React Aria, Base UI) these differ:
+
+| Key | Behavior |
+|---|---|
+| Enter | Choose the highlighted option, or drop it if it is chosen. The list stays open on it; the typed text is emptied. No highlight: close. |
+| Tab / Shift+Tab | Choose nothing; close and move on. |
+| Escape, Alt+Up, the trigger | Close and empty the text (custom values: keep it). The choice stays. |
+| Down / Up on a closed list | Open on the first chosen option. |
+| Typing | Emptying the text never changes the choice. |
+
 ### Tree 🔜 (2)
 Down/Up: next/previous visible node. Right: expand, or move to the first child. Left: collapse, or move to the parent. Home/End: first/last visible node. Enter: activate. `*`: expand all siblings. Typeahead. Multi select as Listbox.
 

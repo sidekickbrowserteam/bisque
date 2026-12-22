@@ -261,7 +261,7 @@ where
         self.run(ui, |ui, env, mem, reveal, heading| {
             let mut pass = Pass { pressed: None, at_focus: None, hovered: None, active_rect: None, in_view: 0 };
             let items = env.items;
-            let rows = Rows::of(items);
+            let rows = Rows::new(items.sections(), items.len());
             let row_height = row_height.max(1.0);
             let width = ui.available_width();
             let height = max_height.min(rows.count as f32 * row_height).max(row_height);
@@ -690,19 +690,22 @@ where
 
 /// A section's group, named by its title (ARIA: options may sit in a `group` in the listbox).
 fn group<K: Clone + Eq + Hash>(ui: &mut Ui, env: &Env<'_, K>, n: usize, add: impl FnOnce(&mut Ui)) {
-    let title = &env.items.sections()[n].title;
-    let id = env.id.with(("bisque::section", n));
+    named_group(ui, env.id.with(("bisque::section", n)), &env.items.sections()[n].title, add);
+}
+
+pub(crate) fn named_group(ui: &mut Ui, id: Id, title: &str, add: impl FnOnce(&mut Ui)) {
+    let ctx = ui.ctx().clone();
     let shown = ui.scope_builder(UiBuilder::new().scope_id(id).sense(Sense::hover()), |ui| {
-        crate::a11y(&env.ctx, id, |node| {
+        crate::a11y(&ctx, id, |node| {
             node.set_role(accesskit::Role::Group);
             if !title.is_empty() {
-                node.set_label(title.as_str());
+                node.set_label(title);
             }
         });
         add(ui);
     });
     let rect = shown.response.rect;
-    crate::a11y(&env.ctx, id, |node| node.set_bounds(crate::bounds(rect)));
+    crate::a11y(&ctx, id, |node| node.set_bounds(crate::bounds(rect)));
 }
 
 /// A heading is drawn for the eye only: the group's name says it to a screen reader.
@@ -718,22 +721,21 @@ fn draw_heading<K: Eq + Hash>(ui: &mut Ui, env: &Env<'_, K>, n: usize, title: &s
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Row {
+pub(crate) enum Row {
     Heading(usize),
     Option(usize),
 }
 
 /// The rows of a list whose titled sections each start with a heading row.
-struct Rows<'s> {
+pub(crate) struct Rows<'s> {
     sections: &'s [bisque_core::Section],
     /// The row each section starts at (its heading, if it has a title).
     starts: Vec<usize>,
-    count: usize,
+    pub(crate) count: usize,
 }
 
 impl<'s> Rows<'s> {
-    fn of<K: Clone + Eq + Hash>(items: &'s Collection<K>) -> Self {
-        let sections = items.sections();
+    pub(crate) fn new(sections: &'s [bisque_core::Section], options: usize) -> Self {
         let mut titles = 0;
         let starts = sections
             .iter()
@@ -743,28 +745,28 @@ impl<'s> Rows<'s> {
                 start
             })
             .collect();
-        Self { sections, starts, count: items.len() + titles }
+        Self { sections, starts, count: options + titles }
     }
 
     /// The section holding option `at`.
-    fn section(&self, at: usize) -> Option<usize> {
+    pub(crate) fn section(&self, at: usize) -> Option<usize> {
         // Empty sections share their start with the next one: take the one that contains it.
         let n = self.sections.partition_point(|s| s.range.end <= at);
         (n < self.sections.len()).then_some(n)
     }
 
-    fn row_of(&self, at: usize) -> usize {
+    pub(crate) fn row_of(&self, at: usize) -> usize {
         match self.section(at) {
             Some(n) => self.starts[n] + usize::from(!self.sections[n].title.is_empty()) + at - self.sections[n].range.start,
             None => at,
         }
     }
 
-    fn heading_above(&self, at: usize) -> bool {
+    pub(crate) fn heading_above(&self, at: usize) -> bool {
         self.section(at).is_some_and(|n| !self.sections[n].title.is_empty() && self.sections[n].range.start == at)
     }
 
-    fn at(&self, row: usize) -> Row {
+    pub(crate) fn at(&self, row: usize) -> Row {
         // The last section that starts at or before the row (untitled empty ones have no rows).
         let n = self.starts.partition_point(|&s| s <= row);
         if n == 0 {
@@ -801,7 +803,7 @@ mod tests {
                 })
                 .collect();
             let c = Collection::with_sections(sections);
-            let rows = Rows::of(&c);
+            let rows = Rows::new(c.sections(), c.len());
             let all: Vec<Row> = (0..rows.count).map(|r| rows.at(r)).collect();
             let options: Vec<usize> = all.iter().filter_map(|r| if let Row::Option(i) = r { Some(*i) } else { None }).collect();
             assert_eq!(options, (0..c.len()).collect::<Vec<_>>(), "{code}: every option once, in order");

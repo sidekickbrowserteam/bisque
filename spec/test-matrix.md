@@ -345,6 +345,7 @@ Run at the end of every step. Results go to `target/probe-report.txt`.
 | P26 | A Menubar: UIA MenuBar (`menubar`) of MenuItems that Expand() into Menus | Core-AAM menubar |
 | P27 | A multiple ListBox: UIA List (`listbox`), CanSelectMultiple; ListItems with AddToSelection, RemoveFromSelection, SetFocus | Core-AAM listbox |
 | P28 | A Select: UIA ComboBox with its value; Expand() opens a List with focus on its first option; Select() on an option chooses and closes | Core-AAM combobox |
+| P29 | A multiple Combobox: its List has CanSelectMultiple; AddToSelection on two options chooses both and leaves it open; the input's FullDescription names them; Collapse closes | Core-AAM combobox, listbox |
 | P21 | A toast: Group "Notifications" > Window "Welcome back" (`dialog`); Invoke on its action closes it, the region goes | Core-AAM region, dialog |
 
 ## Phase 2, group 1: ToggleButton, Switch, Link, RadioGroup (0015)
@@ -1103,3 +1104,27 @@ Planted bugs: group `phase2-select` (33).
 | SP2 | Combobox, ListBox, menus, radios and tabs say "N of M" that way | Core-AAM | `options_carry_position_selection_and_disabled_state`, `items_have_roles_positions_states_and_groups`, probe P3, P11, P13, P22, P27 |
 
 Planted bugs: group `set-position` in `xtask/mutants.txt` (16).
+
+### Combobox: multiple selection and sections (0030)
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| CM1 | Enter toggles, the list stays open, arrows go on from there; `aria-multiselectable`, `aria-selected`; the input is described by the choice | RA, Base UI | `react_aria_multiple_selection_toggles_and_stays_open`, core `react_aria_multiple_enter_toggles_and_the_list_stays_open` |
+| CM2 | A click, a tap and AT Click toggle; focus stays in the input; disabled options don't | RA | `a_click_a_tap_and_a_screen_reader_toggle_and_focus_stays_in_the_input`, core `multiple_disabled_options_are_not_toggled` |
+| CM3 | Choosing while filtering empties the text and shows the whole list, with the option in view; the wheel is free afterwards | Base UI, own | `base_ui_choosing_while_filtering_empties_the_input`, `choosing_while_filtering_keeps_the_option_in_view_of_the_whole_list` |
+| CM4 | Tab and Shift+Tab choose nothing and move on | RA | `react_aria_tab_chooses_nothing_and_moves_on` |
+| CM5 | The choice survives editing and every way of closing; closing empties the text | RA, Base UI | `react_aria_the_choice_survives_editing_and_every_way_of_closing`, core `multiple_the_text_is_only_a_search` |
+| CM6 | Ctrl+A selects the text, not the options | RA | `react_aria_select_all_in_the_input_selects_text_not_options` |
+| CM7 | Custom text and the choice are independent | RA | `react_aria_custom_text_stays_beside_the_choice` |
+| CM8 | Opens on the first chosen option that can be highlighted | RA | `react_aria_it_opens_on_the_first_chosen_option`, core `multiple_opens_on_the_first_chosen_option` |
+| CM9 | Sections are named groups around their options; "N of M" counts over the list; headings can't be chosen | APG listbox | `sections_are_named_groups_and_options_count_over_the_whole_list` |
+| CM10 | Sections without a match disappear; the others keep their id | Base UI | `base_ui_sections_without_a_match_disappear` (core and ui) |
+| CM11 | A section's first option brings its heading into view | own | `the_first_option_of_a_section_brings_its_heading_into_view` |
+| CM12 | Automatic highlight: works with multiple selection; a caret key drops it until the text changes | Base UI, RA | `base_ui_auto_highlight_works_in_a_multiple_list`, `a_caret_key_drops_an_automatic_highlight_so_tab_chooses_nothing`, core `caret_keys_drop_an_automatic_highlight_until_the_text_changes` |
+| CM13 | What a screen reader hears; the tree | own | `screen_reader_hears_the_choice_and_the_groups`, `the_open_tree_with_sections` |
+| CM14 | Any input: the choice only changes by toggles of enabled options; sections cover the options shown | own | fz `multiple_combobox_invariants`, `a_storm_of_input_only_changes_the_choice_by_toggles` |
+| CM15 | Valid on every frame | egui | `a_multiple_combobox_with_sections_is_valid_on_every_frame` |
+| CM16 | 10k options in 100 sections, none or all chosen: < 8 ms moving, < 40 ms typing | own | st `a_multiple_combobox_with_ten_thousand_options_in_sections_stays_fast` |
+| CM17 | The gallery page | own | `the_combobox_page_chooses_in_sections_and_several` |
+
+Planted bugs: group `phase2-combobox` (22).

@@ -829,3 +829,36 @@ fn a_select_is_valid_on_every_frame() {
     h.state_mut().0 = items(0);
     frames(&mut h, "none");
 }
+
+#[test]
+fn a_multiple_combobox_with_sections_is_valid_on_every_frame() {
+    struct L(bisque_ui::Collection<u32>, bisque_ui::core::Selection<u32>);
+    let items = |n: u32| {
+        let part = |r: std::ops::Range<u32>| r.map(|i| Item::new(i, format!("Row {i}")).disabled(i % 7 == 3)).collect::<Vec<_>>();
+        bisque_ui::Collection::with_sections([("One".to_owned(), part(0..n / 3)), (String::new(), part(n / 3..n / 2)), ("Three".to_owned(), part(n / 2..n))])
+    };
+    let mut h = Harness::builder()
+        .with_size(egui::vec2(300.0, 260.0))
+        .build_ui_state(|ui, l: &mut L| drop(Combobox::multiple("Rows", &l.0, &mut l.1).show(ui, &mut Wireframe)), L(items(50), Default::default()));
+    bisque_ui::install(&h.ctx);
+    let frames = |h: &mut Harness<'_, L>, what: &str| {
+        for f in 0..4 {
+            h.step();
+            let problems = bisque_test::Lint::default().check(&h.root().accesskit_node());
+            assert!(problems.is_empty(), "{what}, frame {f}: {:?}", problems.iter().map(ToString::to_string).collect::<Vec<_>>());
+        }
+    };
+    frames(&mut h, "start");
+    for key in [Key::Tab, Key::ArrowDown, Key::PageDown, Key::PageDown, Key::Enter, Key::ArrowUp, Key::Escape, Key::ArrowUp, Key::Enter] {
+        h.key_press(key);
+        frames(&mut h, &format!("{key:?}"));
+    }
+    for text in ["4", "9", "z"] {
+        h.event(Event::Text(text.to_owned()));
+        frames(&mut h, text);
+    }
+    h.state_mut().0 = items(4);
+    frames(&mut h, "fewer options");
+    h.state_mut().0 = items(0);
+    frames(&mut h, "no options");
+}

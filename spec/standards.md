@@ -85,6 +85,8 @@ it. Test IDs are rows in `spec/test-matrix.md`.
 | An outside click closes the list; inside a dialog, clicking an option is inside the dialog | ✅ | C8, O15 |
 | The option count is announced, translated, with correct plurals | ✅ | L8 |
 | `aria-selected` on the highlighted option | ⚠️ we mark the chosen value (React Aria does the same); the highlight is announced through `aria-activedescendant` | — |
+| Multiple selection (not in the APG): `aria-multiselectable`, `aria-selected`, the choice as the input's description | ✅ | CM1, P29 |
+| Grouped options: `role=group` with a name | ✅ | CM9 |
 
 ## APG: Listbox
 

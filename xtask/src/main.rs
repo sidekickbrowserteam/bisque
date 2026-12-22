@@ -3,7 +3,7 @@
 //! - `check`: fmt, clippy (warnings are errors), every test, docs (warnings are errors), and
 //!   the docs' own consistency: every test the test matrix and standards name exists, and
 //!   every change record has its sections. `check --full` also runs the mutants.
-//! - `mutants [--group G] [--name TEXT] [--list] [--jobs N | --shard I/N]`: plant each bug from `xtask/mutants.txt`,
+//! - `mutants [--group G[,G2]] [--name TEXT] [--list] [--jobs N | --shard I/N]`: plant each bug from `xtask/mutants.txt`,
 //!   run its group's tests, and require a failure. Stale mutants (code not found) fail too. `--jobs N` splits them over N
 //!   private copies of the workspace (`target/mutants/`) running at once; `check --full` does so.
 //!
@@ -16,7 +16,7 @@ use std::process::{Command, ExitCode};
 use std::time::Instant;
 
 fn usage() -> ExitCode {
-    eprintln!("usage: cargo xtask check [--full] | mutants [--group G] [--name TEXT] [--list] [--jobs N | --shard I/N]");
+    eprintln!("usage: cargo xtask check [--full] | mutants [--group G[,G2]] [--name TEXT] [--list] [--jobs N | --shard I/N]");
     ExitCode::from(2)
 }
 

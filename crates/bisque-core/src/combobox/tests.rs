@@ -66,6 +66,7 @@ impl H {
                     self.selected = c.value;
                     self.changes.push(c);
                 }
+                Effect::Toggle(c) => panic!("single selection toggled {c:?}"),
                 Effect::FocusInput => self.focus_requests += 1,
                 Effect::ScrollIntoView(k) => self.scrolled.push(k),
                 Effect::Announce(m) => self.announced.push(m.text(&crate::locale::English)),
@@ -497,4 +498,211 @@ fn nothing_is_announced_while_closed() {
     h.selected = Some("apple");
     h.frame();
     assert!(h.announced.is_empty());
+}
+
+#[test]
+fn caret_keys_drop_an_automatic_highlight_until_the_text_changes() {
+    let mut h = H::new().with(|c| c.auto_highlight = true);
+    h.type_text("a");
+    assert_eq!(h.highlighted(), Some("apple"));
+    h.send(Event::Key(Key::Caret));
+    h.frame();
+    assert_eq!(h.highlighted(), None, "it stays dropped on later frames");
+    h.send(Event::Key(Key::Tab));
+    assert_eq!((h.selected, h.m.text.as_str()), (None, ""), "Tab doesn't choose what was dropped");
+    h.type_text("a");
+    h.send(Event::Key(Key::Caret));
+    h.type_text("ap");
+    assert_eq!(h.highlighted(), Some("apple"), "typing highlights again");
+}
+
+// ---- multiple selection and sections ----
+
+/// Fruit: Apple, Banana, Blueberry (disabled). Roots: Beet, Carrot. Nuts: Walnut.
+struct Multi {
+    m: Combobox<K>,
+    items: crate::Collection<K>,
+    chosen: Vec<K>,
+    cfg: Cfg,
+    scrolled: Vec<K>,
+    toggles: Vec<Change<K, SelectReason>>,
+}
+
+impl Multi {
+    fn new(chosen: &[K]) -> Self {
+        let items = crate::Collection::with_sections([
+            ("Fruit".to_owned(), vec![Item::new("apple", "Apple"), Item::new("banana", "Banana"), Item::new("blueberry", "Blueberry").disabled(true)]),
+            ("Roots".to_owned(), vec![Item::new("beet", "Beet"), Item::new("carrot", "Carrot")]),
+            ("Nuts".to_owned(), vec![Item::new("walnut", "Walnut")]),
+        ]);
+        let mut h = Self { m: Combobox::default(), items, chosen: chosen.to_vec(), cfg: Cfg::default(), scrolled: vec![], toggles: vec![] };
+        h.run(None);
+        h
+    }
+
+    fn with_props<R>(&mut self, f: impl FnOnce(&mut Combobox<K>, &Props<'_, K>) -> R) -> R {
+        let chosen = &self.chosen;
+        let is_chosen = |k: &K| chosen.contains(k);
+        let p = Props { sections: self.items.sections(), multiple: Some(&is_chosen), ..props(self.items.items(), None, &self.cfg) };
+        f(&mut self.m, &p)
+    }
+
+    fn run(&mut self, event: Option<Event<K>>) {
+        let out = self.with_props(|m, p| {
+            let mut out = vec![];
+            m.sync(p, &mut out);
+            if let Some(e) = event {
+                m.send(p, e, &mut out);
+            }
+            out
+        });
+        for e in out {
+            match e {
+                Effect::Toggle(c) => {
+                    match self.chosen.iter().position(|k| *k == c.value) {
+                        Some(i) => drop(self.chosen.remove(i)),
+                        None => self.chosen.push(c.value),
+                    }
+                    self.toggles.push(c);
+                }
+                Effect::Select(c) => panic!("multiple selection selected {c:?}"),
+                Effect::ScrollIntoView(k) => self.scrolled.push(k),
+                Effect::FocusInput | Effect::Announce(_) => {}
+            }
+        }
+        self.with_props(|m, p| m.sync(p, &mut vec![]));
+    }
+
+    fn key(&mut self, key: Key) {
+        self.run(Some(Event::Key(key)));
+    }
+
+    fn type_text(&mut self, text: &str) {
+        self.m.text = text.to_owned();
+        self.run(Some(Event::TextEdited));
+    }
+
+    fn sections(&mut self) -> Vec<(String, std::ops::Range<usize>)> {
+        self.with_props(|m, p| m.visible_sections(p)).into_iter().map(|s| (s.title, s.range)).collect()
+    }
+
+    fn state(&self) -> (bool, &str, Option<K>, Vec<K>) {
+        (self.m.is_open(), self.m.text.as_str(), self.m.highlighted().copied(), self.chosen.clone())
+    }
+}
+
+#[test]
+fn react_aria_multiple_enter_toggles_and_the_list_stays_open() {
+    let mut h = Multi::new(&[]);
+    h.key(Key::Down);
+    h.key(Key::Enter);
+    assert_eq!(h.state(), (true, "", Some("apple"), vec!["apple"]));
+    h.key(Key::Down);
+    h.key(Key::Enter);
+    assert_eq!(h.state(), (true, "", Some("banana"), vec!["apple", "banana"]), "arrows go on from the chosen option (Base UI)");
+    h.key(Key::Enter);
+    assert_eq!(h.state(), (true, "", Some("banana"), vec!["apple"]), "again drops it");
+    assert!(h.toggles.iter().all(|c| c.reason == SelectReason::Enter));
+}
+
+#[test]
+fn base_ui_multiple_choosing_while_filtering_empties_the_text_and_shows_the_whole_list() {
+    for by_key in [true, false] {
+        let mut h = Multi::new(&[]);
+        h.type_text("wal");
+        assert_eq!(h.m.visible().len(), 1);
+        h.scrolled.clear();
+        if by_key {
+            h.key(Key::Down);
+            h.scrolled.clear();
+            h.key(Key::Enter);
+        } else {
+            h.run(Some(Event::OptionPressed("walnut", PointerType::Mouse)));
+        }
+        assert_eq!(h.state(), (true, "", Some("walnut"), vec!["walnut"]));
+        assert_eq!(h.m.visible().len(), 6);
+        assert_eq!(h.scrolled, ["walnut"], "it moved from the first row to the last: bring it into view");
+    }
+}
+
+#[test]
+fn react_aria_multiple_tab_closes_and_chooses_nothing() {
+    let mut h = Multi::new(&["beet"]);
+    h.type_text("a");
+    h.key(Key::Down);
+    assert_eq!(h.m.highlighted(), Some(&"apple"));
+    h.key(Key::Tab);
+    assert_eq!(h.state(), (false, "", None, vec!["beet"]));
+}
+
+#[test]
+fn multiple_the_text_is_only_a_search() {
+    // Emptying it keeps the choice (React Aria), and every way of closing empties it (Base UI).
+    let mut h = Multi::new(&["beet"]);
+    h.type_text("a");
+    h.type_text("");
+    assert_eq!(h.chosen, ["beet"]);
+    for close in [Event::Key(Key::Escape), Event::Key(Key::AltUp), Event::Key(Key::Enter), Event::TriggerPressed, Event::Collapse, Event::Blur] {
+        h.type_text("car");
+        h.run(Some(close.clone()));
+        assert_eq!(h.state(), (false, "", None, vec!["beet"]), "{close:?}");
+    }
+}
+
+#[test]
+fn react_aria_multiple_custom_text_and_the_choice_are_independent() {
+    for close in [Event::Key(Key::Escape), Event::Key(Key::Enter), Event::Key(Key::Tab), Event::Key(Key::AltUp), Event::TriggerPressed] {
+        let mut h = Multi::new(&["apple", "beet"]);
+        h.cfg.allow_custom_value = true;
+        h.type_text("Den");
+        h.run(Some(close.clone()));
+        assert_eq!(h.state(), (false, "Den", None, vec!["apple", "beet"]), "{close:?}");
+    }
+}
+
+#[test]
+fn multiple_opens_on_the_first_chosen_option() {
+    let mut h = Multi::new(&["walnut", "carrot"]);
+    for open in [Event::Key(Key::Down), Event::Key(Key::Up), Event::TriggerPressed] {
+        h.run(Some(open.clone()));
+        assert_eq!(h.m.highlighted(), Some(&"carrot"), "{open:?}: the first in the list, not the first chosen");
+        h.key(Key::Escape);
+    }
+    // A disabled one can't be highlighted: the next chosen one, or the usual end.
+    let mut h = Multi::new(&["blueberry", "walnut"]);
+    h.key(Key::Down);
+    assert_eq!(h.m.highlighted(), Some(&"walnut"));
+    let mut h = Multi::new(&["blueberry"]);
+    h.key(Key::Up);
+    assert_eq!(h.m.highlighted(), Some(&"walnut"));
+}
+
+#[test]
+fn multiple_disabled_options_are_not_toggled() {
+    let mut h = Multi::new(&["blueberry"]);
+    h.key(Key::AltDown);
+    h.run(Some(Event::OptionPressed("blueberry", PointerType::Mouse)));
+    assert_eq!(h.chosen, ["blueberry"]);
+    assert!(h.toggles.is_empty());
+}
+
+#[test]
+fn base_ui_sections_without_a_match_disappear() {
+    let mut h = Multi::new(&[]);
+    let s = |t: &str, r| (t.to_owned(), r);
+    h.key(Key::AltDown);
+    assert_eq!(h.sections(), [s("Fruit", 0..3), s("Roots", 3..5), s("Nuts", 5..6)]);
+    h.type_text("a");
+    assert_eq!(h.m.visible(), [0, 1, 4, 5]);
+    assert_eq!(h.sections(), [s("Fruit", 0..2), s("Roots", 2..3), s("Nuts", 3..4)]);
+    h.type_text("ee");
+    assert_eq!(h.sections(), [s("Roots", 0..1)]);
+    h.type_text("zzz");
+    assert_eq!(h.sections(), []);
+    // The arrows cross sections.
+    h.type_text("a");
+    for want in ["apple", "banana", "carrot", "walnut", "walnut"] {
+        h.key(Key::Down);
+        assert_eq!(h.m.highlighted(), Some(&want));
+    }
 }

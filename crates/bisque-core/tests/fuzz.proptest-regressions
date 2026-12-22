@@ -7,3 +7,5 @@
 cc ec749d376b961d8c654f8051df31d3a40001d7228e04a0bcb156684e90ed9cc8 # shrinks to inputs = [PointerDown(Mouse), Virtual, PointerUp { inside: true }]
 cc 200ec985da25dd3100d16339e734c20946fe34611f163ce2cb9029eb2d9a82ca # shrinks to inputs = [(KeyDown { key: Enter, repeat: false }, false, false), (Virtual, false, false)]
 cc cbed0bea7fce7320d1e6a5921a4c32900020d2b162139832c916c6898f2585aa # shrinks to inputs = [(KeyDown { key: Enter, repeat: false }, false, false), (KeyUp(Enter), true, false)]
+cc b135d3bbd7a3973201227c21715e4c9a2a7ba32e0b5eb1fd2503ed0a7c35cfdf # shrinks to disabled = [false, false, false, false, false, false, false, false, false, false], cuts = [], allow_custom_value = false, auto_highlight = true, steps = [Type('e'), Key(Caret), Type('a')]
+cc 904ed7625bd977fe7308fad70e6a4922f80b88d936bc1993f5e0c269d770badc # shrinks to disabled = [false, false, false, false, false, false, false, false, false, false], allow_custom_value = false, auto_highlight = true, wrap = false, steps = [Type('a'), Key(Caret), Type('a')]
