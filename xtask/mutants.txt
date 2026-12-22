@@ -3491,3 +3491,309 @@ file: crates/bisque-ui/src/combobox.rs
 crate::hold_scroll(&ctx, &mut mem.hold, scroll_to.is_some());
 --- new
 
+## group: phase2-scroll-area
+## about: ScrollArea: bars, keys, wheel, focus into view, screen-reader scrolling (docs/changes/0032)
+## tests: -p bisque-core -p bisque-ui --lib --test scroll_area
+
+### scroll area: a hair of overflow scrolls
+file: crates/bisque-core/src/scroll.rs
+--- old
+if max >= 1.0 && max.is_finite()
+--- new
+if max > 0.0 && max.is_finite()
+
+
+### scroll area: the thumb has no least length
+file: crates/bisque-core/src/scroll.rs
+--- old
+.max(self.min_thumb).min(self.track)
+--- new
+.min(self.track)
+
+
+### scroll area: a press on the thumb centres it
+file: crates/bisque-core/src/scroll.rs
+--- old
+return Some((at - thumb.start, offset));
+--- new
+
+
+
+### scroll area: a press on the track holds the thumb's start
+file: crates/bisque-core/src/scroll.rs
+--- old
+let hold = thumb.size / 2.0;
+--- new
+let hold = 0.0;
+
+
+### scroll area: a drag forgets where the thumb is held
+file: crates/bisque-core/src/scroll.rs
+--- old
+self.clamp((at - hold) /
+--- new
+self.clamp(at /
+
+
+### scroll area: a page is the whole view
+file: crates/bisque-core/src/scroll.rs
+--- old
+(self.viewport * 0.875).max(self.viewport - 40.0).max(1.0)
+--- new
+self.viewport.max(1.0)
+
+
+### scroll area: a sliver counts as hidden
+file: crates/bisque-core/src/scroll.rs
+--- old
+if v < 1.0 { 0.0 } else { v }
+--- new
+v
+
+
+### scroll area: a hidden bar can be hovered
+file: crates/bisque-core/src/scroll.rs
+--- old
+(shown && s.over_bar)
+--- new
+s.over_bar
+
+
+### scroll area: bars leave at once
+file: crates/bisque-core/src/scroll.rs
+--- old
+self.until = Some(now + HIDE_DELAY);
+--- new
+self.until = Some(now + 0.01);
+
+
+### scroll area: scrolling never ends
+file: crates/bisque-core/src/scroll.rs
+--- old
+self.scrolling_until = live(self.scrolling_until);
+--- new
+
+
+
+### scroll area: nothing wakes it to hide the bars
+file: crates/bisque-core/src/scroll.rs
+--- old
+[hide, self.scrolling_until]
+--- new
+[None::<f64>, self.scrolling_until]
+
+
+### scroll area: the bars take no room
+file: crates/bisque-ui/src/scroll_area.rs
+--- old
+if self.axes[d] && !self.bars.is_overlay() { self.thickness } else { 0.0 }
+--- new
+0.0
+
+
+### scroll area: it collapses below the fold
+file: crates/bisque-ui/src/scroll_area.rs
+--- old
+size.y = if self.max_size.y.is_finite() { self.max_size.y } else { size.y.max(MIN_HEIGHT + below) };
+--- new
+
+
+
+### scroll area: a quick click on a bar is lost
+file: crates/bisque-ui/src/scroll_area.rs
+--- old
+|| bar.clicked() =>
+--- new
+=>
+
+
+### scroll area: a thumb is held for ever
+file: crates/bisque-ui/src/scroll_area.rs
+--- old
+if !down { mem.held = None; }
+--- new
+
+
+
+### scroll area: keys work without focus
+file: crates/bisque-ui/src/scroll_area.rs
+--- old
+if focusable && ctx.memory(|m| m.has_focus(id)) {
+--- new
+if focusable {
+
+
+### scroll area: page keys aren't mirrored
+file: crates/bisque-ui/src/scroll_area.rs
+--- old
+let back = if main == 0 && rtl { -1 } else { 1 };
+--- new
+let back = 1;
+
+
+### scroll area: the wheel does nothing over the bar
+file: crates/bisque-ui/src/scroll_area.rs
+--- old
+self.wheel_beside(ui, &mem, &axes, &scrolls, &mut to);
+--- new
+
+
+
+### scroll area: the wheel over the bar never goes on to the area around
+file: crates/bisque-ui/src/scroll_area.rs
+--- old
+if scrolls[d] && next != from {
+--- new
+if scrolls[d] {
+
+
+### scroll area: a key doesn't stop the wheel
+file: crates/bisque-ui/src/scroll_area.rs
+--- old
+crate::hold_scroll(&ctx, &mut mem.hold, to != [None; 2]);
+--- new
+
+
+
+### scroll area: a screen reader's request scrolls another area too
+file: crates/bisque-ui/src/scroll_area.rs
+--- old
+self.at_requests(&ctx, id, &mem, &axes, &scrolls.map(|s| s && allowed), &mut to);
+--- new
+if allowed { self.at_requests(&ctx, id, &mem, &axes, &scrolls, &mut to); }
+
+
+### scroll area: a screen reader scrolls it under a modal dialog
+file: crates/bisque-ui/src/scroll_area.rs
+--- old
+let allowed = enabled && crate::host::at_actions_allowed(&ctx, ui.layer_id());
+--- new
+let allowed = enabled;
+
+
+### scroll area: a line is a page to a screen reader
+file: crates/bisque-ui/src/scroll_area.rs
+--- old
+Some(ActionData::ScrollUnit(ScrollUnit::Item)) => Move::Lines(sign),
+--- new
+
+
+
+### scroll area: right-to-left starts at the left
+file: crates/bisque-ui/src/scroll_area.rs
+--- old
+to[0] = to[0].or(Some(axes[0].max_offset()));
+--- new
+
+
+
+### scroll area: right-to-left it can't leave the right
+file: crates/bisque-ui/src/scroll_area.rs
+--- old
+mem.placed |= scrolls[0];
+--- new
+
+
+
+### scroll area: a mouse press doesn't focus it
+file: crates/bisque-ui/src/scroll_area.rs
+--- old
+let pressed = response.is_pointer_button_down_on() &&
+--- new
+let pressed = false && response.is_pointer_button_down_on() &&
+
+
+### scroll area: a focused control stays out of view
+file: crates/bisque-ui/src/scroll_area.rs
+--- old
+ui.scroll_to_rect_animation(rect, None, ScrollAnimation::none());
+--- new
+let _ = rect;
+
+
+### scroll area: a focused control is pulled back every frame
+file: crates/bisque-ui/src/scroll_area.rs
+--- old
+focused.filter(|_| focused != mem.focused && crate::modality::focus_visible(&ctx))
+--- new
+focused.filter(|_| crate::modality::focus_visible(&ctx))
+
+
+### scroll area: focus outside scrolls it
+file: crates/bisque-ui/src/scroll_area.rs
+--- old
+(layer == own && at > first).then(
+--- new
+(layer == own).then(
+
+
+### scroll area: the app's scrolling counts as the user's
+file: crates/bisque-ui/src/scroll_area.rs
+--- old
+(by_user || wheel || fingers || before.bars.is_scrolling())
+--- new
+true
+
+
+### scroll area: two bars overlap in the corner
+file: crates/bisque-ui/src/scroll_area.rs
+--- old
+let corner = if visible[1 - d] { self.thickness } else { 0.0 };
+--- new
+let corner = 0.0;
+
+
+### scroll area: it offers a click
+file: crates/bisque-ui/src/scroll_area.rs
+--- old
+n.remove_action(Action::Click);
+--- new
+
+
+
+### scroll area: items offer no scrolling into view
+file: crates/bisque-ui/src/scroll_area.rs
+--- old
+n.add_child_action(Action::ScrollIntoView);
+--- new
+
+
+
+### scroll area: it offers to scroll past the end
+file: crates/bisque-ui/src/scroll_area.rs
+--- old
+if scrolls[d] && after > 0.0 {
+--- new
+if scrolls[d] {
+
+### scroll area: a key at an end is taken from the app
+file: crates/bisque-ui/src/scroll_area.rs
+--- old
+if next == offset { return true; }
+--- new
+if next == offset { return false; }
+
+
+### scroll area: several keys in one frame each start over
+file: crates/bisque-ui/src/scroll_area.rs
+--- old
+let offset = to[d].unwrap_or(mem.offset[d]); let next = axes[d].moved
+--- new
+let offset = mem.offset[d]; let next = axes[d].moved
+
+
+### scroll area: a click on a bar takes focus away
+file: crates/bisque-ui/src/scroll_area.rs
+--- old
+i.pointer.any_pressed() || i.pointer.any_released()
+--- new
+i.pointer.any_pressed()
+
+
+### scroll area: a click on a bar takes focus from what is drawn after it
+file: crates/bisque-ui/src/scroll_area.rs
+--- old
+mem.keep_focus = Some(keep);
+--- new
+
+

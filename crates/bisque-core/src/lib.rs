@@ -31,6 +31,7 @@ pub mod press;
 pub mod radio;
 pub mod range;
 pub mod roving;
+pub mod scroll;
 pub mod selection;
 pub mod slider;
 pub mod toast;

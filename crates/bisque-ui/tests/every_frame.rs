@@ -895,3 +895,37 @@ fn an_autocomplete_is_valid_on_every_frame() {
         frames(&mut h, "a value without a match");
     }
 }
+
+#[test]
+fn a_scroll_area_is_valid_on_every_frame() {
+    use bisque_ui::{ScrollArea, ShowBars};
+    for show in [ShowBars::Auto, ShowBars::Always, ShowBars::Hover, ShowBars::Scroll] {
+        let mut h = Harness::builder().with_size(egui::vec2(300.0, 260.0)).build_ui_state(
+            |ui, rows: &mut usize| {
+                ScrollArea::both("Rows").bars(show).max_height(150.0).show(ui, Wireframe::scroll_bar, |ui| {
+                    for i in 0..*rows {
+                        drop(Button::new(format!("Row {i}")).show(ui, |ui, _| ui.label(format!("Row {i} {}", "wide ".repeat(20)))));
+                    }
+                });
+            },
+            30,
+        );
+        bisque_ui::install(&h.ctx);
+        let frames = |h: &mut Harness<'_, usize>, what: &str| {
+            for f in 0..4 {
+                h.step();
+                let problems = bisque_test::Lint::default().check(&h.root().accesskit_node());
+                assert!(problems.is_empty(), "{show:?}, {what}, frame {f}: {:?}", problems.iter().map(ToString::to_string).collect::<Vec<_>>());
+            }
+        };
+        frames(&mut h, "start");
+        for key in [Key::Tab, Key::PageDown, Key::End, Key::ArrowRight, Key::Tab, Key::Tab, Key::Home] {
+            h.key_press(key);
+            frames(&mut h, &format!("{key:?}"));
+        }
+        for rows in [0, 1, 200] {
+            *h.state_mut() = rows;
+            frames(&mut h, &format!("{rows} rows"));
+        }
+    }
+}

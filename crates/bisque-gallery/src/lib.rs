@@ -15,8 +15,9 @@ use bisque_ui::core::toggle::Checked;
 use bisque_ui::wireframe::{self, Wireframe};
 use bisque_ui::{
     Accordion, Autocomplete, Button, ButtonState, Checkbox, Collection, Combobox, ContextMenu, Dialog, Disclosure, Item, Link, ListBox, ListOptionState,
-    Locale, MenuButton, MenuButtonState, MenuItemState, Menubar, Meter, MeterState, NumberField, Orientation, Priority, ProgressBar, RadioGroup, Select,
-    SelectState, Selection, Separator, Slider, SliderState, StepperState, Switch, TabState, Tabs, ToastOptions, Toasts, ToggleButton, Toolbar, Tooltip,
+    Locale, MenuButton, MenuButtonState, MenuItemState, Menubar, Meter, MeterState, NumberField, Orientation, Priority, ProgressBar, RadioGroup, ScrollArea,
+    ScrollBar, Select, SelectState, Selection, Separator, ShowBars, Slider, SliderState, StepperState, Switch, TabState, Tabs, ToastOptions, Toasts,
+    ToggleButton, Toolbar, Tooltip,
 };
 use egui::{Color32, CornerRadius, Margin, Pos2, RichText, Sense, Stroke, Ui, Vec2};
 
@@ -41,6 +42,8 @@ pub enum Page {
     NumberField,
     /// Meter, ProgressBar.
     Meter,
+    /// ScrollArea.
+    ScrollAreas,
     /// Dialog, AlertDialog, Popover.
     Dialogs,
     /// Tooltip.
@@ -59,7 +62,7 @@ pub enum Page {
 
 impl Page {
     /// Every page, in sidebar order.
-    pub const ALL: [Page; 16] = [
+    pub const ALL: [Page; 17] = [
         Page::Buttons,
         Page::Choices,
         Page::Radio,
@@ -69,6 +72,7 @@ impl Page {
         Page::Slider,
         Page::NumberField,
         Page::Meter,
+        Page::ScrollAreas,
         Page::Dialogs,
         Page::Tooltips,
         Page::Toasts,
@@ -90,6 +94,7 @@ impl Page {
             Page::Slider => "Slider",
             Page::NumberField => "Number field",
             Page::Meter => "Meter and progress",
+            Page::ScrollAreas => "Scroll area",
             Page::Dialogs => "Dialogs and popovers",
             Page::Tooltips => "Tooltips",
             Page::Toasts => "Toasts",
@@ -370,6 +375,7 @@ impl Gallery {
                         Page::Slider => self.slider(ui, &mut log),
                         Page::NumberField => self.number_field(ui, &mut log),
                         Page::Meter => self.meter(ui, &mut log),
+                        Page::ScrollAreas => self.scroll_areas(ui, &mut log),
                         Page::Dialogs => self.dialogs(ui, &mut log),
                         Page::Tooltips => self.tooltips(ui, &mut log),
                         Page::Toasts => self.toasts_page(ui, &mut log),
@@ -1251,6 +1257,58 @@ impl Gallery {
         });
     }
 
+    fn scroll_areas(&mut self, ui: &mut Ui, log: &mut Vec<String>) {
+        let lines = |ui: &mut Ui, from: std::ops::Range<usize>| {
+            for i in from {
+                ui.label(format!("{}. The quick brown fox jumps over the lazy dog.", i + 1));
+            }
+        };
+        cards(ui, |ui| {
+            card(ui, "The bar has its own place", "Tab to it, then arrows, Page Up/Down, Space, Home and End scroll.", |ui| {
+                let out = ScrollArea::vertical("Terms").max_height(180.0).show(ui, scroll_bar, |ui| lines(ui, 0..20));
+                focus_ring(ui, out.response.rect, out.focus_visible);
+                ui.label(RichText::new(if out.hidden.bottom > 1.0 { "More below" } else { "You reached the end" }).weak().small());
+            });
+            card(ui, "Bars while pointed at", "They lie over the content and go away again. Drag the thumb or press the track.", |ui| {
+                let out = ScrollArea::both("Map").bars(ShowBars::Hover).max_height(180.0).show(ui, scroll_bar, |ui| {
+                    let (rect, _) = ui.allocate_exact_size(Vec2::new(700.0, 500.0), Sense::hover());
+                    let v = ui.visuals();
+                    for x in 0..14 {
+                        for y in 0..10 {
+                            let cell = egui::Rect::from_min_size(rect.min + Vec2::new(x as f32, y as f32) * 50.0, Vec2::splat(50.0));
+                            ui.painter().rect_filled(cell, 0.0, if (x + y) % 2 == 0 { v.faint_bg_color } else { v.extreme_bg_color });
+                            ui.painter().text(
+                                cell.center(),
+                                egui::Align2::CENTER_CENTER,
+                                format!("{x},{y}"),
+                                egui::FontId::proportional(11.0),
+                                v.weak_text_color(),
+                            );
+                        }
+                    }
+                });
+                focus_ring(ui, out.response.rect, out.focus_visible);
+            });
+            card(ui, "Bars while scrolling", "Tab through the buttons: each one scrolls into view.", |ui| {
+                let out = ScrollArea::vertical("Actions list").bars(ShowBars::Scroll).max_height(180.0).show(ui, scroll_bar, |ui| {
+                    for i in 1..=15 {
+                        let name = format!("Action {i}");
+                        if Button::new(&name).show(ui, |ui, st| button_face(ui, st, &name)).pressed.is_some() {
+                            log.push(name);
+                        }
+                    }
+                });
+                focus_ring(ui, out.response.rect, out.focus_visible);
+            });
+            card(ui, "Ten thousand lines", "Only the lines in view are laid out.", |ui| {
+                let height = ui.text_style_height(&egui::TextStyle::Body);
+                let area = ScrollArea::vertical("Log lines").max_height(180.0).line(height);
+                let out = area.show_rows(ui, height, 10_000, scroll_bar, lines);
+                focus_ring(ui, out.response.rect, out.focus_visible);
+            });
+        });
+    }
+
     fn list_box(&mut self, ui: &mut Ui, log: &mut Vec<String>) {
         let Lists { fruits, food, files, rows, fruit, basket, chosen_files, row, .. } = &mut self.lists;
         let name = |items: &Collection<u32>, k: &u32| items.item(k).map(|i| i.label.clone()).unwrap_or_default();
@@ -1420,6 +1478,21 @@ fn option_row(ui: &mut Ui, item: &Item<u32>, st: &ListOptionState) {
 }
 
 // --- layout -----------------------------------------------------------------------------------
+
+fn scroll_bar(ui: &Ui, bar: &ScrollBar) {
+    let Some(thumb) = bar.thumb else { return };
+    let v = ui.visuals();
+    let used = bar.hovered || bar.dragged;
+    let thumb = thumb.shrink(if used { 1.5 } else { 2.5 });
+    let color = if bar.dragged { v.text_color() } else { v.weak_text_color() };
+    ui.painter().rect_filled(thumb, thumb.width().min(thumb.height()) / 2.0, color);
+}
+
+fn focus_ring(ui: &Ui, rect: egui::Rect, visible: bool) {
+    if visible {
+        ui.painter().rect_stroke(rect.expand(2.0), 4.0, Stroke::new(2.0, ui.visuals().selection.stroke.color), egui::StrokeKind::Outside);
+    }
+}
 
 fn cards(ui: &mut Ui, add: impl FnOnce(&mut Ui)) {
     ui.horizontal_wrapped(|ui| {

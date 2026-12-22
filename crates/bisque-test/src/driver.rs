@@ -326,6 +326,15 @@ impl<'a, S> User<'a, S> {
         self.settle();
     }
 
+    /// Deliver `events` together in one frame, as a slow app gets them, and settle. (Queued on the
+    /// harness each event gets a frame of its own.)
+    #[track_caller]
+    pub fn one_frame(&mut self, events: impl IntoIterator<Item = Event>) {
+        self.h.input_mut().events.extend(events);
+        self.h.step();
+        self.settle();
+    }
+
     /// Release `button` at `pos`, and settle.
     #[track_caller]
     pub fn release_at(&mut self, pos: Pos2, button: PointerButton) {

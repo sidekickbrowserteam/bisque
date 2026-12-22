@@ -347,6 +347,7 @@ Run at the end of every step. Results go to `target/probe-report.txt`.
 | P28 | A Select: UIA ComboBox with its value; Expand() opens a List with focus on its first option; Select() on an option chooses and closes | Core-AAM combobox |
 | P29 | A multiple Combobox: its List has CanSelectMultiple; AddToSelection on two options chooses both and leaves it open; the input's FullDescription names them; Collapse closes | Core-AAM combobox, listbox |
 | P30 | An Autocomplete: Expand opens its List; Invoke on a suggestion fills in the value and closes; suggestions aren't SelectionItems | Core-AAM combobox |
+| P31 | A ScrollArea is a named Pane without ScrollBar elements; ScrollItem.ScrollIntoView works on an item beyond its edge | UIA |
 | P21 | A toast: Group "Notifications" > Window "Welcome back" (`dialog`); Invoke on its action closes it, the region goes | Core-AAM region, dialog |
 
 ## Phase 2, group 1: ToggleButton, Switch, Link, RadioGroup (0015)
@@ -1155,3 +1156,32 @@ Planted bugs: group `phase2-combobox` (22).
 | C32 | Combobox: Backspace and Delete in an empty input do nothing | egui | `backspace_and_delete_in_an_empty_input_do_nothing` |
 
 Planted bugs: group `phase2-autocomplete` (30).
+
+## Phase 2, group 7, step 1: ScrollArea (0032)
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| SA1 | The thumb shows how much there is and where; content that shrinks keeps the offset in range | Base UI, Radix | `base_ui_the_thumb_shows_how_much_there_is_and_where`, core pp `the_thumb_and_the_offset_agree` |
+| SA2 | No bar and no Tab stop without overflow, unless the bars always show | Radix, Base UI | `radix_no_bar_without_overflow_unless_always` |
+| SA3 | The content doesn't change width when it starts to overflow | CSS `scrollbar-gutter` | `the_content_does_not_jump_when_it_starts_to_overflow` |
+| SA4 | Dragging the thumb: from where it is held, beside the track, to both ends | Base UI | `base_ui_dragging_the_thumb_scrolls_and_stops_at_the_ends` |
+| SA5 | A press on the track jumps there and drags on; a quick click within one frame counts; other buttons do nothing | Base UI | `base_ui_a_press_on_the_track_jumps_there_and_can_be_dragged_on`, `base_ui_other_buttons_do_nothing_on_a_bar` |
+| SA6 | A press on a bar leaves focus where it is, also in a text field | Base UI, native bars | `base_ui_pressing_a_bar_leaves_focus_where_it_is`, `dragging_a_bar_leaves_a_text_field_editing` |
+| SA7 | The wheel, over the content and over the bar | Base UI | `the_wheel_scrolls_over_the_content_and_over_the_bar` |
+| SA8 | At an end the wheel goes on to the area around it | Base UI | `base_ui_the_wheel_goes_on_to_the_area_around_it_at_an_end` |
+| SA9 | Every scrolling key; sideways; several in one frame; a key stops what is left of a wheel turn | WCAG 2.1.1, browsers, egui | `wcag_2_1_1_every_scrolling_key`, `keys_scroll_sideways`, `several_keys_in_one_frame_all_count`, `a_key_stops_what_is_left_of_a_wheel_turn` |
+| SA10 | A key that moves nothing is the app's | browsers | `a_key_that_moves_nothing_is_left_for_the_app` |
+| SA11 | A click on the content focuses it, touch doesn't; it can be left out of the Tab order | browsers | `a_click_on_the_content_focuses_it_for_the_keyboard`, `a_touch_drag_scrolls_the_content`, `not_focusable_if_the_app_says_so` |
+| SA12 | A control that gets focus scrolls into view, once | WCAG 2.4.11 | `wcag_2_4_11_a_control_that_gets_focus_scrolls_into_view` |
+| SA13 | Bars that come and go: with the pointer or with scrolling, held while used; a hidden bar takes no presses | Radix | `radix_hover_bars_come_with_the_pointer_and_go_after_a_while`, `radix_scroll_bars_come_with_scrolling_and_stay_while_used`, `a_hidden_bar_does_not_eat_presses_on_the_content`, core pp `overlay_bars_never_stay_or_vanish_early` |
+| SA14 | `scrolling` is only the user's, and ends; what is hidden beyond each edge | Base UI | `base_ui_scrolling_is_only_the_users_and_ends`, `base_ui_what_is_hidden_beyond_each_edge` |
+| SA15 | Two bars leave the corner free | Radix, Base UI | `base_ui_two_bars_leave_the_corner_free` |
+| SA16 | Right-to-left: starts at the right, bar on the left, page keys mirrored | Base UI, browsers | `base_ui_right_to_left` |
+| SA17 | Role, name, position, possible actions; the bars aren't in the tree | ARIA, Base UI | `it_is_a_named_scroll_view_with_its_position`, `screen_reader_hears_a_scroll_area` |
+| SA18 | Assistive-technology scrolling: page, line, exact offset, never another area, not under a modal or disabled | AccessKit, egui | `a_screen_reader_scrolls_it`, `a_modal_dialog_keeps_requests_and_keys_from_it`, `disabled_nothing_scrolls_it` |
+| SA19 | An item beyond the edge can be brought into view | UIA ScrollItem | `a_screen_reader_brings_an_item_into_view` |
+| SA20 | Below the fold of another scroll area it keeps its height | egui | `below_the_fold_of_another_area_it_keeps_its_height` |
+| SA21 | Any input: offset and thumb in range | own | `a_storm_of_input_never_leaves_the_range` |
+| SA22 | Only rows in view are laid out; 10k rows: < 8 ms per frame; valid on every frame; the gallery page | egui, own | `rows_out_of_view_are_not_laid_out`, st `scrolling_ten_thousand_rows_stays_fast`, `a_scroll_area_is_valid_on_every_frame`, `the_scroll_area_page_scrolls_by_keyboard` |
+
+Planted bugs: group `phase2-scroll-area` (38).

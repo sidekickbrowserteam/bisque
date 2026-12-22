@@ -205,6 +205,21 @@ fn no_control_hides_under_the_side_panels_at_any_width() {
 }
 
 #[test]
+fn the_scroll_area_page_scrolls_by_keyboard() {
+    let mut u = user();
+    go(&mut u, Page::ScrollAreas);
+    assert!(u.exists("More below"));
+    u.tab_to("Terms");
+    u.key(Key::End);
+    assert!(u.exists("You reached the end"));
+    u.tab_to("Action 15");
+    let (list, last) = (u.rect("Actions list"), u.rect("Action 15"));
+    assert!(list.expand(0.5).contains_rect(last), "{last} in {list}");
+    u.key(Key::Enter);
+    assert!(u.query_all_by_label("Action 15").count() > 1, "logged");
+}
+
+#[test]
 fn the_list_box_page_selects_opens_and_scrolls() {
     let mut u = user();
     go(&mut u, Page::ListBox);

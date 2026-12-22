@@ -21,11 +21,11 @@ it. Test IDs are rows in `spec/test-matrix.md`.
 |---|---|---|---|
 | 1.3.1 Info and Relationships | Roles, names, states and relations in the tree (`controls`, `active_descendant`, `described_by`, position in set) | ✅ | A11y builder (U1–U5); lint on every battle-test frame; C15, C21, O7, O27 |
 | 1.4.13 Content on Hover or Focus | Dismissable (Escape), hoverable, persistent | ✅ | H12, H13; matrix "Tooltip" (0018) |
-| 2.1.1 Keyboard | Everything works by keyboard | ✅ | P*, C*, O1–O3, O17 |
+| 2.1.1 Keyboard | Everything works by keyboard | ✅ | P*, C*, O1–O3, O17, SA9 |
 | 2.1.2 No Keyboard Trap | Escape and Tab leave every non-modal layer; a modal releases on close | ✅ | O3, O9, O17, O23 (storms: never stuck) |
 | 2.4.3 Focus Order | Focus moves into overlays, wraps in a modal, returns to the trigger; a popover sits after its trigger in Tab order | ✅ | O1, O2, O3, O13, O17, O29–O33 |
 | 2.4.7 Focus Visible | Restored focus shows the ring after keyboard use, not after the mouse | ✅ | O28 |
-| 2.4.11 Focus Not Obscured (Minimum) | Focus is never left on the page under a modal | ✅ | O5, O25, O26 |
+| 2.4.11 Focus Not Obscured (Minimum) | Focus is never left on the page under a modal; a focused control scrolls into view | ✅ | O5, O25, O26, SA12 |
 | 2.5.8 Target Size (Minimum) | Hit targets of at least 24×24, or spaced so the 24 circles don't intersect | ✅ lint rule (opt-in: `Lint::target_size(24.0)`) · ➖ sizes are Gesso's | LT7–LT11 |
 | 3.1.2 Language of Parts | Announcements carry their language | ✅ | L9 |
 | 4.1.2 Name, Role, Value | Dialogs named; alert dialogs described; combobox and listbox semantics | ✅ | O7, O27, C15, lint |
@@ -173,6 +173,16 @@ it. Test IDs are rows in `spec/test-matrix.md`.
 | Tabs, Toolbar, RadioGroup: Left/Right swap in RTL | ✅ | matrix "Tabs", "Toolbar", "RadioGroup" (0015, 0016) |
 | Slider: Left/Right swap in RTL; Home/End and PageUp/PageDown never swap | ✅ | matrix "Slider" (0017) |
 
+## Scroll area (no APG pattern: browsers, Radix, Base UI)
+
+| Requirement | Status | Tests |
+|---|---|---|
+| Scrollable content can be focused and scrolled by keyboard | ✅ | SA9–SA11 |
+| It has a name, a position and only the scroll actions that do something | ✅ | SA17, SA18 |
+| A screen reader can bring an item beyond the edge into view (UIA ScrollItem) | ✅ | SA19, P31 |
+| UIA Scroll pattern on the area itself | ⚠️ AccessKit's Windows adapter has none; keys and ScrollItem work | — |
+| The bars aren't in the tree (`aria-hidden` in Base UI) and take no focus | ✅ | SA6, SA17 |
+
 ## Behaviour from the battle-tested libraries
 
 | Behaviour | Source | Status | Tests |
@@ -204,7 +214,7 @@ ARIA-AT asserts what a screen reader conveys for each APG pattern: role, name, s
 - the combobox: SS5
 - menus, submenus, context menus, the menubar: MS1–MS4
 
-The next hop is the platform. `bisque-probe` (rows P0–P26) checks what Windows UI Automation exposes: control types, ARIA roles, toggle, expand and modal state, live settings, descriptions, focus, and inertness under a modal, driven through UIA patterns as a screen reader would. AT-SPI (Linux) and NSAccessibility (macOS) probes come later.
+The next hop is the platform. `bisque-probe` (rows P0–P31) checks what Windows UI Automation exposes: control types, ARIA roles, toggle, expand and modal state, live settings, descriptions, focus, and inertness under a modal, driven through UIA patterns as a screen reader would. AT-SPI (Linux) and NSAccessibility (macOS) probes come later.
 
 The virtual screen reader is not a real screen reader. The platform adapters and each reader's verbosity settings are outside it, so the manual NVDA/Narrator pass in `SPIKE.md` stays.
 

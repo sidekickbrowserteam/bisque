@@ -452,6 +452,36 @@ fn an_autocomplete_over_ten_thousand_suggestions_stays_fast() {
 }
 
 #[test]
+fn scrolling_ten_thousand_rows_stays_fast() {
+    use bisque_ui::ScrollArea;
+    let mut h = Harness::builder().with_size(egui::vec2(400.0, 400.0)).build_ui_state(
+        |ui, offset: &mut f32| {
+            let area = ScrollArea::vertical("Rows").line(20.0);
+            let out = area.show_rows(ui, 20.0, 10_000, Wireframe::scroll_bar, |ui, rows| {
+                for i in rows {
+                    ui.add_sized([200.0, 20.0], egui::Label::new(format!("Row {i}")));
+                }
+            });
+            *offset = out.offset.y;
+        },
+        0.0,
+    );
+    bisque_ui::install(&h.ctx);
+    h.run();
+    h.key_press(Key::Tab);
+    h.run();
+    let start = Instant::now();
+    for _ in 0..60 {
+        h.key_press(Key::PageDown);
+        h.step();
+    }
+    let per_frame = start.elapsed() / 60;
+    eprintln!("scrolling 10k rows: {per_frame:?} per frame");
+    assert!(*h.state() > 10_000.0, "{}", h.state());
+    assert!(per_frame < Duration::from_millis(8), "{per_frame:?} per frame");
+}
+
+#[test]
 fn an_idle_frame_is_cheap() {
     let mut h = harness(100);
     let per_frame = time_frames(&mut h, 200, |h| h.event(Event::PointerMoved(Pos2::new(250.0, 250.0))));

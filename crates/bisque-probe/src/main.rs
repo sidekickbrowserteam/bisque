@@ -59,6 +59,8 @@ pub struct Shared {
     pub palette: Selection<&'static str>,
     /// The autocomplete's text.
     pub search: String,
+    /// How far the scroll area is scrolled.
+    pub history: f32,
     /// The probe asks the app to receive Shift+F10 (UIA can't send keys).
     pub press_context_key: bool,
     /// Toasts shown.
@@ -242,6 +244,15 @@ impl eframe::App for Fixture {
             ui.spacing_mut().text_edit_width = 180.0;
             Combobox::multiple("Palette", &self.colours, &mut s.palette).show(ui, &mut Wireframe);
             bisque_ui::Autocomplete::new("Search", &self.colours, &mut s.search).show(ui, &mut Wireframe);
+        });
+        egui::Area::new(egui::Id::unique("history")).fixed_pos(egui::pos2(260.0, 460.0)).show(&ctx, |ui| {
+            ui.set_width(180.0);
+            let out = bisque_ui::ScrollArea::vertical("History").max_height(90.0).show(ui, Wireframe::scroll_bar, |ui| {
+                for i in 1..=30 {
+                    button(ui, &format!("Entry {i}"));
+                }
+            });
+            s.history = out.offset.y;
         });
         let (settings, delete) = triggers.expect("drawn");
         Dialog::new("settings", &mut s.dialog).trigger(&settings).show(&ctx, |ui, parts| {

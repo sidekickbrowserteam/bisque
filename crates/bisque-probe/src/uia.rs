@@ -852,5 +852,38 @@ pub fn run(ctx: &egui::Context, shared: &Arc<Mutex<Shared>>, title: &str) -> Vec
         })(),
     );
 
+    check(
+        "P31",
+        "a ScrollArea is a named Pane, and an item beyond its edge scrolls into view",
+        (|| {
+            let pane = c.find("History", UIA_PaneControlTypeId)?;
+            let bars = unsafe {
+                let cond = c.cond(UIA_ControlTypePropertyId, VARIANT::from(UIA_ScrollBarControlTypeId.0))?;
+                pane.FindAll(TreeScope_Descendants, &cond).and_then(|a| a.Length()).map_err(e)?
+            };
+            let inside = |el: &IUIAutomationElement| -> R<bool> {
+                let (a, b) = unsafe { (pane.CurrentBoundingRectangle().map_err(e)?, el.CurrentBoundingRectangle().map_err(e)?) };
+                Ok(b.top >= a.top - 1 && b.bottom <= a.bottom + 1 && b.bottom > b.top)
+            };
+            // AccessKit offers the items in view and the next one beyond the edge.
+            let mut next = None;
+            for i in 1..=30 {
+                let Some(el) = c.find_now(&format!("Entry {i}"), UIA_ButtonControlTypeId) else { break };
+                if !inside(&el)? {
+                    next = Some((i, el));
+                    break;
+                }
+            }
+            let (i, el) = next.ok_or("no entry beyond the edge")?;
+            unsafe { el.GetCurrentPatternAs::<IUIAutomationScrollItemPattern>(UIA_ScrollItemPatternId).and_then(|p| p.ScrollIntoView()).map_err(e)? };
+            c.wait_state("it scrolled", |s| s.history > 0.0)?;
+            poll(&c.ctx, || if inside(&el)? { Ok(()) } else { Err(format!("Entry {i} is still out of view")) })?;
+            if bars != 0 {
+                return Err(format!("{bars} scroll bars in the tree"));
+            }
+            Ok(format!("Pane \"History\", no ScrollBar elements; ScrollItem.ScrollIntoView on Entry {i}: in view"))
+        })(),
+    );
+
     rows
 }

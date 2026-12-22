@@ -42,6 +42,24 @@ pub fn fill(ui: &Ui, hovered: bool, pressed: bool, disabled: bool) -> Color32 {
     }
 }
 
+impl Wireframe {
+    /// A scroll bar, for [`crate::ScrollArea::show`].
+    pub fn scroll_bar(ui: &Ui, bar: &crate::ScrollBar) {
+        let v = ui.visuals();
+        ui.painter().rect_filled(bar.rect, CornerRadius::ZERO, v.extreme_bg_color);
+        if let Some(thumb) = bar.thumb {
+            let look = if bar.dragged {
+                &v.widgets.active
+            } else if bar.hovered {
+                &v.widgets.hovered
+            } else {
+                &v.widgets.inactive
+            };
+            ui.painter().rect_filled(thumb.shrink(2.0), RADIUS, look.fg_stroke.color);
+        }
+    }
+}
+
 impl<K> ComboboxLook<K> for Wireframe {
     fn input(&mut self, ui: &Ui, rect: Rect, s: &InputState) {
         let painter = ui.painter();

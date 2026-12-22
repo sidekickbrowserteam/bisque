@@ -158,5 +158,15 @@ Arrows: move by cell. Home/End: first/last cell in the row; Ctrl+Home/End: first
 ### Toast ✅
 Announced without taking focus: politely, or assertively for high priority. F6: move to the "Notifications" region; F6 inside it: back where focus was (ignored with no toasts). Tab from the region: each toast (focusable), then its buttons. Escape: close the focused toast; focus moves to the toast now in its place, or back where it was when none is left. Timers pause while the pointer is over the toasts, focus is in them, or the window is in the background.
 
-### Scroll area 🔜 (2)
-When focusable: arrows scroll by a line, Page Up/Down by a page, Home/End to the start/end.
+### Scroll area ✅
+A Tab stop while there is something to scroll (as in Chromium and Base UI). While it has focus:
+
+| Key | Behavior |
+|---|---|
+| Arrows | Scroll by a line (40 points unless the app says otherwise). |
+| Page Down / Page Up, Space / Shift+Space | Scroll by a page: the view, less an eighth (at most 40 points). |
+| Home / End, also with Ctrl | To the start / end. |
+
+- An area that only scrolls sideways uses the page keys, Home and End along the line; they are mirrored in RTL. The arrows are not: Left is left.
+- A key that can't move it any further goes on to the app.
+- Tab to a control in it scrolls that control into view.
