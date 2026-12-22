@@ -77,8 +77,24 @@ Context menu, on its target: a right-click (on release) or a long press opens it
 ### Menubar ✅
 One Tab stop (the last item used). Left/Right: previous/next menu, skipping disabled ones, wrapping by default (mirrored in RTL). Home/End: first/last. Down, Enter, Space: open the menu on its first item; Up: on its last. A click opens it with focus on the bar; moving the pointer along the bar while a menu is open switches to the menu under it (hovering alone opens nothing). With a menu open: Left/Right on the bar open the neighbouring menu; Left in a top menu and Right on an item without a submenu (also deep in a submenu) open the neighbouring menu on its first item; Right on a submenu item opens the submenu. Escape: close the menu (the innermost submenu first), focus its bar item. Choosing: close, focus the bar item. Tab: close, move on. Then everything under Menu.
 
-### Listbox 🔜 (2)
-Down/Up: next/previous option. Home/End: first/last. Page Down/Page Up: by a page. Single select: selection follows focus (optional) or Space/Enter. Multi select: Space toggles, Shift+Down/Up extend, Ctrl+A selects all, Shift+Space range. Typeahead.
+### Listbox ✅
+One Tab stop: the list. It enters on the selected option (single selection), else where it was, else on the first selected or first enabled option. The current option is the list's `aria-activedescendant`.
+
+| Key | Behavior |
+|---|---|
+| Down / Up | Next / previous option; skips disabled, stops at the ends (`wrap` optional). Horizontal lists take Left / Right too, mirrored in RTL. |
+| Home / End | First / last option. |
+| Page Down / Page Up | By the number of options in view. |
+| Space | Select or deselect the current option; part of the search while one runs. |
+| Enter | As Space; with `actions`, run the option's action. |
+| Shift+arrow, Shift+Page | Extend the range (multiple). |
+| Ctrl+Shift+Home / End | Extend the range to the first / last option (multiple). |
+| Shift+Space | Select from the last selected option to the current one (multiple). |
+| Ctrl+A | Select all (multiple; passes through otherwise). |
+| Escape | Clear the selection; passes through when there is nothing to clear. |
+| Typing | Next option starting with the text. |
+| `follow_focus` | Moving selects only the option moved to; Ctrl+arrow moves without selecting, Ctrl+Space toggles. |
+| AT actions | Click selects or deselects, Focus makes an option current. |
 
 ### Select 🔜 (2)
 Closed: Enter, Space, Down, Up, Alt+Down open; typeahead changes the value without opening. Open: as Listbox; Enter/Space choose and close; Escape closes; Tab chooses the highlighted option and moves on.

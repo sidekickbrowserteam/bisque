@@ -177,7 +177,9 @@ impl<K: Clone + Eq + Hash> Selection<K> {
                     let keys = if Self::can_select(collection, config, to) { HashSet::from([to.clone()]) } else { HashSet::new() };
                     Self { keys, all: false, anchor: Some(to.clone()), current: Some(to.clone()) }
                 } else {
-                    let anchor = self.anchor.clone().unwrap_or_else(|| to.clone());
+                    // An anchor that isn't in the collection any more starts a new range here
+                    // (React Aria would select nothing).
+                    let anchor = self.anchor.clone().filter(|a| collection.index_of(a).is_some()).unwrap_or_else(|| to.clone());
                     let current = self.current.clone().unwrap_or_else(|| to.clone());
                     let mut keys = self.keys.clone();
                     for k in collection.key_range(&anchor, &current) {
@@ -241,7 +243,8 @@ impl<K: Clone + Eq + Hash> Selection<K> {
 
     /// Select everything selectable (multiple mode only).
     pub fn select_all(&mut self, collection: &Collection<K>, config: &SelectionConfig) -> bool {
-        if config.mode == SelectionMode::Multiple && !self.is_select_all(collection, config) {
+        // With nothing to select, "all" would silently select whatever is added later.
+        if config.mode == SelectionMode::Multiple && !self.is_select_all(collection, config) && selectable(collection, config).next().is_some() {
             return self.set(Self::all());
         }
         false
@@ -312,7 +315,7 @@ impl<K: Clone + Eq + Hash> Selection<K> {
     pub fn focus_moved(&mut self, collection: &Collection<K>, config: &SelectionConfig, key: &K, extend: bool, keep: bool) -> bool {
         if extend && config.mode == SelectionMode::Multiple {
             self.extend(collection, config, key)
-        } else if config.select_on_focus() && !keep && !self.is_selected(collection, config, key) {
+        } else if config.select_on_focus() && !keep {
             self.replace(collection, config, key)
         } else {
             false

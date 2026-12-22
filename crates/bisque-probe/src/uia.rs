@@ -721,5 +721,33 @@ pub fn run(ctx: &egui::Context, shared: &Arc<Mutex<Shared>>, title: &str) -> Vec
         })(),
     );
 
+    check(
+        "P27",
+        "a multiple ListBox: a UIA List whose ListItems select, deselect and take focus",
+        (|| {
+            let list = c.find("Colours", UIA_ListControlTypeId)?;
+            let role = string_prop(&list, UIA_AriaRolePropertyId);
+            let multiple = unsafe {
+                let p = list.GetCurrentPatternAs::<IUIAutomationSelectionPattern>(UIA_SelectionPatternId).map_err(e)?;
+                p.CurrentCanSelectMultiple().map_err(e)?.as_bool()
+            };
+            let blue = c.find("Blue", UIA_ListItemControlTypeId)?;
+            let (pos, size) = (int_prop(&blue, UIA_PositionInSetPropertyId), int_prop(&blue, UIA_SizeOfSetPropertyId));
+            let item = unsafe { blue.GetCurrentPatternAs::<IUIAutomationSelectionItemPattern>(UIA_SelectionItemPatternId).map_err(e)? };
+            unsafe { item.AddToSelection().map_err(e)? };
+            c.wait_state("Blue selected", |s| !s.colours.is_empty())?;
+            c.wait_focus("Blue")?;
+            unsafe { item.RemoveFromSelection().map_err(e)? };
+            c.wait_state("Blue deselected", |s| s.colours.is_empty())?;
+            let red = c.find("Red", UIA_ListItemControlTypeId)?;
+            unsafe { red.SetFocus().map_err(e)? };
+            c.wait_focus("Red")?;
+            if role != "listbox" || !multiple || (pos, size) != (Some(3), Some(3)) {
+                return Err(format!("role {role:?}, multiple {multiple}, Blue {pos:?} of {size:?}"));
+            }
+            Ok("List (listbox), multiple; Blue 3 of 3: AddToSelection/RemoveFromSelection reach the app; SetFocus moves to Red".into())
+        })(),
+    );
+
     rows
 }

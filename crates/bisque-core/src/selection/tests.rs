@@ -329,3 +329,30 @@ mod props {
         }
     }
 }
+
+#[test]
+fn a_plain_move_onto_a_selected_item_selects_only_it() {
+    // RA `navigateToKey`: replaceSelection whether or not the item is selected.
+    let c = col(&["a", "b", "c"]);
+    let mut s = Selection::from_keys(["a", "b", "c"]);
+    assert!(s.focus_moved(&c, &REPLACE, &"b", false, false));
+    assert_eq!(sorted(&s, &c, &REPLACE), ["b"]);
+    assert!(!s.focus_moved(&c, &REPLACE, &"b", false, false), "no change to report");
+}
+
+#[test]
+fn a_range_whose_anchor_is_gone_starts_anew() {
+    let mut s = Selection::new();
+    s.press(&col(&["a", "b", "c", "d"]), &REPLACE, &"b", MOUSE, NONE);
+    let c = col(&["a", "c", "d"]);
+    s.press(&c, &REPLACE, &"c", MOUSE, SHIFT);
+    s.press(&c, &REPLACE, &"d", MOUSE, SHIFT);
+    assert_eq!(sorted(&s, &c, &REPLACE), ["c", "d"]);
+}
+
+#[test]
+fn select_all_with_nothing_to_select_selects_nothing_later_either() {
+    let mut s = Selection::new();
+    assert!(!s.select_all(&col(&[]), &REPLACE));
+    assert_eq!(sorted(&s, &col(&["later"]), &REPLACE), Vec::<&str>::new());
+}

@@ -342,6 +342,7 @@ Run by the user. Results go to `target/probe-report.txt`.
 | P24 | A submenu item: `haspopup=menu`, ExpandCollapse; choosing inside closes both menus | Core-AAM aria-expanded |
 | P25 | A ContextMenu: focus its target through UIA, Shift+F10 opens a UIA Menu on its first item | platform |
 | P26 | A Menubar: UIA MenuBar (`menubar`) of MenuItems that Expand() into Menus | Core-AAM menubar |
+| P27 | A multiple ListBox: UIA List (`listbox`), CanSelectMultiple; ListItems with AddToSelection, RemoveFromSelection, SetFocus | Core-AAM listbox |
 | P21 | A toast: Group "Notifications" > Window "Welcome back" (`dialog`); Invoke on its action closes it, the region goes | Core-AAM region, dialog |
 
 ## Phase 2, group 1: ToggleButton, Switch, Link, RadioGroup (0015)
@@ -1003,3 +1004,51 @@ Tests: `crates/bisque-ui/tests/{menu,submenu,menubar,at_expand}.rs`; snapshots i
 | AE7 | Stress: 100 mixed requests: one menu at most, nothing left | ours | `a_hundred_mixed_expand_and_collapse_requests_leave_nothing_open` |
 
 Planted bugs: group `expand-action` (10).
+
+## Phase 2, group 6, step 1: ListBox (0027)
+
+Tests: `crates/bisque-ui/tests/listbox.rs`, `crates/bisque-core/src/listbox/tests.rs`; snapshots `sr_*` and `tree_*` in `tests/snapshots/`.
+
+| ID | What | Source | Test |
+|---|---|---|---|
+| LB1 | Roles, names, selected, position, multiselectable; an action list has no selected state | APG | `apg_the_list_and_its_options_say_what_they_are` |
+| LB2 | Sections are named groups; positions count over the whole list; headings are hidden | APG grouped | `apg_grouped_options_sit_in_named_groups_and_count_over_the_whole_list` |
+| LB3 | A disabled list: no Tab stop, ignores everything | ours | `a_disabled_list_is_no_tab_stop_and_ignores_everything` |
+| LB4 | One Tab stop, entering on the selection or the first | APG | `apg_one_tab_stop_that_enters_on_the_selection_or_the_first_option` |
+| LB5 | Arrows, Home, End; disabled skipped; ends; wrap | APG, RS | `apg_arrows_home_and_end_move_skip_disabled_and_stop_at_the_ends` |
+| LB6 | Space and Enter select and deselect; `disallow_empty` | RS | `space_and_enter_select_and_deselect_in_a_single_list` |
+| LB7 | Selection follows focus, not on entering | APG | `selection_follows_focus_when_asked_but_not_on_entering` |
+| LB8 | Multiple, recommended model | APG | `apg_multiple_selection_with_the_recommended_model` |
+| LB9 | Shift+Space | APG | `apg_shift_space_selects_from_the_last_selected_option` |
+| LB10 | Multiple, alternative model | APG | `apg_the_alternative_model_moves_the_selection_and_ctrl_keeps_it` |
+| LB11 | A range whose anchor was removed | Base UI | `a_range_goes_on_after_its_anchor_was_removed` |
+| LB12 | Typeahead: find, cycle, Space inside a search, shortcuts aren't typing | APG, RS | `typeahead_finds_cycles_and_takes_space_into_the_search` |
+| LB13 | Horizontal, RTL | APG, RS | `a_horizontal_list_also_takes_left_and_right_swapped_in_rtl` |
+| LB14 | Page keys move by what is in view | RS | `page_keys_move_by_what_is_in_view` |
+| LB15 | Actions: Enter, double click | RS | `enter_and_a_double_click_run_the_action_and_a_click_selects` |
+| LB16 | An action list | RS | `an_action_list_acts_on_every_kind_of_press` |
+| LB17 | Unused keys reach the app | RS | `keys_the_list_does_not_use_reach_the_app` |
+| LB18 | Select on release, cancel outside, focus, ring | WCAG 2.5.2 | `a_click_selects_on_release_and_focuses_the_list` |
+| LB19 | Ctrl+click, Shift+click | RS | `react_aria_ctrl_click_toggles_and_shift_click_selects_a_range` |
+| LB20 | A tap selects, a scrolling finger doesn't | RS | `a_tap_selects_and_a_finger_that_scrolls_does_not` |
+| LB21 | Hovering changes nothing | APG | `hovering_changes_nothing` |
+| LB22 | Screen readers focus and choose any option | UIA SelectionItem | `a_screen_reader_can_focus_and_choose_any_option` |
+| LB23 | Heard: a session, and groups said once | APG, ARIA-AT | `apg_listbox_session`, `a_grouped_list_says_each_group_once` |
+| LB24 | The current option is removed, the list emptied, reordered | RS | `react_aria_a_removed_current_option_hands_over_to_the_next`, `reordering_keeps_the_current_option_and_the_selection` |
+| LB25 | 10,000 rows: only those in view; the keyboard is followed, also while the wheel still turns; the current one stays in the tree | RS virtualizer | `a_long_list_shows_only_its_rows_and_follows_the_keyboard` |
+| LB26 | A section's heading scrolls in with its first option | ours | `a_long_grouped_list_scrolls_a_sections_heading_in_with_its_first_option` |
+| LB27 | Escape in a dialog: clear, then close | RS | `react_aria_escape_clears_first_and_closes_the_dialog_next` |
+| LB28 | Two lists of one name; a list in a toolbar | ours | `two_lists_with_one_name_and_a_list_in_a_toolbar_stay_apart` |
+| LB29 | Many keys in one frame; held keys | egui | `many_keys_in_one_frame_all_count_in_order`, `held_keys_move_on_but_select_once` |
+| LB30 | Random keys on random lists match a model | ours | `keys_on_random_lists_match_the_model` |
+| LB31 | A storm of every input and changing items | ours | `a_storm_of_input_keeps_the_tree_valid_and_the_selection_legal` |
+| LB32 | 10,000 rows, all selected, under 8 ms a frame | ours | `a_ten_thousand_row_list_stays_fast` |
+| LB33 | How it was pressed is reported | RS | `how_it_was_pressed_is_reported` |
+| LB34 | Every frame is a valid tree while rows come and go | 0014 | `a_virtualized_grouped_listbox_is_valid_on_every_frame` |
+| LB35 | Core: 2000 random sessions keep the current option usable and the selection legal | ours | `the_current_option_is_always_usable_and_the_selection_always_legal` |
+| LB36 | Rows and options map both ways for every arrangement of sections | ours | `rows_and_options_map_both_ways_whatever_the_sections` |
+| LB37 | Selection fixes: move onto a selected item, lost anchor, select all in an empty list | RS | `a_plain_move_onto_a_selected_item_selects_only_it`, `a_range_whose_anchor_is_gone_starts_anew`, `select_all_with_nothing_to_select_selects_nothing_later_either` |
+| LB38 | The gallery page | ours | `the_list_box_page_selects_opens_and_scrolls` |
+| LT13 | Lint: options may sit in a group, only inside a listbox | ARIA 1.2 | `options_may_sit_in_a_group_but_only_inside_a_listbox` |
+
+Planted bugs: groups `phase2-listbox` (40) and `phase2-listbox-lint` (1).

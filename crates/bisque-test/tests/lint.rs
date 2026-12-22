@@ -242,3 +242,30 @@ fn something_that_expands_must_offer_expand_or_collapse() {
     assert!(node(true, Some(Action::Collapse), false).is_empty());
     assert!(node(false, None, true).is_empty(), "disabled: nothing to do");
 }
+
+#[test]
+fn options_may_sit_in_a_group_but_only_inside_a_listbox() {
+    let tree = |list: Role| {
+        let mut h = Harness::new_ui(move |ui| {
+            let ctx = ui.ctx().clone();
+            let node = |ui: &egui::Ui, role: Role, name: &'static str| {
+                ctx.accesskit_node_builder(ui.unique_id(), |n| {
+                    n.set_role(role);
+                    n.set_label(name);
+                });
+            };
+            let scope = |id: &'static str| egui::UiBuilder::new().id_salt(id).sense(egui::Sense::hover());
+            ui.scope_builder(scope("list"), |ui| {
+                node(ui, list, "Food");
+                ui.scope_builder(scope("group"), |ui| {
+                    node(ui, Role::Group, "Fruit");
+                    ui.scope_builder(scope("option"), |ui| node(ui, Role::ListBoxOption, "Apple"));
+                });
+            });
+        });
+        h.run();
+        bisque_test::lint(&h.root().accesskit_node())
+    };
+    assert!(!fires(&tree(Role::ListBox), "[option-parent]"));
+    assert!(fires(&tree(Role::Group), "[option-parent]"));
+}

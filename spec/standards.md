@@ -86,6 +86,22 @@ it. Test IDs are rows in `spec/test-matrix.md`.
 | The option count is announced, translated, with correct plurals | ✅ | L8 |
 | `aria-selected` on the highlighted option | ⚠️ we mark the chosen value (React Aria does the same); the highlight is announced through `aria-activedescendant` | — |
 
+## APG: Listbox
+
+| Requirement | Status | Tests |
+|---|---|---|
+| `role=listbox`, named; `role=option` with `aria-selected`; `aria-multiselectable` | ✅ | LB1, P27 |
+| Focus on the list, `aria-activedescendant` on the current option | ✅ | LB4, P27 |
+| Entering: the selected option, else the first; entering selects nothing | ✅ | LB4 |
+| Down, Up, Home, End, typeahead | ✅ | LB5, LB12 |
+| Multiple, recommended model: Space toggles, Shift+arrow, Shift+Space, Ctrl+Shift+Home/End, Ctrl+A | ✅ | LB8, LB9 |
+| Multiple, alternative model: moving selects, Ctrl+arrow moves only, Ctrl+Space toggles | ✅ | LB10 |
+| Ctrl+A again deselects all | ⚠️ optional; Escape does it (React Aria) | LB8 |
+| Grouped options: `role=group` with a name; `aria-posinset`, `aria-setsize` when not all are in the tree | ✅ | LB2, LB25 |
+| Horizontal lists: `aria-orientation`, Left / Right | ✅ | LB13 |
+| Disabled options stay in the tree and can't become current | ⚠️ the APG lets them take focus; React Aria and Radix skip them | LB1, LB5 |
+| No controls inside options | ➖ app: options are read by their label only | — |
+
 ## APG: Menu Button
 
 | Requirement | Status | Tests |

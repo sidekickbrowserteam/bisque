@@ -158,14 +158,16 @@ impl<'a, S> User<'a, S> {
         // `include_labels`: by default kittest leaves out nodes that label another node, and a
         // trigger labels its panel (a tab its tab panel), so it would find the panel instead.
         let matched: Vec<_> =
-            self.h.query_all(egui_kittest::kittest::By::new().label(name).include_labels()).filter(|n| !n.accesskit_node().data().is_hidden()).collect();
+            self.h.query_all(egui_kittest::kittest::By::new().label(name).include_labels()).filter(|n| !is_hidden(n.accesskit_node())).collect();
         // A control's own text (a label inside a button) is not a second candidate. Only a
         // control swallows what's inside it: a slider inside a group of the same name stays.
         let ids: Vec<_> = matched
             .iter()
             .filter(|n| {
                 let d = n.accesskit_node();
-                d.data().supports_action(Action::Click) || d.data().supports_action(Action::Focus)
+                // A disabled control has no actions, but its text is still its own.
+                let disabled_control = d.is_disabled() && !is_container(d.role()) && d.role() != Role::Label;
+                d.data().supports_action(Action::Click) || d.data().supports_action(Action::Focus) || disabled_control
             })
             .map(|n| n.accesskit_node().locate().0)
             .collect();
@@ -190,7 +192,7 @@ impl<'a, S> User<'a, S> {
         let clickable: Vec<usize> = interactive.iter().copied().filter(|&i| all[i].accesskit_node().data().supports_action(Action::Click)).collect();
         // A disabled control has no actions: then a control beats a container of the same name
         // (a disabled slider in its group).
-        let container = |i: usize| matches!(all[i].accesskit_node().role(), Role::Group | Role::Region | Role::GenericContainer | Role::TabPanel | Role::Pane);
+        let container = |i: usize| is_container(all[i].accesskit_node().role());
         let controls: Vec<usize> = (0..all.len()).filter(|&i| !container(i)).collect();
         let pick = match (clickable.len(), interactive.len(), all.len()) {
             (1, _, _) => clickable[0],
@@ -448,4 +450,20 @@ impl<'a, S> User<'a, S> {
         self.h.event(Event::AccessKitActionRequest(ActionRequest { action, target_node, target_tree, data }));
         self.settle();
     }
+}
+
+fn is_container(role: Role) -> bool {
+    matches!(role, Role::Group | Role::Region | Role::GenericContainer | Role::TabPanel | Role::Pane)
+}
+
+/// Hidden from assistive technologies, itself or by something around it.
+fn is_hidden(node: egui_kittest::kittest::AccessKitNode<'_>) -> bool {
+    let mut at = Some(node);
+    while let Some(n) = at {
+        if n.data().is_hidden() {
+            return true;
+        }
+        at = n.parent();
+    }
+    false
 }

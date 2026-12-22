@@ -19,6 +19,7 @@ pub mod disclosure;
 pub mod host;
 pub mod hover;
 pub mod link;
+pub mod listbox;
 pub mod locale;
 pub mod menu;
 pub mod meter;
@@ -41,7 +42,7 @@ pub mod wireframe;
 pub use a11y::{A11y, AtActions, SetValue};
 pub use bisque_core as core;
 pub use bisque_core::announce::Politeness;
-pub use bisque_core::{Change, Item, PointerType};
+pub use bisque_core::{Change, Collection, Item, PointerType, Selection};
 pub use button::{Button, ButtonState};
 pub use checkbox::{Checkbox, CheckboxState};
 pub use combobox::{Combobox, ComboboxLook, ComboboxOutput};
@@ -51,6 +52,7 @@ pub use disclosure::{Accordion, AccordionItems, Disclosure, DisclosureState, Tri
 pub use host::{announce, install};
 pub use hover::{Hover, HoverOutput};
 pub use link::{Link, LinkOutput};
+pub use listbox::{ListBox, ListBoxOutput, ListOptionState};
 pub use locale::{locale, set_locale, Locale};
 pub use menu::{
     ContextMenu, ContextMenuOutput, MenuButton, MenuButtonOutput, MenuButtonState, MenuItemOutput, MenuItemState, MenuParts, Menubar, MenubarMenuOutput,

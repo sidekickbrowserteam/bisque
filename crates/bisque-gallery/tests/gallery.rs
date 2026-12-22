@@ -205,6 +205,24 @@ fn no_control_hides_under_the_side_panels_at_any_width() {
 }
 
 #[test]
+fn the_list_box_page_selects_opens_and_scrolls() {
+    let mut u = user();
+    go(&mut u, Page::ListBox);
+    u.tab_to("Fruit");
+    u.key(Key::ArrowDown);
+    u.key(Key::Space);
+    assert!(u.exists("Fruit: Cherry"), "logged");
+    u.tab_to("Files");
+    u.key(Key::ArrowDown);
+    u.key(Key::Enter);
+    assert!(u.exists("Opened holiday.jpg"));
+    u.tab_to("Rows");
+    u.key(Key::End);
+    u.key(Key::Enter);
+    assert!(u.exists("Rows: Row 10000"));
+}
+
+#[test]
 fn the_menus_page_opens_and_chooses() {
     let mut u = user();
     go(&mut u, Page::Menus);

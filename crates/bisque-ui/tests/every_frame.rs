@@ -746,3 +746,49 @@ fn menubars_are_valid_on_every_frame() {
     h.event(Event::PointerButton { pos: undo, button: PointerButton::Primary, pressed: false, modifiers: Modifiers::NONE });
     run(&mut h, "choose Undo");
 }
+
+/// The active descendant must be in every frame's tree while rows come and go.
+#[test]
+fn a_virtualized_grouped_listbox_is_valid_on_every_frame() {
+    struct L(bisque_ui::Collection<u32>, bisque_ui::Selection<u32>);
+    let sections = |n: u32| {
+        bisque_ui::Collection::with_sections((0..n).map(|s| (format!("S{s}"), (0..5).map(|i| Item::new(s * 5 + i, format!("Row {}", s * 5 + i))).collect())))
+    };
+    let mut h = Harness::builder().with_size(egui::vec2(300.0, 200.0)).build_ui_state(
+        |ui, l: &mut L| {
+            bisque_ui::ListBox::multiple("Rows", &l.0, &mut l.1).show_rows(ui, 20.0, 80.0, |ui, i, _| drop(ui.label(&i.label)));
+        },
+        L(sections(40), Default::default()),
+    );
+    bisque_ui::install(&h.ctx);
+    let frames = |h: &mut Harness<'_, L>, what: &str| {
+        for f in 0..4 {
+            h.step();
+            let problems = bisque_test::Lint::default().check(&h.root().accesskit_node());
+            assert!(problems.is_empty(), "{what}, frame {f}: {:?}", problems.iter().map(ToString::to_string).collect::<Vec<_>>());
+        }
+    };
+    frames(&mut h, "start");
+    for key in [Key::Tab, Key::End, Key::ArrowUp, Key::Home, Key::PageDown, Key::Space] {
+        h.key_press(key);
+        frames(&mut h, &format!("{key:?}"));
+    }
+    h.event(Event::PointerMoved(egui::pos2(50.0, 50.0)));
+    h.event(Event::MouseWheel {
+        unit: egui::MouseWheelUnit::Point,
+        delta: egui::vec2(0.0, -900.0),
+        modifiers: Modifiers::NONE,
+        phase: egui::TouchPhase::Move,
+        source: egui::MouseWheelSource::Wheel,
+    });
+    frames(&mut h, "wheel");
+    for n in [1, 0, 3] {
+        h.state_mut().0 = sections(n);
+        frames(&mut h, "other items");
+        h.key_press(Key::End);
+        frames(&mut h, "End");
+    }
+    let node = h.get_by_role_and_label(Role::ListBoxOption, "Row 14").accesskit_node().locate();
+    h.event(Event::AccessKitActionRequest(ActionRequest { action: Action::Click, target_node: node.0, target_tree: node.1, data: None }));
+    frames(&mut h, "AT click");
+}

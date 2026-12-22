@@ -14,7 +14,8 @@ SPIKE.md and docs/changes/.
   workspace at once (`target/mutants/`), so the working tree isn't touched. Time-budget tests are only
   trustworthy on an idle machine: rerun one that fails while the mutants run.
 - **Planted bugs live in `xtask/mutants.txt`**, never in throwaway scripts. Add the step's plants
-  there; `cargo xtask mutants --group G` runs one group (`--jobs N` in N copies at once); a stale mutant fails the run (and the
+  there; `cargo xtask mutants --group G` runs one group (`--jobs N` in N copies at once); a mutant
+  first meets the target that caught it last time (`target/mutants-first.txt`), then its whole group; a stale mutant fails the run (and the
   `xtask` unit tests), so update it with the code.
 - **L2 platform probe:** `.\vc.cmd cargo run -p bisque-probe --profile fast` opens a window and checks it
   through UI Automation. It writes `target/probe-report.txt`. The user runs it (no GUI from the

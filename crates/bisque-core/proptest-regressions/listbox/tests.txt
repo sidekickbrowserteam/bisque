@@ -1,0 +1,7 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 5e8b760b5991b6a96cb42818fc6d1df0d20cb5e73dd89e78afac28a1e5a58f69 # shrinks to n = 0, off = [], (single, replace, disallow_empty, wrap, actions) = (false, false, false, false, false), steps = [(SelectAll, (false, false), 0, 0, [])]

@@ -132,6 +132,31 @@ impl Drop for Restore<'_> {
     }
 }
 
+/// Where runs note which test target caught each mutant (its name, a tab, `cargo test` arguments; the
+/// last line wins). Shared by the parallel copies through this variable.
+const HINTS: &str = "BISQUE_MUTANT_HINTS";
+
+fn hints_path() -> std::path::PathBuf {
+    std::env::var_os(HINTS).map_or_else(|| crate::root().join("target").join("mutants-first.txt"), Into::into)
+}
+
+fn parse_hints(text: &str) -> std::collections::HashMap<String, Vec<String>> {
+    text.lines().filter_map(|l| l.split_once('\t')).map(|(name, args)| (name.to_owned(), args.split_whitespace().map(str::to_owned).collect())).collect()
+}
+
+/// The first test target cargo says to rerun (``error: 1 target failed: `-p a --test b` ``).
+fn failed_target(output: &str) -> Option<String> {
+    output.lines().find_map(|l| l.trim().strip_prefix('`')?.strip_suffix('`').filter(|a| a.starts_with("-p ")).map(str::to_owned))
+}
+
+fn note_hint(name: &str, target: &str) {
+    use std::io::Write;
+    // Only a shortcut for the next run: failing to write it changes no result.
+    if let Ok(mut f) = fs::OpenOptions::new().create(true).append(true).open(hints_path()) {
+        let _ = f.write_all(format!("{name}\t{target}\n").as_bytes());
+    }
+}
+
 enum Outcome {
     Caught(Vec<String>),
     Missed,
@@ -139,7 +164,9 @@ enum Outcome {
     CompileError,
 }
 
-fn run_one(m: &Mutant) -> Outcome {
+/// Run one mutant. `first` is the test target that caught it last time: if that still catches it,
+/// the rest of the group need not be built. Only the whole group can say "not caught".
+fn run_one(m: &Mutant, first: Option<&Vec<String>>) -> Outcome {
     let root = crate::root();
     let path = root.join(&m.file);
     let original = match fs::read_to_string(&path) {
@@ -154,9 +181,18 @@ fn run_one(m: &Mutant) -> Outcome {
     if let Err(e) = fs::write(&path, planted) {
         return Outcome::Stale(format!("can't write {}: {e}", m.file));
     }
+    if let Some(first) = first.filter(|f| **f != m.tests) {
+        if let Outcome::Caught(by) = test(&root, m, first) {
+            return Outcome::Caught(by);
+        }
+    }
+    test(&root, m, &m.tests)
+}
+
+fn test(root: &Path, m: &Mutant, tests: &[String]) -> Outcome {
     let mut args = vec!["test".to_owned(), "--offline".into(), "--no-fail-fast".into(), "--profile".into(), "fast".into()];
-    args.extend(m.tests.iter().cloned());
-    let out = Command::new(std::env::var("CARGO").unwrap_or_else(|_| "cargo".into())).args(&args).current_dir(&root).output();
+    args.extend(tests.iter().cloned());
+    let out = Command::new(std::env::var("CARGO").unwrap_or_else(|_| "cargo".into())).args(&args).current_dir(root).output();
     let Ok(out) = out else { return Outcome::CompileError };
     let text = format!("{}{}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
     if text.contains("error[E") || text.contains("error: could not compile") {
@@ -166,6 +202,9 @@ fn run_one(m: &Mutant) -> Outcome {
     if failed.is_empty() {
         Outcome::Missed
     } else {
+        if let Some(target) = failed_target(&text) {
+            note_hint(&m.name, &target);
+        }
         Outcome::Caught(failed)
     }
 }
@@ -195,11 +234,12 @@ pub fn run(filter: &Filter) -> bool {
         }
         return chosen.iter().all(|m| fs::read_to_string(crate::root().join(&m.file)).map(|s| find(&s, &m.old).len() == 1).unwrap_or(false));
     }
+    let hints = fs::read_to_string(hints_path()).map(|t| parse_hints(&t)).unwrap_or_default();
     let start = Instant::now();
     let (mut caught, mut bad) = (0, Vec::new());
     for (i, m) in chosen.iter().enumerate() {
         let t = Instant::now();
-        let outcome = run_one(m);
+        let outcome = run_one(m, hints.get(&m.name));
         let secs = t.elapsed().as_secs_f32();
         let line = match &outcome {
             Outcome::Caught(f) => {
@@ -277,7 +317,11 @@ pub fn run_parallel(filter: &Filter, jobs: usize) -> bool {
                 cmd.args(["--name", n]);
             }
             // Cargo sets these for this process; the copy must find its own.
-            cmd.env_remove("CARGO_MANIFEST_DIR").env_remove("CARGO_TARGET_DIR").env("CARGO_BUILD_JOBS", &build_jobs).env("RUST_TEST_THREADS", &build_jobs);
+            cmd.env_remove("CARGO_MANIFEST_DIR")
+                .env_remove("CARGO_TARGET_DIR")
+                .env("CARGO_BUILD_JOBS", &build_jobs)
+                .env("RUST_TEST_THREADS", &build_jobs)
+                .env(HINTS, hints_path());
             cmd.current_dir(&copy).stdout(file.try_clone().map_err(|e| e.to_string())?).stderr(file).spawn().map_err(|e| e.to_string())
         });
         match started {
@@ -307,6 +351,16 @@ mod tests {
         let src = "fn f() {\n    if a &&\n        b {\n        go();\n    }\n}\n";
         assert_eq!(find(src, "if a && b {").len(), 1);
         assert_eq!(plant(src, "if a && b {", "if a {").unwrap(), "fn f() {\n    if a {\n        go();\n    }\n}\n");
+    }
+
+    #[test]
+    fn hints_name_the_target_that_failed_and_the_last_one_wins() {
+        let out = "error: test failed, to rerun pass `-p bisque-ui --test menu`\nerror: 2 targets failed:\n    `-p bisque-ui --test menu`\n    `-p bisque-core --lib`\n";
+        assert_eq!(failed_target(out).as_deref(), Some("-p bisque-ui --test menu"));
+        assert_eq!(failed_target("test result: ok"), None);
+        let h = parse_hints("a\t-p x --lib\nb: c\t-p y\na\t-p z --test t\nbroken line\n");
+        assert_eq!(h["a"], ["-p", "z", "--test", "t"]);
+        assert_eq!((h.len(), h["b: c"].len()), (2, 2));
     }
 
     #[test]

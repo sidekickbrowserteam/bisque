@@ -291,6 +291,9 @@ pub struct VirtualSr {
     focus: Option<NodeId>,
     containers: Vec<NodeId>,
     active: Option<NodeId>,
+    /// What was last said of the active descendant's states, and the option group it is in.
+    active_states: Vec<&'static str>,
+    active_group: Option<NodeId>,
     focus_states: Vec<&'static str>,
     focus_value: Option<String>,
     regions: HashMap<NodeId, String>,
@@ -414,10 +417,39 @@ impl VirtualSr {
         let active_id = active.map(|n| n.locate().0);
         if active_id != self.active {
             self.active = active_id;
+            self.active_states = active.map(|a| states(&a)).unwrap_or_default();
             if let Some(a) = active {
+                // The group it is in, when it is another one than before.
+                let mut group = a.parent().filter(|_| a.role() == Role::ListBoxOption);
+                while let Some(g) = group.filter(|g| is_structural(g.role())) {
+                    group = g.parent();
+                }
+                let group = group.filter(|g| g.role() == Role::Group && g.label().is_some_and(|l| !l.is_empty()));
+                let group_id = group.map(|g| g.locate().0);
+                if group_id != self.active_group {
+                    self.active_group = group_id;
+                    if let Some(g) = group {
+                        let p = phrase(&g);
+                        self.say(p);
+                    }
+                }
                 let p = phrase(&a);
                 self.say(p);
+            } else {
+                self.active_group = None;
             }
+        } else if let Some(a) = active {
+            // The same option: its selection changed under the reader ("selected").
+            let now = states(&a);
+            for state in ["selected", "checked"] {
+                let (had, has) = (self.active_states.contains(&state), now.contains(&state));
+                if has && !had {
+                    self.say(state.to_owned());
+                } else if had && !has {
+                    self.say(format!("not {state}"));
+                }
+            }
+            self.active_states = now;
         }
 
         // Live regions.

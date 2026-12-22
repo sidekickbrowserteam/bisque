@@ -1,0 +1,754 @@
+//! ListBox: a list of options to choose one or several from (APG Listbox; React Aria `ListBox`).
+//!
+//! Behavior is [`bisque_core::listbox`]; this module wires it to egui:
+//!
+//! - The **list** is the one Tab stop and holds keyboard focus. The current option is its
+//!   `active_descendant` (APG), so options can be virtualized and never steal focus.
+//! - **Single** selection binds an `Option<K>`, **multiple** a [`Selection<K>`]; [`ListBox::action`]
+//!   makes a list whose options only do something.
+//! - **Toggle** (default): a press or Space selects or deselects, arrows only move. **Replace**
+//!   ([`ListBox::follow_focus`], as in file managers): moving selects, Ctrl moves without
+//!   selecting, Ctrl+click toggles, Shift selects a range.
+//! - A press selects on release (WCAG 2.5.2); a finger that scrolls the list selects nothing.
+//! - [`ListBox::show`] lays every option out as you draw it; [`ListBox::show_rows`] scrolls rows of
+//!   one height and lays out only those in view, for long lists.
+//!
+//! Give it a [`Collection`] you keep between frames: building one indexes every key.
+
+use std::hash::Hash;
+
+use bisque_core::listbox::{self as machine, Key as LKey, Outcome, Props};
+use bisque_core::navigation::Wrap;
+use bisque_core::press::PressConfig;
+use bisque_core::selection::Modifiers as SelectModifiers;
+use bisque_core::{Collection, Item, PointerType, Selection, SelectionBehavior, SelectionConfig, SelectionMode};
+use egui::{accesskit, Context, Event, Id, Key, Modifiers, Pos2, Rect, Response, ScrollArea, Sense, Ui, UiBuilder, Vec2};
+
+use crate::radio::Orientation;
+
+/// What one option looks like right now, for painting.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct ListOptionState {
+    /// It is the current option and the list has keyboard focus: keys act on it.
+    pub active: bool,
+    /// Show a focus ring on it.
+    pub focus_visible: bool,
+    /// It is selected.
+    pub selected: bool,
+    /// The pointer is over it.
+    pub hovered: bool,
+    /// It is being pressed.
+    pub pressed: bool,
+    /// It can't be chosen.
+    pub disabled: bool,
+}
+
+/// What [`ListBox::show`] returns.
+#[derive(Debug)]
+pub struct ListBoxOutput<K> {
+    /// The list's response (it holds the keyboard focus).
+    pub response: Response,
+    /// The selection changed this frame (already written to your value), and how.
+    pub changed: Option<PointerType>,
+    /// Run this option's action.
+    pub action: Option<(K, PointerType)>,
+    /// The current option.
+    pub active: Option<K>,
+}
+
+enum Value<'a, K: Eq + Hash> {
+    None,
+    Single(&'a mut Option<K>),
+    Multiple(&'a mut Selection<K>),
+}
+
+/// Draws a section's heading from its title.
+type Heading<'a> = Box<dyn FnMut(&mut Ui, &str) + 'a>;
+
+/// A headless listbox. See the module docs.
+pub struct ListBox<'a, K: Eq + Hash> {
+    label: String,
+    items: &'a Collection<K>,
+    value: Value<'a, K>,
+    behavior: SelectionBehavior,
+    disallow_empty: bool,
+    actions: bool,
+    wrap: Wrap,
+    disabled: bool,
+    orientation: Orientation,
+    heading: Option<Heading<'a>>,
+}
+
+#[derive(Clone)]
+struct Mem<K> {
+    list: machine::ListBox<K>,
+    focused: bool,
+    page: usize,
+    scroll: f32,
+    /// The keyboard last chose what is in view: what is left of an earlier wheel turn, which egui
+    /// spreads over some frames, must not scroll it away again.
+    hold: bool,
+    /// The finger on the list moved: it scrolls, and lifting it selects nothing.
+    dragged: bool,
+}
+
+/// egui decides a press is a drag beyond this many points (`InputOptions::max_click_dist`).
+const TAP_SLOP: f32 = 6.0;
+
+/// What the options report while they are laid out.
+struct Pass<K> {
+    pressed: Option<(K, PointerType)>,
+    at_focus: Option<K>,
+    /// The current option's rectangle, if it was laid out.
+    active_rect: Option<Rect>,
+    /// How many options are in view.
+    in_view: usize,
+}
+
+/// What every option needs to know.
+struct Env<'e, K: Eq + Hash> {
+    ctx: Context,
+    id: Id,
+    items: &'e Collection<K>,
+    config: SelectionConfig,
+    selection: &'e Selection<K>,
+    active: Option<K>,
+    focused: bool,
+    ring: bool,
+    disabled: bool,
+}
+
+impl<'a, K> ListBox<'a, K>
+where
+    K: Clone + Eq + Hash + std::fmt::Debug + Send + Sync + 'static,
+{
+    fn of(label: impl Into<String>, items: &'a Collection<K>, value: Value<'a, K>) -> Self {
+        Self {
+            label: label.into(),
+            items,
+            value,
+            behavior: SelectionBehavior::Toggle,
+            disallow_empty: false,
+            actions: false,
+            wrap: Wrap::Stop,
+            disabled: false,
+            orientation: Orientation::Vertical,
+            heading: None,
+        }
+    }
+
+    /// A list named `label` choosing at most one of `items`.
+    pub fn single(label: impl Into<String>, items: &'a Collection<K>, value: &'a mut Option<K>) -> Self {
+        Self::of(label, items, Value::Single(value))
+    }
+
+    /// A list named `label` choosing any number of `items`.
+    pub fn multiple(label: impl Into<String>, items: &'a Collection<K>, value: &'a mut Selection<K>) -> Self {
+        Self::of(label, items, Value::Multiple(value))
+    }
+
+    /// A list whose options can't be selected, only pressed: see [`ListBoxOutput::action`].
+    pub fn action(label: impl Into<String>, items: &'a Collection<K>) -> Self {
+        Self::of(label, items, Value::None)
+    }
+
+    /// Moving with the keyboard selects ("selection follows focus"), and in a multiple list a
+    /// plain press selects only the pressed option (file managers). Off by default: the APG warns
+    /// that it can get in the way of screen-reader users.
+    pub fn follow_focus(mut self, follow: bool) -> Self {
+        self.behavior = if follow { SelectionBehavior::Replace } else { SelectionBehavior::Toggle };
+        self
+    }
+
+    /// Never let the last selected option be deselected.
+    pub fn disallow_empty(mut self, disallow: bool) -> Self {
+        self.disallow_empty = disallow;
+        self
+    }
+
+    /// Options also have an action (open a file): Enter and a double click report it in
+    /// [`ListBoxOutput::action`], and Enter no longer selects.
+    pub fn actions(mut self, actions: bool) -> Self {
+        self.actions = actions;
+        self
+    }
+
+    /// Let the arrow keys go round at the ends (default off, as the APG).
+    pub fn wrap(mut self, wrap: bool) -> Self {
+        self.wrap = if wrap { Wrap::Wrap } else { Wrap::Stop };
+        self
+    }
+
+    /// Disable the whole list.
+    pub fn disabled(mut self, disabled: bool) -> Self {
+        self.disabled = disabled;
+        self
+    }
+
+    /// Options laid out in a row (wrap the call in `ui.horizontal`): Left and Right move too,
+    /// swapped in right-to-left layouts. Only for [`ListBox::show`].
+    pub fn orientation(mut self, orientation: Orientation) -> Self {
+        self.orientation = orientation;
+        self
+    }
+
+    /// Draw the headings of a collection with sections (default: a weak label). Screen readers
+    /// get the title as the name of the options' group.
+    pub fn heading(mut self, heading: impl FnMut(&mut Ui, &str) + 'a) -> Self {
+        self.heading = Some(Box::new(heading));
+        self
+    }
+
+    /// Lay out every option with `content`, in the current layout.
+    pub fn show(self, ui: &mut Ui, mut content: impl FnMut(&mut Ui, &Item<K>, &ListOptionState)) -> ListBoxOutput<K> {
+        self.run(ui, |ui, env, mem, reveal, heading| {
+            let mut pass = Pass { pressed: None, at_focus: None, active_rect: None, in_view: 0 };
+            let items = env.items;
+            if items.sections().is_empty() {
+                for at in 0..items.len() {
+                    option(ui, env, &mut pass, at, None, &mut content);
+                }
+            }
+            for (n, section) in items.sections().iter().enumerate() {
+                group(ui, env, n, |ui| {
+                    if !section.title.is_empty() {
+                        draw_heading(ui, env, n, &section.title, heading);
+                    }
+                    for at in section.range.clone() {
+                        option(ui, env, &mut pass, at, None, &mut content);
+                    }
+                });
+            }
+            mem.page = pass.in_view.max(1);
+            if reveal {
+                if let Some(rect) = pass.active_rect {
+                    ui.scroll_to_rect(rect, None);
+                }
+            }
+            pass
+        })
+    }
+
+    /// Lay out rows `row_height` high in a scroll area at most `max_height` high and as wide as
+    /// the space there is. Only the rows in view are laid out and exposed; each still says where
+    /// it is ("5 of 10000").
+    pub fn show_rows(self, ui: &mut Ui, row_height: f32, max_height: f32, mut content: impl FnMut(&mut Ui, &Item<K>, &ListOptionState)) -> ListBoxOutput<K> {
+        self.run(ui, |ui, env, mem, reveal, heading| {
+            let mut pass = Pass { pressed: None, at_focus: None, active_rect: None, in_view: 0 };
+            let items = env.items;
+            let rows = Rows::of(items);
+            let row_height = row_height.max(1.0);
+            let width = ui.available_width();
+            let height = max_height.min(rows.count as f32 * row_height).max(row_height);
+            mem.page = ((height / row_height) as usize).max(1);
+            ui.spacing_mut().item_spacing.y = 0.0;
+            let mut area = ScrollArea::vertical().id_salt("bisque::rows").max_height(height).auto_shrink([false, true]);
+            let active_at = env.active.as_ref().and_then(|k| items.index_of(k));
+            if let Some(at) = active_at.filter(|_| reveal) {
+                // The first option of a section brings its heading along.
+                let row = rows.row_of(at);
+                let top = if rows.heading_above(at) { row - 1 } else { row } as f32 * row_height;
+                let bottom = (row + 1) as f32 * row_height;
+                let target = if top < mem.scroll { top } else { mem.scroll.max(bottom - height) };
+                if target != mem.scroll {
+                    area = area.vertical_scroll_offset(target);
+                }
+            }
+            let out = area.show_rows(ui, row_height, rows.count, |ui, range| {
+                let origin = ui.max_rect().min;
+                let first = range.start;
+                let rect_of = |row: usize| {
+                    Rect::from_min_size(
+                        origin + Vec2::new(0.0, (row as f32 - first as f32) * row_height),
+                        Vec2::new(width.min(ui.max_rect().width()), row_height),
+                    )
+                };
+                let rects: Vec<Rect> = range.clone().map(rect_of).collect();
+                // The current option stays in the tree when it is scrolled out of view: it is the
+                // list's active descendant (React Aria's virtualizer keeps it too).
+                let extra = active_at.map(|at| (at, rows.row_of(at))).filter(|(_, row)| !range.contains(row)).map(|(at, row)| (at, rect_of(row)));
+                let mut wanted: Vec<(Option<usize>, Vec<_>)> = Vec::new();
+                for (row, rect) in range.map(|r| rows.at(r)).zip(rects).chain(extra.map(|(at, r)| (Row::Option(at), r))) {
+                    let section = match row {
+                        Row::Heading(n) => Some(n),
+                        Row::Option(at) => rows.section(at),
+                    };
+                    match wanted.iter_mut().find(|(s, _)| *s == section) {
+                        Some((_, list)) => list.push((row, rect)),
+                        None => wanted.push((section, vec![(row, rect)])),
+                    }
+                }
+                for (section, list) in wanted {
+                    let add = |ui: &mut Ui| {
+                        for (row, rect) in list {
+                            match row {
+                                Row::Heading(n) => {
+                                    ui.scope_builder(UiBuilder::new().max_rect(rect), |ui| draw_heading(ui, env, n, &items.sections()[n].title, heading));
+                                }
+                                Row::Option(at) => option(ui, env, &mut pass, at, Some(rect), &mut content),
+                            }
+                        }
+                    };
+                    match section {
+                        Some(n) => group(ui, env, n, add),
+                        None => add(ui),
+                    }
+                }
+            });
+            mem.scroll = out.state.clamped_offset().y;
+            pass
+        })
+    }
+
+    fn run(self, ui: &mut Ui, layout: impl FnOnce(&mut Ui, &Env<'_, K>, &mut Mem<K>, bool, &mut Option<Heading<'a>>) -> Pass<K>) -> ListBoxOutput<K> {
+        let ListBox { label, items, mut value, behavior, disallow_empty, actions, wrap, disabled, orientation, mut heading } = self;
+        let ctx = ui.ctx().clone();
+        let id = crate::control::stable_id(ui, ("bisque::listbox", &label));
+        let mem_id = id.with("memory");
+        let disabled = disabled || !ui.is_enabled();
+        let mut mem: Mem<K> =
+            ctx.data(|d| d.get_temp(mem_id)).unwrap_or(Mem { list: Default::default(), focused: false, page: 10, scroll: 0.0, hold: false, dragged: false });
+
+        let mode = match value {
+            Value::None => SelectionMode::None,
+            Value::Single(_) => SelectionMode::Single,
+            Value::Multiple(_) => SelectionMode::Multiple,
+        };
+        let config = SelectionConfig { mode, behavior, disallow_empty };
+        let mut selection = match &mut value {
+            Value::None => Selection::new(),
+            Value::Single(v) => Selection::from_keys((*v).clone()),
+            Value::Multiple(s) => std::mem::take(*s),
+        };
+        let props = Props { items, selection: config, wrap, page: mem.page, actions };
+
+        // Inside a toolbar the list is one item, a Tab stop only when the toolbar says so.
+        let slot = crate::rove::begin_item(&ctx, disabled);
+        let focusable = !disabled && slot.is_none_or(|s| s.stop);
+        let sense = if focusable { Sense::focusable_noninteractive() } else { Sense::hover() };
+        crate::rove::suspend(&ctx);
+
+        let mut changed = None;
+        let mut action = None;
+        let mut keep_focus = false;
+        let mut builder = UiBuilder::new().scope_id(id).sense(sense);
+        if disabled {
+            builder = builder.disabled();
+        }
+        let inner = ui.scope_builder(builder, |ui| {
+            let response = ui.response();
+            crate::press::hold_focus(&response);
+            if !disabled && crate::AtActions::read(&ctx, id).focus {
+                response.request_focus();
+            }
+            // The list's node before the options': AccessKit parents them to it.
+            crate::a11y(&ctx, id, |n| {
+                n.set_role(accesskit::Role::ListBox);
+                n.set_label(label.as_str());
+                if mode == SelectionMode::Multiple {
+                    n.set_multiselectable();
+                }
+                if orientation == Orientation::Horizontal {
+                    n.set_orientation(accesskit::Orientation::Horizontal);
+                }
+                if disabled {
+                    n.set_disabled();
+                }
+            });
+
+            // A pointer going down anywhere in the list focuses it. egui takes the focus away again
+            // on the click, as the option under the pointer isn't the list: give it back.
+            let (down, up, touch) = ctx.input(|i| (i.pointer.button_pressed(egui::PointerButton::Primary), i.pointer.any_released(), i.any_touches()));
+            let over = crate::press::is_over(&response);
+            keep_focus = !disabled && over && (down || (up && mem.focused));
+            if keep_focus {
+                response.request_focus();
+            }
+            if down {
+                mem.dragged = false;
+            }
+            let focused = !disabled && ctx.memory(|m| m.has_focus(id));
+            let mut reveal = mem.list.sync(&props) && focused;
+            if focused && !mem.focused {
+                mem.list.focus_in(&props, &selection);
+                // Not for a press: the option under the pointer must not move away.
+                reveal = !ctx.input(|i| i.pointer.any_down() || i.pointer.any_released());
+            } else if !focused && mem.focused {
+                mem.list.focus_out();
+            }
+            mem.focused = focused;
+            if focused {
+                let rtl = crate::locale(&ctx).is_rtl();
+                let out = keys(&ctx, &mut mem.list, &props, &mut selection, orientation, rtl);
+                reveal |= out.reveal;
+                if out.changed {
+                    changed = Some(PointerType::Keyboard);
+                }
+                action = out.action.map(|k| (k, PointerType::Keyboard));
+            }
+
+            let env = Env {
+                ctx: ctx.clone(),
+                id,
+                items,
+                config,
+                selection: &selection,
+                active: mem.list.active().cloned(),
+                focused,
+                ring: focused && crate::modality::focus_visible(&ctx),
+                disabled,
+            };
+            let wheel = ctx.input(|i| i.events.iter().any(|e| matches!(e, Event::MouseWheel { .. })));
+            mem.hold = (mem.hold && !wheel) || reveal;
+            if mem.hold {
+                mem.hold = ctx.input_mut(|i| std::mem::take(&mut i.smooth_scroll_delta)) != Vec2::ZERO;
+            }
+            let pass = layout(ui, &env, &mut mem, reveal, &mut heading);
+            let shown_active = env.active;
+
+            if touch && !mem.dragged {
+                mem.dragged = ctx.input(|i| i.pointer.press_origin().zip(i.pointer.latest_pos()).is_some_and(|(a, b): (Pos2, Pos2)| a.distance(b) > TAP_SLOP));
+            }
+            let active_exposed = pass.active_rect.is_some() && ui.is_visible() && !ui.is_sizing_pass();
+            let mut to_list = false;
+            if let Some(key) = pass.at_focus {
+                to_list = mem.list.activate(&props, &key);
+            }
+            if let Some((key, how)) = pass.pressed.filter(|(_, how)| *how != PointerType::Touch || !mem.dragged) {
+                let (m, double) = ctx.input(|i| {
+                    // As they were at the release, not at the end of the frame.
+                    let at_release = i.events.iter().rev().find_map(|e| match e {
+                        Event::PointerButton { button: egui::PointerButton::Primary, pressed: false, modifiers, .. } => Some(*modifiers),
+                        _ => None,
+                    });
+                    (at_release.unwrap_or_default(), i.pointer.button_double_clicked(egui::PointerButton::Primary))
+                });
+                let out = mem.list.press(&props, &mut selection, &key, how, modifiers(m), double && how != PointerType::Virtual);
+                if out.changed {
+                    changed = Some(how);
+                }
+                if let Some(k) = out.action {
+                    action = Some((k, how));
+                }
+                to_list |= how == PointerType::Virtual;
+            }
+            if to_list {
+                ctx.memory_mut(|m| m.request_focus(id));
+                ctx.request_repaint();
+            }
+            // Only an option in this frame's tree: AccessKit panics on a missing one (0014).
+            // `shown_active`, not the machine's: a press may just have moved that one.
+            if let Some(key) = shown_active.as_ref().filter(|_| focused && active_exposed) {
+                let option = option_id(id, key).accesskit_id();
+                crate::a11y(&ctx, id, |n| n.set_active_descendant(option));
+            }
+        });
+
+        // The scope's end checks for clicks elsewhere once more.
+        if keep_focus && ctx.memory(|m| m.focused().is_none()) {
+            ctx.memory_mut(|m| m.request_focus(id));
+        }
+        crate::rove::resume(&ctx);
+        if slot.is_some() {
+            crate::rove::end_item(&ctx, crate::rove::Entry { focus: id, ids: vec![id], disabled });
+        }
+        let mut response = inner.response;
+        let rect = response.rect;
+        crate::a11y(&ctx, id, |n| n.set_bounds(crate::bounds(rect)));
+        match value {
+            Value::None => {}
+            Value::Single(v) => {
+                if changed.is_some() {
+                    *v = selection.first_selected(items, &config).cloned();
+                }
+            }
+            // Also when only the anchor moved: the next Shift range starts there.
+            Value::Multiple(s) => *s = selection,
+        }
+        if changed.is_some() {
+            response.mark_changed();
+            ctx.request_repaint();
+        }
+        let active = mem.list.active().cloned();
+        ctx.data_mut(|d| d.insert_temp(mem_id, mem));
+        ListBoxOutput { response, changed, action, active }
+    }
+}
+
+fn option_id<K: Hash + std::fmt::Debug>(list: Id, key: &K) -> Id {
+    list.with(("bisque::option", key))
+}
+
+fn modifiers(m: Modifiers) -> SelectModifiers {
+    SelectModifiers { shift: m.shift, toggle: m.command }
+}
+
+/// This frame's keys, in the order they came. What the list uses is taken out of the input, so
+/// an Escape it has no use for still closes the dialog around it.
+fn keys<K>(ctx: &Context, list: &mut machine::ListBox<K>, props: &Props<'_, K>, selection: &mut Selection<K>, orientation: Orientation, rtl: bool) -> Outcome<K>
+where
+    K: Clone + Eq + Hash,
+{
+    let (events, now) = ctx.input(|i| (i.events.clone(), i.time));
+    let mut sum = Outcome::default();
+    let mut used = vec![false; events.len()];
+    let mut held = ctx.input(|i| i.modifiers);
+    for (event, used) in events.iter().zip(&mut used) {
+        let out = match event {
+            Event::Key { key, pressed: true, repeat, modifiers: m, .. } => {
+                held = *m;
+                // Alt belongs to the window and the app (and AltGr types characters).
+                if m.alt {
+                    continue;
+                }
+                let across = orientation == Orientation::Horizontal;
+                let k = match key {
+                    Key::ArrowDown => LKey::Next,
+                    Key::ArrowUp => LKey::Prev,
+                    Key::ArrowRight if across => [LKey::Next, LKey::Prev][usize::from(rtl)],
+                    Key::ArrowLeft if across => [LKey::Prev, LKey::Next][usize::from(rtl)],
+                    Key::Home => LKey::Home,
+                    Key::End => LKey::End,
+                    Key::PageDown => LKey::PageDown,
+                    Key::PageUp => LKey::PageUp,
+                    Key::Space if list.is_searching(now) && !m.command => {
+                        // Part of the search. (Decided on the key: a platform may deliver its
+                        // text in another frame.)
+                        let out = list.type_char(props, selection, ' ', now);
+                        sum.changed |= out.changed;
+                        sum.reveal |= out.reveal;
+                        *used = true;
+                        continue;
+                    }
+                    Key::Space => LKey::Space,
+                    Key::Enter => LKey::Enter,
+                    Key::A if m.command && !m.shift => LKey::SelectAll,
+                    Key::Escape => LKey::Escape,
+                    _ => continue,
+                };
+                if *repeat && matches!(k, LKey::Space | LKey::Enter | LKey::SelectAll | LKey::Escape) {
+                    // Holding a key acts once; the repeats go nowhere else either.
+                    *used = true;
+                    continue;
+                }
+                list.key(props, selection, k, modifiers(*m))
+            }
+            Event::Text(text) if !(held.ctrl || held.alt || held.command || held.mac_cmd) => {
+                let mut out = Outcome::default();
+                for ch in text.chars().filter(|c| *c != ' ') {
+                    let o = list.type_char(props, selection, ch, now);
+                    out = Outcome { handled: out.handled | o.handled, changed: out.changed | o.changed, reveal: out.reveal | o.reveal, action: None };
+                }
+                out
+            }
+            _ => continue,
+        };
+        *used = out.handled;
+        sum.handled |= out.handled;
+        sum.changed |= out.changed;
+        sum.reveal |= out.reveal;
+        sum.action = out.action.or(sum.action);
+    }
+    if used.contains(&true) {
+        let mut at = used.into_iter();
+        ctx.input_mut(|i| i.events.retain(|_| !at.next().unwrap_or(false)));
+    }
+    sum
+}
+
+/// One option: a press target that isn't focusable, with its semantics. `rect` for a row.
+fn option<K>(ui: &mut Ui, env: &Env<'_, K>, pass: &mut Pass<K>, at: usize, rect: Option<Rect>, content: &mut impl FnMut(&mut Ui, &Item<K>, &ListOptionState))
+where
+    K: Clone + Eq + Hash + std::fmt::Debug,
+{
+    let item = &env.items.items()[at];
+    let id = option_id(env.id, &item.key);
+    let disabled = env.disabled || item.disabled;
+    let is_active = env.active.as_ref() == Some(&item.key);
+    let selected = env.selection.is_selected(env.items, &env.config, &item.key);
+    let mut builder = UiBuilder::new().scope_id(id).sense(Sense::CLICK);
+    if let Some(rect) = rect {
+        builder = builder.max_rect(rect);
+    }
+    if disabled {
+        builder = builder.disabled();
+    }
+    let shown = ui.scope_builder(builder, |ui| {
+        ui.style_mut().interaction.selectable_labels = false;
+        if let Some(rect) = rect {
+            ui.set_min_size(rect.size());
+        }
+        let response = ui.response();
+        let press = crate::press::drive(&response, PressConfig::BUTTON.disabled(disabled));
+        if let Some(how) = press.activated {
+            pass.pressed = Some((item.key.clone(), how));
+        }
+        if !disabled && crate::AtActions::read(&env.ctx, id).focus {
+            pass.at_focus = Some(item.key.clone());
+        }
+        let state = ListOptionState {
+            active: is_active && env.focused,
+            focus_visible: is_active && env.ring,
+            selected,
+            hovered: crate::press::is_over(&response),
+            pressed: press.is_pressed,
+            disabled,
+        };
+        crate::a11y(&env.ctx, id, |n| {
+            n.set_role(accesskit::Role::ListBoxOption);
+            n.set_label(item.label.as_str());
+            if env.config.mode != SelectionMode::None {
+                n.set_selected(selected);
+            }
+            n.set_position_in_set(at + 1);
+            n.set_size_of_set(env.items.len());
+            if disabled {
+                n.set_disabled();
+            } else {
+                n.add_action(accesskit::Action::Click);
+                n.add_action(accesskit::Action::Focus);
+            }
+        });
+        content(ui, item, &state);
+    });
+    let drawn = shown.response.rect;
+    crate::a11y(&env.ctx, id, |n| n.set_bounds(crate::bounds(drawn)));
+    if is_active {
+        pass.active_rect = Some(drawn);
+    }
+    if ui.clip_rect().intersects(drawn) {
+        pass.in_view += 1;
+    }
+}
+
+/// A section's group, named by its title (ARIA: options may sit in a `group` in the listbox).
+fn group<K: Clone + Eq + Hash>(ui: &mut Ui, env: &Env<'_, K>, n: usize, add: impl FnOnce(&mut Ui)) {
+    let title = &env.items.sections()[n].title;
+    let id = env.id.with(("bisque::section", n));
+    let shown = ui.scope_builder(UiBuilder::new().scope_id(id).sense(Sense::hover()), |ui| {
+        crate::a11y(&env.ctx, id, |node| {
+            node.set_role(accesskit::Role::Group);
+            if !title.is_empty() {
+                node.set_label(title.as_str());
+            }
+        });
+        add(ui);
+    });
+    let rect = shown.response.rect;
+    crate::a11y(&env.ctx, id, |node| node.set_bounds(crate::bounds(rect)));
+}
+
+/// A heading is drawn for the eye only: the group's name says it to a screen reader.
+fn draw_heading<K: Eq + Hash>(ui: &mut Ui, env: &Env<'_, K>, n: usize, title: &str, heading: &mut Option<Heading<'_>>) {
+    let id = env.id.with(("bisque::heading", n));
+    ui.scope_builder(UiBuilder::new().scope_id(id).sense(Sense::hover()), |ui| {
+        crate::a11y(&env.ctx, id, |node| node.set_hidden());
+        match heading {
+            Some(draw) => draw(ui, title),
+            None => drop(ui.weak(title)),
+        }
+    });
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Row {
+    Heading(usize),
+    Option(usize),
+}
+
+/// The rows of a list whose titled sections each start with a heading row.
+struct Rows<'s> {
+    sections: &'s [bisque_core::Section],
+    /// The row each section starts at (its heading, if it has a title).
+    starts: Vec<usize>,
+    count: usize,
+}
+
+impl<'s> Rows<'s> {
+    fn of<K: Clone + Eq + Hash>(items: &'s Collection<K>) -> Self {
+        let sections = items.sections();
+        let mut titles = 0;
+        let starts = sections
+            .iter()
+            .map(|s| {
+                let start = s.range.start + titles;
+                titles += usize::from(!s.title.is_empty());
+                start
+            })
+            .collect();
+        Self { sections, starts, count: items.len() + titles }
+    }
+
+    /// The section holding option `at`.
+    fn section(&self, at: usize) -> Option<usize> {
+        // Empty sections share their start with the next one: take the one that contains it.
+        let n = self.sections.partition_point(|s| s.range.end <= at);
+        (n < self.sections.len()).then_some(n)
+    }
+
+    fn row_of(&self, at: usize) -> usize {
+        match self.section(at) {
+            Some(n) => self.starts[n] + usize::from(!self.sections[n].title.is_empty()) + at - self.sections[n].range.start,
+            None => at,
+        }
+    }
+
+    fn heading_above(&self, at: usize) -> bool {
+        self.section(at).is_some_and(|n| !self.sections[n].title.is_empty() && self.sections[n].range.start == at)
+    }
+
+    fn at(&self, row: usize) -> Row {
+        // The last section that starts at or before the row (untitled empty ones have no rows).
+        let n = self.starts.partition_point(|&s| s <= row);
+        if n == 0 {
+            return Row::Option(row);
+        }
+        let n = (0..n).rev().find(|&n| !self.sections[n].title.is_empty() || !self.sections[n].range.is_empty()).unwrap_or(n - 1);
+        let titled = usize::from(!self.sections[n].title.is_empty());
+        match row - self.starts[n] {
+            0 if titled == 1 => Row::Heading(n),
+            offset => Row::Option(self.sections[n].range.start + offset - titled),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn rows_and_options_map_both_ways_whatever_the_sections() {
+        // Titled, untitled and empty sections in every arrangement of three.
+        for code in 0..6usize.pow(3) {
+            let mut key = 0u32;
+            let sections: Vec<(String, Vec<Item<u32>>)> = (0..3)
+                .map(|n| {
+                    let c = code / 6usize.pow(n) % 6;
+                    let items = (0..c / 2)
+                        .map(|_| {
+                            key += 1;
+                            Item::new(key, "x")
+                        })
+                        .collect();
+                    (if c % 2 == 1 { "T".to_owned() } else { String::new() }, items)
+                })
+                .collect();
+            let c = Collection::with_sections(sections);
+            let rows = Rows::of(&c);
+            let all: Vec<Row> = (0..rows.count).map(|r| rows.at(r)).collect();
+            let options: Vec<usize> = all.iter().filter_map(|r| if let Row::Option(i) = r { Some(*i) } else { None }).collect();
+            assert_eq!(options, (0..c.len()).collect::<Vec<_>>(), "{code}: every option once, in order");
+            let headings: Vec<usize> = all.iter().filter_map(|r| if let Row::Heading(n) = r { Some(*n) } else { None }).collect();
+            assert_eq!(headings, (0..3).filter(|&n| !c.sections()[n].title.is_empty()).collect::<Vec<_>>(), "{code}");
+            for at in 0..c.len() {
+                assert_eq!(all[rows.row_of(at)], Row::Option(at), "{code}");
+                assert!(c.sections()[rows.section(at).unwrap()].range.contains(&at), "{code}");
+                assert_eq!(
+                    rows.heading_above(at),
+                    rows.row_of(at) > 0 && matches!(all[rows.row_of(at) - 1], Row::Heading(n) if Some(n) == rows.section(at)),
+                    "{code}"
+                );
+            }
+        }
+    }
+}

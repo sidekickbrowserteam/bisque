@@ -324,6 +324,7 @@ file: crates/bisque-test/src/sr.rs
 file: crates/bisque-test/src/sr.rs
 --- old
             if let Some(a) = active {
+                // The group it is in, when it is another one than before.
 --- new
             if let Some(a) = active.filter(|_| false) {
 
@@ -462,7 +463,9 @@ file: crates/bisque-test/src/driver.rs
 --- old
             .filter(|n| {
                 let d = n.accesskit_node();
-                d.data().supports_action(Action::Click) || d.data().supports_action(Action::Focus)
+                // A disabled control has no actions, but its text is still its own.
+                let disabled_control = d.is_disabled() && !is_container(d.role()) && d.role() != Role::Label;
+                d.data().supports_action(Action::Click) || d.data().supports_action(Action::Focus) || disabled_control
             })
             .map(|n| n.accesskit_node().locate().0)
 --- new
@@ -2448,3 +2451,302 @@ file: crates/bisque-ui/src/menu.rs
 --- new
             let _ = long_press;
             if let Some(pos) = right_click {
+
+## group: phase2-listbox
+## about: ListBox (docs/changes/0027)
+## tests: -p bisque-core -p bisque-ui --lib --test listbox --test every_frame
+
+### listbox: entering a single list ignores the selection
+file: crates/bisque-core/src/listbox.rs
+--- old
+let to = selected().or(current)
+--- new
+let to = current
+
+### listbox: a multiple list forgets the current option
+file: crates/bisque-core/src/listbox.rs
+--- old
+let keep = self.active.is_some() && props.selection.mode != SelectionMode::Single;
+--- new
+let keep = false;
+
+### listbox: a removed current option goes to the first one
+file: crates/bisque-core/src/listbox.rs
+--- old
+let from = at.unwrap_or(self.position);
+--- new
+let _ = at; let from = 0;
+
+### listbox: Escape is used even with nothing to clear
+file: crates/bisque-core/src/listbox.rs
+--- old
+out.handled = out.changed;
+--- new
+out.handled = true;
+
+### listbox: Enter ignores actions
+file: crates/bisque-core/src/listbox.rs
+--- old
+(props.actions && action)
+--- new
+(props.actions && action && false)
+
+### listbox: an arrow with nowhere to go changes the selection
+file: crates/bisque-core/src/listbox.rs
+--- old
+if from != Some(to) || ends {
+--- new
+if true {
+
+### listbox: Shift+Home extends without Ctrl
+file: crates/bisque-core/src/listbox.rs
+--- old
+modifiers.shift && (!ends || modifiers.toggle)
+--- new
+modifiers.shift
+
+### listbox: a move leaves the search running
+file: crates/bisque-core/src/listbox.rs
+--- old
+        self.typeahead.reset();
+        self.set(items, Some(to));
+        out.reveal = true;
+--- new
+        self.set(items, Some(to));
+        out.reveal = true;
+
+### listbox: typing never selects
+file: crates/bisque-core/src/listbox.rs
+--- old
+let changed = from != Some(i) && selection
+--- new
+let changed = false && selection
+
+### listbox: a press on a disabled option counts
+file: crates/bisque-core/src/listbox.rs
+--- old
+match props.items.index_of(key).filter(|&i| !props.items.is_disabled(i)) {
+--- new
+match props.items.index_of(key) {
+
+### listbox: selection: a range with a removed anchor selects nothing
+file: crates/bisque-core/src/selection.rs
+--- old
+.filter(|a| collection.index_of(a).is_some())
+--- new
+
+
+### listbox: selection: a move onto a selected item keeps the others
+file: crates/bisque-core/src/selection.rs
+--- old
+} else if config.select_on_focus() && !keep {
+--- new
+} else if config.select_on_focus() && !keep && !self.is_selected(collection, config, key) {
+
+### listbox: selection: select all in an empty list
+file: crates/bisque-core/src/selection.rs
+--- old
+&& selectable(collection, config).next().is_some()
+--- new
+
+
+### listbox: focus is lost when an option is clicked
+file: crates/bisque-ui/src/listbox.rs
+--- old
+if keep_focus && ctx.memory(|m| m.focused().is_none()) {
+--- new
+if false {
+
+### listbox: a press doesn't focus the list
+file: crates/bisque-ui/src/listbox.rs
+--- old
+keep_focus = !disabled && over && (down || (up && mem.focused));
+--- new
+let _ = down; keep_focus = !disabled && over && up && mem.focused;
+
+### listbox: a scrolling finger selects
+file: crates/bisque-ui/src/listbox.rs
+--- old
+.filter(|(_, how)| *how != PointerType::Touch || !mem.dragged)
+--- new
+
+
+### listbox: no scrolling to the current row
+file: crates/bisque-ui/src/listbox.rs
+--- old
+if let Some(at) = active_at.filter(|_| reveal) {
+--- new
+if let Some(at) = active_at.filter(|_| false) {
+
+### listbox: the wheel scrolls the revealed row away
+file: crates/bisque-ui/src/listbox.rs
+--- old
+mem.hold = (mem.hold && !wheel) || reveal;
+--- new
+let _ = wheel; mem.hold = false;
+
+### listbox: the current row leaves the tree out of view
+file: crates/bisque-ui/src/listbox.rs
+--- old
+.filter(|(_, row)| !range.contains(row))
+--- new
+.filter(|_| false)
+
+### listbox: headings are not brought along
+file: crates/bisque-ui/src/listbox.rs
+--- old
+if rows.heading_above(at) { row - 1 } else { row }
+--- new
+row
+
+### listbox: active descendant without focus
+file: crates/bisque-ui/src/listbox.rs
+--- old
+shown_active.as_ref().filter(|_| focused && active_exposed)
+--- new
+shown_active.as_ref().filter(|_| active_exposed)
+
+### listbox: not multiselectable
+file: crates/bisque-ui/src/listbox.rs
+--- old
+n.set_multiselectable();
+--- new
+
+
+### listbox: selected not exposed
+file: crates/bisque-ui/src/listbox.rs
+--- old
+n.set_selected(selected);
+--- new
+let _ = selected;
+
+### listbox: position counts from zero
+file: crates/bisque-ui/src/listbox.rs
+--- old
+n.set_position_in_set(at + 1);
+--- new
+n.set_position_in_set(at);
+
+### listbox: groups have no name
+file: crates/bisque-ui/src/listbox.rs
+--- old
+node.set_label(title.as_str());
+--- new
+
+
+### listbox: a heading is read as well
+file: crates/bisque-ui/src/listbox.rs
+--- old
+|node| node.set_hidden());
+--- new
+|_| {});
+
+### listbox: AT focus ignored
+file: crates/bisque-ui/src/listbox.rs
+--- old
+pass.at_focus = Some(item.key.clone());
+--- new
+
+
+### listbox: AT focus and clicks leave focus where it was
+file: crates/bisque-ui/src/listbox.rs
+--- old
+            if to_list {
+--- new
+            if to_list && false {
+
+### listbox: RTL not mirrored
+file: crates/bisque-ui/src/listbox.rs
+--- old
+let rtl = crate::locale(&ctx).is_rtl();
+--- new
+let rtl = false;
+
+### listbox: a held Space toggles on
+file: crates/bisque-ui/src/listbox.rs
+--- old
+if *repeat && matches!
+--- new
+if false && *repeat && matches!
+
+### listbox: Space selects in the middle of a search
+file: crates/bisque-ui/src/listbox.rs
+--- old
+Key::Space if list.is_searching(now) && !m.command => {
+--- new
+Key::Space if false && list.is_searching(now) => {
+
+### listbox: used keys reach the app
+file: crates/bisque-ui/src/listbox.rs
+--- old
+    if used.contains(&true) {
+--- new
+    if false {
+
+### listbox: Alt combinations are taken
+file: crates/bisque-ui/src/listbox.rs
+--- old
+                if m.alt {
+--- new
+                if false {
+
+### listbox: the anchor is forgotten
+file: crates/bisque-ui/src/listbox.rs
+--- old
+Value::Multiple(s) => *s = selection,
+--- new
+Value::Multiple(s) => *s = Selection::from_keys(selection.keys_in_order(items, &config).cloned().collect::<Vec<_>>()),
+
+### listbox: a toolbar takes the list's options for items
+file: crates/bisque-ui/src/listbox.rs
+--- old
+        crate::rove::suspend(&ctx);
+
+--- new
+
+
+### listbox: the ring is late after a click
+file: crates/bisque-ui/src/host.rs
+--- old
+        crate::modality::current(ui.ctx());
+--- new
+        let _ = ui;
+
+### listbox: test kit: hidden subtrees are printed
+file: crates/bisque-test/src/lib.rs
+--- old
+if node.data().is_hidden() {
+--- new
+if false {
+
+### listbox: test kit: groups are not said
+file: crates/bisque-test/src/sr.rs
+--- old
+if group_id != self.active_group {
+--- new
+if false && group_id != self.active_group {
+
+### listbox: test kit: selecting the current option is not said
+file: crates/bisque-test/src/sr.rs
+--- old
+if has && !had {
+--- new
+if false && has && !had {
+
+### driver: a disabled control's text is a second control
+file: crates/bisque-test/src/driver.rs
+--- old
+d.data().supports_action(Action::Focus) || disabled_control
+--- new
+d.data().supports_action(Action::Focus) || (disabled_control && false)
+
+## group: phase2-listbox-lint
+## about: Options in groups (docs/changes/0027)
+## tests: -p bisque-test --test lint
+
+### lint: a group between options and list is an error
+file: crates/bisque-test/src/lint.rs
+--- old
+is_structural(p.role()) || p.role() == Role::Group) {
+--- new
+is_structural(p.role())) {

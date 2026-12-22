@@ -1,0 +1,20 @@
+Button "Before"
+  Label value="Before"
+ListBox "Fruit" active="Apple"
+  Group "Fruit"
+    ListBoxOption "Apple" [focused] (1 of 5)
+      Label value="Apple"
+    ListBoxOption "Pear" (2 of 5)
+      Label value="Pear"
+  Group "Vegetables"
+    ListBoxOption "Leek" (3 of 5)
+      Label value="Leek"
+    ListBoxOption "Kale" (4 of 5)
+      Label value="Kale"
+  Group
+    ListBoxOption "Bread" (5 of 5)
+      Label value="Bread"
+Button "After"
+  Label value="After"
+Status [live]
+Alert [live]

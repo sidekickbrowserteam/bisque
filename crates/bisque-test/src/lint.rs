@@ -191,7 +191,8 @@ impl Lint {
         }
         if role == Role::ListBoxOption {
             let mut parent = node.parent();
-            while let Some(p) = parent.filter(|p| is_structural(p.role())) {
+            // A named `group` of options may sit in between (ARIA 1.2).
+            while let Some(p) = parent.filter(|p| is_structural(p.role()) || p.role() == Role::Group) {
                 parent = p.parent();
             }
             if parent.is_none_or(|p| p.role() != Role::ListBox) {

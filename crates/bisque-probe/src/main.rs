@@ -26,8 +26,8 @@ use std::sync::{Arc, Mutex};
 
 use bisque_ui::wireframe::Wireframe;
 use bisque_ui::{
-    Button, Checkbox, Combobox, ContextMenu, Dialog, Disclosure, Item, Link, MenuButton, Menubar, RadioGroup, Separator, Switch, Tabs, ToastOptions, Toasts,
-    ToggleButton, Toolbar,
+    Button, Checkbox, Collection, Combobox, ContextMenu, Dialog, Disclosure, Item, Link, ListBox, MenuButton, Menubar, RadioGroup, Selection, Separator,
+    Switch, Tabs, ToastOptions, Toasts, ToggleButton, Toolbar,
 };
 
 /// The fixture's state, shared with the probe thread.
@@ -51,6 +51,8 @@ pub struct Shared {
     /// Menu items chosen, in order.
     pub chosen: Vec<&'static str>,
     pub word_wrap: bool,
+    /// Colours selected in the listbox.
+    pub colours: Selection<&'static str>,
     /// The probe asks the app to receive Shift+F10 (UIA can't send keys).
     pub press_context_key: bool,
     /// Toasts shown.
@@ -61,6 +63,7 @@ pub struct Shared {
 struct Fixture {
     items: Vec<Item<&'static str>>,
     sizes: Vec<Item<&'static str>>,
+    colours: Collection<&'static str>,
     s: Shared,
     shared: Arc<Mutex<Shared>>,
     toasts: Toasts<()>,
@@ -211,6 +214,11 @@ impl eframe::App for Fixture {
             });
         });
         egui::Area::new(egui::Id::unique("menus")).fixed_pos(egui::pos2(260.0, 40.0)).show(&ctx, |ui| menus(ui, s));
+        egui::Area::new(egui::Id::unique("colours")).fixed_pos(egui::pos2(260.0, 200.0)).show(&ctx, |ui| {
+            ListBox::multiple("Colours", &self.colours, &mut s.colours).show(ui, |ui, item, st| {
+                ui.label(format!("{} {}", if st.selected { "[x]" } else { "[ ]" }, item.label));
+            });
+        });
         let (settings, delete) = triggers.expect("drawn");
         Dialog::new("settings", &mut s.dialog).trigger(&settings).show(&ctx, |ui, parts| {
             parts.title(ui, "Settings", |ui| ui.heading("Settings"));
@@ -254,6 +262,7 @@ fn main() {
     let items =
         vec![Item::new("apple", "Apple"), Item::new("banana", "Banana"), Item::new("blueberry", "Blueberry").disabled(true), Item::new("cherry", "Cherry")];
     let sizes = vec![Item::new("s", "Small"), Item::new("m", "Medium"), Item::new("l", "Large")];
+    let colours = Collection::new(vec![Item::new("red", "Red"), Item::new("green", "Green"), Item::new("blue", "Blue")]);
     let options =
         eframe::NativeOptions { viewport: egui::ViewportBuilder::default().with_inner_size([480.0, 680.0]).with_title(uia_title()), ..Default::default() };
     let for_app = shared.clone();
@@ -265,7 +274,7 @@ fn main() {
             if !manual {
                 start_probe(cc.egui_ctx.clone(), for_app.clone());
             }
-            Ok(Box::new(Fixture { items, sizes, s: Shared::default(), shared: for_app, toasts: Toasts::new("probe", 3), toast_added: false }))
+            Ok(Box::new(Fixture { items, sizes, colours, s: Shared::default(), shared: for_app, toasts: Toasts::new("probe", 3), toast_added: false }))
         }),
     );
     if let Err(e) = result {

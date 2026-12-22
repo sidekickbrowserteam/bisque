@@ -88,6 +88,10 @@ pub fn describe(node: &AccessKitNode<'_>) -> String {
 /// The tree as indented lines, structural containers left out.
 pub fn tree(root: &AccessKitNode<'_>) -> String {
     fn walk(node: &AccessKitNode<'_>, depth: usize, out: &mut String) {
+        // What is hidden from assistive technologies is hidden with everything in it.
+        if node.data().is_hidden() {
+            return;
+        }
         let skip = is_structural(node.role()) || node.role() == Role::Window;
         let depth_here = if skip {
             depth
