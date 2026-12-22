@@ -1,0 +1,30 @@
+Button "Before"
+  Label value="Before"
+Tree "Files" active="Projects"
+  TreeItem "Projects" [focused] [expanded] (1 of 3)
+    Label value="Projects"
+    Group
+      TreeItem "project-1.docx" (1 of 3)
+        Label value="project-1.docx"
+      TreeItem "project-2.docx" [disabled] (2 of 3)
+        Label value="project-2.docx" [disabled]
+      TreeItem "project-3" [expanded] (3 of 3)
+        Label value="project-3"
+        Group
+          TreeItem "project-3A.docx" (1 of 2)
+            Label value="project-3A.docx"
+          TreeItem "project-3B.docx" (2 of 2)
+            Label value="project-3B.docx"
+  TreeItem "Reports" [expanded] (2 of 3)
+    Label value="Reports"
+    Group
+      TreeItem "report-1" [collapsed] (1 of 2)
+        Label value="report-1"
+      TreeItem "report-2.docx" (2 of 2)
+        Label value="report-2.docx"
+  TreeItem "Letters" [collapsed] (3 of 3)
+    Label value="Letters"
+Button "After"
+  Label value="After"
+Status [live]
+Alert [live]

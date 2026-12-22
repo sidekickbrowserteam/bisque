@@ -929,3 +929,56 @@ fn a_scroll_area_is_valid_on_every_frame() {
         }
     }
 }
+
+/// Opening, closing, scrolling parents out of view and replacing the nodes: valid on each frame.
+#[test]
+fn a_tree_is_valid_on_every_frame() {
+    use bisque_ui::{Expanded, Tree, TreeData, TreeNode};
+    let nodes = |roots: usize, each: usize| {
+        TreeData::new((0..roots).map(|r| {
+            TreeNode::new(r * 1000, format!("Folder {r}"))
+                .children((1..=each).map(|i| TreeNode::new(r * 1000 + i, format!("File {r}.{i}")).disabled(i % 5 == 0)))
+        }))
+    };
+    for rows in [None, Some(100.0)] {
+        let mut h = Harness::builder().with_size(egui::vec2(300.0, 260.0)).build_ui_state(
+            |ui, (data, open, one): &mut (TreeData<usize>, Expanded<usize>, Option<usize>)| {
+                let tree = Tree::single("Files", data, open, one);
+                match rows {
+                    Some(h) => tree.show_rows(ui, 20.0, h, |ui, i, _| drop(ui.label(&i.label))),
+                    None => tree.show(ui, |ui, i, _| drop(ui.label(&i.label))),
+                };
+            },
+            (nodes(4, 12), Expanded::new(), None),
+        );
+        bisque_ui::install(&h.ctx);
+        let frames = |h: &mut Harness<'_, _>, what: &str| {
+            for f in 0..4 {
+                h.step();
+                let problems = bisque_test::Lint::default().check(&h.root().accesskit_node());
+                assert!(problems.is_empty(), "{rows:?}, {what}, frame {f}: {:?}", problems.iter().map(ToString::to_string).collect::<Vec<_>>());
+            }
+        };
+        frames(&mut h, "start");
+        for key in [
+            Key::Tab,
+            Key::ArrowRight,
+            Key::ArrowRight,
+            Key::PageDown,
+            Key::PageDown,
+            Key::ArrowLeft,
+            Key::ArrowLeft,
+            Key::End,
+            Key::ArrowRight,
+            Key::End,
+            Key::Tab,
+        ] {
+            h.key_press(key);
+            frames(&mut h, &format!("{key:?}"));
+        }
+        for (roots, each) in [(0, 0), (1, 0), (2, 200), (1, 1)] {
+            h.state_mut().0 = nodes(roots, each);
+            frames(&mut h, &format!("{roots} roots of {each}"));
+        }
+    }
+}

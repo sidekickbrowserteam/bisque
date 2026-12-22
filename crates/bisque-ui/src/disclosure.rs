@@ -124,7 +124,8 @@ fn trigger(
                 let hid = ui.response().id;
                 crate::a11y(ui.ctx(), hid, |n| {
                     n.set_role(accesskit::Role::Heading);
-                    n.set_level(level);
+                    // AccessKit counts from 0, headings from 1.
+                    n.set_level(level.saturating_sub(1));
                 });
                 (hid, draw(ui))
             });

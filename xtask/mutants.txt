@@ -2603,9 +2603,9 @@ file: crates/bisque-core/src/listbox.rs
 ### listbox: an arrow with nowhere to go changes the selection
 file: crates/bisque-core/src/listbox.rs
 --- old
-if from != Some(to) || ends {
+if from == Some(to) && !ends {
 --- new
-if true {
+if false {
 
 ### listbox: Shift+Home extends without Ctrl
 file: crates/bisque-core/src/listbox.rs
@@ -2618,11 +2618,9 @@ modifiers.shift
 file: crates/bisque-core/src/listbox.rs
 --- old
         self.typeahead.reset();
-        self.set(items, Some(to));
-        out.reveal = true;
+        self.set(props.items, Some(to));
 --- new
-        self.set(items, Some(to));
-        out.reveal = true;
+        self.set(props.items, Some(to));
 
 ### listbox: typing never selects
 file: crates/bisque-core/src/listbox.rs
@@ -2669,9 +2667,9 @@ if false {
 ### listbox: a press doesn't focus the list
 file: crates/bisque-ui/src/listbox.rs
 --- old
-keep_focus = !disabled && over && (down || (up && mem.focused));
+let keep_focus = !disabled && over && (down || (up && focused));
 --- new
-let _ = down; keep_focus = !disabled && over && up && mem.focused;
+let keep_focus = !disabled && over && up && focused;
 
 ### listbox: a scrolling finger selects
 file: crates/bisque-ui/src/listbox.rs
@@ -3846,3 +3844,375 @@ file: crates/bisque-ui/src/disclosure.rs
 *open = !*open || !can_close;
 --- new
 *open = !*open;
+
+## group: phase2-tree
+## about: Tree: opening, moving, selecting, set sizes, toggles, out-of-view parents (docs/changes/0034)
+## tests: -p bisque-core -p bisque-ui --lib --test tree --test disclosure
+
+### tree: closed nodes show their children
+file: crates/bisque-core/src/tree.rs
+--- old
+let closed = data.places[at].is_parent && !expanded.contains(&item.key);
+--- new
+let closed = false;
+
+
+### tree: opening a node isn't noticed
+file: crates/bisque-core/src/tree.rs
+--- old
+let of = (props.data.stamp, expanded.stamp);
+--- new
+let of = (props.data.stamp, 0);
+
+
+### tree: new nodes aren't noticed
+file: crates/bisque-core/src/tree.rs
+--- old
+let of = (props.data.stamp, expanded.stamp);
+--- new
+let of = (0, expanded.stamp);
+
+
+### tree: closing around the current node loses it
+file: crates/bisque-core/src/tree.rs
+--- old
+if let Some(around) = self.list.active().and_then(|k| self.showing(props.data, k)) {
+--- new
+if let Some(around) = None::<K> {
+
+
+### tree: a hidden selection enters on the outermost node
+file: crates/bisque-core/src/tree.rs
+--- old
+.find(|i| !i.disabled && self.visible.items.index_of(&i.key).is_some())
+--- new
+.filter(|i| !i.disabled && self.visible.items.index_of(&i.key).is_some()).last()
+
+
+### tree: entering ignores a selection that doesn't show
+file: crates/bisque-core/src/tree.rs
+--- old
+if props.selection.mode == SelectionMode::Single {
+            let around
+--- new
+if false {
+            let around
+
+
+### tree: Right enters a disabled child
+file: crates/bisque-core/src/tree.rs
+--- old
+.find(|&c| open && !data.all.is_disabled(c))
+--- new
+.find(|&_c| open)
+
+
+### tree: Left goes to a disabled parent
+file: crates/bisque-core/src/tree.rs
+--- old
+Key::Close => data.ancestors(at).find(|&a| !data.all.is_disabled(a)),
+--- new
+Key::Close => data.ancestors(at).next(),
+
+
+### tree: a disabled node opens
+file: crates/bisque-core/src/tree.rs
+--- old
+self.places[position].is_parent && !self.all.is_disabled(position)
+--- new
+self.places[position].is_parent
+
+
+### tree: * opens the whole subtree
+file: crates/bisque-core/src/tree.rs
+--- old
+Some(p) => children(data, p).collect(),
+--- new
+Some(p) => (p + 1..data.places[p].end).collect(),
+
+
+### tree: * at the top opens everything
+file: crates/bisque-core/src/tree.rs
+--- old
+None => roots(data).collect(),
+--- new
+None => (0..data.places.len()).collect(),
+
+
+### tree: a key with nothing to do is used
+file: crates/bisque-core/src/tree.rs
+--- old
+out.handled = !out.toggled.is_empty();
+--- new
+out.handled = true;
+
+
+### tree: deselecting one of all drops the closed ones
+file: crates/bisque-core/src/tree.rs
+--- old
+if !selection.is_all() {
+--- new
+if true {
+
+
+### tree: moving spells out select all
+file: crates/bisque-core/src/tree.rs
+--- old
+if out.changed {
+            *selection = spelled;
+        }
+--- new
+*selection = spelled;
+
+
+### tree: a press opens although there is an action
+file: crates/bisque-core/src/tree.rs
+--- old
+props.selection.mode == SelectionMode::None && !props.actions && props
+--- new
+props.selection.mode == SelectionMode::None && props
+
+
+### tree: a press opens although it selects
+file: crates/bisque-core/src/tree.rs
+--- old
+props.selection.mode == SelectionMode::None && !props.actions && props
+--- new
+!props.actions && props
+
+
+### tree: every node is the first of its set
+file: crates/bisque-core/src/tree.rs
+--- old
+let position = siblings - rest.len();
+--- new
+let position = 0;
+
+
+### tree: a subtree ends too early
+file: crates/bisque-core/src/tree.rs
+--- old
+places[p].end = items.len();
+--- new
+places[p].end = items.len() - 1;
+
+
+### tree: a node that isn't open yet can't have a place for children
+file: crates/bisque-core/src/tree.rs
+--- old
+is_parent: node.parent || !node.children.is_empty()
+--- new
+is_parent: !node.children.is_empty()
+
+
+### tree: a click on the toggle's end selects as well
+file: crates/bisque-ui/src/tree.rs
+--- old
+.filter(|(_, by)| !scrolled(*by) && !(mem.on_toggle && by_pointer(*by)))
+--- new
+.filter(|(_, by)| !scrolled(*by))
+
+
+### tree: two clicks on a toggle in one frame open it
+file: crates/bisque-ui/src/tree.rs
+--- old
+times % 2 == 1
+--- new
+times > 0
+
+
+### tree: RTL: Right still opens
+file: crates/bisque-ui/src/tree.rs
+--- old
+Key::ArrowRight => [TKey::Open, TKey::Close][usize::from(rtl)],
+--- new
+Key::ArrowRight => TKey::Open,
+
+
+### tree: a held Space toggles on
+file: crates/bisque-ui/src/tree.rs
+--- old
+if *repeat && matches!(
+--- new
+if *repeat && false && matches!(
+
+
+### tree: Alt combinations are taken
+file: crates/bisque-ui/src/tree.rs
+--- old
+if m.alt {
+                return true;
+            }
+--- new
+
+
+
+### tree: * is typed instead
+file: crates/bisque-ui/src/tree.rs
+--- old
+if ch == '*' && !tree.is_searching(now) {
+--- new
+if ch == '\u{0}' {
+
+
+### tree: AT can't collapse
+file: crates/bisque-ui/src/tree.rs
+--- old
+if open { request.collapse } else { request.expand }
+--- new
+if open { false } else { request.expand }
+
+
+### tree: AT collapse opens a closed node
+file: crates/bisque-ui/src/tree.rs
+--- old
+open.is_some_and(|open| if open { request.collapse } else { request.expand })
+--- new
+open.is_some() && (request.collapse || request.expand)
+
+
+### tree: AT focus ignored
+file: crates/bisque-ui/src/tree.rs
+--- old
+pass.at_focus = Some(item.key.clone());
+--- new
+
+
+
+### tree: AT clicks leave focus where it was
+file: crates/bisque-ui/src/tree.rs
+--- old
+to_tree |= !by_pointer(by);
+--- new
+
+
+
+### tree: levels count from one
+file: crates/bisque-ui/src/tree.rs
+--- old
+n.set_level(level);
+--- new
+n.set_level(level + 1);
+
+
+### tree: end nodes say they are collapsed
+file: crates/bisque-ui/src/tree.rs
+--- old
+let open = is_parent.then(|| env.expanded.contains(&item.key));
+    if !disabled
+--- new
+let open = Some(is_parent && env.expanded.contains(&item.key));
+    if !disabled
+
+
+### tree: selected not exposed
+file: crates/bisque-ui/src/tree.rs
+--- old
+n.set_selected(selected);
+--- new
+
+
+
+### tree: a group has no size
+file: crates/bisque-ui/src/tree.rs
+--- old
+n.set_size_of_set(size);
+--- new
+
+
+
+### tree: a group is as large as its first node
+file: crates/bisque-ui/src/tree.rs
+--- old
+Some(bounds) if !bounds.contains_rect(drawn) =>
+--- new
+Some(bounds) if *bounds == Rect::NOTHING =>
+
+
+### tree: a parent out of view doesn't answer
+file: crates/bisque-ui/src/tree.rs
+--- old
+pass.pressed = Some((items[a].key.clone(), PointerType::Virtual));
+--- new
+
+
+
+### tree: a scrolling finger opens
+file: crates/bisque-ui/src/tree.rs
+--- old
+pass.set_open.filter(|_| !mem.dragged)
+--- new
+pass.set_open
+
+
+### tree: a scrolling finger selects
+file: crates/bisque-ui/src/tree.rs
+--- old
+.filter(|(_, by)| !scrolled(*by) && 
+--- new
+.filter(|(_, by)| 
+
+
+### tree: the current node leaves the tree out of view
+file: crates/bisque-ui/src/tree.rs
+--- old
+let before = active.filter(|&a| a < range.start);
+--- new
+let before = None;
+
+
+### tree: no scrolling to the current node
+file: crates/bisque-ui/src/tree.rs
+--- old
+if target != mem.scroll {
+--- new
+if false {
+
+
+### tree: active descendant without focus
+file: crates/bisque-ui/src/tree.rs
+--- old
+shown_active.as_ref().filter(|_| focused && active_exposed)
+--- new
+shown_active.as_ref().filter(|_| active_exposed)
+
+
+### tree: the toggle is in the accessibility tree
+file: crates/bisque-ui/src/tree.rs
+--- old
+n.set_hidden()
+--- new
+n.set_role(accesskit::Role::Button)
+
+
+### tree: used keys reach the app
+file: crates/bisque-ui/src/tree.rs
+--- old
+if events.len() != before {
+--- new
+if false {
+
+
+### tree: test kit: opening the current node is not said
+file: crates/bisque-test/src/sr.rs
+--- old
+if now.contains(&state) && !self.active_states.contains(&state) {
+--- new
+if false {
+
+
+### tree: test kit: the level is not said
+file: crates/bisque-test/src/sr.rs
+--- old
+if node.role() == Role::TreeItem {
+--- new
+if false {
+
+
+### tree: disclosure: heading levels count from one
+file: crates/bisque-ui/src/disclosure.rs
+--- old
+n.set_level(level.saturating_sub(1));
+--- new
+n.set_level(level);
+

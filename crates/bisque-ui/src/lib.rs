@@ -40,6 +40,7 @@ pub mod toast;
 pub mod toggle;
 pub mod toolbar;
 pub mod tooltip;
+pub mod tree;
 pub mod wireframe;
 
 pub use a11y::{A11y, AtActions, SetValue};
@@ -47,6 +48,7 @@ pub use autocomplete::{Autocomplete, AutocompleteOutput};
 pub use bisque_core as core;
 pub use bisque_core::announce::Politeness;
 pub use bisque_core::scroll::ShowBars;
+pub use bisque_core::tree::{Expanded, TreeData, TreeNode};
 pub use bisque_core::{Change, Collection, Item, PointerType, Selection};
 pub use button::{Button, ButtonState};
 pub use checkbox::{Checkbox, CheckboxState};
@@ -76,6 +78,7 @@ pub use toast::{Priority, ToastOptions, ToastParts, Toasts};
 pub use toggle::{Switch, ToggleButton, ToggleOutput, ToggleState};
 pub use toolbar::{Toolbar, ToolbarOutput};
 pub use tooltip::{Tooltip, TooltipOutput, TooltipState};
+pub use tree::{Tree, TreeOutput, TreeRow};
 
 /// Write the AccessKit node of `id`, if accessibility is on this frame (no cost otherwise).
 pub(crate) fn a11y(ctx: &egui::Context, id: egui::Id, write: impl FnOnce(&mut egui::accesskit::Node)) {

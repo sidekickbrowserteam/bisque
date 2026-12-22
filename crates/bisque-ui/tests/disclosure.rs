@@ -119,7 +119,7 @@ fn disclosure_semantics_closed_and_open() {
     assert_eq!(t.data().is_expanded(), Some(false));
     assert!(t.data().controls().is_empty(), "no panel, no controls");
     assert!(!u.exists("Shipping takes 3 days."), "a closed panel isn't there");
-    assert_eq!(t.parent().map(|p| (p.role(), p.level())), Some((Role::Heading, Some(2))));
+    assert_eq!(t.parent().map(|p| (p.role(), p.level())), Some((Role::Heading, Some(1))));
     u.click("Details");
     let t = trigger(&u, "Details").accesskit_node();
     assert_eq!(t.data().is_expanded(), Some(true));
@@ -205,7 +205,7 @@ fn accordion_semantics() {
     let mut u = user(S { faq: vec!["ret"], ..S::default() });
     for (name, open) in [("Shipping", false), ("Returns", true)] {
         let t = trigger(&u, name).accesskit_node();
-        assert_eq!(t.parent().map(|p| (p.role(), p.level())), Some((Role::Heading, Some(3))), "{name}");
+        assert_eq!(t.parent().map(|p| (p.role(), p.level())), Some((Role::Heading, Some(2))), "{name}");
         assert_eq!(t.data().is_expanded(), Some(open), "{name}");
         assert_eq!(t.data().controls().len(), usize::from(open), "{name}");
     }

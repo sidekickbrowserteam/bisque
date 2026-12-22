@@ -106,6 +106,23 @@ it. Test IDs are rows in `spec/test-matrix.md`.
 | Disabled options stay in the tree and can't become current | ⚠️ the APG lets them take focus; React Aria and Radix skip them | LB1, LB5 |
 | No controls inside options | ➖ app: options are read by their label only | — |
 
+## APG: Tree View
+
+| Requirement | Status | Tests |
+|---|---|---|
+| `role=tree`, named; `role=treeitem`; children in a `role=group` inside their parent | ✅ | TR1, TR2, P32 |
+| `aria-expanded` on parents only | ✅ | TR1, P32 |
+| `aria-selected` on every node that can be selected; `aria-multiselectable` | ✅ | TR1 |
+| `aria-level`, `aria-posinset`, `aria-setsize`, right also when not all nodes are in the tree | ✅ | TR1, TR22, P32 |
+| Focus on the tree, `aria-activedescendant` on the current node | ✅ | TR3 |
+| Entering: the selected node, else the first | ✅ or the closed node around the selected one | TR3 |
+| Right, Left, Down, Up, Home, End, typeahead, `*` | ✅ | TR4–TR8 |
+| Enter performs the default action | ✅ | TR9–TR11 |
+| Multiple selection, both models | ✅ | TR12, TR13 |
+| Ctrl+A selects all nodes, closed ones too | ✅ | TR12 |
+| Horizontal trees: `aria-orientation` | ➖ not offered | — |
+| No controls inside nodes (that is a treegrid) | ➖ app: nodes are read by their label only | — |
+
 ## APG: Select-only combobox (Select)
 
 | Requirement | Status | Tests |

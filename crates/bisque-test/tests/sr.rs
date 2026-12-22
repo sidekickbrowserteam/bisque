@@ -93,7 +93,7 @@ fn role_words_and_states() {
         phrase_of(|n| {
             n.set_role(Role::Heading);
             n.set_label("Settings");
-            n.set_level(2);
+            n.set_level(1); // AccessKit counts from 0
         }),
         "Settings, heading, level 2"
     );

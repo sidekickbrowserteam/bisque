@@ -230,15 +230,22 @@ impl<K: Clone + Eq + Hash> ListBox<K> {
             out.handled = false;
             return out;
         };
-        self.typeahead.reset();
-        self.set(items, Some(to));
-        out.reveal = true;
         // An arrow that had nowhere to go changes nothing (React Aria).
-        if from != Some(to) || ends {
-            let extend = modifiers.shift && (!ends || modifiers.toggle);
-            out.changed = selection.focus_moved(items, config, &items.items()[to].key, extend, modifiers.toggle);
+        if from == Some(to) && !ends {
+            self.typeahead.reset();
+            out.reveal = true;
+            return out;
         }
-        out
+        self.move_to(props, selection, to, modifiers.shift && (!ends || modifiers.toggle), modifiers.toggle)
+    }
+
+    /// Make the option at `to` current, as an arrow key does: the selection follows if it follows
+    /// focus, unless `keep`; `extend` selects up to it.
+    pub fn move_to(&mut self, props: &Props<'_, K>, selection: &mut Selection<K>, to: usize, extend: bool, keep: bool) -> Outcome<K> {
+        self.typeahead.reset();
+        self.set(props.items, Some(to));
+        let changed = selection.focus_moved(props.items, &props.selection, &props.items.items()[to].key, extend, keep);
+        Outcome { handled: true, changed, reveal: true, ..Outcome::default() }
     }
 
     /// Is a search in progress, so that Space is part of it?

@@ -174,6 +174,8 @@ fn control_type_name(ct: UIA_CONTROLTYPE_ID) -> &'static str {
         UIA_MenuControlTypeId => "Menu",
         UIA_MenuBarControlTypeId => "MenuBar",
         UIA_MenuItemControlTypeId => "MenuItem",
+        UIA_TreeControlTypeId => "Tree",
+        UIA_TreeItemControlTypeId => "TreeItem",
         _ => "element",
     }
 }
@@ -882,6 +884,39 @@ pub fn run(ctx: &egui::Context, shared: &Arc<Mutex<Shared>>, title: &str) -> Vec
                 return Err(format!("{bars} scroll bars in the tree"));
             }
             Ok(format!("Pane \"History\", no ScrollBar elements; ScrollItem.ScrollIntoView on Entry {i}: in view"))
+        })(),
+    );
+
+    check(
+        "P32",
+        "a Tree: UIA Tree and TreeItems that expand, collapse, select and take focus, with their level",
+        (|| {
+            c.find("Project files", UIA_TreeControlTypeId)?;
+            let src = c.find("src", UIA_TreeItemControlTypeId)?;
+            let ec = unsafe { src.GetCurrentPatternAs::<IUIAutomationExpandCollapsePattern>(UIA_ExpandCollapsePatternId).map_err(e)? };
+            let closed = expand_state(&src)?;
+            unsafe { ec.Expand().map_err(e)? };
+            c.wait_state("src open", |s| s.open.contains(&"src"))?;
+            c.wait_focus("src")?;
+            let main = c.find("main.rs", UIA_TreeItemControlTypeId)?;
+            let place = |el: &IUIAutomationElement| [UIA_LevelPropertyId, UIA_PositionInSetPropertyId, UIA_SizeOfSetPropertyId].map(|p| int_prop(el, p));
+            let (at_root, at_child) = (place(&src), place(&main));
+            // An end node has the pattern on Windows, but nothing to expand.
+            let end = expand_state(&main).unwrap_or(ExpandCollapseState_LeafNode);
+            unsafe { main.GetCurrentPatternAs::<IUIAutomationSelectionItemPattern>(UIA_SelectionItemPatternId).and_then(|p| p.Select()).map_err(e)? };
+            c.wait_state("main.rs chosen", |s| s.file == Some("main"))?;
+            c.wait_focus("main.rs")?;
+            unsafe { ec.Collapse().map_err(e)? };
+            c.wait_state("src closed", |s| !s.open.contains(&"src"))?;
+            c.wait_focus("src")?;
+            c.gone("main.rs", UIA_TreeItemControlTypeId)?;
+            if closed != ExpandCollapseState_Collapsed || end != ExpandCollapseState_LeafNode {
+                return Err(format!("closed {closed:?}, end node {end:?}"));
+            }
+            if (at_root, at_child) != ([Some(1), Some(1), Some(2)], [Some(2), Some(2), Some(2)]) {
+                return Err(format!("src {at_root:?}, main.rs {at_child:?} (level, position, size)"));
+            }
+            Ok("Tree; src level 1, 1 of 2; main.rs level 2, 2 of 2: Expand, Select and Collapse reach the app; focus goes to src when it closes".into())
         })(),
     );
 

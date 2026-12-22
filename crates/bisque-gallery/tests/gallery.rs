@@ -238,6 +238,30 @@ fn the_list_box_page_selects_opens_and_scrolls() {
 }
 
 #[test]
+fn the_tree_page_opens_selects_and_runs() {
+    let mut u = user();
+    go(&mut u, Page::Trees);
+    u.tab_to("Documents");
+    u.key(Key::ArrowDown);
+    u.key(Key::Space);
+    assert!(u.exists("Document: Reports"), "entered on Archive, around the chosen 2024.zip");
+    u.key(Key::ArrowRight);
+    assert!(u.exists("Opened Reports"));
+    u.tab_to("Folders");
+    u.key(Key::ArrowDown);
+    u.key(Key::Enter);
+    assert!(u.exists("Ran project-1.docx"));
+    u.tab_to("Contents");
+    u.key(Key::End);
+    u.key(Key::Enter);
+    assert!(u.exists("Went to notes.txt"));
+    u.tab_to("Big tree");
+    u.key(Key::End);
+    u.key(Key::Enter);
+    assert!(u.exists("Big tree: File 100.99"));
+}
+
+#[test]
 fn the_select_page_opens_chooses_and_types() {
     let mut u = user();
     go(&mut u, Page::Select);

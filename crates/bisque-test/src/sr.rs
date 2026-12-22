@@ -185,8 +185,9 @@ pub fn phrase(node: &AccessKitNode<'_>) -> String {
     } else if let Some(r) = role_name(node.role()) {
         parts.push(r.to_owned());
     }
-    if let Some(level) = node.level().filter(|_| node.role() == Role::Heading) {
-        parts.push(format!("level {level}"));
+    let level = || node.level().map(|l| format!("level {}", l + 1)); // AccessKit counts from 0
+    if node.role() == Role::Heading {
+        parts.extend(level());
     }
     parts.extend(states(node).into_iter().map(str::to_owned));
     if let Some(v) = value(node) {
@@ -197,6 +198,9 @@ pub fn phrase(node: &AccessKitNode<'_>) -> String {
     }
     if let Some((p, n)) = crate::set_position(node) {
         parts.push(format!("{p} of {n}"));
+    }
+    if node.role() == Role::TreeItem {
+        parts.extend(level());
     }
     if let Some(d) = node.description().map(|d| clean(&d)).filter(|d| !d.is_empty()) {
         parts.push(d);
@@ -439,7 +443,7 @@ impl VirtualSr {
                 self.active_group = None;
             }
         } else if let Some(a) = active {
-            // The same option: its selection changed under the reader ("selected").
+            // The same item: its selection changed under the reader ("selected").
             let now = states(&a);
             for state in ["selected", "checked"] {
                 let (had, has) = (self.active_states.contains(&state), now.contains(&state));
@@ -447,6 +451,12 @@ impl VirtualSr {
                     self.say(state.to_owned());
                 } else if had && !has {
                     self.say(format!("not {state}"));
+                }
+            }
+            // A tree item that opens or closes ("expanded").
+            for state in ["expanded", "collapsed"] {
+                if now.contains(&state) && !self.active_states.contains(&state) {
+                    self.say(state.to_owned());
                 }
             }
             self.active_states = now;

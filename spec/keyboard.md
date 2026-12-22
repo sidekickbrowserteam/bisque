@@ -149,8 +149,22 @@ A Combobox whose text is the value (Base UI, React Aria `SearchAutocomplete`). O
 | Down / Up / PageDown / PageUp, inline | Also show the suggestion in the field. The value stays the typed text until Enter, Tab, a caret key, an edit or leaving accepts it; Escape puts the typed text back. |
 | Typing | The list shows only with a match; emptying the text closes it. |
 
-### Tree 🔜 (2)
-Down/Up: next/previous visible node. Right: expand, or move to the first child. Left: collapse, or move to the parent. Home/End: first/last visible node. Enter: activate. `*`: expand all siblings. Typeahead. Multi select as Listbox.
+### Tree ✅
+One Tab stop: the tree. It enters on the selected node, or the closed one around it (single selection), else as Listbox. The current node is the tree's `aria-activedescendant`. Only nodes whose parents are all open show.
+
+| Key | Behavior |
+|---|---|
+| Down / Up, Home / End, Page Down / Up, typing | As Listbox, among the nodes that show. Nothing opens or closes. |
+| Right (Left in RTL) | A closed parent: open it. An open one: go to its first child. An end node: passes through. |
+| Left (Right in RTL) | An open parent: close it. Otherwise go to the parent; a closed or end root: passes through. |
+| `*` | Open the current node and all its siblings; passes through when none is closed. |
+| Space, Shift+Space, Shift+arrows, Ctrl+Shift+Home / End, Escape, `follow_focus` | As Listbox. A range runs over the nodes that show. |
+| Ctrl+A | Select the whole tree, closed nodes too (multiple). |
+| Enter | Select, or with `actions` run the node's action. Without selection and actions: open or close a parent, run any other node's action (Space too). |
+| AT actions | Click, Focus, Expand and Collapse on nodes. |
+
+- Closing a parent around the current node makes the parent current, also when the app closes it.
+- The toggle opens and closes with the pointer. It is no Tab stop and isn't in the tree: the node says it is expanded.
 
 ### Grid / Table 🔜 (2)
 Arrows: move by cell. Home/End: first/last cell in the row; Ctrl+Home/End: first/last cell in the grid. Page Down/Up: by a page. Enter/F2: edit or enter the cell's widget; Escape: leave it. Selection as Listbox (Shift+Space row, Ctrl+Space column, optional).

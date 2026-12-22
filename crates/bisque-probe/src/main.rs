@@ -27,7 +27,7 @@ use std::sync::{Arc, Mutex};
 use bisque_ui::wireframe::Wireframe;
 use bisque_ui::{
     Button, Checkbox, Collection, Combobox, ContextMenu, Dialog, Disclosure, Item, Link, ListBox, MenuButton, Menubar, RadioGroup, Select, Selection,
-    Separator, Switch, Tabs, ToastOptions, Toasts, ToggleButton, Toolbar,
+    Separator, Switch, Tabs, ToastOptions, Toasts, ToggleButton, Toolbar, Tree, TreeData, TreeNode,
 };
 
 /// The fixture's state, shared with the probe thread.
@@ -59,6 +59,9 @@ pub struct Shared {
     pub palette: Selection<&'static str>,
     /// The autocomplete's text.
     pub search: String,
+    /// The tree's choice and open nodes.
+    pub file: Option<&'static str>,
+    pub open: bisque_ui::Expanded<&'static str>,
     /// How far the scroll area is scrolled.
     pub history: f32,
     /// The probe asks the app to receive Shift+F10 (UIA can't send keys).
@@ -74,6 +77,7 @@ struct Fixture {
     items: Vec<Item<&'static str>>,
     sizes: Vec<Item<&'static str>>,
     colours: Collection<&'static str>,
+    files: TreeData<&'static str>,
     s: Shared,
     shared: Arc<Mutex<Shared>>,
     toasts: Toasts<()>,
@@ -254,6 +258,16 @@ impl eframe::App for Fixture {
             });
             s.history = out.offset.y;
         });
+        egui::Area::new(egui::Id::unique("files")).fixed_pos(egui::pos2(260.0, 560.0)).show(&ctx, |ui| {
+            Tree::single("Project files", &self.files, &mut s.open, &mut s.file).show(ui, |ui, item, row| {
+                ui.horizontal(|ui| {
+                    ui.add_space(row.level as f32 * 16.0);
+                    let mark = [" ", "+", "-"][row.expanded.map_or(0, |open| 1 + usize::from(open))];
+                    row.toggle(ui, |ui, _| ui.label(mark));
+                    ui.label(&item.label);
+                });
+            });
+        });
         let (settings, delete) = triggers.expect("drawn");
         Dialog::new("settings", &mut s.dialog).trigger(&settings).show(&ctx, |ui, parts| {
             parts.title(ui, "Settings", |ui| ui.heading("Settings"));
@@ -305,6 +319,10 @@ fn main() {
         vec![Item::new("apple", "Apple"), Item::new("banana", "Banana"), Item::new("blueberry", "Blueberry").disabled(true), Item::new("cherry", "Cherry")];
     let sizes = vec![Item::new("s", "Small"), Item::new("m", "Medium"), Item::new("l", "Large")];
     let colours = Collection::new(vec![Item::new("red", "Red"), Item::new("green", "Green"), Item::new("blue", "Blue")]);
+    let files = TreeData::new([
+        TreeNode::new("src", "src").children([TreeNode::new("lib", "lib.rs"), TreeNode::new("main", "main.rs")]),
+        TreeNode::new("readme", "README.md"),
+    ]);
     let options =
         eframe::NativeOptions { viewport: egui::ViewportBuilder::default().with_inner_size([480.0, 680.0]).with_title(uia_title()), ..Default::default() };
     let for_app = shared.clone();
@@ -316,7 +334,7 @@ fn main() {
             if !manual {
                 start_probe(cc.egui_ctx.clone(), for_app.clone());
             }
-            Ok(Box::new(Fixture { items, sizes, colours, s: Shared::default(), shared: for_app, toasts: Toasts::new("probe", 3), toast_added: false }))
+            Ok(Box::new(Fixture { items, sizes, colours, files, s: Shared::default(), shared: for_app, toasts: Toasts::new("probe", 3), toast_added: false }))
         }),
     );
     if let Err(e) = result {

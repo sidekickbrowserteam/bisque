@@ -1195,3 +1195,36 @@ Planted bugs: group `phase2-scroll-area` (38).
 | SF3 | Every arrow key counts in a combobox, a list box, a radio group and a slider | browsers | st `many_repeats_in_one_frame_all_count`, `many_keys_in_one_frame_all_count_in_order`, `a_hundred_arrow_presses_in_one_frame_land_exactly`, `a_hundred_presses_in_one_frame_and_fast_clicks` |
 
 Planted bugs: group `phase2-slow-frames` (6).
+
+## Phase 2, group 7, step 2: Tree (0034)
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| TR1 | Roles, name, level, place in its set, expanded only on parents, selected, disabled; a group is as large as its nodes | APG | `apg_the_tree_and_its_nodes_say_what_they_are`, core `nodes_know_their_place` |
+| TR2 | Children are grouped inside their parent | APG | `apg_children_are_grouped_inside_their_parent` (snapshot) |
+| TR3 | One Tab stop; enters on the selected node, the closed one around it, or the first | APG | `apg_one_tab_stop_that_enters_on_the_selection_or_the_first_node`, core `apg_entering_goes_to_the_selected_node_or_the_closed_one_around_it` |
+| TR4 | Right opens, then goes in; Left goes out, then closes; neither selects | APG, React Aria | `apg_right_opens_then_enters_and_left_leaves_then_closes`, core `apg_right_…`, `apg_left_…` |
+| TR5 | Right-to-left | React Aria | `react_aria_left_and_right_swap_in_rtl` |
+| TR6 | Down, Up, Home, End among what shows; disabled skipped | APG, React Aria | `react_aria_arrows_home_and_end_go_through_what_shows`, core `apg_moving_skips_what_does_not_show_and_what_is_disabled` |
+| TR7 | `*` opens the siblings, not what is in them | APG | `apg_asterisk_opens_every_sibling`, core `apg_star_opens_the_siblings_only` |
+| TR8 | Typeahead finds only what shows | APG, React Aria | `react_aria_typeahead_finds_only_what_shows` |
+| TR9 | With selection, Enter, Space and a click select and open nothing | React Aria | `react_aria_enter_and_space_select_and_open_nothing`, `a_click_on_the_node_selects_it_and_keeps_focus` |
+| TR10 | With an action Enter runs it; the arrows still open | React Aria | `react_aria_with_an_action_enter_acts_and_opens_nothing` |
+| TR11 | Without either, Enter and a click open a parent and run an end node | APG navigation | `apg_without_selection_enter_and_a_click_open_a_parent_and_run_an_end_node` |
+| TR12 | Ranges over what shows; closing deselects nothing; Ctrl+A takes closed nodes, and deselecting one keeps them | APG | `apg_multiple_selection_over_open_and_closed_nodes`, core `apg_select_all_…`, `a_range_runs_over_what_shows` |
+| TR13 | Selection follows focus; opening isn't moving | APG | `selection_follows_focus_when_asked` |
+| TR14 | Unused keys and Alt combinations are the app's | own | `keys_the_tree_does_not_use_reach_the_app` |
+| TR15 | The toggle opens and closes, selects nothing, never runs the action; a press that leaves it does nothing | React Aria | `react_aria_the_toggle_opens_and_closes_without_selecting`, `a_double_click_on_a_toggle_opens_and_closes_and_never_acts`, `a_press_that_leaves_the_toggle_for_its_node_does_nothing` |
+| TR16 | A finger that scrolls neither selects nor opens | own | `a_finger_that_scrolls_neither_selects_nor_opens` |
+| TR17 | Assistive technology: expand, collapse, focus, choose; asking for what it already is does nothing | AccessKit | `a_screen_reader_can_open_close_focus_and_choose`, P32 |
+| TR18 | What a screen reader says, with the level | NVDA | `apg_tree_session` (snapshot) |
+| TR19 | Children loaded when their node opens | React Aria | `react_aria_children_loaded_when_a_node_opens` |
+| TR20 | Closing around or removing the current node; an empty tree keeps focus | React Aria | `react_aria_closing_or_removing_around_the_current_node_keeps_a_current_node` |
+| TR21 | A disabled tree; a disabled parent the app opened | own | `a_disabled_tree_is_no_tab_stop_and_ignores_everything`, `a_disabled_parents_toggle_does_nothing`, core `a_parent_without_children_yet_opens_and_a_disabled_one_does_not` |
+| TR22 | Only rows in view are laid out, inside their parents, which still answer; the keyboard scrolls | own | `a_long_tree_shows_only_its_rows_with_their_parents_and_follows_the_keyboard`, `a_parent_scrolled_out_of_view_still_answers_a_screen_reader` |
+| TR23 | Two trees with one name; a tree in a toolbar | own | `two_trees_with_one_name_and_a_tree_in_a_toolbar_stay_apart` |
+| TR24 | Several keys or toggle clicks in one slow frame; held keys | browsers | `many_keys_in_one_frame_all_count_in_order`, `two_clicks_on_a_toggle_in_one_frame_cancel_out`, `held_keys_walk_in_and_out_but_select_once` |
+| TR25 | Random trees match a model; any input keeps it consistent and valid | own | `keys_on_random_trees_match_the_model`, core pp `any_keys_keep_the_tree_consistent`, st `a_storm_of_input_keeps_the_tree_valid_and_the_selection_legal` |
+| TR26 | Valid on every frame; 10k nodes < 8 ms per frame; 100k levels deep; the gallery page | egui, own | `a_tree_is_valid_on_every_frame`, st `a_ten_thousand_node_tree_stays_fast`, core `a_very_deep_tree_is_fine`, `the_tree_page_opens_selects_and_runs` |
+
+Planted bugs: group `phase2-tree` (45).

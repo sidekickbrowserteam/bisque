@@ -28,7 +28,7 @@
 
 - `tests/stress.rs` and the list box, radio and slider tests. Matrix: SF1–SF3.
 - Planted bugs: group `phase2-slow-frames` (6), and the four other groups touched (70), all caught.
-- **Not run: the probe.** On 2026-12-22 the machine's OpenGL driver (atio6axx.dll, in `ChoosePixelFormat`) crashed every program that opened an OpenGL window, also the version before this change.
+- Probe: 32 of 32, run after the commit. Until then the machine's OpenGL driver (atio6axx.dll, in `ChoosePixelFormat`) had crashed every program that opened an OpenGL window, also the version before this change.
 
 ## Follow-ups
 

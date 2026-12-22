@@ -14,10 +14,10 @@ use bisque_ui::core::position::Placement;
 use bisque_ui::core::toggle::Checked;
 use bisque_ui::wireframe::{self, Wireframe};
 use bisque_ui::{
-    Accordion, Autocomplete, Button, ButtonState, Checkbox, Collection, Combobox, ContextMenu, Dialog, Disclosure, Item, Link, ListBox, ListOptionState,
-    Locale, MenuButton, MenuButtonState, MenuItemState, Menubar, Meter, MeterState, NumberField, Orientation, Priority, ProgressBar, RadioGroup, ScrollArea,
-    ScrollBar, Select, SelectState, Selection, Separator, ShowBars, Slider, SliderState, StepperState, Switch, TabState, Tabs, ToastOptions, Toasts,
-    ToggleButton, Toolbar, Tooltip,
+    Accordion, Autocomplete, Button, ButtonState, Checkbox, Collection, Combobox, ContextMenu, Dialog, Disclosure, Expanded, Item, Link, ListBox,
+    ListOptionState, Locale, MenuButton, MenuButtonState, MenuItemState, Menubar, Meter, MeterState, NumberField, Orientation, Priority, ProgressBar,
+    RadioGroup, ScrollArea, ScrollBar, Select, SelectState, Selection, Separator, ShowBars, Slider, SliderState, StepperState, Switch, TabState, Tabs,
+    ToastOptions, Toasts, ToggleButton, Toolbar, Tooltip, Tree, TreeData, TreeNode, TreeRow,
 };
 use egui::{Color32, CornerRadius, Margin, Pos2, RichText, Sense, Stroke, Ui, Vec2};
 
@@ -52,6 +52,8 @@ pub enum Page {
     Toasts,
     /// ListBox.
     ListBox,
+    /// Tree.
+    Trees,
     /// Select.
     Select,
     /// Combobox.
@@ -62,7 +64,7 @@ pub enum Page {
 
 impl Page {
     /// Every page, in sidebar order.
-    pub const ALL: [Page; 17] = [
+    pub const ALL: [Page; 18] = [
         Page::Buttons,
         Page::Choices,
         Page::Radio,
@@ -77,6 +79,7 @@ impl Page {
         Page::Tooltips,
         Page::Toasts,
         Page::ListBox,
+        Page::Trees,
         Page::Select,
         Page::Combobox,
         Page::Menus,
@@ -99,6 +102,7 @@ impl Page {
             Page::Tooltips => "Tooltips",
             Page::Toasts => "Toasts",
             Page::ListBox => "List box",
+            Page::Trees => "Tree",
             Page::Select => "Select",
             Page::Combobox => "Combobox",
             Page::Menus => "Menus",
@@ -178,10 +182,54 @@ pub struct Gallery {
     sort: &'static str,
     // List box.
     lists: Lists,
+    // Tree.
+    forest: Forest,
     // Combobox.
     fruit: Option<u32>,
     city: Option<u32>,
     fixed: Option<u32>,
+}
+
+/// The Tree page's nodes and values.
+struct Forest {
+    files: TreeData<u32>,
+    open: Expanded<u32>,
+    file: Option<u32>,
+    marked: Selection<u32>,
+    open_marked: Expanded<u32>,
+    open_contents: Expanded<u32>,
+    big: TreeData<u32>,
+    open_big: Expanded<u32>,
+    entry: Option<u32>,
+}
+
+impl Default for Forest {
+    fn default() -> Self {
+        let node = |k: u32, name: &str| TreeNode::new(k, name).disabled(name == "secrets.env");
+        let files = TreeData::new([
+            node(0, "Projects").children([
+                node(1, "project-1.docx"),
+                node(2, "project-2.docx"),
+                node(3, "Archive").children([node(4, "2024.zip"), node(5, "2025.zip"), node(6, "secrets.env")]),
+            ]),
+            node(7, "Reports").children([node(8, "Q1.pdf"), node(9, "Q2.pdf")]),
+            node(10, "notes.txt"),
+        ]);
+        // 100 folders of 99 files.
+        let folder =
+            |f: u32| node(f * 100, &format!("Folder {}", f + 1)).children((1..100).map(move |i| TreeNode::new(f * 100 + i, format!("File {}.{i}", f + 1))));
+        Self {
+            files,
+            open: Expanded::from_keys([0]),
+            file: Some(4),
+            marked: Selection::new(),
+            open_marked: Expanded::from_keys([0, 7]),
+            open_contents: Expanded::new(),
+            big: TreeData::new((0..100).map(folder)),
+            open_big: Expanded::from_keys((0..100).map(|f| f * 100)),
+            entry: None,
+        }
+    }
 }
 
 /// The List box page's options and values. The collections are kept: building one indexes it.
@@ -285,6 +333,7 @@ impl Default for Gallery {
             snap_to_grid: true,
             zoom: "100",
             sort: "name",
+            forest: Forest::default(),
             lists: Lists::default(),
             fruit: None,
             city: Some(2),
@@ -380,6 +429,7 @@ impl Gallery {
                         Page::Tooltips => self.tooltips(ui, &mut log),
                         Page::Toasts => self.toasts_page(ui, &mut log),
                         Page::ListBox => self.list_box(ui, &mut log),
+                        Page::Trees => self.trees(ui, &mut log),
                         Page::Select => self.select(ui, &mut log),
                         Page::Combobox => self.combobox(ui, &mut log),
                         Page::Menus => self.menus(ui, &mut log),
@@ -1344,6 +1394,49 @@ impl Gallery {
         });
     }
 
+    fn trees(&mut self, ui: &mut Ui, log: &mut Vec<String>) {
+        let Forest { files, open, file, marked, open_marked, open_contents, big, open_big, entry } = &mut self.forest;
+        let name = |data: &TreeData<u32>, k: &u32| data.items().item(k).map(|i| i.label.clone()).unwrap_or_default();
+        let toggled = |log: &mut Vec<String>, data: &TreeData<u32>, all: &[(u32, bool)]| {
+            for (k, open) in all {
+                log.push(format!("{} {}", if *open { "Opened" } else { "Closed" }, name(data, k)));
+            }
+        };
+        cards(ui, |ui| {
+            card(ui, "One choice", "Right opens and goes in, Left closes and goes out, * opens all beside it. secrets.env is disabled.", |ui| {
+                let out = Tree::single("Documents", files, open, file).show(ui, tree_row);
+                toggled(log, files, &out.toggled);
+                if out.changed.is_some() {
+                    log.push(format!("Document: {}", file.as_ref().map_or("none".to_owned(), |k| name(files, k))));
+                }
+            });
+            card(ui, "Like a file manager", "The selection follows focus; Ctrl and Shift keep more. Enter or a double click runs the action.", |ui| {
+                let out = Tree::multiple("Folders", files, open_marked, marked).follow_focus(true).actions(true).show(ui, tree_row);
+                toggled(log, files, &out.toggled);
+                if out.changed.is_some() {
+                    let count = marked.keys_in_order(files.items(), &bisque_ui::core::SelectionConfig::MULTIPLE).count();
+                    log.push(format!("Folders: {count} selected"));
+                }
+                if let Some((k, _)) = out.action {
+                    log.push(format!("Ran {}", name(files, &k)));
+                }
+            });
+            card(ui, "Navigation", "No selection: a press opens a folder and follows anything else.", |ui| {
+                let out = Tree::action("Contents", files, open_contents).show(ui, tree_row);
+                toggled(log, files, &out.toggled);
+                if let Some((k, _)) = out.action {
+                    log.push(format!("Went to {}", name(files, &k)));
+                }
+            });
+            card(ui, "Ten thousand nodes", "Only the rows in view are laid out.", |ui| {
+                let out = Tree::single("Big tree", big, open_big, entry).show_rows(ui, 28.0, 196.0, tree_row);
+                if out.changed.is_some() {
+                    log.push(format!("Big tree: {}", entry.as_ref().map_or("none".to_owned(), |k| name(big, k))));
+                }
+            });
+        });
+    }
+
     fn select(&mut self, ui: &mut Ui, log: &mut Vec<String>) {
         let Lists { fruits, food, rows, drink, toppings, line, .. } = &mut self.lists;
         let popup = crate::theme::popup_frame(ui);
@@ -1453,8 +1546,41 @@ fn select_button(ui: &mut Ui, st: &SelectState) {
     p.line(vec![c + Vec2::new(-4.0, -2.0), c + Vec2::new(0.0, 2.0), c + Vec2::new(4.0, -2.0)], Stroke::new(1.6, color));
 }
 
+/// One node of a tree: an option's row, indented, with a chevron that opens and closes it.
+fn tree_row(ui: &mut Ui, item: &Item<u32>, row: &mut TreeRow<'_>) {
+    let st = ListOptionState {
+        active: row.active,
+        focus_visible: row.focus_visible,
+        selected: row.selected,
+        hovered: row.hovered,
+        pressed: row.pressed,
+        disabled: row.disabled,
+    };
+    let indent = row.level as f32 * 16.0;
+    let (rect, text) = row_face(ui, item, &st, 28.0 + indent);
+    let open = row.expanded;
+    let place = egui::Rect::from_min_size(rect.min + Vec2::new(4.0 + indent, 2.0), Vec2::splat(24.0));
+    ui.scope_builder(egui::UiBuilder::new().max_rect(place), |ui| {
+        row.toggle(ui, |ui, over| {
+            let (r, _) = ui.allocate_exact_size(place.size(), Sense::hover());
+            let Some(open) = open else { return };
+            if over {
+                ui.painter().rect_filled(r.shrink(2.0), 4.0, text.gamma_multiply(0.15));
+            }
+            let c = r.center();
+            let points = if open { [(-4.0, -2.0), (0.0, 2.0), (4.0, -2.0)] } else { [(-2.0, -4.0), (2.0, 0.0), (-2.0, 4.0)] };
+            ui.painter().line(points.map(|(x, y)| c + Vec2::new(x, y)).to_vec(), Stroke::new(1.6, text));
+        });
+    });
+}
+
 /// One option of a list box: a full-width row, a check when selected, a ring when keys act on it.
 fn option_row(ui: &mut Ui, item: &Item<u32>, st: &ListOptionState) {
+    row_face(ui, item, st, 10.0);
+}
+
+/// Paints a row with its label `left` from the edge; returns where and in which colour.
+fn row_face(ui: &mut Ui, item: &Item<u32>, st: &ListOptionState, left: f32) -> (egui::Rect, Color32) {
     let v = ui.visuals().clone();
     let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 28.0), Sense::hover());
     let row = rect.shrink2(Vec2::new(2.0, 1.0));
@@ -1467,7 +1593,7 @@ fn option_row(ui: &mut Ui, item: &Item<u32>, st: &ListOptionState) {
     };
     let p = ui.painter();
     p.rect_filled(row, 5.0, fill);
-    p.text(row.left_center() + Vec2::new(10.0, 0.0), egui::Align2::LEFT_CENTER, &item.label, egui::TextStyle::Body.resolve(ui.style()), text);
+    p.text(row.left_center() + Vec2::new(left, 0.0), egui::Align2::LEFT_CENTER, &item.label, egui::TextStyle::Body.resolve(ui.style()), text);
     if st.selected {
         let c = row.right_center() - Vec2::new(16.0, 0.0);
         p.line(vec![c + Vec2::new(-4.0, 0.0), c + Vec2::new(-1.0, 3.0), c + Vec2::new(5.0, -4.0)], Stroke::new(1.6, text));
@@ -1475,6 +1601,7 @@ fn option_row(ui: &mut Ui, item: &Item<u32>, st: &ListOptionState) {
     if st.focus_visible {
         p.rect_stroke(row, 5.0, Stroke::new(2.0, v.strong_text_color()), egui::StrokeKind::Inside);
     }
+    (rect, text)
 }
 
 // --- layout -----------------------------------------------------------------------------------
