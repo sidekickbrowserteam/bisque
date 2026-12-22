@@ -1299,3 +1299,11 @@ Planted bugs: group `phase2-grid` (63).
 | CH13 | Several keys in one slow frame | browsers | `several_keys_in_one_slow_frame_all_count` |
 
 Planted bugs: group `phase2-tags` (66).
+
+## Heights of lists (0037)
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| LH1 | A Grid, ListBox and Tree keep their height low in the window, in a flowing layout and in a small window | egui, user report | `lists_keep_their_height_wherever_they_are` |
+
+Planted bugs: group `list-heights` (3).

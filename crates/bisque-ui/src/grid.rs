@@ -503,7 +503,8 @@ where
             let scrolls_x = content > width + 0.5;
             let height = max_height.min(rows.len() as f32 * row_height).max(row_height);
             mem.page = ((height / row_height) as usize).max(1);
-            let mut area = ScrollArea::new([scrolls_x, true]).id_salt("bisque::rows").max_height(height).auto_shrink([false, true]).min_scrolled_height(0.0);
+            // Its own height: egui would shrink it to what is left of the window or line here.
+            let mut area = ScrollArea::new([scrolls_x, true]).id_salt("bisque::rows").max_height(height).auto_shrink([false, true]).min_scrolled_height(height);
             let at = env.active.as_ref().and_then(|a| Some((rows.index_of(a.row.as_ref()?)?, a.column)));
             let mut to = [None; 2];
             if reveal {

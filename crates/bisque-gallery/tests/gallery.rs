@@ -490,3 +490,28 @@ fn text_is_crisp_no_subpixel_binning_and_whole_pixel_sizes_at_any_scale() {
         }
     }
 }
+
+/// A list low in the window, or in a card on a new line, keeps its height: it doesn't shrink to
+/// what is left of the window there.
+#[test]
+fn lists_keep_their_height_wherever_they_are() {
+    for (width, height) in [(1180.0, 760.0), (700.0, 760.0), (1180.0, 400.0)] {
+        for (page, role) in [(Page::Grids, Role::Grid), (Page::ListBox, Role::ListBox), (Page::Trees, Role::Tree)] {
+            let h =
+                Harness::builder().with_size(egui::vec2(width, height)).with_step_dt(0.05).build_ui_state(|ui, g: &mut Gallery| g.ui(ui), Gallery::default());
+            let mut u = User::new(h);
+            u.state_mut().page = Some(page);
+            u.settle();
+            for n in u.query_all_by_role(role) {
+                let (name, rect) = (n.accesskit_node().label().unwrap_or_default(), n.rect());
+                let expected = match name.as_str() {
+                    "Files" | "Folder" | "Print" if page == Page::Grids => 28.0 * 7.0,
+                    "Big grid" => 28.0 + 196.0,
+                    "Rows" | "Big tree" => 196.0,
+                    _ => 100.0,
+                };
+                assert!(rect.height() >= expected - 0.5, "{width}x{height} {page:?} {name}: {} high, not {expected}", rect.height());
+            }
+        }
+    }
+}

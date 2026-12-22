@@ -5230,3 +5230,28 @@ file: crates/bisque-ui/src/combobox.rs
 Change::new(k, SelectReason::Removed)
 --- new
 Change::new(k, SelectReason::Enter)
+
+## group: list-heights
+## about: Grid, ListBox and Tree keep their height wherever they are (docs/changes/0037)
+## tests: -p bisque-gallery --test gallery
+
+### heights: a grid shrinks to what is left of the window
+file: crates/bisque-ui/src/grid.rs
+--- old
+.min_scrolled_height(height);
+--- new
+.min_scrolled_height(0.0);
+
+### heights: a list box shrinks to what is left of the window
+file: crates/bisque-ui/src/listbox.rs
+--- old
+.min_scrolled_height(height);
+--- new
+.min_scrolled_height(0.0);
+
+### heights: a tree shrinks to what is left of the window
+file: crates/bisque-ui/src/tree.rs
+--- old
+.min_scrolled_height(height);
+--- new
+.min_scrolled_height(0.0);

@@ -298,7 +298,8 @@ where
             let height = max_height.min(rows.count as f32 * row_height).max(row_height);
             mem.page = ((height / row_height) as usize).max(1);
             ui.spacing_mut().item_spacing.y = 0.0;
-            let mut area = ScrollArea::vertical().id_salt("bisque::rows").max_height(height).auto_shrink([false, true]);
+            // Its own height: egui would shrink it to what is left of the window or line here.
+            let mut area = ScrollArea::vertical().id_salt("bisque::rows").max_height(height).auto_shrink([false, true]).min_scrolled_height(height);
             let active_at = env.active.as_ref().and_then(|k| items.index_of(k));
             if let Some(at) = active_at.filter(|_| reveal) {
                 // The first option of a section brings its heading along.
