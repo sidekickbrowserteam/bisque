@@ -749,5 +749,33 @@ pub fn run(ctx: &egui::Context, shared: &Arc<Mutex<Shared>>, title: &str) -> Vec
         })(),
     );
 
+    check(
+        "P28",
+        "a Select is a UIA ComboBox with its value; Expand opens a List, choosing closes it",
+        (|| {
+            let t = c.find("Theme colour", UIA_ComboBoxControlTypeId)?;
+            let closed = expand_state(&t)?;
+            activate(&t)?;
+            c.find("Theme colour", UIA_ListControlTypeId)?;
+            c.wait_focus("Red")?;
+            let open = expand_state(&t)?;
+            // "Green" is also in the other list: the one in the select's list.
+            let list = c.find("Theme colour", UIA_ListControlTypeId)?;
+            let green = unsafe {
+                let name = c.cond(UIA_NamePropertyId, VARIANT::from(BSTR::from("Green")))?;
+                list.FindFirst(TreeScope_Descendants, &name).map_err(e)?
+            };
+            unsafe { green.GetCurrentPatternAs::<IUIAutomationSelectionItemPattern>(UIA_SelectionItemPatternId).and_then(|p| p.Select()).map_err(e)? };
+            c.wait_state("Green chosen", |s| s.theme == Some("green"))?;
+            c.gone("Theme colour", UIA_ListControlTypeId)?;
+            c.wait_focus("Theme colour")?;
+            let value = string_prop(&c.find("Theme colour", UIA_ComboBoxControlTypeId)?, UIA_ValueValuePropertyId);
+            if closed != ExpandCollapseState_Collapsed || open != ExpandCollapseState_Expanded || value != "Green" {
+                return Err(format!("closed {closed:?}, open {open:?}, value {value:?}"));
+            }
+            Ok("ComboBox, Collapsed -> Expand() -> List, focus on Red; Select() on Green: value Green, closed, focus back".into())
+        })(),
+    );
+
     rows
 }

@@ -223,6 +223,24 @@ fn the_list_box_page_selects_opens_and_scrolls() {
 }
 
 #[test]
+fn the_select_page_opens_chooses_and_types() {
+    let mut u = user();
+    go(&mut u, Page::Select);
+    u.tab_to("Smoothie");
+    u.key(Key::Enter);
+    u.key(Key::ArrowDown);
+    u.key(Key::Enter);
+    assert!(u.exists("Smoothie: Banana"), "logged");
+    u.type_text("p");
+    assert!(u.exists("Smoothie: Pear"));
+    u.tab_to("Line");
+    u.key(Key::End);
+    u.key(Key::Enter);
+    assert!(u.exists("Line: Row 10000"));
+    assert!(u.query_by_role(Role::ListBox).is_none());
+}
+
+#[test]
 fn the_menus_page_opens_and_chooses() {
     let mut u = user();
     go(&mut u, Page::Menus);

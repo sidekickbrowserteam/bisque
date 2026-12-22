@@ -26,8 +26,8 @@ use std::sync::{Arc, Mutex};
 
 use bisque_ui::wireframe::Wireframe;
 use bisque_ui::{
-    Button, Checkbox, Collection, Combobox, ContextMenu, Dialog, Disclosure, Item, Link, ListBox, MenuButton, Menubar, RadioGroup, Selection, Separator,
-    Switch, Tabs, ToastOptions, Toasts, ToggleButton, Toolbar,
+    Button, Checkbox, Collection, Combobox, ContextMenu, Dialog, Disclosure, Item, Link, ListBox, MenuButton, Menubar, RadioGroup, Select, Selection,
+    Separator, Switch, Tabs, ToastOptions, Toasts, ToggleButton, Toolbar,
 };
 
 /// The fixture's state, shared with the probe thread.
@@ -53,6 +53,8 @@ pub struct Shared {
     pub word_wrap: bool,
     /// Colours selected in the listbox.
     pub colours: Selection<&'static str>,
+    /// The select's choice.
+    pub theme: Option<&'static str>,
     /// The probe asks the app to receive Shift+F10 (UIA can't send keys).
     pub press_context_key: bool,
     /// Toasts shown.
@@ -218,6 +220,18 @@ impl eframe::App for Fixture {
             ListBox::multiple("Colours", &self.colours, &mut s.colours).show(ui, |ui, item, st| {
                 ui.label(format!("{} {}", if st.selected { "[x]" } else { "[ ]" }, item.label));
             });
+        });
+        egui::Area::new(egui::Id::unique("theme")).fixed_pos(egui::pos2(260.0, 290.0)).show(&ctx, |ui| {
+            let select = Select::single("Theme colour", &self.colours, &mut s.theme).placeholder("Pick one").frame(egui::Frame::popup(ui.style()));
+            select.show(
+                ui,
+                |ui, st| {
+                    egui::Frame::new().inner_margin(6).show(ui, |ui| ui.label(format!("{} v", st.text)));
+                },
+                |ui, item, _| {
+                    ui.label(&item.label);
+                },
+            );
         });
         let (settings, delete) = triggers.expect("drawn");
         Dialog::new("settings", &mut s.dialog).trigger(&settings).show(&ctx, |ui, parts| {

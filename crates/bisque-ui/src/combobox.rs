@@ -117,6 +117,8 @@ struct Memory {
     composing: bool,
     /// The list's scroll offset last frame (to scroll a row into view without laying it out).
     scroll_offset: f32,
+    /// See [`crate::hold_scroll`].
+    hold: bool,
 }
 
 /// A headless combobox bound to an `Option<K>`.
@@ -351,6 +353,7 @@ where
                 Effect::ScrollIntoView(k) => Some(k.clone()),
                 _ => None,
             });
+            crate::hold_scroll(&ctx, &mut mem.hold, scroll_to.is_some());
             let option_height = look.option_height(ui);
             let visible = m.visible().to_vec();
             let content_height = (visible.len().max(1) as f32 * option_height).min(look.max_popup_height());

@@ -96,8 +96,20 @@ One Tab stop: the list. It enters on the selected option (single selection), els
 | `follow_focus` | Moving selects only the option moved to; Ctrl+arrow moves without selecting, Ctrl+Space toggles. |
 | AT actions | Click selects or deselects, Focus makes an option current. |
 
-### Select 🔜 (2)
-Closed: Enter, Space, Down, Up, Alt+Down open; typeahead changes the value without opening. Open: as Listbox; Enter/Space choose and close; Escape closes; Tab chooses the highlighted option and moves on.
+### Select ✅
+| Key | Behavior |
+|---|---|
+| Closed: Enter, Space, Down, Alt+Down | Open on the chosen option, else the first. |
+| Closed: Up, Alt+Up | Open on the chosen option, else the last. |
+| Closed: Home / End | Open on the first / last option. |
+| Closed: typing | Choose the next option starting with the text, without opening (single selection only). |
+| Open: arrows, Home, End, Page Down / Up, typing | As Listbox: move, choosing nothing. |
+| Open: Enter, Space | Choose and close; with multiple selection toggle and stay open. |
+| Open: Alt+Up | As Enter. |
+| Open: Tab / Shift+Tab | Choose the current option (single), close, move on. |
+| Open: Escape | Close, choosing nothing. |
+| Open, multiple: Shift+arrows, Shift+Space, Ctrl+A | As Listbox. |
+| AT actions | Click, Expand, Collapse on the trigger; Click, Focus on options. |
 
 ### Combobox ✅
 | Key | Behavior |

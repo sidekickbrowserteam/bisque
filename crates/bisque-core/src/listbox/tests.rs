@@ -195,6 +195,36 @@ fn typing_moves_and_selects_only_when_selection_follows_focus() {
     }
 }
 
+#[test]
+fn opening_starts_at_the_selection_or_the_asked_end() {
+    let c = col(5, &[0, 4]);
+    let p = props(&c, SelectionConfig::SINGLE);
+    let mut l = ListBox::default();
+    for (selected, entry, expected) in [
+        (None, Entry::SelectedOrFirst, 1),
+        (None, Entry::SelectedOrLast, 3),
+        (Some(2), Entry::SelectedOrFirst, 2),
+        (Some(2), Entry::SelectedOrLast, 2),
+        (Some(2), Entry::First, 1),
+        (Some(2), Entry::Last, 3),
+        (Some(4), Entry::SelectedOrFirst, 1),
+    ] {
+        l.open(&p, &Selection::from_keys(selected), entry);
+        assert_eq!(l.active(), Some(&expected), "{selected:?} {entry:?}");
+    }
+}
+
+#[test]
+fn choosing_the_selected_option_again_is_reported_though_nothing_changed() {
+    let c = col(3, &[]);
+    let p = props(&c, SelectionConfig { disallow_empty: true, ..SelectionConfig::SINGLE });
+    let (mut l, mut s) = (ListBox::default(), Selection::from_keys([1]));
+    l.focus_in(&p, &s);
+    let out = l.key(&p, &mut s, Key::Enter, NONE);
+    assert_eq!((out.changed, out.pressed), (false, Some(1)));
+    assert_eq!(l.key(&p, &mut s, Key::Next, NONE).pressed, None);
+}
+
 fn a_key() -> impl Strategy<Value = Key> {
     prop::sample::select(vec![Key::Next, Key::Prev, Key::Home, Key::End, Key::PageDown, Key::PageUp, Key::Space, Key::Enter, Key::SelectAll, Key::Escape])
 }

@@ -342,3 +342,36 @@ fn list_flips_above_near_the_bottom_and_stays_in_the_window() {
     assert!(list.max.y <= input.min.y, "{list:?} above {input:?}");
     assert!(list.min.y >= 0.0 && list.max.y <= 400.0, "{list:?} inside the 400 pt window");
 }
+
+/// egui spreads a wheel turn over some frames: what is left of one must not scroll away the
+/// option an arrow key just brought into view (found with ListBox, 0027).
+#[test]
+fn an_arrow_key_right_after_the_wheel_keeps_the_option_in_view() {
+    let items: Vec<Item<usize>> = (0..1000).map(|i| Item::new(i, format!("Row {i}"))).collect();
+    let mut h = Harness::builder().with_step_dt(1.0 / 60.0).build_ui_state(
+        move |ui, v: &mut Option<usize>| {
+            Combobox::new("Row", &items, v).show(ui, &mut Wireframe);
+        },
+        None,
+    );
+    bisque_ui::install(&h.ctx);
+    h.key_press(Key::Tab);
+    h.run_steps(2);
+    h.key_press(Key::ArrowDown);
+    h.run_steps(4);
+    let list = h.get_by_role(Role::ListBox).rect();
+    h.event(egui::Event::PointerMoved(list.center()));
+    h.event(egui::Event::MouseWheel {
+        unit: egui::MouseWheelUnit::Point,
+        delta: egui::vec2(0.0, -3000.0),
+        modifiers: egui::Modifiers::NONE,
+        phase: egui::TouchPhase::Move,
+        source: egui::MouseWheelSource::Wheel,
+    });
+    h.run_steps(4);
+    h.key_press(Key::ArrowDown);
+    h.run_steps(60);
+    let name = h.get_by_role(Role::EditableComboBox).accesskit_node().active_descendant().and_then(|n| n.label()).unwrap();
+    let row = h.get_by_role_and_label(Role::ListBoxOption, &name).rect();
+    assert!(list.expand(0.5).contains_rect(row), "{name}: {row:?} in {list:?}");
+}

@@ -17,7 +17,7 @@
 
 use std::hash::Hash;
 
-use bisque_core::listbox::{self as machine, Key as LKey, Outcome, Props};
+use bisque_core::listbox::{self as machine, Entry, Key as LKey, Outcome, Props};
 use bisque_core::navigation::Wrap;
 use bisque_core::press::PressConfig;
 use bisque_core::selection::Modifiers as SelectModifiers;
@@ -54,6 +54,19 @@ pub struct ListBoxOutput<K> {
     pub action: Option<(K, PointerType)>,
     /// The current option.
     pub active: Option<K>,
+    /// This option was pressed or chosen by key, also when that changed nothing.
+    pub pressed: Option<(K, PointerType)>,
+}
+
+/// How a list behaves in a popup that opens for it ([`crate::Select`]).
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct InPopup {
+    /// It opened just now: start here.
+    pub entry: Option<Entry>,
+    /// Keyboard focus is still on the trigger: its keys are the list's already.
+    pub home: bool,
+    /// The mouse press that opened it is still down: releasing it on an option chooses it.
+    pub armed: bool,
 }
 
 enum Value<'a, K: Eq + Hash> {
@@ -63,7 +76,7 @@ enum Value<'a, K: Eq + Hash> {
 }
 
 /// Draws a section's heading from its title.
-type Heading<'a> = Box<dyn FnMut(&mut Ui, &str) + 'a>;
+pub(crate) type Heading<'a> = Box<dyn FnMut(&mut Ui, &str) + 'a>;
 
 /// A headless listbox. See the module docs.
 pub struct ListBox<'a, K: Eq + Hash> {
@@ -77,6 +90,7 @@ pub struct ListBox<'a, K: Eq + Hash> {
     disabled: bool,
     orientation: Orientation,
     heading: Option<Heading<'a>>,
+    popup: Option<InPopup>,
 }
 
 #[derive(Clone)]
@@ -85,8 +99,7 @@ struct Mem<K> {
     focused: bool,
     page: usize,
     scroll: f32,
-    /// The keyboard last chose what is in view: what is left of an earlier wheel turn, which egui
-    /// spreads over some frames, must not scroll it away again.
+    /// See [`crate::hold_scroll`].
     hold: bool,
     /// The finger on the list moved: it scrolls, and lifting it selects nothing.
     dragged: bool,
@@ -99,6 +112,7 @@ const TAP_SLOP: f32 = 6.0;
 struct Pass<K> {
     pressed: Option<(K, PointerType)>,
     at_focus: Option<K>,
+    hovered: Option<K>,
     /// The current option's rectangle, if it was laid out.
     active_rect: Option<Rect>,
     /// How many options are in view.
@@ -116,6 +130,10 @@ struct Env<'e, K: Eq + Hash> {
     focused: bool,
     ring: bool,
     disabled: bool,
+    /// An option the mouse is released on is chosen, wherever it was pressed.
+    armed: bool,
+    /// Hovering moves the current option, and the pointer moved.
+    follow_pointer: bool,
 }
 
 impl<'a, K> ListBox<'a, K>
@@ -134,6 +152,7 @@ where
             disabled: false,
             orientation: Orientation::Vertical,
             heading: None,
+            popup: None,
         }
     }
 
@@ -199,10 +218,16 @@ where
         self
     }
 
+    /// It is the list of a popup: hovering moves the current option, Escape is the popup's.
+    pub(crate) fn in_popup(mut self, popup: InPopup) -> Self {
+        self.popup = Some(popup);
+        self
+    }
+
     /// Lay out every option with `content`, in the current layout.
     pub fn show(self, ui: &mut Ui, mut content: impl FnMut(&mut Ui, &Item<K>, &ListOptionState)) -> ListBoxOutput<K> {
         self.run(ui, |ui, env, mem, reveal, heading| {
-            let mut pass = Pass { pressed: None, at_focus: None, active_rect: None, in_view: 0 };
+            let mut pass = Pass { pressed: None, at_focus: None, hovered: None, active_rect: None, in_view: 0 };
             let items = env.items;
             if items.sections().is_empty() {
                 for at in 0..items.len() {
@@ -234,7 +259,7 @@ where
     /// it is ("5 of 10000").
     pub fn show_rows(self, ui: &mut Ui, row_height: f32, max_height: f32, mut content: impl FnMut(&mut Ui, &Item<K>, &ListOptionState)) -> ListBoxOutput<K> {
         self.run(ui, |ui, env, mem, reveal, heading| {
-            let mut pass = Pass { pressed: None, at_focus: None, active_rect: None, in_view: 0 };
+            let mut pass = Pass { pressed: None, at_focus: None, hovered: None, active_rect: None, in_view: 0 };
             let items = env.items;
             let rows = Rows::of(items);
             let row_height = row_height.max(1.0);
@@ -301,7 +326,7 @@ where
     }
 
     fn run(self, ui: &mut Ui, layout: impl FnOnce(&mut Ui, &Env<'_, K>, &mut Mem<K>, bool, &mut Option<Heading<'a>>) -> Pass<K>) -> ListBoxOutput<K> {
-        let ListBox { label, items, mut value, behavior, disallow_empty, actions, wrap, disabled, orientation, mut heading } = self;
+        let ListBox { label, items, mut value, behavior, disallow_empty, actions, wrap, disabled, orientation, mut heading, popup } = self;
         let ctx = ui.ctx().clone();
         let id = crate::control::stable_id(ui, ("bisque::listbox", &label));
         let mem_id = id.with("memory");
@@ -330,6 +355,7 @@ where
 
         let mut changed = None;
         let mut action = None;
+        let mut chosen = None;
         let mut keep_focus = false;
         let mut builder = UiBuilder::new().scope_id(id).sense(sense);
         if disabled {
@@ -367,9 +393,19 @@ where
             if down {
                 mem.dragged = false;
             }
-            let focused = !disabled && ctx.memory(|m| m.has_focus(id));
+            let mut focused = !disabled && ctx.memory(|m| m.has_focus(id));
+            // An opening popup is laid out invisibly first: it can't take focus before it shows.
+            if popup.is_some_and(|p| p.home) && !focused && ui.is_visible() {
+                response.request_focus();
+                focused = true;
+            }
             let mut reveal = mem.list.sync(&props) && focused;
-            if focused && !mem.focused {
+            if let Some(entry) = popup.and_then(|p| p.entry) {
+                mem.list.open(&props, &selection, entry);
+                reveal = true;
+            } else if popup.is_some() {
+                // Where it starts was said when it opened.
+            } else if focused && !mem.focused {
                 mem.list.focus_in(&props, &selection);
                 // Not for a press: the option under the pointer must not move away.
                 reveal = !ctx.input(|i| i.pointer.any_down() || i.pointer.any_released());
@@ -377,14 +413,16 @@ where
                 mem.list.focus_out();
             }
             mem.focused = focused;
-            if focused {
+            let keyed = focused || popup.is_some_and(|p| p.home);
+            if keyed {
                 let rtl = crate::locale(&ctx).is_rtl();
-                let out = keys(&ctx, &mut mem.list, &props, &mut selection, orientation, rtl);
+                let out = keys(&ctx, &mut mem.list, &props, &mut selection, orientation, rtl, popup.is_some());
                 reveal |= out.reveal;
                 if out.changed {
                     changed = Some(PointerType::Keyboard);
                 }
                 action = out.action.map(|k| (k, PointerType::Keyboard));
+                chosen = out.pressed.map(|k| (k, PointerType::Keyboard));
             }
 
             let env = Env {
@@ -397,12 +435,10 @@ where
                 focused,
                 ring: focused && crate::modality::focus_visible(&ctx),
                 disabled,
+                armed: popup.is_some_and(|p| p.armed) && ctx.input(|i| i.pointer.primary_released()),
+                follow_pointer: popup.is_some() && ctx.input(|i| i.pointer.delta() != Vec2::ZERO),
             };
-            let wheel = ctx.input(|i| i.events.iter().any(|e| matches!(e, Event::MouseWheel { .. })));
-            mem.hold = (mem.hold && !wheel) || reveal;
-            if mem.hold {
-                mem.hold = ctx.input_mut(|i| std::mem::take(&mut i.smooth_scroll_delta)) != Vec2::ZERO;
-            }
+            crate::hold_scroll(&ctx, &mut mem.hold, reveal);
             let pass = layout(ui, &env, &mut mem, reveal, &mut heading);
             let shown_active = env.active;
 
@@ -411,6 +447,11 @@ where
             }
             let active_exposed = pass.active_rect.is_some() && ui.is_visible() && !ui.is_sizing_pass();
             let mut to_list = false;
+            if let Some(key) = pass.hovered {
+                if mem.list.active() != Some(&key) && mem.list.activate(&props, &key) {
+                    ctx.request_repaint();
+                }
+            }
             if let Some(key) = pass.at_focus {
                 to_list = mem.list.activate(&props, &key);
             }
@@ -430,6 +471,7 @@ where
                 if let Some(k) = out.action {
                     action = Some((k, how));
                 }
+                chosen = out.pressed.map(|k| (k, how));
                 to_list |= how == PointerType::Virtual;
             }
             if to_list {
@@ -471,7 +513,7 @@ where
         }
         let active = mem.list.active().cloned();
         ctx.data_mut(|d| d.insert_temp(mem_id, mem));
-        ListBoxOutput { response, changed, action, active }
+        ListBoxOutput { response, changed, action, active, pressed: chosen }
     }
 }
 
@@ -485,7 +527,15 @@ fn modifiers(m: Modifiers) -> SelectModifiers {
 
 /// This frame's keys, in the order they came. What the list uses is taken out of the input, so
 /// an Escape it has no use for still closes the dialog around it.
-fn keys<K>(ctx: &Context, list: &mut machine::ListBox<K>, props: &Props<'_, K>, selection: &mut Selection<K>, orientation: Orientation, rtl: bool) -> Outcome<K>
+fn keys<K>(
+    ctx: &Context,
+    list: &mut machine::ListBox<K>,
+    props: &Props<'_, K>,
+    selection: &mut Selection<K>,
+    orientation: Orientation,
+    rtl: bool,
+    popup: bool,
+) -> Outcome<K>
 where
     K: Clone + Eq + Hash,
 {
@@ -498,11 +548,14 @@ where
             Event::Key { key, pressed: true, repeat, modifiers: m, .. } => {
                 held = *m;
                 // Alt belongs to the window and the app (and AltGr types characters).
-                if m.alt {
+                // In a popup Alt+Up chooses and closes (APG select-only combobox).
+                let choose = popup && *key == Key::ArrowUp && m.alt;
+                if m.alt && !choose {
                     continue;
                 }
                 let across = orientation == Orientation::Horizontal;
                 let k = match key {
+                    _ if choose => LKey::Enter,
                     Key::ArrowDown => LKey::Next,
                     Key::ArrowUp => LKey::Prev,
                     Key::ArrowRight if across => [LKey::Next, LKey::Prev][usize::from(rtl)],
@@ -523,7 +576,7 @@ where
                     Key::Space => LKey::Space,
                     Key::Enter => LKey::Enter,
                     Key::A if m.command && !m.shift => LKey::SelectAll,
-                    Key::Escape => LKey::Escape,
+                    Key::Escape if !popup => LKey::Escape,
                     _ => continue,
                 };
                 if *repeat && matches!(k, LKey::Space | LKey::Enter | LKey::SelectAll | LKey::Escape) {
@@ -537,7 +590,7 @@ where
                 let mut out = Outcome::default();
                 for ch in text.chars().filter(|c| *c != ' ') {
                     let o = list.type_char(props, selection, ch, now);
-                    out = Outcome { handled: out.handled | o.handled, changed: out.changed | o.changed, reveal: out.reveal | o.reveal, action: None };
+                    out = Outcome { handled: out.handled | o.handled, changed: out.changed | o.changed, reveal: out.reveal | o.reveal, ..Outcome::default() };
                 }
                 out
             }
@@ -548,6 +601,13 @@ where
         sum.changed |= out.changed;
         sum.reveal |= out.reveal;
         sum.action = out.action.or(sum.action);
+        if out.pressed.is_some() {
+            sum.pressed = out.pressed;
+            if popup && props.selection.mode == SelectionMode::Single {
+                // Chosen: the popup closes, and the keys after this one are not the list's.
+                break;
+            }
+        }
     }
     if used.contains(&true) {
         let mut at = used.into_iter();
@@ -580,6 +640,13 @@ where
         }
         let response = ui.response();
         let press = crate::press::drive(&response, PressConfig::BUTTON.disabled(disabled));
+        let over = crate::press::is_over(&response);
+        if env.armed && over && !disabled {
+            pass.pressed = Some((item.key.clone(), PointerType::Mouse));
+        }
+        if env.follow_pointer && over && !disabled {
+            pass.hovered = Some(item.key.clone());
+        }
         if let Some(how) = press.activated {
             pass.pressed = Some((item.key.clone(), how));
         }
@@ -590,7 +657,7 @@ where
             active: is_active && env.focused,
             focus_visible: is_active && env.ring,
             selected,
-            hovered: crate::press::is_over(&response),
+            hovered: over,
             pressed: press.is_pressed,
             disabled,
         };

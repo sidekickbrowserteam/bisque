@@ -1,0 +1,11 @@
+Before, button
+Fruit, combo box, collapsed, Banana
+expanded
+Fruit, list
+Banana, option, selected, 2 of 6
+Cherry, option, 4 of 6
+Fruit, combo box, collapsed, Cherry
+Kiwi
+Fruit, list
+Kiwi, option, selected, 6 of 6
+Fruit, combo box, collapsed, Kiwi

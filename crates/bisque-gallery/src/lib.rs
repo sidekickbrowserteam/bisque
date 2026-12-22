@@ -15,8 +15,8 @@ use bisque_ui::core::toggle::Checked;
 use bisque_ui::wireframe::{self, Wireframe};
 use bisque_ui::{
     Accordion, Button, ButtonState, Checkbox, Collection, Combobox, ContextMenu, Dialog, Disclosure, Item, Link, ListBox, ListOptionState, Locale, MenuButton,
-    MenuButtonState, MenuItemState, Menubar, Meter, MeterState, NumberField, Orientation, Priority, ProgressBar, RadioGroup, Selection, Separator, Slider,
-    SliderState, StepperState, Switch, TabState, Tabs, ToastOptions, Toasts, ToggleButton, Toolbar, Tooltip,
+    MenuButtonState, MenuItemState, Menubar, Meter, MeterState, NumberField, Orientation, Priority, ProgressBar, RadioGroup, Select, SelectState, Selection,
+    Separator, Slider, SliderState, StepperState, Switch, TabState, Tabs, ToastOptions, Toasts, ToggleButton, Toolbar, Tooltip,
 };
 use egui::{Color32, CornerRadius, Margin, Pos2, RichText, Sense, Stroke, Ui, Vec2};
 
@@ -49,6 +49,8 @@ pub enum Page {
     Toasts,
     /// ListBox.
     ListBox,
+    /// Select.
+    Select,
     /// Combobox.
     Combobox,
     /// MenuButton, Menu.
@@ -57,7 +59,7 @@ pub enum Page {
 
 impl Page {
     /// Every page, in sidebar order.
-    pub const ALL: [Page; 15] = [
+    pub const ALL: [Page; 16] = [
         Page::Buttons,
         Page::Choices,
         Page::Radio,
@@ -71,6 +73,7 @@ impl Page {
         Page::Tooltips,
         Page::Toasts,
         Page::ListBox,
+        Page::Select,
         Page::Combobox,
         Page::Menus,
     ];
@@ -91,6 +94,7 @@ impl Page {
             Page::Tooltips => "Tooltips",
             Page::Toasts => "Toasts",
             Page::ListBox => "List box",
+            Page::Select => "Select",
             Page::Combobox => "Combobox",
             Page::Menus => "Menus",
         }
@@ -185,6 +189,9 @@ struct Lists {
     basket: Selection<u32>,
     chosen_files: Selection<u32>,
     row: Option<u32>,
+    drink: Option<u32>,
+    toppings: Selection<u32>,
+    line: Option<u32>,
 }
 
 impl Default for Lists {
@@ -203,6 +210,9 @@ impl Default for Lists {
             basket: Selection::from_keys([10]),
             chosen_files: Selection::new(),
             row: None,
+            drink: None,
+            toppings: Selection::from_keys([0, 11]),
+            line: Some(4_999),
         }
     }
 }
@@ -354,6 +364,7 @@ impl Gallery {
                         Page::Tooltips => self.tooltips(ui, &mut log),
                         Page::Toasts => self.toasts_page(ui, &mut log),
                         Page::ListBox => self.list_box(ui, &mut log),
+                        Page::Select => self.select(ui, &mut log),
                         Page::Combobox => self.combobox(ui, &mut log),
                         Page::Menus => self.menus(ui, &mut log),
                     }
@@ -1231,7 +1242,7 @@ impl Gallery {
     }
 
     fn list_box(&mut self, ui: &mut Ui, log: &mut Vec<String>) {
-        let Lists { fruits, food, files, rows, fruit, basket, chosen_files, row } = &mut self.lists;
+        let Lists { fruits, food, files, rows, fruit, basket, chosen_files, row, .. } = &mut self.lists;
         let name = |items: &Collection<u32>, k: &u32| items.item(k).map(|i| i.label.clone()).unwrap_or_default();
         let count = |items: &Collection<u32>, s: &Selection<u32>| s.keys_in_order(items, &bisque_ui::core::SelectionConfig::MULTIPLE).count();
         cards(ui, |ui| {
@@ -1265,6 +1276,36 @@ impl Gallery {
         });
     }
 
+    fn select(&mut self, ui: &mut Ui, log: &mut Vec<String>) {
+        let Lists { fruits, food, rows, drink, toppings, line, .. } = &mut self.lists;
+        let popup = crate::theme::popup_frame(ui);
+        let text = |items: &Collection<u32>, k: &Option<u32>| k.as_ref().and_then(|k| items.item(k)).map_or("none".to_owned(), |i| i.label.clone());
+        cards(ui, |ui| {
+            card(ui, "One choice", "Enter, Space or an arrow opens; typing on the closed button chooses. Kiwi is disabled.", |ui| {
+                let s = Select::single("Smoothie", fruits, drink).placeholder("Pick a fruit").rows(28.0, 240.0).frame(popup);
+                if s.show(ui, select_button, option_row).changed.is_some() {
+                    log.push(format!("Smoothie: {}", text(fruits, drink)));
+                }
+            });
+            card(ui, "Several, in sections", "The list stays open; Escape closes it.", |ui| {
+                let s = Select::multiple("Lunch", food, toppings).placeholder("Nothing yet").rows(28.0, 240.0).frame(popup);
+                if s.show(ui, select_button, option_row).changed.is_some() {
+                    let n = toppings.keys_in_order(food, &bisque_ui::core::SelectionConfig::MULTIPLE).count();
+                    log.push(format!("Lunch: {n} selected"));
+                }
+            });
+            card(ui, "Ten thousand options", "Opens on the chosen one.", |ui| {
+                let s = Select::single("Line", rows, line).rows(28.0, 240.0).frame(popup);
+                if s.show(ui, select_button, option_row).changed.is_some() {
+                    log.push(format!("Line: {}", text(rows, line)));
+                }
+            });
+            card(ui, "Disabled", "", |ui| {
+                Select::single("Locked select", fruits, &mut Some(1)).disabled(true).show(ui, select_button, option_row);
+            });
+        });
+    }
+
     fn combobox(&mut self, ui: &mut Ui, log: &mut Vec<String>) {
         // The input's width (egui's default, 280, is wider than a card in a narrow window).
         ui.spacing_mut().text_edit_width = 220.0;
@@ -1291,6 +1332,31 @@ impl Gallery {
             });
         });
     }
+}
+
+/// The button of a select: the choice (cut short if it is long) and a chevron.
+fn select_button(ui: &mut Ui, st: &SelectState) {
+    let v = ui.visuals().clone();
+    let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width().min(240.0), 32.0), Sense::hover());
+    let look = if st.disabled {
+        &v.widgets.noninteractive
+    } else if st.pressed || st.open {
+        &v.widgets.active
+    } else if st.hovered {
+        &v.widgets.hovered
+    } else {
+        &v.widgets.inactive
+    };
+    let color = if st.disabled || st.placeholder { v.weak_text_color() } else { v.text_color() };
+    let p = ui.painter();
+    let stroke = if st.focus_visible { Stroke::new(2.0, v.strong_text_color()) } else { look.bg_stroke };
+    p.rect(rect, 6.0, look.weak_bg_fill, stroke, egui::StrokeKind::Inside);
+    let mut job = egui::text::LayoutJob::simple_singleline(st.text.clone(), egui::TextStyle::Body.resolve(ui.style()), color);
+    job.wrap = egui::text::TextWrapping::truncate_at_width(rect.width() - 40.0);
+    let galley = ui.fonts_mut(|f| f.layout_job(job));
+    p.galley(Pos2::new(rect.left() + 10.0, rect.center().y - galley.size().y / 2.0), galley, color);
+    let c = rect.right_center() - Vec2::new(16.0, 0.0);
+    p.line(vec![c + Vec2::new(-4.0, -2.0), c + Vec2::new(0.0, 2.0), c + Vec2::new(4.0, -2.0)], Stroke::new(1.6, color));
 }
 
 /// One option of a list box: a full-width row, a check when selected, a ring when keys act on it.

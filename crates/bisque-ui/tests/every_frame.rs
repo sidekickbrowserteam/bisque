@@ -792,3 +792,40 @@ fn a_virtualized_grouped_listbox_is_valid_on_every_frame() {
     h.event(Event::AccessKitActionRequest(ActionRequest { action: Action::Click, target_node: node.0, target_tree: node.1, data: None }));
     frames(&mut h, "AT click");
 }
+
+/// Opening and closing: `controls`, the active descendant and focus must point at nodes that are
+/// there, also in the frame egui spends sizing the popup.
+#[test]
+fn a_select_is_valid_on_every_frame() {
+    struct L(bisque_ui::Collection<u32>, Option<u32>);
+    let items = |n: u32| bisque_ui::Collection::new((0..n).map(|i| Item::new(i, format!("Row {i}"))).collect());
+    let mut h = Harness::builder().with_size(egui::vec2(300.0, 260.0)).build_ui_state(
+        |ui, l: &mut L| {
+            let s = bisque_ui::Select::single("Rows", &l.0, &mut l.1).placeholder("None").rows(20.0, 100.0);
+            s.show(ui, |ui, s| drop(ui.label(&s.text)), |ui, i, _| drop(ui.label(&i.label)));
+        },
+        L(items(50), None),
+    );
+    bisque_ui::install(&h.ctx);
+    let frames = |h: &mut Harness<'_, L>, what: &str| {
+        for f in 0..4 {
+            h.step();
+            let problems = bisque_test::Lint::default().check(&h.root().accesskit_node());
+            assert!(problems.is_empty(), "{what}, frame {f}: {:?}", problems.iter().map(ToString::to_string).collect::<Vec<_>>());
+        }
+    };
+    frames(&mut h, "start");
+    for key in [Key::Tab, Key::ArrowDown, Key::End, Key::Enter, Key::Space, Key::Home, Key::Escape, Key::ArrowUp, Key::Tab] {
+        h.key_press(key);
+        frames(&mut h, &format!("{key:?}"));
+    }
+    for action in [Action::Expand, Action::Collapse, Action::Click] {
+        let node = h.get_by_role(Role::ComboBox).accesskit_node().locate();
+        h.event(Event::AccessKitActionRequest(ActionRequest { action, target_node: node.0, target_tree: node.1, data: None }));
+        frames(&mut h, &format!("{action:?}"));
+    }
+    h.state_mut().0 = items(2);
+    frames(&mut h, "fewer options");
+    h.state_mut().0 = items(0);
+    frames(&mut h, "none");
+}

@@ -63,6 +63,19 @@ pub enum Key {
     Escape,
 }
 
+/// Where a list that opens in a popup starts.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Entry {
+    /// On the first selected option, else the first one.
+    SelectedOrFirst,
+    /// On the first selected option, else the last one (Up on a closed select).
+    SelectedOrLast,
+    /// On the first option.
+    First,
+    /// On the last option.
+    Last,
+}
+
 /// What a key or a press did.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Outcome<K> {
@@ -74,11 +87,13 @@ pub struct Outcome<K> {
     pub reveal: bool,
     /// Run this option's action.
     pub action: Option<K>,
+    /// The option pressed or chosen by key, also when that changed nothing (a select closes).
+    pub pressed: Option<K>,
 }
 
 impl<K> Default for Outcome<K> {
     fn default() -> Self {
-        Self { handled: false, changed: false, reveal: false, action: None }
+        Self { handled: false, changed: false, reveal: false, action: None, pressed: None }
     }
 }
 
@@ -134,6 +149,24 @@ impl<K: Clone + Eq + Hash> ListBox<K> {
         }
         let current = self.active.as_ref().and_then(|k| items.index_of(k));
         let to = selected().or(current).or_else(|| navigation::first(items.len(), |i| items.is_disabled(i)));
+        self.set(items, to);
+    }
+
+    /// The list opened in a popup: start afresh at `entry`, whatever was current before.
+    pub fn open(&mut self, props: &Props<'_, K>, selection: &Selection<K>, entry: Entry) {
+        let items = props.items;
+        let off = |i: usize| items.is_disabled(i);
+        let selected = match entry {
+            Entry::SelectedOrFirst | Entry::SelectedOrLast => {
+                selection.keys_in_order(items, &props.selection).filter_map(|k| items.index_of(k)).find(|&i| !off(i))
+            }
+            Entry::First | Entry::Last => None,
+        };
+        let to = selected.or_else(|| match entry {
+            Entry::SelectedOrFirst | Entry::First => navigation::first(items.len(), off),
+            Entry::SelectedOrLast | Entry::Last => navigation::last(items.len(), off),
+        });
+        self.typeahead.reset();
         self.set(items, to);
     }
 
@@ -222,7 +255,7 @@ impl<K: Clone + Eq + Hash> ListBox<K> {
         let Some(i) = found else { return Outcome::default() };
         self.set(items, Some(i));
         let changed = from != Some(i) && selection.focus_moved(items, &props.selection, &items.items()[i].key, false, false);
-        Outcome { handled: true, changed, reveal: true, action: None }
+        Outcome { handled: true, changed, reveal: true, ..Outcome::default() }
     }
 
     /// An option was pressed; `action` is Enter or the second click of a double click.
@@ -238,7 +271,7 @@ impl<K: Clone + Eq + Hash> ListBox<K> {
         if !self.activate(props, key) {
             return Outcome::default();
         }
-        let mut out = Outcome { handled: true, reveal: true, ..Outcome::default() };
+        let mut out = Outcome { handled: true, reveal: true, pressed: Some(key.clone()), ..Outcome::default() };
         if props.selection.mode == SelectionMode::None || (props.actions && action) {
             out.action = Some(key.clone());
         } else {

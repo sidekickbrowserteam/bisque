@@ -2579,11 +2579,11 @@ if let Some(at) = active_at.filter(|_| reveal) {
 if let Some(at) = active_at.filter(|_| false) {
 
 ### listbox: the wheel scrolls the revealed row away
-file: crates/bisque-ui/src/listbox.rs
+file: crates/bisque-ui/src/lib.rs
 --- old
-mem.hold = (mem.hold && !wheel) || reveal;
+*hold = (*hold && !wheel) || reveal;
 --- new
-let _ = wheel; mem.hold = false;
+let _ = (wheel, reveal); *hold = false;
 
 ### listbox: the current row leaves the tree out of view
 file: crates/bisque-ui/src/listbox.rs
@@ -2686,7 +2686,7 @@ file: crates/bisque-ui/src/listbox.rs
 ### listbox: Alt combinations are taken
 file: crates/bisque-ui/src/listbox.rs
 --- old
-                if m.alt {
+                if m.alt && !choose {
 --- new
                 if false {
 
@@ -2750,3 +2750,245 @@ file: crates/bisque-test/src/lint.rs
 is_structural(p.role()) || p.role() == Role::Group) {
 --- new
 is_structural(p.role())) {
+
+## group: phase2-select
+## about: Select (docs/changes/0028)
+## tests: -p bisque-core -p bisque-ui --lib --test select --test listbox --test combobox --test every_frame
+
+### select: Up opens on the first option
+file: crates/bisque-ui/src/select.rs
+--- old
+Key::ArrowUp => Some(Entry::SelectedOrLast),
+--- new
+Key::ArrowUp => Some(Entry::SelectedOrFirst),
+
+### select: Home opens on the chosen option
+file: crates/bisque-ui/src/select.rs
+--- old
+Key::Home if !m.alt => Some(Entry::First),
+--- new
+Key::Home if !m.alt => Some(Entry::SelectedOrFirst),
+
+### select: opening forgets the chosen option
+file: crates/bisque-core/src/listbox.rs
+--- old
+let to = selected.or_else(|| match entry {
+--- new
+let to = selected.filter(|_| false).or_else(|| match entry {
+
+### select: the opening key also chooses
+file: crates/bisque-ui/src/select.rs
+--- old
+                        take_opening_key(&ctx);
+--- new
+
+
+### select: a key that opens is also the list's
+file: crates/bisque-ui/src/select.rs
+--- old
+                if entry.is_some() {
+                    used.push(at);
+--- new
+                if entry.is_some() {
+
+### select: Tab chooses nothing
+file: crates/bisque-ui/src/select.rs
+--- old
+if open && single && tab_pressed(&ctx) {
+--- new
+if false && single && tab_pressed(&ctx) {
+
+### select: multiple selection closes
+file: crates/bisque-ui/src/select.rs
+--- old
+            if list.pressed.is_some() && !keep_open.unwrap_or(!single) {
+--- new
+            if list.pressed.is_some() {
+
+### select: choosing the chosen option leaves it open
+file: crates/bisque-ui/src/select.rs
+--- old
+if list.pressed.is_some() && !keep_open
+--- new
+if list.changed.is_some() && !keep_open
+
+### select: choosing again deselects
+file: crates/bisque-ui/src/select.rs
+--- old
+.disallow_empty(true)
+--- new
+.disallow_empty(false)
+
+### select: Alt+Up ignored
+file: crates/bisque-ui/src/listbox.rs
+--- old
+let choose = popup && *key == Key::ArrowUp && m.alt;
+--- new
+let choose = false;
+
+### select: Escape clears instead of closing
+file: crates/bisque-ui/src/listbox.rs
+--- old
+Key::Escape if !popup => LKey::Escape,
+--- new
+Key::Escape => LKey::Escape,
+
+### select: typing on the closed trigger does nothing
+file: crates/bisque-ui/src/select.rs
+--- old
+Event::Text(t) if !(held.ctrl
+--- new
+Event::Text(t) if false && !(held.ctrl
+
+### select: a shortcut's text is typing
+file: crates/bisque-ui/src/select.rs
+--- old
+Event::Text(t) if !(held.ctrl || held.alt || held.command || held.mac_cmd) => {
+--- new
+Event::Text(t) if !held.alt => {
+
+### select: Space inside a search opens
+file: crates/bisque-ui/src/select.rs
+--- old
+if !m.alt && search.is_searching(now)
+--- new
+if false && search.is_searching(now)
+
+### select: typing replaces a multiple choice
+file: crates/bisque-ui/src/select.rs
+--- old
+let v = if let Value::Single(v) = &mut value { Some(&mut **v) } else { None };
+            let (entry, typed) = closed_keys(&ctx, &mut m.typeahead, items, v);
+--- new
+let mut first = None;
+            let v = if let Value::Single(v) = &mut value { Some(&mut **v) } else { Some(&mut first) };
+            let (entry, typed) = closed_keys(&ctx, &mut m.typeahead, items, v);
+            if let (Value::Multiple(s), Some(k)) = (&mut value, first) {
+                **s = Selection::from_keys([k]);
+            }
+
+### select: hovering doesn't move the current option
+file: crates/bisque-ui/src/listbox.rs
+--- old
+follow_pointer: popup.is_some() && ctx.input
+--- new
+follow_pointer: false && ctx.input
+
+### select: a resting pointer steals the current option
+file: crates/bisque-ui/src/listbox.rs
+--- old
+follow_pointer: popup.is_some() && ctx.input(|i| i.pointer.delta() != Vec2::ZERO)
+--- new
+follow_pointer: popup.is_some()
+
+### select: releasing a drag chooses nothing
+file: crates/bisque-ui/src/listbox.rs
+--- old
+armed: popup.is_some_and(|p| p.armed) &&
+--- new
+armed: false &&
+
+### select: a drag let go outside stays open
+file: crates/bisque-ui/src/select.rs
+--- old
+if !over(response.rect) && !out.rect.is_some_and(over) {
+--- new
+if false && !out.rect.is_some_and(over) {
+
+### select: the opening click closes it again
+file: crates/bisque-ui/src/select.rs
+--- old
+!matches!(p, PointerType::Mouse | PointerType::Pen)
+--- new
+!matches!(p, PointerType::Pen)
+
+### select: opens empty
+file: crates/bisque-ui/src/select.rs
+--- old
+let mut open = m.open && enabled && !items.is_empty();
+--- new
+let mut open = m.open && enabled;
+
+### select: stays open when disabled
+file: crates/bisque-ui/src/select.rs
+--- old
+let mut open = m.open && enabled && !items.is_empty();
+--- new
+let mut open = m.open && !items.is_empty();
+
+### select: comes back open after it was hidden
+file: crates/bisque-ui/src/select.rs
+--- old
+if m.frame + 1 < frame {
+--- new
+if false {
+
+### select: Expand and Collapse ignored
+file: crates/bisque-ui/src/select.rs
+--- old
+let how = how.or_else(|| crate::expand_requested(&ctx, id, open).then_some(PointerType::Virtual));
+--- new
+
+
+### select: no value exposed
+file: crates/bisque-ui/src/select.rs
+--- old
+n.set_value(text.as_str());
+--- new
+
+
+### select: no placeholder exposed
+file: crates/bisque-ui/src/select.rs
+--- old
+n.set_placeholder(placeholder.as_str());
+--- new
+
+
+### select: the popup ignores the room there is
+file: crates/bisque-ui/src/select.rs
+--- old
+let max_height = max_height.min(room).max(row_height);
+--- new
+let _ = room; let max_height = max_height.max(row_height);
+
+### select: the popup is as wide as its text
+file: crates/bisque-ui/src/select.rs
+--- old
+ui.set_width(popup_width);
+--- new
+let _ = popup_width; ui.set_width(40.0);
+
+### select: in a toolbar its list is an item
+file: crates/bisque-ui/src/select.rs
+--- old
+        crate::rove::suspend(&ctx);
+--- new
+
+
+### select: keys before the list has focus are lost
+file: crates/bisque-ui/src/listbox.rs
+--- old
+let keyed = focused || popup.is_some_and(|p| p.home);
+--- new
+let keyed = focused;
+
+### select: the list never takes focus
+file: crates/bisque-ui/src/listbox.rs
+--- old
+if popup.is_some_and(|p| p.home) && !focused && ui.is_visible() {
+--- new
+if false {
+
+### select: keys after a choice reach the closing list
+file: crates/bisque-ui/src/listbox.rs
+--- old
+if popup && props.selection.mode == SelectionMode::Single {
+--- new
+if false {
+
+### combobox: the wheel scrolls the highlighted option away
+file: crates/bisque-ui/src/combobox.rs
+--- old
+crate::hold_scroll(&ctx, &mut mem.hold, scroll_to.is_some());
+--- new
+

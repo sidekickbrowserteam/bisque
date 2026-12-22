@@ -343,6 +343,7 @@ Run by the user. Results go to `target/probe-report.txt`.
 | P25 | A ContextMenu: focus its target through UIA, Shift+F10 opens a UIA Menu on its first item | platform |
 | P26 | A Menubar: UIA MenuBar (`menubar`) of MenuItems that Expand() into Menus | Core-AAM menubar |
 | P27 | A multiple ListBox: UIA List (`listbox`), CanSelectMultiple; ListItems with AddToSelection, RemoveFromSelection, SetFocus | Core-AAM listbox |
+| P28 | A Select: UIA ComboBox with its value; Expand() opens a List with focus on its first option; Select() on an option chooses and closes | Core-AAM combobox |
 | P21 | A toast: Group "Notifications" > Window "Welcome back" (`dialog`); Invoke on its action closes it, the region goes | Core-AAM region, dialog |
 
 ## Phase 2, group 1: ToggleButton, Switch, Link, RadioGroup (0015)
@@ -1052,3 +1053,43 @@ Tests: `crates/bisque-ui/tests/listbox.rs`, `crates/bisque-core/src/listbox/test
 | LT13 | Lint: options may sit in a group, only inside a listbox | ARIA 1.2 | `options_may_sit_in_a_group_but_only_inside_a_listbox` |
 
 Planted bugs: groups `phase2-listbox` (40) and `phase2-listbox-lint` (1).
+
+## Phase 2, group 6, step 2: Select (0028)
+
+Tests: `crates/bisque-ui/tests/select.rs`; snapshots `sr_*` and `tree_*` in `tests/snapshots/`.
+
+| ID | What | Source | Test |
+|---|---|---|---|
+| SE1 | Combobox role, value, haspopup, expanded, controls; the tree | APG | `apg_the_trigger_is_a_combobox_with_its_value_and_its_list` |
+| SE2 | Placeholder; a value that isn't an option | RS | `react_aria_the_placeholder_shows_until_something_is_chosen` |
+| SE3 | Disabled or empty: never opens, closes if it was open | RS | `a_disabled_or_empty_select_never_opens` |
+| SE4 | Every key that opens it, where it starts, Escape back | APG, RS | `apg_keys_on_the_closed_trigger_open_the_list` |
+| SE5 | Enter, Space, Alt+Up choose and close | APG | `apg_enter_space_and_alt_up_choose_and_close` |
+| SE6 | Choosing the chosen option closes | RS | `choosing_the_chosen_option_again_closes_and_keeps_it` |
+| SE7 | Tab and Shift+Tab choose and move on | APG | `apg_tab_chooses_the_current_option_and_moves_on` |
+| SE8 | Typing on the closed trigger | RS | `react_aria_typing_on_the_closed_trigger_chooses_without_opening` |
+| SE9 | Space inside a search | RS | `space_inside_a_search_does_not_open` |
+| SE10 | Typing in the open list | APG | `typing_in_the_open_list_moves_and_chooses_only_with_enter` |
+| SE11 | Keys in the frame that opens it | egui | `keys_in_the_very_frame_that_opens_it_are_not_lost`, `a_key_pressed_and_released_in_one_frame_only_opens_it`, `keys_after_a_choice_in_the_same_frame_do_not_change_it` |
+| SE12 | Held keys act once | egui | `holding_a_key_opens_or_chooses_once` |
+| SE13 | Unused keys reach the app | RS | `keys_the_select_does_not_use_reach_the_app` |
+| SE14 | Click opens on the way down, click chooses; keys right after | Base UI | `a_click_opens_and_a_click_chooses`, `keys_work_right_after_a_click_opened_it` |
+| SE15 | Press, drag, release: chooses, stays on a disabled option, cancels outside | Base UI | `base_ui_press_drag_and_release_on_an_option_chooses_it` |
+| SE16 | A press on the open trigger, or outside, closes | Base UI | `a_press_on_the_open_trigger_closes_and_one_outside_too` |
+| SE17 | Hovering moves the current option, a resting pointer doesn't | Base UI | `hovering_moves_the_current_option_but_a_resting_pointer_does_not` |
+| SE18 | Touch | RS | `touch_opens_and_chooses_with_taps` |
+| SE19 | Multiple selection; `keep_open` | RS | `react_aria_multiple_selection_stays_open_and_joins_the_labels`, `react_aria_keep_open_overrides_both_ways` |
+| SE20 | Screen readers open, choose, close | UIA | `a_screen_reader_can_open_choose_and_close` |
+| SE21 | Heard | APG, ARIA-AT | `apg_select_session` |
+| SE22 | As wide as the trigger; flips, shrinks to the room | Floating UI | `the_popup_is_as_wide_as_the_trigger_and_fits_the_window` |
+| SE23 | 10,000 options: opens with the chosen one in view; under 8 ms a frame | ours | `a_long_list_opens_with_the_chosen_option_in_view`, `a_ten_thousand_option_select_stays_fast_open_and_closed` |
+| SE24 | It disappears, or its options change, while open | RS | `a_select_that_disappears_while_open_leaves_nothing_behind`, `options_that_change_while_open_keep_the_list_usable` |
+| SE25 | In a dialog, in a toolbar | Base UI | `base_ui_in_a_dialog_escape_closes_the_list_first`, `in_a_toolbar_it_is_one_item` |
+| SE26 | Random keys match a model; focus is never lost | ours | `random_keys_match_the_model` |
+| SE27 | A storm of every input leaves nothing open | ours | `a_storm_of_input_keeps_the_tree_valid_and_leaves_nothing_open` |
+| SE28 | Every frame is a valid tree | 0014 | `a_select_is_valid_on_every_frame` |
+| SE29 | How it was chosen; the gallery page | RS | `how_it_was_chosen_is_reported`, `the_select_page_opens_chooses_and_types` |
+| LB39 | Core: where a popup's list starts; choosing again is reported | APG | `opening_starts_at_the_selection_or_the_asked_end`, `choosing_the_selected_option_again_is_reported_though_nothing_changed` |
+| C30 | Combobox: an arrow key right after the wheel keeps the option in view | egui | `an_arrow_key_right_after_the_wheel_keeps_the_option_in_view` |
+
+Planted bugs: group `phase2-select` (33).

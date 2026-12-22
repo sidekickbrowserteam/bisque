@@ -30,6 +30,7 @@ pub mod position;
 pub mod press;
 pub mod radio;
 pub(crate) mod rove;
+pub mod select;
 pub mod separator;
 pub mod slider;
 pub mod tabs;
@@ -62,6 +63,7 @@ pub use meter::{Meter, MeterState, ProgressBar};
 pub use numberfield::{NumberField, NumberFieldOutput, NumberFieldState, Parts as NumberFieldParts, StepperState};
 pub use overlay::{Overlay, OverlayOutput, OverlayState};
 pub use radio::{Orientation, RadioGroup, RadioGroupOutput, RadioState};
+pub use select::{Select, SelectOutput, SelectState};
 pub use separator::Separator;
 pub use slider::{Slider, SliderOutput, SliderState, ThumbState};
 pub use tabs::{TabList, TabState, Tabs, TabsOutput};
@@ -84,6 +86,17 @@ pub(crate) fn expand_requested(ctx: &egui::Context, id: egui::Id, open: bool) ->
         at.collapse
     } else {
         at.expand
+    }
+}
+
+/// The keyboard chose what is in view (`reveal`): what is left of an earlier wheel turn, which
+/// egui spreads over some frames, must not scroll it away again. A new turn may. Call every frame
+/// before the scroll area; `hold` is remembered between frames.
+pub(crate) fn hold_scroll(ctx: &egui::Context, hold: &mut bool, reveal: bool) {
+    let wheel = ctx.input(|i| i.events.iter().any(|e| matches!(e, egui::Event::MouseWheel { .. })));
+    *hold = (*hold && !wheel) || reveal;
+    if *hold {
+        *hold = ctx.input_mut(|i| std::mem::take(&mut i.smooth_scroll_delta)) != egui::Vec2::ZERO;
     }
 }
 

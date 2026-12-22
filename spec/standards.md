@@ -102,6 +102,19 @@ it. Test IDs are rows in `spec/test-matrix.md`.
 | Disabled options stay in the tree and can't become current | ⚠️ the APG lets them take focus; React Aria and Radix skip them | LB1, LB5 |
 | No controls inside options | ➖ app: options are read by their label only | — |
 
+## APG: Select-only combobox (Select)
+
+| Requirement | Status | Tests |
+|---|---|---|
+| `role=combobox`, named, with its value; `aria-haspopup=listbox`, `aria-expanded` | ✅ | SE1, P28 |
+| `aria-controls` on the trigger | ⚠️ only while open (never points at a missing node) | SE1, SE28 |
+| Focus stays on the combobox, `aria-activedescendant` there | ⚠️ focus moves to the listbox, which has the active descendant (Base UI, Radix and React Aria move it too) | SE4 |
+| Closed: Down, Alt+Down, Up, Enter, Space, Home, End open | ✅ Up without a value starts at the last option (React Aria), not the first | SE4 |
+| Closed: printable characters | ⚠️ choose without opening, as native selects and React Aria; the APG opens | SE8 |
+| Open: Enter, Space, Alt+Up and Tab choose; Escape doesn't | ✅ | SE4, SE5, SE7 |
+| Page Up / Page Down | ✅ by the options in view (the APG's example: 10) | LB14 |
+| An assistive technology can open, choose and close | ✅ | SE20, P28 |
+
 ## APG: Menu Button
 
 | Requirement | Status | Tests |
