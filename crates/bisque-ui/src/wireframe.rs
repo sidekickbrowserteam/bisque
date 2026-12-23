@@ -42,6 +42,14 @@ pub fn fill(ui: &Ui, hovered: bool, pressed: bool, disabled: bool) -> Color32 {
     }
 }
 
+/// Points a distance in from where a line of `rect` starts and ends, and how text starts there.
+fn ends(ui: &Ui, rect: Rect) -> (impl Fn(f32) -> egui::Pos2, impl Fn(f32) -> egui::Pos2, Align2) {
+    let rtl = crate::locale(ui.ctx()).is_rtl();
+    let (left, right) = (move |d: f32| rect.left_center() + egui::vec2(d, 0.0), move |d: f32| rect.right_center() - egui::vec2(d, 0.0));
+    let side = move |d: f32, at_right: bool| if at_right { right(d) } else { left(d) };
+    (move |d| side(d, rtl), move |d| side(d, !rtl), if rtl { Align2::RIGHT_CENTER } else { Align2::LEFT_CENTER })
+}
+
 impl Wireframe {
     /// A scroll bar, for [`crate::ScrollArea::show`].
     pub fn scroll_bar(ui: &Ui, bar: &crate::ScrollBar) {
@@ -100,14 +108,16 @@ impl<K> ComboboxLook<K> for Wireframe {
             v.text_color()
         };
         let font = FontId::proportional(14.0);
-        painter.text(rect.left_center() + egui::vec2(8.0, 0.0), Align2::LEFT_CENTER, &item.label, font, color);
+        let (start, end, align) = ends(ui, rect);
+        painter.text(start(8.0), align, &item.label, font, color);
         if s.selected {
-            painter.circle_filled(rect.right_center() - egui::vec2(12.0, 0.0), 3.0, color);
+            painter.circle_filled(end(12.0), 3.0, color);
         }
     }
 
     fn empty(&mut self, ui: &Ui, rect: Rect, text: &str) {
         let color = ui.visuals().weak_text_color();
-        ui.painter().text(rect.left_center() + egui::vec2(8.0, 0.0), Align2::LEFT_CENTER, text, FontId::proportional(14.0), color);
+        let (start, _, align) = ends(ui, rect);
+        ui.painter().text(start(8.0), align, text, FontId::proportional(14.0), color);
     }
 }

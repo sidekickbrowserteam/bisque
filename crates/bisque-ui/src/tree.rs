@@ -138,6 +138,8 @@ struct Pass<K> {
 
 struct Env<'e, K: Clone + Eq + Hash> {
     ctx: Context,
+    /// The app's, for what it draws in a row; rows themselves have none between them.
+    spacing: Vec2,
     id: Id,
     data: &'e TreeData<K>,
     visible: Arc<Visible<K>>,
@@ -203,7 +205,7 @@ where
 
     /// Lay out every node that shows with `content`.
     pub fn show(self, ui: &mut Ui, mut content: impl FnMut(&mut Ui, &Item<K>, &mut TreeRow<'_>)) -> TreeOutput<K> {
-        self.run(ui, |ui, env, pass, mem, reveal| {
+        self.run(ui, false, |ui, env, pass, mem, reveal| {
             for row in 0..env.visible.nodes.len() {
                 node(ui, env, pass, row, None, &mut content);
             }
@@ -217,7 +219,7 @@ where
     /// Lay out rows `row_height` high in a scroll area at most `max_height` high, only those in
     /// view, for large trees.
     pub fn show_rows(self, ui: &mut Ui, row_height: f32, max_height: f32, mut content: impl FnMut(&mut Ui, &Item<K>, &mut TreeRow<'_>)) -> TreeOutput<K> {
-        self.run(ui, |ui, env, pass, mem, reveal| {
+        self.run(ui, true, |ui, env, pass, mem, reveal| {
             let count = env.visible.nodes.len();
             let row_height = row_height.max(1.0);
             let width = ui.available_width();
@@ -251,7 +253,7 @@ where
         })
     }
 
-    fn run(self, ui: &mut Ui, layout: impl FnOnce(&mut Ui, &Env<'_, K>, &mut Pass<K>, &mut Mem<K>, bool)) -> TreeOutput<K> {
+    fn run(self, ui: &mut Ui, stacked: bool, layout: impl FnOnce(&mut Ui, &Env<'_, K>, &mut Pass<K>, &mut Mem<K>, bool)) -> TreeOutput<K> {
         let Tree { label, data, expanded, mut value, behavior, disallow_empty, actions, disabled } = self;
         let ctx = ui.ctx().clone();
         let id = crate::control::stable_id(ui, ("bisque::tree", &label));
@@ -279,6 +281,9 @@ where
         let mut how = PointerType::Keyboard;
         let mut keep_focus = false;
         let mut builder = UiBuilder::new().scope_id(id).sense(sense);
+        if stacked {
+            builder = builder.layout(crate::column(&ctx));
+        }
         if disabled {
             builder = builder.disabled();
         }
@@ -318,6 +323,7 @@ where
 
             let env = Env {
                 ctx: ctx.clone(),
+                spacing: ui.spacing().item_spacing,
                 id,
                 data,
                 visible: mem.tree.visible().clone(),
@@ -595,6 +601,7 @@ fn node<K>(
     }
     let shown = ui.scope_builder(builder, |ui| {
         ui.style_mut().interaction.selectable_labels = false;
+        ui.spacing_mut().item_spacing = env.spacing;
         if let Some(rect) = rect {
             ui.set_min_size(rect.size());
         }

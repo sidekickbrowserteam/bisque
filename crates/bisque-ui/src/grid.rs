@@ -205,6 +205,8 @@ struct Pass<K> {
 
 struct Env<'e, K: Clone + Eq + Hash> {
     ctx: Context,
+    /// The app's, for what it draws in a cell.
+    spacing: Vec2,
     id: Id,
     columns: &'e [Column],
     rows: &'e Collection<K>,
@@ -370,7 +372,7 @@ where
         let mut sorts = Vec::new();
         let mut how = PointerType::Keyboard;
         let mut keep_focus = false;
-        let mut builder = UiBuilder::new().scope_id(id).sense(sense);
+        let mut builder = UiBuilder::new().scope_id(id).sense(sense).layout(crate::column(&ctx));
         if disabled {
             builder = builder.disabled();
         }
@@ -442,7 +444,10 @@ where
             }
 
             // Columns: those with a width have it, the others share the rest.
-            let width = ui.available_width();
+            // A scroll bar that takes room (egui's solid ones) takes it from the columns.
+            let height = max_height.min(rows.len() as f32 * row_height).max(row_height);
+            let bar = if rows.len() as f32 * row_height > height + 0.5 { ui.spacing().scroll.allocated_width() } else { 0.0 };
+            let width = (ui.available_width() - bar).max(1.0);
             let given: f32 = columns.iter().filter_map(|c| c.width).sum();
             let open = columns.iter().filter(|c| c.width.is_none()).count();
             let share = ((width - given) / open.max(1) as f32).max(MIN_WIDTH);
@@ -454,6 +459,7 @@ where
 
             let env = Env {
                 ctx: ctx.clone(),
+                spacing: ui.spacing().item_spacing,
                 id,
                 columns,
                 rows,
@@ -501,7 +507,6 @@ where
             });
 
             let scrolls_x = content > width + 0.5;
-            let height = max_height.min(rows.len() as f32 * row_height).max(row_height);
             mem.page = ((height / row_height) as usize).max(1);
             // Its own height: egui would shrink it to what is left of the window or line here.
             let mut area = ScrollArea::new([scrolls_x, true]).id_salt("bisque::rows").max_height(height).auto_shrink([false, true]).min_scrolled_height(height);
@@ -772,7 +777,7 @@ fn controls<K: Clone + Eq + Hash>(ui: &mut Ui, env: &Env<'_, K>, pass: &mut Pass
 }
 
 #[allow(clippy::too_many_arguments)]
-fn cell_ui(ui: &mut Ui, id: Id, parent: Id, rect: Rect, sense: Sense, disabled: bool, rtl: bool, add: impl FnOnce(&mut Ui)) {
+fn cell_ui(ui: &mut Ui, id: Id, parent: Id, rect: Rect, sense: Sense, disabled: bool, rtl: bool, spacing: Vec2, add: impl FnOnce(&mut Ui)) {
     let center = egui::Align::Center;
     let layout = if rtl { egui::Layout::right_to_left(center) } else { egui::Layout::left_to_right(center) };
     let mut builder = UiBuilder::new().scope_id(id).sense(sense).accessibility_parent(parent).max_rect(rect).layout(layout);
@@ -782,6 +787,7 @@ fn cell_ui(ui: &mut Ui, id: Id, parent: Id, rect: Rect, sense: Sense, disabled: 
     ui.scope_builder(builder, |ui| {
         ui.set_min_size(rect.size());
         ui.set_clip_rect(ui.clip_rect().intersect(rect));
+        ui.spacing_mut().item_spacing = spacing;
         ui.style_mut().interaction.selectable_labels = false;
         add(ui);
     });
@@ -834,7 +840,7 @@ where
                 editing: [&env.entered, &env.left].iter().any(|c| c.as_ref().is_some_and(|c| c.column == column && c.row.as_ref() == Some(&item.key))),
                 editable: false,
             };
-            cell_ui(ui, id, row_id, place, Sense::CLICK, disabled, env.rtl, |ui| {
+            cell_ui(ui, id, row_id, place, Sense::CLICK, disabled, env.rtl, env.spacing, |ui| {
                 // A press on a control in it is the control's, but not a screen reader's click.
                 let at_click = ctx.input(|i| i.has_accesskit_action_request(id, accesskit::Action::Click));
                 let press = crate::press::drive(&ui.response(), PressConfig::BUTTON.disabled(disabled || (env.on_control && !at_click)));
@@ -904,7 +910,7 @@ where
     let is_active = env.is_active(None, column);
     let label = env.columns[column].label.as_str();
     let sense = if sortable { Sense::CLICK } else { Sense::hover() };
-    cell_ui(ui, id, row, rect, sense, env.disabled, env.rtl, |ui| {
+    cell_ui(ui, id, row, rect, sense, env.disabled, env.rtl, env.spacing, |ui| {
         let response = ui.response();
         let press = crate::press::drive(&response, PressConfig::BUTTON.disabled(env.disabled || !sortable));
         if let Some(how) = press.activated {

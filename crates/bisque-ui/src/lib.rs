@@ -126,3 +126,9 @@ pub(crate) fn write_expanded(n: &mut egui::accesskit::Node, open: bool, enabled:
 pub(crate) fn bounds(rect: egui::Rect) -> egui::accesskit::Rect {
     egui::accesskit::Rect { x0: rect.min.x.into(), y0: rect.min.y.into(), x1: rect.max.x.into(), y1: rect.max.y.into() }
 }
+
+/// One thing below the other, from the side text starts at: for parts that belong together, in
+/// whatever layout they are used (in a line, a header would end up beside its rows).
+pub(crate) fn column(ctx: &egui::Context) -> egui::Layout {
+    egui::Layout::top_down(if locale(ctx).is_rtl() { egui::Align::Max } else { egui::Align::Min })
+}

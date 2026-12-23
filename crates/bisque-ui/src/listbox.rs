@@ -153,6 +153,8 @@ struct Pass<K> {
 /// What every option needs to know.
 struct Env<'e, K: Eq + Hash> {
     ctx: Context,
+    /// The app's, for what it draws in a row; rows themselves have none between them.
+    spacing: Vec2,
     id: Id,
     items: &'e Collection<K>,
     config: SelectionConfig,
@@ -257,7 +259,7 @@ where
 
     /// Lay out every option with `content`, in the current layout.
     pub fn show(self, ui: &mut Ui, mut content: impl FnMut(&mut Ui, &Item<K>, &ListOptionState)) -> ListBoxOutput<K> {
-        self.run(ui, |ui, env, mem, reveal, heading| {
+        self.run(ui, false, |ui, env, mem, reveal, heading| {
             let mut pass = Pass { pressed: None, at_focus: None, hovered: None, active_rect: None, in_view: 0 };
             let items = env.items;
             if items.sections().is_empty() {
@@ -289,7 +291,7 @@ where
     /// the space there is. Only the rows in view are laid out and exposed; each still says where
     /// it is ("5 of 10000").
     pub fn show_rows(self, ui: &mut Ui, row_height: f32, max_height: f32, mut content: impl FnMut(&mut Ui, &Item<K>, &ListOptionState)) -> ListBoxOutput<K> {
-        self.run(ui, |ui, env, mem, reveal, heading| {
+        self.run(ui, true, |ui, env, mem, reveal, heading| {
             let mut pass = Pass { pressed: None, at_focus: None, hovered: None, active_rect: None, in_view: 0 };
             let items = env.items;
             let rows = Rows::new(items.sections(), items.len());
@@ -357,7 +359,12 @@ where
         })
     }
 
-    fn run(self, ui: &mut Ui, layout: impl FnOnce(&mut Ui, &Env<'_, K>, &mut Mem<K>, bool, &mut Option<Heading<'a>>) -> Pass<K>) -> ListBoxOutput<K> {
+    fn run(
+        self,
+        ui: &mut Ui,
+        stacked: bool,
+        layout: impl FnOnce(&mut Ui, &Env<'_, K>, &mut Mem<K>, bool, &mut Option<Heading<'a>>) -> Pass<K>,
+    ) -> ListBoxOutput<K> {
         let ListBox { label, items, mut value, behavior, disallow_empty, actions, wrap, disabled, orientation, mut heading, popup } = self;
         let ctx = ui.ctx().clone();
         let id = crate::control::stable_id(ui, ("bisque::listbox", &label));
@@ -382,6 +389,9 @@ where
         let mut chosen = None;
         let mut keep_focus = false;
         let mut builder = UiBuilder::new().scope_id(id).sense(sense);
+        if stacked {
+            builder = builder.layout(crate::column(&ctx));
+        }
         if disabled {
             builder = builder.disabled();
         }
@@ -442,6 +452,7 @@ where
 
             let env = Env {
                 ctx: ctx.clone(),
+                spacing: ui.spacing().item_spacing,
                 id,
                 items,
                 config,
@@ -665,6 +676,7 @@ where
     }
     let shown = ui.scope_builder(builder, |ui| {
         ui.style_mut().interaction.selectable_labels = false;
+        ui.spacing_mut().item_spacing = env.spacing;
         if let Some(rect) = rect {
             ui.set_min_size(rect.size());
         }
@@ -743,6 +755,7 @@ fn draw_heading<K: Eq + Hash>(ui: &mut Ui, env: &Env<'_, K>, n: usize, title: &s
     let id = env.id.with(("bisque::heading", n));
     ui.scope_builder(UiBuilder::new().scope_id(id).sense(Sense::hover()), |ui| {
         crate::a11y(&env.ctx, id, |node| node.set_hidden());
+        ui.spacing_mut().item_spacing = env.spacing;
         match heading {
             Some(draw) => draw(ui, title),
             None if in_row => {

@@ -224,7 +224,7 @@ fn run_menu<R>(ctx: &Context, id: Id, m: &mut Mem, open: &mut bool, spec: Spec<'
     let mut child_open = false;
     let out = overlay.show(ctx, |ui, state| {
         side = state.side;
-        ui.style_mut().spacing.item_spacing = Vec2::ZERO;
+        let spacing = std::mem::take(&mut ui.spacing_mut().item_spacing);
         let now = ctx.input(|i| i.time);
         let prev = rove::previous(ctx, scope);
         let focus_in_menu = rove::focused_in(ctx, &prev);
@@ -241,6 +241,7 @@ fn run_menu<R>(ctx: &Context, id: Id, m: &mut Mem, open: &mut bool, spec: Spec<'
         rove::push_focused_only(ctx, scope, Orientation::Vertical);
         let mut parts = MenuParts {
             ctx: ctx.clone(),
+            spacing,
             labels: Vec::new(),
             close: false,
             keep_open: spec.keep_open,
@@ -865,6 +866,8 @@ fn typeahead(ctx: &Context, t: &mut Typeahead, now: f64, from: Option<usize>, pr
 /// Adds items to a menu.
 pub struct MenuParts {
     ctx: Context,
+    /// The app's, for what it draws in an item; items have none between them.
+    spacing: Vec2,
     labels: Vec<String>,
     close: bool,
     keep_open: bool,
@@ -1121,6 +1124,11 @@ impl MenuParts {
             disabled: c.disabled,
             checked,
             expanded,
+        };
+        let spacing = self.spacing;
+        let content = |ui: &mut Ui, state: &MenuItemState| {
+            ui.spacing_mut().item_spacing = spacing;
+            content(ui, state)
         };
         let shown = crate::control::show_with_id(ui, id, disabled, true, PressConfig::BUTTON, state, content);
         let response = shown.response;

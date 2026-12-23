@@ -1298,7 +1298,7 @@ Planted bugs: group `phase2-grid` (63).
 | CH12 | Other widgets keep their state when chips come and go | egui | `chips_that_come_and_go_change_no_other_state` |
 | CH13 | Several keys in one slow frame | browsers | `several_keys_in_one_slow_frame_all_count` |
 
-Planted bugs: group `phase2-tags` (66).
+Planted bugs: group `phase2-tags` (65).
 
 ## Heights of lists (0037)
 
@@ -1316,3 +1316,21 @@ Planted bugs: group `list-heights` (3).
 | SL2 | A section's heading is nearer to its own options, in ListBox, Select and Combobox | user report | `a_heading_is_nearer_to_its_own_options`, `a_default_heading_stands_next_to_its_own_options` |
 
 Planted bugs: group `steady-look` (4).
+
+## Layout of the library (0039)
+
+31 plain components, each in 6 places: alone, 120 points wide, right-to-left, in a line, in a scroll area, with scroll bars that take room.
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| LY1 | The first frame shown is already right | BU (hidden until placed) | `nothing_jumps_after_the_first_frame` |
+| LY2 | Focus, keys, hover, press and choice move nothing, on any frame | ours, user report | `no_state_moves_anything` |
+| LY3 | A component stays in the width it has | egui, RA (`clientWidth`) | `nothing_sticks_out_of_its_room` |
+| LY4 | Item content has the app's spacing, not the list's | ours | `content_keeps_the_apps_spacing` |
+| LY5 | A popup is as wide as its field, starts where it starts, is in the window, doesn't jump | BU, Radix, RAC | `popups_line_up_and_do_not_jump` |
+| LY6 | Right-to-left field: trigger left, text right | CSS logical properties | `a_field_is_mirrored_in_right_to_left` |
+| LY7 | In a wrapping line, a field wraps before it shrinks | CSS inline layout | `a_field_wraps_before_it_shrinks` |
+| LY8 | Popover, dialog and tooltip from each corner: in the window, no jump | FU | `overlays_do_not_jump_and_stay_in_the_window` |
+| LY9 | Chips stay above their input in a line | ours | `chips_stay_above_the_input_in_a_line` |
+
+Planted bugs: group `layout` (11).

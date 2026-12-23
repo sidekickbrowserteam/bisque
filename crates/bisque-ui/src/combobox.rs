@@ -76,11 +76,11 @@ pub struct OptionState {
 /// How a combobox is sized and painted. Implement this to give a combobox its look;
 /// [`crate::wireframe::Wireframe`] is a bare outline look for demos and debugging.
 pub trait ComboboxLook<K> {
-    /// The size of the input including the trigger.
+    /// The size of the input including the trigger. It is narrower where there is less room.
     fn size(&self, ui: &Ui) -> Vec2 {
         Vec2::new(ui.spacing().text_edit_width, ui.spacing().interact_size.y + 6.0)
     }
-    /// Width of the trigger at the right end of the input.
+    /// Width of the trigger at the end of the input (the left in right-to-left layouts).
     fn trigger_width(&self, ui: &Ui) -> f32 {
         ui.spacing().interact_size.y + 6.0
     }
@@ -107,8 +107,12 @@ pub trait ComboboxLook<K> {
     /// Paint a section's heading (default: its title, weak). It is as high as an option.
     fn heading(&mut self, ui: &Ui, rect: Rect, title: &str) {
         // Low in its row: nearer to its own options than to those before.
-        let at = rect.left_bottom() + Vec2::new(self.text_margin().x, -3.0);
-        ui.painter().text(at, egui::Align2::LEFT_BOTTOM, title, egui::TextStyle::Small.resolve(ui.style()), ui.visuals().weak_text_color());
+        let (x, align) = if crate::locale(ui.ctx()).is_rtl() {
+            (rect.right() - self.text_margin().x, egui::Align2::RIGHT_BOTTOM)
+        } else {
+            (rect.left() + self.text_margin().x, egui::Align2::LEFT_BOTTOM)
+        };
+        ui.painter().text(egui::pos2(x, rect.bottom() - 3.0), align, title, egui::TextStyle::Small.resolve(ui.style()), ui.visuals().weak_text_color());
     }
     /// Paint what shows when nothing matches; `text` is the locale's "No results." string.
     fn empty(&mut self, ui: &Ui, rect: Rect, text: &str);
@@ -189,6 +193,9 @@ pub(crate) struct TextOutput {
 
 /// Rows of one section (or of none), and where they go.
 type Run = (Option<usize>, Vec<(Row, Rect)>);
+
+/// The least an input shrinks to in a narrow place.
+const MIN_WIDTH: f32 = 64.0;
 
 const MULTIPLE: SelectionConfig = SelectionConfig::MULTIPLE;
 
@@ -311,7 +318,16 @@ where
         self.run(ui, look).0
     }
 
-    pub(crate) fn run(mut self, ui: &mut Ui, look: &mut impl ComboboxLook<K>) -> (ComboboxOutput<K>, TextOutput) {
+    pub(crate) fn run(self, ui: &mut Ui, look: &mut impl ComboboxLook<K>) -> (ComboboxOutput<K>, TextOutput) {
+        if self.chips.is_none() {
+            return self.lay_out(ui, look);
+        }
+        // The chips are above the input, also in a line. As one widget for the app's `Ui`, so egui
+        // numbers what comes after it the same with chips and without.
+        ui.with_layout(crate::column(ui.ctx()), |ui| self.lay_out(ui, look)).inner
+    }
+
+    fn lay_out(mut self, ui: &mut Ui, look: &mut impl ComboboxLook<K>) -> (ComboboxOutput<K>, TextOutput) {
         let ctx = ui.ctx().clone();
         let id = match self.id_salt {
             Some(salt) => ui.make_persistent_id(("bisque::combobox", salt)),
@@ -344,9 +360,6 @@ where
                 unchosen = out.0.removed;
                 chips = ChipsShown { group: out.0.response.id, keys: tags.items().iter().map(|t| t.key.clone()).collect(), rect: out.0.response.rect };
                 leave = out.1;
-            } else {
-                // egui numbers the widgets after this one: the same with chips and without.
-                ui.skip_ahead_auto_ids(1);
             }
         }
         // A press on the chips is one on the field: the input has the focus, and an open list
@@ -487,13 +500,23 @@ where
             }
         }
 
-        // Layout: one rect for the whole control, the trigger at its right end.
-        let (rect, _) = ui.allocate_exact_size(look.size(ui), Sense::hover());
+        // Layout: one rect for the whole control, the trigger at its end. A field gets narrower
+        // before it sticks out, as egui's own do; in a line that wraps, the room is a whole line.
+        let mut size = look.size(ui);
+        size.x = size.x.min(ui.available_width().max(MIN_WIDTH));
+        let (rect, _) = ui.allocate_exact_size(size, Sense::hover());
         let hovered = !disabled && ui.rect_contains_pointer(rect);
         // Free text has no trigger: its list is only a help while typing.
         let trigger_width = if free_text { 0.0 } else { look.trigger_width(ui) };
-        let trigger_rect = Rect::from_min_max(egui::pos2(rect.max.x - trigger_width, rect.min.y), rect.max);
-        let text_rect = Rect::from_min_max(rect.min, egui::pos2(trigger_rect.min.x, rect.max.y)).shrink2(look.text_margin());
+        let rtl = locale.is_rtl();
+        let (trigger_rect, text_rect) = if rtl {
+            let (trigger, text) = rect.split_left_right_at_x(rect.min.x + trigger_width);
+            (trigger, text)
+        } else {
+            let (text, trigger) = rect.split_left_right_at_x(rect.max.x - trigger_width);
+            (trigger, text)
+        };
+        let text_rect = text_rect.shrink2(look.text_margin());
 
         look.input(
             ui,
@@ -516,6 +539,7 @@ where
             .frame(Frame::NONE)
             .return_key(None::<KeyboardShortcut>)
             .desired_width(text_rect.width())
+            .align(if rtl { egui::Align2::RIGHT_CENTER } else { egui::Align2::LEFT_CENTER })
             .interactive(!disabled)
             .event_filter(EventFilter {
                 horizontal_arrows: true,

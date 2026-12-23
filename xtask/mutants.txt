@@ -5145,13 +5145,6 @@ file: crates/bisque-ui/src/tag_group.rs
     crate::a11y(ctx, id, |n| {
         n.set_role(accesskit::Role::GridCell);
 
-### tags: no chips shift the widgets after them
-file: crates/bisque-ui/src/combobox.rs
---- old
-                ui.skip_ahead_auto_ids(1);
---- new
-
-
 ### tags: a press on the chips takes the focus away
 file: crates/bisque-ui/src/combobox.rs
 --- old
@@ -5270,9 +5263,9 @@ None if false && in_row => {
 ### look: a combobox's heading stands in the middle of its row
 file: crates/bisque-ui/src/combobox.rs
 --- old
-egui::Align2::LEFT_BOTTOM, title,
+(rect.left() + self.text_margin().x, egui::Align2::LEFT_BOTTOM)
 --- new
-egui::Align2::LEFT_TOP, title,
+(rect.left() + self.text_margin().x, egui::Align2::LEFT_TOP)
 
 ### look: a border on focus moves what comes after
 file: crates/bisque-gallery/src/lib.rs
@@ -5287,3 +5280,87 @@ file: crates/bisque-gallery/src/lib.rs
 ui.spacing_mut().item_spacing.y = 0.0;
 --- new
 let _ = ui;
+
+## group: layout
+## about: sizes, places and spacing in every kind of layout (docs/changes/0039)
+## tests: -p bisque-ui --test layout
+
+### layout: options lose the app's spacing
+file: crates/bisque-ui/src/listbox.rs
+--- old
+ui.style_mut().interaction.selectable_labels = false;
+ui.spacing_mut().item_spacing = env.spacing;
+--- new
+ui.style_mut().interaction.selectable_labels = false;
+
+### layout: nodes lose the app's spacing
+file: crates/bisque-ui/src/tree.rs
+--- old
+ui.spacing_mut().item_spacing = env.spacing;
+--- new
+
+
+### layout: cells lose the app's spacing
+file: crates/bisque-ui/src/grid.rs
+--- old
+ui.spacing_mut().item_spacing = spacing;
+--- new
+
+
+### layout: menu items lose the app's spacing
+file: crates/bisque-ui/src/menu.rs
+--- old
+ui.spacing_mut().item_spacing = spacing;
+--- new
+
+
+### layout: list rows follow the line they are in
+file: crates/bisque-ui/src/listbox.rs
+--- old
+if stacked {
+--- new
+if false && stacked {
+
+### layout: a grid's header stands beside its rows in a line
+file: crates/bisque-ui/src/grid.rs
+--- old
+.sense(sense).layout(crate::column(&ctx));
+--- new
+.sense(sense);
+
+### layout: a grid forgets the room of its scroll bar
+file: crates/bisque-ui/src/grid.rs
+--- old
+(ui.available_width() - bar).max(1.0)
+--- new
+ui.available_width().max(1.0)
+
+### layout: chips stand beside the input in a line
+file: crates/bisque-ui/src/combobox.rs
+--- old
+if self.chips.is_none() {
+return
+--- new
+if true {
+return
+
+### layout: an input sticks out of a narrow place
+file: crates/bisque-ui/src/combobox.rs
+--- old
+size.x = size.x.min(ui.available_width().max(MIN_WIDTH));
+--- new
+
+
+### layout: the trigger is at the right in right-to-left
+file: crates/bisque-ui/src/combobox.rs
+--- old
+let (trigger_rect, text_rect) = if rtl {
+--- new
+let (trigger_rect, text_rect) = if false && rtl {
+
+### layout: the text starts at the left in right-to-left
+file: crates/bisque-ui/src/combobox.rs
+--- old
+.align(if rtl {
+--- new
+.align(if false && rtl {
