@@ -213,9 +213,9 @@ let _ = &still_outside;
 ### IME Escape closes
 file: crates/bisque-ui/src/overlay.rs
 --- old
-if *open && config.escape && !composing {
+h.composing || h.visit.is_some()
 --- new
-if *open && config.escape {
+h.visit.is_some()
 
 ### exempt presses ignored
 file: crates/bisque-ui/src/host.rs
@@ -1573,9 +1573,9 @@ file: crates/bisque-ui/src/tooltip.rs
 ### toast: no minimum time
 file: crates/bisque-core/src/toast.rs
 --- old
-        let timeout = timeout.map(|t| if t.is_nan() { DEFAULT_TIMEOUT } else { t.max(MIN_TIMEOUT) });
+{ t.max(MIN_TIMEOUT) })
 --- new
-        let timeout = timeout.map(|t| if t.is_nan() { DEFAULT_TIMEOUT } else { t });
+{ t })
 
 ### toast: a toast pushed back keeps running
 file: crates/bisque-core/src/toast.rs
@@ -1586,9 +1586,9 @@ file: crates/bisque-core/src/toast.rs
 ### toast: newest last
 file: crates/bisque-core/src/toast.rs
 --- old
-        self.toasts.insert(0, Toast { key, content, timeout, remaining: None, running_since: None });
+        self.toasts.insert(0, Toast { key, content, timeout: time(timeout), remaining: None, running_since: None });
 --- new
-        self.toasts.push(Toast { key, content, timeout, remaining: None, running_since: None });
+        self.toasts.push(Toast { key, content, timeout: time(timeout), remaining: None, running_since: None });
 
 ### toast: hovering doesn't pause
 file: crates/bisque-ui/src/toast.rs
@@ -7675,3 +7675,128 @@ file: crates/bisque-ui/src/dialog.rs
 n.set_description(parts.descriptions.iter().map(|(_, t)| t.as_str()).collect::<Vec<_>>().join(" "));
 --- new
 let _ = &parts.descriptions;
+
+## group: toast-cases
+## tests: -p bisque-ui --test toast_cases --test toast --test dialog_cases
+
+### toast: updating one does not start its time again
+file: crates/bisque-core/src/toast.rs
+--- old
+timeout: time(timeout), remaining: None, running_since: None };
+        self.sync(now);
+--- new
+timeout: time(timeout), remaining: t.remaining, running_since: t.running_since };
+        self.sync(now);
+
+### toast: a new limit starts no timers
+file: crates/bisque-core/src/toast.rs
+--- old
+self.max_visible = max_visible.max(1);
+        self.sync(now);
+--- new
+self.max_visible = max_visible.max(1);
+        let _ = now;
+
+### toast: an update is not announced
+file: crates/bisque-ui/src/toast.rs
+--- old
+            self.added.push((text, politeness(options.priority)));
+--- new
+
+
+### toast: a dialog covers them
+file: crates/bisque-ui/src/toast.rs
+--- old
+LayerId::new(Order::Tooltip, self.id)
+--- new
+LayerId::new(Order::Foreground, self.id)
+
+### toast: a press on one forgets where the focus was
+file: crates/bisque-ui/src/toast.rs
+--- old
+if !focus_inside && (focused.is_some() || !hovered) {
+--- new
+if !focus_inside {
+
+### toast: one closed by the app loses the focus
+file: crates/bisque-ui/src/toast.rs
+--- old
+            mem.refocus = Some(index);
+--- new
+            let _ = index;
+
+### toast: closing all loses the focus
+file: crates/bisque-ui/src/toast.rs
+--- old
+std::mem::take(&mut mem.back) || mem.inside {
+--- new
+std::mem::take(&mut mem.back) {
+
+### toast: with the focus on the region Escape closes the one in the middle
+file: crates/bisque-ui/src/toast.rs
+--- old
+        if id == self.id.with("region") {
+--- new
+        if id == Id::NULL {
+
+### toast: Escape on the region loses the focus
+file: crates/bisque-ui/src/toast.rs
+--- old
+            if focused_toast.is_none() {
+--- new
+            if false {
+
+### toast: closing one with the mouse stops the others
+file: crates/bisque-ui/src/toast.rs
+--- old
+focused_toast == Some(key) && !crate::modality::focus_visible(ctx)
+--- new
+false
+
+### toast: a modal dialog takes the focus back from F6
+file: crates/bisque-ui/src/toast.rs
+--- old
+                visit(ctx, focused.map(|f| (layer, f)));
+--- new
+
+
+### toast: its name is ignored
+file: crates/bisque-ui/src/toast.rs
+--- old
+self.label.clone().unwrap_or_else(
+--- new
+None.unwrap_or_else(
+
+### toast: Tab in a modal dialog goes into them
+file: crates/bisque-ui/src/host.rs
+--- old
+                if end == Some(&f) {
+--- new
+                if false && end == Some(&f) {
+
+### toast: the visit never ends
+file: crates/bisque-ui/src/host.rs
+--- old
+h.visit.filter(|(l, _)| focused.is_some_and(|f| layer_of(ctx, f) == Some(*l)))
+--- new
+h.visit
+
+### toast: Shift+Tab goes to what is before them
+file: crates/bisque-ui/src/host.rs
+--- old
+                    stop = backwards;
+                }
+            }
+            let owner
+--- new
+                    stop = false;
+                }
+            }
+            let owner
+
+### toast: Escape in one closes the dialog
+file: crates/bisque-ui/src/overlay.rs
+--- old
+h.composing || h.visit.is_some()
+--- new
+h.composing

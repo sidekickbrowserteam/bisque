@@ -1637,3 +1637,18 @@ Planted bugs: group `popover-cases` (28).
 | DG8 | Not modal; turning modal moves nothing | Base UI, ours | `base_ui_a_dialog_that_is_not_modal_leaves_the_page_usable`, `it_stays_where_it_is_when_it_turns_modal_or_back`, `it_stays_at_its_trigger_when_it_turns_modal` |
 
 Planted bugs: group `dialog-cases` (10).
+
+## Toasts: the reference tests (0055)
+
+`tests/toast_cases.rs`; ledger `spec/ported/toast.tsv`.
+
+| ID | Requirement | Source | Test |
+|---|---|---|---|
+| TS1 | Updating one: said, its time again, not after it closed; a time given while paused | Base UI, Radix | `base_ui_updating_one_says_it_and_starts_its_time_again`, `radix_a_time_given_while_the_pointer_is_on_it_counts_after_it_leaves` |
+| TS2 | Closing all, the limit changing, one adding another, one at a time | Base UI, React Aria | `base_ui_closing_all_gives_the_focus_back`, `base_ui_the_limit_can_change_while_they_show`, `base_ui_closing_one_may_add_another`, `react_aria_one_at_a_time_the_focus_goes_to_the_next` |
+| TS3 | Beside a modal dialog: mouse, F6, Escape; Tab in the dialog passes them | Radix, Base UI, React Aria | `radix_they_work_while_a_modal_dialog_is_open`, `react_aria_tab_goes_round_in_a_modal_dialog_and_passes_them` |
+| TS4 | The focus after closing with the mouse or from code; F6, Tab and Shift+Tab out | Base UI, React Aria | `base_ui_closing_one_with_the_mouse_gives_the_focus_back_and_the_others_go_on`, `react_aria_closing_the_focused_one_from_code_moves_the_focus_on`, `base_ui_shift_tab_goes_back_to_where_f6_came_from_and_tab_goes_on_from_there`, `base_ui_the_focus_stays_in_one_while_another_closes_and_never_goes_to_a_disabled_button` |
+| TS5 | What holds the time: pointer, focus, the window in the background | Base UI, WCAG 2.2.1 | `base_ui_the_pointer_and_the_focus_each_hold_the_time`, `base_ui_one_added_in_the_background_waits_for_the_window` |
+| TS6 | Anything in any order | ours | `a_storm_keeps_the_focus_and_the_limit_in_order` |
+
+Planted bugs: group `toast-cases` (16).

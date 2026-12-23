@@ -1,0 +1,267 @@
+library	file	group	test	verdict
+radix	toast-legacy.test.tsx	Toast without React.startTransition	renders an open toast into the viewport	test the_region_and_toast_semantics
+radix	toast-legacy.test.tsx	Toast without React.startTransition	updates the viewport when toasts are added and removed	test the_region_and_toast_semantics
+radix	toast.test.tsx	ref stability	keeps a stable composed ref on the Toast root	n/a DOM or React: parts, refs, slots, portals, renders, attributes
+radix	toast.test.tsx	escape key removal	closes only the focused (non-topmost) toast on Escape	test escape_closes_the_focused_toast_and_focus_moves_on_then_back
+radix	toast.test.tsx	escape key removal	closes the topmost toast on Escape when focus is outside any toast	differs Escape outside the toasts is for the page
+radix	toast.test.tsx	pause/resume with changing duration	closes after resume when duration changes from Infinity to a finite value while paused	test radix_a_time_given_while_the_pointer_is_on_it_counts_after_it_leaves
+radix	toast.test.tsx	timer cleanup	should clear the close timer when the component unmounts before duration expires	n/a the queue is a value of the app: dropping it ends its timers
+radix	toast.test.tsx	timer cleanup	should not error when unmounting before time expires	n/a the queue is a value of the app: dropping it ends its timers
+radix	toast.test.tsx	Toast.Root	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, portals, renders, attributes
+radix	toast.test.tsx	Toast.Root	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, portals, renders, attributes
+radix	toast.test.tsx	Toast.Viewport	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, portals, renders, attributes
+radix	toast.test.tsx	Toast.Viewport	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, portals, renders, attributes
+radix	toast.test.tsx	Toast.Viewport	stays in the accessibility tree while a modal layer hides the rest of the page	test radix_they_work_while_a_modal_dialog_is_open
+radix	toast.test.tsx	Toast.Viewport	stays in the accessibility tree while a modal dialog is open	test radix_they_work_while_a_modal_dialog_is_open
+radix	toast.test.tsx	Toast.Viewport	shows toasts that open after a modal layer hides the rest of the page	test radix_they_work_while_a_modal_dialog_is_open
+radix	toast.test.tsx	Toast.Viewport	stays in the accessibility tree when it mounts after a modal layer hides the rest of the page	test radix_they_work_while_a_modal_dialog_is_open
+radix	toast.test.tsx	Toast.Viewport	stays in the accessibility tree when it remounts during a modal layer	test radix_they_work_while_a_modal_dialog_is_open
+radix	toast.test.tsx	Toast.Viewport	lets the rest of the page be hidden again when it unmounts during a modal layer	test radix_they_work_while_a_modal_dialog_is_open
+radix	toast.test.tsx	Toast.Title	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, portals, renders, attributes
+radix	toast.test.tsx	Toast.Title	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, portals, renders, attributes
+radix	toast.test.tsx	Toast.Description	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, portals, renders, attributes
+radix	toast.test.tsx	Toast.Description	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, portals, renders, attributes
+radix	toast.test.tsx	Toast.Action	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, portals, renders, attributes
+radix	toast.test.tsx	Toast.Action	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, portals, renders, attributes
+radix	toast.test.tsx	Toast.Close	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, portals, renders, attributes
+radix	toast.test.tsx	Toast.Close	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, portals, renders, attributes
+radix	toast.test.tsx	hydration alongside a pending Suspense boundary	keeps the suspended sibling hydrated when the viewport mounts	n/a DOM or React: parts, refs, slots, portals, renders, attributes
+base-ui	ToastAction.test.tsx	<Toast.Action />	performs an action when clicked	test close_and_action_buttons_close_it
+base-ui	ToastAction.test.tsx	<Toast.Action />	forwards actionProps to the button	n/a DOM or React: parts, refs, slots, portals, renders, attributes
+base-ui	ToastAction.test.tsx	<Toast.Action />	does not render if it has no children	n/a DOM or React: parts, refs, slots, portals, renders, attributes
+base-ui	ToastAction.test.tsx	<Toast.Action />	renders content passed through the render prop	n/a DOM or React: parts, refs, slots, portals, renders, attributes
+base-ui	ToastAction.test.tsx	<Toast.Action />	does not render a childless render prop when there is no action content	n/a DOM or React: parts, refs, slots, portals, renders, attributes
+base-ui	ToastAction.test.tsx	<Toast.Action />	renders the toast action content through a childless render prop	n/a DOM or React: parts, refs, slots, portals, renders, attributes
+base-ui	ToastArrow.test.tsx	<Toast.Arrow />	mirrors the resolved side of its positioner	n/a the look and its motion are the app's
+base-ui	ToastArrow.test.tsx	<Toast.Arrow />	throws a descriptive error when rendered outside <Toast.Positioner>	n/a DOM or React: parts, refs, slots, portals, renders, attributes
+base-ui	ToastClose.test.tsx	<Toast.Close />	closes the toast when clicked	test close_and_action_buttons_close_it
+base-ui	ToastContent.test.tsx	<Toast.Content />	marks content behind the frontmost toast with data-behind	n/a the look and its motion are the app's
+base-ui	ToastContent.test.tsx	<Toast.Content />	reflects the expanded state when the viewport is hovered	n/a the look and its motion are the app's
+base-ui	createToastManager.test.tsx	createToastManager > add	adds a toast	test the_region_and_toast_semantics
+base-ui	createToastManager.test.tsx	createToastManager > add	returns a toast id	test the_region_and_toast_semantics
+base-ui	createToastManager.test.tsx	createToastManager > add	upserts a toast when adding with an existing id	test base_ui_updating_one_says_it_and_starts_its_time_again
+base-ui	createToastManager.test.tsx	createToastManager > promise	adds a toast with the loading state that is updated with the success state	test base_ui_updating_one_says_it_and_starts_its_time_again
+base-ui	createToastManager.test.tsx	createToastManager > promise	does not inherit a loading timeout when success does not specify one	n/a each toast brings its own time
+base-ui	createToastManager.test.tsx	createToastManager > promise	adds a toast with the loading state that is updated with the error state	test base_ui_updating_one_says_it_and_starts_its_time_again
+base-ui	createToastManager.test.tsx	createToastManager > promise	does not reopen a dismissed promise toast when it resolves	test base_ui_updating_one_says_it_and_starts_its_time_again
+base-ui	createToastManager.test.tsx	createToastManager > update	updates a toast	test base_ui_updating_one_says_it_and_starts_its_time_again
+base-ui	createToastManager.test.tsx	createToastManager > update	derives the update from the current toast when given a function	n/a the app knows the toast it changes
+base-ui	createToastManager.test.tsx	createToastManager > update	resets the auto-dismiss timer when updating with the same timeout value	test base_ui_updating_one_says_it_and_starts_its_time_again
+base-ui	createToastManager.test.tsx	createToastManager > update	resets the auto-dismiss timer when updating from 0 to a timeout, then updating with the same timeout again	test base_ui_updating_one_says_it_and_starts_its_time_again
+base-ui	createToastManager.test.tsx	createToastManager > update	auto-dismisses when updating timeout from 0 to a positive value	test base_ui_updating_one_says_it_and_starts_its_time_again
+base-ui	createToastManager.test.tsx	createToastManager > update	schedules a timer when updating a loading toast to a non-loading type	test base_ui_updating_one_says_it_and_starts_its_time_again
+base-ui	createToastManager.test.tsx	createToastManager > update	does not clear the auto-dismiss timer when updated twice before a re-render	test base_ui_updating_one_says_it_and_starts_its_time_again
+base-ui	createToastManager.test.tsx	createToastManager > close	closes a toast	test react_aria_closing_the_focused_one_from_code_moves_the_focus_on
+base-ui	createToastManager.test.tsx	createToastManager > close	closes all toasts	test base_ui_closing_all_gives_the_focus_back
+base-ui	createToastManager.test.tsx	createToastManager > close	does not call onClose when closing toasts that are already ending	n/a `show` returns each closed key once
+base-ui	ToastPositioner.test.tsx	<Toast.Positioner />	positions an anchored toast against its anchor element	differs not built: a toast at a widget; use a popover
+base-ui	ToastPositioner.test.tsx	<Toast.Positioner />	falls back to the viewport when no anchor is provided	differs not built: a toast at a widget; use a popover
+base-ui	ToastPositioner.test.tsx	<Toast.Positioner />	lets positioner props override the ones carried on the toast	n/a DOM or React: parts, refs, slots, portals, renders, attributes
+base-ui	ToastPositioner.test.tsx	<Toast.Positioner /> > --toast-index	keeps the DOM index while a toast animates out	n/a DOM or React: parts, refs, slots, portals, renders, attributes
+base-ui	ToastPositioner.test.tsx	<Toast.Positioner />	throws a descriptive error when rendered outside <Toast.Provider>	n/a DOM or React: parts, refs, slots, portals, renders, attributes
+base-ui	ToastProvider.test.tsx	<Toast.Provider />	syncs a changed timeout before descendant layout effects	n/a DOM or React: parts, refs, slots, portals, renders, attributes
+base-ui	ToastProvider.test.tsx	<Toast.Provider />	syncs a changed limit before descendant layout effects	n/a DOM or React: parts, refs, slots, portals, renders, attributes
+base-ui	ToastProvider.test.tsx	<Toast.Provider />	does not sync provider props from an abandoned render	n/a DOM or React: parts, refs, slots, portals, renders, attributes
+base-ui	ToastProvider.test.tsx	<Toast.Provider /> > React.Activity	pauses the auto-dismiss timer while hidden and resumes it with the remaining time once revealed	n/a an app that is hidden draws nothing; the window in the background pauses
+base-ui	ToastProvider.test.tsx	<Toast.Provider /> > React.Activity	keeps the timer paused after reveal while the viewport is still hovered	n/a an app that is hidden draws nothing; the window in the background pauses
+base-ui	ToastProvider.test.tsx	<Toast.Provider /> > React.Activity	does not start the timer of a toast updated while hidden until it is revealed	n/a an app that is hidden draws nothing; the window in the background pauses
+base-ui	ToastRoot.test.tsx	<Toast.Root />	maps the active swipe direction to its data attribute	n/a the look and its motion are the app's
+base-ui	ToastRoot.test.tsx	<Toast.Root />	sets the vertical offset CSS variable	n/a the look and its motion are the app's
+base-ui	ToastRoot.test.tsx	<Toast.Root />	keeps dynamic title and description ids synchronized with mounted label parts	test base_ui_updating_one_says_it_and_starts_its_time_again
+base-ui	ToastRoot.test.tsx	<Toast.Root />	recalculates height when content mutates	n/a DOM or React: parts, refs, slots, portals, renders, attributes
+base-ui	ToastRoot.test.tsx	<Toast.Root />	clears the starting state and restores the height when re-adding an ending toast	test base_ui_updating_one_says_it_and_starts_its_time_again
+base-ui	ToastRoot.test.tsx	<Toast.Root />	registers an active toast after its root remounts	n/a DOM or React: parts, refs, slots, portals, renders, attributes
+base-ui	ToastRoot.test.tsx	<Toast.Root />	keeps stacking intact when re-adding an ending toast among other toasts	test base_ui_updating_one_says_it_and_starts_its_time_again
+base-ui	ToastRoot.test.tsx	<Toast.Root />	clears swipe state when re-adding a swipe-dismissed toast	differs not built: swiping one away; close, Escape and its time do
+base-ui	ToastRoot.test.tsx	<Toast.Root />	clears swipe state when a retained root is reused for another toast	differs not built: swiping one away; close, Escape and its time do
+base-ui	ToastRoot.test.tsx	<Toast.Root />	moves focus to the next toast when closing in an index-keyed list	test closing_a_focused_toast_with_its_button_moves_focus_on
+base-ui	ToastRoot.test.tsx	<Toast.Root />	closes when pressing escape	test escape_closes_the_focused_toast_and_focus_moves_on_then_back
+base-ui	ToastRoot.test.tsx	<Toast.Root />	ignores Escape when focus is in portaled content	n/a a popup opened from a toast has its own layer and Escape
+base-ui	ToastRoot.test.tsx	<Toast.Root /> > swipe behavior	(name built at run time)	differs not built: swiping one away; close, Escape and its time do
+base-ui	ToastRoot.test.tsx	<Toast.Root /> > swipe behavior	closes toast when swiping in the specified direction beyond threshold	differs not built: swiping one away; close, Escape and its time do
+base-ui	ToastRoot.test.tsx	<Toast.Root /> > swipe behavior	locks to a single axis on the first move of a two-axis swipe	differs not built: swiping one away; close, Escape and its time do
+base-ui	ToastRoot.test.tsx	<Toast.Root /> > swipe behavior	does not close toast when swiping in the specified direction below threshold	differs not built: swiping one away; close, Escape and its time do
+base-ui	ToastRoot.test.tsx	<Toast.Root /> > swipe behavior	does not close toast when swiping in a non-specified direction	differs not built: swiping one away; close, Escape and its time do
+base-ui	ToastRoot.test.tsx	<Toast.Root /> > swipe behavior > supports multiple swipe directions	up + right	differs not built: swiping one away; close, Escape and its time do
+base-ui	ToastRoot.test.tsx	<Toast.Root /> > swipe behavior > supports multiple swipe directions	right + left	differs not built: swiping one away; close, Escape and its time do
+base-ui	ToastRoot.test.tsx	<Toast.Root /> > swipe behavior > supports multiple swipe directions	up + down	differs not built: swiping one away; close, Escape and its time do
+base-ui	ToastRoot.test.tsx	<Toast.Root /> > swipe behavior	cancels a vertical swipe when the pointer changes its mind	differs not built: swiping one away; close, Escape and its time do
+base-ui	ToastRoot.test.tsx	<Toast.Root /> > swipe behavior	cancels a horizontal swipe when the pointer changes its mind	differs not built: swiping one away; close, Escape and its time do
+base-ui	ToastRoot.test.tsx	<Toast.Root /> > swipe behavior	locks the gesture to the horizontal axis when it starts sideways	differs not built: swiping one away; close, Escape and its time do
+base-ui	ToastRoot.test.tsx	<Toast.Root /> > swipe behavior	locks the gesture to the vertical axis when it starts upright	differs not built: swiping one away; close, Escape and its time do
+base-ui	ToastRoot.test.tsx	<Toast.Root /> > swipe behavior	does not start a swipe from a non-primary pointer button	differs not built: swiping one away; close, Escape and its time do
+base-ui	ToastRoot.test.tsx	<Toast.Root /> > swipe behavior	applies [data-swiping] attribute when swiping	differs not built: swiping one away; close, Escape and its time do
+base-ui	ToastRoot.test.tsx	<Toast.Root /> > swipe behavior	dismisses toast when swiped down with downward swipe direction	differs not built: swiping one away; close, Escape and its time do
+base-ui	ToastRoot.test.tsx	<Toast.Root /> > swipe behavior	dismisses toast when swiped left with leftward swipe direction	differs not built: swiping one away; close, Escape and its time do
+base-ui	ToastRoot.test.tsx	<Toast.Root /> > swipe behavior	dismisses toast when swiped right with rightward swipe direction	differs not built: swiping one away; close, Escape and its time do
+base-ui	ToastRoot.test.tsx	<Toast.Root /> > swipe behavior	allows swiping in multiple directions when specified	differs not built: swiping one away; close, Escape and its time do
+base-ui	ToastRoot.test.tsx	<Toast.Root /> > swipe behavior	does not dismiss when swiped in non-specified direction	differs not built: swiping one away; close, Escape and its time do
+base-ui	ToastRoot.test.tsx	<Toast.Root /> > swipe behavior	does not dismiss when swipe distance is below threshold	differs not built: swiping one away; close, Escape and its time do
+base-ui	ToastRoot.test.tsx	<Toast.Root /> > swipe behavior	prevents native touchmove only during an active touch swipe	differs not built: swiping one away; close, Escape and its time do
+base-ui	ToastRoot.test.tsx	<Toast.Root /> > swipe behavior	does not start swiping from elements with the data-base-ui-swipe-ignore attribute	differs not built: swiping one away; close, Escape and its time do
+base-ui	ToastRoot.test.tsx	<Toast.Root /> > swipe behavior	does not start swiping from elements with the legacy data-swipe-ignore attribute	differs not built: swiping one away; close, Escape and its time do
+base-ui	ToastRoot.test.tsx	<Toast.Root /> > swipe behavior	ignores swipe gestures when toast is anchored	differs not built: a toast at a widget; use a popover
+base-ui	ToastRoot.test.tsx	<Toast.Root /> > drag behavior regression	resets drag state after releasing a far swipe even when the release lands on the document	differs not built: swiping one away; close, Escape and its time do
+base-ui	ToastRoot.test.tsx	<Toast.Root /> > drag behavior regression	resets drag state after a document pointercancel	differs not built: swiping one away; close, Escape and its time do
+base-ui	ToastRoot.test.tsx	<Toast.Root /> > object identity	works correctly when toast objects are recreated (not referentially equal)	n/a DOM or React: parts, refs, slots, portals, renders, attributes
+base-ui	ToastRoot.test.tsx	<Toast.Root /> > object identity	correctly calculates indices for multiple toasts with recreated objects	n/a DOM or React: parts, refs, slots, portals, renders, attributes
+base-ui	useToastManager.test.tsx	useToast > add	adds a toast to the viewport that auto-dismisses after 5s by default	test it_closes_after_five_seconds_and_not_before
+base-ui	useToastManager.test.tsx	useToast > add	keeps multiple providers isolated when one provider updates	n/a DOM or React: parts, refs, slots, portals, renders, attributes
+base-ui	useToastManager.test.tsx	useToast > add	replaces a closing toast when adding again with the same id	test base_ui_updating_one_says_it_and_starts_its_time_again
+base-ui	useToastManager.test.tsx	useToast > add	does not call onRemove when replacing an ending toast	test base_ui_updating_one_says_it_and_starts_its_time_again
+base-ui	useToastManager.test.tsx	useToast > add	calls onRemove once after replacing an ending toast and later removing the replacement	test base_ui_updating_one_says_it_and_starts_its_time_again
+base-ui	useToastManager.test.tsx	useToast > add	ignores transitionStatus when upserting an existing toast	n/a DOM or React: parts, refs, slots, portals, renders, attributes
+base-ui	useToastManager.test.tsx	useToast > add	increments updateKey when adding again with the same id	n/a the look and its motion are the app's
+base-ui	useToastManager.test.tsx	useToast > add > option: timeout	dismisses the toast after the specified timeout	test it_closes_after_five_seconds_and_not_before
+base-ui	useToastManager.test.tsx	useToast > add > option: title	renders the title	test the_region_and_toast_semantics
+base-ui	useToastManager.test.tsx	useToast > add > option: description	renders the description	test the_region_and_toast_semantics
+base-ui	useToastManager.test.tsx	useToast > add > option: type	renders the type	n/a the look and its motion are the app's
+base-ui	useToastManager.test.tsx	useToast > add > option: onClose	calls onClose when the toast is closed	n/a `show` returns each closed key once
+base-ui	useToastManager.test.tsx	useToast > add > option: onClose	calls onClose when the toast auto-dismisses	n/a `show` returns each closed key once
+base-ui	useToastManager.test.tsx	useToast > add > option: onRemove	calls onRemove when the toast is removed	n/a `show` returns each closed key once
+base-ui	useToastManager.test.tsx	useToast > add > option: priority	applies correct ARIA attributes for high priority toasts	test a_toast_is_announced_politely_and_an_urgent_one_assertively
+base-ui	useToastManager.test.tsx	useToast > promise	displays success state as description after promise resolves	test base_ui_updating_one_says_it_and_starts_its_time_again
+base-ui	useToastManager.test.tsx	useToast > promise	displays error state as description after promise rejects	test base_ui_updating_one_says_it_and_starts_its_time_again
+base-ui	useToastManager.test.tsx	useToast > promise	passes data when success is a function	test base_ui_updating_one_says_it_and_starts_its_time_again
+base-ui	useToastManager.test.tsx	useToast > promise	accepts a function that returns full options for the success state	test base_ui_updating_one_says_it_and_starts_its_time_again
+base-ui	useToastManager.test.tsx	useToast > promise	passes data when error is a function	test base_ui_updating_one_says_it_and_starts_its_time_again
+base-ui	useToastManager.test.tsx	useToast > promise	supports custom options	test base_ui_updating_one_says_it_and_starts_its_time_again
+base-ui	useToastManager.test.tsx	useToast > promise	does not reopen a dismissed promise toast when it resolves	test base_ui_updating_one_says_it_and_starts_its_time_again
+base-ui	useToastManager.test.tsx	useToast > promise > timeout handling	auto-dismisses success toast after default timeout when promise resolves	test base_ui_updating_one_says_it_and_starts_its_time_again
+base-ui	useToastManager.test.tsx	useToast > promise > timeout handling	auto-dismisses error toast after default timeout when promise rejects	test base_ui_updating_one_says_it_and_starts_its_time_again
+base-ui	useToastManager.test.tsx	useToast > promise > timeout handling	uses custom timeout from success options when promise resolves	test base_ui_updating_one_says_it_and_starts_its_time_again
+base-ui	useToastManager.test.tsx	useToast > promise > timeout handling	uses custom timeout from error options when promise rejects	test base_ui_updating_one_says_it_and_starts_its_time_again
+base-ui	useToastManager.test.tsx	useToast > promise > timeout handling	uses provider timeout when no custom timeout is specified	n/a each toast brings its own time
+base-ui	useToastManager.test.tsx	useToast > promise > timeout handling	does not inherit a loading timeout when success does not specify one	test base_ui_updating_one_says_it_and_starts_its_time_again
+base-ui	useToastManager.test.tsx	useToast > promise > timeout handling	does not auto-dismiss when timeout is set to 0	test short_timeouts_are_raised_to_five_seconds_and_none_stays
+base-ui	useToastManager.test.tsx	useToast > promise > timeout handling	pauses timers when hovering over toast	test hovering_pauses_and_leaving_resumes_with_the_time_left
+base-ui	useToastManager.test.tsx	useToast > update	updates the toast	test base_ui_updating_one_says_it_and_starts_its_time_again
+base-ui	useToastManager.test.tsx	useToast > update	increments updateKey when updating a toast	n/a the look and its motion are the app's
+base-ui	useToastManager.test.tsx	useToast > update	auto-dismisses when timeout changes from 0 to a positive value	test base_ui_updating_one_says_it_and_starts_its_time_again
+base-ui	useToastManager.test.tsx	useToast > update	schedules a timer when updating a loading toast to a non-loading type	test base_ui_updating_one_says_it_and_starts_its_time_again
+base-ui	useToastManager.test.tsx	useToast > close	closes a toast	test react_aria_closing_the_focused_one_from_code_moves_the_focus_on
+base-ui	useToastManager.test.tsx	useToast > close	closes all toasts	test base_ui_closing_all_gives_the_focus_back
+base-ui	useToastManager.test.tsx	useToast > prop: timeout	applies a changed timeout to toasts added afterwards	n/a each toast brings its own time
+base-ui	useToastManager.test.tsx	useToast > prop: limit	marks toasts as limited when the limit is exceeded	test at_most_three_show_and_the_rest_wait_their_turn
+base-ui	useToastManager.test.tsx	useToast > prop: limit	unmarks toasts as limited when the limit is not exceeded	test at_most_three_show_and_the_rest_wait_their_turn
+base-ui	useToastManager.test.tsx	useToast > prop: limit	preserves limited state when upserting a limited toast	test base_ui_the_limit_can_change_while_they_show
+base-ui	useToastManager.test.tsx	useToast > prop: limit	recomputes limited toasts when the limit prop changes	test base_ui_the_limit_can_change_while_they_show
+base-ui	useToastManager.test.tsx	useToast > in dialog	toasts in dialogs are accessible and not aria-hidden	test radix_they_work_while_a_modal_dialog_is_open
+base-ui	useToastManager.test.tsx	useToast > in dialog	high priority toasts in dialogs have correct accessibility structure	test radix_they_work_while_a_modal_dialog_is_open
+base-ui	useToastLabelPart.test.tsx	useToastLabelPart > <$name />	throws a descriptive error when rendered outside <Toast.Root>	n/a DOM or React: parts, refs, slots, portals, renders, attributes
+base-ui	useToastLabelPart.test.tsx	useToastLabelPart > <$name />	renders the toast ${field} by default	n/a DOM or React: parts, refs, slots, portals, renders, attributes
+base-ui	useToastLabelPart.test.tsx	useToastLabelPart > <$name />	adds ${attribute} to the root element	n/a DOM or React: parts, refs, slots, portals, renders, attributes
+base-ui	useToastLabelPart.test.tsx	useToastLabelPart > <$name />	does not render if it has no children	n/a DOM or React: parts, refs, slots, portals, renders, attributes
+base-ui	useToastLabelPart.test.tsx	useToastLabelPart > <$name />	renders a numeric zero child	n/a DOM or React: parts, refs, slots, portals, renders, attributes
+base-ui	useToastLabelPart.test.tsx	useToastLabelPart > <$name /> > prop: render	renders content passed through the render prop	n/a DOM or React: parts, refs, slots, portals, renders, attributes
+base-ui	useToastLabelPart.test.tsx	useToastLabelPart > <$name /> > prop: render	renders content passed through a render function	n/a DOM or React: parts, refs, slots, portals, renders, attributes
+base-ui	useToastLabelPart.test.tsx	useToastLabelPart > <$name /> > prop: render	wires ${attribute} to a part rendered through the render prop	n/a DOM or React: parts, refs, slots, portals, renders, attributes
+base-ui	useToastLabelPart.test.tsx	useToastLabelPart > <$name /> > prop: render	wires ${attribute} to the id of the render element	n/a DOM or React: parts, refs, slots, portals, renders, attributes
+base-ui	useToastLabelPart.test.tsx	useToastLabelPart > <$name /> > prop: render	does not add ${attribute} when the render element removes the id	n/a DOM or React: parts, refs, slots, portals, renders, attributes
+base-ui	useToastLabelPart.test.tsx	useToastLabelPart > <$name /> > prop: render	renders the toast ${field} through a childless render prop	n/a DOM or React: parts, refs, slots, portals, renders, attributes
+base-ui	useToastLabelPart.test.tsx	useToastLabelPart > <$name /> > prop: render	does not render a childless render prop when there is no content	n/a DOM or React: parts, refs, slots, portals, renders, attributes
+base-ui	useToastLabelPart.test.tsx	useToastLabelPart > <$name /> > prop: render	does not render when a render function returns no element	n/a DOM or React: parts, refs, slots, portals, renders, attributes
+base-ui	useToastLabelPart.test.tsx	useToastLabelPart > <$name />	clears ${attribute} from the root when the content is removed	n/a DOM or React: parts, refs, slots, portals, renders, attributes
+base-ui	useToastLabelPart.test.tsx	useToastLabelPart > <$name />	does not let an older part cleanup clear a newer part	n/a DOM or React: parts, refs, slots, portals, renders, attributes
+base-ui	useToastLabelPart.test.tsx	useToastLabelPart > <$name />	does not let an older part without an id clear a newer part	n/a DOM or React: parts, refs, slots, portals, renders, attributes
+base-ui	ToastViewport.test.tsx	<Toast.Viewport />	sets the measured frontmost toast height CSS variable	n/a the look and its motion are the app's
+base-ui	ToastViewport.test.tsx	<Toast.Viewport />	rebinds owner-document listeners once across empty store cycles	n/a DOM or React: parts, refs, slots, portals, renders, attributes
+base-ui	ToastViewport.test.tsx	<Toast.Viewport />	throws a descriptive error when rendered outside <Toast.Provider>	n/a DOM or React: parts, refs, slots, portals, renders, attributes
+base-ui	ToastViewport.test.tsx	<Toast.Viewport />	gets focused when F6 is pressed	test f6_goes_to_the_region_and_back
+base-ui	ToastViewport.test.tsx	<Toast.Viewport />	focuses first toast upon tab after viewport is focused	test f6_goes_to_the_region_and_back
+base-ui	ToastViewport.test.tsx	<Toast.Viewport />	returns focus to previous element when pressing shift+Tab on first toast	test base_ui_shift_tab_goes_back_to_where_f6_came_from_and_tab_goes_on_from_there
+base-ui	ToastViewport.test.tsx	<Toast.Viewport />	returns focus to previous element when pressing shift+Tab on last toast	test base_ui_shift_tab_goes_back_to_where_f6_came_from_and_tab_goes_on_from_there
+base-ui	ToastViewport.test.tsx	<Toast.Viewport />	returns focus to previous element when F6 is pressed from inside the viewport	test f6_goes_to_the_region_and_back
+base-ui	ToastViewport.test.tsx	<Toast.Viewport /> > closing with the pointer	returns focus to the previously focused element	test base_ui_closing_one_with_the_mouse_gives_the_focus_back_and_the_others_go_on
+base-ui	ToastViewport.test.tsx	<Toast.Viewport /> > closing with the pointer	returns focus to the previously focused element after every close	test base_ui_closing_one_with_the_mouse_gives_the_focus_back_and_the_others_go_on
+base-ui	ToastViewport.test.tsx	<Toast.Viewport /> > closing with the pointer	returns focus to the element focused before the toast was first pressed	test base_ui_closing_one_with_the_mouse_gives_the_focus_back_and_the_others_go_on
+base-ui	ToastViewport.test.tsx	<Toast.Viewport /> > closing with the pointer	keeps focus in a pressed toast while another toast closes	test base_ui_the_focus_stays_in_one_while_another_closes_and_never_goes_to_a_disabled_button
+base-ui	ToastViewport.test.tsx	<Toast.Viewport /> > closing with the pointer	returns focus to the previously focused element when all toasts close	test base_ui_closing_one_with_the_mouse_gives_the_focus_back_and_the_others_go_on
+base-ui	ToastViewport.test.tsx	<Toast.Viewport /> > closing with the pointer	returns focus to the F6 origin when a toast reached with F6 is closed with the pointer	test base_ui_closing_one_with_the_mouse_gives_the_focus_back_and_the_others_go_on
+base-ui	ToastViewport.test.tsx	<Toast.Viewport />	keeps focus where the viewport moves it on F6 and returns it to the F6 origin	test f6_goes_to_the_region_and_back
+base-ui	ToastViewport.test.tsx	<Toast.Viewport />	returns focus to the F6 origin when focusing the viewport closes the last toast	test escape_closes_the_focused_toast_and_focus_moves_on_then_back
+base-ui	ToastViewport.test.tsx	<Toast.Viewport />	does not restore focus on an F6 press prevented by the consumer	n/a DOM: a prevented event, a focus handler
+base-ui	ToastViewport.test.tsx	<Toast.Viewport />	leaves F6 to the browser when the viewport was entered without F6	test base_ui_shift_tab_goes_back_to_where_f6_came_from_and_tab_goes_on_from_there
+base-ui	ToastViewport.test.tsx	<Toast.Viewport />	leaves F6 to the browser when the viewport was entered without F6 after an earlier F6 visit	test base_ui_shift_tab_goes_back_to_where_f6_came_from_and_tab_goes_on_from_there
+base-ui	ToastViewport.test.tsx	<Toast.Viewport />	leaves F6 to the browser when the element focused before F6 was removed	test base_ui_f6_is_left_alone_without_toasts_and_returns_to_nothing_if_nothing_had_the_focus
+base-ui	ToastViewport.test.tsx	<Toast.Viewport />	ignores F6 while the viewport is empty	test base_ui_f6_is_left_alone_without_toasts_and_returns_to_nothing_if_nothing_had_the_focus
+base-ui	ToastViewport.test.tsx	<Toast.Viewport />	(name built at run time)	differs two regions on one page: the first one shown answers F6
+base-ui	ToastViewport.test.tsx	<Toast.Viewport />	returns focus to the body on F6 when nothing had focus before entering	test base_ui_f6_is_left_alone_without_toasts_and_returns_to_nothing_if_nothing_had_the_focus
+base-ui	ToastViewport.test.tsx	<Toast.Viewport />	leaves shift+Tab to the browser on a viewport focused without F6 after an earlier F6 visit	test base_ui_shift_tab_goes_back_to_where_f6_came_from_and_tab_goes_on_from_there
+base-ui	ToastViewport.test.tsx	<Toast.Viewport />	(name built at run time)	differs two regions on one page: the first one shown answers F6
+base-ui	ToastViewport.test.tsx	<Toast.Viewport />	removes expanded on mouseleave when focus-visible not inside	n/a the look and its motion are the app's
+base-ui	ToastViewport.test.tsx	<Toast.Viewport />	collapses when the pointer moves away after the hovered toast was closed	n/a the look and its motion are the app's
+base-ui	ToastViewport.test.tsx	<Toast.Viewport />	keeps expanded on mouseleave when focus-visible is inside	n/a the look and its motion are the app's
+base-ui	ToastViewport.test.tsx	<Toast.Viewport />	keeps expanded during an active touch swipe even if mouseleave fires	n/a the look and its motion are the app's
+base-ui	ToastViewport.test.tsx	<Toast.Viewport />	keeps expanded when a touch swipe is canceled without leaving the viewport	n/a the look and its motion are the app's
+base-ui	ToastViewport.test.tsx	<Toast.Viewport />	collapses after a touch swipe is canceled if mouseleave already fired	n/a the look and its motion are the app's
+base-ui	ToastViewport.test.tsx	<Toast.Viewport /> > timers	pauses timers when hovering	test hovering_pauses_and_leaving_resumes_with_the_time_left
+base-ui	ToastViewport.test.tsx	<Toast.Viewport /> > timers	resumes timers when not hovering	test hovering_pauses_and_leaving_resumes_with_the_time_left
+base-ui	ToastViewport.test.tsx	<Toast.Viewport /> > timers	pauses timers when the viewport is focused	test focus_inside_and_a_background_window_pause_too
+base-ui	ToastViewport.test.tsx	<Toast.Viewport /> > timers	runs timers when onFocus redirects focus outside the viewport	n/a DOM: a prevented event, a focus handler
+base-ui	ToastViewport.test.tsx	<Toast.Viewport /> > timers	runs new toast timers after onFocus closes the last toast	n/a DOM: a prevented event, a focus handler
+base-ui	ToastViewport.test.tsx	<Toast.Viewport /> > timers	(name built at run time)	test base_ui_the_pointer_and_the_focus_each_hold_the_time
+base-ui	ToastViewport.test.tsx	<Toast.Viewport /> > timers	restores focus and resumes timers on shift+Tab out of the focused viewport	test base_ui_shift_tab_goes_back_to_where_f6_came_from_and_tab_goes_on_from_there
+base-ui	ToastViewport.test.tsx	<Toast.Viewport /> > timers	keeps the viewport focused when Tab is pressed without shift	n/a Tab moves on to the first toast
+base-ui	ToastViewport.test.tsx	<Toast.Viewport /> > timers	collapses and resumes timers on a touch outside the viewport	n/a a finger that is up is nowhere: the timers run
+base-ui	ToastViewport.test.tsx	<Toast.Viewport /> > timers	stays expanded on a touch inside the viewport	n/a a finger that is up is nowhere: the timers run
+base-ui	ToastViewport.test.tsx	<Toast.Viewport /> > timers	ignores a mouse pointerdown outside the viewport	n/a a press outside only moves the pointer
+base-ui	ToastViewport.test.tsx	<Toast.Viewport /> > timers	keeps a toast added while the window is blurred paused until the window regains focus	test base_ui_one_added_in_the_background_waits_for_the_window
+base-ui	ToastViewport.test.tsx	<Toast.Viewport /> > timers	keeps timers paused when the window blurs again before its focus settles	test base_ui_one_added_in_the_background_waits_for_the_window
+base-ui	ToastViewport.test.tsx	<Toast.Viewport /> > timers	runs the timer of a toast added after the window regained focus while empty	test base_ui_one_added_in_the_background_waits_for_the_window
+base-ui	ToastViewport.test.tsx	<Toast.Viewport /> > timers	runs the timer of a toast added by a window focus listener after the window blurred while empty	test base_ui_one_added_in_the_background_waits_for_the_window
+base-ui	ToastViewport.test.tsx	<Toast.Viewport /> > timers	resumes timers when the viewport is blurred	test focus_inside_and_a_background_window_pause_too
+base-ui	ToastViewport.test.tsx	<Toast.Viewport /> > timers	keeps timers paused on F6 after the outer focus guard returned focus to the page	test focus_inside_and_a_background_window_pause_too
+base-ui	ToastViewport.test.tsx	<Toast.Viewport /> > timers	resumes timers after tabbing past the last toast when the F6 origin was disabled	test base_ui_shift_tab_goes_back_to_where_f6_came_from_and_tab_goes_on_from_there
+base-ui	ToastViewport.test.tsx	<Toast.Viewport /> > timers	resumes timers when the window regains focus	test focus_inside_and_a_background_window_pause_too
+base-ui	ToastViewport.test.tsx	<Toast.Viewport /> > timers	keeps timers paused on mouseleave while the window is blurred	test focus_inside_and_a_background_window_pause_too
+base-ui	ToastViewport.test.tsx	<Toast.Viewport /> > timers	keeps timers paused on viewport blur while the window is blurred	test focus_inside_and_a_background_window_pause_too
+base-ui	ToastViewport.test.tsx	<Toast.Viewport /> > timers	collapses a deferred mouseleave after a closing toast is removed while blurred	n/a the look and its motion are the app's
+base-ui	ToastViewport.test.tsx	<Toast.Viewport /> > focus management	skips toasts animating out when tabbing into the viewport	n/a DOM or React: parts, refs, slots, portals, renders, attributes
+base-ui	ToastViewport.test.tsx	<Toast.Viewport /> > focus management	returns focus when no toast can receive focus	test escape_closes_the_focused_toast_and_focus_moves_on_then_back
+base-ui	ToastViewport.test.tsx	<Toast.Viewport /> > focus management	returns focus to the trigger when every toast is closed	test escape_closes_the_focused_toast_and_focus_moves_on_then_back
+base-ui	ToastViewport.test.tsx	<Toast.Viewport /> > focus management	moves focus past toasts animating out when one is closed	test closing_a_focused_toast_with_its_button_moves_focus_on
+base-ui	ToastViewport.test.tsx	<Toast.Viewport /> > focus management	leaves focus alone when it is outside the viewport	n/a a focus outside is only noted, never moved
+base-ui	ToastViewport.test.tsx	<Toast.Viewport /> > real browser input	returns focus to the origin when onClose adds an unmounted replacement toast	test base_ui_closing_one_may_add_another
+base-ui	ToastViewport.test.tsx	<Toast.Viewport /> > real browser input	(name built at run time)	test base_ui_the_focus_stays_in_one_while_another_closes_and_never_goes_to_a_disabled_button
+base-ui	ToastViewport.test.tsx	<Toast.Viewport /> > real browser input	keeps timers paused when a hovered toast is clicked while nothing had focus	test hovering_pauses_and_leaving_resumes_with_the_time_left
+base-ui	ToastViewport.test.tsx	<Toast.Viewport /> > real browser input	keeps timers paused when the window regains focus while a toast is hovered	test hovering_pauses_and_leaving_resumes_with_the_time_left
+base-ui	ToastViewport.test.tsx	<Toast.Viewport /> > real browser input	moves focus to a visible toast when the next one was limited	test base_ui_the_limit_can_change_while_they_show
+base-ui	ToastViewport.test.tsx	<Toast.Viewport /> > real browser input	moves focus to a toast that stays open when onClose closes another	test base_ui_closing_one_may_add_another
+base-ui	ToastViewport.test.tsx	<Toast.Viewport /> > real browser input	moves focus to the next toast when the closed toast adds one in onClose	test base_ui_closing_one_may_add_another
+react-aria	Toast.test.js	Toast	should trigger a toast	test the_region_and_toast_semantics
+react-aria	Toast.test.js	Toast	removes a toast via timeout	test it_closes_after_five_seconds_and_not_before
+react-aria	Toast.test.js	Toast	pauses timers when hovering	test hovering_pauses_and_leaving_resumes_with_the_time_left
+react-aria	Toast.test.js	Toast	pauses timers when focusing	test focus_inside_and_a_background_window_pause_too
+react-aria	Toast.test.js	Toast	can focus toast region using F6	test f6_goes_to_the_region_and_back
+react-aria	Toast.test.js	Toast	should restore focus when a toast exits	test escape_closes_the_focused_toast_and_focus_moves_on_then_back
+react-aria	Toast.test.js	Toast	should restore focus when removing with the mouse	test base_ui_closing_one_with_the_mouse_gives_the_focus_back_and_the_others_go_on
+react-aria	Toast.test.js	Toast	should move focus to remaining toast when a toast exits and there are more	test closing_a_focused_toast_with_its_button_moves_focus_on
+react-aria	Toast.test.js	Toast	should move focus from the last toast to remaining toast when a the last toast is closed	test closing_a_focused_toast_with_its_button_moves_focus_on
+react-aria	Toast.test.js	Toast	should support programmatically closing toasts	test react_aria_closing_the_focused_one_from_code_moves_the_focus_on
+react-aria	Toast.test.js	Toast	should support custom aria-label	test react_spectrum_the_region_can_have_a_name_of_its_own
+react-aria	Toast.test.js	Toast	should render the toast region in the portal container provided by PortalProvider	n/a DOM or React: parts, refs, slots, portals, renders, attributes
+react-aria	Toast.test.js	Toast > supports showing a toast again	should restart the timer of a toast that is shown again	test base_ui_updating_one_says_it_and_starts_its_time_again
+react-aria	Toast.test.js	Toast > supports closing the focused toast	should time out the next toast after the last toast closed with focus in it	test base_ui_closing_one_with_the_mouse_gives_the_focus_back_and_the_others_go_on
+react-aria	useToast.test.js	useToast	handles defaults	test the_region_and_toast_semantics
+react-aria	useToast.test.js	useToast	handles close button	test close_and_action_buttons_close_it
+react-aria	useToast.test.js	useToast	passes through data attributes	n/a DOM or React: parts, refs, slots, portals, renders, attributes
+react-aria	useToast.test.js	single toast at a time	moves focus to the next toast when it appears	test react_aria_one_at_a_time_the_focus_goes_to_the_next
+react-spectrum	ToastContainer.ssr.test.js	ToastContainer SSR	should render without errors	n/a DOM or React: parts, refs, slots, portals, renders, attributes
+react-spectrum	ToastContainer.test.js	Toast Provider and Container	renders a button that triggers a toast	test the_region_and_toast_semantics
+react-spectrum	ToastContainer.test.js	Toast Provider and Container	supports testid prop	n/a DOM or React: parts, refs, slots, portals, renders, attributes
+react-spectrum	ToastContainer.test.js	Toast Provider and Container	should label icon by variant	n/a the look and its motion are the app's
+react-spectrum	ToastContainer.test.js	Toast Provider and Container	removes a toast via timeout	test it_closes_after_five_seconds_and_not_before
+react-spectrum	ToastContainer.test.js	Toast Provider and Container	pauses timers when hovering	test hovering_pauses_and_leaving_resumes_with_the_time_left
+react-spectrum	ToastContainer.test.js	Toast Provider and Container	pauses timers when focusing	test focus_inside_and_a_background_window_pause_too
+react-spectrum	ToastContainer.test.js	Toast Provider and Container	renders a toast with an action	test close_and_action_buttons_close_it
+react-spectrum	ToastContainer.test.js	Toast Provider and Container	closes toast on action	test close_and_action_buttons_close_it
+react-spectrum	ToastContainer.test.js	Toast Provider and Container	can focus toast region using F6	test f6_goes_to_the_region_and_back
+react-spectrum	ToastContainer.test.js	Toast Provider and Container	should restore focus when a toast exits	test escape_closes_the_focused_toast_and_focus_moves_on_then_back
+react-spectrum	ToastContainer.test.js	Toast Provider and Container	should restore focus when removing with the mouse	test base_ui_closing_one_with_the_mouse_gives_the_focus_back_and_the_others_go_on
+react-spectrum	ToastContainer.test.js	Toast Provider and Container	should move focus to remaining toast when a toast exits and there are more	test closing_a_focused_toast_with_its_button_moves_focus_on
+react-spectrum	ToastContainer.test.js	Toast Provider and Container	should move focus from the last toast to remaining toast when a the last toast is closed	test closing_a_focused_toast_with_its_button_moves_focus_on
+react-spectrum	ToastContainer.test.js	Toast Provider and Container	should support programmatically closing toasts	test react_aria_closing_the_focused_one_from_code_moves_the_focus_on
+react-spectrum	ToastContainer.test.js	Toast Provider and Container	should only render one ToastContainer	n/a DOM or React: parts, refs, slots, portals, renders, attributes
+react-spectrum	ToastContainer.test.js	Toast Provider and Container	should support custom toast events	n/a DOM or React: parts, refs, slots, portals, renders, attributes
+react-spectrum	ToastContainer.test.js	Toast Provider and Container	should support custom aria-label	test react_spectrum_the_region_can_have_a_name_of_its_own

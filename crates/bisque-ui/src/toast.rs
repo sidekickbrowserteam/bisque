@@ -100,6 +100,12 @@ struct Mem {
     before: Option<Id>,
     /// A focused toast closed at this index: focus goes to its replacement.
     refocus: Option<usize>,
+    /// Focus goes back to where it was before.
+    back: bool,
+    /// Focus was in the region last frame.
+    inside: bool,
+    /// The toast it was in, and its index.
+    at: Option<(u64, usize)>,
     blurred: bool,
     /// Focus at the end of last frame (egui drops focus on Escape before widgets run).
     last_focus: Option<Id>,
@@ -110,25 +116,53 @@ pub struct Toasts<T> {
     id: Id,
     queue: ToastQueue<Entry<T>>,
     added: Vec<(String, Politeness)>,
+    label: Option<String>,
 }
 
 impl<T> Toasts<T> {
     /// Toasts showing at most `max_visible` at once (Base UI: 3); the rest wait.
     pub fn new(id_salt: impl std::hash::Hash + std::fmt::Debug, max_visible: usize) -> Self {
-        Self { id: Id::unique(("bisque::toasts", id_salt)), queue: ToastQueue::new(max_visible), added: Vec::new() }
+        Self { id: Id::unique(("bisque::toasts", id_salt)), queue: ToastQueue::new(max_visible), added: Vec::new(), label: None }
     }
 
     /// Add a toast saying `text` (announced, and its accessible name); paint it from `content`.
     pub fn add(&mut self, ctx: &Context, text: impl Into<String>, content: T, options: ToastOptions) -> u64 {
         let text = text.into();
-        let politeness = match options.priority {
-            Priority::Normal => Politeness::Polite,
-            Priority::High => Politeness::Assertive,
-        };
-        self.added.push((text.clone(), politeness));
+        self.added.push((text.clone(), politeness(options.priority)));
         let now = ctx.input(|i| i.time);
         ctx.request_repaint();
         self.queue.add(Entry { text, priority: options.priority, content }, options.timeout, now)
+    }
+
+    /// Change a toast ("Saving…" becomes "Saved"): it keeps its place, the new `text` is
+    /// announced, its time starts again. `false` if it has closed meanwhile: it doesn't come back.
+    pub fn update(&mut self, ctx: &Context, key: u64, text: impl Into<String>, content: T, options: ToastOptions) -> bool {
+        let text = text.into();
+        let now = ctx.input(|i| i.time);
+        let there = self.queue.update(key, Entry { text: text.clone(), priority: options.priority, content }, options.timeout, now);
+        if there {
+            self.added.push((text, politeness(options.priority)));
+            ctx.request_repaint();
+        }
+        there
+    }
+
+    /// Close every toast, shown and waiting.
+    pub fn close_all(&mut self, ctx: &Context) {
+        self.queue.clear();
+        ctx.request_repaint();
+    }
+
+    /// Show at most `max_visible` at once from now on.
+    pub fn set_max_visible(&mut self, ctx: &Context, max_visible: usize) {
+        self.queue.set_max_visible(max_visible, ctx.input(|i| i.time));
+        ctx.request_repaint();
+    }
+
+    /// The region's name (default: "Notifications", translated by the locale's strings).
+    pub fn label(mut self, label: impl Into<String>) -> Self {
+        self.label = Some(label.into());
+        self
     }
 
     /// Close a toast.
@@ -154,7 +188,8 @@ impl<T> Toasts<T> {
 
     /// The region's layer (for your own hit tests).
     pub fn layer(&self) -> LayerId {
-        LayerId::new(Order::Foreground, self.id)
+        // Above dialogs, also when a press raises one: they work while a modal one is open.
+        LayerId::new(Order::Tooltip, self.id)
     }
 
     /// Show them at `anchor` of the screen, `offset` inside it (every frame). Each toast is laid
@@ -175,8 +210,14 @@ impl<T> Toasts<T> {
         let escape = ctx.input(|i| i.key_pressed(Key::Escape));
         let focused = ctx.memory(|m| m.focused()).or(mem.last_focus.filter(|_| escape));
         let focus_inside = focused.is_some_and(|f| crate::host::layer_of(ctx, f) == Some(layer));
-        if !focus_inside {
+        let hovered = ctx.input(|i| i.pointer.latest_pos()).is_some_and(|p| mem.rect.is_some_and(|r| r.contains(p)) && ctx.layer_id_at(p) == Some(layer));
+        // (A press on a toast first takes the focus from a text field.)
+        if !focus_inside && (focused.is_some() || !hovered) {
             mem.before = focused;
+        }
+        // The focused toast is gone, or waits (closed or limited by the app).
+        if let Some((_, index)) = mem.at.take().filter(|(key, _)| !focus_inside && focused.is_none() || self.queue.visible().iter().all(|t| t.key != *key)) {
+            mem.refocus = Some(index);
         }
         let window_focused = ctx.input(|i| {
             for e in &i.events {
@@ -196,6 +237,7 @@ impl<T> Toasts<T> {
                     ctx.memory_mut(|m| m.surrender_focus(focused.unwrap_or(Id::NULL)));
                 }
             } else {
+                visit(ctx, focused.map(|f| (layer, f)));
                 ctx.memory_mut(|m| m.request_focus(self.id.with("region")));
             }
         }
@@ -204,13 +246,16 @@ impl<T> Toasts<T> {
         let focused_toast = focused.filter(|_| focus_inside).and_then(|f| self.toast_of(ctx, f));
         if focus_inside && ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape)) {
             let target = focused_toast.or_else(|| self.queue.visible().first().map(|t| t.key));
+            if focused_toast.is_none() {
+                // Stay on the region: egui drops the focus on Escape.
+                ctx.memory_mut(|m| m.request_focus(self.id.with("region")));
+            }
             if let Some(key) = target {
                 self.close_focused(ctx, key, focused_toast, &mut mem, &mut closed, now);
             }
         }
 
         // Pause: pointer over the region, focus in it, window in the background.
-        let hovered = ctx.input(|i| i.pointer.latest_pos()).is_some_and(|p| mem.rect.is_some_and(|r| r.contains(p)) && ctx.layer_id_at(p) == Some(layer));
         self.queue.set_paused(hovered || focus_inside || !window_focused, now);
         for key in self.queue.tick(now) {
             closed.push(key);
@@ -218,13 +263,17 @@ impl<T> Toasts<T> {
 
         if self.queue.is_empty() {
             mem.rect = None;
-            if let Some(back) = mem.refocus.take().and(mem.before).filter(|b| crate::host::widget_exists(ctx, *b)) {
-                ctx.memory_mut(|m| m.request_focus(back));
+            if mem.refocus.take().is_some() || std::mem::take(&mut mem.back) || mem.inside {
+                give_back(ctx, &mem);
             }
+            mem.inside = false;
             ctx.data_mut(|d| d.insert_temp(mem_id, mem));
             return closed;
         }
 
+        if std::mem::take(&mut mem.back) {
+            give_back(ctx, &mem);
+        }
         // Focus to the toast that took a closed one's place.
         if let Some(index) = mem.refocus.take() {
             let visible = self.queue.visible();
@@ -234,11 +283,11 @@ impl<T> Toasts<T> {
 
         crate::host::keep_overlays_open_on(ctx, layer);
         let close_label = strings.text().close().into_owned();
-        let region_label = strings.text().notifications().into_owned();
+        let region_label = self.label.clone().unwrap_or_else(|| strings.text().notifications().into_owned());
         let region_id = self.id.with("region");
         let mut requests = Vec::new();
         let toast_ids: Vec<(u64, Id)> = self.queue.visible().iter().map(|t| (t.key, self.toast_id(t.key))).collect();
-        let shown = Area::new(self.id).order(Order::Foreground).anchor(anchor, offset).show(ctx, |ui| {
+        let shown = Area::new(self.id).order(layer.order).anchor(anchor, offset).show(ctx, |ui| {
             let builder = UiBuilder::new()
                 .scope_id(region_id)
                 .sense(Sense::focusable_noninteractive())
@@ -282,16 +331,34 @@ impl<T> Toasts<T> {
             });
         });
         mem.rect = Some(shown.response.rect);
+        let focused_now = ctx.memory(|m| m.focused());
         for key in requests {
-            let focused_toast = focused_toast.or_else(|| focused.and_then(|f| self.toast_of(ctx, f)));
+            let focused_toast = focused_toast.or_else(|| focused_now.and_then(|f| self.toast_of(ctx, f)));
+            if focused_toast == Some(key) && !crate::modality::focus_visible(ctx) {
+                // With the mouse: nobody is in the toasts, whose timers would stand still (Base UI).
+                self.queue.close(key, now);
+                closed.push(key);
+                mem.back = true;
+                ctx.request_repaint();
+                continue;
+            }
             self.close_focused(ctx, key, focused_toast, &mut mem, &mut closed, now);
         }
         mem.last_focus = ctx.memory(|m| m.focused());
+        mem.inside = mem.last_focus.is_some_and(|f| crate::host::layer_of(ctx, f) == Some(layer) || self.region_or_toast(f));
+        mem.at = mem.last_focus.filter(|_| mem.inside).and_then(|f| self.toast_of(ctx, f)).and_then(|key| {
+            let index = self.queue.visible().iter().position(|t| t.key == key)?;
+            Some((key, index))
+        });
         if let Some(deadline) = self.queue.next_deadline() {
             ctx.request_repaint_after(std::time::Duration::from_secs_f64((deadline - now).max(0.0)));
         }
         ctx.data_mut(|d| d.insert_temp(mem_id, mem));
         closed
+    }
+
+    fn region_or_toast(&self, id: Id) -> bool {
+        id == self.id.with("region") || self.queue.visible().iter().any(|t| self.toast_id(t.key) == id)
     }
 
     fn toast_id(&self, key: u64) -> Id {
@@ -300,6 +367,10 @@ impl<T> Toasts<T> {
 
     /// The toast whose rectangle (last frame) holds widget `id`.
     fn toast_of(&self, ctx: &Context, id: Id) -> Option<u64> {
+        // The region is in none of them, though its middle is.
+        if id == self.id.with("region") {
+            return None;
+        }
         let rect = ctx.viewport(|v| v.prev_pass.widgets.get(id).map(|w| w.rect))?;
         self.queue.visible().iter().map(|t| t.key).find(|k| {
             let tid = self.toast_id(*k);
@@ -316,6 +387,31 @@ impl<T> Toasts<T> {
             }
             ctx.request_repaint();
         }
+    }
+}
+
+/// F6 went into the toasts from there (see `Host::visit`).
+fn visit(ctx: &Context, from: Option<(LayerId, Id)>) {
+    let host = crate::host::host(ctx);
+    crate::host::lock(&host).visit = from;
+}
+
+fn give_back(ctx: &Context, mem: &Mem) {
+    match mem.before.filter(|b| crate::host::widget_exists(ctx, *b)) {
+        Some(b) => ctx.memory_mut(|m| m.request_focus(b)),
+        None => ctx.memory_mut(|m| {
+            if let Some(f) = m.focused() {
+                m.surrender_focus(f);
+            }
+        }),
+    }
+    ctx.request_repaint();
+}
+
+fn politeness(priority: Priority) -> Politeness {
+    match priority {
+        Priority::Normal => Politeness::Polite,
+        Priority::High => Politeness::Assertive,
     }
 }
 

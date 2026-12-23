@@ -400,7 +400,9 @@ impl<'a> Overlay<'a> {
                             request = Some(content);
                         }
                     } else if let Some(scope) = rec2.scope.as_mut() {
-                        if rec.contain {
+                        if rec.contain && h.visit.is_some() {
+                            // F6 took it to the toasts, and brings it back.
+                        } else if rec.contain {
                             // Back to where it was; if that widget is gone (it was removed, or became
                             // disabled), the first focusable inside, or the dialog itself.
                             // Focus that was in a popup opened from here goes back to that popup:
@@ -535,8 +537,12 @@ impl<'a> Overlay<'a> {
 
         // Escape: the top layer only, and only if its content didn't use the key.
         // During an IME composition, Escape cancels the composition (Floating UI, Radix).
-        let composing = lock(&host).composing;
-        if *open && config.escape && !composing {
+        // With the focus in the toasts (F6), it closes a toast.
+        let elsewhere = {
+            let h = lock(&host);
+            h.composing || h.visit.is_some()
+        };
+        if *open && config.escape && !elsewhere {
             let top = lock(&host).stack.top() == Some(id);
             if top && ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape)) && !vetoed(DismissReason::Escape) {
                 *open = false;

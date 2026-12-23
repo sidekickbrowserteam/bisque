@@ -65,6 +65,10 @@ impl<T> Toast<T> {
     }
 }
 
+fn time(timeout: Option<f64>) -> Option<f64> {
+    timeout.map(|t| if t.is_nan() { DEFAULT_TIMEOUT } else { t.max(MIN_TIMEOUT) })
+}
+
 /// The queue. See the module docs.
 #[derive(Clone, Debug)]
 pub struct ToastQueue<T> {
@@ -91,8 +95,7 @@ impl<T> ToastQueue<T> {
     pub fn add(&mut self, content: T, timeout: Option<f64>, now: f64) -> u64 {
         let key = self.next_key;
         self.next_key += 1;
-        let timeout = timeout.map(|t| if t.is_nan() { DEFAULT_TIMEOUT } else { t.max(MIN_TIMEOUT) });
-        self.toasts.insert(0, Toast { key, content, timeout, remaining: None, running_since: None });
+        self.toasts.insert(0, Toast { key, content, timeout: time(timeout), remaining: None, running_since: None });
         self.sync(now);
         key
     }
@@ -106,6 +109,21 @@ impl<T> ToastQueue<T> {
             self.sync(now);
         }
         closed
+    }
+
+    /// Put `content` in a toast and start its time again, with this `timeout` (as for
+    /// [`add`](Self::add)). It keeps its place. Returns whether it was there.
+    pub fn update(&mut self, key: u64, content: T, timeout: Option<f64>, now: f64) -> bool {
+        let Some(t) = self.toasts.iter_mut().find(|t| t.key == key) else { return false };
+        *t = Toast { key, content, timeout: time(timeout), remaining: None, running_since: None };
+        self.sync(now);
+        true
+    }
+
+    /// Show at most `max_visible` at once from now on (at least 1).
+    pub fn set_max_visible(&mut self, max_visible: usize, now: f64) {
+        self.max_visible = max_visible.max(1);
+        self.sync(now);
     }
 
     /// Close every toast.

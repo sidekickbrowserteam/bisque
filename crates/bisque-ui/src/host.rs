@@ -84,6 +84,9 @@ pub(crate) struct Host {
     /// Layers where presses are never "outside" any overlay (toasts, a status bar), this frame
     /// and last frame.
     pub exempt: Vec<LayerId>,
+    /// F6 took the focus to the toasts' layer, from this widget: Tab out of it goes on from
+    /// there, and a modal dialog doesn't pull the focus back.
+    pub visit: Option<(LayerId, Id)>,
     pub exempt_prev: Vec<LayerId>,
 }
 
@@ -269,6 +272,9 @@ impl egui::Plugin for BisquePlugin {
             h.recs.remove(&id);
         }
 
+        // The visit to the toasts ends when the focus is elsewhere.
+        h.visit = h.visit.filter(|(l, _)| focused.is_some_and(|f| layer_of(ctx, f) == Some(*l)));
+
         // IME composition: Escape cancels the composition, Tab may pick a candidate.
         for event in &input.events {
             if let Event::Ime(ime) = event {
@@ -348,6 +354,22 @@ impl egui::Plugin for BisquePlugin {
                 scope.set_restore_to(Some(f));
                 restore = Some(first);
                 stop = true;
+            }
+            // Round and round in a modal layer: what floats above it (toasts) is not in the way.
+            if let Some(layer) = in_layer.filter(|l| !stop && h.recs.values().any(|r| r.layer == *l && r.contain)) {
+                let order = focusables(ctx, layer);
+                let (end, start) = if backwards { (order.first(), order.last()) } else { (order.last(), order.first()) };
+                if end == Some(&f) {
+                    restore = start.copied();
+                    stop = true;
+                }
+            }
+            if let Some((_, from)) = h.visit.filter(|(l, from)| !stop && Some(*l) == in_layer && widget_exists(ctx, *from)) {
+                let order = focusables(ctx, in_layer.unwrap_or(LayerId::background()));
+                if if backwards { order.first() == Some(&f) } else { order.last() == Some(&f) } {
+                    restore = Some(from);
+                    stop = backwards;
+                }
             }
             let owner =
                 h.recs.iter().filter(|(_, r)| !stop && Some(r.layer) == in_layer && !r.contain && r.scope.is_some()).map(|(id, r)| (*id, r.clone())).next();
