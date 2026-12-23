@@ -140,6 +140,7 @@ fn show_inner<S, R>(
     }
     let rect = response.rect;
     crate::a11y(&response.ctx, response.id, |n| n.set_bounds(crate::bounds(rect)));
+    crate::reveal_focus(ui, response.id, rect);
     if result.activated.is_some() {
         response.mark_changed();
     }

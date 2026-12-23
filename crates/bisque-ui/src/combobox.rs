@@ -76,7 +76,8 @@ pub struct OptionState {
 /// How a combobox is sized and painted. Implement this to give a combobox its look;
 /// [`crate::wireframe::Wireframe`] is a bare outline look for demos and debugging.
 pub trait ComboboxLook<K> {
-    /// The size of the input including the trigger. It is narrower where there is less room.
+    /// The size of the input including the trigger. It is narrower where there is less
+    /// room, and higher when its text is.
     fn size(&self, ui: &Ui) -> Vec2 {
         Vec2::new(ui.spacing().text_edit_width, ui.spacing().interact_size.y + 6.0)
     }
@@ -90,7 +91,7 @@ pub trait ComboboxLook<K> {
     }
     /// Height of one option row.
     fn option_height(&self, ui: &Ui) -> f32 {
-        ui.spacing().interact_size.y + 4.0
+        ui.spacing().interact_size.y.max(ui.text_style_height(&egui::TextStyle::Body)) + 4.0
     }
     /// The popup scrolls beyond this height.
     fn max_popup_height(&self) -> f32 {
@@ -504,6 +505,8 @@ where
         // before it sticks out, as egui's own do; in a line that wraps, the room is a whole line.
         let mut size = look.size(ui);
         size.x = size.x.min(ui.available_width().max(MIN_WIDTH));
+        // Large text needs a higher field.
+        size.y = size.y.max(ui.text_style_height(&egui::TextStyle::Body) + 2.0 * look.text_margin().y);
         let (rect, _) = ui.allocate_exact_size(size, Sense::hover());
         let hovered = !disabled && ui.rect_contains_pointer(rect);
         // Free text has no trigger: its list is only a help while typing.
@@ -553,6 +556,7 @@ where
             edit = edit.hint_text(placeholder.as_str());
         }
         let mut input = ui.put(text_rect, edit);
+        crate::reveal_focus(ui, input_id, rect);
         let edited = m.text != mem.shown;
         if edited {
             mem.shown.clone_from(&m.text);
@@ -644,6 +648,8 @@ where
                     }
                     n.set_bounds(crate::bounds(listbox.rect));
                 });
+                // Options wider than the popup are cut off at its edge.
+                ui.set_clip_rect(ui.clip_rect().intersect(popup_rect));
                 ui.spacing_mut().item_spacing.y = 0.0;
                 if visible.is_empty() {
                     let (erect, _) = ui.allocate_exact_size(Vec2::new(popup_rect.width(), option_height), Sense::hover());

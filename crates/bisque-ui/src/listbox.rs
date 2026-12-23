@@ -280,7 +280,7 @@ where
             mem.page = pass.in_view.max(1);
             if reveal {
                 if let Some(rect) = pass.active_rect {
-                    ui.scroll_to_rect(rect, None);
+                    crate::show_rect(ui, rect);
                 }
             }
             pass
@@ -342,7 +342,10 @@ where
                         for (row, rect) in list {
                             match row {
                                 Row::Heading(n) => {
-                                    ui.scope_builder(UiBuilder::new().max_rect(rect), |ui| draw_heading(ui, env, n, &items.sections()[n].title, true, heading));
+                                    ui.scope_builder(UiBuilder::new().max_rect(rect), |ui| {
+                                        ui.set_min_size(rect.size());
+                                        crate::in_place(ui, rect, |ui| draw_heading(ui, env, n, &items.sections()[n].title, true, heading));
+                                    });
                                 }
                                 Row::Option(at) => option(ui, env, &mut pass, at, Some(rect), &mut content),
                             }
@@ -355,6 +358,11 @@ where
                 }
             });
             mem.scroll = out.state.clamped_offset().y;
+            if let Some(at) = active_at.filter(|_| reveal) {
+                let top = out.inner_rect.top() + rows.row_of(at) as f32 * row_height - mem.scroll;
+                let row = Rect::from_min_size(egui::pos2(out.inner_rect.left(), top), Vec2::new(width, row_height));
+                crate::reveal_outside(ui, row, out.inner_rect);
+            }
             pass
         })
     }
@@ -717,7 +725,10 @@ where
                 n.add_action(accesskit::Action::Focus);
             }
         });
-        content(ui, item, &state);
+        match rect {
+            Some(rect) => crate::in_place(ui, rect, |ui| content(ui, item, &state)),
+            None => content(ui, item, &state),
+        }
     });
     let drawn = shown.response.rect;
     crate::a11y(&env.ctx, id, |n| n.set_bounds(crate::bounds(drawn)));

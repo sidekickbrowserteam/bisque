@@ -203,6 +203,7 @@ impl<K: Clone + PartialEq + std::hash::Hash + std::fmt::Debug> TabsOutput<K> {
         let (pid, r) = inner.inner;
         let rect = inner.response.rect;
         crate::a11y(ui.ctx(), pid, |n| n.set_bounds(crate::bounds(rect)));
+        crate::reveal_focus(ui, pid, rect);
         crate::a11y(ui.ctx(), tab, |n| n.push_controlled(pid.accesskit_id()));
         Some(r)
     }

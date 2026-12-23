@@ -58,6 +58,9 @@ pub struct ScrollAreaOutput<R> {
     pub scrolling: bool,
 }
 
+/// Room for a focus ring drawn around something at the side of the area.
+const RING: f32 = 2.0;
+
 /// The least height without [`ScrollArea::max_height`] (egui's `min_scrolled_height`).
 const MIN_HEIGHT: f32 = 64.0;
 
@@ -309,7 +312,16 @@ impl ScrollArea {
         let focused = ctx.memory(|m| m.focused());
         let reveal = focused.filter(|_| focused != mem.focused && crate::modality::focus_visible(&ctx));
         mem.focused = focused;
+        if !self.axes[0] {
+            // Too wide for an area that only scrolls down: cut off, not over what is beside it
+            // (egui lets it, CSS doesn't). Focus rings at the edge may stand out a little.
+            let clip = inside.clip_rect();
+            inside.set_clip_rect(clip.intersect(inside.max_rect().expand2(Vec2::new(RING, f32::INFINITY))));
+        }
         let out = area(scroll_area, &mut inside, Content { id, reveal });
+        if let Some(rect) = reveal.and_then(|f| rect_inside(&ctx, id, f)) {
+            crate::reveal_outside(ui, rect, out.inner_rect);
+        }
 
         // Where everything ended up.
         let before = mem;
@@ -326,6 +338,7 @@ impl ScrollArea {
         }
         ui.advance_cursor_after_rect(total);
         response.rect = viewport;
+        crate::reveal_focus(ui, id, viewport);
         // Laid out for the first time: go on at the right end at once, without showing the left.
         if rtl && scrolls[0] && before.viewport.is_none() {
             ctx.request_discard("a right-to-left scroll area starts at the right");
@@ -571,6 +584,16 @@ impl ScrollArea {
     }
 }
 
+/// Where `focused` is, if it is in the content of the viewport `area`: everything in the content
+/// came after the viewport, and nothing else has yet.
+fn rect_inside(ctx: &Context, area: Id, focused: Id) -> Option<Rect> {
+    ctx.viewport(|v| {
+        let widgets = &v.this_pass.widgets;
+        let ((layer, at), (own, first)) = widgets.order(focused).zip(widgets.order(area))?;
+        (focused != area && layer == own && at > first).then(|| widgets.get(focused).map(|w| w.rect)).flatten()
+    })
+}
+
 /// Runs the content under the viewport's node, and brings a control in it that just got the
 /// keyboard focus into view.
 struct Content {
@@ -581,16 +604,8 @@ struct Content {
 impl Content {
     fn run<R>(self, ui: &mut Ui, content: impl FnOnce(&mut Ui) -> R) -> R {
         let inner = ui.scope_builder(UiBuilder::new().accessibility_parent(self.id), content).inner;
-        if let Some(focused) = self.reveal.filter(|f| *f != self.id) {
-            // Everything in the content came after the viewport, and nothing else has yet.
-            let rect = ui.ctx().viewport(|v| {
-                let widgets = &v.this_pass.widgets;
-                let ((layer, at), (own, first)) = widgets.order(focused).zip(widgets.order(self.id))?;
-                (layer == own && at > first).then(|| widgets.get(focused).map(|w| w.rect)).flatten()
-            });
-            if let Some(rect) = rect {
-                ui.scroll_to_rect_animation(rect, None, ScrollAnimation::none());
-            }
+        if let Some(rect) = self.reveal.and_then(|f| rect_inside(ui.ctx(), self.id, f)) {
+            ui.scroll_to_rect_animation(rect, None, ScrollAnimation::none());
         }
         inner
     }

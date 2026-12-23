@@ -144,6 +144,8 @@ struct Mem {
     /// The pointer was on its way to an open submenu of this menu last frame: items don't take
     /// focus from hovering.
     traversing: bool,
+    /// Its text is wider than the window: it wraps, until the menu closes.
+    wraps: bool,
     /// Its items were held last frame: when the hold ends, the item under a resting pointer
     /// takes focus (the pointer paused on the way, or turned away).
     held: bool,
@@ -225,6 +227,14 @@ fn run_menu<R>(ctx: &Context, id: Id, m: &mut Mem, open: &mut bool, spec: Spec<'
     let out = overlay.show(ctx, |ui, state| {
         side = state.side;
         let spacing = std::mem::take(&mut ui.spacing_mut().item_spacing);
+        // As wide as its longest item, also when that gets longer, but not wider than the window.
+        m.wraps &= !ui.is_sizing_pass();
+        let room = crate::position::room(ctx).x;
+        if m.wraps {
+            ui.set_max_width(room);
+        } else {
+            ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Extend);
+        }
         let now = ctx.input(|i| i.time);
         let prev = rove::previous(ctx, scope);
         let focus_in_menu = rove::focused_in(ctx, &prev);
@@ -275,6 +285,10 @@ fn run_menu<R>(ctx: &Context, id: Id, m: &mut Mem, open: &mut bool, spec: Spec<'
                 ctx.memory_mut(|mm| mm.request_focus(entries[t].focus));
             }
             m.pending = None;
+        }
+        if !m.wraps && ui.min_rect().width() > room + 0.5 {
+            m.wraps = true;
+            ctx.request_discard("a menu wider than the window wraps its text");
         }
         r
     });

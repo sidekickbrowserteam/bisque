@@ -265,6 +265,10 @@ pub struct Config {
     pub middleware: Vec<Middleware>,
 }
 
+/// What [`Config::popup`] keeps free between a popup and the edges of its boundary (Base UI's
+/// collision padding).
+pub const POPUP_PADDING: f32 = 5.0;
+
 impl Config {
     /// No middleware: just put it there.
     pub fn new(placement: Placement, boundary: Rect) -> Self {
@@ -276,7 +280,7 @@ impl Config {
     /// axis only), shift with `limitShift`, then measure the room (`size`). For a centered
     /// placement shift runs before flip, as Floating UI recommends.
     pub fn popup(placement: Placement, boundary: Rect, gap: f32) -> Self {
-        let padding = Sides::all(5.0);
+        let padding = Sides::all(POPUP_PADDING);
         let flip = Middleware::Flip(Flip { cross_axis: CrossAxis::Alignment, fallback_axis_side: Some(Align::End), padding, ..Flip::default() });
         let shift = Middleware::Shift(Shift { limit: Some(LimitShift::default()), padding, ..Shift::default() });
         let mut middleware = vec![Middleware::Offset(Offset { main: gap, ..Offset::default() })];

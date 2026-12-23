@@ -211,7 +211,7 @@ where
             }
             mem.page = pass.in_view.max(1);
             if let Some(rect) = pass.active_rect.filter(|_| reveal) {
-                ui.scroll_to_rect(rect, None);
+                crate::show_rect(ui, rect);
             }
         })
     }
@@ -250,6 +250,11 @@ where
                 }
             });
             mem.scroll = out.state.clamped_offset().y;
+            if let Some(row) = active.filter(|_| reveal) {
+                let top = out.inner_rect.top() + row as f32 * row_height - mem.scroll;
+                let row = Rect::from_min_size(egui::pos2(out.inner_rect.left(), top), Vec2::new(width, row_height));
+                crate::reveal_outside(ui, row, out.inner_rect);
+            }
         })
     }
 
@@ -625,7 +630,10 @@ fn node<K>(
             id,
             toggle: &mut toggle,
         };
-        content(ui, item, &mut look);
+        match rect {
+            Some(rect) => crate::in_place(ui, rect, |ui| content(ui, item, &mut look)),
+            None => content(ui, item, &mut look),
+        }
         pass.over_toggle |= toggle.over;
         // Two presses in one slow frame cancel out.
         if toggle.presses.is_some_and(|(_, times)| times % 2 == 1) {

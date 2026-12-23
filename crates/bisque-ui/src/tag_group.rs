@@ -626,5 +626,8 @@ where
         }
     });
     pass.active_exposed |= is_active;
+    if is_active {
+        crate::reveal_item(ui, env.id, id, rect);
+    }
     rect.size()
 }

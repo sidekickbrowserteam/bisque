@@ -1,6 +1,6 @@
 # What each component must pass
 
-The plan for finding gaps before users do. Written 2026-12-23, after the layout audit (record 0039). It lists what to test and where each case comes from. It isn't done yet: "open" means no test exists.
+The plan for finding gaps before users do. Written 2026-12-23, after the layout audit (record 0039). It lists what to test and where each case comes from. Step 1, the test bench, is done (record 0040). "Open" means no test exists.
 
 ## What the libraries test, and where the gaps were
 
@@ -30,21 +30,21 @@ Every component goes through all of these that apply to it.
 
 | | Parameter | Values | From | Now |
 |---|---|---|---|---|
-| P1 | Place | alone, narrow, in a line, wrapping line, scroll area, right-to-left, solid scroll bars | egui, 0039 | tested, except wrapping lines beyond the Combobox |
-| P2 | Place, more | centred, justified, endless width, no room at all, inside a table cell, a dialog | egui | open |
-| P3 | Text | empty, one letter, long sentence, one long word, several lines | S2 stories, Zag toast | open |
-| P4 | Script | Arabic, Hebrew, Chinese, emoji, combining marks, mixed directions | S2 (`ar-AE`) | open for layout |
-| P5 | State | every state and pair: size and place stay | user report, 0039 | tested for focus, hover, press and choice; open for disabled, invalid, loading |
-| P6 | Text size | 100, 150 and 200% | WCAG 1.4.4, 1.4.12 | open |
-| P7 | Screen scale | 1, 1.25, 1.5, 2 and changed while open | Floating UI `zoom`, `decimal-size` | open |
-| P8 | Width | 320 points: nothing cut off | WCAG 1.4.10 | open |
+| P1 | Place | alone, narrow, in a line, wrapping line, scroll area, right-to-left, solid scroll bars | egui, 0039 | tested |
+| P2 | Place, more | centred, justified, endless width, no room at all, inside a table cell, a dialog | egui | tested, except in a dialog |
+| P3 | Text | empty, one letter, long sentence, one long word, several lines | S2 stories, Zag toast | tested |
+| P4 | Script | Arabic, Hebrew, Chinese, emoji, combining marks, mixed directions | S2 (`ar-AE`) | tested with stand-in letters, no real fonts |
+| P5 | State | every state and pair: size and place stay | user report, 0039 | tested for focus, hover, press, choice and disabled; open for invalid, loading |
+| P6 | Text size | 100, 150 and 200% | WCAG 1.4.4, 1.4.12 | tested |
+| P7 | Screen scale | 1, 1.25, 1.5, 2 and changed while open | Floating UI `zoom`, `decimal-size` | tested, except changed while open |
+| P8 | Width | 320 points: nothing cut off | WCAG 1.4.10 | tested |
 | P9 | Target | at least 24 by 24 points, or room around it | WCAG 2.5.8 | open |
-| P10 | Focus | the focused part is in view, and its ring isn't cut off | WCAG 2.4.11 | partly, in lists |
+| P10 | Focus | the focused part is in view, and its ring isn't cut off | WCAG 2.4.11 | tested |
 | P11 | Time | first frame, during an animation, slow frames | Base UI | tested, except layout during an animation |
-| P12 | Change | content grows, shrinks or is replaced while shown or open | Base UI tabs, toast, select | open for layout |
+| P12 | Change | content grows, shrinks or is replaced while shown or open | Base UI tabs, toast, select | tested |
 | P13 | Amount | 0, 1, 2 and 100,000 items | React Aria | tested in lists |
 | P14 | Popup room | each side and alignment, too little room on all sides, larger than the window | Floating UI | tested in the core, partly in egui |
-| P15 | Popup anchor | moves, scrolls away, disappears, window resized | Floating UI `autoUpdate`, `hide` | open in egui |
+| P15 | Popup anchor | moves, scrolls away, disappears, window resized | Floating UI `autoUpdate`, `hide` | tested, except an anchor that scrolls away or disappears |
 | P16 | Look | high contrast, no motion, dark and light | S2 | Phase 3 |
 
 P1 to P15 are one shared test bench: a component is added once and gets every case. A new component without an entry fails the check.

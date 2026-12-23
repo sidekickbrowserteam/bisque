@@ -1334,3 +1334,29 @@ Planted bugs: group `steady-look` (4).
 | LY9 | Chips stay above their input in a line | ours | `chips_stay_above_the_input_in_a_line` |
 
 Planted bugs: group `layout` (11).
+
+## The test bench (0040)
+
+31 plain components (`tests/bench_scene`), each through the parameters of `spec/coverage-plan.md`. A public component that isn't on the bench fails BN1.
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| BN1 | Every public component is on the bench | ours | `every_component_is_on_the_bench` |
+| BN2 | P1, P2: 12 places, with no width and endless width too: nothing overlaps or moves | egui `test_widgets.rs` | `sound_in_every_place` |
+| BN3 | P3, P4: 11 texts, from none to one long word and mixed directions: nothing overlaps or sticks out | S2 stories | `sound_with_every_text` |
+| BN4 | P5: a disabled component is as large as an enabled one | user report | `disabled_is_the_same_size` |
+| BN5 | P6: text at 150 and 200% | WCAG 1.4.4 | `sound_with_large_text` |
+| BN6 | P7: screen scales 1.25 to 2 | FU `zoom`, `decimal-size` | `the_screen_scale_changes_nothing` |
+| BN7 | P12: after a change, all is where it would be from the start | BU, Zag | `a_change_leaves_nothing_behind` |
+| BN8 | P8: fits a window 320 points wide | WCAG 1.4.10 | `it_fits_a_narrow_window` |
+| BN9 | P3, P14: every text in open popups | S2 stories | `popups_hold_every_text` |
+| BN10 | P15: the window, trigger or text changes while a popup is open | FU `autoUpdate` | `popups_follow_changes` |
+| BN11 | P10: what Tab or an arrow goes to is in view | WCAG 2.4.11, browsers | `focus_is_in_view` |
+| BN12 | Coming back to the same control brings it into view again | browsers | `coming_back_shows_it_again`, `coming_back_from_a_plain_control_shows_it_again` |
+| BN13 | A click scrolls nothing | browsers | `a_click_scrolls_nothing` |
+| BN14 | Focus in a menu or a popover doesn't scroll the page | browsers | `focus_in_a_popup_leaves_the_page_alone` |
+| BN15 | The wheel can scroll the focused control out of view | browsers | `the_wheel_may_scroll_the_focus_away` |
+| BN16 | Text higher than its row shows only in its own row | RA `VirtualizerItem` | `text_stays_in_its_row` |
+| BN17 | A plain egui control in our ScrollArea is brought into view | browsers | `a_scroll_area_shows_any_focused_control` |
+
+Planted bugs: group `bench` (15).

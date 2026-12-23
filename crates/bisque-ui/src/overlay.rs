@@ -390,7 +390,10 @@ impl<'a> Overlay<'a> {
         let self_focus = lock(&host).recs.get(&id).is_some_and(|r| r.self_focus);
         let mut content_id = None;
         let mut visible = false;
+        // Text wraps before the overlay is wider than the window.
+        let room = crate::position::room(ctx);
         let response = Area::new(id).order(Order::Foreground).fixed_pos(pos).constrain(false).interactable(*open).show(ctx, |ui| {
+            ui.set_max_width(ui.max_rect().width().min(room.x));
             let mut builder = UiBuilder::new().id_salt("bisque::overlay::content").accessibility_role(role);
             if let Some(l) = &label_text {
                 builder = builder.accessibility_label(l.clone());

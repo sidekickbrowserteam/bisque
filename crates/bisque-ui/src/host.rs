@@ -223,6 +223,7 @@ impl egui::Plugin for BisquePlugin {
     fn on_begin_pass(&mut self, ui: &mut egui::Ui) {
         // Before any component uses up the keys it tells a keyboard user by.
         crate::modality::current(ui.ctx());
+        crate::forget_revealed(ui.ctx());
     }
 
     fn input_hook(&mut self, ctx: &Context, input: &mut RawInput) {

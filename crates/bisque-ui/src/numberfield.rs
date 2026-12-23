@@ -309,6 +309,7 @@ impl Parts<'_> {
             ui.add(TextEdit::singleline(&mut self.mem.text).id(input_id).frame(Frame::NONE).desired_width(width).return_key(None::<egui::KeyboardShortcut>))
         };
         ctx.data_mut(|d| d.insert_temp(id.with("rect"), response.rect));
+        crate::reveal_focus(ui, input_id, response.rect);
         if response.changed() && !self.field.read_only {
             let ok = number::is_partial(&self.mem.text, self.seps, bounds.allows_negative()) && (self.field.percent || !self.mem.text.contains('%'));
             if !ok {

@@ -196,6 +196,7 @@ impl<'a> Slider<'a> {
                 let rect = Rect::from_center_size(place(*v), Vec2::splat(thumb_size));
                 let sense = if disabled { Sense::hover() } else { Sense::click_and_drag() };
                 let r = ui.interact(rect, thumb_id(i), sense);
+                crate::reveal_focus(ui, r.id, rect);
                 crate::press::hold_focus(&r);
                 responses.push(r);
             }

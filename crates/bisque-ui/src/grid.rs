@@ -554,6 +554,17 @@ where
             for column in 0..columns.len() {
                 header_cell(&mut top, &env, &mut pass, header_row, column, env.cell_rect(line, column), &mut header);
             }
+            if let Some(a) = env.active.as_ref().filter(|_| reveal) {
+                let cell = match at {
+                    Some((row, column)) => {
+                        let top = out.inner_rect.top() + row as f32 * row_height - mem.scroll.y;
+                        let cell = env.cell_rect(Rect::from_min_size(egui::pos2(line.left(), top), Vec2::new(content, row_height)), column);
+                        (cell, out.inner_rect)
+                    }
+                    None => (env.cell_rect(line, a.column), header_rect),
+                };
+                crate::reveal_outside(ui, cell.0, cell.1);
+            }
             let active = env.active.clone();
 
             note_drag(&ctx, &mut mem.dragged);
@@ -869,7 +880,7 @@ where
                     }
                 });
                 controls(ui, env, pass, id, at(), |ui| {
-                    content(ui, &mut cell);
+                    crate::in_place(ui, place, |ui| content(ui, &mut cell));
                     cell.editable
                 });
             });
@@ -951,7 +962,7 @@ where
             disabled: env.disabled,
         };
         controls(ui, env, pass, id, Cell { row: None, column }, |ui| {
-            content(ui, &look);
+            crate::in_place(ui, rect, |ui| content(ui, &look));
             false
         });
     });

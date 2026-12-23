@@ -2682,8 +2682,10 @@ file: crates/bisque-ui/src/listbox.rs
 file: crates/bisque-ui/src/listbox.rs
 --- old
 if let Some(at) = active_at.filter(|_| reveal) {
+// The first option
 --- new
 if let Some(at) = active_at.filter(|_| false) {
+// The first option
 
 ### listbox: the wheel scrolls the revealed row away
 file: crates/bisque-ui/src/lib.rs
@@ -3491,7 +3493,7 @@ crate::hold_scroll(&ctx, &mut mem.hold, scroll_to.is_some());
 
 ## group: phase2-scroll-area
 ## about: ScrollArea: bars, keys, wheel, focus into view, screen-reader scrolling (docs/changes/0032)
-## tests: -p bisque-core -p bisque-ui --lib --test scroll_area
+## tests: -p bisque-core -p bisque-ui --lib --test scroll_area --test reveal
 
 ### scroll area: a hair of overflow scrolls
 file: crates/bisque-core/src/scroll.rs
@@ -3720,9 +3722,9 @@ focused.filter(|_| crate::modality::focus_visible(&ctx))
 ### scroll area: focus outside scrolls it
 file: crates/bisque-ui/src/scroll_area.rs
 --- old
-(layer == own && at > first).then(
+(focused != area && layer == own && at > first).then(
 --- new
-(layer == own).then(
+(focused != area && layer == own).then(
 
 
 ### scroll area: the app's scrolling counts as the user's
@@ -5364,3 +5366,116 @@ file: crates/bisque-ui/src/combobox.rs
 .align(if rtl {
 --- new
 .align(if false && rtl {
+
+## group: bench
+## about: every component with every text, scale, place and change (docs/changes/0040)
+## tests: -p bisque-ui --test bench --test reveal
+
+### bench: a tall option grows over the next one
+file: crates/bisque-ui/src/listbox.rs
+--- old
+Some(rect) => crate::in_place(ui, rect, |ui| content(ui, item, &state)),
+--- new
+Some(_) => content(ui, item, &state),
+
+### bench: a tall node grows over the next one
+file: crates/bisque-ui/src/tree.rs
+--- old
+Some(rect) => crate::in_place(ui, rect, |ui| content(ui, item, &mut look)),
+--- new
+Some(_) => content(ui, item, &mut look),
+
+### bench: text in a row isn't cut off
+file: crates/bisque-ui/src/lib.rs
+--- old
+inner.set_clip_rect(ui.clip_rect().intersect(rect));
+--- new
+
+
+### bench: wide content shows beside its scroll area
+file: crates/bisque-ui/src/scroll_area.rs
+--- old
+if !self.axes[0] {
+--- new
+if false && !self.axes[0] {
+
+### bench: focus isn't brought into view
+file: crates/bisque-ui/src/lib.rs
+--- old
+if modality::focus_visible(ctx) {
+show_rect(ui, rect);
+--- new
+if false {
+show_rect(ui, rect);
+
+### bench: focus is brought into view only once
+file: crates/bisque-ui/src/lib.rs
+--- old
+last.is_some_and(|(focus, _)| Some(focus) != focused)
+--- new
+false && last.is_some_and(|(focus, _)| Some(focus) != focused)
+
+### bench: focus in a popup scrolls the page
+file: crates/bisque-ui/src/lib.rs
+--- old
+if !(popup && ui.clip_rect().contains_rect(ui.ctx().content_rect())) {
+--- new
+if !(false && popup) {
+
+### bench: a click scrolls the page
+file: crates/bisque-ui/src/lib.rs
+--- old
+if modality::focus_visible(ctx) {
+show_rect(ui, rect);
+--- new
+if true {
+show_rect(ui, rect);
+
+### bench: a list's current row stays below the fold
+file: crates/bisque-ui/src/listbox.rs
+--- old
+crate::reveal_outside(ui, row, out.inner_rect);
+--- new
+
+
+### bench: a tree's current row stays below the fold
+file: crates/bisque-ui/src/tree.rs
+--- old
+crate::reveal_outside(ui, row, out.inner_rect);
+--- new
+
+
+### bench: a grid's current cell stays below the fold
+file: crates/bisque-ui/src/grid.rs
+--- old
+crate::reveal_outside(ui, cell.0, cell.1);
+--- new
+
+
+### bench: a menu keeps the width of its old text
+file: crates/bisque-ui/src/menu.rs
+--- old
+ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Extend);
+--- new
+
+
+### bench: a menu is wider than the window
+file: crates/bisque-ui/src/menu.rs
+--- old
+if !m.wraps && ui.min_rect().width() > room + 0.5 {
+--- new
+if false && !m.wraps {
+
+### bench: options show past the popup's edge
+file: crates/bisque-ui/src/combobox.rs
+--- old
+ui.set_clip_rect(ui.clip_rect().intersect(popup_rect));
+--- new
+
+
+### bench: a field is lower than its text
+file: crates/bisque-ui/src/combobox.rs
+--- old
+size.y = size.y.max(ui.text_style_height(&egui::TextStyle::Body) + 2.0 * look.text_margin().y);
+--- new
+

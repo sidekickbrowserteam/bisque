@@ -113,6 +113,57 @@ pub(crate) fn hold_scroll(ctx: &egui::Context, hold: &mut bool, reveal: bool) {
     }
 }
 
+fn revealed_id() -> egui::Id {
+    egui::Id::unique("bisque::revealed")
+}
+
+/// Keyboard focus just came to `id`, drawn at `rect`: the scroll area around it brings it into
+/// view, as a browser does and egui doesn't. Call every frame after drawing something focusable.
+pub(crate) fn reveal_focus(ui: &egui::Ui, id: egui::Id, rect: egui::Rect) {
+    reveal_item(ui, id, id, rect);
+}
+
+/// [`reveal_focus`] for the current `item` of something that holds the focus itself.
+pub(crate) fn reveal_item(ui: &egui::Ui, focus: egui::Id, item: egui::Id, rect: egui::Rect) {
+    let ctx = ui.ctx();
+    let now = (focus, item);
+    if ui.is_sizing_pass() || !ctx.memory(|m| m.has_focus(focus)) || ctx.data(|d| d.get_temp(revealed_id())) == Some(now) {
+        return;
+    }
+    ctx.data_mut(|d| d.insert_temp(revealed_id(), now));
+    // What the pointer focuses is in view, and would move away from under it.
+    if modality::focus_visible(ctx) {
+        show_rect(ui, rect);
+    }
+}
+
+/// Ask the scroll area around `ui` to show `rect`.
+pub(crate) fn show_rect(ui: &egui::Ui, rect: egui::Rect) {
+    // egui gives the request to the scroll area that ends next. In a popup without one, that is the
+    // page the popup was called from, which must stay where it is.
+    let popup = ui.layer_id().order != egui::Order::Background;
+    if !(popup && ui.clip_rect().contains_rect(ui.ctx().content_rect())) {
+        ui.scroll_to_rect(rect, None);
+    }
+}
+
+/// Focus went elsewhere: coming back to the same place brings it into view again.
+pub(crate) fn forget_revealed(ctx: &egui::Context) {
+    let focused = ctx.memory(|m| m.focused());
+    let last: Option<(egui::Id, egui::Id)> = ctx.data(|d| d.get_temp(revealed_id()));
+    if last.is_some_and(|(focus, _)| Some(focus) != focused) {
+        ctx.data_mut(|d| d.remove::<(egui::Id, egui::Id)>(revealed_id()));
+    }
+}
+
+/// `rect` in a scroll area that shows `view`, once it is scrolled there: the area around that one
+/// has to show it too.
+pub(crate) fn reveal_outside(ui: &egui::Ui, rect: egui::Rect, view: egui::Rect) {
+    let to = |min: f32, max: f32, view: egui::Rangef| if min < view.min { view.min - min } else { (view.max - max).min(0.0).max(view.min - min) };
+    let by = egui::vec2(to(rect.min.x, rect.max.x, view.x_range()), to(rect.min.y, rect.max.y, view.y_range()));
+    show_rect(ui, rect.translate(by).intersect(view));
+}
+
 /// Write `expanded` and offer the action that changes it.
 pub(crate) fn write_expanded(n: &mut egui::accesskit::Node, open: bool, enabled: bool) {
     use egui::accesskit::Action;
@@ -125,6 +176,15 @@ pub(crate) fn write_expanded(n: &mut egui::accesskit::Node, open: bool, enabled:
 /// AccessKit bounds from an egui rectangle (egui stores bounds in points, as egui itself does).
 pub(crate) fn bounds(rect: egui::Rect) -> egui::accesskit::Rect {
     egui::accesskit::Rect { x0: rect.min.x.into(), y0: rect.min.y.into(), x1: rect.max.x.into(), y1: rect.max.y.into() }
+}
+
+/// The app's content in a row or cell of a given size: what doesn't fit is cut off, and never makes
+/// the row larger, which would put it over the next one (React Aria's virtualizer does the same).
+pub(crate) fn in_place<R>(ui: &mut egui::Ui, rect: egui::Rect, content: impl FnOnce(&mut egui::Ui) -> R) -> R {
+    let mut inner = ui.new_child(egui::UiBuilder::new().max_rect(rect).layout(*ui.layout()));
+    inner.set_min_size(rect.size());
+    inner.set_clip_rect(ui.clip_rect().intersect(rect));
+    content(&mut inner)
 }
 
 /// One thing below the other, from the side text starts at: for parts that belong together, in
