@@ -425,6 +425,25 @@ fn a_select_is_cleared_and_shows_what_the_app_finds() {
 }
 
 #[test]
+fn a_menu_opens_by_hovering_and_a_vertical_bar_by_its_keys() {
+    let mut u = user();
+    go(&mut u, Page::Menus);
+    let at = u.rect("Quick").center();
+    u.hover_at(at);
+    u.frames(12);
+    assert!(u.query_by_role(Role::Menu).is_some());
+    u.hover_at(egui::pos2(2.0, 2.0));
+    u.frames(12);
+    assert!(u.query_by_role(Role::Menu).is_none());
+    u.tab_to("Library");
+    u.key(Key::ArrowDown);
+    u.key(Key::ArrowRight);
+    assert_eq!(u.focused().as_deref(), Some("New playlist"));
+    u.key(Key::ArrowLeft);
+    assert_eq!(u.focused().as_deref(), Some("Playlists"));
+}
+
+#[test]
 fn a_menu_longer_than_the_window_reaches_its_last_item() {
     let mut u = user();
     go(&mut u, Page::Menus);
@@ -512,7 +531,7 @@ fn the_gallery_menubar_moves_opens_and_chooses() {
     let mut u = user();
     go(&mut u, Page::Menus);
     u.tab_to("File");
-    assert_eq!(u.get_by_role(Role::MenuBar).accesskit_node().label().as_deref(), Some("Application"));
+    assert_eq!(u.get_by_role_and_label(Role::MenuBar, "Application").accesskit_node().label().as_deref(), Some("Application"));
     u.key(Key::ArrowDown);
     u.settle();
     assert_eq!(u.focused().as_deref(), Some("New"));

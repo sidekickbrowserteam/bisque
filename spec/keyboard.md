@@ -76,6 +76,7 @@ Submenu item: Right (Left in RTL), Enter, Space: open, focus its first item. A c
 Context menu, on its target: a right-click (on release) or a long press opens it at the pointer with no item focused; Shift+F10, the Menu key or a screen reader's "show context menu" open it at the target on its first item. Down/Up from the target go in; then as Menu. Escape: close, focus back on the target.
 
 ### Menubar ✅
+`Menubar::vertical`: Up/Down: previous/next menu. Right (Left in RTL): open the menu on its first item; the other arrow closes it, one level at a time.
 One Tab stop (the last item used). Left/Right: previous/next menu, skipping disabled ones, wrapping by default (mirrored in RTL). Home/End: first/last. Down, Enter, Space: open the menu on its first item; Up: on its last. A click opens it with focus on the bar; moving the pointer along the bar while a menu is open switches to the menu under it (hovering alone opens nothing). With a menu open: Left/Right on the bar open the neighbouring menu; Left in a top menu and Right on an item without a submenu (also deep in a submenu) open the neighbouring menu on its first item; Right on a submenu item opens the submenu. Escape: close the menu (the innermost submenu first), focus its bar item. Choosing: close, focus the bar item. Tab: close, move on. Then everything under Menu.
 
 ### Listbox ✅

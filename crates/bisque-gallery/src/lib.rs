@@ -9,6 +9,7 @@ use std::collections::VecDeque;
 
 mod theme;
 
+use bisque_ui::core::hover::HoverConfig;
 use bisque_ui::core::locale::Direction;
 use bisque_ui::core::position::Placement;
 use bisque_ui::core::toggle::Checked;
@@ -1339,6 +1340,45 @@ impl Gallery {
                 );
                 ui.label(RichText::new(format!("Sorted by {}", self.sort)).weak());
             });
+            card(
+                ui,
+                "Opens by hovering, vertical bar",
+                "Resting on Quick opens it and leaving closes it; a click soon after keeps it open. In the bar Up and Down move, Right opens and Left closes.",
+                |ui| {
+                    MenuButton::new("Quick").open_on_hover(HoverConfig::SUBMENU).show(
+                        ui,
+                        |ui, st| menu_trigger_look(ui, st, "Quick"),
+                        |ui, m| {
+                            menu_frame(ui, |ui| {
+                                for label in ["Pin", "Mute"] {
+                                    if m.item(ui, label, false, |ui, st| menu_item_look(ui, st, label, None)).chosen.is_some() {
+                                        log.push(format!("Quick > {label}"));
+                                    }
+                                }
+                            });
+                        },
+                    );
+                    Menubar::new("Side").vertical().show(ui, |ui, bar| {
+                        for (name, items) in [("Library", ["Songs", "Albums"]), ("Playlists", ["New playlist", "Import"])] {
+                            bar.menu(
+                                ui,
+                                name,
+                                false,
+                                |ui, st| menu_trigger_look(ui, st, name),
+                                |ui, m| {
+                                    menu_frame(ui, |ui| {
+                                        for label in items {
+                                            if m.item(ui, label, false, |ui, st| menu_item_look(ui, st, label, None)).chosen.is_some() {
+                                                log.push(format!("{name} > {label}"));
+                                            }
+                                        }
+                                    });
+                                },
+                            );
+                        }
+                    });
+                },
+            );
             card(
                 ui,
                 "Longer than the window",

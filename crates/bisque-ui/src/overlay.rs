@@ -74,6 +74,8 @@ pub struct Overlay<'a> {
     place: Place,
     /// Where its anchor puts it, already worked out from more than its size.
     placed: Option<(Pos2, Side)>,
+    /// Closing leaves the focus alone.
+    keeps_focus: bool,
     trigger: Option<(Id, Rect)>,
     /// The trigger is scrolled out of view.
     trigger_hidden: bool,
@@ -97,6 +99,7 @@ impl<'a> Overlay<'a> {
             label: None,
             place: Place::Centered,
             placed: None,
+            keeps_focus: false,
             trigger: None,
             trigger_hidden: false,
             animation: 0.0,
@@ -151,6 +154,12 @@ impl<'a> Overlay<'a> {
     /// Where an anchored one goes, worked out by the caller (whose content is longer than what shows).
     pub(crate) fn placed(mut self, pos: Pos2, side: Side) -> Self {
         self.placed = Some((pos, side));
+        self
+    }
+
+    /// Closing it gives the focus back to nobody (the caller sees to it).
+    pub(crate) fn keeps_focus(mut self, keeps_focus: bool) -> Self {
+        self.keeps_focus = keeps_focus;
         self
     }
 
@@ -217,6 +226,7 @@ impl<'a> Overlay<'a> {
             label,
             place,
             placed,
+            keeps_focus,
             trigger,
             trigger_hidden,
             animation,
@@ -284,7 +294,7 @@ impl<'a> Overlay<'a> {
                     h.dismissed.entry(child).or_insert(dismissed.unwrap_or(DismissReason::FocusOutside));
                 }
                 drop(h);
-                if let Some(target) = restore {
+                if let Some(target) = restore.filter(|_| !keeps_focus) {
                     if dismissed == Some(DismissReason::TriggerHidden) {
                         // The user scrolled away: the focus goes back, the page stays.
                         crate::already_revealed(ctx, target);

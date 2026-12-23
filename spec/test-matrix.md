@@ -1506,3 +1506,24 @@ Planted bugs: group `select-states` (45).
 | MX11 | Random changes and keys: an open menu with an item to use always has the focus on one | ours | `random_changes_never_lose_the_focus` |
 
 Planted bugs: group `menu-changes` (15).
+
+## Menus: opened by the app and by hovering, vertical menubars, small cases (0048)
+
+`tests/menu_cases.rs`; ledger `spec/ported/menu.tsv`.
+
+| ID | Requirement | Source | Test |
+|---|---|---|---|
+| MZ1 | A search ends with the menu and after a pause; accents | Base UI, Spectrum | `base_ui_a_search_ends_with_the_menu_and_after_a_pause`, `base_ui_letters_with_accents_are_found_with_and_without_them` |
+| MZ2 | Up in a menu the mouse opened starts at the last item | Base UI, Ariakit | `base_ui_up_in_a_menu_opened_by_the_mouse_starts_at_the_last_item` |
+| MZ3 | Submenus: Escape closes a hovered one first; one delay; disabled; focus on its item | Base UI, Radix | `base_ui_escape_closes_a_submenu_opened_by_hovering_first`, `base_ui_a_submenu_waits_the_same_time_while_the_pointer_moves_over_its_item`, `radix_a_disabled_submenu_opens_by_no_way`, `base_ui_focus_on_the_item_of_an_open_submenu_keeps_it_open`, `a_press_on_a_disabled_item_leaves_the_keys_working` |
+| MZ4 | A toolbar around it, a tooltip on its button, another window | Base UI, Ariakit, Radix | `base_ui_a_menus_arrow_keys_leave_the_toolbar_around_it_alone`, `ariakit_a_tooltip_on_a_menu_button_leaves_when_the_menu_opens`, `radix_menus_close_when_the_window_loses_focus` |
+| MZ5 | The app opens and closes it; never while disabled | Radix, Spectrum | `radix_the_app_can_open_and_close_it`, `react_spectrum_it_can_be_open_from_the_start_and_never_while_disabled` |
+| MZ6 | Hovering opens, leaving closes, the focus stays with what had it | Base UI, Ariakit | `base_ui_hovering_opens_it_and_leaving_closes_it`, `base_ui_leaving_gives_the_focus_back_to_what_had_it`, `base_ui_it_can_wait_before_it_closes`, `ariakit_a_disabled_button_and_a_finger_open_nothing_by_hovering` |
+| MZ7 | Clicks, choices and keys on a hovered menu | Base UI | `base_ui_an_impatient_click_keeps_it_open_and_a_patient_one_closes_it`, `base_ui_what_hovering_did_not_open_it_does_not_close`, `base_ui_choosing_closes_a_hovered_menu_and_hovering_opens_it_again` |
+| MZ8 | Menus in a context menu's area; long presses | Radix, Base UI | `radix_only_the_inner_of_two_context_menus_opens`, `radix_the_outer_context_menu_opens_where_the_inner_is_disabled`, `base_ui_a_menu_button_in_a_context_menus_area_is_its_own`, `base_ui_a_second_finger_ends_a_long_press` |
+| MZ9 | Context menus: keys, a right click elsewhere, the app | Base UI, React Aria, Radix | `base_ui_the_keys_in_a_context_menu`, `react_aria_a_right_click_outside_closes_a_context_menu_and_inside_does_not`, `radix_the_app_can_open_close_and_forbid_a_context_menu` |
+| MZ10 | A vertical menubar: keys, sides, right-to-left | Ariakit, Base UI | `ariakit_the_arrow_keys_of_a_vertical_menubar`, `ariakit_the_menus_of_a_vertical_menubar_open_beside_it` |
+| MZ11 | A disabled menubar | Base UI | `base_ui_a_disabled_menubar_opens_nothing` |
+| MZ12 | Fingers on a menubar; a press on another control; a button whose menu opens beside it | Base UI, ours | `base_ui_fingers_on_a_menubar`, `base_ui_a_press_on_another_control_closes_the_menubars_menu_and_has_the_focus`, `a_menu_button_can_be_placed_beside_and_still_opened_by_down` |
+
+Planted bugs: group `menu-cases` (25).

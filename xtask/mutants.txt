@@ -1841,19 +1841,9 @@ file: crates/bisque-ui/src/menu.rs
             open = false;
             ctx.request_repaint();
         }
-        if !open {
-            m.pending = None;
-            m.armed = false;
-        }
+        if left {
 --- new
-        if false && ran.close && open {
-            open = false;
-            ctx.request_repaint();
-        }
-        if !open {
-            m.pending = None;
-            m.armed = false;
-        }
+        if left {
 
 ### menu: typeahead from the trigger is ignored
 file: crates/bisque-ui/src/menu.rs
@@ -1952,7 +1942,7 @@ file: crates/bisque-ui/src/menu.rs
 
 ## group: phase2-submenu
 ## about: Phase 2 group 5 step 2: submenus and ContextMenu (0022)
-## tests: -p bisque-ui --test submenu --test menu --test every_frame
+## tests: -p bisque-ui --test submenu --test menu --test every_frame --test menu_cases
 
 ### submenu: Right doesn't open it
 file: crates/bisque-ui/src/menu.rs
@@ -2023,8 +2013,14 @@ file: crates/bisque-ui/src/menu.rs
 file: crates/bisque-ui/src/menu.rs
 --- old
             if h.opened && !open {
+                open = true;
+                m.pending = Some(FocusStrategy::None);
+                // The
 --- new
             if h.opened && !open && false {
+                open = true;
+                m.pending = Some(FocusStrategy::None);
+                // The
 
 ### submenu: hover never closes it
 file: crates/bisque-ui/src/menu.rs
@@ -2148,9 +2144,13 @@ file: crates/bisque-ui/src/menu.rs
 ### context: keys open it with nothing focused
 file: crates/bisque-ui/src/menu.rs
 --- old
+            } else if key || at_action {
+                open = true;
                 m.anchor = Some(target.rect);
                 m.pending = Some(FocusStrategy::First);
 --- new
+            } else if key || at_action {
+                open = true;
                 m.anchor = Some(target.rect);
                 m.pending = Some(FocusStrategy::None);
 
@@ -2166,7 +2166,6 @@ file: crates/bisque-ui/src/menu.rs
 ### context: a choice doesn't close it
 file: crates/bisque-ui/src/menu.rs
 --- old
-        let ran = run_menu(&ctx, mem_id, &mut m, &mut open, spec, menu);
         if ran.close && open {
             open = false;
             ctx.request_repaint();
@@ -2174,13 +2173,12 @@ file: crates/bisque-ui/src/menu.rs
         if !open {
             m.pending = None;
         }
-        m.open = open;
+        if let Some(b)
 --- new
-        let ran = run_menu(&ctx, mem_id, &mut m, &mut open, spec, menu);
         if !open {
             m.pending = None;
         }
-        m.open = open;
+        if let Some(b)
 
 ## group: phase2-menubar
 ## about: Phase 2 group 5 step 3: Menubar (0023)
@@ -2204,17 +2202,17 @@ file: crates/bisque-ui/src/menu.rs
 ### menubar: the Tab stop forgets the last item
 file: crates/bisque-ui/src/menu.rs
 --- old
-            crate::rove::push(&ctx, id, Orientation::Horizontal, |prev| last.filter(|&i| i < prev.len()));
+            crate::rove::push(&ctx, id, orientation, |prev| last.filter(|&i| i < prev.len()));
 --- new
             let _ = last;
-            crate::rove::push(&ctx, id, Orientation::Horizontal, |_| None);
+            crate::rove::push(&ctx, id, orientation, |_| None);
 
 ### menubar: wrap(false) still wraps on the bar
 file: crates/bisque-ui/src/menu.rs
 --- old
-            let rover = Roving { orientation: Orientation::Horizontal, wrap: if wrap { Wrap::Wrap } else { Wrap::Stop }, direction: crate::locale(&ctx).dir() };
+Roving { orientation, wrap: if wrap { Wrap::Wrap } else { Wrap::Stop }, direction
 --- new
-            let rover = Roving { orientation: Orientation::Horizontal, wrap: Wrap::Wrap, direction: crate::locale(&ctx).dir() };
+Roving { orientation, wrap: Wrap::Wrap, direction
 
 ### menubar: arrows on the bar don't switch the open menu
 file: crates/bisque-ui/src/menu.rs
@@ -2356,21 +2354,10 @@ file: crates/bisque-ui/src/menu.rs
 ### menubar: Down on a bar item opens nothing
 file: crates/bisque-ui/src/menu.rs
 --- old
-            if response.has_focus() {
-                home_keys(&ctx, &mut m, &mut open);
-            }
-        } else {
-            open = false;
-        }
-        if open {
+                if !self.vertical {
+                    home_keys(&ctx, &mut m, &mut open);
 --- new
-            if response.has_focus() && false {
-                home_keys(&ctx, &mut m, &mut open);
-            }
-        } else {
-            open = false;
-        }
-        if open {
+                if !self.vertical {
 
 ### menubar: a disabled bar item opens
 file: crates/bisque-ui/src/menu.rs
@@ -2399,38 +2386,36 @@ file: crates/bisque-ui/src/menu.rs
 file: crates/bisque-ui/src/menu.rs
 --- old
         let inline_end = if rtl { Key::ArrowLeft } else { Key::ArrowRight };
-        if open && focus_off_bar
+        if let Some((i, strategy))
 --- new
         let inline_end = Key::ArrowRight;
-        if open && focus_off_bar
+        if let Some((i, strategy))
 
 ### menubar: Right on the bar is taken by the open menu (skips a menu)
 file: crates/bisque-ui/src/menu.rs
 --- old
-        if open && focus_off_bar && ctx.input_mut(|i| i.consume_key(Modifiers::NONE, inline_end)) {
+        if open && focus_off_bar && !self.vertical &&
 --- new
         let _ = focus_off_bar;
-        if open && ctx.input_mut(|i| i.consume_key(Modifiers::NONE, inline_end)) {
+        if open && !self.vertical &&
 
 ### menubar: Escape or a choice returns focus to where the menu opened from
 file: crates/bisque-ui/src/menu.rs
 --- old
-        if was_open && !open && (ran.close || ran.out.dismissed == Some(DismissReason::Escape)) {
+        if was_open && !open && (back || ran.close || ran.out.dismissed == Some(DismissReason::Escape)) {
 --- new
         if was_open && !open && false {
 
 ### menubar: a choice doesn't close the menu
 file: crates/bisque-ui/src/menu.rs
 --- old
-        let ran = run_menu(&ctx, mem_id, &mut m, &mut open, spec, menu);
         if ran.close && open {
             open = false;
             ctx.request_repaint();
         }
-        if open && ran.back {
+        let back
 --- new
-        let ran = run_menu(&ctx, mem_id, &mut m, &mut open, spec, menu);
-        if open && ran.back {
+        let back
 
 ## group: phase2-safe-triangle
 ## about: The safe triangle in real nested menus (0024): holding, resuming after a pause, flips, nesting
@@ -2469,8 +2454,10 @@ file: crates/bisque-ui/src/menu.rs
 file: crates/bisque-ui/src/menu.rs
 --- old
             let floating = m.rect.zip(m.layer).filter(|_| open);
+            let side
 --- new
             let floating = m.rect.zip(m.layer).filter(|_| false);
+            let side
 
 ### safe triangle: an open deeper submenu doesn't keep its parent open
 file: crates/bisque-ui/src/menu.rs
@@ -2556,10 +2543,9 @@ file: crates/bisque-ui/src/menu.rs
 ### long press: doesn't open a context menu
 file: crates/bisque-ui/src/menu.rs
 --- old
-            if let Some(pos) = right_click.or(long_press) {
+right_click.or(long_press).filter(
 --- new
-            let _ = long_press;
-            if let Some(pos) = right_click {
+right_click.or(long_press.filter(|_| false)).filter(
 
 ## group: phase2-listbox
 ## about: ListBox (docs/changes/0027)
@@ -6670,3 +6656,202 @@ file: crates/bisque-ui/src/menu.rs
     ctx.request_repaint();
 --- new
     ctx.memory_mut(|mm| mm.request_focus(id));
+
+## group: menu-cases
+## about: Menus the app opens, opening by hovering, vertical and disabled menubars, menus in menus' areas (0048)
+## tests: -p bisque-ui -p bisque-core --test menu_cases
+
+### menu cases: the app can't open it
+file: crates/bisque-ui/src/menu.rs
+--- old
+        let was_open = asked.unwrap_or(m.open);
+--- new
+        let was_open = m.open;
+
+### menu cases: opened by the app it has no focus
+file: crates/bisque-ui/src/menu.rs
+--- old
+        if asked == Some(true) {
+            m.pending = Some(FocusStrategy::First);
+        }
+        let hover
+--- new
+        let hover
+
+### menu cases: the app isn't told that it closed
+file: crates/bisque-ui/src/menu.rs
+--- old
+        if let Some(b) = bound {
+            *b = open;
+        }
+        let controls
+--- new
+        if let Some(b) = bound {
+            *b = open || *b;
+        }
+        let controls
+
+### menu cases: an impatient click closes what hovering opened
+file: crates/bisque-ui/src/menu.rs
+--- old
+                open = !open || m.hovered_at.is_some_and(|t| now - t < IMPATIENT);
+--- new
+                open = !open;
+
+### menu cases: a patient click keeps it open too
+file: crates/bisque-ui/src/menu.rs
+--- old
+                open = !open || m.hovered_at.is_some_and(|t| now - t < IMPATIENT);
+--- new
+                open = !open || m.hovered_at.is_some();
+
+### menu cases: leaving closes one that was clicked
+file: crates/bisque-ui/src/menu.rs
+--- old
+                m.hovered_at = None;
+                if let Some(h) = &hover {
+                    h.set_open(&ctx, open);
+                }
+--- new
+
+### menu cases: leaving closes one opened by key or by the app
+file: crates/bisque-ui/src/menu.rs
+--- old
+                } else if h.closed && open && m.hovered_at.is_some() {
+--- new
+                } else if h.closed && open {
+
+### menu cases: leaving closes one in use by the keys
+file: crates/bisque-ui/src/menu.rs
+--- old
+                    (open, left) = (in_use, !in_use);
+--- new
+                    (open, left) = (in_use && false, true);
+
+### menu cases: the button takes the focus when the pointer left
+file: crates/bisque-ui/src/menu.rs
+--- old
+        .keeps_focus(spec.left)
+--- new
+        .keeps_focus(false)
+
+### menu cases: what had the focus does not get it back when the pointer left
+file: crates/bisque-ui/src/menu.rs
+--- old
+                (Some(before), _) => mm.request_focus(before),
+--- new
+                (Some(_), _) => {}
+
+### menu cases: a finger opens it by resting
+file: crates/bisque-ui/src/menu.rs
+--- old
+        self.hover = Some(HoverConfig { mouse_only: true, ..config });
+--- new
+        self.hover = Some(config);
+
+### menu cases: it stays open when the window loses focus
+file: crates/bisque-ui/src/menu.rs
+--- old
+matches!(e, Event::WindowFocused(false)))) {
+        *open = false;
+--- new
+matches!(e, Event::WindowFocused(false)))) {
+
+### menu cases: both of two context menus open
+file: crates/bisque-ui/src/menu.rs
+--- old
+        taken.replace((frame, pass)) != Some((frame, pass))
+--- new
+        taken.replace((frame, pass)) != Some((frame, pass + 1))
+
+### menu cases: a long press inside a context menu's area does nothing
+file: crates/bisque-ui/src/menu.rs
+--- old
+            let held = target.long_touched() || ctx.interaction_snapshot(|s| s.long_touched.is_some());
+--- new
+            let held = target.long_touched();
+
+### menu cases: a context menu opened by the app has no focus
+file: crates/bisque-ui/src/menu.rs
+--- old
+            m.anchor = Some(target.rect);
+            m.pending = Some(FocusStrategy::First);
+            m.typeahead.reset();
+        }
+
+        // The target offers
+--- new
+            m.anchor = Some(target.rect);
+        }
+
+        // The target offers
+
+### menu cases: a vertical menubar says it is horizontal
+file: crates/bisque-ui/src/menu.rs
+--- old
+if vertical { accesskit::Orientation::Vertical } else
+--- new
+if false { accesskit::Orientation::Vertical } else
+
+### menu cases: the menus of a vertical menubar open below
+file: crates/bisque-ui/src/menu.rs
+--- old
+                (true, false) => Placement::RIGHT_START,
+--- new
+                (true, false) => Placement::BOTTOM_START,
+
+### menu cases: they open on the same side in right-to-left layouts
+file: crates/bisque-ui/src/menu.rs
+--- old
+                (true, true) => Placement::LEFT_START,
+--- new
+                (true, true) => Placement::RIGHT_START,
+
+### menu cases: Down opens a menu of a vertical menubar
+file: crates/bisque-ui/src/menu.rs
+--- old
+                if !self.vertical {
+                    home_keys
+--- new
+                if true {
+                    home_keys
+
+### menu cases: Left goes to another menu in a vertical menubar
+file: crates/bisque-ui/src/menu.rs
+--- old
+        let back = open && ran.back && self.vertical;
+--- new
+        let back = false;
+
+### menu cases: Right goes to another menu in a vertical menubar
+file: crates/bisque-ui/src/menu.rs
+--- old
+        if open && focus_off_bar && !self.vertical &&
+--- new
+        if open && focus_off_bar &&
+
+### menu cases: a disabled menubar opens
+file: crates/bisque-ui/src/menu.rs
+--- old
+        let disabled = disabled || self.disabled;
+--- new
+
+### menu cases: a press on a disabled item ends the keys
+file: crates/bisque-ui/src/menu.rs
+--- old
+        m.at_home |= spec.home_focused;
+--- new
+
+### menu cases: a second finger does not end a long press
+file: crates/bisque-ui/src/menu.rs
+--- old
+            m.two_fingers = touch && (m.two_fingers || fingers);
+--- new
+            m.two_fingers = touch && fingers;
+
+### menu cases: a submenu keeps a hovered menu open when the pointer left
+file: crates/bisque-ui/src/menu.rs
+--- old
+                if focus_inside && !(self.hovered && by_pointer(&ctx, None)) {
+--- new
+                if focus_inside {

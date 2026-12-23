@@ -167,6 +167,14 @@ struct Mem {
     /// A key moved the focus last frame, and what is left of a wheel turn is held back.
     moved: bool,
     hold: bool,
+    /// The pointer resting on its button opened it, then: leaving closes it again, and gives the
+    /// focus back to what had it.
+    hovered_at: Option<f64>,
+    focus_before: Option<Id>,
+    /// The focus is on its button while it is open.
+    at_home: bool,
+    /// A second finger came down: this touch is no long press.
+    two_fingers: bool,
 }
 
 impl Mem {
@@ -201,6 +209,10 @@ struct Spec<'a> {
     /// the target of a context menu).
     home_focused: bool,
     armed: bool,
+    /// The pointer left the menu it had opened: the focus is not for its button.
+    left: bool,
+    /// Hovering opened it, or the menu it is a submenu of.
+    hovered: bool,
 }
 
 /// What [`run_menu`] reports.
@@ -221,9 +233,14 @@ fn run_menu<R>(ctx: &Context, id: Id, m: &mut Mem, open: &mut bool, spec: Spec<'
     // items (checked in narrow windows, where submenus flip over their ancestors).
     let hold = m.traversing;
     let rtl = crate::locale(ctx).is_rtl();
+    // Another window was opened or chosen: menus don't wait for it, as the system's own.
+    if *open && ctx.input(|i| i.events.iter().any(|e| matches!(e, Event::WindowFocused(false)))) {
+        *open = false;
+    }
     let mut overlay = Overlay::popover(id, open)
         .role(Role::Menu)
         .label(spec.label)
+        .keeps_focus(spec.left)
         // Focus moves in by the strategy, once the items exist; not to the first focusable.
         .focus(FocusScopeConfig { auto_focus: false, ..FocusScopeConfig::POPUP });
     if let Some(t) = spec.trigger {
@@ -267,6 +284,7 @@ fn run_menu<R>(ctx: &Context, id: Id, m: &mut Mem, open: &mut bool, spec: Spec<'
         if let Some(from) = typing_from {
             if let Some(target) = typeahead(ctx, &mut m.typeahead, now, from, &prev, &m.labels) {
                 focus(ctx, prev[target].focus);
+                by_pointer(ctx, Some(false));
                 m.pending = None;
                 m.moved = true;
             }
@@ -280,6 +298,7 @@ fn run_menu<R>(ctx: &Context, id: Id, m: &mut Mem, open: &mut bool, spec: Spec<'
             close: false,
             keep_open: spec.keep_open,
             armed: spec.armed,
+            hovered: spec.hovered,
             index: 0,
             hold_hover: hold,
             resume_hover: m.held && !hold,
@@ -306,9 +325,11 @@ fn run_menu<R>(ctx: &Context, id: Id, m: &mut Mem, open: &mut bool, spec: Spec<'
         let rover = Roving { orientation: Orientation::Vertical, wrap: if spec.wrap { Wrap::Wrap } else { Wrap::Stop }, direction: crate::locale(ctx).dir() };
         if let Some(t) = rove::navigate(ctx, &entries, rover) {
             focus(ctx, entries[t].focus);
+            by_pointer(ctx, Some(false));
             m.pending = None;
             m.moved = true;
         }
+        m.at_home |= spec.home_focused;
         if ui.is_visible() {
             keep_focus(ctx, m, &prev, &entries, child_open, spec.trigger.map(|t| t.id));
         }
@@ -317,6 +338,7 @@ fn run_menu<R>(ctx: &Context, id: Id, m: &mut Mem, open: &mut bool, spec: Spec<'
         if let Some(strategy) = m.pending.filter(|_| ui.is_visible() && !entries.is_empty()) {
             if let Some(t) = strategy.target(entries.len(), |i| entries[i].disabled) {
                 focus(ctx, entries[t].focus);
+                by_pointer(ctx, Some(false));
                 m.pending = None;
                 m.moved = true;
             } else if strategy == FocusStrategy::None {
@@ -346,7 +368,17 @@ fn keep_focus(ctx: &Context, m: &mut Mem, before: &[rove::Entry], now: &[rove::E
         (m.current, m.away) = (Some(now[at].focus), 0);
         return;
     }
-    let Some(current) = m.current else { return };
+    if focused.is_some() && focused != home {
+        m.at_home = false;
+    }
+    let Some(current) = m.current else {
+        // A press on something in the menu that takes no focus (a disabled item, a line) took it
+        // from the button.
+        if let Some(home) = home.filter(|_| m.at_home && focused.is_none()) {
+            focus(ctx, home);
+        }
+        return;
+    };
     let usable = now.iter().any(|e| e.focus == current && !e.disabled);
     if usable && child_open {
         m.away = 0;
@@ -377,6 +409,15 @@ fn keep_focus(ctx: &Context, m: &mut Mem, before: &[rove::Entry], now: &[rove::E
     }
 }
 
+/// Did the pointer, not a key, put the focus where it is in the menus? `set` says it did or didn't.
+fn by_pointer(ctx: &Context, set: Option<bool>) -> bool {
+    ctx.data_mut(|d| {
+        let at = d.get_temp_mut_or_default::<bool>(Id::unique("bisque::menu-by-pointer"));
+        *at = set.unwrap_or(*at);
+        *at
+    })
+}
+
 /// Move the focus to `id`, and draw once more: until an item was drawn with the focus, egui takes
 /// the arrow keys for its own.
 fn focus(ctx: &Context, id: Id) {
@@ -403,19 +444,37 @@ fn home_keys(ctx: &Context, m: &mut Mem, open: &mut bool) {
 }
 
 /// A button that opens a menu. See the module docs.
-pub struct MenuButton {
+pub struct MenuButton<'a> {
     label: String,
     disabled: bool,
     placement: Placement,
     gap: f32,
     wrap: bool,
     keep_open: bool,
+    open: Option<&'a mut bool>,
+    hover: Option<HoverConfig>,
 }
 
-impl MenuButton {
+/// A press this soon after the pointer opened the menu keeps it open (Base UI: 500 ms).
+const IMPATIENT: f64 = 0.5;
+
+impl<'a> MenuButton<'a> {
     /// A menu button named `label` (also the menu's name).
     pub fn new(label: impl Into<String>) -> Self {
-        Self { label: label.into(), disabled: false, placement: Placement::BOTTOM_START, gap: 4.0, wrap: true, keep_open: false }
+        Self { label: label.into(), disabled: false, placement: Placement::BOTTOM_START, gap: 4.0, wrap: true, keep_open: false, open: None, hover: None }
+    }
+
+    /// Bind whether it is open: set it to open the menu, on its first item, or to close it.
+    pub fn open(mut self, open: &'a mut bool) -> Self {
+        self.open = Some(open);
+        self
+    }
+
+    /// Resting the pointer on the button opens the menu too, and leaving both closes it
+    /// ([`HoverConfig::SUBMENU`] opens as fast as a submenu). A press soon after keeps it open.
+    pub fn open_on_hover(mut self, config: HoverConfig) -> Self {
+        self.hover = Some(HoverConfig { mouse_only: true, ..config });
+        self
     }
 
     /// Can't be used.
@@ -447,12 +506,13 @@ impl MenuButton {
     /// Show the trigger with `trigger`, and while it is open the menu with `menu`, which adds
     /// items through [`MenuParts`] (call every frame).
     pub fn show<R>(self, ui: &mut Ui, trigger: impl FnOnce(&mut Ui, &MenuButtonState), menu: impl FnOnce(&mut Ui, &mut MenuParts) -> R) -> MenuButtonOutput<R> {
-        let MenuButton { label, disabled, placement, gap, wrap, keep_open } = self;
+        let MenuButton { label, disabled, placement, gap, wrap, keep_open, open: bound, hover } = self;
         let ctx = ui.ctx().clone();
         let id = crate::control::stable_id(ui, ("bisque::menu-button", &label));
         let mem_id = id.with("bisque::menu");
         let mut m = Mem::load(&ctx, mem_id);
-        let was_open = m.open;
+        let asked = bound.as_deref().copied().filter(|b| *b != m.open);
+        let was_open = asked.unwrap_or(m.open);
 
         let state = |c: crate::ControlState, _| MenuButtonState {
             open: was_open,
@@ -467,20 +527,45 @@ impl MenuButton {
         let enabled = !disabled && response.enabled();
         response.widget_info(|| WidgetInfo::labeled(Role::Button, enabled, &label));
 
-        let mut open = m.open;
+        let mut open = was_open;
+        if asked == Some(true) {
+            m.pending = Some(FocusStrategy::First);
+        }
+        let hover = hover.map(|config| Hover::new(id.with("bisque::menu-hover"), config));
+        let mut left = false;
         if enabled {
-            let touch = ctx.input(|i| i.any_touches());
+            let (touch, now) = ctx.input(|i| (i.any_touches(), i.time));
             if crate::press::is_over(&response) && crate::press::primary_down_plain(&ctx) && !touch {
-                // A mouse press toggles at once; its release must not toggle back.
-                open = !open;
+                // A mouse press toggles at once; its release must not toggle back. The pointer just
+                // opened it: the press was meant to, and it stays.
+                open = !open || m.hovered_at.is_some_and(|t| now - t < IMPATIENT);
                 m.pending = open.then_some(FocusStrategy::None);
                 m.armed = open;
+                m.hovered_at = None;
+                if let Some(h) = &hover {
+                    h.set_open(&ctx, open);
+                }
             } else if let Some(how) = opened_by(&ctx, id, shown.activated, open) {
                 open = !open;
                 m.pending = open.then_some(FocusStrategy::for_pointer(how));
             }
             if response.has_focus() {
                 home_keys(&ctx, &mut m, &mut open);
+            }
+            if let Some(h) = &hover {
+                let floating = m.rect.zip(m.layer).filter(|_| open);
+                let h = h.update(&ctx, &response, floating, m.side.unwrap_or(Side::Bottom), m.child_open);
+                let focused = ctx.memory(|mm| mm.focused());
+                if h.opened && !open {
+                    open = true;
+                    m.pending = Some(FocusStrategy::None);
+                    (m.hovered_at, m.focus_before) = (Some(now), focused);
+                } else if h.closed && open && m.hovered_at.is_some() {
+                    // With the keys in use in it, the pointer wandering off doesn't close it.
+                    let in_use = focused.is_some_and(|f| f != id && Some(f) != m.focus_before) && !by_pointer(&ctx, None);
+                    m.hovered_at = None;
+                    (open, left) = (in_use, !in_use);
+                }
             }
         } else {
             open = false;
@@ -500,6 +585,8 @@ impl MenuButton {
             keep_open,
             home_focused: response.has_focus(),
             armed: m.armed,
+            left,
+            hovered: m.hovered_at.is_some(),
         };
         let ran = run_menu(&ctx, mem_id, &mut m, &mut open, spec, menu);
         if ctx.input(|i| i.pointer.any_released()) {
@@ -509,9 +596,23 @@ impl MenuButton {
             open = false;
             ctx.request_repaint();
         }
+        if left {
+            ctx.memory_mut(|mm| match (m.focus_before, mm.focused()) {
+                (Some(before), _) => mm.request_focus(before),
+                (None, Some(now)) => mm.surrender_focus(now),
+                (None, None) => {}
+            });
+        }
         if !open {
             m.pending = None;
             m.armed = false;
+            m.hovered_at = None;
+            if let Some(h) = hover.filter(|_| was_open) {
+                h.set_open(&ctx, false);
+            }
+        }
+        if let Some(b) = bound {
+            *b = open;
         }
 
         let controls = ran.out.node_id.filter(|_| open);
@@ -530,17 +631,25 @@ impl MenuButton {
 
 /// A menu that opens on a right-click, a long press, Shift+F10 or the Menu key on a target. See
 /// the module docs.
-pub struct ContextMenu {
+pub struct ContextMenu<'a> {
     label: String,
     disabled: bool,
     wrap: bool,
     keep_open: bool,
+    open: Option<&'a mut bool>,
 }
 
-impl ContextMenu {
+impl<'a> ContextMenu<'a> {
     /// A context menu named `label`.
     pub fn new(label: impl Into<String>) -> Self {
-        Self { label: label.into(), disabled: false, wrap: true, keep_open: false }
+        Self { label: label.into(), disabled: false, wrap: true, keep_open: false, open: None }
+    }
+
+    /// Bind whether it is open: set it to open the menu at the target, on its first item, or to
+    /// close it.
+    pub fn open(mut self, open: &'a mut bool) -> Self {
+        self.open = Some(open);
+        self
     }
 
     /// Never opens.
@@ -564,11 +673,17 @@ impl ContextMenu {
     /// Attach it to `target` (call every frame, after showing the target). A long press needs
     /// the target to sense clicks; the keys need it focusable.
     pub fn show<R>(self, target: &Response, menu: impl FnOnce(&mut Ui, &mut MenuParts) -> R) -> ContextMenuOutput<R> {
-        let ContextMenu { label, disabled, wrap, keep_open } = self;
+        let ContextMenu { label, disabled, wrap, keep_open, open: bound } = self;
         let ctx = target.ctx.clone();
         let mem_id = target.id.with("bisque::context-menu");
         let mut m = Mem::load(&ctx, mem_id);
-        let mut open = m.open;
+        let asked = bound.as_deref().copied().filter(|b| *b != m.open);
+        let mut open = asked.unwrap_or(m.open) && !disabled;
+        if asked == Some(true) {
+            m.anchor = Some(target.rect);
+            m.pending = Some(FocusStrategy::First);
+            m.typeahead.reset();
+        }
 
         // The target offers the action to assistive technologies.
         crate::a11y(&ctx, target.id, |n| n.add_action(accesskit::Action::ShowContextMenu));
@@ -581,10 +696,15 @@ impl ContextMenu {
                 })
             });
             let right_click = right_click.filter(|p| on_target(*p));
-            let long_press = if target.long_touched() { ctx.input(|i| i.pointer.interact_pos()) } else { None };
+            // (Also on something inside the target.)
+            let (fingers, touch) = ctx.input(|i| (i.multi_touch().is_some(), i.any_touches()));
+            m.two_fingers = touch && (m.two_fingers || fingers);
+            let held = target.long_touched() || ctx.interaction_snapshot(|s| s.long_touched.is_some());
+            let long_press = ctx.input(|i| i.pointer.interact_pos()).filter(|p| held && !m.two_fingers && on_target(*p));
             let key = target.has_focus() && ctx.input_mut(|i| i.consume_key(Modifiers::SHIFT, Key::F10) || i.consume_key(Modifiers::NONE, Key::Menu));
             let at_action = crate::AtActions::read(&ctx, target.id).show_context_menu;
-            if let Some(pos) = right_click.or(long_press) {
+            // One inside the other: the inner one, which was shown first, takes it.
+            if let Some(pos) = right_click.or(long_press).filter(|_| take(&ctx)) {
                 open = true;
                 m.anchor = Some(Rect::from_min_size(pos, Vec2::ZERO));
                 m.pending = Some(FocusStrategy::None);
@@ -615,6 +735,8 @@ impl ContextMenu {
             keep_open,
             home_focused: open && home,
             armed: false,
+            left: false,
+            hovered: false,
         };
         let ran = run_menu(&ctx, mem_id, &mut m, &mut open, spec, menu);
         if ran.close && open {
@@ -624,16 +746,31 @@ impl ContextMenu {
         if !open {
             m.pending = None;
         }
+        if let Some(b) = bound {
+            *b = open;
+        }
         m.open = open;
         m.store(&ctx, mem_id);
         ContextMenuOutput { open, inner: ran.out.inner, dismissed: ran.out.dismissed }
     }
 }
 
+/// Take this frame's right-click or long press: false if a context menu did already.
+fn take(ctx: &Context) -> bool {
+    let frame = ctx.cumulative_frame_nr();
+    let pass = ctx.current_pass_index();
+    ctx.data_mut(|d| {
+        let taken = d.get_temp_mut_or_default::<Option<(u64, usize)>>(Id::unique("bisque::context-taken"));
+        taken.replace((frame, pass)) != Some((frame, pass))
+    })
+}
+
 /// A row of menus (APG Menubar), such as an app's File, Edit, View. See the module docs.
 pub struct Menubar {
     label: String,
     wrap: bool,
+    vertical: bool,
+    disabled: bool,
 }
 
 /// The result of [`Menubar::show`].
@@ -679,12 +816,27 @@ pub struct MenubarParts {
     index: usize,
     /// Left (-1) or Right (+1) from inside the open menu.
     step: Option<i32>,
+    vertical: bool,
+    disabled: bool,
 }
 
 impl Menubar {
     /// A menubar named `label`.
     pub fn new(label: impl Into<String>) -> Self {
-        Self { label: label.into(), wrap: true }
+        Self { label: label.into(), wrap: true, vertical: false, disabled: false }
+    }
+
+    /// One menu above the other, opening beside the bar: Up and Down move along it, Right (Left in
+    /// right-to-left layouts) opens a menu and the other arrow closes it.
+    pub fn vertical(mut self) -> Self {
+        self.vertical = true;
+        self
+    }
+
+    /// None of its menus can be opened.
+    pub fn disabled(mut self, disabled: bool) -> Self {
+        self.disabled = disabled;
+        self
     }
 
     /// Left on the first menu goes to the last and Right on the last to the first (default on,
@@ -696,7 +848,8 @@ impl Menubar {
 
     /// Lay out the menus with `content` (call every frame).
     pub fn show<R>(self, ui: &mut Ui, content: impl FnOnce(&mut Ui, &mut MenubarParts) -> R) -> MenubarOutput<R> {
-        let Menubar { label, wrap } = self;
+        let Menubar { label, wrap, vertical, disabled } = self;
+        let orientation = if vertical { Orientation::Vertical } else { Orientation::Horizontal };
         let ctx = ui.ctx().clone();
         let builder = UiBuilder::new().id_salt(("bisque::menubar", &label)).sense(egui::Sense::hover());
         let inner = ui.scope_builder(builder, |ui| {
@@ -713,19 +866,19 @@ impl Menubar {
             crate::a11y(&ctx, id, |n| {
                 n.set_role(accesskit::Role::MenuBar);
                 n.set_label(label.as_str());
-                n.set_orientation(accesskit::Orientation::Horizontal);
+                n.set_orientation(if vertical { accesskit::Orientation::Vertical } else { accesskit::Orientation::Horizontal });
             });
             let last = mem.last;
-            crate::rove::push(&ctx, id, Orientation::Horizontal, |prev| last.filter(|&i| i < prev.len()));
-            let mut parts = MenubarParts { ctx: ctx.clone(), bar_layer: ui.layer_id(), mem, index: 0, step: None };
-            let r = ui.horizontal(|ui| content(ui, &mut parts)).inner;
+            crate::rove::push(&ctx, id, orientation, |prev| last.filter(|&i| i < prev.len()));
+            let mut parts = MenubarParts { ctx: ctx.clone(), bar_layer: ui.layer_id(), mem, index: 0, step: None, vertical, disabled };
+            let r = if vertical { ui.vertical(|ui| content(ui, &mut parts)).inner } else { ui.horizontal(|ui| content(ui, &mut parts)).inner };
             let entries = crate::rove::pop(&ctx);
             let mut mem = parts.mem;
             let count = entries.len();
             let flags: Vec<bool> = entries.iter().map(|e| e.disabled).collect();
 
             // Arrows on the bar: move; with a menu open, open the one moved to (APG).
-            let rover = Roving { orientation: Orientation::Horizontal, wrap: if wrap { Wrap::Wrap } else { Wrap::Stop }, direction: crate::locale(&ctx).dir() };
+            let rover = Roving { orientation, wrap: if wrap { Wrap::Wrap } else { Wrap::Stop }, direction: crate::locale(&ctx).dir() };
             if let Some(t) = crate::rove::navigate(&ctx, &entries, rover) {
                 ctx.memory_mut(|m| m.request_focus(entries[t].focus));
                 mem.last = Some(t);
@@ -793,6 +946,7 @@ impl MenubarParts {
         menu: impl FnOnce(&mut Ui, &mut MenuParts) -> R,
     ) -> MenubarMenuOutput<R> {
         let label = label.into();
+        let disabled = disabled || self.disabled;
         let ctx = self.ctx.clone();
         let index = self.index;
         self.index += 1;
@@ -800,6 +954,7 @@ impl MenubarParts {
         let mem_id = id.with("bisque::menu");
         let mut m = Mem::load(&ctx, mem_id);
         let rtl = crate::locale(&ctx).is_rtl();
+        let inline_end = if rtl { Key::ArrowLeft } else { Key::ArrowRight };
         if let Some((i, strategy)) = self.mem.switch.filter(|(i, _)| *i == index) {
             self.mem.open = Some(i);
             self.mem.switch = None;
@@ -842,7 +997,12 @@ impl MenubarParts {
                 response.request_focus();
             }
             if response.has_focus() {
-                home_keys(&ctx, &mut m, &mut open);
+                if !self.vertical {
+                    home_keys(&ctx, &mut m, &mut open);
+                } else if ctx.input_mut(|i| i.consume_key(Modifiers::NONE, inline_end)) {
+                    open = true;
+                    m.pending = Some(FocusStrategy::First);
+                }
             }
         } else {
             open = false;
@@ -860,27 +1020,36 @@ impl MenubarParts {
         let spec = Spec {
             label: &label,
             anchor: response.rect,
-            placement: Placement::BOTTOM_START,
+            placement: match (self.vertical, rtl) {
+                (false, _) => Placement::BOTTOM_START,
+                (true, false) => Placement::RIGHT_START,
+                (true, true) => Placement::LEFT_START,
+            },
             gap: 2.0,
             trigger: Some(&response),
             wrap: true,
             keep_open: false,
             home_focused: response.has_focus(),
             armed: self.mem.armed,
+            left: false,
+            hovered: false,
         };
         let ran = run_menu(&ctx, mem_id, &mut m, &mut open, spec, menu);
         if ran.close && open {
             open = false;
             ctx.request_repaint();
         }
-        if open && ran.back {
+        let back = open && ran.back && self.vertical;
+        if back {
+            open = false;
+            ctx.request_repaint();
+        } else if open && ran.back {
             self.step = Some(-1);
         }
         // Right on an item without a submenu (anywhere in this menu's chain) goes to the next
         // menu; a submenu item has already taken it.
         let focus_off_bar = ctx.memory(|mm| mm.focused()).and_then(|f| crate::host::layer_of(&ctx, f)).is_some_and(|l| l != self.bar_layer);
-        let inline_end = if rtl { Key::ArrowLeft } else { Key::ArrowRight };
-        if open && focus_off_bar && ctx.input_mut(|i| i.consume_key(Modifiers::NONE, inline_end)) {
+        if open && focus_off_bar && !self.vertical && ctx.input_mut(|i| i.consume_key(Modifiers::NONE, inline_end)) {
             self.step = Some(1);
         }
         if !open {
@@ -892,7 +1061,7 @@ impl MenubarParts {
         // Closed by a choice or Escape: focus goes to this menu's bar item, not to where it was
         // when the menu opened (another menu's item when it came by Left/Right). Tab and a press
         // outside send focus elsewhere on purpose.
-        if was_open && !open && (ran.close || ran.out.dismissed == Some(DismissReason::Escape)) {
+        if was_open && !open && (back || ran.close || ran.out.dismissed == Some(DismissReason::Escape)) {
             ctx.memory_mut(|mm| mm.request_focus(id));
         }
 
@@ -969,6 +1138,7 @@ pub struct MenuParts {
     close: bool,
     keep_open: bool,
     armed: bool,
+    hovered: bool,
     /// The next item's index; after the last one, the set size.
     index: usize,
     /// The pointer was on its way to an open submenu last frame (items above the submenu's
@@ -1083,7 +1253,7 @@ impl MenuParts {
             }
             let focus_inside = m.layer.is_some_and(|l| ctx.memory(|mm| mm.focused()).and_then(|f| crate::host::layer_of(&ctx, f)) == Some(l));
             if h.closed && open {
-                if focus_inside {
+                if focus_inside && !(self.hovered && by_pointer(&ctx, None)) {
                     // The keyboard is in it: the pointer wandering off doesn't close it.
                     hover.set_open(&ctx, true);
                 } else {
@@ -1114,6 +1284,8 @@ impl MenuParts {
             keep_open: self.keep_open,
             home_focused: false,
             armed: self.armed,
+            left: false,
+            hovered: self.hovered,
         };
         let ran = run_menu(&ctx, mem_id, &mut m, &mut open, spec, menu);
         if ran.close && open {
@@ -1243,6 +1415,7 @@ impl MenuParts {
             && ctx.input(|i| (i.pointer.delta() != Vec2::ZERO || self.resume_hover) && !i.any_touches())
         {
             response.request_focus();
+            by_pointer(ctx, Some(true));
         }
         response.widget_info(|| WidgetInfo::labeled(Role::MenuItem, enabled, label));
         let index = self.index;
