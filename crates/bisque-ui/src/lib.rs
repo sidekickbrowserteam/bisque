@@ -55,7 +55,7 @@ pub use bisque_core::tree::{Expanded, TreeData, TreeNode};
 pub use bisque_core::{Change, Collection, Item, PointerType, Selection};
 pub use button::{Button, ButtonState};
 pub use checkbox::{Checkbox, CheckboxState};
-pub use combobox::{Combobox, ComboboxItems, ComboboxLook, ComboboxOutput};
+pub use combobox::{ClearState, Combobox, ComboboxItems, ComboboxLook, ComboboxOutput};
 pub use control::ControlState;
 pub use dialog::{Dialog, DialogOutput, DialogParts};
 pub use disclosure::{Accordion, AccordionItems, Disclosure, DisclosureState, Trigger};

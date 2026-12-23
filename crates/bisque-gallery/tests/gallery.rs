@@ -406,6 +406,25 @@ fn the_app_finds_the_options_and_reads_custom_text() {
 }
 
 #[test]
+fn a_select_is_cleared_and_shows_what_the_app_finds() {
+    let mut u = user();
+    go(&mut u, Page::Select);
+    let value = |u: &User<'static, Gallery>, name: &str| u.find(name).accesskit_node().value();
+    u.tab_to("Smoothie");
+    u.key(Key::ArrowRight);
+    assert_eq!(value(&u, "Smoothie").as_deref(), Some("Apple"));
+    u.click("Clear");
+    assert_eq!(value(&u, "Smoothie"), None);
+    u.tab_to("Any row");
+    u.frames(60);
+    u.key(Key::Enter);
+    u.type_text("999");
+    u.frames(60);
+    u.key(Key::Enter);
+    assert_eq!(value(&u, "Any row").as_deref(), Some("Row 999"));
+}
+
+#[test]
 fn the_menus_page_opens_and_chooses() {
     let mut u = user();
     go(&mut u, Page::Menus);

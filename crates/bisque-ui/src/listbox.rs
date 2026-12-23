@@ -71,6 +71,8 @@ pub(crate) struct InPopup {
     pub field: Option<Id>,
     /// Bring the current option into view.
     pub reveal: bool,
+    /// The choice can be looked at, not changed.
+    pub read_only: bool,
 }
 
 pub(crate) enum Value<'a, K: Eq + Hash> {
@@ -169,6 +171,8 @@ struct Env<'e, K: Eq + Hash> {
     disabled: bool,
     /// An option the mouse is released on is chosen, wherever it was pressed.
     armed: bool,
+    /// It opens: the current option goes to the middle.
+    opening: bool,
     /// Hovering moves the current option, and the pointer moved.
     follow_pointer: bool,
 }
@@ -312,7 +316,14 @@ where
                 let row = rows.row_of(at);
                 let top = if rows.heading_above(at) { row - 1 } else { row } as f32 * row_height;
                 let bottom = (row + 1) as f32 * row_height;
-                let target = if top < mem.scroll { top } else { mem.scroll.max(bottom - height) };
+                let target = if env.opening {
+                    // With what is around it in view, as far as the list goes.
+                    ((top + bottom - height) / 2.0).min(rows.count as f32 * row_height - height).max(0.0)
+                } else if top < mem.scroll {
+                    top
+                } else {
+                    mem.scroll.max(bottom - height)
+                };
                 if target != mem.scroll {
                     area = area.vertical_scroll_offset(target);
                     crate::no_bounce(ui);
@@ -459,6 +470,8 @@ where
                 mem.list.focus_out();
             }
             mem.focused = focused;
+            // Only input changes the choice: no copy of it on the other frames.
+            let kept = (popup.is_some_and(|p| p.read_only) && ctx.input(|i| !i.events.is_empty())).then(|| selection.clone());
             let keyed = focused || popup.is_some_and(|p| p.home);
             if keyed {
                 let rtl = crate::locale(&ctx).is_rtl();
@@ -469,6 +482,9 @@ where
                 }
                 action = out.action.map(|k| (k, PointerType::Keyboard));
                 chosen = out.pressed.map(|k| (k, PointerType::Keyboard));
+                if let Some(kept) = &kept {
+                    selection.clone_from(kept);
+                }
             }
 
             let env = Env {
@@ -482,6 +498,7 @@ where
                 focused,
                 ring: focused && crate::modality::focus_visible(&ctx),
                 disabled,
+                opening: popup.is_some_and(|p| p.entry.is_some()),
                 armed: popup.is_some_and(|p| p.armed) && ctx.input(|i| i.pointer.primary_released()),
                 follow_pointer: popup.is_some() && ctx.input(|i| i.pointer.delta() != Vec2::ZERO),
             };
@@ -511,6 +528,9 @@ where
                 }
                 chosen = out.pressed.map(|k| (k, how));
                 to_list |= how == PointerType::Virtual;
+            }
+            if let Some(kept) = kept {
+                (selection, changed, chosen) = (kept, None, None);
             }
             if to_list {
                 ctx.memory_mut(|m| m.request_focus(focus_id));

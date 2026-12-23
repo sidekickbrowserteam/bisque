@@ -163,6 +163,19 @@ impl<K: Clone + Eq + Hash> Collection<K> {
     }
 }
 
+/// Results from the app: keep the chosen items as they were last seen, in the order they came up,
+/// because the next results may not hold them. Later `items` win over earlier ones.
+pub fn remember<'i, K: Clone + PartialEq + 'i>(seen: &mut Vec<Item<K>>, items: impl Iterator<Item = &'i Item<K>>, chosen: impl Fn(&K) -> bool) {
+    seen.retain(|i| chosen(&i.key));
+    for item in items.filter(|i| chosen(&i.key)) {
+        match seen.iter_mut().find(|i| i.key == item.key) {
+            Some(have) if have != item => have.clone_from(item),
+            Some(_) => {}
+            None => seen.push(item.clone()),
+        }
+    }
+}
+
 /// Decides whether an item's label (first argument) matches the typed text (second).
 pub type Filter<'a> = &'a dyn Fn(&str, &str) -> bool;
 

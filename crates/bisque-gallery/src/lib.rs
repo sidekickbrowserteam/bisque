@@ -14,10 +14,10 @@ use bisque_ui::core::position::Placement;
 use bisque_ui::core::toggle::Checked;
 use bisque_ui::wireframe::{self, Wireframe};
 use bisque_ui::{
-    Accordion, Autocomplete, Button, ButtonState, Checkbox, Collection, Column, Combobox, ContextMenu, Dialog, Disclosure, Expanded, Grid, GridCell,
-    GridHeader, Item, Link, ListBox, ListOptionState, Locale, MenuButton, MenuButtonState, MenuItemState, Menubar, Meter, MeterState, NumberField, Orientation,
-    Priority, ProgressBar, RadioGroup, ScrollArea, ScrollBar, Select, SelectState, Selection, Separator, ShowBars, Slider, SliderState, Sort, StepperState,
-    Switch, TabState, Tabs, Tag, TagGroup, ToastOptions, Toasts, ToggleButton, Toolbar, Tooltip, Tree, TreeData, TreeNode, TreeRow,
+    Accordion, Autocomplete, Button, ButtonState, Checkbox, ClearState, Collection, Column, Combobox, ContextMenu, Dialog, Disclosure, Expanded, Grid,
+    GridCell, GridHeader, Item, Link, ListBox, ListOptionState, Locale, MenuButton, MenuButtonState, MenuItemState, Menubar, Meter, MeterState, NumberField,
+    Orientation, Priority, ProgressBar, RadioGroup, ScrollArea, ScrollBar, Select, SelectState, Selection, Separator, ShowBars, Slider, SliderState, Sort,
+    StepperState, Switch, TabState, Tabs, Tag, TagGroup, ToastOptions, Toasts, ToggleButton, Toolbar, Tooltip, Tree, TreeData, TreeNode, TreeRow,
 };
 use egui::{Color32, CornerRadius, Margin, Pos2, RichText, Sense, Stroke, Ui, Vec2};
 
@@ -199,6 +199,7 @@ pub struct Gallery {
     city: Option<u32>,
     fixed: Option<u32>,
     service: Service,
+    select_service: Service,
     custom: (Option<u32>, String),
     completed: String,
 }
@@ -211,6 +212,24 @@ struct Service {
     asked: f64,
     answer: Vec<Item<u32>>,
     waiting: bool,
+}
+
+impl Service {
+    /// Look for `query` among `all`: the answer comes half a second later.
+    fn search(&mut self, ui: &Ui, query: String, all: impl Iterator<Item = Item<u32>>) {
+        let now = ui.input(|i| i.time);
+        if query != self.query {
+            (self.query, self.asked, self.waiting) = (query, now, true);
+        }
+        if self.waiting && now - self.asked > 0.5 {
+            let query = self.query.trim().to_lowercase();
+            self.answer = all.filter(|i| i.label.to_lowercase().contains(&query)).collect();
+            self.waiting = false;
+        }
+        if self.waiting {
+            ui.ctx().request_repaint_after(std::time::Duration::from_millis(100));
+        }
+    }
 }
 
 /// The Tree page's nodes and values.
@@ -434,6 +453,7 @@ impl Default for Gallery {
             city: Some(2),
             fixed: Some(1),
             service: Service { waiting: true, ..Service::default() },
+            select_service: Service { waiting: true, ..Service::default() },
             custom: (None, String::new()),
             completed: String::new(),
         }
@@ -1686,12 +1706,18 @@ impl Gallery {
         let popup = crate::theme::popup_frame(ui);
         let text = |items: &Collection<u32>, k: &Option<u32>| k.as_ref().and_then(|k| items.item(k)).map_or("none".to_owned(), |i| i.label.clone());
         cards(ui, |ui| {
-            card(ui, "One choice", "Enter, Space or an arrow opens; typing on the closed button chooses. Kiwi is disabled.", |ui| {
-                let s = Select::single("Smoothie", fruits, drink).placeholder("Pick a fruit").rows(28.0, 240.0).frame(popup);
-                if s.show(ui, select_button, option_row).changed.is_some() {
-                    log.push(format!("Smoothie: {}", text(fruits, drink)));
-                }
-            });
+            card(
+                ui,
+                "One choice",
+                "Enter, Space, Up or Down opens; typing, Left and Right choose on the closed button, Delete empties it. Kiwi is disabled.",
+                |ui| {
+                    let s = Select::single("Smoothie", fruits, drink).placeholder("Pick a fruit").rows(28.0, 240.0).frame(popup);
+                    let s = s.clear_button(clear_place, clear_cross);
+                    if s.show(ui, select_button, option_row).changed.is_some() {
+                        log.push(format!("Smoothie: {}", text(fruits, drink)));
+                    }
+                },
+            );
             card(ui, "Several, in sections", "The list stays open; Escape closes it.", |ui| {
                 let s = Select::multiple("Lunch", food, toppings).placeholder("Nothing yet").rows(28.0, 240.0).heading(section_heading).frame(popup);
                 if s.show(ui, select_button, option_row).changed.is_some() {
@@ -1715,6 +1741,22 @@ impl Gallery {
                 if s.show(ui, select_button, option_row).changed.is_some() {
                     log.push(format!("Line: {}", text(rows, line)));
                 }
+            });
+            card(ui, "Found by the app", "The app searches, which takes it half a second. The choice keeps its name while other results show.", |ui| {
+                let s = &mut self.select_service;
+                let answer = Collection::new(s.answer.clone());
+                let place = Select::single("Any row", &answer, &mut s.chosen).placeholder("Pick a row").rows(28.0, 240.0).frame(popup);
+                let place = place.search(|ui, edit| ui.add(edit.hint_text("Find a row").margin(Margin::symmetric(8, 6)))).filtered(false).loading(s.waiting);
+                let out = place.show(ui, select_button, option_row);
+                s.search(ui, out.query, rows.items().iter().cloned());
+            });
+            card(ui, "Read-only", "Opens, but nothing can be chosen.", |ui| {
+                Select::single("Read-only select", fruits, &mut Some(1)).read_only(true).rows(28.0, 240.0).frame(popup).show(ui, select_button, option_row);
+            });
+            card(ui, "Loading, required", "No options yet: it says so. A choice is required, so it is marked invalid.", |ui| {
+                let (none, mut chosen) = (Collection::new(Vec::new()), None::<u32>);
+                let s = Select::single("Loading select", &none, &mut chosen).placeholder("Pick one").loading(true);
+                s.required(true).invalid(true).description("Pick one").frame(popup).show(ui, select_button, option_row);
             });
             card(ui, "Disabled", "", |ui| {
                 Select::single("Locked select", fruits, &mut Some(1)).disabled(true).show(ui, select_button, option_row);
@@ -1777,21 +1819,10 @@ impl Gallery {
             });
             card(ui, "Found by the app", "The app searches, which takes it half a second. The choice keeps its name while other results show.", |ui| {
                 let s = &mut self.service;
-                let now = ui.input(|i| i.time);
-                if s.waiting && now - s.asked > 0.5 {
-                    let query = s.query.trim().to_lowercase();
-                    let places = cities.iter().map(|i| Item::new(i.key + 100, i.label.clone()));
-                    s.answer = places.chain(fruits.iter().cloned()).filter(|i| i.label.to_lowercase().contains(&query)).collect();
-                    s.waiting = false;
-                }
                 let place = Combobox::new("Place or fruit", &s.answer, &mut s.chosen).placeholder("Search").filtered(false).loading(s.waiting);
                 let out = place.show(ui, &mut Wireframe);
-                if out.query != s.query {
-                    (s.query, s.asked, s.waiting) = (out.query, now, true);
-                }
-                if s.waiting {
-                    ui.ctx().request_repaint_after(std::time::Duration::from_millis(100));
-                }
+                let places = cities.iter().map(|i| Item::new(i.key + 100, i.label.clone()));
+                s.search(ui, out.query, places.chain(fruits.iter().cloned()));
             });
             card(ui, "Your own text", "Text that isn't in the list is kept when you leave.", |ui| {
                 let (chosen, text) = &mut self.custom;
@@ -1816,6 +1847,19 @@ impl Gallery {
     }
 }
 
+/// Where a select's clear button is: beside the chevron.
+fn clear_place(trigger: egui::Rect) -> egui::Rect {
+    egui::Rect::from_center_size(trigger.right_center() - Vec2::new(40.0, 0.0), Vec2::splat(24.0))
+}
+
+/// A cross.
+fn clear_cross(ui: &mut Ui, rect: egui::Rect, st: &ClearState) {
+    let color = if st.hovered { ui.visuals().strong_text_color() } else { ui.visuals().weak_text_color() };
+    for d in [Vec2::new(4.0, 4.0), Vec2::new(4.0, -4.0)] {
+        ui.painter().line_segment([rect.center() - d, rect.center() + d], Stroke::new(1.6, color));
+    }
+}
+
 /// The button of a select: the choice (cut short if it is long) and a chevron.
 fn select_button(ui: &mut Ui, st: &SelectState) {
     let v = ui.visuals().clone();
@@ -1831,10 +1875,16 @@ fn select_button(ui: &mut Ui, st: &SelectState) {
     };
     let color = if st.disabled || st.placeholder { v.weak_text_color() } else { v.text_color() };
     let p = ui.painter();
-    let stroke = if st.focus_visible { Stroke::new(2.0, v.strong_text_color()) } else { look.bg_stroke };
+    let stroke = if st.focus_visible {
+        Stroke::new(2.0, v.strong_text_color())
+    } else if st.invalid {
+        Stroke::new(1.0, v.error_fg_color)
+    } else {
+        look.bg_stroke
+    };
     p.rect(rect, 6.0, look.weak_bg_fill, stroke, egui::StrokeKind::Inside);
     let mut job = egui::text::LayoutJob::simple_singleline(st.text.clone(), egui::TextStyle::Body.resolve(ui.style()), color);
-    job.wrap = egui::text::TextWrapping::truncate_at_width(rect.width() - 40.0);
+    job.wrap = egui::text::TextWrapping::truncate_at_width(rect.width() - 64.0);
     let galley = ui.fonts_mut(|f| f.layout_job(job));
     p.galley(Pos2::new(rect.left() + 10.0, rect.center().y - galley.size().y / 2.0), galley, color);
     let c = rect.right_center() - Vec2::new(16.0, 0.0);

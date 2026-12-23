@@ -1460,3 +1460,29 @@ On the bench as `select search`. Planted bugs: group `select-search` (20).
 | CR17 | Random input | ours | `random_input_with_results_from_the_app`, `a_storm_of_input_reports_every_change`, `free_text_invariants` |
 
 Planted bugs: group `combobox-app` (46).
+
+## Select: what the app tells it, its own results, clearing (0046)
+
+`tests/select_states.rs` unless said otherwise.
+
+| ID | Requirement | Source | Test |
+|---|---|---|---|
+| SO1 | Read-only, required, invalid and the description are exposed, on the list too | Base UI | `base_ui_what_the_app_says_about_it_is_exposed` |
+| SO2 | Read-only: opens and moves, chooses nothing by any way, not even for a frame | Base UI | `base_ui_a_read_only_select_opens_but_chooses_nothing`, `base_ui_a_read_only_select_ignores_typing_and_arrows_while_closed`, `a_read_only_choice_never_shows_as_changed_not_even_for_a_frame` |
+| SO3 | The clear button: mouse, touch, screen reader; focus stays; an open list stays open; disabled | Zag, Base UI | `zag_the_clear_button_empties_it_and_keeps_the_focus`, `base_ui_clearing_keeps_an_open_list_open`, `a_disabled_select_can_not_be_cleared` |
+| SO4 | Delete and Backspace clear, and are the app's when there is nothing to clear | ours | `delete_and_backspace_clear_the_closed_trigger` |
+| SO5 | Left and Right choose on the closed trigger; a toolbar keeps them | React Aria, Zag | `react_aria_left_and_right_choose_on_the_closed_trigger`, `left_and_right_in_a_toolbar_are_the_toolbars` |
+| SO6 | Typing: cycles, passes disabled options and groups, starts anew after a reset or a visit elsewhere | React Aria, Base UI, Zag | `react_aria_the_same_letter_cycles_and_passes_disabled_options`, `base_ui_a_reset_or_a_return_starts_a_new_search`, `zag_typing_cycles_in_the_order_of_the_groups` |
+| SO7 | Loading: opens, says so, presents what arrives, can be left | Ariakit, Spectrum | `ariakit_it_opens_while_loading_and_presents_what_arrives`, `a_loading_list_can_be_left` |
+| SO8 | The app answers the search; names of what is chosen stay | Base UI | `base_ui_the_app_answers_the_search_and_the_choice_keeps_its_name`, `names_of_what_was_chosen_before_come_from_the_app` |
+| SO9 | Nothing is chosen from an old answer | ours | `an_answer_that_is_late_is_never_chosen_from_unseen` |
+| SO10 | No answer says so; the next starts at its first; several: back to the option chosen, in view | ours, Base UI | `an_empty_answer_says_so_and_the_next_one_starts_at_its_first`, `an_answer_in_another_order_starts_at_its_own_first`, `choosing_several_from_answers_stays_at_the_option_when_the_whole_list_is_back` |
+| SO11 | The app opens and closes it, sets the value, asks for focus | Base UI, Spectrum | `base_ui_the_app_can_open_and_close_it`, `base_ui_a_value_set_by_the_app_shows_at_once`, `react_spectrum_focus_can_be_asked_for` |
+| SO12 | The app knows the current option and the list's side | Base UI | `base_ui_the_app_knows_the_current_option_and_the_side` |
+| SO13 | The chosen option opens in the middle, without empty space at the ends | Ariakit | `ariakit_the_chosen_option_opens_in_the_middle`, `ariakit_a_long_list_opens_with_the_choice_in_the_middle` |
+| SO14 | Several: Shift ranges; starts at the first chosen; an unchosen one stays current | React Aria, Base UI | `react_aria_shift_extends_a_range`, `base_ui_several_start_at_the_first_chosen_and_an_unchosen_one_stays_current` |
+| SO15 | In a popover: Escape closes one layer, a press outside both; another window, a new window size and focus on the trigger close nothing | Base UI, Spectrum, Ariakit | `base_ui_in_a_popover_escape_closes_the_list_first_and_a_press_outside_closes_both`, `react_spectrum_another_window_does_not_close_it`, `ariakit_it_stays_open_when_the_window_changes_size`, `base_ui_focus_on_the_trigger_of_an_open_list_keeps_it_open`, `base_ui_a_press_in_the_popup_beside_the_list_closes_nothing` |
+| SO16 | A press that slips a little; a release belongs to its press; a click after a search | Base UI | `base_ui_a_press_that_slips_a_little_keeps_it_open`, `base_ui_a_release_belongs_to_the_press_that_opened_it`, `base_ui_a_click_after_a_search_that_ends_in_a_space_chooses` |
+| SO17 | Random input in every combination of these: read-only never changes, every change is told, closed means closed | ours | `random_input_keeps_every_promise` |
+
+Planted bugs: group `select-states` (45).

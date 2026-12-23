@@ -44,6 +44,11 @@ fn with_stack<R>(ctx: &Context, f: impl FnOnce(&mut Stack) -> R) -> R {
     ctx.data_mut(|d| f(d.get_temp_mut_or_default::<Stack>(stack_id())))
 }
 
+/// Is what is laid out now an item of a scope (its arrow keys are the scope's)?
+pub(crate) fn inside(ctx: &Context) -> bool {
+    with_stack(ctx, |s| matches!(s.last(), Some(Some(_))))
+}
+
 /// The previous frame's items of `scope`.
 pub(crate) fn previous(ctx: &Context, scope: Id) -> Vec<Entry> {
     ctx.data(|d| d.get_temp(scope.with("bisque::rove-entries"))).unwrap_or_default()

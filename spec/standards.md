@@ -163,6 +163,7 @@ it. Test IDs are rows in `spec/test-matrix.md`.
 | Closed: Down, Alt+Down, Up, Enter, Space, Home, End open | ✅ Up without a value starts at the last option (React Aria), not the first | SE4 |
 | Closed: printable characters | ⚠️ choose without opening, as native selects and React Aria; the APG opens | SE8 |
 | Open: Enter, Space, Alt+Up and Tab choose; Escape doesn't | ✅ | SE4, SE5, SE7 |
+| `aria-required`, `aria-invalid`, `aria-readonly` (on the list too), `aria-busy` while loading, `aria-description` | ✅ | SO1, SO7 |
 | Page Up / Page Down | ✅ by the options in view (the APG's example: 10) | LB14 |
 | An assistive technology can open, choose and close | ✅ | SE20, P28 |
 

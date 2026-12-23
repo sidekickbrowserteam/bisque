@@ -13,12 +13,16 @@
 //!   anywhere else it closes, on the trigger it stays open.
 //! - **[`Select::search`]** puts a field above the list that holds the focus: typing leaves only the
 //!   options that match, the first of them current; the arrows, Enter and Tab stay the list's.
+//! - The list can be the app's answer to the search ([`Select::filtered`]).
+//! - Left and Right on the closed trigger choose the option before and after, as a native select
+//!   does (React Aria); in a toolbar they are the toolbar's.
 //! - The popup is at least as wide as the trigger and only as high as there is room for.
 
 use std::hash::Hash;
 use std::sync::Arc;
 
-use bisque_core::collection::{contains_words, Filter};
+use bisque_core::collection::{contains_words, remember, Filter};
+use bisque_core::geometry::Side;
 use bisque_core::layer::DismissReason;
 use bisque_core::listbox::Entry;
 use bisque_core::locale::Message;
@@ -27,8 +31,9 @@ use bisque_core::press::PressConfig;
 use bisque_core::typeahead::Typeahead;
 use bisque_core::{Collection, Item, PointerType, Selection, SelectionConfig};
 use egui::accesskit::{self, Role};
-use egui::{Context, Event, EventFilter, Frame, Id, Key, Response, TextEdit, Ui};
+use egui::{Context, Event, EventFilter, Frame, Id, Key, Rect, Response, Sense, TextEdit, Ui};
 
+use crate::combobox::{chosen_items, ClearState};
 use crate::listbox::{Heading, InPopup, ListBox, ListOptionState};
 use crate::Overlay;
 
@@ -53,19 +58,31 @@ pub struct SelectState {
     pub focus_visible: bool,
     /// It can't be used.
     pub disabled: bool,
+    /// Its value can't be changed.
+    pub read_only: bool,
+    /// Its value is invalid.
+    pub invalid: bool,
+    /// Where the list is, while it is open.
+    pub side: Option<Side>,
 }
 
 /// What [`Select::show`] returns.
 #[derive(Debug)]
-pub struct SelectOutput {
+pub struct SelectOutput<K> {
     /// The trigger's response.
     pub response: Response,
     /// The choice changed this frame (already written to your value), and how.
     pub changed: Option<PointerType>,
+    /// The change emptied it: its clear button, or Delete or Backspace on the closed trigger.
+    pub cleared: bool,
     /// The list is open.
     pub open: bool,
     /// The list closed this frame because of this, without a choice.
     pub dismissed: Option<DismissReason>,
+    /// The current option of the open list, for showing more about it.
+    pub highlighted: Option<K>,
+    /// What is in the search field. With [`Select::filtered`]`(false)`, find the options for this.
+    pub query: String,
 }
 
 enum Value<'a, K: Eq + Hash> {
@@ -75,6 +92,9 @@ enum Value<'a, K: Eq + Hash> {
 
 /// Lays out the search field, and returns its response.
 type Search<'a> = Box<dyn FnOnce(&mut Ui, TextEdit<'_>) -> Response + 'a>;
+
+/// Where the clear button goes in the trigger, and what it looks like.
+type Clear<'a> = (Box<dyn FnOnce(Rect) -> Rect + 'a>, Box<dyn FnOnce(&mut Ui, Rect, &ClearState) + 'a>);
 
 /// Shows that no option matches.
 type NoMatch<'a> = Box<dyn FnOnce(&mut Ui, &str) + 'a>;
@@ -86,6 +106,15 @@ pub struct Select<'a, K: Eq + Hash> {
     value: Value<'a, K>,
     placeholder: String,
     disabled: bool,
+    read_only: bool,
+    required: bool,
+    invalid: bool,
+    loading: bool,
+    description: String,
+    clear: Option<Clear<'a>>,
+    given: bool,
+    known: &'a [Item<K>],
+    open: Option<&'a mut bool>,
     keep_open: Option<bool>,
     wrap: bool,
     placement: Placement,
@@ -111,6 +140,9 @@ struct Mem<K> {
     active: Option<K>,
     frame: u64,
     find: Find<K>,
+    /// The app's answers: the chosen options as they were last seen.
+    seen: Vec<Item<K>>,
+    side: Option<Side>,
 }
 
 /// The search field's part.
@@ -129,11 +161,29 @@ struct Find<K> {
     above: bool,
     /// A finger opened it: no on-screen keyboard until the field is tapped or a key is pressed.
     touch: bool,
+    /// The app answers the search, and the user has only typed since.
+    fresh: bool,
+    /// The app's whole list is on its way back: how many options there were before it.
+    whole: Option<usize>,
+    /// What was said about the number of options.
+    said: Option<Message>,
 }
 
 impl<K> Default for Find<K> {
     fn default() -> Self {
-        Self { query: String::new(), found: None, composing: false, later: Vec::new(), reveal: false, height: 0.0, above: false, touch: false }
+        Self {
+            query: String::new(),
+            found: None,
+            composing: false,
+            later: Vec::new(),
+            reveal: false,
+            height: 0.0,
+            above: false,
+            touch: false,
+            fresh: false,
+            whole: None,
+            said: None,
+        }
     }
 }
 
@@ -148,6 +198,15 @@ where
             value,
             placeholder: String::new(),
             disabled: false,
+            read_only: false,
+            required: false,
+            invalid: false,
+            loading: false,
+            description: String::new(),
+            clear: None,
+            given: false,
+            known: &[],
+            open: None,
             keep_open: None,
             wrap: false,
             placement: Placement::BOTTOM_START,
@@ -182,6 +241,65 @@ where
     /// Can't be used.
     pub fn disabled(mut self, disabled: bool) -> Self {
         self.disabled = disabled;
+        self
+    }
+
+    /// The value can't be changed. The list still opens, to look through it (Base UI).
+    pub fn read_only(mut self, read_only: bool) -> Self {
+        self.read_only = read_only;
+        self
+    }
+
+    /// A choice is required (announced).
+    pub fn required(mut self, required: bool) -> Self {
+        self.required = required;
+        self
+    }
+
+    /// The current choice is invalid (announced). Say what is wrong in the description.
+    pub fn invalid(mut self, invalid: bool) -> Self {
+        self.invalid = invalid;
+        self
+    }
+
+    /// Help or an error text for screen readers. Show it near the select yourself.
+    pub fn description(mut self, text: impl Into<String>) -> Self {
+        self.description = text.into();
+        self
+    }
+
+    /// The options are still being loaded: an empty list opens too, and says so.
+    pub fn loading(mut self, loading: bool) -> Self {
+        self.loading = loading;
+        self
+    }
+
+    /// A button in the trigger that empties the select, while something is chosen: `place` gets
+    /// the trigger's rectangle and says where, `draw` paints it. Delete and Backspace on the closed
+    /// trigger do the same, as the button is no Tab stop.
+    pub fn clear_button(mut self, place: impl FnOnce(Rect) -> Rect + 'a, draw: impl FnOnce(&mut Ui, Rect, &ClearState) + 'a) -> Self {
+        self.clear = Some((Box::new(place), Box::new(draw)));
+        self
+    }
+
+    /// With a search: show only options that match it (the default). Pass `false` if `items` are
+    /// already the right ones, such as the answer of a search service to [`SelectOutput::query`].
+    /// What is chosen needn't be among them: its name is remembered.
+    pub fn filtered(mut self, filtered: bool) -> Self {
+        self.given = !filtered;
+        self
+    }
+
+    /// With [`Select::filtered`]`(false)`: the items of what was chosen before the first answer,
+    /// for their names.
+    pub fn known(mut self, items: &'a [Item<K>]) -> Self {
+        self.known = items;
+        self
+    }
+
+    /// Bind whether the list is open: set it to open or close the list yourself.
+    pub fn open(mut self, open: &'a mut bool) -> Self {
+        self.open = Some(open);
         self
     }
 
@@ -256,13 +374,22 @@ where
 
     /// Show the trigger with `trigger` and, while open, each option in view with `option` (call
     /// every frame).
-    pub fn show(self, ui: &mut Ui, trigger: impl FnOnce(&mut Ui, &SelectState), option: impl FnMut(&mut Ui, &Item<K>, &ListOptionState)) -> SelectOutput {
+    pub fn show(self, ui: &mut Ui, trigger: impl FnOnce(&mut Ui, &SelectState), option: impl FnMut(&mut Ui, &Item<K>, &ListOptionState)) -> SelectOutput<K> {
         let Select {
             label,
             items,
             mut value,
             placeholder,
             disabled,
+            read_only,
+            required,
+            invalid,
+            loading,
+            description,
+            clear,
+            given,
+            known,
+            open: bound,
             keep_open,
             wrap,
             placement,
@@ -286,20 +413,44 @@ where
         let was_open = m.open;
 
         // Nothing to choose from: nothing to open (React Aria).
-        let mut open = m.open && enabled && !items.is_empty();
+        let given = given && search.is_some();
+        let can_open = enabled && (!items.is_empty() || loading || given);
+        let mut open = m.open && can_open;
+        if let Some(asked) = bound.as_deref().copied().filter(|b| *b != m.open) {
+            open = asked && can_open;
+            if open {
+                m.entry = Some(Entry::SelectedOrFirst);
+                ctx.memory_mut(|mm| mm.request_focus(id));
+            }
+        }
         let focused = enabled && ctx.memory(|mm| mm.has_focus(id));
-        if open && single && tab_pressed(&ctx) {
+        if !focused && !open {
+            // Coming back starts a new search (Base UI).
+            m.typeahead.reset();
+        }
+        // The options are the answer to the text before: don't choose from them unseen.
+        let stale = m.find.fresh && loading;
+        if open && single && !stale && tab_pressed(&ctx) {
             // Tab leaves with the current option (APG); the overlay closes as focus moves on.
             if let (Value::Single(v), Some(k)) = (&mut value, m.active.take()) {
                 let usable = items.item(&k).is_some_and(|i| !i.disabled);
-                if usable && v.as_ref() != Some(&k) {
+                if usable && !read_only && v.as_ref() != Some(&k) {
                     **v = Some(k);
                     changed = Some(PointerType::Keyboard);
                 }
             }
         }
-        if !open && focused && !items.is_empty() {
-            let v = if let Value::Single(v) = &mut value { Some(&mut **v) } else { None };
+        let mut cleared = false;
+        if !open && focused && clear.is_some() && !read_only && !value.is_empty() && take_delete(&ctx) {
+            value.clear();
+            cleared = true;
+            changed = Some(PointerType::Keyboard);
+        }
+        if !open && focused && can_open {
+            let v = match &mut value {
+                Value::Single(v) if !read_only => Some(&mut **v),
+                _ => None,
+            };
             let (entry, typed) = closed_keys(&ctx, &mut m.typeahead, items, v);
             if typed {
                 changed = Some(PointerType::Keyboard);
@@ -310,10 +461,20 @@ where
             }
         }
 
+        if given {
+            let all = known.iter().chain(items.items());
+            match &value {
+                Value::Single(v) => remember(&mut m.seen, all, |k| v.as_ref() == Some(k)),
+                Value::Multiple(s) => remember(&mut m.seen, all, |k| s.is_selected(items, &SelectionConfig::MULTIPLE, k)),
+            }
+        }
         let (text, count) = match &value {
-            Value::Single(v) => v.as_ref().and_then(|k| items.item(k)).map_or((String::new(), 0), |i| (i.label.clone(), 1)),
+            Value::Single(v) => {
+                let item = v.as_ref().and_then(|k| items.item(k).or_else(|| m.seen.iter().find(|i| i.key == *k)));
+                item.map_or((String::new(), 0), |i| (i.label.clone(), 1))
+            }
             Value::Multiple(s) => {
-                let labels: Vec<&str> = s.keys_in_order(items, &SelectionConfig::MULTIPLE).filter_map(|k| items.item(k)).map(|i| i.label.as_str()).collect();
+                let labels: Vec<&str> = chosen_items(items, s, given.then_some(&m.seen)).map(|i| i.label.as_str()).collect();
                 (labels.join(", "), labels.len())
             }
         };
@@ -328,21 +489,53 @@ where
             focused: c.focused,
             focus_visible: c.focus_visible,
             disabled: c.disabled,
+            read_only,
+            invalid,
+            side: m.side,
         };
         // While the list is open its keys are the list's, also before it has taken focus.
         let config = if open { PressConfig { enter: false, space: false, ..PressConfig::BUTTON } } else { PressConfig::BUTTON };
         let shown = crate::control::show_with_id(ui, id, disabled, true, config, state, trigger);
         let response = shown.response;
 
-        if enabled && !items.is_empty() {
+        // The clear button is in the trigger, but a press on it isn't one on the trigger.
+        let mut on_clear = false;
+        if let Some((place, draw)) = clear.filter(|_| count > 0) {
+            let (rect, clear_id) = (place(response.rect), id.with("clear"));
+            let button = ui.interact(rect, clear_id, Sense::CLICK);
+            let off = !enabled || read_only;
+            let press = crate::press::drive(&button, PressConfig::BUTTON.disabled(off));
+            on_clear = !off && crate::press::is_over(&button);
+            draw(ui, rect, &ClearState { hovered: on_clear, pressed: press.is_pressed, disabled: off });
+            if let Some(how) = press.activated {
+                value.clear();
+                cleared = true;
+                changed = Some(how);
+                if !open {
+                    ctx.memory_mut(|mm| mm.request_focus(id));
+                }
+            }
+            let name = crate::locale(&ctx).text().clear().into_owned();
+            crate::a11y(&ctx, clear_id, |n| {
+                n.set_role(Role::Button);
+                n.set_label(name);
+                n.set_bounds(crate::bounds(rect));
+                n.add_action(accesskit::Action::Click);
+                if off {
+                    n.set_disabled();
+                }
+            });
+        }
+
+        if can_open {
             let touch = ctx.input(|i| i.any_touches());
-            if crate::press::is_over(&response) && crate::press::primary_down_plain(&ctx) && !touch {
+            if crate::press::is_over(&response) && crate::press::primary_down_plain(&ctx) && !touch && !on_clear {
                 // A mouse press toggles at once; its release must not toggle back.
                 open = !open;
                 m.armed = open;
                 m.entry = Some(Entry::SelectedOrFirst);
             } else {
-                let how = shown.activated.filter(|p| !matches!(p, PointerType::Mouse | PointerType::Pen));
+                let how = shown.activated.filter(|p| !matches!(p, PointerType::Mouse | PointerType::Pen) && !(on_clear && *p == PointerType::Touch));
                 let how = how.or_else(|| crate::expand_requested(&ctx, id, open).then_some(PointerType::Virtual));
                 if let Some(how) = how {
                     open = !open;
@@ -369,7 +562,9 @@ where
             - frame.total_margin().sum().y;
         // Focus "home": on the trigger, or nowhere (a click on the trigger drops it).
         let home = ctx.memory(|mm| mm.focused()).is_none_or(|f| f == id);
-        let mut in_popup = InPopup { entry: m.entry, home: home && !searches, armed: m.armed, field: searches.then_some(field_id), reveal: false };
+        let mut in_popup = InPopup { entry: m.entry, home: home && !searches, armed: m.armed, field: searches.then_some(field_id), reveal: false, read_only };
+        let first = || items.items().iter().find(|i| !i.disabled).map(|i| i.key.clone());
+        let current = m.active.clone();
         let find = &mut m.find;
         let mut laid_out = false;
         // The popup's list is no item of a toolbar the trigger is in.
@@ -402,31 +597,67 @@ where
                             if search_field(ui, field_id, find, home, field) {
                                 // The best match, or without a search where it opened.
                                 in_popup.entry = Some(if find.query.is_empty() { Entry::SelectedOrFirst } else { Entry::First });
+                                find.fresh = given && !find.query.is_empty();
+                                find.whole = None;
+                                if given {
+                                    // The app hears of the text after this frame: these keys are for its answer.
+                                    ui.input_mut(|i| {
+                                        find.later.extend(i.events.iter().filter(|e| is_list_key(e)).cloned());
+                                        i.events.retain(|e| !is_list_key(e));
+                                    });
+                                    ui.ctx().request_repaint();
+                                }
+                            }
+                            if find.fresh && first() != current {
+                                // The app's answer arrived: its first is the best match.
+                                in_popup.entry = Some(Entry::First);
+                            }
+                            if find.fresh && loading {
+                                let chooses = |e: &Event| {
+                                    matches!(e, Event::Key { key: Key::Enter, pressed: true, .. })
+                                        || matches!(e, Event::Key { key: Key::ArrowUp, pressed: true, modifiers: m, .. } if m.alt)
+                                };
+                                ui.input_mut(|i| i.events.retain(|e| !chooses(e)));
                             }
                             used = ui.cursor().top() - top;
-                            in_popup.reveal = std::mem::take(&mut find.reveal);
-                            if !find.query.is_empty() {
+                            let back = find.whole.is_some_and(|n| n != items.len());
+                            if back {
+                                find.whole = None;
+                            }
+                            in_popup.reveal = std::mem::take(&mut find.reveal) || back;
+                            if !find.query.is_empty() && !given {
                                 let filter: Filter<'_> = filter.unwrap_or(&contains_words);
                                 found = items.filter(|i| filter(&i.label, &find.query), find.found.take());
                                 find.found = Some(found.clone());
                                 items = &found;
                             }
-                            if in_popup.entry.is_some() && was_open {
-                                let said = Message::OptionCount(items.len()).text(crate::locale(ui.ctx()).text());
+                        }
+                        // While loading, the count isn't the answer yet.
+                        let say = match items.len() {
+                            0 if loading => Some(Message::Loading),
+                            n if !loading && (searches || n == 0 || find.said.is_some()) => Some(Message::OptionCount(n)),
+                            _ => None,
+                        };
+                        if say.is_some() && find.said != say {
+                            // A list that opens with its options says them itself.
+                            if find.said.is_some() || items.is_empty() {
+                                let said = say.clone().map(|m| m.text(crate::locale(ui.ctx()).text())).unwrap_or_default();
                                 crate::host::announce(ui.ctx(), said, bisque_core::announce::Politeness::Polite);
                             }
-                            if items.is_empty() {
-                                let text = crate::locale(ui.ctx()).text().no_results().into_owned();
-                                ui.scope(|ui| {
-                                    ui.set_min_height(row_height);
-                                    match no_match {
-                                        Some(show) => show(ui, &text),
-                                        None => drop(ui.weak(&text)),
-                                    }
-                                });
-                                find.height = find.height.max(ui.min_rect().height());
-                                return None;
-                            }
+                            find.said = say;
+                        }
+                        if items.is_empty() {
+                            let locale = crate::locale(ui.ctx());
+                            let text = if loading { locale.text().loading() } else { locale.text().no_results() }.into_owned();
+                            ui.scope(|ui| {
+                                ui.set_min_height(row_height);
+                                match no_match {
+                                    Some(show) => show(ui, &text),
+                                    None => drop(ui.weak(&text)),
+                                }
+                            });
+                            find.height = find.height.max(ui.min_rect().height());
+                            return None;
                         }
                         // The list gets what the field leaves of the room.
                         let max_height = max_height.min(room - used).max(row_height);
@@ -449,6 +680,7 @@ where
                                 **s = all;
                             }
                         }
+                        find.fresh &= list.active == first();
                         find.height = find.height.max(ui.min_rect().height());
                         Some(list)
                     })
@@ -459,6 +691,7 @@ where
         if let Some(rect) = out.rect.filter(|_| searches) {
             m.find.above = rect.center().y < response.rect.center().y;
         }
+        m.side = out.rect.filter(|_| open).map(|r| side_of(r, response.rect));
         let mut list_id = None;
         m.active = None;
         if let Some(list) = out.inner.flatten() {
@@ -470,6 +703,8 @@ where
                 // On to the next one: the whole list is back, at the option just chosen.
                 m.find.query.clear();
                 m.find.reveal = true;
+                m.find.fresh = false;
+                m.find.whole = given.then_some(items.len());
             }
             if list.pressed.is_some() && !keep_open.unwrap_or(!single) {
                 open = false;
@@ -488,6 +723,7 @@ where
             m.entry = None;
             m.active = None;
             m.find = Find::default();
+            m.side = None;
         }
         if open != was_open || changed.is_some() {
             ctx.request_repaint();
@@ -502,6 +738,18 @@ where
                 n.set_placeholder(placeholder.as_str());
             }
             n.set_has_popup(if searches { accesskit::HasPopup::Dialog } else { accesskit::HasPopup::Listbox });
+            if read_only {
+                n.set_read_only();
+            }
+            if required {
+                n.set_required();
+            }
+            if invalid {
+                n.set_invalid(accesskit::Invalid::True);
+            }
+            if !description.is_empty() {
+                n.set_description(description.as_str());
+            }
             // Offered with no options too, as Click is: a node with an expanded state must.
             crate::write_expanded(n, open, enabled);
             let popup = if searches { out.node_id } else { list_id };
@@ -512,9 +760,62 @@ where
         if let Some(list) = list_id.filter(|_| searches && open) {
             crate::a11y(&ctx, field_id, |n| n.push_controlled(list.accesskit_id()));
         }
+        if let Some(list) = list_id.filter(|_| open && (read_only || loading)) {
+            crate::a11y(&ctx, list, |n| {
+                if read_only {
+                    n.set_read_only();
+                }
+                if loading {
+                    n.set_busy();
+                }
+            });
+        }
         m.open = open;
+        if let Some(bound) = bound {
+            *bound = open;
+        }
+        let (highlighted, query) = (m.active.clone(), m.find.query.clone());
         ctx.data_mut(|d| d.insert_temp(mem_id, m));
-        SelectOutput { response, changed, open, dismissed: out.dismissed }
+        SelectOutput { response, changed, cleared, open, dismissed: out.dismissed, highlighted, query }
+    }
+}
+
+/// Which side of `trigger` the popup is on.
+fn side_of(popup: Rect, trigger: Rect) -> Side {
+    if popup.bottom() <= trigger.top() {
+        Side::Top
+    } else if popup.right() <= trigger.left() {
+        Side::Left
+    } else if popup.left() >= trigger.right() && popup.top() < trigger.bottom() {
+        Side::Right
+    } else {
+        Side::Bottom
+    }
+}
+
+/// Delete or Backspace, taken from the input.
+fn take_delete(ctx: &Context) -> bool {
+    let delete = |e: &Event| matches!(e, Event::Key { key: Key::Delete | Key::Backspace, pressed: true, modifiers: m, .. } if !m.any());
+    let there = ctx.input(|i| i.events.iter().any(delete));
+    if there {
+        ctx.input_mut(|i| i.events.retain(|e| !delete(e)));
+    }
+    there
+}
+
+impl<K: Clone + Eq + Hash> Value<'_, K> {
+    fn is_empty(&self) -> bool {
+        match self {
+            Value::Single(v) => v.is_none(),
+            Value::Multiple(s) => s.is_empty(),
+        }
+    }
+
+    fn clear(&mut self) {
+        match self {
+            Value::Single(v) => **v = None,
+            Value::Multiple(s) => drop(s.clear(&SelectionConfig::MULTIPLE)),
+        }
     }
 }
 
@@ -528,6 +829,8 @@ fn load<K: Clone + Send + Sync + 'static>(ctx: &Context, id: Id) -> Mem<K> {
         active: None,
         frame,
         find: Find::default(),
+        seen: Vec::new(),
+        side: None,
     });
     if m.frame + 1 < frame {
         // Not shown last frame: whatever it is in went away, and the list with it.
@@ -632,8 +935,9 @@ fn tab_pressed(ctx: &Context) -> bool {
 /// something. Keys after the one that opens it are left for the list.
 fn closed_keys<K: Clone + Eq + Hash>(ctx: &Context, search: &mut Typeahead, items: &Collection<K>, mut value: Option<&mut Option<K>>) -> (Option<Entry>, bool) {
     let (events, now, mut held) = ctx.input(|i| (i.events.clone(), i.time, i.modifiers));
-    let (mut entry, mut typed) = (None, false);
+    let (mut entry, mut typed, mut stepped) = (None, false, false);
     let mut used = Vec::new();
+    let across = !crate::rove::inside(ctx);
     let mut type_char = |search: &mut Typeahead, ch: char, value: &mut Option<K>| {
         let from = value.as_ref().and_then(|k| items.index_of(k));
         let found = search.type_char(ch, now, from, items.len(), |i| items.items()[i].label.as_str(), |i| items.is_disabled(i));
@@ -661,6 +965,20 @@ fn closed_keys<K: Clone + Eq + Hash>(ctx: &Context, search: &mut Typeahead, item
                     break;
                 }
                 match (key, value.as_deref_mut()) {
+                    (Key::ArrowLeft | Key::ArrowRight, Some(v)) if across && !m.alt => {
+                        let from = v.as_ref().and_then(|k| items.index_of(k));
+                        let off = |i: usize| items.is_disabled(i);
+                        let to = match (key, from) {
+                            (_, None) => bisque_core::navigation::first(items.len(), off),
+                            (Key::ArrowLeft, _) => bisque_core::navigation::prev(items.len(), from, bisque_core::navigation::Wrap::Stop, off),
+                            _ => bisque_core::navigation::next(items.len(), from, bisque_core::navigation::Wrap::Stop, off),
+                        };
+                        if let Some(to) = to.filter(|_| to != from) {
+                            *v = Some(items.items()[to].key.clone());
+                            stepped = true;
+                        }
+                        used.push(at);
+                    }
                     (Key::Space, Some(v)) if !m.alt && search.is_searching(now) => {
                         type_char(search, ' ', v);
                         used.push(at);
@@ -682,7 +1000,7 @@ fn closed_keys<K: Clone + Eq + Hash>(ctx: &Context, search: &mut Typeahead, item
         }
     }
     remove(ctx, &used);
-    (entry, typed)
+    (entry, typed || stepped)
 }
 
 /// The key that opened the list through the trigger (on its release, as every button) isn't also

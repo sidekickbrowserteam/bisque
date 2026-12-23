@@ -180,10 +180,13 @@ fn a_disabled_or_empty_select_never_opens() {
     u.tab();
     assert_eq!(u.focused().as_deref(), Some("After"));
     let mut u = on_trigger(S { items: Collection::new(vec![]), ..S::default() });
-    u.key(Key::Enter);
-    u.key(Key::ArrowDown);
+    let expanded = |u: &User<'_, S>| u.get_by_role(Role::ComboBox).accesskit_node().data().is_expanded();
+    for key in [Key::Enter, Key::ArrowDown] {
+        u.key(key);
+        assert_eq!((is_open(&u), expanded(&u)), (false, Some(false)), "{key:?}: no empty popup either");
+    }
     u.click_at(trigger(&u).center());
-    assert!(!is_open(&u));
+    assert_eq!((is_open(&u), expanded(&u)), (false, Some(false)));
     // Disabled, or emptied, while open: it closes.
     for empty in [false, true] {
         let mut u = on_trigger(S::default());
@@ -380,7 +383,7 @@ fn holding_a_key_opens_or_chooses_once() {
 #[test]
 fn keys_the_select_does_not_use_reach_the_app() {
     let mut u = on_trigger(S::default());
-    for (key, left) in [(Key::Escape, true), (Key::F2, true), (Key::ArrowLeft, true), (Key::ArrowDown, false), (Key::ArrowDown, false), (Key::Escape, false)] {
+    for (key, left) in [(Key::Escape, true), (Key::F2, true), (Key::ArrowLeft, false), (Key::ArrowDown, false), (Key::ArrowDown, false), (Key::Escape, false)] {
         u.state_mut().left.clear();
         u.key(key);
         assert_eq!(u.state().left.contains(&key), left, "{key:?}, open {}", is_open(&u));

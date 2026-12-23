@@ -64,10 +64,10 @@ BU	ComboboxClear.test.tsx	<Combobox.Clear />	renders and clears chips in multipl
 BU	ComboboxClear.test.tsx	<Combobox.Clear />	click clears selected value and focuses input	test base_ui_the_clear_button_empties_it_and_focuses_the_input
 BU	ComboboxClear.test.tsx	<Combobox.Clear />	clears after pointer interaction marks keyboard navigation inactive	test base_ui_clearing_keeps_an_open_list_and_shows_all_of_it
 BU	ComboboxClear.test.tsx	<Combobox.Clear />	does not dismiss the popup on click (outsidePress is blocked)	test base_ui_clearing_keeps_an_open_list_and_shows_all_of_it
-BU	ComboboxClear.test.tsx	<Combobox.Clear />	does not dismiss a popup input when the clear button is rendered outside it	open sort with Select: a clear button
+BU	ComboboxClear.test.tsx	<Combobox.Clear />	does not dismiss a popup input when the clear button is rendered outside it	test zag_the_clear_button_empties_it_and_keeps_the_focus
 BU	ComboboxClear.test.tsx	<Combobox.Clear />	is disabled when root disabled and does nothing on click	test base_ui_a_locked_combobox_is_not_cleared
 BU	ComboboxClear.test.tsx	<Combobox.Clear />	when root is readOnly it does nothing on click	test base_ui_a_locked_combobox_is_not_cleared
-BU	ComboboxClear.test.tsx	<Combobox.Clear />	clears selection without closing and restores popup input focus	open sort with Select: a clear button
+BU	ComboboxClear.test.tsx	<Combobox.Clear />	clears selection without closing and restores popup input focus	test base_ui_clearing_keeps_an_open_list_open
 BU	ComboboxClear.test.tsx	<Combobox.Clear /> > animations	triggers enter animation via data-starting-style when becoming visible	n/a animated by the app
 BU	ComboboxClear.test.tsx	<Combobox.Clear /> > animations	triggers exit animation via data-ending-style before unmount	n/a animated by the app
 BU	ComboboxCollection.test.tsx	<Combobox.Collection />	renders filtered items	test typing_opens_a_filtered_listbox
@@ -643,7 +643,7 @@ BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: isItemEqualToValue	properly d
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: isItemEqualToValue	passes item as the first comparator argument in multiple mode	n/a items are keys with labels: no object values, comparers or label callbacks
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: isItemEqualToValue	does not call comparator with null when clearing the value	n/a items are keys with labels: no object values, comparers or label callbacks
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: isItemEqualToValue	does not call comparator with undefined when items load asynchronously after opening	n/a items are keys with labels: no object values, comparers or label callbacks
-BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: isItemEqualToValue	keeps showing items after selecting in controlled input-inside-popup async load flow	open sort with Select: the app gives options for a search
+BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: isItemEqualToValue	keeps showing items after selecting in controlled input-inside-popup async load flow	test base_ui_the_app_answers_the_search_and_the_choice_keeps_its_name
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: highlightItemOnHover	highlights an item on mouse move by default	test zag_a_resting_pointer_does_not_take_the_highlight
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: highlightItemOnHover	does not highlight items from mouse movement when disabled	n/a no switch for highlighting on hover
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: loopFocus	loops focus from last to first item with ArrowDown by default	test arrows_wrap_when_asked
@@ -717,7 +717,7 @@ BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > drag selection	does not commi
 BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > cancel-open	closes the popup when mouseup occurs outside the trigger bounds	test base_ui_released_near_the_button_the_list_stays_and_farther_it_closes
 BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > cancel-open	keeps the popup open when mouseup remains near the trigger bounds	test base_ui_released_near_the_button_the_list_stays_and_farther_it_closes
 BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > cancel-open	closes the popup when the release is more than 5px outside the trigger bounds	test base_ui_released_near_the_button_the_list_stays_and_farther_it_closes
-BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > aria attributes	sets aria-required attribute when required (input inside popup)	open sort with Select: required
+BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > aria attributes	sets aria-required attribute when required (input inside popup)	test base_ui_what_the_app_says_about_it_is_exposed
 BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > aria attributes	does not set aria-required attribute when the input is outside the popup	test base_ui_states_are_said
 BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > aria attributes	sets aria-readonly attribute when readOnly (input inside popup)	test base_ui_read_only_opens_and_changes_nothing
 BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > aria attributes	does not set aria-readonly attribute when the input is outside the popup	test base_ui_read_only_opens_and_changes_nothing
@@ -725,15 +725,15 @@ BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > aria attributes	sets all aria
 BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > aria attributes	sets all aria attributes on the trigger when open	test trigger_opens_the_full_list_and_focuses_the_input
 BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > typeahead	selects item when typing on focused trigger (input inside popup)	test base_ui_typing_on_the_closed_trigger_chooses
 BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > typeahead	selects item when typing after the popup has been opened and closed (items prop, strict: %s)	test base_ui_typing_on_the_closed_trigger_chooses
-BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > typeahead	cycles to the next matching item when typing after open/close (no items prop, keepMounted %s)	open sort with Select
-BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > typeahead	cycles from the selected item after reordering items while closed (no items prop)	open sort with Select
+BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > typeahead	cycles to the next matching item when typing after open/close (no items prop, keepMounted %s)	test react_aria_the_same_letter_cycles_and_passes_disabled_options
+BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > typeahead	cycles from the selected item after reordering items while closed (no items prop)	test base_ui_a_value_set_by_the_app_shows_at_once
 BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > typeahead	only matches mounted indexed item labels when typing on the focused trigger	n/a mounting
 BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > data state attributes	sets data-popup-side to the current popup side	test base_ui_the_look_knows_the_side_of_the_list_and_when_it_is_empty
 BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > data state attributes	toggles data-list-empty when the filtered list is empty	test base_ui_the_look_knows_the_side_of_the_list_and_when_it_is_empty
 BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > data state attributes	has data-placeholder when no value is selected	test react_aria_the_placeholder_shows_until_something_is_chosen
 BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > data state attributes	does not have data-placeholder when value is selected	test react_aria_the_placeholder_shows_until_something_is_chosen
-BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > data state attributes	has data-placeholder when multiple mode has empty array	open sort with Select
-BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > data state attributes	does not have data-placeholder when multiple mode has a default value	open sort with Select
+BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > data state attributes	has data-placeholder when multiple mode has empty array	test react_aria_the_placeholder_shows_until_something_is_chosen
+BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > data state attributes	does not have data-placeholder when multiple mode has a default value	test react_aria_multiple_selection_stays_open_and_joins_the_labels
 BU	handleInputPress.test.ts	handleInputPress	handles an event whose target is not an Element	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
 BU	parts.test.ts	Combobox part utilities	returns no index after removing the only chip	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
 BU	parts.test.ts	Combobox part utilities	does nothing when the highlighted item is not rendered	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
@@ -916,16 +916,16 @@ AKapp	test-browser.ts		keeps the select list spacing with optional position prop
 AKapp	test-chrome-firefox.ts		keeps the empty message borderless in forced colors @visual	n/a how it is painted: styled layer or app
 AKapp	test.ts		keeps the arrow apart from the icon in a select with an empty label	n/a how it is painted: styled layer or app
 AKapp	test.ts		keeps the arrow at the end of a stretched select with an empty label	n/a how it is painted: styled layer or app
-AKapp	test.ts		replaces the select placeholder when a region is selected	open sort with Select
-AKapp	test.ts		restores a rich placeholder after clearing a multiple selection	open sort with Select
+AKapp	test.ts		replaces the select placeholder when a region is selected	test react_aria_the_placeholder_shows_until_something_is_chosen
+AKapp	test.ts		restores a rich placeholder after clearing a multiple selection	test react_aria_the_placeholder_shows_until_something_is_chosen
 AKapp	test.ts		preserves default selection and explicit display content with a placeholder	n/a how it is painted: styled layer or app
-AKapp	test.ts		keeps searchable select roles and keyboard selection with the UI list	open sort with Select
+AKapp	test.ts		keeps searchable select roles and keyboard selection with the UI list	test base_ui_the_popup_is_a_dialog_the_trigger_controls
 AKapp	test.ts		closes the live combobox list on Escape	test escape_closes_and_restores_the_selected_text
-AKapp	test.ts		closes the live select lists on Escape	open sort with Select
+AKapp	test.ts		closes the live select lists on Escape	test base_ui_escape_drops_the_search_and_keeps_the_choice
 AKapp	test.ts		filters, completes inline and closes on Enter	test base_ui_inline_shows_the_highlight_and_the_value_stays_what_was_typed
 AKapp	test.ts		updates a persistent empty-result status outside the options	test base_ui_the_text_for_no_match_shows_only_without_one
-AKapp	test.ts		renders the select list in a portal	open sort with Select
-AKapp	test.ts		lets a long select list scroll inside its height cap	open sort with Select
+AKapp	test.ts		renders the select list in a portal	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+AKapp	test.ts		lets a long select list scroll inside its height cap	test a_long_list_opens_with_the_chosen_option_in_view
 AKapp	test.ts		joins the values of a multiple selection	n/a how it is painted: styled layer or app
 AKapp	test.ts		displays zero counts instead of the selected value	n/a how it is painted: styled layer or app
 AKapp	test.ts		opens and selects with a supplied store	n/a Ariakit stores, props and React identity
@@ -1075,142 +1075,142 @@ AKapp	test.ts		click on listbox then move through items with keyboard	n/a Ariaki
 AKapp	browser.test.ts		uses the greatest horizontal overflow padding for CSS sizing	n/a padding to the window edge is fixed
 AKapp	browser.test.ts		does not reposition when inline padding values are unchanged	n/a padding to the window edge is fixed
 AKapp	browser.test.ts		repositions when an inline padding value changes	n/a padding to the window edge is fixed
-AKapp	browser.test.ts		closes the modal popover with Escape from the input inside it	open sort with Select
-AKapp	browser.test.ts		keeps the combobox select interactive while the rest is inert	open sort with Select
-AKapp	browser.test.ts		keeps the value when a descendant consumes Escape	open sort with Select
-AKapp	browser.test.ts		keeps the value when a descendant stops the Escape propagation	open sort with Select
-AKapp	browser.test.ts		doesn't reset for a different close from a consumed Escape	open sort with Select
-AKapp	test.ts		restores the value from before the popover was shown (${label})	open sort with Select
-AKapp	test.ts		honors a resetOnEscape callback	open sort with Select
-AKapp	test.ts		still restores when hideOnEscape prevents the default	open sort with Select
-AKapp	test.ts		runs reset once for one accepted Escape	open sort with Select
-AKapp	test.ts		runs reset once for a controlled close request	open sort with Select
-AKapp	test.ts		doesn't reset when onClose prevents the close	open sort with Select
-AKapp	test.ts		preserves the original baseline after a prevented close	open sort with Select
-AKapp	test.ts		keeps tracking the baseline after a close is prevented before moving	open sort with Select
-AKapp	test.ts		keeps tracking a synchronous selection update from a vetoing onClose	open sort with Select
-AKapp	test.ts		resets after an unprevented controlled close request	open sort with Select
-AKapp	test.ts		restores the value committed before an arrow key reopened the popover	open sort with Select
-AKapp	test.ts		restores a value set while closed after an arrow key opened the popover	open sort with Select
-AKapp	test.ts		restores a value typed while closed after a click opened the popover	open sort with Select
-AKapp	test.ts		tracks selection changes after an arrow key opened the popover (${label})	open sort with Select
-AKapp	test.ts		doesn't render the popover when the selected value changes	open sort with Select
-AKapp	test.ts		doesn't steal focus after focus leaves the popover	open sort with Select
-AKapp	test.ts		restores after the active item is cleared by hovering out	open sort with Select
-AKapp	test.ts		still restores when the descendant is out of the event path	open sort with Select
-AKapp	test.ts		keeps the previewed value when clicking outside after a consumed Escape	open sort with Select
-AKapp	test.ts		keeps the previewed value when the popover is toggled closed after a consumed Escape	open sort with Select
-AKapp	test.ts		reports nothing when a descendant keeps the popover open	open sort with Select
-AKapp	test.ts		doesn't reuse a consumed Escape for a later close	open sort with Select
-AKapp	test.ts		restores independently across open sessions	open sort with Select
-AKapp	test.ts		tracks selection changes before the first move	open sort with Select
-AKapp	test.ts		doesn't re-arm selection capture when moves reset while open	open sort with Select
-AKapp	test.ts		captures the baseline when an already-open store replaces the store	open sort with Select
-AKapp	browser.test.ts		a prevented close keeps the popup placed	open sort with Select
-AKapp	test.ts		a prevented close keeps the moved item active	open sort with Select
-AKapp	test.ts		a prevented close from the select keeps the moved item active	open sort with Select
-AKapp	test.ts		a prevented close from an outside click keeps the moved item active	open sort with Select
-AKapp	test.ts		a prevented close from Enter on an item keeps the search and the active item	open sort with Select
-AKapp	test.ts		a prevented close from clicking an item keeps the search and the active item	open sort with Select
-AKapp	test.ts		an allowed close from Enter on an item closes the popup once	open sort with Select
-AKapp	test-mobile.ts		keeps the select open when the viewport resizes	open sort with Select
-AKapp	test.ts		open/close select with the mouse	open sort with Select
-AKapp	test.ts		open/close select with the keyboard	open sort with Select
-AKapp	test.ts		select an option with the mouse	open sort with Select
-AKapp	test.ts		select an option with the keyboard	open sort with Select
-AKapp	test.ts		search and select	open sort with Select
-AKapp	test.ts		search and select, then search again	open sort with Select
-AKapp	test.ts		hover over option	open sort with Select
-AKapp	browser.test.ts	${count} items, ${mode}	select a different item and reopen	open sort with Select
-AKapp	test.ts		${label} reflects the popup role when opened	open sort with Select
-AKapp	test.ts		${label} auto-selects and restores filtered values	open sort with Select
-AKapp	test.ts	%s	opens and closes with the pointer and keyboard	open sort with Select
-AKapp	test.ts	%s	filters, commits, and restores the selected item	open sort with Select
-AKapp	test.ts	%s	resets filtering and focus when reopened	open sort with Select
-AKapp	test.ts	%s	auto-selects while the search input owns focus	open sort with Select
-AKapp	browser.test.ts		resizing the popover does not bounce focus while auto-selecting	open sort with Select
+AKapp	browser.test.ts		closes the modal popover with Escape from the input inside it	test base_ui_in_a_popover_escape_closes_the_list_first_and_a_press_outside_closes_both
+AKapp	browser.test.ts		keeps the combobox select interactive while the rest is inert	n/a the popup is not modal
+AKapp	browser.test.ts		keeps the value when a descendant consumes Escape	n/a moving through the options never changes the value, so there is nothing to restore
+AKapp	browser.test.ts		keeps the value when a descendant stops the Escape propagation	n/a moving through the options never changes the value, so there is nothing to restore
+AKapp	browser.test.ts		doesn't reset for a different close from a consumed Escape	n/a moving through the options never changes the value, so there is nothing to restore
+AKapp	test.ts		restores the value from before the popover was shown (${label})	n/a moving through the options never changes the value, so there is nothing to restore
+AKapp	test.ts		honors a resetOnEscape callback	n/a moving through the options never changes the value, so there is nothing to restore
+AKapp	test.ts		still restores when hideOnEscape prevents the default	n/a moving through the options never changes the value, so there is nothing to restore
+AKapp	test.ts		runs reset once for one accepted Escape	n/a moving through the options never changes the value, so there is nothing to restore
+AKapp	test.ts		runs reset once for a controlled close request	n/a moving through the options never changes the value, so there is nothing to restore
+AKapp	test.ts		doesn't reset when onClose prevents the close	n/a moving through the options never changes the value, so there is nothing to restore
+AKapp	test.ts		preserves the original baseline after a prevented close	n/a moving through the options never changes the value, so there is nothing to restore
+AKapp	test.ts		keeps tracking the baseline after a close is prevented before moving	n/a moving through the options never changes the value, so there is nothing to restore
+AKapp	test.ts		keeps tracking a synchronous selection update from a vetoing onClose	n/a moving through the options never changes the value, so there is nothing to restore
+AKapp	test.ts		resets after an unprevented controlled close request	n/a moving through the options never changes the value, so there is nothing to restore
+AKapp	test.ts		restores the value committed before an arrow key reopened the popover	n/a moving through the options never changes the value, so there is nothing to restore
+AKapp	test.ts		restores a value set while closed after an arrow key opened the popover	n/a moving through the options never changes the value, so there is nothing to restore
+AKapp	test.ts		restores a value typed while closed after a click opened the popover	n/a moving through the options never changes the value, so there is nothing to restore
+AKapp	test.ts		tracks selection changes after an arrow key opened the popover (${label})	n/a moving through the options never changes the value, so there is nothing to restore
+AKapp	test.ts		doesn't render the popover when the selected value changes	n/a moving through the options never changes the value, so there is nothing to restore
+AKapp	test.ts		doesn't steal focus after focus leaves the popover	n/a moving through the options never changes the value, so there is nothing to restore
+AKapp	test.ts		restores after the active item is cleared by hovering out	n/a moving through the options never changes the value, so there is nothing to restore
+AKapp	test.ts		still restores when the descendant is out of the event path	n/a moving through the options never changes the value, so there is nothing to restore
+AKapp	test.ts		keeps the previewed value when clicking outside after a consumed Escape	n/a moving through the options never changes the value, so there is nothing to restore
+AKapp	test.ts		keeps the previewed value when the popover is toggled closed after a consumed Escape	n/a moving through the options never changes the value, so there is nothing to restore
+AKapp	test.ts		reports nothing when a descendant keeps the popover open	n/a moving through the options never changes the value, so there is nothing to restore
+AKapp	test.ts		doesn't reuse a consumed Escape for a later close	n/a moving through the options never changes the value, so there is nothing to restore
+AKapp	test.ts		restores independently across open sessions	n/a moving through the options never changes the value, so there is nothing to restore
+AKapp	test.ts		tracks selection changes before the first move	n/a moving through the options never changes the value, so there is nothing to restore
+AKapp	test.ts		doesn't re-arm selection capture when moves reset while open	n/a moving through the options never changes the value, so there is nothing to restore
+AKapp	test.ts		captures the baseline when an already-open store replaces the store	n/a moving through the options never changes the value, so there is nothing to restore
+AKapp	browser.test.ts		a prevented close keeps the popup placed	n/a cancelled or controlled events: the app owns the choice and `open`, and is told afterwards
+AKapp	test.ts		a prevented close keeps the moved item active	n/a cancelled or controlled events: the app owns the choice and `open`, and is told afterwards
+AKapp	test.ts		a prevented close from the select keeps the moved item active	n/a cancelled or controlled events: the app owns the choice and `open`, and is told afterwards
+AKapp	test.ts		a prevented close from an outside click keeps the moved item active	n/a cancelled or controlled events: the app owns the choice and `open`, and is told afterwards
+AKapp	test.ts		a prevented close from Enter on an item keeps the search and the active item	n/a cancelled or controlled events: the app owns the choice and `open`, and is told afterwards
+AKapp	test.ts		a prevented close from clicking an item keeps the search and the active item	n/a cancelled or controlled events: the app owns the choice and `open`, and is told afterwards
+AKapp	test.ts		an allowed close from Enter on an item closes the popup once	n/a cancelled or controlled events: the app owns the choice and `open`, and is told afterwards
+AKapp	test-mobile.ts		keeps the select open when the viewport resizes	test ariakit_it_stays_open_when_the_window_changes_size
+AKapp	test.ts		open/close select with the mouse	test a_click_opens_and_a_click_chooses
+AKapp	test.ts		open/close select with the keyboard	test apg_keys_on_the_closed_trigger_open_the_list
+AKapp	test.ts		select an option with the mouse	test a_click_opens_and_a_click_chooses
+AKapp	test.ts		select an option with the keyboard	test apg_enter_space_and_alt_up_choose_and_close
+AKapp	test.ts		search and select	test typing_leaves_the_matching_options_the_first_of_them_current
+AKapp	test.ts		search and select, then search again	test base_ui_choosing_closes_and_the_next_search_starts_empty
+AKapp	test.ts		hover over option	test hovering_moves_the_current_option_but_a_resting_pointer_does_not
+AKapp	browser.test.ts	${count} items, ${mode}	select a different item and reopen	test a_ten_thousand_option_select_stays_fast_open_and_closed
+AKapp	test.ts		${label} reflects the popup role when opened	test base_ui_the_popup_is_a_dialog_the_trigger_controls
+AKapp	test.ts		${label} auto-selects and restores filtered values	test typing_leaves_the_matching_options_the_first_of_them_current
+AKapp	test.ts	%s	opens and closes with the pointer and keyboard	test a_click_opens_and_a_click_chooses
+AKapp	test.ts	%s	filters, commits, and restores the selected item	test typing_leaves_the_matching_options_the_first_of_them_current
+AKapp	test.ts	%s	resets filtering and focus when reopened	test base_ui_choosing_closes_and_the_next_search_starts_empty
+AKapp	test.ts	%s	auto-selects while the search input owns focus	test typing_leaves_the_matching_options_the_first_of_them_current
+AKapp	browser.test.ts		resizing the popover does not bounce focus while auto-selecting	test the_field_does_not_move_while_the_list_gets_shorter
 AKapp	chrome-firefox.test.ts		ComboboxItem with id={undefined} does not cause infinite loop on click	n/a Ariakit stores, props and React identity
-AKapp	browser.test.ts		clears focus-visible from the filterable select trigger	open sort with Select
-AKapp	test.ts		keeps virtual focus on the select while moving through the items	open sort with Select
-AKapp	test.ts		focuses the selected item when opening in real-focus mode	open sort with Select
-AKapp	test.ts		focuses the input in a filterable select	open sort with Select
-AKapp	test.ts		keeps focus on the items when typing in real-focus mode	open sort with Select
-AKapp	chrome-firefox.test.ts		combobox keeps focus when selected item reappears after filtering	open sort with Select
+AKapp	browser.test.ts		clears focus-visible from the filterable select trigger	n/a the app draws the focus ring from `focus_visible`
+AKapp	test.ts		keeps virtual focus on the select while moving through the items	test an_assistive_technology_can_do_all_of_it
+AKapp	test.ts		focuses the selected item when opening in real-focus mode	test ariakit_the_chosen_option_opens_in_the_middle
+AKapp	test.ts		focuses the input in a filterable select	test base_ui_a_mouse_opens_it_with_the_field_focused_and_closes_it_onto_the_trigger
+AKapp	test.ts		keeps focus on the items when typing in real-focus mode	test typing_in_the_open_list_moves_and_chooses_only_with_enter
+AKapp	chrome-firefox.test.ts		combobox keeps focus when selected item reappears after filtering	test an_assistive_technology_can_do_all_of_it
 AKapp	test.ts		keeps hoisted and provider select values in sync after init	n/a Ariakit stores, props and React identity
-AKapp	test.ts		arrow key on the closed select does not freeze the page when all items after the active one have no value	open sort with Select
-AKapp	test.ts		arrow keys on the closed select skip the trailing item without value	open sort with Select
-AKapp	test.ts		arrow keys on the closed select with focusLoop wrap past the item without value	open sort with Select
-AKapp	test.ts		keeps focus on the select while arrow keys move the active item	open sort with Select
-AKapp	test.ts		redirects focus to the select when an option is focused on mount	open sort with Select
-AKapp	test.ts		discards the redirect when the option loses focus before the listbox is available	open sort with Select
-AKapp	browser.test.ts		preserves selection across animated show and hide	open sort with Select
-AKapp	browser.test.ts		does not scroll or misplace the first popover mount	open sort with Select
-AKapp	browser.test.ts		closes when pressing outside the popover	open sort with Select
-AKapp	safari.test.ts		does not scroll with smooth scrolling	open sort with Select
-AKapp	test.ts		select has data-autofill attribute	open sort with Select
-AKapp	test.ts		focusing on native select moves focus to custom select	open sort with Select
-AKapp	test.ts		typeahead scrolls a collapsed list to the active item	open sort with Select
-AKapp	test.ts		${label}: a collapsed select never focuses its list	open sort with Select
-AKapp	test.ts		opening the collapsed select with a pointer presents its item	open sort with Select
-AKapp	test.ts		picking an option before opening retires the pending presentation	open sort with Select
-AKapp	test.ts		a move from outside the widget still presents immediately	open sort with Select
-AKapp	test.ts		arrow keys keep moving focus between options in a collapsed list	open sort with Select
-AKapp	test.ts		${label}: hovering an option in a collapsed list changes nothing	open sort with Select
-AKapp	test.ts		${label}: hovering an option activates it once the list opens	open sort with Select
-AKapp	test.ts		hover end on a collapsed list keeps the active item	open sort with Select
-AKapp	test.ts		a side-effectful callback does nothing on a collapsed list	open sort with Select
-AKapp	test.ts		a side-effectful callback activates the option once the list opens	open sort with Select
-AKapp	test.ts		a callback that closes the list on hover activates nothing	open sort with Select
-AKapp	test.ts		default hover on a collapsed list changes nothing	open sort with Select
-AKapp	test.ts		default hover in an open plain combobox activates nothing	open sort with Select
-AKapp	test.ts		a collapsed combobox input never focuses its list	open sort with Select
-AKapp	test.ts		popover can be toggled	open sort with Select
-AKapp	test.ts		presents the selected item when the popup starts open	open sort with Select
-AKapp	test.ts		navigates from the control when the popup starts open	open sort with Select
-AKapp	test.ts		shows and hides the cancel button with popover focus	open sort with Select
-AKapp	test.ts		tracks focus within the select composition	open sort with Select
-AKapp	test.ts		default value	open sort with Select
-AKapp	test.ts		submit form	open sort with Select
-AKapp	test.ts		select another value	open sort with Select
+AKapp	test.ts		arrow key on the closed select does not freeze the page when all items after the active one have no value	n/a no option without a value: the clear button empties a select
+AKapp	test.ts		arrow keys on the closed select skip the trailing item without value	n/a no option without a value: the clear button empties a select
+AKapp	test.ts		arrow keys on the closed select with focusLoop wrap past the item without value	n/a no option without a value: the clear button empties a select
+AKapp	test.ts		keeps focus on the select while arrow keys move the active item	test an_assistive_technology_can_do_all_of_it
+AKapp	test.ts		redirects focus to the select when an option is focused on mount	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+AKapp	test.ts		discards the redirect when the option loses focus before the listbox is available	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+AKapp	browser.test.ts		preserves selection across animated show and hide	n/a no close animation: the popup is gone at once
+AKapp	browser.test.ts		does not scroll or misplace the first popover mount	test the_popup_is_as_wide_as_the_trigger_and_fits_the_window
+AKapp	browser.test.ts		closes when pressing outside the popover	test a_press_on_the_open_trigger_closes_and_one_outside_too
+AKapp	safari.test.ts		does not scroll with smooth scrolling	test the_popup_is_as_wide_as_the_trigger_and_fits_the_window
+AKapp	test.ts		select has data-autofill attribute	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+AKapp	test.ts		focusing on native select moves focus to custom select	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+AKapp	test.ts		typeahead scrolls a collapsed list to the active item	n/a a closed list does not exist here, so nothing in it can be hovered, focused or scrolled
+AKapp	test.ts		${label}: a collapsed select never focuses its list	n/a a closed list does not exist here, so nothing in it can be hovered, focused or scrolled
+AKapp	test.ts		opening the collapsed select with a pointer presents its item	n/a a closed list does not exist here, so nothing in it can be hovered, focused or scrolled
+AKapp	test.ts		picking an option before opening retires the pending presentation	n/a a closed list does not exist here, so nothing in it can be hovered, focused or scrolled
+AKapp	test.ts		a move from outside the widget still presents immediately	n/a a closed list does not exist here, so nothing in it can be hovered, focused or scrolled
+AKapp	test.ts		arrow keys keep moving focus between options in a collapsed list	n/a a closed list does not exist here, so nothing in it can be hovered, focused or scrolled
+AKapp	test.ts		${label}: hovering an option in a collapsed list changes nothing	n/a a closed list does not exist here, so nothing in it can be hovered, focused or scrolled
+AKapp	test.ts		${label}: hovering an option activates it once the list opens	n/a a closed list does not exist here, so nothing in it can be hovered, focused or scrolled
+AKapp	test.ts		hover end on a collapsed list keeps the active item	n/a a closed list does not exist here, so nothing in it can be hovered, focused or scrolled
+AKapp	test.ts		a side-effectful callback does nothing on a collapsed list	n/a a closed list does not exist here, so nothing in it can be hovered, focused or scrolled
+AKapp	test.ts		a side-effectful callback activates the option once the list opens	n/a a closed list does not exist here, so nothing in it can be hovered, focused or scrolled
+AKapp	test.ts		a callback that closes the list on hover activates nothing	n/a a closed list does not exist here, so nothing in it can be hovered, focused or scrolled
+AKapp	test.ts		default hover on a collapsed list changes nothing	n/a a closed list does not exist here, so nothing in it can be hovered, focused or scrolled
+AKapp	test.ts		default hover in an open plain combobox activates nothing	n/a a closed list does not exist here, so nothing in it can be hovered, focused or scrolled
+AKapp	test.ts		a collapsed combobox input never focuses its list	n/a a closed list does not exist here, so nothing in it can be hovered, focused or scrolled
+AKapp	test.ts		popover can be toggled	test a_click_opens_and_a_click_chooses
+AKapp	test.ts		presents the selected item when the popup starts open	test ariakit_the_chosen_option_opens_in_the_middle
+AKapp	test.ts		navigates from the control when the popup starts open	test ariakit_the_chosen_option_opens_in_the_middle
+AKapp	test.ts		shows and hides the cancel button with popover focus	n/a example apps: menus, dialogs, tabs, tag inputs or text areas around a list
+AKapp	test.ts		tracks focus within the select composition	n/a example apps: menus, dialogs, tabs, tag inputs or text areas around a list
+AKapp	test.ts		default value	test react_aria_the_placeholder_shows_until_something_is_chosen
+AKapp	test.ts		submit form	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+AKapp	test.ts		select another value	test base_ui_a_value_set_by_the_app_shows_at_once
 AKapp	browser.test.ts		pressing Enter with no matching items does not submit the form	test ariakit_enter_without_a_highlight_closes_and_chooses_nothing
 AKapp	browser.test.ts		pressing Shift+Enter with no matching items does not submit the form	test ariakit_enter_without_a_highlight_closes_and_chooses_nothing
 AKapp	browser.test.ts		pressing Enter with a matching item selects it without submitting the form	test ariakit_enter_without_a_highlight_closes_and_chooses_nothing
-AKapp	browser.test.ts		accessible disabled selects do not submit values	open sort with Select
-AKapp	browser.test.ts		aria-disabled selects do not submit values	open sort with Select
-AKapp	browser.test.ts		rendered disabled selects do not submit values	open sort with Select
-AKapp	test.ts		disabled select is visually and semantically disabled	open sort with Select
-AKapp	test.ts		disabled select cannot be opened with click	open sort with Select
-AKapp	test.ts		disabled select cannot be opened with keyboard	open sort with Select
+AKapp	browser.test.ts		accessible disabled selects do not submit values	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+AKapp	browser.test.ts		aria-disabled selects do not submit values	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+AKapp	browser.test.ts		rendered disabled selects do not submit values	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+AKapp	test.ts		disabled select is visually and semantically disabled	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+AKapp	test.ts		disabled select cannot be opened with click	test a_disabled_or_empty_select_never_opens
+AKapp	test.ts		disabled select cannot be opened with keyboard	test a_disabled_or_empty_select_never_opens
 AKapp	test.ts		disabled select does not submit value	n/a HTML forms: submission
-AKapp	test.ts		uses the center as the default value	open sort with Select
-AKapp	test.ts		changes an expanded value with the keyboard	open sort with Select
-AKapp	test.ts		changes a collapsed value with the keyboard	open sort with Select
-AKapp	test.ts		changes the value on hover	open sort with Select
-AKapp	test.ts		keeps the moved value when tabbing out	open sort with Select
-AKapp	test.ts		hover on item	open sort with Select
-AKapp	test.ts		arrow keys still move after hovering out of the items	open sort with Select
-AKapp	test.ts		exposes and updates the ComboboxItem selected state	open sort with Select
-AKapp	test.ts		ComboboxItem store item children reflects rendered text, not value	open sort with Select
-AKapp	test.ts		default value	open sort with Select
-AKapp	test.ts		set value on move	open sort with Select
-AKapp	test.ts		typeahead	open sort with Select
-AKapp	test.ts		default value	open sort with Select
-AKapp	test.ts		click on label	open sort with Select
-AKapp	test.ts		show/hide on click	open sort with Select
-AKapp	test.ts		show/hide on enter	open sort with Select
-AKapp	test.ts		show/hide on space	open sort with Select
-AKapp	test.ts		show on arrow keys	open sort with Select
-AKapp	test.ts		hide on escape	open sort with Select
-AKapp	test.ts		hide on click outside	open sort with Select
-AKapp	test.ts		hide on click on label	open sort with Select
-AKapp	test.ts		navigate through items with keyboard	open sort with Select
-AKapp	test.ts		typeahead open	open sort with Select
-AKapp	test.ts		typeahead hidden	open sort with Select
-AKapp	test.ts		select with enter	open sort with Select
-AKapp	test.ts		select with space	open sort with Select
-AKapp	test.ts		select with click	open sort with Select
-AKapp	test.ts		hover on item	open sort with Select
-AKapp	test.ts		hover on item doesn't scroll the list	open sort with Select
+AKapp	test.ts		uses the center as the default value	n/a moving through the options never changes the value, so there is nothing to restore
+AKapp	test.ts		changes an expanded value with the keyboard	n/a moving through the options never changes the value, so there is nothing to restore
+AKapp	test.ts		changes a collapsed value with the keyboard	test react_aria_left_and_right_choose_on_the_closed_trigger
+AKapp	test.ts		changes the value on hover	n/a moving through the options never changes the value, so there is nothing to restore
+AKapp	test.ts		keeps the moved value when tabbing out	n/a moving through the options never changes the value, so there is nothing to restore
+AKapp	test.ts		hover on item	test hovering_moves_the_current_option_but_a_resting_pointer_does_not
+AKapp	test.ts		arrow keys still move after hovering out of the items	test hovering_moves_the_current_option_but_a_resting_pointer_does_not
+AKapp	test.ts		exposes and updates the ComboboxItem selected state	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+AKapp	test.ts		ComboboxItem store item children reflects rendered text, not value	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+AKapp	test.ts		default value	n/a moving through the options never changes the value, so there is nothing to restore
+AKapp	test.ts		set value on move	n/a moving through the options never changes the value, so there is nothing to restore
+AKapp	test.ts		typeahead	test typing_in_the_open_list_moves_and_chooses_only_with_enter
+AKapp	test.ts		default value	n/a moving through the options never changes the value, so there is nothing to restore
+AKapp	test.ts		click on label	test react_spectrum_focus_can_be_asked_for
+AKapp	test.ts		show/hide on click	test a_click_opens_and_a_click_chooses
+AKapp	test.ts		show/hide on enter	test apg_keys_on_the_closed_trigger_open_the_list
+AKapp	test.ts		show/hide on space	test apg_keys_on_the_closed_trigger_open_the_list
+AKapp	test.ts		show on arrow keys	test apg_keys_on_the_closed_trigger_open_the_list
+AKapp	test.ts		hide on escape	test apg_select_session
+AKapp	test.ts		hide on click outside	test a_press_on_the_open_trigger_closes_and_one_outside_too
+AKapp	test.ts		hide on click on label	test react_spectrum_focus_can_be_asked_for
+AKapp	test.ts		navigate through items with keyboard	test apg_select_session
+AKapp	test.ts		typeahead open	test typing_in_the_open_list_moves_and_chooses_only_with_enter
+AKapp	test.ts		typeahead hidden	test react_aria_typing_on_the_closed_trigger_chooses_without_opening
+AKapp	test.ts		select with enter	test apg_enter_space_and_alt_up_choose_and_close
+AKapp	test.ts		select with space	test apg_enter_space_and_alt_up_choose_and_close
+AKapp	test.ts		select with click	test a_click_opens_and_a_click_chooses
+AKapp	test.ts		hover on item	test hovering_moves_the_current_option_but_a_resting_pointer_does_not
+AKapp	test.ts		hover on item doesn't scroll the list	test hovering_moves_the_current_option_but_a_resting_pointer_does_not
 AKapp	test.ts		starts without filters	n/a example apps: menus, dialogs, tabs, tag inputs or text areas around a list
 AKapp	test.ts		checkbox menu adds an open filter and commits its value	n/a example apps: menus, dialogs, tabs, tag inputs or text areas around a list
 AKapp	test.ts		click menu removes an uncommitted filter on outside click	n/a example apps: menus, dialogs, tabs, tag inputs or text areas around a list
@@ -1229,76 +1229,76 @@ AKapp	test-chrome.ts		opens a single-value option in a new tab	n/a example apps:
 AKapp	test-chrome.ts		selects multiple statuses	n/a example apps: menus, dialogs, tabs, tag inputs or text areas around a list
 AKapp	test-chrome.ts		opens a multi-value option in a new tab	n/a example apps: menus, dialogs, tabs, tag inputs or text areas around a list
 AKapp	test-chrome.ts		hydrates language and multiple statuses from the URL	n/a example apps: menus, dialogs, tabs, tag inputs or text areas around a list
-AKapp	test.ts		click activates the selected item	open sort with Select
-AKapp	test.ts		${key} activates the selected item	open sort with Select
-AKapp	test.ts	Status	arrow keys move through the items after clicking to open	open sort with Select
-AKapp	test.ts	Status	arrow keys move through the items after opening with Enter	open sort with Select
-AKapp	test.ts	Status	arrow keys move through the items after opening with ${open} and nothing selected	open sort with Select
-AKapp	test.ts		Portal status opens without an active item when nothing is selected	open sort with Select
-AKapp	test.ts		Real-focus multiple status keeps the item that typeahead activated before opening	open sort with Select
-AKapp	test.ts	Vegetable	${name} move made while the popup is positioning stays active	open sort with Select
-AKapp	test.ts	Vegetable	${name} move made while the real-focus popup is positioning keeps focus	open sort with Select
-AKapp	test.ts	Vegetable	move made before the popup repositions stays active	open sort with Select
-AKapp	test.ts		Managed vegetable move made while the popup is positioning wins over its autoFocus element	open sort with Select
-AKapp	test.ts		Store-prop vegetable move made while the popup is positioning stays active	open sort with Select
-AKapp	test.ts		Unmounted vegetable move made while the popup is positioning stays active	open sort with Select
-AKapp	test.ts		Dismissible vegetable move made while the popup is positioning keeps focus in the list	open sort with Select
-AKapp	test.ts		Multiple dismissible vegetable popup keeps focus in the list when its only selected item is unchecked while positioning	open sort with Select
-AKapp	test.ts		Virtual country move made while the popup is positioning scrolls to the moved item	open sort with Select
-AKapp	test.ts		Managed vegetable popup focuses its autoFocus element when the user doesn't move	open sort with Select
-AKapp	test.ts		Managed vegetable popup opened with ArrowDown focuses its autoFocus element	open sort with Select
-AKapp	test.ts		Empty managed vegetable popup focuses its autoFocus element with nothing selected	open sort with Select
-AKapp	test.ts		Real-focus dismissible vegetable move made while the popup is positioning keeps focus in the list	open sort with Select
-AKapp	test.ts		${label} moves from the focused select	open sort with Select
-AKapp	browser.test.ts		keeps the page in place while the popup is being positioned	open sort with Select
-AKapp	browser.test.ts		keeps the page in place when the composite element changes while opening	open sort with Select
-AKapp	browser.test.ts		keeps the page in place when the composite element registers late	open sort with Select
-AKapp	browser.test.ts		keeps the page in place when the popup stays mounted while closed	open sort with Select
-AKapp	browser.test.ts		scrolls the picker into view when it opens outside the viewport	open sort with Select
-AKapp	test.ts		presents options that arrive after the open	open sort with Select
-AKapp	test.ts		abandons the presentation when focus leaves before the options arrive	open sort with Select
-AKapp	test.ts		takes focus even when another element owns it	open sort with Select
-AKapp	test.ts		announces the select as expanded when another element owns focus	open sort with Select
-AKapp	browser.test.ts		renders horizontal items when the popup also clips vertical overflow	open sort with Select
-AKapp	browser.test.ts		keeps a far typeahead move in view when items have different sizes	open sort with Select
-AKapp	browser.test.ts		keeps a far upward typeahead move in view when items have different sizes	open sort with Select
-AKapp	browser.test.ts		does not adjust the scroll position after a ${gesture} scroll by the user	open sort with Select
-AKapp	browser.test.ts		does not scroll to a partly visible active item when the renderer measures other items	open sort with Select
-AKapp	browser.test.ts		keeps a far typeahead move in view in a grouped list when items have different sizes	open sort with Select
-AKapp	browser.test.ts		keeps a far typeahead move in view when the measured sizes make the list shorter	open sort with Select
-AKapp	browser.test.ts		does not clip a far typeahead move when the renderer scrolls back in several steps	open sort with Select
-AKapp	browser.test.ts		keeps a far typeahead move in view when the size of the popup is not a whole number of pixels	open sort with Select
-AKapp	browser.test.ts		keeps a far selected item in view on open when items have different sizes	open sort with Select
-AKapp	browser.test.ts		keeps a far selected item in view on open when the popup has a scale transition	open sort with Select
-AKapp	browser.test.ts		does not scroll the page when a list that fits in its popup opens	open sort with Select
-AKapp	browser.test.ts		does not scroll the page when the measured items no longer fit in the popup	open sort with Select
-AKapp	browser.test.ts		stops updating after it measures items with fractional sizes on the way to ${country}	open sort with Select
-AKapp	browser.test.ts		opens at the start of a grouped list when a near item is selected	open sort with Select
-AKapp	browser.test.ts		does not scroll when items load into a scrolled container	open sort with Select
-AKapp	browser.test.ts		does not scroll the page when a list outside the window measures items	open sort with Select
-AKapp	browser.test.ts		keeps a far keyboard move in view in a grid that measures rows and columns	open sort with Select
-AKapp	browser.test.ts		keeps a far keyboard move in view when each row is the scroll element of its cells	open sort with Select
-AKapp	browser.test.ts		keeps both axes in view when measured rows scroll their own cells	open sort with Select
-AKapp	browser.test.ts		keeps both axes in view when measured columns scroll their own cells	open sort with Select
-AKapp	browser.test.ts		corrects a measured grid on the hidden axis of its scroll container	open sort with Select
-AKapp	browser.test.ts		does not scroll to a partly visible active item in a scaled list when the renderer measures other items	open sort with Select
-AKapp	browser.test.ts		keeps the active item in view in an enlarged list when the renderer measures other items	open sort with Select
-AKapp	scale.browser.test.ts		keeps a far move in view in the ${label} popup	open sort with Select
-AKapp	scale.browser.test.ts		does not overlap measured items in the ${label} popup	open sort with Select
-AKapp	scale.browser.test.ts		renders the visible window after scrolling a scaled horizontal list	open sort with Select
-AKapp	scale.browser.test.ts		measures content-box items with fractional padding in a scaled popup	open sort with Select
-AKapp	scale.browser.test.ts	Scaled grid	keeps a far grid move in view with different scales on each axis	open sort with Select
-AKapp	scale.browser.test.ts	Scaled grid	lays out adjacent measured cells without scaled gaps or overlaps	open sort with Select
-AKapp	smooth.browser.test.ts	${renderer} ${scrollEnd ? "with" : "without"} scrollend	keeps a far selected item in view on open with smooth scrolling	open sort with Select
-AKapp	smooth.browser.test.ts	${renderer} ${scrollEnd ? "with" : "without"} scrollend	keeps a far typeahead move in view after smooth scrolling	open sort with Select
-AKapp	smooth.browser.test.ts	${renderer} ${scrollEnd ? "with" : "without"} scrollend	keeps a far upward move in view after smooth scrolling	open sort with Select
-AKapp	smooth.browser.test.ts	${renderer} ${scrollEnd ? "with" : "without"} scrollend	honors a newer keyboard move during smooth scrolling	open sort with Select
-AKapp	smooth.browser.test.ts	${renderer} ${scrollEnd ? "with" : "without"} scrollend	keeps a repeated move in view after a wheel scroll	open sort with Select
-AKapp	smooth.browser.test.ts	${renderer} ${scrollEnd ? "with" : "without"} scrollend	lets ${gesture} interrupt smooth scrolling	open sort with Select
-AKapp	smooth.browser.test.ts	${renderer} ${scrollEnd ? "with" : "without"} scrollend	does not turn an already visible keyboard target into a later scroll correction	open sort with Select
-AKapp	test-zoom-chrome.ts		keeps a far move in view at scale 0.75 with a ${height}px popup	open sort with Select
-AKapp	test-zoom-chrome.ts		keeps a far grid move in view at scale 0.75	open sort with Select
-AKapp	test-zoom-chrome.ts		preserves a scroll with the active row ${distance}px past the edge at scale 0.75	open sort with Select
+AKapp	test.ts		click activates the selected item	test keys_in_the_very_frame_that_opens_it_are_not_lost
+AKapp	test.ts		${key} activates the selected item	test keys_in_the_very_frame_that_opens_it_are_not_lost
+AKapp	test.ts	Status	arrow keys move through the items after clicking to open	test keys_in_the_very_frame_that_opens_it_are_not_lost
+AKapp	test.ts	Status	arrow keys move through the items after opening with Enter	test keys_in_the_very_frame_that_opens_it_are_not_lost
+AKapp	test.ts	Status	arrow keys move through the items after opening with ${open} and nothing selected	test keys_in_the_very_frame_that_opens_it_are_not_lost
+AKapp	test.ts		Portal status opens without an active item when nothing is selected	test apg_keys_on_the_closed_trigger_open_the_list
+AKapp	test.ts		Real-focus multiple status keeps the item that typeahead activated before opening	n/a the popup holds only the list; Select::search and Overlay hold more
+AKapp	test.ts	Vegetable	${name} move made while the popup is positioning stays active	test keys_in_the_very_frame_that_opens_it_are_not_lost
+AKapp	test.ts	Vegetable	${name} move made while the real-focus popup is positioning keeps focus	test keys_in_the_very_frame_that_opens_it_are_not_lost
+AKapp	test.ts	Vegetable	move made before the popup repositions stays active	test keys_in_the_very_frame_that_opens_it_are_not_lost
+AKapp	test.ts		Managed vegetable move made while the popup is positioning wins over its autoFocus element	n/a the popup holds only the list; Select::search and Overlay hold more
+AKapp	test.ts		Store-prop vegetable move made while the popup is positioning stays active	test keys_in_the_very_frame_that_opens_it_are_not_lost
+AKapp	test.ts		Unmounted vegetable move made while the popup is positioning stays active	test keys_in_the_very_frame_that_opens_it_are_not_lost
+AKapp	test.ts		Dismissible vegetable move made while the popup is positioning keeps focus in the list	n/a the popup holds only the list; Select::search and Overlay hold more
+AKapp	test.ts		Multiple dismissible vegetable popup keeps focus in the list when its only selected item is unchecked while positioning	n/a the popup holds only the list; Select::search and Overlay hold more
+AKapp	test.ts		Virtual country move made while the popup is positioning scrolls to the moved item	test keys_in_the_very_frame_that_opens_it_are_not_lost
+AKapp	test.ts		Managed vegetable popup focuses its autoFocus element when the user doesn't move	n/a the popup holds only the list; Select::search and Overlay hold more
+AKapp	test.ts		Managed vegetable popup opened with ArrowDown focuses its autoFocus element	n/a the popup holds only the list; Select::search and Overlay hold more
+AKapp	test.ts		Empty managed vegetable popup focuses its autoFocus element with nothing selected	n/a the popup holds only the list; Select::search and Overlay hold more
+AKapp	test.ts		Real-focus dismissible vegetable move made while the popup is positioning keeps focus in the list	n/a the popup holds only the list; Select::search and Overlay hold more
+AKapp	test.ts		${label} moves from the focused select	test base_ui_a_value_set_by_the_app_shows_at_once
+AKapp	browser.test.ts		keeps the page in place while the popup is being positioned	test the_popup_is_as_wide_as_the_trigger_and_fits_the_window
+AKapp	browser.test.ts		keeps the page in place when the composite element changes while opening	test the_popup_is_as_wide_as_the_trigger_and_fits_the_window
+AKapp	browser.test.ts		keeps the page in place when the composite element registers late	test the_popup_is_as_wide_as_the_trigger_and_fits_the_window
+AKapp	browser.test.ts		keeps the page in place when the popup stays mounted while closed	test the_popup_is_as_wide_as_the_trigger_and_fits_the_window
+AKapp	browser.test.ts		scrolls the picker into view when it opens outside the viewport	test the_popup_is_as_wide_as_the_trigger_and_fits_the_window
+AKapp	test.ts		presents options that arrive after the open	test ariakit_it_opens_while_loading_and_presents_what_arrives
+AKapp	test.ts		abandons the presentation when focus leaves before the options arrive	n/a an opening list always takes the keys, as the trigger had them
+AKapp	test.ts		takes focus even when another element owns it	n/a an opening list always takes the keys, as the trigger had them
+AKapp	test.ts		announces the select as expanded when another element owns focus	n/a an opening list always takes the keys, as the trigger had them
+AKapp	browser.test.ts		renders horizontal items when the popup also clips vertical overflow	n/a options in one column only
+AKapp	browser.test.ts		keeps a far typeahead move in view when items have different sizes	test a_long_list_opens_with_the_chosen_option_in_view
+AKapp	browser.test.ts		keeps a far upward typeahead move in view when items have different sizes	test a_long_list_opens_with_the_chosen_option_in_view
+AKapp	browser.test.ts		does not adjust the scroll position after a ${gesture} scroll by the user	n/a the user scrolls freely: only a key brings the current option into view
+AKapp	browser.test.ts		does not scroll to a partly visible active item when the renderer measures other items	n/a Ariakit's renderer: rows here have one height, given by the app
+AKapp	browser.test.ts		keeps a far typeahead move in view in a grouped list when items have different sizes	n/a Ariakit's renderer: rows here have one height, given by the app
+AKapp	browser.test.ts		keeps a far typeahead move in view when the measured sizes make the list shorter	test a_long_list_opens_with_the_chosen_option_in_view
+AKapp	browser.test.ts		does not clip a far typeahead move when the renderer scrolls back in several steps	n/a Ariakit's renderer: rows here have one height, given by the app
+AKapp	browser.test.ts		keeps a far typeahead move in view when the size of the popup is not a whole number of pixels	test a_long_list_opens_with_the_chosen_option_in_view
+AKapp	browser.test.ts		keeps a far selected item in view on open when items have different sizes	test a_long_list_opens_with_the_chosen_option_in_view
+AKapp	browser.test.ts		keeps a far selected item in view on open when the popup has a scale transition	n/a Ariakit's renderer: rows here have one height, given by the app
+AKapp	browser.test.ts		does not scroll the page when a list that fits in its popup opens	test the_popup_is_as_wide_as_the_trigger_and_fits_the_window
+AKapp	browser.test.ts		does not scroll the page when the measured items no longer fit in the popup	test the_popup_is_as_wide_as_the_trigger_and_fits_the_window
+AKapp	browser.test.ts		stops updating after it measures items with fractional sizes on the way to ${country}	n/a Ariakit's renderer: rows here have one height, given by the app
+AKapp	browser.test.ts		opens at the start of a grouped list when a near item is selected	test zag_typing_cycles_in_the_order_of_the_groups
+AKapp	browser.test.ts		does not scroll when items load into a scrolled container	test options_that_change_while_open_keep_the_list_usable
+AKapp	browser.test.ts		does not scroll the page when a list outside the window measures items	test the_popup_is_as_wide_as_the_trigger_and_fits_the_window
+AKapp	browser.test.ts		keeps a far keyboard move in view in a grid that measures rows and columns	n/a options in one column only
+AKapp	browser.test.ts		keeps a far keyboard move in view when each row is the scroll element of its cells	n/a options in one column only
+AKapp	browser.test.ts		keeps both axes in view when measured rows scroll their own cells	n/a options in one column only
+AKapp	browser.test.ts		keeps both axes in view when measured columns scroll their own cells	n/a options in one column only
+AKapp	browser.test.ts		corrects a measured grid on the hidden axis of its scroll container	n/a options in one column only
+AKapp	browser.test.ts		does not scroll to a partly visible active item in a scaled list when the renderer measures other items	n/a Ariakit's renderer: rows here have one height, given by the app
+AKapp	browser.test.ts		keeps the active item in view in an enlarged list when the renderer measures other items	n/a Ariakit's renderer: rows here have one height, given by the app
+AKapp	scale.browser.test.ts		keeps a far move in view in the ${label} popup	n/a Ariakit's renderer: rows here have one height, given by the app
+AKapp	scale.browser.test.ts		does not overlap measured items in the ${label} popup	n/a Ariakit's renderer: rows here have one height, given by the app
+AKapp	scale.browser.test.ts		renders the visible window after scrolling a scaled horizontal list	n/a Ariakit's renderer: rows here have one height, given by the app
+AKapp	scale.browser.test.ts		measures content-box items with fractional padding in a scaled popup	n/a Ariakit's renderer: rows here have one height, given by the app
+AKapp	scale.browser.test.ts	Scaled grid	keeps a far grid move in view with different scales on each axis	n/a options in one column only
+AKapp	scale.browser.test.ts	Scaled grid	lays out adjacent measured cells without scaled gaps or overlaps	n/a options in one column only
+AKapp	smooth.browser.test.ts	${renderer} ${scrollEnd ? "with" : "without"} scrollend	keeps a far selected item in view on open with smooth scrolling	n/a no smooth scrolling in the list: a key brings its option into view at once
+AKapp	smooth.browser.test.ts	${renderer} ${scrollEnd ? "with" : "without"} scrollend	keeps a far typeahead move in view after smooth scrolling	n/a no smooth scrolling in the list: a key brings its option into view at once
+AKapp	smooth.browser.test.ts	${renderer} ${scrollEnd ? "with" : "without"} scrollend	keeps a far upward move in view after smooth scrolling	n/a no smooth scrolling in the list: a key brings its option into view at once
+AKapp	smooth.browser.test.ts	${renderer} ${scrollEnd ? "with" : "without"} scrollend	honors a newer keyboard move during smooth scrolling	n/a no smooth scrolling in the list: a key brings its option into view at once
+AKapp	smooth.browser.test.ts	${renderer} ${scrollEnd ? "with" : "without"} scrollend	keeps a repeated move in view after a wheel scroll	n/a no smooth scrolling in the list: a key brings its option into view at once
+AKapp	smooth.browser.test.ts	${renderer} ${scrollEnd ? "with" : "without"} scrollend	lets ${gesture} interrupt smooth scrolling	n/a no smooth scrolling in the list: a key brings its option into view at once
+AKapp	smooth.browser.test.ts	${renderer} ${scrollEnd ? "with" : "without"} scrollend	does not turn an already visible keyboard target into a later scroll correction	n/a no smooth scrolling in the list: a key brings its option into view at once
+AKapp	test-zoom-chrome.ts		keeps a far move in view at scale 0.75 with a ${height}px popup	n/a Ariakit's renderer: rows here have one height, given by the app
+AKapp	test-zoom-chrome.ts		keeps a far grid move in view at scale 0.75	n/a options in one column only
+AKapp	test-zoom-chrome.ts		preserves a scroll with the active row ${distance}px past the edge at scale 0.75	n/a Ariakit's renderer: rows here have one height, given by the app
 AKapp	test.ts		updates items when an initially empty scroller gains overflow	n/a React renderer: refs, contexts, orientation of virtual rows
 AKapp	test.ts		disables viewport updates when the scroll element is null	n/a React renderer: refs, contexts, orientation of virtual rows
 AKapp	test.ts		disables viewport updates when a scroll element ref resolves to null	n/a React renderer: refs, contexts, orientation of virtual rows
@@ -1310,84 +1310,84 @@ AKapp	test.ts		releases the explicit scroll target in automatic mode	n/a React r
 AKapp	test.ts		sets sequential option positions across groups and leaves	n/a React renderer: refs, contexts, orientation of virtual rows
 AKapp	test.ts		forwards horizontal orientation to the item layout	n/a React renderer: refs, contexts, orientation of virtual rows
 AKapp	test.ts		renders every selected value when options share a value	n/a React renderer: refs, contexts, orientation of virtual rows
-AKapp	browser.test.ts		does not lose the opening selection to immediate pointer movement	open sort with Select
-AKapp	browser.test.ts		presents the selection when its item registers late	open sort with Select
-AKapp	browser.test.ts		keeps the keyboard position when the selection registers late	open sort with Select
-AKapp	browser.test.ts		ArrowDown opens the searchable select without scrolling the page	open sort with Select
-AKapp	browser.test.ts		moves grouped options into view and restores the selection on reopen	open sort with Select
-AKapp	browser.test.ts		opens the grouped select without scrolling the page	open sort with Select
-AKapp	test.ts		auto-selects the first filtered option and restores it on reopen	open sort with Select
-AKapp	browser.test.ts		focuses a far item reached through typeahead	open sort with Select
-AKapp	browser.test.ts		reopening presents a far selected item	open sort with Select
-AKapp	browser.test.ts		centers the selected item only on open	open sort with Select
-AKapp	browser.test.ts		keeps a late-mounted selected item nearest-edge aligned	open sort with Select
-AKapp	browser.test.ts		keeps the centered item visible across both axes	open sort with Select
-AKapp	browser.test.ts		keeps the selected item visible through an inline scrollport	open sort with Select
-AKapp	browser.test.ts		keeps the start of an oversized ${direction} item visible	open sort with Select
-AKapp	browser.test.ts		centers the selected item in a nested list scrollport	open sort with Select
-AKapp	browser.test.ts		keeps the selected item visible through nested scrollports	open sort with Select
-AKapp	browser.test.ts		falls back to the page scrollport when the popup cannot scroll	open sort with Select
-AKapp	browser.test.ts		centers the selected item with input-backed real focus	open sort with Select
-AKapp	browser.test.ts		centers the selected item with roving tabindex	open sort with Select
-AKapp	browser.test.ts		centers the selected item in a scaled popup	open sort with Select
-AKapp	browser.test.ts		presents a far selected item with real focus	open sort with Select
-AKapp	browser.test.ts		cancels presentation when real focus moves	open sort with Select
-AKapp	browser.test.ts		cancels presentation when virtual focus leaves the popup	open sort with Select
-AKapp	browser.test.ts		cancels the item handoff presentation when focus leaves an open popup	open sort with Select
-AKapp	browser.test.ts		does not refocus after focus leaves an open popup	open sort with Select
-AKapp	browser.test.ts		does not refocus an external focus trap	open sort with Select
+AKapp	browser.test.ts		does not lose the opening selection to immediate pointer movement	test hovering_moves_the_current_option_but_a_resting_pointer_does_not
+AKapp	browser.test.ts		presents the selection when its item registers late	test ariakit_it_opens_while_loading_and_presents_what_arrives
+AKapp	browser.test.ts		keeps the keyboard position when the selection registers late	test keys_in_the_very_frame_that_opens_it_are_not_lost
+AKapp	browser.test.ts		ArrowDown opens the searchable select without scrolling the page	test the_popup_is_as_wide_as_the_trigger_and_fits_the_window
+AKapp	browser.test.ts		moves grouped options into view and restores the selection on reopen	test base_ui_choosing_closes_and_the_next_search_starts_empty
+AKapp	browser.test.ts		opens the grouped select without scrolling the page	test the_popup_is_as_wide_as_the_trigger_and_fits_the_window
+AKapp	test.ts		auto-selects the first filtered option and restores it on reopen	test typing_leaves_the_matching_options_the_first_of_them_current
+AKapp	browser.test.ts		focuses a far item reached through typeahead	test a_long_list_opens_with_the_chosen_option_in_view
+AKapp	browser.test.ts		reopening presents a far selected item	test a_long_list_opens_with_the_chosen_option_in_view
+AKapp	browser.test.ts		centers the selected item only on open	test ariakit_the_chosen_option_opens_in_the_middle
+AKapp	browser.test.ts		keeps a late-mounted selected item nearest-edge aligned	test a_long_list_opens_with_the_chosen_option_in_view
+AKapp	browser.test.ts		keeps the centered item visible across both axes	n/a one scroll area with rows of one height: no nested, scaled or sideways scrolling
+AKapp	browser.test.ts		keeps the selected item visible through an inline scrollport	n/a one scroll area with rows of one height: no nested, scaled or sideways scrolling
+AKapp	browser.test.ts		keeps the start of an oversized ${direction} item visible	test ariakit_the_chosen_option_opens_in_the_middle
+AKapp	browser.test.ts		centers the selected item in a nested list scrollport	n/a one scroll area with rows of one height: no nested, scaled or sideways scrolling
+AKapp	browser.test.ts		keeps the selected item visible through nested scrollports	n/a one scroll area with rows of one height: no nested, scaled or sideways scrolling
+AKapp	browser.test.ts		falls back to the page scrollport when the popup cannot scroll	n/a one scroll area with rows of one height: no nested, scaled or sideways scrolling
+AKapp	browser.test.ts		centers the selected item with input-backed real focus	test ariakit_the_chosen_option_opens_in_the_middle
+AKapp	browser.test.ts		centers the selected item with roving tabindex	test ariakit_the_chosen_option_opens_in_the_middle
+AKapp	browser.test.ts		centers the selected item in a scaled popup	n/a one scroll area with rows of one height: no nested, scaled or sideways scrolling
+AKapp	browser.test.ts		presents a far selected item with real focus	test a_long_list_opens_with_the_chosen_option_in_view
+AKapp	browser.test.ts		cancels presentation when real focus moves	n/a an opening list always takes the keys, as the trigger had them
+AKapp	browser.test.ts		cancels presentation when virtual focus leaves the popup	n/a an opening list always takes the keys, as the trigger had them
+AKapp	browser.test.ts		cancels the item handoff presentation when focus leaves an open popup	n/a an opening list always takes the keys, as the trigger had them
+AKapp	browser.test.ts		does not refocus after focus leaves an open popup	n/a an opening list always takes the keys, as the trigger had them
+AKapp	browser.test.ts		does not refocus an external focus trap	n/a the popup is not modal
 AKapp	browser.test.ts		does not refocus after native auto-focus moves focus into a shadow root	n/a shadow root, iframe or browser issue
 AKapp	browser.test.ts		honors initial focus when the dialog is inside a shadow root	n/a shadow root, iframe or browser issue
 AKapp	browser.test.ts		honors initial focus after focus enters a contained iframe	n/a shadow root, iframe or browser issue
-AKapp	test-ios.ts		presents a far selected item with touch real focus	open sort with Select
-AKapp	test.ts		centers the selected item when an arrow key opens the popup	open sort with Select
-AKapp	test.ts		centers a new selection on reopen when only the ${storeOn} receives the store	open sort with Select
-AKapp	test.ts		centers the selected item on a click reopen after an arrow-key open	open sort with Select
-AKapp	test.ts		centers the selected item when the select element is replaced on open	open sort with Select
-AKapp	test.ts		does not re-render inactive items when the popup opens	open sort with Select
-AKapp	test.ts		keeps external focus when opening after a closed move	open sort with Select
-AKapp	test.ts		centers the selected item when the popup remounts	open sort with Select
-AKapp	test.ts		focuses a dialog after its store changes	open sort with Select
-AKapp	test.ts		uses the current disclosure in delayed auto-focus	open sort with Select
-AKapp	test.ts		cancels presentation when real focus moves in an unmounted popup	open sort with Select
-AKapp	test.ts		presents a far selected item without the popup's initial focus	open sort with Select
-AKapp	test.ts		centers a new selection when ${reopen} reopens a popup without initial focus	open sort with Select
-AKapp	test.ts		centers the selected item when a popup without initial focus reopens after Escape	open sort with Select
-AKapp	test.ts		centers a new selection when a select sharing the popup store reopens	open sort with Select
-AKapp	test.ts		centers a new selection when a popup without initial focus reopens and only the ${storeOn} receives the store	open sort with Select
-AKapp	test.ts		centers the selected item when a filterable popup without initial focus opens	open sort with Select
-AKapp	test.ts		does not center the selected item when a popup without initial focus opens while focus is elsewhere	open sort with Select
-AKapp	test.ts		keeps the list in place when a move is made while a reopened popup is positioning	open sort with Select
-AKapp	test.ts		keeps the list in place when a highlight follows moves while a reopened popup is positioning	open sort with Select
-AKapp	test.ts		centers a new selection when an unmounted popup without initial focus reopens	open sort with Select
-AKapp	test.ts		presents a far selected item replaced under a stable id	open sort with Select
-AKapp	test.ts		keeps presenting the item it resolved when the active item moves on	open sort with Select
+AKapp	test-ios.ts		presents a far selected item with touch real focus	test ariakit_the_chosen_option_opens_in_the_middle
+AKapp	test.ts		centers the selected item when an arrow key opens the popup	test a_long_list_opens_with_the_chosen_option_in_view
+AKapp	test.ts		centers a new selection on reopen when only the ${storeOn} receives the store	test base_ui_a_value_set_by_the_app_shows_at_once
+AKapp	test.ts		centers the selected item on a click reopen after an arrow-key open	test a_long_list_opens_with_the_chosen_option_in_view
+AKapp	test.ts		centers the selected item when the select element is replaced on open	test ariakit_the_chosen_option_opens_in_the_middle
+AKapp	test.ts		does not re-render inactive items when the popup opens	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+AKapp	test.ts		keeps external focus when opening after a closed move	n/a a closed list does not exist here, so nothing in it can be hovered, focused or scrolled
+AKapp	test.ts		centers the selected item when the popup remounts	test a_long_list_opens_with_the_chosen_option_in_view
+AKapp	test.ts		focuses a dialog after its store changes	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+AKapp	test.ts		uses the current disclosure in delayed auto-focus	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+AKapp	test.ts		cancels presentation when real focus moves in an unmounted popup	n/a an opening list always takes the keys, as the trigger had them
+AKapp	test.ts		presents a far selected item without the popup's initial focus	test a_long_list_opens_with_the_chosen_option_in_view
+AKapp	test.ts		centers a new selection when ${reopen} reopens a popup without initial focus	test base_ui_a_value_set_by_the_app_shows_at_once
+AKapp	test.ts		centers the selected item when a popup without initial focus reopens after Escape	test a_long_list_opens_with_the_chosen_option_in_view
+AKapp	test.ts		centers a new selection when a select sharing the popup store reopens	test base_ui_a_value_set_by_the_app_shows_at_once
+AKapp	test.ts		centers a new selection when a popup without initial focus reopens and only the ${storeOn} receives the store	test base_ui_a_value_set_by_the_app_shows_at_once
+AKapp	test.ts		centers the selected item when a filterable popup without initial focus opens	test ariakit_the_chosen_option_opens_in_the_middle
+AKapp	test.ts		does not center the selected item when a popup without initial focus opens while focus is elsewhere	n/a an opening list always takes the keys, as the trigger had them
+AKapp	test.ts		keeps the list in place when a move is made while a reopened popup is positioning	test keys_in_the_very_frame_that_opens_it_are_not_lost
+AKapp	test.ts		keeps the list in place when a highlight follows moves while a reopened popup is positioning	test keys_in_the_very_frame_that_opens_it_are_not_lost
+AKapp	test.ts		centers a new selection when an unmounted popup without initial focus reopens	test base_ui_a_value_set_by_the_app_shows_at_once
+AKapp	test.ts		presents a far selected item replaced under a stable id	test a_long_list_opens_with_the_chosen_option_in_view
+AKapp	test.ts		keeps presenting the item it resolved when the active item moves on	test a_long_list_opens_with_the_chosen_option_in_view
 AKapp	browser.test.ts		moves the active item with arrow keys in a shadow root (${label})	n/a shadow root, iframe or browser issue
 AKapp	browser.test.ts		closes the popup with Escape in a shadow root (${label})	n/a shadow root, iframe or browser issue
 AKapp	browser.test.ts		closes the searchable popup with Escape in a shadow root (${label})	n/a shadow root, iframe or browser issue
 AKapp	browser.test.ts		centers a new selection when a focused select in a shadow root reopens a popup without initial focus	n/a shadow root, iframe or browser issue
 AKapp	browser.test.ts		abandons the reopen presentation when focus moves elsewhere in the shadow root (${label})	n/a shadow root, iframe or browser issue
-AKapp	browser.test.ts		${label} restores the selected option after switching tabs	open sort with Select
-AKapp	test.ts	%s	opens on the selected value and commits another option	open sort with Select
-AKapp	test.ts	%s	switches tabs with automatic or manual selection	open sort with Select
-AKapp	test.ts	%s	does not trap focus in the tabbed popover	open sort with Select
-AKapp	test.ts	%s	filters and creates a custom branch	open sort with Select
+AKapp	browser.test.ts		${label} restores the selected option after switching tabs	n/a example apps: menus, dialogs, tabs, tag inputs or text areas around a list
+AKapp	test.ts	%s	opens on the selected value and commits another option	test a_click_opens_and_a_click_chooses
+AKapp	test.ts	%s	switches tabs with automatic or manual selection	n/a example apps: menus, dialogs, tabs, tag inputs or text areas around a list
+AKapp	test.ts	%s	does not trap focus in the tabbed popover	n/a example apps: menus, dialogs, tabs, tag inputs or text areas around a list
+AKapp	test.ts	%s	filters and creates a custom branch	n/a example apps: menus, dialogs, tabs, tag inputs or text areas around a list
 AKapp	test.ts		updates select relationships when the label id changes	n/a Ariakit stores, props and React identity
 AKapp	test.ts		updates tag relationships when element ids change	n/a Ariakit stores, props and React identity
 AKapp	test.ts		updates combobox relationships when the input id changes	n/a Ariakit stores, props and React identity
 AKapp	test.ts		updates the tooltip anchor when the content id changes	n/a Ariakit stores, props and React identity
-AKapp	test.ts		matches custom item content while closed	open sort with Select
+AKapp	test.ts		matches custom item content while closed	test react_aria_typing_on_the_closed_trigger_chooses_without_opening
 AKapp	test.ts		updates custom item text	n/a Ariakit stores, props and React identity
-AKapp	test.ts		typeahead updates the value for late unmounted items	open sort with Select
-AKapp	test.ts		typeahead updates the value for late renderer items	open sort with Select
+AKapp	test.ts		typeahead updates the value for late unmounted items	test react_aria_typing_on_the_closed_trigger_chooses_without_opening
+AKapp	test.ts		typeahead updates the value for late renderer items	test react_aria_typing_on_the_closed_trigger_chooses_without_opening
 AKapp	test.ts		renders fallback, selected value, and item state	n/a Ariakit stores, props and React identity
-AKapp	test.ts		heading labels the popover and nested list	open sort with Select
-AKapp	test.ts		restores the selected value on Escape	open sort with Select
-AKapp	test.ts		keeps a disabled filterable select out of the tab order	open sort with Select
+AKapp	test.ts		heading labels the popover and nested list	n/a example apps: menus, dialogs, tabs, tag inputs or text areas around a list
+AKapp	test.ts		restores the selected value on Escape	test base_ui_escape_drops_the_search_and_keeps_the_choice
+AKapp	test.ts		keeps a disabled filterable select out of the tab order	test a_disabled_or_empty_select_never_opens
 AKapp	test.ts		preserves the input value when resetValueOnSelect is false	n/a Ariakit stores, props and React identity
 AKapp	test.ts		preserves a select input value when resetValueOnSelect is false	n/a Ariakit stores, props and React identity
 AKapp	test.ts		keeps the selected value on Escape without a select	n/a Ariakit stores, props and React identity
-AKapp	test.ts		preserves aria-selected on menu-role multi-select items	open sort with Select
+AKapp	test.ts		preserves aria-selected on menu-role multi-select items	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
 AKapp	browser.test.ts		returns focus from the list to the combobox in a shadow root (${label})	n/a shadow root, iframe or browser issue
 AKapp	browser.test.ts		activates the first item when typing in a shadow root (${label})	n/a shadow root, iframe or browser issue
 AKapp	chrome-firefox.test.ts		https://github.com/ariakit/ariakit/issues/3941	n/a shadow root, iframe or browser issue
@@ -1416,12 +1416,12 @@ AKapp	test.ts		open dialog with enter and hide by pressing enter on esc button	n
 AKapp	test.ts		navigate through items with keyboard	n/a example apps: menus, dialogs, tabs, tag inputs or text areas around a list
 AKapp	test.ts		navigate through items with mouse	n/a example apps: menus, dialogs, tabs, tag inputs or text areas around a list
 AKapp	test.ts		search	n/a example apps: menus, dialogs, tabs, tag inputs or text areas around a list
-AKapp	test.ts	%s	open command menu when button is clicked and focus on the first option	open sort with Select
-AKapp	test.ts	%s	close command menu when Escape key is pressed	open sort with Select
-AKapp	test.ts	%s	close command menu when clicking outside	open sort with Select
-AKapp	test.ts	%s	close command menu when clicking on the esc button	open sort with Select
-AKapp	test.ts	%s	filter options when typing	open sort with Select
-AKapp	test.ts	%s	closing and reopening the command menu should reset filter	open sort with Select
+AKapp	test.ts	%s	open command menu when button is clicked and focus on the first option	n/a example apps: menus, dialogs, tabs, tag inputs or text areas around a list
+AKapp	test.ts	%s	close command menu when Escape key is pressed	test base_ui_escape_drops_the_search_and_keeps_the_choice
+AKapp	test.ts	%s	close command menu when clicking outside	test a_press_on_the_open_trigger_closes_and_one_outside_too
+AKapp	test.ts	%s	close command menu when clicking on the esc button	n/a example apps: menus, dialogs, tabs, tag inputs or text areas around a list
+AKapp	test.ts	%s	filter options when typing	test typing_leaves_the_matching_options_the_first_of_them_current
+AKapp	test.ts	%s	closing and reopening the command menu should reset filter	test base_ui_choosing_closes_and_the_next_search_starts_empty
 AKapp	test.ts	Tabs - %s	the first tab is selected by default	n/a example apps: menus, dialogs, tabs, tag inputs or text areas around a list
 AKapp	test.ts	Tabs - %s	pressing Tab key should select tabs	n/a example apps: menus, dialogs, tabs, tag inputs or text areas around a list
 AKapp	test.ts	Tabs - %s	pressing Tab key past the last tab should move focus to the Esc button	n/a example apps: menus, dialogs, tabs, tag inputs or text areas around a list
@@ -1445,10 +1445,10 @@ AKapp	browser.test.ts		selects a combobox item when defaultView is named	n/a Ari
 AKapp	test-browser.ts		renders a portal inside fullscreen when defaultView is named	n/a Ariakit stores, props and React identity
 AKapp	test.ts		${label} keeps popup state when name changes	n/a Ariakit stores, props and React identity
 AKapp	test.ts		${label} keeps popup state when name stays nonempty	n/a Ariakit stores, props and React identity
-AKapp	combobox.react.test-helper.ts	%s	filters and selects through the combined stores	open sort with Select
-AKapp	combobox.react.test-helper.ts	public-select-combobox-virtualized	selects a filtered item rendered by SelectRenderer	open sort with Select
-AKapp	combobox.react.test-helper.ts	%s	composes Select, Combobox, and tabbed option lists	open sort with Select
-AKapp	combobox.react.test-helper.ts	public-select-combobox-focus-within	tracks popover focus and exposes the cancel control	open sort with Select
+AKapp	combobox.react.test-helper.ts	%s	filters and selects through the combined stores	test typing_leaves_the_matching_options_the_first_of_them_current
+AKapp	combobox.react.test-helper.ts	public-select-combobox-virtualized	selects a filtered item rendered by SelectRenderer	test typing_leaves_the_matching_options_the_first_of_them_current
+AKapp	combobox.react.test-helper.ts	%s	composes Select, Combobox, and tabbed option lists	n/a example apps: menus, dialogs, tabs, tag inputs or text areas around a list
+AKapp	combobox.react.test-helper.ts	public-select-combobox-focus-within	tracks popover focus and exposes the cancel control	n/a example apps: menus, dialogs, tabs, tag inputs or text areas around a list
 AKapp	test.ts		initial state	n/a example apps
 AKapp	test.ts		reset the value on selecting a tag from the combobox suggestions	test base_ui_several_choices_keep_their_chips_and_order_while_searching
 AKapp	test.ts		the value should not reset when removing a tag from the tag list	test ariakit_removing_a_chip_keeps_what_is_being_typed

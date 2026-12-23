@@ -593,14 +593,7 @@ impl<K: Clone + PartialEq> Combobox<K> {
     where
         K: 'i,
     {
-        self.chosen.retain(|i| chosen(&i.key));
-        for item in items.filter(|i| chosen(&i.key)) {
-            match self.chosen.iter_mut().find(|i| i.key == item.key) {
-                Some(have) if have != item => have.clone_from(item),
-                Some(_) => {}
-                None => self.chosen.push(item.clone()),
-            }
-        }
+        crate::collection::remember(&mut self.chosen, items, chosen);
     }
 
     fn remember_chosen(&mut self, props: &Props<'_, K>) {

@@ -3300,9 +3300,9 @@ file: crates/bisque-ui/src/select.rs
 ### select: Tab chooses nothing
 file: crates/bisque-ui/src/select.rs
 --- old
-if open && single && tab_pressed(&ctx) {
+if open && single && !stale && tab_pressed(&ctx) {
 --- new
-if false && single && tab_pressed(&ctx) {
+if false && single && !stale && tab_pressed(&ctx) {
 
 ### select: multiple selection closes
 file: crates/bisque-ui/src/select.rs
@@ -3363,11 +3363,17 @@ if false && search.is_searching(now)
 ### select: typing replaces a multiple choice
 file: crates/bisque-ui/src/select.rs
 --- old
-let v = if let Value::Single(v) = &mut value { Some(&mut **v) } else { None };
+let v = match &mut value {
+                Value::Single(v) if !read_only => Some(&mut **v),
+                _ => None,
+            };
             let (entry, typed) = closed_keys(&ctx, &mut m.typeahead, items, v);
 --- new
 let mut first = None;
-            let v = if let Value::Single(v) = &mut value { Some(&mut **v) } else { Some(&mut first) };
+            let v = match &mut value {
+                Value::Single(v) if !read_only => Some(&mut **v),
+                _ => Some(&mut first),
+            };
             let (entry, typed) = closed_keys(&ctx, &mut m.typeahead, items, v);
             if let (Value::Multiple(s), Some(k)) = (&mut value, first) {
                 **s = Selection::from_keys([k]);
@@ -3411,16 +3417,16 @@ file: crates/bisque-ui/src/select.rs
 ### select: opens empty
 file: crates/bisque-ui/src/select.rs
 --- old
-let mut open = m.open && enabled && !items.is_empty();
+let can_open = enabled && (!items.is_empty() || loading || given);
 --- new
-let mut open = m.open && enabled;
+let can_open = enabled;
 
 ### select: stays open when disabled
 file: crates/bisque-ui/src/select.rs
 --- old
-let mut open = m.open && enabled && !items.is_empty();
+let mut open = m.open && can_open;
 --- new
-let mut open = m.open && !items.is_empty();
+let mut open = m.open && (!items.is_empty() || loading || given);
 
 ### select: comes back open after it was hidden
 file: crates/bisque-ui/src/select.rs
@@ -5756,7 +5762,7 @@ Entry::First
 ### select search: the number of matches isn't said
 file: crates/bisque-ui/src/select.rs
 --- old
-if in_popup.entry.is_some() && was_open {
+if find.said.is_some() || items.is_empty() {
 --- new
 if false {
 
@@ -5918,21 +5924,21 @@ if true {
             ""
 
 ### combobox app: names of chosen options are forgotten
-file: crates/bisque-core/src/combobox.rs
+file: crates/bisque-core/src/collection.rs
 --- old
-self.chosen.retain(|i| chosen(&i.key));
+seen.retain(|i| chosen(&i.key));
 --- new
-self.chosen.clear();
+seen.clear();
 
 ### combobox app: dropped options are remembered
-file: crates/bisque-core/src/combobox.rs
+file: crates/bisque-core/src/collection.rs
 --- old
-self.chosen.retain(|i| chosen(&i.key));
+seen.retain(|i| chosen(&i.key));
 --- new
 
 
 ### combobox app: a newer name is not taken
-file: crates/bisque-core/src/combobox.rs
+file: crates/bisque-core/src/collection.rs
 --- old
 Some(have) if have != item => have.clone_from(item),
 --- new
@@ -6206,3 +6212,347 @@ file: crates/bisque-core/src/combobox.rs
             None => {}
         }
     }
+
+## group: select-states
+## about: Select: what the app tells it, its own results, clearing (docs/changes/0046)
+## tests: -p bisque-core -p bisque-ui --lib --test select --test select_search --test select_states --test combobox_results
+
+### select states: left goes on
+file: crates/bisque-ui/src/select.rs
+--- old
+(Key::ArrowLeft, _) => bisque_core::navigation::prev(
+--- new
+(Key::ArrowLeft, _) => bisque_core::navigation::next(
+
+### select states: right does nothing without a choice
+file: crates/bisque-ui/src/select.rs
+--- old
+(_, None) => bisque_core::navigation::first(items.len(), off),
+--- new
+(_, None) => None,
+
+### select states: the arrows are taken from a toolbar
+file: crates/bisque-ui/src/select.rs
+--- old
+let across = !crate::rove::inside(ctx);
+--- new
+let across = true;
+
+### select states: the end of the list counts as a change
+file: crates/bisque-ui/src/select.rs
+--- old
+if let Some(to) = to.filter(|_| to != from) {
+                            *v
+--- new
+if let Some(to) = to.or(from) {
+                            *v
+
+### select states: a search goes on after leaving
+file: crates/bisque-ui/src/select.rs
+--- old
+if !focused && !open {
+--- new
+if false {
+
+### select states: read-only types a choice
+file: crates/bisque-ui/src/select.rs
+--- old
+Value::Single(v) if !read_only => Some(&mut **v),
+--- new
+Value::Single(v) => Some(&mut **v),
+
+### select states: read-only: Tab chooses
+file: crates/bisque-ui/src/select.rs
+--- old
+if usable && !read_only &&
+--- new
+if usable &&
+
+### select states: read-only is cleared by key
+file: crates/bisque-ui/src/select.rs
+--- old
+clear.is_some() && !read_only &&
+--- new
+clear.is_some() &&
+
+### select states: read-only is cleared by the button
+file: crates/bisque-ui/src/select.rs
+--- old
+let off = !enabled || read_only;
+--- new
+let off = !enabled;
+
+### select states: a disabled one is cleared
+file: crates/bisque-ui/src/select.rs
+--- old
+let off = !enabled || read_only;
+--- new
+let off = read_only;
+
+### select states: the list may change a read-only choice
+file: crates/bisque-ui/src/select.rs
+--- old
+reveal: false, read_only };
+--- new
+reveal: false, read_only: false };
+
+### select states: read-only shows another choice for a frame
+file: crates/bisque-ui/src/listbox.rs
+--- old
+                if let Some(kept) = &kept {
+                    selection.clone_from(kept);
+                }
+
+--- new
+
+
+### select states: read-only: a press chooses
+file: crates/bisque-ui/src/listbox.rs
+--- old
+(selection, changed, chosen) = (kept, None, None);
+--- new
+drop(kept);
+
+### select states: Delete is taken without a clear button
+file: crates/bisque-ui/src/select.rs
+--- old
+focused && clear.is_some() &&
+--- new
+focused &&
+
+### select states: Delete is taken with nothing to clear
+file: crates/bisque-ui/src/select.rs
+--- old
+!value.is_empty() && take_delete
+--- new
+take_delete
+
+### select states: clearing by key is not told
+file: crates/bisque-ui/src/select.rs
+--- old
+            cleared = true;
+            changed = Some(PointerType::Keyboard);
+--- new
+            changed = Some(PointerType::Keyboard);
+
+### select states: a mouse on the clear button opens the list
+file: crates/bisque-ui/src/select.rs
+--- old
+&& !touch && !on_clear {
+--- new
+&& !touch {
+
+### select states: a finger on the clear button opens the list
+file: crates/bisque-ui/src/select.rs
+--- old
+ && !(on_clear && *p == PointerType::Touch)
+--- new
+
+
+### select states: clearing drops the focus
+file: crates/bisque-ui/src/select.rs
+--- old
+                if !open {
+                    ctx.memory_mut(|mm| mm.request_focus(id));
+                }
+
+--- new
+
+
+### select states: the clear button stays with nothing to clear
+file: crates/bisque-ui/src/select.rs
+--- old
+clear.filter(|_| count > 0)
+--- new
+clear.filter(|_| true)
+
+### select states: loading does not open
+file: crates/bisque-ui/src/select.rs
+--- old
+(!items.is_empty() || loading || given)
+--- new
+(!items.is_empty() || given)
+
+### select states: an empty answer closes it
+file: crates/bisque-ui/src/select.rs
+--- old
+(!items.is_empty() || loading || given)
+--- new
+(!items.is_empty() || loading)
+
+### select states: loading says there are no results
+file: crates/bisque-ui/src/select.rs
+--- old
+if loading { locale.text().loading() }
+--- new
+if false { locale.text().loading() }
+
+### select states: loading is not announced
+file: crates/bisque-ui/src/select.rs
+--- old
+0 if loading => Some(Message::Loading),
+--- new
+0 if loading => None,
+
+### select states: how many arrived is not said
+file: crates/bisque-ui/src/select.rs
+--- old
+(searches || n == 0 || find.said.is_some()) =>
+--- new
+(searches || n == 0) =>
+
+### select states: the list is not busy
+file: crates/bisque-ui/src/select.rs
+--- old
+                if loading {
+                    n.set_busy();
+                }
+
+--- new
+
+
+### select states: it filters the answer of the app
+file: crates/bisque-ui/src/select.rs
+--- old
+if !find.query.is_empty() && !given {
+--- new
+if !find.query.is_empty() {
+
+### select states: Enter takes an old answer
+file: crates/bisque-ui/src/select.rs
+--- old
+                                if given {
+                                    // The app
+--- new
+                                if false {
+                                    // The app
+
+### select states: Enter chooses while loading
+file: crates/bisque-ui/src/select.rs
+--- old
+if find.fresh && loading {
+--- new
+if false {
+
+### select states: Tab chooses while loading
+file: crates/bisque-ui/src/select.rs
+--- old
+let stale = m.find.fresh && loading;
+--- new
+let stale = false;
+
+### select states: a new answer keeps the old current option
+file: crates/bisque-ui/src/select.rs
+--- old
+if find.fresh && first() != current {
+--- new
+if false {
+
+### select states: after a choice it jumps to the first
+file: crates/bisque-ui/src/select.rs
+--- old
+                m.find.fresh = false;
+
+--- new
+
+
+### select states: the option chosen is not brought back into view
+file: crates/bisque-ui/src/select.rs
+--- old
+m.find.whole = given.then_some(items.len());
+--- new
+m.find.whole = None;
+
+### select states: known items are not asked
+file: crates/bisque-ui/src/select.rs
+--- old
+known.iter().chain(items.items())
+--- new
+known[..0].iter().chain(items.items())
+
+### select states: the app can not open it
+file: crates/bisque-ui/src/select.rs
+--- old
+open = asked && can_open;
+--- new
+open = false;
+
+### select states: the app can not close it
+file: crates/bisque-ui/src/select.rs
+--- old
+.filter(|b| *b != m.open)
+--- new
+.filter(|b| *b && !m.open)
+
+### select states: opened by the app it has no focus
+file: crates/bisque-ui/src/select.rs
+--- old
+                m.entry = Some(Entry::SelectedOrFirst);
+                ctx.memory_mut(|mm| mm.request_focus(id));
+--- new
+                m.entry = Some(Entry::SelectedOrFirst);
+
+### select states: the app is not told that it closed
+file: crates/bisque-ui/src/select.rs
+--- old
+            *bound = open;
+--- new
+            *bound |= open;
+
+### select states: above is told as below
+file: crates/bisque-ui/src/select.rs
+--- old
+if popup.bottom() <= trigger.top() {
+        Side::Top
+--- new
+if popup.bottom() <= trigger.top() {
+        Side::Bottom
+
+### select states: the side stays after closing
+file: crates/bisque-ui/src/select.rs
+--- old
+            m.side = None;
+        }
+        if open
+--- new
+        }
+        if open
+
+### select states: it opens with the option at the edge
+file: crates/bisque-ui/src/listbox.rs
+--- old
+let target = if env.opening {
+--- new
+let target = if false {
+
+### select states: a combobox opens with the option at the edge
+file: crates/bisque-ui/src/combobox.rs
+--- old
+let target = if opening {
+--- new
+let target = if false {
+
+### select states: required is not exposed
+file: crates/bisque-ui/src/select.rs
+--- old
+if required {
+--- new
+if false {
+
+### select states: invalid is not exposed
+file: crates/bisque-ui/src/select.rs
+--- old
+            if invalid {
+                n.set
+--- new
+            if false {
+                n.set
+
+### select states: read-only is not exposed on the list
+file: crates/bisque-ui/src/select.rs
+--- old
+            crate::a11y(&ctx, list, |n| {
+                if read_only {
+--- new
+            crate::a11y(&ctx, list, |n| {
+                if false {

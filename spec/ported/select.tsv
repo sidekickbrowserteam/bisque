@@ -1,0 +1,771 @@
+library	file	group	test	verdict
+BU	store.test.tsx	select store synchronization	publishes synchronized values in a single store transaction	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+BU	store.test.tsx	select store synchronization	provides setOpen to a descendant ref callback on the first commit	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+BU	store.test.tsx	select store synchronization	synchronizes an updated disabled prop after descendant ref callbacks	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+BU	SelectFilterParts.test.tsx	Select filter parts conformance	throws when <Select.$part> is rendered without a filter provider	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+BU	SelectFilterParts.test.tsx	Select filter parts conformance	throws when a filter part renders in a plain select	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+BU	SelectFilterRoot.screenReaderPress.test.tsx	<Select.FilterProvider /> with a screen reader press	opens the popup, focuses the input, and highlights the first option	test an_assistive_technology_can_do_all_of_it
+BU	SelectFilterRoot.screenReaderPress.test.tsx	<Select.FilterProvider /> with a screen reader press	does not highlight an option after an ordinary mouse press	differs an open list always has a current option: the first one when nothing is chosen (APG)
+BU	SelectFilterRoot.screenReaderPress.test.tsx	<Select.FilterProvider /> with a screen reader press	selects an unhighlighted option pressed from the screen reader cursor	test an_assistive_technology_can_do_all_of_it
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider>	resolves a function className on the list alongside scroll arrows	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider>	does not restore a toggled highlight once a controlled query that ignored the clear empties	n/a cancelled or controlled events: the app owns the choice and `open`, and is told afterwards
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > semantics	renders a combobox trigger that opens a dialog with a searchbox and a listbox	test base_ui_the_popup_is_a_dialog_the_trigger_controls
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > semantics	names the trigger with its label only	test base_ui_the_popup_is_a_dialog_the_trigger_controls
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > semantics	keeps an explicit trigger label	test base_ui_the_popup_is_a_dialog_the_trigger_controls
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > semantics	marks the trigger, not the listbox, as required	test base_ui_what_the_app_says_about_it_is_exposed
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > semantics	marks the list multiselectable in multiple mode	test base_ui_the_popup_is_a_dialog_the_trigger_controls
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > semantics	ignores alignItemWithTrigger	differs not built: a list laid over the trigger with the chosen option on it (macOS style)
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > semantics	leaves a plain select untouched	test a_click_opens_and_a_click_chooses
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > semantics	leaves a plain select nested inside the popup unfiltered	n/a no popup inside the popup here: Overlay nests layers
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > filtering	filters the options and shows the empty state	test typing_leaves_the_matching_options_the_first_of_them_current
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > filtering	matches items on their label	test typing_leaves_the_matching_options_the_first_of_them_current
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > filtering	hides a group whose options are all filtered out	test sections_without_a_match_go
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > filtering	uses a custom filter function	test the_app_can_replace_the_filter
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > value retention	keeps the selected label while the selected option is filtered out	test base_ui_the_app_answers_the_search_and_the_choice_keeps_its_name
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > value retention	keeps every selected value while selected options are filtered out in multiple mode	test base_ui_the_app_answers_the_search_and_the_choice_keeps_its_name
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > closing	closes only the select when Escape is pressed in the input inside a dialog	test base_ui_in_a_dialog_escape_closes_the_list_first
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > closing	opens at the selected option when reopened during the exit animation	n/a no close animation: the popup is gone at once
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > closing	does not highlight the selected option during the exit after the query was cleared	n/a no close animation: the popup is gone at once
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > multiple selection	clears the query after an item press and reports it as an item press	test base_ui_several_choosing_empties_the_search_and_stays
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > multiple selection	keeps the query when the item press clear is canceled	n/a cancelled or controlled events: the app owns the choice and `open`, and is told afterwards
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > multiple selection	highlights an option deselected from the middle of the value once the query clears	test base_ui_several_choosing_empties_the_search_and_stays
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > multiple selection	keeps a whitespace-only query when an option is pressed	differs a search of only spaces is emptied by a choice too
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > multiple selection	keeps the toggled item highlighted after the query clears when `open` is $name	test base_ui_several_choosing_empties_the_search_and_stays
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > multiple selection	keeps a toggled null item highlighted after the query clears	n/a no option without a value: the clear button empties a select
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > multiple selection	does not restore the toggled item when the query clears again	test base_ui_several_choosing_empties_the_search_and_stays
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > multiple selection	keeps a deselected item highlighted after the query clears	test base_ui_several_choosing_empties_the_search_and_stays
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > keyboard	highlights the $position option when $key opens the popup	test base_ui_it_opens_with_an_empty_field_on_the_first_chosen_option
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > keyboard	highlights the first visible option when opened with the keyboard	test base_ui_it_opens_with_an_empty_field_on_the_first_chosen_option
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > keyboard	selects the highlighted option with Enter when `open` is controlled and $name	test the_field_keeps_the_keys_of_text_and_the_list_the_others
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > keyboard	relays ArrowDown on the open trigger to the input when `open` is $name	test base_ui_it_opens_with_an_empty_field_on_the_first_chosen_option
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > keyboard	highlights the selected option when opened with the keyboard	test base_ui_it_opens_with_an_empty_field_on_the_first_chosen_option
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > keyboard	highlights the selected option when opened with a pointer	test base_ui_it_opens_with_an_empty_field_on_the_first_chosen_option
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > keyboard	keeps the input highlighted on a pointer open after keyboard interaction	differs an open list always has a current option: the first one when nothing is chosen (APG)
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > keyboard	scrolls the selected option into view on open	test the_chosen_option_is_brought_into_view_when_the_whole_list_is_back
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > keyboard	navigates from the first visible option after typing when a value is selected	test typing_leaves_the_matching_options_the_first_of_them_current
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > keyboard	returns to the input from the first option on ArrowUp	differs Up on the first option stays there: the field keeps the keyboard focus, and the list has no focus of its own
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > keyboard	selects the highlighted option with Enter, closes, and returns focus to the trigger	test base_ui_choosing_closes_and_the_next_search_starts_empty
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > keyboard	closes on Escape and returns focus to the trigger	test base_ui_escape_drops_the_search_and_keeps_the_choice
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > prop: autoHighlight	highlights the first match after typing and keeps the input out of the loop	test typing_leaves_the_matching_options_the_first_of_them_current
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > prop: autoHighlight	reports the highlighted value and index with the reason for each change	test base_ui_the_app_knows_the_current_option_and_the_side
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > prop: autoHighlight	reports only the selected option on a keyboard reopen after typing	test base_ui_the_app_knows_the_current_option_and_the_side
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > prop: autoHighlight	reports the first match once the filtered options settle	test typing_leaves_the_matching_options_the_first_of_them_current
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > prop: autoHighlight	reports the option that filtering moves into the highlighted index	test base_ui_the_app_knows_the_current_option_and_the_side
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > prop: autoHighlight	always highlights the first visible option with 'always'	test typing_leaves_the_matching_options_the_first_of_them_current
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > prop: readOnly and disabled	does not commit a highlighted option with Enter while read-only	test base_ui_a_read_only_select_opens_but_chooses_nothing
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > prop: readOnly and disabled	disables the filter controls when the root is disabled	test a_disabled_or_empty_select_never_opens
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > focus	closes and moves focus past the popup on Tab from a $name select	test tab_chooses_the_current_option_and_moves_on
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > focus	closes and returns focus to the trigger on Shift+Tab from the input	differs Shift+Tab chooses and goes on to what is before the trigger, as in a select without a search (APG)
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > focus	keeps focus on the input when the Shift+Tab close is canceled	n/a cancelled or controlled events: the app owns the choice and `open`, and is told afterwards
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > focus	keeps focus on the input when an option is pressed in multiple mode	test base_ui_several_choosing_empties_the_search_and_stays
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > drag to select	keeps focus on the input after drag-to-select	test base_ui_press_drag_and_release_on_an_option_chooses_it
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > typing on the closed trigger	selects the matching item without opening, like a plain select	test base_ui_typing_on_the_closed_trigger_chooses
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > typing on the closed trigger	selects an item the query kept after closing does not match	test base_ui_typing_on_the_closed_trigger_chooses
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > typing on the closed trigger	opens with an empty query afterwards	test base_ui_choosing_closes_and_the_next_search_starts_empty
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > typing on the closed trigger	does not select a matching item when typing in the input while it animates out	n/a no close animation: the popup is gone at once
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > disabled options	does not select or close on a click	test no_match_says_so_and_nothing_can_be_chosen
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > disabled options	does not select or close on Enter while highlighted	test no_match_says_so_and_nothing_can_be_chosen
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > disabled options	filters a disabled option like any other	differs a disabled option is found but never current
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > screen reader focus on the list	moves the highlight in place and points the list at it	test an_assistive_technology_can_do_all_of_it
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > screen reader focus on the list	selects the highlighted option with Enter	test an_assistive_technology_can_do_all_of_it
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > screen reader focus on the list	jumps to the first and last options with Home and End	test an_assistive_technology_can_do_all_of_it
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > screen reader focus on the list	selects the highlighted option with Space	test an_assistive_technology_can_do_all_of_it
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > screen reader focus on the list	moves a typed character into the input	n/a the field keeps the keyboard focus, and the list has no focus of its own
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > screen reader focus on the list	moves a character typed on a focused option into the input	n/a the field keeps the keyboard focus, and the list has no focus of its own
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > screen reader focus on the list	returns focus to the input when the highlight steps out past the first option	n/a the field keeps the keyboard focus, and the list has no focus of its own
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > query lifecycle	keeps externally filtered options while the popup animates out	n/a no close animation: the popup is gone at once
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > query lifecycle	clears the query when the popup closes	test base_ui_choosing_closes_and_the_next_search_starts_empty
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > query lifecycle	keeps a controlled query across a close	n/a the search is always empty after closing: the app reads it, not writes it
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > forms	serializes the value through itemToStringValue while the selected option is filtered out	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > forms	works inside a Field with the label naming the dialog and the list	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+BU	SelectFilterRoot.test.tsx	<Select.FilterProvider><Select.Root/></Select.FilterProvider> > scroll arrows	hides the down arrow once the filtered list no longer scrolls	n/a the list has a scroll bar, no scroll arrows
+BU	SelectGroup.test.tsx	<Select.Group />	should render group with label	test zag_typing_cycles_in_the_order_of_the_groups
+BU	SelectGroup.test.tsx	<Select.Group />	should associate label with group	test zag_typing_cycles_in_the_order_of_the_groups
+BU	SelectGroupLabel.test.tsx	<Select.GroupLabel />	is hidden from the accessibility tree by default	n/a headings are hidden from screen readers; the group has the name
+BU	SelectGroupLabel.test.tsx	<Select.GroupLabel />	allows overriding aria-hidden	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+BU	SelectGroupLabel.test.tsx	<Select.GroupLabel />	throws a descriptive error when rendered outside <Select.Group>	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+BU	SelectGroupLabel.test.tsx	<Select.GroupLabel />	removes the group aria-labelledby attribute when unmounted	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+BU	SelectGroupLabel.test.tsx	<Select.GroupLabel />	does not let an older label cleanup clear a newer label	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+BU	SelectGroupLabel.test.tsx	<Select.GroupLabel />	updates explicit and generated ids independently of ref churn	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+BU	SelectGroupLabel.test.tsx	<Select.GroupLabel />	replaces and unregisters its label in Strict Mode	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+BU	SelectGroupLabel.test.tsx	<Select.GroupLabel /> > prop: render	labels the group with the id of the render element	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+BU	SelectGroupLabel.test.tsx	<Select.GroupLabel /> > prop: render	does not reference a missing id when the render element removes it	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+BU	SelectItem.test.tsx	<Select.Item />	treats a null value as an empty selection in multiple mode	test react_aria_multiple_selection_stays_open_and_joins_the_labels
+BU	SelectItem.test.tsx	<Select.Item />	keeps the selection while grouped items are reordered and inserted	test options_that_change_while_open_keep_the_list_usable
+BU	SelectItem.test.tsx	<Select.Item />	should select the item and close popup when clicked	test a_click_opens_and_a_click_chooses
+BU	SelectItem.test.tsx	<Select.Item />	navigating with keyboard should focus item	test typing_in_the_open_list_moves_and_chooses_only_with_enter
+BU	SelectItem.test.tsx	<Select.Item />	should select item when Enter key is pressed	test apg_enter_space_and_alt_up_choose_and_close
+BU	SelectItem.test.tsx	<Select.Item />	should focus disabled items	differs keys pass over disabled options, as in every list here
+BU	SelectItem.test.tsx	<Select.Item />	should not select disabled item	test a_storm_of_input_keeps_the_tree_valid_and_leaves_nothing_open
+BU	SelectItem.test.tsx	<Select.Item />	should not select disabled item when Enter is pressed	test a_storm_of_input_keeps_the_tree_valid_and_leaves_nothing_open
+BU	SelectItem.test.tsx	<Select.Item />	inherits the disabled state from the root	test a_disabled_or_empty_select_never_opens
+BU	SelectItem.test.tsx	<Select.Item />	should call onClick exactly once for a regular click	test a_click_opens_and_a_click_chooses
+BU	SelectItem.test.tsx	<Select.Item />	should select an unhighlighted item with the mouse	test a_click_opens_and_a_click_chooses
+BU	SelectItem.test.tsx	<Select.Item />	should highlight a hovered item and commit it with a mouse click	test hovering_moves_the_current_option_but_a_resting_pointer_does_not
+BU	SelectItem.test.tsx	<Select.Item />	should ignore an unhighlighted item with a generic virtual click	n/a a press by an assistive technology names its option
+BU	SelectItem.test.tsx	<Select.Item />	should focus the selected item upon opening the popup	test a_long_list_opens_with_the_chosen_option_in_view
+BU	SelectItem.test.tsx	<Select.Item />	should allow pointer click after a typeahead sequence that ends with Space	test base_ui_a_click_after_a_search_that_ends_in_a_space_chooses
+BU	SelectItem.test.tsx	<Select.Item /> > quick selection	calls onClick once for a click made after the opening delay	test base_ui_press_drag_and_release_on_an_option_chooses_it
+BU	SelectItem.test.tsx	<Select.Item /> > quick selection	should not select an item on quick mouseup when showing a placeholder (no null item)	n/a the list never opens under the pointer
+BU	SelectItem.test.tsx	<Select.Item /> > quick selection	should not select an unselected item within the selected delay when aligned with the trigger	differs not built: a list laid over the trigger with the chosen option on it (macOS style)
+BU	SelectItem.test.tsx	<Select.Item /> > quick selection	should call onClick when selecting via drag-to-select (mousedown on trigger, mouseup on item)	test base_ui_press_drag_and_release_on_an_option_chooses_it
+BU	SelectItem.test.tsx	<Select.Item /> > quick selection	does not fire click handlers on a disabled item during drag-to-select	test base_ui_press_drag_and_release_on_an_option_chooses_it
+BU	SelectItem.test.tsx	<Select.Item /> > quick selection	should not select a disabled item via drag-to-select	test base_ui_press_drag_and_release_on_an_option_chooses_it
+BU	SelectItem.test.tsx	<Select.Item /> > quick selection	should not select on mouseup that follows a touch interaction	test touch_opens_and_chooses_with_taps
+BU	SelectItem.test.tsx	<Select.Item /> > quick selection	should accumulate drag-to-select movement across items	test base_ui_press_drag_and_release_on_an_option_chooses_it
+BU	SelectItem.test.tsx	<Select.Item /> > quick selection	should select via drag-to-select when hover highlighting is disabled	n/a no switch for highlighting on hover
+BU	SelectItem.test.tsx	<Select.Item /> > quick selection	focuses the selected item after drag-to-select so arrow navigation continues from it	test base_ui_press_drag_and_release_on_an_option_chooses_it
+BU	SelectItem.test.tsx	<Select.Item /> > quick selection	should not treat small pointer movement as drag-to-select	test base_ui_a_press_that_slips_a_little_keeps_it_open
+BU	SelectItem.test.tsx	<Select.Item /> > quick selection	should allow small pointer movement to select after the opening delay	test base_ui_press_drag_and_release_on_an_option_chooses_it
+BU	SelectItem.test.tsx	<Select.Item /> > quick selection	should ignore an opening click that did not start on the item	n/a the list never opens under the pointer
+BU	SelectItem.test.tsx	<Select.Item /> > quick selection	should not select item when onClick calls preventBaseUIHandler during drag-to-select	n/a cancelled or controlled events: the app owns the choice and `open`, and is told afterwards
+BU	SelectItem.test.tsx	<Select.Item /> > style hooks	should apply data-highlighted attribute when item is highlighted	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+BU	SelectItem.test.tsx	<Select.Item /> > style hooks	should apply data-selected attribute when item is selected	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+BU	SelectItemIndicator.test.tsx	<Select.ItemIndicator />	settles out of its transition state after the item is deselected	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+BU	SelectItemIndicator.test.tsx	<Select.ItemIndicator />	marks its exit transition while the item is deselected	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+BU	SelectItemIndicator.test.tsx	<Select.ItemIndicator />	mounts only while selected when keepMounted is false	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+BU	SelectItemIndicator.test.tsx	<Select.ItemIndicator />	preserves the kept-mounted element across selection changes	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+BU	SelectItemText.test.tsx	<Select.ItemText />	throws a descriptive error when rendered outside <Select.Item>	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+BU	SelectLabel.test.tsx	<Select.Label /> > prop: render	labels the trigger with the id of the render element	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+BU	SelectLabel.test.tsx	<Select.Label /> > prop: render	does not reference a missing id when the render element removes it	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+BU	SelectPopup.test.tsx	<Select.Popup />	throws a descriptive error when rendered outside <Select.Positioner>	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+BU	SelectPopup.test.tsx	<Select.Popup />	keeps arrow keys inside the popup when the trigger lives in a toolbar	test in_a_toolbar_it_is_one_item
+BU	SelectPopup.test.tsx	<Select.Popup />	moves focus into the items when the boundary item is already highlighted	test in_a_toolbar_it_is_one_item
+BU	SelectPopup.test.tsx	<Select.Popup />	has aria attributes when no Select.List is present	test apg_the_trigger_is_a_combobox_with_its_value_and_its_list
+BU	SelectPopup.test.tsx	<Select.Popup />	places aria attributes on Select.List instead if it is present	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+BU	SelectPopup.test.tsx	<Select.Popup />	restores transform-related inline styles after measurement	differs not built: a list laid over the trigger with the chosen option on it (macOS style)
+BU	SelectPopup.test.tsx	<Select.Popup />	keeps alignItemWithTrigger active at browser zoom	differs not built: a list laid over the trigger with the chosen option on it (macOS style)
+BU	SelectPopup.test.tsx	<Select.Popup />	paints the popup aligned with the trigger from its first frame when nothing is selected	differs not built: a list laid over the trigger with the chosen option on it (macOS style)
+BU	SelectPopup.test.tsx	<Select.Popup />	aligns the selected item with the trigger while a transform animation runs on the popup	differs not built: a list laid over the trigger with the chosen option on it (macOS style)
+BU	SelectPopup.test.tsx	<Select.Popup />	aligns the selected item with the trigger inline start in ltr	differs not built: a list laid over the trigger with the chosen option on it (macOS style)
+BU	SelectPopup.test.tsx	<Select.Popup />	aligns the selected item with the trigger inline start in ltr when popup padding shifts the item text	differs not built: a list laid over the trigger with the chosen option on it (macOS style)
+BU	SelectPopup.test.tsx	<Select.Popup />	aligns the selected item with the trigger inline end in rtl	differs not built: a list laid over the trigger with the chosen option on it (macOS style)
+BU	SelectPopup.test.tsx	<Select.Popup />	aligns the popup with the trigger inline end in rtl when no selected item text is available	differs not built: a list laid over the trigger with the chosen option on it (macOS style)
+BU	SelectPopup.test.tsx	<Select.Popup />	keeps item text aligned with the trigger after reopening	differs not built: a list laid over the trigger with the chosen option on it (macOS style)
+BU	SelectPopup.test.tsx	<Select.Popup />	keeps the aligned layout when a re-render recreates the item values	differs not built: a list laid over the trigger with the chosen option on it (macOS style)
+BU	SelectPopup.test.tsx	<Select.Popup /> > rtl alignment	aligns the selected item with the trigger inline end on first open in the docs-style rtl layout	differs not built: a list laid over the trigger with the chosen option on it (macOS style)
+BU	SelectPopup.test.tsx	<Select.Popup /> > rtl alignment	seeds anchor width from the custom anchor on first open	differs not built: a list laid over the trigger with the chosen option on it (macOS style)
+BU	SelectPopup.test.tsx	<Select.Popup />	keeps scrolling the aligned list at browser zoom after the popup fills the available height	differs not built: a list laid over the trigger with the chosen option on it (macOS style)
+BU	SelectPopup.test.tsx	<Select.Popup />	treats short popups as top-positioned when maxScrollTop is off by 1px	differs not built: a list laid over the trigger with the chosen option on it (macOS style)
+BU	SelectPopup.test.tsx	<Select.Popup />	keeps alignItemWithTrigger active when the aligned height is fractionally below minHeight	differs not built: a list laid over the trigger with the chosen option on it (macOS style)
+BU	SelectPopup.test.tsx	<Select.Popup />	does not resize the positioner when the list scrolls before the popup is placed	differs not built: a list laid over the trigger with the chosen option on it (macOS style)
+BU	SelectPopup.test.tsx	<Select.Popup /> > aligned popup scroll resizing	anchors the popup to the viewport bottom when the selection sits near the list top	differs not built: a list laid over the trigger with the chosen option on it (macOS style)
+BU	SelectPopup.test.tsx	<Select.Popup /> > aligned popup scroll resizing	grows a bottom-anchored popup as the list is scrolled and re-pins it to the top	differs not built: a list laid over the trigger with the chosen option on it (macOS style)
+BU	SelectPopup.test.tsx	<Select.Popup /> > aligned popup scroll resizing	consumes a sub-pixel overscroll into the popup height	differs not built: a list laid over the trigger with the chosen option on it (macOS style)
+BU	SelectPopup.test.tsx	<Select.Popup /> > aligned popup scroll resizing	leaves the popup height alone when the list is already at the anchored edge	differs not built: a list laid over the trigger with the chosen option on it (macOS style)
+BU	SelectPopup.test.tsx	<Select.Popup /> > aligned popup scroll resizing	grows a top-anchored popup upward and keeps the list pinned to the bottom	differs not built: a list laid over the trigger with the chosen option on it (macOS style)
+BU	SelectPopup.test.tsx	<Select.Popup /> > aligned popup scroll resizing	stops growing a top-anchored popup once it fills the available height	differs not built: a list laid over the trigger with the chosen option on it (macOS style)
+BU	SelectPopup.test.tsx	<Select.Popup /> > aligned popup scroll resizing	pins a top-anchored popup that already fills the viewport to the end of the list	differs not built: a list laid over the trigger with the chosen option on it (macOS style)
+BU	SelectPopup.test.tsx	<Select.Popup /> > aligned popup scroll resizing	stops resizing once a max-height constrained popup is fully grown	differs not built: a list laid over the trigger with the chosen option on it (macOS style)
+BU	SelectPopup.test.tsx	<Select.Popup /> > aligned popup scroll resizing	treats a zero max-height as unconstrained rather than collapsing the popup	differs not built: a list laid over the trigger with the chosen option on it (macOS style)
+BU	SelectPopup.test.tsx	<Select.Popup /> > aligned popup scroll resizing	centers the transform origin when the positioner has no measurable height	differs not built: a list laid over the trigger with the chosen option on it (macOS style)
+BU	SelectPopup.test.tsx	<Select.Popup /> > aligned popup scroll resizing	never applies a non-positive height when the viewport collapses below the margins	differs not built: a list laid over the trigger with the chosen option on it (macOS style)
+BU	SelectPopup.test.tsx	<Select.Popup /> > aligned popup scroll resizing	ignores a pinch-zoomed visual viewport outside WebKit	differs not built: a list laid over the trigger with the chosen option on it (macOS style)
+BU	SelectPopup.test.tsx	<Select.Popup /> > aligned popup scroll resizing	ignores scroll events bubbling to the popup while a Select.List owns scrolling	differs not built: a list laid over the trigger with the chosen option on it (macOS style)
+BU	SelectPopup.test.tsx	<Select.Popup /> > aligned popup scroll resizing	grows the popup when it is itself the scroll container	differs not built: a list laid over the trigger with the chosen option on it (macOS style)
+BU	SelectPopup.test.tsx	<Select.Popup /> > aligned popup scroll resizing	closes the aligned popup when the window is resized	differs not built: a list laid over the trigger with the chosen option on it (macOS style)
+BU	SelectPopup.test.tsx	<Select.Popup />	passes the keyboard close type of an item press to a finalFocus function	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+BU	SelectPopup.test.tsx	<Select.Popup /> > data-instant	is "dismiss" when Escape closes the popup	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+BU	SelectPopup.test.tsx	<Select.Popup /> > data-instant	is "click" on the popup and the positioner when a keyboard press on the trigger opens the popup	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+BU	SelectPopup.test.tsx	<Select.Popup /> > data-instant	is "click" on the popup and the positioner when an arrow key opens the popup	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+BU	SelectPopup.test.tsx	<Select.Popup /> > data-instant	is "click" when a keyboard press on an item closes the popup	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+BU	SelectPopup.test.tsx	<Select.Popup /> > data-instant	is absent when a mouse press on an item closes the popup	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+BU	SelectPopup.test.tsx	<Select.Popup /> > data-instant	is absent when a drag from the trigger releases on an item	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+BU	SelectPopup.test.tsx	<Select.Popup /> > data-instant	is removed when a controlled `open` reopens the popup after a dismissal	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+BU	SelectPopup.test.tsx	<Select.Popup /> > data-instant > controlled `open` prop	stays "dismiss" when the parent accepts an Escape close	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+BU	SelectPopup.test.tsx	<Select.Popup /> > data-instant > controlled `open` prop	is removed when the prop closes a popup that a keyboard press opened	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+BU	SelectPopup.test.tsx	<Select.Popup /> > data-instant > controlled `open` prop	is removed when the prop reopens the popup during a dismissal	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+BU	SelectPopup.test.tsx	<Select.Popup /> > tabbing during the exit animation	moves focus out of the closing popup when tabbing backward	n/a no close animation: the popup is gone at once
+BU	SelectPositioner.test.tsx	<Select.Positioner /> > kept-mounted positioner	does not retain stale coordinates while closed	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+BU	SelectRoot.test.tsx	<Select.Root /> > closing before the popup attaches	finishes closing when a layout effect closes it on mount	n/a no close animation: the popup is gone at once
+BU	SelectRoot.test.tsx	<Select.Root /> > closing before the popup attaches	finishes closing when a layout effect closes it right after a press opens it	n/a no close animation: the popup is gone at once
+BU	SelectRoot.test.tsx	<Select.Root />	exposes the orientation attribute rendered by Separator	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+BU	SelectRoot.test.tsx	<Select.Root /> > manual unmount lifecycle	automatically unmounts with an actions ref and completes closing once	n/a cancelled or controlled events: the app owns the choice and `open`, and is told afterwards
+BU	SelectRoot.test.tsx	<Select.Root /> > manual unmount lifecycle	keeps the popup mounted until the unmount action completes closing	n/a cancelled or controlled events: the app owns the choice and `open`, and is told afterwards
+BU	SelectRoot.test.tsx	<Select.Root /> > manual unmount lifecycle	clears the opt-out when a controlled reopen interrupts a pending unmount	n/a cancelled or controlled events: the app owns the choice and `open`, and is told afterwards
+BU	SelectRoot.test.tsx	<Select.Root /> > manual unmount lifecycle	ignores an opt-out on a canceled close	n/a cancelled or controlled events: the app owns the choice and `open`, and is told afterwards
+BU	SelectRoot.test.tsx	<Select.Root /> > manual unmount lifecycle	keeps the opt-out when a controlled close is applied in a transition	n/a cancelled or controlled events: the app owns the choice and `open`, and is told afterwards
+BU	SelectRoot.test.tsx	<Select.Root /> > manual unmount lifecycle	closes through the `close` action so `onOpenChange` can opt out	n/a cancelled or controlled events: the app owns the choice and `open`, and is told afterwards
+BU	SelectRoot.test.tsx	<Select.Root /> > manual unmount lifecycle	ignores `unmount` while the popup is open	n/a cancelled or controlled events: the app owns the choice and `open`, and is told afterwards
+BU	SelectRoot.test.tsx	<Select.Root /> > manual unmount lifecycle	unmounts when `close` and `unmount` are called in one batch	n/a cancelled or controlled events: the app owns the choice and `open`, and is told afterwards
+BU	SelectRoot.test.tsx	<Select.Root /> > manual unmount lifecycle	still unmounts on a later close after `unmount` was called while open	n/a cancelled or controlled events: the app owns the choice and `open`, and is told afterwards
+BU	SelectRoot.test.tsx	<Select.Root /> > manual unmount lifecycle	still unmounts on a later close after `unmount` and a reopen in one batch	n/a cancelled or controlled events: the app owns the choice and `open`, and is told afterwards
+BU	SelectRoot.test.tsx	<Select.Root /> > manual unmount lifecycle	completes closing once when `unmount` is called twice in one batch	n/a cancelled or controlled events: the app owns the choice and `open`, and is told afterwards
+BU	SelectRoot.test.tsx	<Select.Root /> > server-side rendering	does not link Select.Label before hydration	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: defaultValue	should select the item by default	test base_ui_a_value_set_by_the_app_shows_at_once
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: value	should select the item specified by the value prop	test base_ui_a_value_set_by_the_app_shows_at_once
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: value	selects the controlled value when the popup is mounted on the initial render	test base_ui_a_value_set_by_the_app_shows_at_once
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: value	should update the selected item when the value prop changes	test base_ui_a_value_set_by_the_app_shows_at_once
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: value	keeps a new controlled value and focus in $name mode when the previous item is removed in the same update	test options_that_change_while_open_keep_the_list_usable
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: value	uses the current multiple setting when options and value change together	test options_that_change_while_open_keep_the_list_usable
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: value	uses the current comparator when options and value change together	test base_ui_a_value_set_by_the_app_shows_at_once
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: value	should not update the internal value if the controlled value prop does not change	test base_ui_a_value_set_by_the_app_shows_at_once
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: value	updates <Select.Value /> label when the value prop changes before the popup opens	test base_ui_a_value_set_by_the_app_shows_at_once
+BU	SelectRoot.test.tsx	<Select.Root /> > selected index	highlights the selected item when it mounts after the value changed while open	test base_ui_a_value_set_by_the_app_shows_at_once
+BU	SelectRoot.test.tsx	<Select.Root /> > selected index	highlights an open item whose value changes to the selected value	test base_ui_a_value_set_by_the_app_shows_at_once
+BU	SelectRoot.test.tsx	<Select.Root /> > selected index	opens on the selected item after the controlled value changed while closed	test base_ui_a_value_set_by_the_app_shows_at_once
+BU	SelectRoot.test.tsx	<Select.Root /> > selected index	opens on the selected item when item values are new objects on every render	n/a items are keys with labels: no object values, comparers or label callbacks
+BU	SelectRoot.test.tsx	<Select.Root /> > selected index	opens on the $name value that onOpenChange sets as the popup opens	test base_ui_a_value_set_by_the_app_shows_at_once
+BU	SelectRoot.test.tsx	<Select.Root /> > selected index	opens on the value that onOpenChange sets when reopened during the exit animation	n/a no close animation: the popup is gone at once
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: itemToStringValue	uses itemToStringValue for form submission	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: itemToStringValue	uses itemToStringValue for multiple selection form submission	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: itemToStringValue	does not invoke itemToStringValue with the value array in multiple mode	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: itemToStringLabel	uses itemToStringLabel for trigger text when value is object	test base_ui_a_value_set_by_the_app_shows_at_once
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: itemToStringLabel	updates trigger text with itemToStringLabel after selecting object item	test base_ui_a_value_set_by_the_app_shows_at_once
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: onValueChange	should call onValueChange when an item is selected	test a_click_opens_and_a_click_chooses
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: onValueChange	is not called twice on select	test a_click_opens_and_a_click_chooses
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: defaultOpen	should open the select by default	test base_ui_the_app_can_open_and_close_it
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: defaultOpen	should select an item and close when clicked while opened by default	test base_ui_the_app_can_open_and_close_it
+BU	SelectRoot.test.tsx	<Select.Root />	does not dismiss when pressing portalled content inside the popup but outside the list	test base_ui_a_press_in_the_popup_beside_the_list_closes_nothing
+BU	SelectRoot.test.tsx	<Select.Root />	should handle browser autofill	n/a browser autofill
+BU	SelectRoot.test.tsx	<Select.Root />	ignores browser autofill in multiple mode	n/a browser autofill
+BU	SelectRoot.test.tsx	<Select.Root />	leaves the value untouched when autofill matches no item	n/a browser autofill
+BU	SelectRoot.test.tsx	<Select.Root />	redirects focus to the trigger when the hidden input is focused	n/a browser autofill
+BU	SelectRoot.test.tsx	<Select.Root />	should pass autoComplete to the hidden input	n/a browser autofill
+BU	SelectRoot.test.tsx	<Select.Root />	should handle browser autofill with object values	n/a browser autofill
+BU	SelectRoot.test.tsx	<Select.Root />	should handle browser autofill with object values when autofill uses the label	n/a browser autofill
+BU	SelectRoot.test.tsx	<Select.Root />	matches browser autofill against an item rendered label for primitive values regardless of case	n/a browser autofill
+BU	SelectRoot.test.tsx	<Select.Root />	matches browser autofill by serialized value before an earlier rendered label	n/a browser autofill
+BU	SelectRoot.test.tsx	<Select.Root />	matches browser autofill when an earlier item has no rendered label	n/a browser autofill
+BU	SelectRoot.test.tsx	<Select.Root />	marks the field dirty and validates after successful autofill	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+BU	SelectRoot.test.tsx	<Select.Root />	does not update field state when autofill is canceled	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+BU	SelectRoot.test.tsx	<Select.Root />	removes [data-dirty] in multiple mode after returning to the initial value	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+BU	SelectRoot.test.tsx	<Select.Root />	compares object values with isItemEqualToValue when clearing [data-dirty] in multiple mode	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+BU	SelectRoot.test.tsx	<Select.Root />	does not invoke isItemEqualToValue with the value array in multiple mode when empty	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+BU	SelectRoot.test.tsx	<Select.Root />	keeps [data-dirty] in multiple mode when the same values return in a different order	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+BU	SelectRoot.test.tsx	<Select.Root />	ignores hidden-input autofill when $lockState $label	n/a browser autofill
+BU	SelectRoot.test.tsx	<Select.Root />	does not commit item selection when root is %s and forced open	n/a cancelled or controlled events: the app owns the choice and `open`, and is told afterwards
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: modal	should render an internal backdrop when `true`	n/a the popup is not modal
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: modal	should not render an internal backdrop when `false`	n/a the popup is not modal
+BU	SelectRoot.test.tsx	<Select.Root /> > scroll locking > interaction type tracking (openMethod)	keeps touch interaction type when reopening quickly after close	test touch_opens_and_chooses_with_taps
+BU	SelectRoot.test.tsx	<Select.Root /> > scroll locking > interaction type tracking (openMethod)	keeps touch positioning during the close transition	n/a no close animation: the popup is gone at once
+BU	SelectRoot.test.tsx	<Select.Root /> > scroll locking > interaction type tracking (openMethod)	keeps the selected item highlighted when reopening after a touch-driven mouseleave	n/a no close animation: the popup is gone at once
+BU	SelectRoot.test.tsx	<Select.Root /> > scroll locking > interaction type tracking (openMethod)	recomputes positioning before the popup becomes visible again after touch dismiss	n/a no close animation: the popup is gone at once
+BU	SelectRoot.test.tsx	<Select.Root /> > scroll locking > touch scroll lock	applies scroll lock when a touch-opened popup covers the viewport width	n/a screen covering lists on phones
+BU	SelectRoot.test.tsx	<Select.Root /> > scroll locking > touch scroll lock	does not apply scroll lock when a touch-opened popup is narrower than the viewport	n/a screen covering lists on phones
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: actionsRef	unmounts the select when the `unmount` method is called	n/a cancelled or controlled events: the app owns the choice and `open`, and is told afterwards
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: actionsRef	clears scroll arrow visibility when manually unmounted (strict: %s)	n/a the list has a scroll bar, no scroll arrows
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: actionsRef	does not leave a tabbable option while closed and kept mounted after tabbing out	n/a the list is drawn only while open
+BU	SelectRoot.test.tsx	<Select.Root /> > scroll arrows	normalizes overlapping fractional scroll ranges when toggling scroll arrow visibility	n/a the list has a scroll bar, no scroll arrows
+BU	SelectRoot.test.tsx	<Select.Root /> > scroll arrows	keeps a scroll arrow mounted while its exit animation runs	n/a the list has a scroll bar, no scroll arrows
+BU	SelectRoot.test.tsx	<Select.Root /> > select inside popover	dismisses the popover with one outside press after reopening an aligned select	test base_ui_in_a_popover_escape_closes_the_list_first_and_a_press_outside_closes_both
+BU	SelectRoot.test.tsx	<Select.Root /> > select inside popover	dismisses the popover after reopening a selected aligned select	differs not built: a list laid over the trigger with the chosen option on it (macOS style)
+BU	SelectRoot.test.tsx	<Select.Root /> > select inside popover	keeps a modal popover open when choosing a non-modal aligned select item	differs not built: a list laid over the trigger with the chosen option on it (macOS style)
+BU	SelectRoot.test.tsx	<Select.Root /> > select inside popover	does not bubble Escape from a non-modal select to the popover	test base_ui_in_a_popover_escape_closes_the_list_first_and_a_press_outside_closes_both
+BU	SelectRoot.test.tsx	<Select.Root /> > select inside popover	returns focus to the opener when a select is opened programmatically inside a popover	test base_ui_the_app_can_open_and_close_it
+BU	SelectRoot.test.tsx	<Select.Root /> > select inside popover	does not consume the next outside press after a native drag from a modal select trigger outside all popups	n/a the popup is not modal
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: disabled	sets the disabled state	test a_disabled_or_empty_select_never_opens
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: disabled	updates the disabled state when the disabled prop changes	test a_disabled_or_empty_select_never_opens
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: disabled	enables the trigger before a parent $name runs	n/a cancelled or controlled events: the app owns the choice and `open`, and is told afterwards
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: readOnly	sets the readOnly state	test base_ui_what_the_app_says_about_it_is_exposed
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: readOnly	opens the popup when clicked	test base_ui_a_read_only_select_opens_but_chooses_nothing
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: readOnly	marks the listbox as readonly when rendered with Select.List	test base_ui_what_the_app_says_about_it_is_exposed
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: readOnly	opens the popup with $name	test base_ui_a_read_only_select_opens_but_chooses_nothing
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: readOnly	does not commit a value when an item is clicked in a popup the user opened	test base_ui_a_read_only_select_opens_but_chooses_nothing
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: readOnly	does not commit a value with Enter on a highlighted item	test base_ui_a_read_only_select_opens_but_chooses_nothing
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: readOnly	does not commit a value with typeahead on a closed trigger	test base_ui_a_read_only_select_ignores_typing_and_arrows_while_closed
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: readOnly	moves the highlight with typeahead while the popup is open	test typing_in_the_open_list_moves_and_chooses_only_with_enter
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: id	sets the id on the trigger	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: id	sets a hidden input id when name is not provided	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: id	does not set a hidden input id when name is provided	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+BU	SelectRoot.test.tsx	<Select.Root /> > with Field.Root parent	applies the root id to the trigger	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+BU	SelectRoot.test.tsx	<Select.Root /> > with Field.Root parent	should receive disabled prop from Field.Root	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+BU	SelectRoot.test.tsx	<Select.Root /> > with Field.Root parent	should receive name prop from Field.Root	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+BU	SelectRoot.test.tsx	<Select.Root />	resets selected index when value is set to null without a null item	n/a no option without a value: the clear button empties a select
+BU	SelectRoot.test.tsx	<Select.Root />	does not force-mount the popup on a programmatic value change	test base_ui_the_app_can_open_and_close_it
+BU	SelectRoot.test.tsx	<Select.Root /> > Form	submits stringified value to onFormSubmit when itemToStringValue is provided	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+BU	SelectRoot.test.tsx	<Select.Root /> > Form	submits to an external form when `form` is provided	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+BU	SelectRoot.test.tsx	<Select.Root /> > Form	submits multiple values to an external form when `form` is provided	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+BU	SelectRoot.test.tsx	<Select.Root /> > Form	triggers native HTML validation on submit	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+BU	SelectRoot.test.tsx	<Select.Root /> > Form	clears external errors on change	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+BU	SelectRoot.test.tsx	<Select.Root /> > Form	revalidates immediately after form submission errors	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+BU	SelectRoot.test.tsx	<Select.Root /> > Field	[data-touched]	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+BU	SelectRoot.test.tsx	<Select.Root /> > Field	[data-dirty]	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+BU	SelectRoot.test.tsx	<Select.Root /> > Field > [data-filled]	adds [data-filled] attribute when filled	test base_ui_a_value_set_by_the_app_shows_at_once
+BU	SelectRoot.test.tsx	<Select.Root /> > Field > [data-filled]	adds [data-filled] attribute when already filled	test base_ui_a_value_set_by_the_app_shows_at_once
+BU	SelectRoot.test.tsx	<Select.Root /> > Field > [data-filled]	does not add [data-filled] attribute when single value serializes to empty string	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+BU	SelectRoot.test.tsx	<Select.Root /> > Field > [data-filled]	does not add [data-filled] attribute when a non-string value serializes to empty string	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+BU	SelectRoot.test.tsx	<Select.Root /> > Field > [data-filled]	does not add [data-filled] attribute when multiple value is empty	test react_aria_the_placeholder_shows_until_something_is_chosen
+BU	SelectRoot.test.tsx	<Select.Root /> > Field > [data-filled]	does not add [data-filled] attribute when multiple defaultValue is empty array	test react_aria_multiple_selection_stays_open_and_joins_the_labels
+BU	SelectRoot.test.tsx	<Select.Root /> > Field	[data-focused]	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+BU	SelectRoot.test.tsx	<Select.Root /> > Field > [data-focused] without a blur event	is removed when the focused trigger becomes disabled	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+BU	SelectRoot.test.tsx	<Select.Root /> > Field > [data-focused] without a blur event	is removed when the focused trigger unmounts	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+BU	SelectRoot.test.tsx	<Select.Root /> > Field	does not mark as touched when focus moves into the popup	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+BU	SelectRoot.test.tsx	<Select.Root /> > Field	validates when the popup is blurred	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+BU	SelectRoot.test.tsx	<Select.Root /> > Field	prop: validate	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+BU	SelectRoot.test.tsx	<Select.Root /> > Field	passes raw value to validate when itemToStringValue is provided	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+BU	SelectRoot.test.tsx	<Select.Root /> > Field	prop: validateMode=onSubmit	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+BU	SelectRoot.test.tsx	<Select.Root /> > Field	prop: validationMode=onChange	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+BU	SelectRoot.test.tsx	<Select.Root /> > Field	revalidates when the controlled value changes externally	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+BU	SelectRoot.test.tsx	<Select.Root /> > Field	prop: validationMode=onBlur	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+BU	SelectRoot.test.tsx	<Select.Root /> > Field	Field.Label	test apg_the_trigger_is_a_combobox_with_its_value_and_its_list
+BU	SelectRoot.test.tsx	<Select.Root /> > Field	Select.Label	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+BU	SelectRoot.test.tsx	<Select.Root /> > Field	does not set fallback aria-labelledby when no label is rendered	test apg_the_trigger_is_a_combobox_with_its_value_and_its_list
+BU	SelectRoot.test.tsx	<Select.Root /> > Field	updates Select.Label linkage when root id changes	test apg_the_trigger_is_a_combobox_with_its_value_and_its_list
+BU	SelectRoot.test.tsx	<Select.Root /> > Field	Select.Label focuses trigger without opening	test apg_the_trigger_is_a_combobox_with_its_value_and_its_list
+BU	SelectRoot.test.tsx	<Select.Root /> > Field	Field.Label links to trigger and focuses it	test apg_the_trigger_is_a_combobox_with_its_value_and_its_list
+BU	SelectRoot.test.tsx	<Select.Root /> > Field	Field.Label links to trigger when trigger has an explicit id	test apg_the_trigger_is_a_combobox_with_its_value_and_its_list
+BU	SelectRoot.test.tsx	<Select.Root /> > Field	Field.Description	test base_ui_what_the_app_says_about_it_is_exposed
+BU	SelectRoot.test.tsx	<Select.Root /> > dynamic items	skips null items when navigating	n/a no option without a value: the clear button empties a select
+BU	SelectRoot.test.tsx	<Select.Root /> > dynamic items	unselects the selected item if removed	differs the value is the app's: an option that goes away stays chosen and shows the placeholder, so options that come back late lose nothing
+BU	SelectRoot.test.tsx	<Select.Root /> > dynamic items	resets the value when the selected item is replaced and the item count is unchanged	differs the value is the app's: an option that goes away stays chosen and shows the placeholder, so options that come back late lose nothing
+BU	SelectRoot.test.tsx	<Select.Root /> > dynamic items	resets the value when every item is replaced and the item count is unchanged	differs the value is the app's: an option that goes away stays chosen and shows the placeholder, so options that come back late lose nothing
+BU	SelectRoot.test.tsx	<Select.Root /> > dynamic items	keeps the value when the items are only reordered	test base_ui_a_value_set_by_the_app_shows_at_once
+BU	SelectRoot.test.tsx	<Select.Root /> > dynamic items	keeps the value when item values are recreated without isItemEqualToValue	test base_ui_a_value_set_by_the_app_shows_at_once
+BU	SelectRoot.test.tsx	<Select.Root /> > dynamic items	resets to default when the selected item is removed from the list	differs the value is the app's: an option that goes away stays chosen and shows the placeholder, so options that come back late lose nothing
+BU	SelectRoot.test.tsx	<Select.Root /> > dynamic items	resets via onValueChange and does not break in controlled mode when the selected item is removed	differs the value is the app's: an option that goes away stays chosen and shows the placeholder, so options that come back late lose nothing
+BU	SelectRoot.test.tsx	<Select.Root /> > dynamic items	resets aligned positioning after controlled value reset and option replacement	differs not built: a list laid over the trigger with the chosen option on it (macOS style)
+BU	SelectRoot.test.tsx	<Select.Root /> > dynamic items	resets aligned positioning when value reset, option replacement, and controlled open happen together	differs not built: a list laid over the trigger with the chosen option on it (macOS style)
+BU	SelectRoot.test.tsx	<Select.Root /> > dynamic items	resets aligned positioning when a stale controlled value, option replacement, and controlled open happen together	differs not built: a list laid over the trigger with the chosen option on it (macOS style)
+BU	SelectRoot.test.tsx	<Select.Root /> > dynamic items	falls back to null when both selected and initial default are removed (uncontrolled)	differs the value is the app's: an option that goes away stays chosen and shows the placeholder, so options that come back late lose nothing
+BU	SelectRoot.test.tsx	<Select.Root /> > dynamic items	falls back to null when both selected and initial default are removed (controlled)	differs the value is the app's: an option that goes away stays chosen and shows the placeholder, so options that come back late lose nothing
+BU	SelectRoot.test.tsx	<Select.Root /> > typeahead	matches an item by its label when the rendered text differs	n/a only the label is searched: what the app paints has no say
+BU	SelectRoot.test.tsx	<Select.Root /> > typeahead	starts a new search after focus leaves the select	test base_ui_a_reset_or_a_return_starts_a_new_search
+BU	SelectRoot.test.tsx	<Select.Root /> > typeahead	does not trigger selection when Space is pressed during text navigation	test space_inside_a_search_does_not_open
+BU	SelectRoot.test.tsx	<Select.Root /> > typeahead	skips disabled items and commits the next match via typeahead on a closed trigger	test react_aria_the_same_letter_cycles_and_passes_disabled_options
+BU	SelectRoot.test.tsx	<Select.Root /> > typeahead	commits typeahead on a closed trigger when items are provided	test react_aria_typing_on_the_closed_trigger_chooses_without_opening
+BU	SelectRoot.test.tsx	<Select.Root /> > typeahead	commits nothing when the only typeahead match is disabled (closed trigger)	test react_aria_the_same_letter_cycles_and_passes_disabled_options
+BU	SelectRoot.test.tsx	<Select.Root /> > typeahead	does not let a disabled double-letter item block rapid cycling among enabled matches	test react_aria_the_same_letter_cycles_and_passes_disabled_options
+BU	SelectRoot.test.tsx	<Select.Root /> > typeahead	skips disabled items when highlighting via typeahead on an open popup	test react_aria_the_same_letter_cycles_and_passes_disabled_options
+BU	SelectRoot.test.tsx	<Select.Root /> > typeahead	starts from the first match after value reset (closed)	test base_ui_a_reset_or_a_return_starts_a_new_search
+BU	SelectRoot.test.tsx	<Select.Root /> > typeahead	does not jump matches after a closed-state value reset	test base_ui_a_reset_or_a_return_starts_a_new_search
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: multiple	removes selections that no longer exist	differs the value is the app's: an option that goes away stays chosen and shows the placeholder, so options that come back late lose nothing
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: multiple	removes selections replaced without changing the item count	differs the value is the app's: an option that goes away stays chosen and shows the placeholder, so options that come back late lose nothing
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: multiple	should allow multiple selections when multiple is true	test react_aria_multiple_selection_stays_open_and_joins_the_labels
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: multiple	keeps the selection when items are added and none of the selected ones are removed	test options_that_change_while_open_keep_the_list_usable
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: multiple	should deselect items when clicked again in multiple mode	test react_aria_multiple_selection_stays_open_and_joins_the_labels
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: multiple	should update selected items when the controlled value prop changes while open	test base_ui_a_value_set_by_the_app_shows_at_once
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: multiple	keeps the active index on a deselected item in multiple mode	test base_ui_several_start_at_the_first_chosen_and_an_unchosen_one_stays_current
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: multiple	highlights the first selected item in rendered order regardless of value order	test base_ui_several_start_at_the_first_chosen_and_an_unchosen_one_stays_current
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: multiple	re-elects the anchor when the anchor item value changes in place	test base_ui_several_start_at_the_first_chosen_and_an_unchosen_one_stays_current
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: multiple	moves the anchor to the next selected item when the anchor item leaves the list	test base_ui_several_start_at_the_first_chosen_and_an_unchosen_one_stays_current
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: multiple	re-anchors backwards when a new isItemEqualToValue identity re-runs every item	test base_ui_several_start_at_the_first_chosen_and_an_unchosen_one_stays_current
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: multiple	aligns the first selected item with the trigger when alignItemWithTrigger is active	differs not built: a list laid over the trigger with the chosen option on it (macOS style)
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: multiple	anchors to the first selected item when opened with the keyboard	test a_long_list_opens_with_the_chosen_option_in_view
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: multiple	continues arrow navigation from the anchor rather than the top of the list	test base_ui_several_start_at_the_first_chosen_and_an_unchosen_one_stays_current
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: multiple	keeps the highlight on an item deselected with the keyboard	test base_ui_several_start_at_the_first_chosen_and_an_unchosen_one_stays_current
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: multiple	keeps the highlight on an item deselected with the keyboard when item values are recreated	test base_ui_several_start_at_the_first_chosen_and_an_unchosen_one_stays_current
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: multiple	anchors to the first selected item in rendered order across groups	test base_ui_several_start_at_the_first_chosen_and_an_unchosen_one_stays_current
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: multiple	scrolls the first selected item into view on open	test a_long_list_opens_with_the_chosen_option_in_view
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: multiple	should handle defaultValue as array in multiple mode	test base_ui_a_value_set_by_the_app_shows_at_once
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: multiple	should serialize multiple values correctly for form submission	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: multiple	does not submit multiple values when disabled	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: multiple	should serialize empty array as empty string in multiple mode	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: multiple	does not mark the hidden input as required when selection exists	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: multiple	keeps the hidden input required when no selection exists	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: multiple	should not close popup when selecting items in multiple mode	test react_aria_multiple_selection_stays_open_and_joins_the_labels
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: multiple	should close popup in single select mode	test react_aria_keep_open_overrides_both_ways
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: multiple	should update selected items when value prop changes	test base_ui_a_value_set_by_the_app_shows_at_once
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: isItemEqualToValue	matches object values using the provided comparator	n/a items are keys with labels: no object values, comparers or label callbacks
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: isItemEqualToValue	matches object values when the popup is mounted on the initial render	n/a items are keys with labels: no object values, comparers or label callbacks
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: isItemEqualToValue	passes item as the first comparator argument in multiple mode	n/a items are keys with labels: no object values, comparers or label callbacks
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: onItemHighlighted	reports the highlighted value and index with the reason for each change	test base_ui_the_app_knows_the_current_option_and_the_side
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: onItemHighlighted	reports a typeahead match as a keyboard highlight	test base_ui_the_app_knows_the_current_option_and_the_side
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: highlightItemOnHover	highlights an item on mouse move by default	test hovering_moves_the_current_option_but_a_resting_pointer_does_not
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: highlightItemOnHover	highlights the first item after opening when alignItemWithTrigger is active and no value is selected	differs an open list always has a current option: the first one when nothing is chosen (APG)
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: highlightItemOnHover	does not highlight items from mouse movement when disabled	n/a no switch for highlighting on hover
+BU	SelectRoot.test.tsx	<Select.Root /> > prop: highlightItemOnHover	does not remove highlight when mousing out of popup when disabled	n/a no switch for highlighting on hover
+BU	SelectRoot.test.tsx	<Select.Root /> > groups	navigates across groups without stopping on labels or separators	test zag_typing_cycles_in_the_order_of_the_groups
+BU	SelectRoot.test.tsx	<Select.Root /> > item-aligned popup interaction	does not move the popup or its list when hovering items at its edges	differs not built: a list laid over the trigger with the chosen option on it (macOS style)
+BU	SelectRoot.test.tsx	<Select.Root /> > item-aligned popup interaction	keeps the highlighted item visible while keyboard navigation grows the popup	differs not built: a list laid over the trigger with the chosen option on it (macOS style)
+BU	SelectRoot.test.tsx	<Select.Root /> > opening	does not carry an ArrowUp opening over to a later pointer opening	test apg_keys_on_the_closed_trigger_open_the_list
+BU	SelectRoot.test.tsx	<Select.Root /> > closing	reports a close after the parent declined an open without canceling it	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+BU	SelectRoot.test.tsx	<Select.Root /> > closing	does not report a close after the parent canceled an open	n/a cancelled or controlled events: the app owns the choice and `open`, and is told afterwards
+BU	SelectRoot.test.tsx	<Select.Root /> > closing	does not notify the interactions of a close that onOpenChange cancels	n/a cancelled or controlled events: the app owns the choice and `open`, and is told afterwards
+BU	SelectRoot.test.tsx	<Select.Root /> > closing	keeps the highlight on the item while the popup animates out	n/a no close animation: the popup is gone at once
+BU	SelectRoot.test.tsx	<Select.Root /> > trigger render cost	does not re-render the trigger while navigating the list	n/a immediate mode: everything is laid out every frame
+BU	SelectScrollArrow.test.tsx	<Select.ScrollArrow />	$name	n/a the list has a scroll bar, no scroll arrows
+BU	SelectScrollArrow.test.tsx	<Select.ScrollArrow />	does not start auto-scrolling for a mouse move that did not move the pointer	n/a the list has a scroll bar, no scroll arrows
+BU	SelectScrollArrow.test.tsx	<Select.ScrollArrow />	does not let continuous pointer movement postpone the scheduled scroll	n/a the list has a scroll bar, no scroll arrows
+BU	SelectScrollArrow.test.tsx	<Select.ScrollArrow />	stops auto-scrolling once the pointer leaves the arrow	n/a the list has a scroll bar, no scroll arrows
+BU	SelectScrollArrow.test.tsx	<Select.ScrollArrow />	snaps a sub-pixel offset to the exact top edge and then stops scrolling	n/a the list has a scroll bar, no scroll arrows
+BU	SelectScrollArrow.test.tsx	<Select.ScrollArrow />	scrolls the popup itself when no Select.List is rendered	n/a the list has a scroll bar, no scroll arrows
+BU	SelectScrollArrow.test.tsx	<Select.ScrollArrow />	reflects scrollability on the %s arrow when the popup has no registered items	n/a the list has a scroll bar, no scroll arrows
+BU	SelectScrollArrow.test.tsx	<Select.ScrollArrow />	hides the arrow when an item-less popup is already scrolled to its edge	n/a the list has a scroll bar, no scroll arrows
+BU	SelectScrollArrow.test.tsx	<Select.ScrollArrow />	ignores pointer interaction when the arrow has no scrollable popup	n/a the list has a scroll bar, no scroll arrows
+BU	SelectTrigger.test.tsx	<Select.Trigger />	throws a descriptive error when rendered outside <Select.Root>	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+BU	SelectTrigger.test.tsx	<Select.Trigger />	closes an aligned popup when focus lands on the trigger so it is not obscured	differs not built: a list laid over the trigger with the chosen option on it (macOS style)
+BU	SelectTrigger.test.tsx	<Select.Trigger />	keeps a non-aligned popup open when focus lands on the trigger	test base_ui_focus_on_the_trigger_of_an_open_list_keeps_it_open
+BU	SelectTrigger.test.tsx	<Select.Trigger /> > releasing the opening press	ignores a later release when the opening press was released immediately	test base_ui_a_press_that_slips_a_little_keeps_it_open
+BU	SelectTrigger.test.tsx	<Select.Trigger /> > releasing the opening press	keeps the popup open when the press slips up to 5px off the trigger	test base_ui_a_press_that_slips_a_little_keeps_it_open
+BU	SelectTrigger.test.tsx	<Select.Trigger /> > releasing the opening press	closes the popup when the press is dragged off the trigger and released	test base_ui_a_press_that_slips_a_little_keeps_it_open
+BU	SelectTrigger.test.tsx	<Select.Trigger /> > releasing the opening press	keeps the popup open when the press is released inside a popup in a shadow root	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+BU	SelectTrigger.test.tsx	<Select.Trigger /> > releasing the opening press	ignores a held press released after the popup closed and reopened	test base_ui_a_release_belongs_to_the_press_that_opened_it
+BU	SelectTrigger.test.tsx	<Select.Trigger /> > releasing the opening press	removes its document mouseup listener when unmounted during the opening press	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+BU	SelectTrigger.test.tsx	<Select.Trigger /> > disabled state	is removed from the tab order when disabled and not rendered as a button	test a_disabled_or_empty_select_never_opens
+BU	SelectTrigger.test.tsx	<Select.Trigger /> > disabled state	cannot be focused when disabled	test a_disabled_or_empty_select_never_opens
+BU	SelectTrigger.test.tsx	<Select.Trigger /> > disabled state	does not toggle the popup when disabled	test a_disabled_or_empty_select_never_opens
+BU	SelectTrigger.test.tsx	<Select.Trigger /> > placeholder state	should have the data-placeholder attribute when provided `null` value	test react_aria_the_placeholder_shows_until_something_is_chosen
+BU	SelectTrigger.test.tsx	<Select.Trigger /> > placeholder state	should have the data-placeholder attribute when provided custom property with `itemToStringValue`	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+BU	SelectTrigger.test.tsx	<Select.Trigger /> > placeholder state	should have the data-placeholder attribute when provided { value: null }	n/a items are keys with labels: no object values, comparers or label callbacks
+BU	SelectTrigger.test.tsx	<Select.Trigger /> > placeholder state	should not have the data-placeholder attribute when provided a value	test react_aria_the_placeholder_shows_until_something_is_chosen
+BU	SelectTrigger.test.tsx	<Select.Trigger /> > placeholder state	should not have the data-placeholder attribute when multiple mode has a default value	test react_aria_multiple_selection_stays_open_and_joins_the_labels
+BU	SelectTrigger.test.tsx	<Select.Trigger /> > style hooks	sets data-popup-side to the current popup side	test base_ui_the_app_knows_the_current_option_and_the_side
+BU	SelectTrigger.test.tsx	<Select.Trigger /> > style hooks	sets data-popup-side to the resolved side when alignItemWithTrigger is active	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+BU	SelectTrigger.test.tsx	<Select.Trigger /> > style hooks	should have the data-popup-open and data-pressed attributes when open	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+BU	SelectTrigger.test.tsx	<Select.Trigger /> > prop: required	sets aria-required attribute when required	test base_ui_what_the_app_says_about_it_is_exposed
+BU	SelectValue.test.tsx	<Select.Value /> > prop: children	accepts a function with a value parameter	n/a the app paints the trigger, with the text and the placeholder at hand
+BU	SelectValue.test.tsx	<Select.Value /> > prop: children	overrides the text when children is a string	n/a the app paints the trigger, with the text and the placeholder at hand
+BU	SelectValue.test.tsx	<Select.Value /> > prop: items (object format)	displays the label from items object when no children are provided	test base_ui_a_value_set_by_the_app_shows_at_once
+BU	SelectValue.test.tsx	<Select.Value /> > prop: items (object format)	updates the label when value changes with items object	test base_ui_a_value_set_by_the_app_shows_at_once
+BU	SelectValue.test.tsx	<Select.Value /> > prop: items (object format)	falls back to raw value when value is not in items object	n/a items are keys with labels: no object values, comparers or label callbacks
+BU	SelectValue.test.tsx	<Select.Value /> > prop: items (object format)	supports ReactNode labels in items object	n/a items are keys with labels: no object values, comparers or label callbacks
+BU	SelectValue.test.tsx	<Select.Value /> > prop: items (object format)	can lookup null value	n/a no option without a value: the clear button empties a select
+BU	SelectValue.test.tsx	<Select.Value /> > prop: items (array format)	displays the label from items array when no children are provided	test base_ui_a_value_set_by_the_app_shows_at_once
+BU	SelectValue.test.tsx	<Select.Value /> > prop: items (array format)	updates the label when value changes with items array	test base_ui_a_value_set_by_the_app_shows_at_once
+BU	SelectValue.test.tsx	<Select.Value /> > prop: items (array format)	falls back to raw value when value is not in items array	n/a items are keys with labels: no object values, comparers or label callbacks
+BU	SelectValue.test.tsx	<Select.Value /> > prop: items (array format)	supports ReactNode labels in items array	n/a items are keys with labels: no object values, comparers or label callbacks
+BU	SelectValue.test.tsx	<Select.Value /> > prop: items (array format)	is not stale after being updated	test base_ui_a_value_set_by_the_app_shows_at_once
+BU	SelectValue.test.tsx	<Select.Value /> > prop: itemToStringLabel	uses custom itemToStringLabel function	n/a items are keys with labels: no object values, comparers or label callbacks
+BU	SelectValue.test.tsx	<Select.Value /> > prop: itemToStringLabel	falls back to label/value properties when functions are not provided	n/a items are keys with labels: no object values, comparers or label callbacks
+BU	SelectValue.test.tsx	<Select.Value /> > prop: children (takes precedence over items)	uses children string over items object	n/a the app paints the trigger, with the text and the placeholder at hand
+BU	SelectValue.test.tsx	<Select.Value /> > prop: children (takes precedence over items)	uses children function over items array	n/a the app paints the trigger, with the text and the placeholder at hand
+BU	SelectValue.test.tsx	<Select.Value />	changes text when the value changes	test base_ui_a_value_set_by_the_app_shows_at_once
+BU	SelectValue.test.tsx	<Select.Value /> > prop: multiple	displays comma-separated labels for multiple values with items object	test react_aria_multiple_selection_stays_open_and_joins_the_labels
+BU	SelectValue.test.tsx	<Select.Value /> > prop: multiple	displays comma-separated labels for multiple values with items array	test react_aria_multiple_selection_stays_open_and_joins_the_labels
+BU	SelectValue.test.tsx	<Select.Value /> > prop: multiple	supports ReactNode labels for multiple selections	n/a items are keys with labels: no object values, comparers or label callbacks
+BU	SelectValue.test.tsx	<Select.Value /> > prop: multiple	falls back to raw values when no items are provided	n/a items are keys with labels: no object values, comparers or label callbacks
+BU	SelectValue.test.tsx	<Select.Value /> > prop: multiple	displays single value when only one value is selected in multiple mode	test react_aria_multiple_selection_stays_open_and_joins_the_labels
+BU	SelectValue.test.tsx	<Select.Value /> > prop: multiple	displays empty when no values are selected in multiple mode	test react_aria_multiple_selection_stays_open_and_joins_the_labels
+BU	SelectValue.test.tsx	<Select.Value /> > prop: multiple	children function receives array of values in multiple mode	test react_aria_multiple_selection_stays_open_and_joins_the_labels
+BU	SelectValue.test.tsx	<Select.Value /> > prop: multiple	children prop takes precedence over items in multiple mode	n/a the app paints the trigger, with the text and the placeholder at hand
+BU	SelectValue.test.tsx	<Select.Value /> > prop: multiple	defaults to empty array when no value is provided	test react_aria_the_placeholder_shows_until_something_is_chosen
+BU	SelectValue.test.tsx	<Select.Value /> > prop: placeholder	displays placeholder when no value is selected	test react_aria_the_placeholder_shows_until_something_is_chosen
+BU	SelectValue.test.tsx	<Select.Value /> > prop: placeholder	displays placeholder when value is null	test react_aria_the_placeholder_shows_until_something_is_chosen
+BU	SelectValue.test.tsx	<Select.Value /> > prop: placeholder	does not display placeholder when value is selected	test react_aria_the_placeholder_shows_until_something_is_chosen
+BU	SelectValue.test.tsx	<Select.Value /> > prop: placeholder	children prop takes precedence over placeholder	n/a the app paints the trigger, with the text and the placeholder at hand
+BU	SelectValue.test.tsx	<Select.Value /> > prop: placeholder	children function takes precedence over placeholder	n/a the app paints the trigger, with the text and the placeholder at hand
+BU	SelectValue.test.tsx	<Select.Value /> > prop: placeholder	null item label in items takes precedence over placeholder	n/a no option without a value: the clear button empties a select
+BU	SelectValue.test.tsx	<Select.Value /> > prop: placeholder	uses placeholder when items have null value without label	n/a no option without a value: the clear button empties a select
+BU	SelectValue.test.tsx	<Select.Value /> > prop: placeholder	displays placeholder when object items do not have a null key	n/a no option without a value: the clear button empties a select
+BU	SelectValue.test.tsx	<Select.Value /> > prop: placeholder	null key label in object items takes precedence over placeholder	n/a no option without a value: the clear button empties a select
+BU	SelectValue.test.tsx	<Select.Value /> > prop: placeholder	supports ReactNode as placeholder	n/a the app paints the trigger, with the text and the placeholder at hand
+Rx	select.test.tsx	aria-controls	should not reference a non-existent element while closed	test apg_the_trigger_is_a_combobox_with_its_value_and_its_list
+Rx	select.test.tsx	aria-controls	should reference the rendered content while open	test apg_the_trigger_is_a_combobox_with_its_value_and_its_list
+Rx	select.test.tsx	given a closed Select with popper positioning	positions the content against the trigger once it opens	test the_popup_is_as_wide_as_the_trigger_and_fits_the_window
+Rx	select.test.tsx	clearing an optional value (#2706)	allows a `Select.Item` with an empty string value to be rendered	n/a no option without a value: the clear button empties a select
+Rx	select.test.tsx	clearing an optional value (#2706)	marks the empty value item as selected when the value is empty	n/a no option without a value: the clear button empties a select
+Rx	select.test.tsx	clearing an optional value (#2706)	shows the placeholder (not the item text) when the empty value item is selected	n/a no option without a value: the clear button empties a select
+Rx	select.test.tsx	clearing an optional value (#2706)	lets the user reset a previously selected value back to the placeholder	n/a no option without a value: the clear button empties a select
+Rx	select.test.tsx	clearing an optional value (#2706)	renders a single empty native option when a clear item is provided	n/a no option without a value: the clear button empties a select
+Rx	select.test.tsx	handlers with a narrower parameter type than the prop	accepts an `onValueChange` handler typed with the item values on a controlled select	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+Rx	select.test.tsx	handlers with a narrower parameter type than the prop	accepts an `onValueChange` handler typed with the item values on an uncontrolled select	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+Rx	select.test.tsx	handlers with a narrower parameter type than the prop	accepts an `onOpenChange` handler typed with a narrower parameter	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+Rx	select.test.tsx	given all select items are disabled	positions content relative to the trigger	test a_storm_of_input_keeps_the_tree_valid_and_leaves_nothing_open
+Rx	select.test.tsx	given `collisionStrategy` with item-aligned positioning	does not render the Popper-only prop onto the content element	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+Rx	select.test.tsx	disabled item	does not select a disabled item that is clicked	test a_storm_of_input_keeps_the_tree_valid_and_leaves_nothing_open
+Rx	select.test.tsx	disabled item	still calls a consumer-provided `onClick` on a disabled item	n/a a disabled option has no click handler: the output says what was chosen
+Rx	select.test.tsx	keys from focusable descendants	does not select an item from Space/Enter typed into a portaled focusable descendant	n/a options hold no controls of their own
+Rx	select.test.tsx	keys from focusable descendants	still selects the item via Enter when the item itself is focused	n/a options hold no controls of their own
+Rx	select.test.tsx	Select ref stability	keeps a stable composed ref on Content	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+Rx	select.test.tsx	Select ref stability	keeps a stable composed ref on Item	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+Rx	select.test.tsx	Select ref stability	keeps a stable composed ref on ItemText	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+Rx	select.test.tsx	given a Select in a form that is reset > uncontrolled	should restore its `defaultValue` when the form is reset	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+Rx	select.test.tsx	given a Select in a form that is reset > uncontrolled	should restore the placeholder when reset with no initial value	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+Rx	select.test.tsx	given a Select in a form that is reset > controlled	should restore its initial `value` when the form is reset	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+Rx	select.test.tsx	given a Select in a form that is reset > external form association	should restore its `defaultValue` when reset from an external form	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+Rx	select.test.tsx	given a Select in a form that is reset > external form association	should restore its initial `value` when reset from an external form	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+Rx	select.test.tsx	Select.Trigger	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+Rx	select.test.tsx	Select.Trigger	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+Rx	select.test.tsx	Select.Icon	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+Rx	select.test.tsx	Select.Icon	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+Rx	select.test.tsx	given a Select containing a nested Select rendered into another document	does not warn about the nested Select	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+Rx	select.test.tsx	given a Select with a ref on its content	clears the ref once it closes	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+Rx	select.test.tsx	given a Select inside a portal registry	unregisters its content once it closes	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+Rx	select.test.tsx	Select.Content	spreads props it does not consume onto the element it renders with `position="item-aligned"`	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+Rx	select.test.tsx	Select.Content	forwards props to the child element when `asChild` is set with `position="item-aligned"`	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+Rx	select.test.tsx	Select.Content	spreads props it does not consume onto the element it renders with `position="popper"`	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+Rx	select.test.tsx	Select.Content	forwards props to the child element when `asChild` is set with `position="popper"`	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+Rx	select.test.tsx	Select.Viewport	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+Rx	select.test.tsx	Select.Viewport	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+Rx	select.test.tsx	Select.Group	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+Rx	select.test.tsx	Select.Group	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+Rx	select.test.tsx	Select.Label	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+Rx	select.test.tsx	Select.Label	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+Rx	select.test.tsx	Select.Item	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+Rx	select.test.tsx	Select.Item	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+Rx	select.test.tsx	Select.ItemIndicator	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+Rx	select.test.tsx	Select.ItemIndicator	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+Rx	select.test.tsx	Select.ScrollUpButton	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+Rx	select.test.tsx	Select.ScrollUpButton	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+Rx	select.test.tsx	Select.ScrollDownButton	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+Rx	select.test.tsx	Select.ScrollDownButton	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+Rx	select.test.tsx	Select.Separator	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+Rx	select.test.tsx	Select.Separator	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+Rx	select.test.tsx	Select.Arrow	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+Rx	select.test.tsx	Select.Arrow	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+Rx	select.test.tsx	Select.BubbleInput	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+Rx	select.test.tsx	Select.BubbleInput	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+Rx	select.test.tsx	Select.Value	spreads unknown props and the ref onto the element it renders	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+Rx	select.test.tsx	Select.Value	applies the consumer's `className` and `style`	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+Rx	select.test.tsx	Select.Value	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+Rx	select.test.tsx	Select.ItemText	spreads unknown props and the ref onto the element it renders	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+Rx	select.test.tsx	Select.ItemText	applies the consumer's `className` and `style`	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+Rx	select.test.tsx	bubble input change events	does not bubble a programmatic value change to ancestor `onChange` listeners	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+Rx	select.test.tsx	bubble input change events	bubbles a user-driven value change to ancestor `onChange` listeners	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+Rx	select.test.tsx	bubble input change events	bubbles a typeahead value change to the parent form	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+Rx	select.test.tsx	bubble input change events	does not bubble a user-driven value change when the consumer stopped propagation	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+Rx	select.test.tsx	bubble input change events	does not bubble a programmatic update after a selection that did not change the value	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+Rx	select.test.tsx	bubble input change events	bubbles a user-driven value change once when the controlled parent applies it after a timeout	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+Rx	select.test.tsx	bubble input change events	bubbles a user-driven value change once when the controlled parent applies it in a transition	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+Rx	select.test.tsx	bubble input change events	bubbles the value a controlled parent applies in place of the user-selected one	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+Rx	select.test.tsx	bubble input change events	bubbles a user-driven value change that the controlled parent ignores, without applying it	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+Rx	select.test.tsx	bubble input change events	does not bubble a user-driven value change when the consumer stopped propagation and the controlled parent applies it later	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+Rx	select.test.tsx	disabling an open select	disables options with controlled open = %s	test a_disabled_or_empty_select_never_opens
+RAC	Select.test.js	Select	restores the default selection on form reset without a name with %i items	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+RAC	Select.test.js	Select	provides slots	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+RAC	Select.test.js	Select	should support slot	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+RAC	Select.test.js	Select	should support custom render function	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+RAC	Select.test.js	Select	supports items with render props	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+RAC	Select.test.js	Select	supports custom select value	n/a the app paints the trigger, with the text and the placeholder at hand
+RAC	Select.test.js	Select	supports placeholder	test react_aria_the_placeholder_shows_until_something_is_chosen
+RAC	Select.test.js	Select	should support empty state	test ariakit_it_opens_while_loading_and_presents_what_arrives
+RAC	Select.test.js	Select	should support render props	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+RAC	Select.test.js	Select	should stay open on selecting an option if shouldCloseOnSelect is false and single selection mode	test react_aria_keep_open_overrides_both_ways
+RAC	Select.test.js	Select	should close on selecting an option if shouldCloseOnSelect is true and multiple selection mode	test react_aria_keep_open_overrides_both_ways
+RAC	Select.test.js	Select	should send disabled prop to the hidden field	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+RAC	Select.test.js	Select	should render data- attributes only on the outer element	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+RAC	Select.test.js	Select	supports validation errors	test base_ui_what_the_app_says_about_it_is_exposed
+RAC	Select.test.js	Select	should support arrow key navigation to a falsy key	test typing_in_the_open_list_moves_and_chooses_only_with_enter
+RAC	Select.test.js	Select	should support repeat keydown events when holding an arrow key	test typing_in_the_open_list_moves_and_chooses_only_with_enter
+RAC	Select.test.js	Select	should support falsy (0) as a valid default value	test base_ui_a_value_set_by_the_app_shows_at_once
+RAC	Select.test.js	Select	should support extra children for use with the state	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+RAC	Select.test.js	Select	select can select an option via keyboard	test apg_enter_space_and_alt_up_choose_and_close
+RAC	Select.test.js	Select > typeahead	can select an option via typeahead	test react_aria_typing_on_the_closed_trigger_chooses_without_opening
+RAC	Select.test.js	Select > typeahead	should move to the next matching item when the same letter is typed again after timeout	test react_aria_the_same_letter_cycles_and_passes_disabled_options
+RAC	Select.test.js	Select > typeahead	should cycle to the next matching item when the same letter is typed twice quickly	test react_aria_the_same_letter_cycles_and_passes_disabled_options
+RAC	Select.test.js	Select > typeahead	should wrap if typeahead is not found after the current key	test react_aria_the_same_letter_cycles_and_passes_disabled_options
+RAC	Select.test.js	Select > typeahead	searches the next item that starts with the same letter, not the next item that starts with the same letter twice	test react_aria_the_same_letter_cycles_and_passes_disabled_options
+RAC	Select.test.js	Select	should support autoFocus	test react_spectrum_focus_can_be_asked_for
+RAC	Select.test.js	Select	should show the focus ring on the trigger when clicking the label	test react_spectrum_focus_can_be_asked_for
+RAC	Select.test.js	Select	should clear contexts inside popover	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+RAC	Select.test.js	Select	shouldn't allow the user to open the select if there are no items	test a_disabled_or_empty_select_never_opens
+RAC	Select.test.js	Select	should support form prop	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+RAC	Select.test.js	Select	should not submit if required and selectedKey is null	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+RAC	Select.test.js	Select	should support multiple selection	test react_aria_multiple_selection_stays_open_and_joins_the_labels
+RAC	Select.test.js	Select	should support deselection if multiple selection is enabled	test react_aria_multiple_selection_stays_open_and_joins_the_labels
+RAC	Select.test.js	Select > range selection in multiple selection mode	should select a range with shift+click	test react_aria_shift_extends_a_range
+RAC	Select.test.js	Select > range selection in multiple selection mode	should extend the selection with shift+ArrowDown	test react_aria_shift_extends_a_range
+RAC	Select.test.js	Select	should support multiple selection form integration with many items	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+RAC	Select.test.js	Select	should support controlled multi-selection	test base_ui_a_value_set_by_the_app_shows_at_once
+RAC	Select.test.js	Select	supports custom select value with multi-selection	test react_aria_multiple_selection_stays_open_and_joins_the_labels
+RAC	Select.test.js	Select	has a value immediately after rendering	test base_ui_a_value_set_by_the_app_shows_at_once
+RAC	Select.test.js	Select	should not throw when rendered inside a Dialog with a Text errorMessage slot	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+RAC	Select.test.js	Select	should not throw when rendered inside an alertdialog with a Text errorMessage slot	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+RA	HiddenSelect.test.tsx	<HiddenSelect />	should reset selection with $size items and name $name	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+RA	HiddenSelect.test.tsx	<HiddenSelect />	should successfully render for collection.size <= 300 and no selected key	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+RA	HiddenSelect.test.tsx	<HiddenSelect />	should successfully render for collection.size > 300 with a name and no selected key	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+RA	HiddenSelect.test.tsx	<HiddenSelect />	should have form value after initial render	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+RA	HiddenSelect.test.tsx	<HiddenSelect />	should trigger on onSelectionChange when select onchange is triggered (autofill)	n/a browser autofill
+RA	HiddenSelect.test.tsx	<HiddenSelect />	should include a non-empty placeholder option for native select markup	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+RA	HiddenSelect.test.tsx	<HiddenSelect />	should submit an empty string when no value is selected	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+RA	HiddenSelect.test.tsx	<HiddenSelect />	should always add a data attribute data-a11y-ignore="aria-hidden-focus"	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+RA	HiddenSelect.test.tsx	<HiddenSelect />	should always add a data attribute data-react-aria-prevent-focus	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+S	Picker.test.js	Picker	renders correctly	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+S	Picker.test.js	Picker > opening	can be opened on mouse down	test a_click_opens_and_a_click_chooses
+S	Picker.test.js	Picker > opening	can be opened on touch up	test touch_opens_and_chooses_with_taps
+S	Picker.test.js	Picker > opening	can be opened on Space key down	test apg_keys_on_the_closed_trigger_open_the_list
+S	Picker.test.js	Picker > opening	can be opened on Enter key down	test apg_keys_on_the_closed_trigger_open_the_list
+S	Picker.test.js	Picker > opening	can be opened on ArrowDown key down and auto focuses the first item	test apg_keys_on_the_closed_trigger_open_the_list
+S	Picker.test.js	Picker > opening	can be opened on ArrowUp key down and auto focuses the last item	test apg_keys_on_the_closed_trigger_open_the_list
+S	Picker.test.js	Picker > opening	can change item focus with arrow keys, even for item key=""	test typing_in_the_open_list_moves_and_chooses_only_with_enter
+S	Picker.test.js	Picker > opening	supports controlled open state	test base_ui_the_app_can_open_and_close_it
+S	Picker.test.js	Picker > opening	supports default open state	test base_ui_the_app_can_open_and_close_it
+S	Picker.test.js	Picker > opening	scrolls the selected item into view on menu open	test a_long_list_opens_with_the_chosen_option_in_view
+S	Picker.test.js	Picker > closing	can be closed by clicking on the button	test a_press_on_the_open_trigger_closes_and_one_outside_too
+S	Picker.test.js	Picker > closing	can be closed by clicking outside	test a_press_on_the_open_trigger_closes_and_one_outside_too
+S	Picker.test.js	Picker > closing	can be closed by pressing the Escape key	test apg_select_session
+S	Picker.test.js	Picker > closing	closes on blur	test apg_tab_chooses_the_current_option_and_moves_on
+S	Picker.test.js	Picker > closing	does not close when focus is lost with no replacement, such as switching tabs	test react_spectrum_another_window_does_not_close_it
+S	Picker.test.js	Picker > closing	does not shift focus when tabbing	differs Tab chooses the current option and moves on (APG)
+S	Picker.test.js	Picker > closing	should have a hidden dismiss button for screen readers	test a_screen_reader_can_open_choose_and_close
+S	Picker.test.js	Picker > closing	does not close in controlled open state	n/a cancelled or controlled events: the app owns the choice and `open`, and is told afterwards
+S	Picker.test.js	Picker > closing	closes in default open state	test base_ui_the_app_can_open_and_close_it
+S	Picker.test.js	Picker > labeling	focuses on the picker when you click the label	test react_spectrum_focus_can_be_asked_for
+S	Picker.test.js	Picker > labeling	supports labeling with a visible label	test apg_the_trigger_is_a_combobox_with_its_value_and_its_list
+S	Picker.test.js	Picker > labeling	supports labeling via aria-label	test apg_the_trigger_is_a_combobox_with_its_value_and_its_list
+S	Picker.test.js	Picker > labeling	supports labeling via aria-labelledby	test apg_the_trigger_is_a_combobox_with_its_value_and_its_list
+S	Picker.test.js	Picker > labeling	supports labeling via aria-label and aria-labelledby	test apg_the_trigger_is_a_combobox_with_its_value_and_its_list
+S	Picker.test.js	Picker > labeling > isRequired	supports labeling with a visible label that includes the necessity indicator	test base_ui_what_the_app_says_about_it_is_exposed
+S	Picker.test.js	Picker > labeling > help text	supports description	test base_ui_what_the_app_says_about_it_is_exposed
+S	Picker.test.js	Picker > labeling > help text	supports error message	test base_ui_what_the_app_says_about_it_is_exposed
+S	Picker.test.js	Picker > selection	can select items on press	test a_click_opens_and_a_click_chooses
+S	Picker.test.js	Picker > selection	can select items with falsy keys	test a_click_opens_and_a_click_chooses
+S	Picker.test.js	Picker > selection	can select items with the Space key	test apg_enter_space_and_alt_up_choose_and_close
+S	Picker.test.js	Picker > selection	can select items with the Enter key	test apg_enter_space_and_alt_up_choose_and_close
+S	Picker.test.js	Picker > selection	focuses items on hover	test hovering_moves_the_current_option_but_a_resting_pointer_does_not
+S	Picker.test.js	Picker > selection	does not clear selection on escape closing the listbox	test apg_select_session
+S	Picker.test.js	Picker > selection	supports controlled selection	test base_ui_a_value_set_by_the_app_shows_at_once
+S	Picker.test.js	Picker > selection	supports default selection	test base_ui_a_value_set_by_the_app_shows_at_once
+S	Picker.test.js	Picker > selection	skips disabled items	test react_aria_the_same_letter_cycles_and_passes_disabled_options
+S	Picker.test.js	Picker > selection	supports sections and complex items	test zag_typing_cycles_in_the_order_of_the_groups
+S	Picker.test.js	Picker > selection	supports type to select	test typing_in_the_open_list_moves_and_chooses_only_with_enter
+S	Picker.test.js	Picker > selection	does not deselect when pressing an already selected item	test choosing_the_chosen_option_again_closes_and_keeps_it
+S	Picker.test.js	Picker > selection	move selection on Arrow-Left/Right	test react_aria_left_and_right_choose_on_the_closed_trigger
+S	Picker.test.js	Picker > type to select	supports focusing items by typing letters in rapid succession without opening the menu	test react_aria_typing_on_the_closed_trigger_chooses_without_opening
+S	Picker.test.js	Picker > type to select	resets the search text after a timeout	test base_ui_a_reset_or_a_return_starts_a_new_search
+S	Picker.test.js	Picker > type to select	wraps around when no items past the current one match	test react_aria_the_same_letter_cycles_and_passes_disabled_options
+S	Picker.test.js	Picker > autofill	should have a hidden select element for form autocomplete	n/a browser autofill
+S	Picker.test.js	Picker > async loading	should display a spinner while loading	test ariakit_it_opens_while_loading_and_presents_what_arrives
+S	Picker.test.js	Picker > async loading	should display a spinner inside the listbox when loading more	n/a the app sees which options are laid out in its `option` closure and loads more
+S	Picker.test.js	Picker > disabled	does not open on mouse down when isDisabled is true	test a_disabled_or_empty_select_never_opens
+S	Picker.test.js	Picker > disabled	does not open on Space key press when isDisabled is true	test a_disabled_or_empty_select_never_opens
+S	Picker.test.js	Picker > focus	supports autofocus	test react_spectrum_focus_can_be_asked_for
+S	Picker.test.js	Picker > focus	calls onBlur and onFocus for the closed Picker	n/a the response tells focus gained and lost
+S	Picker.test.js	Picker > focus	does not call blur when an item is selected	n/a the response tells focus gained and lost
+S	Picker.test.js	Picker > form	Should submit empty option by default	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+S	Picker.test.js	Picker > form	Should submit default option	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+S	Picker.test.js	Picker > form	supports form reset	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+S	Picker.test.js	Picker > form	should support form prop	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+S	Picker.test.js	Picker > form	resets to defaultSelectedKey when submitting form action	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+S	Picker.test.js	Picker > form > validation > validationBehavior=native	supports isRequired	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+S	Picker.test.js	Picker > form > validation > validationBehavior=native	supports validate function	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+S	Picker.test.js	Picker > form > validation > validationBehavior=native	supports server validation	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+S	Picker.test.js	Picker > form > validation > validationBehavior=native	supports customizing native error messages	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+S	Picker.test.js	Picker > form > validation > validationBehavior=native	clears validation on reset	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+S	Picker.test.js	Picker > form > validation > validationBehavior=aria	supports validate function	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+S	Picker.test.js	Picker > form > validation > validationBehavior=aria	supports server validation	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+S	Picker.test.js	Picker > links	supports links on items with %s	n/a options are not links
+S	Picker.test.js	Picker > links	works with RouterProvider	n/a options are not links
+S2	Picker.browser.test.tsx		selects an option via $interactionType	test a_click_opens_and_a_click_chooses
+S2	Picker.test.tsx	Picker	should only call loadMore whenever intersection is detected	n/a the app sees which options are laid out in its `option` closure and loads more
+S2	Picker.test.tsx	Picker	should properly calculate the expected row index values	n/a the app sees which options are laid out in its `option` closure and loads more
+S2	Picker.test.tsx	Picker	should support custom renderValue output	n/a the app paints the trigger, with the text and the placeholder at hand
+S2	Picker.test.tsx	Picker	should warn if the custom render value output has a interactive child	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+S2	Picker.test.tsx	Picker	should support contextual help	n/a the app paints the trigger, with the text and the placeholder at hand
+AK	select-store.test.ts		keeps select and combobox element state separate	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+AK	select-store.test.ts		a hide request on the combobox store runs the handler of the select	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+AKapp	test.ts		click on label	test react_spectrum_focus_can_be_asked_for
+AKapp	test.ts		show error on tabbing through select button	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+AKapp	test.ts		show error only on blur both the select button and the popover	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+AKapp	test.ts		submit failed	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+AKapp	test.ts		submit succeed	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
+ZagE	cascade-select.e2e.ts		accessibility	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		should have no accessibility violation	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		clicking the label should focus control	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		basic functionality	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		should toggle dropdown on trigger click	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		should show clear trigger when value is selected	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		should clear value when clear trigger is clicked	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		navigation and lists	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		should show multiple lists when navigating into parent items	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		should show item indicators for parent items	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		keyboard navigation	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		should open dropdown with Enter and navigate with arrows	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		should navigate into child list with ArrowRight	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		should navigate back to parent list with ArrowLeft	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		should close dropdown with Escape	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		should select item with Enter	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		should navigate with Home and End keys	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		should scroll highlighted items into view during keyboard navigation	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		click highlighting (default)	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		should highlight items on click for navigation	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		should not highlight on hover with click trigger	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		hover highlighting	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		should highlight parent items on hover	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		should keep keyboard highlight when content scrolls under a resting pointer	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		should collapse the path when hovering back to a parent item	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		should not highlight full path for leaf items	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		should support grace area for smooth navigation	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		selection behavior	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		should select valid continent when parent selection is allowed	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		should select country when parent selection is allowed	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		should navigate to state list without parent selection	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		should support multiple selection	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		advanced selection behavior	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		parent selection allowed	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		should allow selecting parent items and keep them highlighted	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		should clear highlighting when selecting leaf items	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		should resolve parent/child conflicts in multiple mode	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		should remove child when parent is selected in multiple mode	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		should handle multiple non-conflicting selections	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		parent selection not allowed (default)	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		should navigate through parents without selecting them	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		should only select leaf items	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		should support multiple leaf selections with toggle	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		should use most recent selection as base for navigation in multiple mode	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		close on select behavior	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		should not close when selecting parent items	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		should close when selecting leaf items	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		should respect closeOnSelect false for leaf items	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		value formatting	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		should format single selection as full path	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		should format multiple selections as comma-separated leaf names	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		should format parent selections correctly when allowed	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		edge cases	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		should handle rapid selections correctly	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		should maintain correct highlighting during complex navigation	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		should handle conflicting paths correctly in complex scenarios	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		should handle same-level selections in multiple mode	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		keyboard selection behavior	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		should select items with Enter key respecting parent selection rules	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		should allow keyboard selection of parents when enabled	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		should support keyboard multiple selection toggle	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		interaction with other features	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		should clear value and maintain consistency	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		should handle disabled items during selection attempts	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		should maintain selection state when reopening dropdown	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		should handle complex selection with hover highlighting	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		disabled and readonly states	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		should not open dropdown when disabled	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		should not open dropdown when readonly	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		focus management	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		should maintain focus within dropdown during navigation	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		disabled items	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		should visually indicate disabled items	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		should not respond to clicks on disabled items	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		should not respond to hover on disabled items when hover highlighting is enabled	differs not built: a select of nested lists
+ZagE	cascade-select.e2e.ts		should skip disabled items during keyboard navigation	differs not built: a select of nested lists
+ZagE	select-nested-dialog.e2e.ts		lazy select stacks above nested dialogs on first open and reopen	test base_ui_in_a_dialog_escape_closes_the_list_first
+ZagE	select-nested-dialog.e2e.ts		Escape closes select then child then parent and preserves exit stacking	test base_ui_in_a_dialog_escape_closes_the_list_first
+ZagE	select-nested-dialog.e2e.ts		supports typeahead and clicking an option above the child dialog	test base_ui_in_a_popover_escape_closes_the_list_first_and_a_press_outside_closes_both
+ZagE	select.e2e.ts		accessibility	n/a headings of describe blocks
+ZagE	select.e2e.ts		should have no accessibility violation	test apg_the_trigger_is_a_combobox_with_its_value_and_its_list
+ZagE	select.e2e.ts		clicking the label should focus the trigger without opening the native picker	test apg_the_trigger_is_a_combobox_with_its_value_and_its_list
+ZagE	select.e2e.ts		pointer	n/a headings of describe blocks
+ZagE	select.e2e.ts		should toggle select	test a_click_opens_and_a_click_chooses
+ZagE	select.e2e.ts		should deselect	differs choosing the chosen option again keeps it: a clear button empties it
+ZagE	select.e2e.ts		clicking clear trigger should return focus	test zag_the_clear_button_empties_it_and_keeps_the_focus
+ZagE	select.e2e.ts		should highlight on hover	test hovering_moves_the_current_option_but_a_resting_pointer_does_not
+ZagE	select.e2e.ts		open with keyboard	n/a headings of describe blocks
+ZagE	select.e2e.ts		should navigate on arrow down	test typing_in_the_open_list_moves_and_chooses_only_with_enter
+ZagE	select.e2e.ts		should navigate on arrow up	test typing_in_the_open_list_moves_and_chooses_only_with_enter
+ZagE	select.e2e.ts		should navigate on home/end	test typing_in_the_open_list_moves_and_chooses_only_with_enter
+ZagE	select.e2e.ts		should navigate on typeahead	test typing_in_the_open_list_moves_and_chooses_only_with_enter
+ZagE	select.e2e.ts		should loop through the options when loop is enabled	test zag_the_open_list_can_go_round
+ZagE	select.e2e.ts		keyboard / close	n/a headings of describe blocks
+ZagE	select.e2e.ts		should close on escape	test apg_select_session
+ZagE	select.e2e.ts		keyboard / select	n/a headings of describe blocks
+ZagE	select.e2e.ts		should select on enter	test apg_enter_space_and_alt_up_choose_and_close
+ZagE	select.e2e.ts		should select on space	test apg_enter_space_and_alt_up_choose_and_close
+ZagE	select.e2e.ts		should close on select	test react_aria_keep_open_overrides_both_ways
+ZagE	select.e2e.ts		should not close on closeOnSelect = false	test react_aria_keep_open_overrides_both_ways
+ZagE	select.e2e.ts		open / blur	n/a headings of describe blocks
+ZagE	select.e2e.ts		should close on outside click	test a_press_on_the_open_trigger_closes_and_one_outside_too
+ZagE	select.e2e.ts		should close on blur - no selection	test apg_tab_chooses_the_current_option_and_moves_on
+ZagE	select.e2e.ts		focused / open	n/a headings of describe blocks
+ZagE	select.e2e.ts		should open the select with enter key	test apg_keys_on_the_closed_trigger_open_the_list
+ZagE	select.e2e.ts		should open the select with space key	test apg_keys_on_the_closed_trigger_open_the_list
+ZagE	select.e2e.ts		should open with down arrow keys + highlight first option	test apg_keys_on_the_closed_trigger_open_the_list
+ZagE	select.e2e.ts		should open with up arrow keys + highlight last option	test apg_keys_on_the_closed_trigger_open_the_list
+ZagE	select.e2e.ts		closed state + keyboard selection	n/a headings of describe blocks
+ZagE	select.e2e.ts		should select last option on arrow left	differs with nothing chosen Left chooses the first option too (React Aria)
+ZagE	select.e2e.ts		should select first option on arrow right	test react_aria_left_and_right_choose_on_the_closed_trigger
+ZagE	select.e2e.ts		should select next options on arrow right	test react_aria_left_and_right_choose_on_the_closed_trigger
+ZagE	select.e2e.ts		should select with typeahead	test react_aria_typing_on_the_closed_trigger_chooses_without_opening
+ZagE	select.e2e.ts		should cycle selected value with typeahead	test react_aria_the_same_letter_cycles_and_passes_disabled_options
+ZagE	select.e2e.ts		hidden select / autofill	n/a headings of describe blocks
+ZagE	select.e2e.ts		should sync value when hidden select changes externally (e.g. autofill)	n/a browser autofill
+ZagE	select.e2e.ts		multiple	n/a headings of describe blocks
+ZagE	select.e2e.ts		should select multiple items	test react_aria_multiple_selection_stays_open_and_joins_the_labels
+ZagE	select.e2e.ts		compositions	n/a headings of describe blocks
+ZagE	select.e2e.ts		controlled-ignore should keep selectedItems aligned with controlled value	test base_ui_a_value_set_by_the_app_shows_at_once
+ZagE	select.e2e.ts		external value change should keep item selection in sync	test base_ui_a_value_set_by_the_app_shows_at_once
+ZagE	select.e2e.ts		select / scroll under resting cursor	n/a headings of describe blocks
+ZagE	select.e2e.ts		on end key, keep highlight when scroll moves content under the cursor	test hovering_moves_the_current_option_but_a_resting_pointer_does_not
+ZagE	select.e2e.ts		after keyboard scroll, hover still moves the highlight	test hovering_moves_the_current_option_but_a_resting_pointer_does_not
+ZagE	select.e2e.ts		select / grouped	n/a headings of describe blocks
+ZagE	select.e2e.ts		should have no accessibility violation	test apg_the_trigger_is_a_combobox_with_its_value_and_its_list
+ZagE	select.e2e.ts		should navigate in grouped order	test zag_typing_cycles_in_the_order_of_the_groups
+ZagE	select.e2e.ts		should cycle typeahead matches in grouped order	test zag_typing_cycles_in_the_order_of_the_groups
+ZagE	select.e2e.ts		should cycle selected value with typeahead in grouped order	test zag_typing_cycles_in_the_order_of_the_groups

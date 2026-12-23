@@ -12,6 +12,7 @@ use bisque_ui::{Button, Collection, Combobox, ComboboxLook, Dialog, Item, Select
 use egui::accesskit::Role;
 use egui::{Event, ImeEvent, Key, Modifiers, PointerButton, Pos2, Rect, Ui};
 use egui_kittest::kittest::NodeT;
+use egui_kittest::kittest::Queryable;
 use egui_kittest::Harness;
 
 const CITIES: [&str; 6] = ["Berlin", "Lisbon", "London", "Madrid", "Oslo", "Paris"];
@@ -260,6 +261,16 @@ fn base_ui_reordered_results_highlight_the_best_match_not_the_old_first() {
     assert_eq!(s(&mut u).highlighted, Some(4));
     u.key(Key::Enter);
     assert_eq!(s(&mut u).one, Some(4));
+}
+
+#[test]
+fn ariakit_a_long_list_opens_with_the_choice_in_the_middle() {
+    let mut u = user(|s| (s.from, s.results, s.one) = (From::Fixed, (0..100).map(|i| Item::new(i, format!("Row {i}"))).collect(), Some(50)));
+    enter(&mut u);
+    u.key(Key::ArrowDown);
+    let list = u.get_by_role(Role::ListBox).rect();
+    let row = u.rect("Row 50");
+    assert!((row.center().y - list.center().y).abs() <= row.height() / 2.0, "{row} in {list}");
 }
 
 #[test]

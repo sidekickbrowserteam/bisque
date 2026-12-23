@@ -103,6 +103,8 @@ One Tab stop: the list. It enters on the selected option (single selection), els
 | Closed: Up, Alt+Up | Open on the chosen option, else the last. |
 | Closed: Home / End | Open on the first / last option. |
 | Closed: typing | Choose the next option starting with the text, without opening (single selection only). |
+| Closed: Left / Right | Choose the option before / after (single selection only; the first when nothing is chosen). In a toolbar they are the toolbar's. |
+| Closed: Delete, Backspace | Empty it, with `clear_button` and something to clear. |
 | Open: arrows, Home, End, Page Down / Up, typing | As Listbox: move, choosing nothing. |
 | Open: Enter, Space | Choose and close; with multiple selection toggle and stay open. |
 | Open: Alt+Up | As Enter. |

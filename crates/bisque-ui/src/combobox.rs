@@ -861,6 +861,7 @@ where
             let moved = matches!((at, std::mem::replace(&mut mem.highlight_at, at)), (Some((k, at)), Some((k0, at0))) if k == k0 && at != at0);
             let follow = m.highlighted().cloned().filter(|_| moved);
             let scroll_to = scroll_to.or(reveal).or(follow);
+            let opening = mem.popup_rect.is_none();
             crate::hold_scroll(&ctx, &mut mem.hold, scroll_to.is_some() || edited);
             let option_height = look.option_height(ui);
             let visible = m.visible().to_vec();
@@ -930,7 +931,10 @@ where
                     let row = rows.row_of(at);
                     let (top, bottom) = ((row - usize::from(rows.heading_above(at))) as f32 * option_height, (row + 1) as f32 * option_height);
                     let current = scroll_offset;
-                    let target = if top < current {
+                    let target = if opening {
+                        // With what is around it in view, as far as the list goes.
+                        ((top + bottom - content_height) / 2.0).min(rows.count as f32 * option_height - content_height).max(0.0)
+                    } else if top < current {
                         top
                     } else if bottom > current + content_height {
                         bottom - content_height
@@ -1220,7 +1224,11 @@ where
 
 /// The items of what is chosen: in the list's order, or if the list is the app's answer to a search,
 /// as remembered (`seen`), in the order they came up.
-fn chosen_items<'a, K: Clone + Eq + Hash>(all: &'a Collection<K>, chosen: &'a Selection<K>, seen: Option<&'a [Item<K>]>) -> impl Iterator<Item = &'a Item<K>> {
+pub(crate) fn chosen_items<'a, K: Clone + Eq + Hash>(
+    all: &'a Collection<K>,
+    chosen: &'a Selection<K>,
+    seen: Option<&'a [Item<K>]>,
+) -> impl Iterator<Item = &'a Item<K>> {
     let listed = seen.is_none().then(|| chosen.keys_in_order(all, &MULTIPLE).filter_map(|k| all.item(k)));
     // Not those removed since they were remembered.
     let seen = seen.unwrap_or(&[]).iter().filter(|i| chosen.is_selected(all, &MULTIPLE, &i.key));
