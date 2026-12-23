@@ -162,6 +162,8 @@ pub(crate) fn end_item(ctx: &Context, entry: Entry) {
     if let Some(id) = heal {
         if ctx.memory(|m| m.focused()).is_none() {
             ctx.memory_mut(|m| m.request_focus(id));
+            // Until it was drawn with the focus, egui takes the arrow keys for its own.
+            ctx.request_repaint();
         }
     }
 }

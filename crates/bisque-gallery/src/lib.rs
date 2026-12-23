@@ -1339,6 +1339,29 @@ impl Gallery {
                 );
                 ui.label(RichText::new(format!("Sorted by {}", self.sort)).weak());
             });
+            card(
+                ui,
+                "Longer than the window",
+                "It is as high as the room beside its button and scrolls; the keys, typing and the wheel reach every item.",
+                |ui| {
+                    MenuButton::new("Time zone").show(
+                        ui,
+                        |ui, st| menu_trigger_look(ui, st, "Time zone"),
+                        |ui, m| {
+                            menu_frame(ui, |ui| {
+                                for hour in -12..=14 {
+                                    for half in ["00", "30"] {
+                                        let label = format!("UTC{hour:+03}:{half}");
+                                        if m.item(ui, label.as_str(), false, |ui, st| menu_item_look(ui, st, &label, None)).chosen.is_some() {
+                                            log.push(format!("Time zone {label}"));
+                                        }
+                                    }
+                                }
+                            });
+                        },
+                    );
+                },
+            );
             card(ui, "Submenus", "Right, Enter or Space opens one on its first item; Left or Escape goes back. Resting on it opens it; head for it diagonally and the items you cross stay put.", |ui| {
                 MenuButton::new("Insert").show(
                     ui,

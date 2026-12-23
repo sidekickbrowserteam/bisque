@@ -1652,7 +1652,7 @@ file: crates/bisque-core/src/tooltip.rs
 
 ## group: phase2-menu
 ## about: Phase 2 group 5 step 1: MenuButton and Menu (0020)
-## tests: -p bisque-ui -p bisque-core --test menu --test battle_menu --test every_frame --test battle_overlays --lib
+## tests: -p bisque-ui -p bisque-core --test menu --test battle_menu --test menu_changes --test every_frame --test battle_overlays --lib
 
 ### menu core: a screen reader's click opens with no item focused
 file: crates/bisque-core/src/menu.rs
@@ -6556,3 +6556,117 @@ file: crates/bisque-ui/src/select.rs
 --- new
             crate::a11y(&ctx, list, |n| {
                 if false {
+
+## group: menu-changes
+## about: Menus whose items change, longer than the window, with dialogs (0047)
+## tests: -p bisque-ui -p bisque-core --test menu_changes --lib
+
+### menu changes: the first item takes over instead of the neighbour
+file: crates/bisque-core/src/menu.rs
+--- old
+    let old = after.or_else(||
+--- new
+    let old = after.filter(|_| false).or_else(||
+
+### menu changes: the one before is not tried
+file: crates/bisque-core/src/menu.rs
+--- old
+before.iter().take(at).rev().find_map(here)
+--- new
+before.iter().take(0).rev().find_map(here)
+
+### menu changes: a disabled item takes over
+file: crates/bisque-core/src/menu.rs
+--- old
+.position(|n| n == k).filter(|&i| !disabled(i));
+--- new
+.position(|n| n == k);
+
+### menu changes: focus is lost when the current item goes
+file: crates/bisque-ui/src/menu.rs
+--- old
+            keep_focus(ctx, m, &prev, &entries, child_open, spec.trigger.map(|t| t.id));
+--- new
+            let _ = (&prev, child_open);
+
+### menu changes: an item that had the focus for one frame is not known
+file: crates/bisque-ui/src/menu.rs
+--- old
+            m.current = Some(prev[at].focus);
+--- new
+            let _ = at;
+
+### menu changes: focus that went elsewhere is pulled back
+file: crates/bisque-ui/src/menu.rs
+--- old
+    if usable && child_open {
+        m.away = 0;
+--- new
+    if usable {
+        ctx.memory_mut(|mm| mm.request_focus(current));
+
+### menu changes: an emptied menu leaves the focus nowhere
+file: crates/bisque-ui/src/menu.rs
+--- old
+        if let Some(to) = m.current.or(home) {
+--- new
+        if let Some(to) = m.current {
+
+### menu changes: what comes after it was emptied gets no focus
+file: crates/bisque-ui/src/menu.rs
+--- old
+        if m.current.is_none() {
+            m.pending = Some(FocusStrategy::First);
+        }
+--- new
+
+### menu changes: opened while loading it forgets to focus what arrives
+file: crates/bisque-ui/src/menu.rs
+--- old
+            } else if strategy == FocusStrategy::None {
+--- new
+            } else {
+
+### menu changes: a long menu runs out of the window
+file: crates/bisque-ui/src/menu.rs
+--- old
+        let limit = if ui.is_sizing_pass() { f32::INFINITY } else { height };
+--- new
+        let limit = if height > 0.0 { f32::INFINITY } else { height };
+
+### menu changes: a long menu covers its button
+file: crates/bisque-ui/src/menu.rs
+--- old
+        height = placed.available_height.unwrap_or(height);
+        overlay = overlay.placed(crate::position::from_core(placed.rect()).min, placed.placement.side);
+--- new
+        let _ = placed;
+
+### menu changes: a menu that grows is cut for a frame, which closes its submenu
+file: crates/bisque-ui/src/menu.rs
+--- old
+        height = placed.available_height.unwrap_or(height);
+--- new
+        height = placed.rect().height;
+
+### menu changes: controls of a popup shown from a menu are its items
+file: crates/bisque-ui/src/overlay.rs
+--- old
+        crate::rove::suspend(ctx);
+--- new
+        crate::rove::push_focused_only(ctx, id, bisque_core::roving::Orientation::Vertical);
+
+### menu changes: an arrow right after the current item moved leaves the menu
+file: crates/bisque-ui/src/rove.rs
+--- old
+            // Until it was drawn with the focus, egui takes the arrow keys for its own.
+            ctx.request_repaint();
+--- new
+
+### menu changes: an arrow right after another item took over leaves the menu
+file: crates/bisque-ui/src/menu.rs
+--- old
+    ctx.memory_mut(|mm| mm.request_focus(id));
+    ctx.request_repaint();
+--- new
+    ctx.memory_mut(|mm| mm.request_focus(id));

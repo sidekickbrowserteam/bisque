@@ -200,6 +200,7 @@ With `Select::search` (Base UI's Combobox with its input in the popup):
 | Escape closes one level; Tab closes every menu | ✅ | SM14, MN15 |
 | Focus returns to what opened it | ✅ | MN7, SM5, AE2 |
 | Position on each item, set size on its menu | ✅ | SM16 |
+| Keyboard focus stays on an item while items change (WCAG 2.4.3, 2.4.7) and is in view in a long menu (2.4.11) | ✅ | MX1–MX7 |
 
 ## Context menu (no APG pattern: Radix, React Aria, platform conventions)
 

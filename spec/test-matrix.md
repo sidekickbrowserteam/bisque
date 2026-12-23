@@ -1486,3 +1486,23 @@ Planted bugs: group `combobox-app` (46).
 | SO17 | Random input in every combination of these: read-only never changes, every change is told, closed means closed | ours | `random_input_keeps_every_promise` |
 
 Planted bugs: group `select-states` (45).
+
+## Menus: items that change, long menus, dialogs (0047)
+
+`tests/menu_changes.rs`; ledger `spec/ported/menu.tsv`.
+
+| ID | Requirement | Source | Test |
+|---|---|---|---|
+| MX1 | Focus stays on its item while others come, go, move and change | Ariakit | `ariakit_focus_stays_on_its_item_when_others_come_go_and_change` |
+| MX2 | The current item goes or is disabled: its neighbour takes over; focus elsewhere is left alone | Ariakit (which takes the first) | `ariakit_when_the_focused_item_goes_or_is_disabled_another_takes_the_focus`, `an_item_that_just_got_the_focus_can_go_or_be_disabled_at_once`, `the_keys_work_at_once_after_the_current_item_moved_or_was_replaced`, `focus_that_went_elsewhere_is_not_pulled_back` |
+| MX3 | Loading or empty: the first item that comes gets the focus; Escape and Tab leave | Ariakit, Base UI | `ariakit_the_first_item_that_arrives_gets_the_focus`, `an_empty_menu_can_be_left` |
+| MX4 | The same in submenus and context menus | Ariakit | `ariakit_a_submenu_keeps_the_focus_when_its_parent_changes`, `a_context_menu_whose_items_change_keeps_a_focus_too` |
+| MX5 | Longer than the window: every item is reached and seen by keys, typing and the wheel | Zag | `zag_every_item_of_a_long_menu_can_be_reached_and_seen`, `a_long_menu_scrolls_with_the_wheel`, `a_menu_longer_than_the_window_reaches_its_last_item` |
+| MX6 | As high as the room, never over its button; context menus fit; submenus open far down | Zag, Floating UI | `zag_a_long_menu_is_as_high_as_the_room_beside_its_button`, `a_long_menu_without_room_beside_its_button_does_not_cover_it`, `a_long_context_menu_fits_the_window`, `a_submenu_far_down_a_long_menu_opens_beside_its_item`, `a_menu_that_grows_past_the_room_starts_to_scroll_with_its_item_in_view`, `a_short_menu_does_not_scroll` |
+| MX7 | Scrolling moves no highlight, no page; the pointer scrolls nothing into view | Zag, Ariakit | `zag_scrolling_by_key_under_a_resting_pointer_keeps_the_keys_item`, `the_page_below_stays_where_it_is_while_a_menu_scrolls`, `ariakit_hovering_a_partly_visible_item_does_not_scroll_the_menu`, `ariakit_choosing_or_leaving_with_the_pointer_does_not_scroll_the_page` |
+| MX8 | A dialog opened by an item (key, click, drag, screen reader) gets the focus and gives it back; the button may go | Base UI, Ariakit | `ariakit_a_dialog_opened_by_an_item_takes_the_focus_and_gives_it_back`, `base_ui_an_alert_dialog_opened_by_a_screen_reader_gives_the_focus_back`, `base_ui_a_dialog_keeps_the_focus_when_the_menus_button_goes` |
+| MX9 | A dialog inside an open menu: Tab goes round in it, back to its item | Base UI, React Aria | `base_ui_a_dialog_inside_an_open_menu_holds_the_focus_and_gives_it_back_to_its_item`, `a_press_outside_a_dialog_inside_a_menu_closes_the_dialog_only`, `a_popups_controls_are_not_items_of_the_toolbar_it_is_shown_from` |
+| MX10 | A menu in a dialog closes before the dialog | Ariakit | `ariakit_a_menu_in_a_dialog_closes_before_the_dialog` |
+| MX11 | Random changes and keys: an open menu with an item to use always has the focus on one | ours | `random_changes_never_lose_the_focus` |
+
+Planted bugs: group `menu-changes` (15).

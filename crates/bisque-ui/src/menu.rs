@@ -158,6 +158,15 @@ struct Mem {
     child_open: bool,
     /// A context menu's anchor.
     anchor: Option<Rect>,
+    /// The item that has the focus, or whose submenu has it.
+    current: Option<Id>,
+    /// Frames the focus has been outside this menu and its submenus.
+    away: u8,
+    /// The size of all its items, in view or not.
+    natural: Option<Vec2>,
+    /// A key moved the focus last frame, and what is left of a wheel turn is held back.
+    moved: bool,
+    hold: bool,
 }
 
 impl Mem {
@@ -221,6 +230,16 @@ fn run_menu<R>(ctx: &Context, id: Id, m: &mut Mem, open: &mut bool, spec: Spec<'
         overlay = overlay.trigger(t);
     }
     overlay = overlay.anchor(spec.anchor, spec.placement, spec.gap);
+    // Longer than the room at its side: it is as high as that, and scrolls.
+    let mut height = crate::position::room(ctx).y;
+    if let Some(natural) = m.natural {
+        let mut config = bisque_core::position::Config::popup(spec.placement, crate::position::boundary(ctx), spec.gap).fit(false, true);
+        config.rtl = rtl;
+        let placed = crate::position::place(spec.anchor, natural, &config);
+        height = placed.available_height.unwrap_or(height);
+        overlay = overlay.placed(crate::position::from_core(placed.rect()).min, placed.placement.side);
+    }
+    crate::hold_scroll(ctx, &mut m.hold, std::mem::take(&mut m.moved));
     let mut side = None;
     let mut traversing = false;
     let mut child_open = false;
@@ -238,13 +257,18 @@ fn run_menu<R>(ctx: &Context, id: Id, m: &mut Mem, open: &mut bool, spec: Spec<'
         let now = ctx.input(|i| i.time);
         let prev = rove::previous(ctx, scope);
         let focus_in_menu = rove::focused_in(ctx, &prev);
+        if let Some(at) = focus_in_menu {
+            // Noted before the items are drawn: egui drops the focus of one that is disabled now.
+            m.current = Some(prev[at].focus);
+        }
         let typing_from = focus_in_menu.map(Some).or(spec.home_focused.then_some(None));
 
         // Typeahead first: Space in a search must not choose the item.
         if let Some(from) = typing_from {
             if let Some(target) = typeahead(ctx, &mut m.typeahead, now, from, &prev, &m.labels) {
-                ctx.memory_mut(|mm| mm.request_focus(prev[target].focus));
+                focus(ctx, prev[target].focus);
                 m.pending = None;
+                m.moved = true;
             }
         }
 
@@ -262,7 +286,12 @@ fn run_menu<R>(ctx: &Context, id: Id, m: &mut Mem, open: &mut bool, spec: Spec<'
             traversing: false,
             child_open: false,
         };
-        let r = menu(ui, &mut parts);
+        let limit = if ui.is_sizing_pass() { f32::INFINITY } else { height };
+        // Its own height: egui would shrink it to what is left of the window here.
+        let area = egui::ScrollArea::vertical().id_salt("bisque::menu-rows").max_height(limit).min_scrolled_height(limit);
+        let shown = area.show(ui, |ui| menu(ui, &mut parts));
+        m.natural = Some(shown.content_size);
+        let r = shown.inner;
         crate::a11y(ctx, ui.unique_id(), |n| n.set_size_of_set(parts.index));
         let entries = rove::pop(ctx);
         close = parts.close;
@@ -276,15 +305,23 @@ fn run_menu<R>(ctx: &Context, id: Id, m: &mut Mem, open: &mut bool, spec: Spec<'
         }
         let rover = Roving { orientation: Orientation::Vertical, wrap: if spec.wrap { Wrap::Wrap } else { Wrap::Stop }, direction: crate::locale(ctx).dir() };
         if let Some(t) = rove::navigate(ctx, &entries, rover) {
-            ctx.memory_mut(|mm| mm.request_focus(entries[t].focus));
+            focus(ctx, entries[t].focus);
             m.pending = None;
+            m.moved = true;
         }
-        // Focus the first or last item once they exist (the first frame only sizes the menu).
+        if ui.is_visible() {
+            keep_focus(ctx, m, &prev, &entries, child_open, spec.trigger.map(|t| t.id));
+        }
+        // Focus the first or last item once they exist (the first frame only sizes the menu), and
+        // while there is none to use, when the first one comes.
         if let Some(strategy) = m.pending.filter(|_| ui.is_visible() && !entries.is_empty()) {
             if let Some(t) = strategy.target(entries.len(), |i| entries[i].disabled) {
-                ctx.memory_mut(|mm| mm.request_focus(entries[t].focus));
+                focus(ctx, entries[t].focus);
+                m.pending = None;
+                m.moved = true;
+            } else if strategy == FocusStrategy::None {
+                m.pending = None;
             }
-            m.pending = None;
         }
         if !m.wraps && ui.min_rect().width() > room + 0.5 {
             m.wraps = true;
@@ -299,6 +336,52 @@ fn run_menu<R>(ctx: &Context, id: Id, m: &mut Mem, open: &mut bool, spec: Spec<'
     m.rect = out.rect;
     m.layer = Some(out.layer);
     Ran { out, close, back }
+}
+
+/// The menu keeps the focus while its items come, go and change: when the current one goes or is
+/// disabled its neighbour takes over, and without any to use, focus is back `home` until one comes.
+fn keep_focus(ctx: &Context, m: &mut Mem, before: &[rove::Entry], now: &[rove::Entry], child_open: bool, home: Option<Id>) {
+    let focused = ctx.memory(|mm| mm.focused());
+    if let Some(at) = rove::focused_in(ctx, now).filter(|&i| !now[i].disabled) {
+        (m.current, m.away) = (Some(now[at].focus), 0);
+        return;
+    }
+    let Some(current) = m.current else { return };
+    let usable = now.iter().any(|e| e.focus == current && !e.disabled);
+    if usable && child_open {
+        m.away = 0;
+        return;
+    }
+    if focused.is_some_and(|f| f != current) {
+        // Gone elsewhere; or what had it, in a submenu, just went: egui drops it next frame.
+        m.away += 1;
+        if m.away > 1 {
+            m.current = None;
+            return;
+        }
+    }
+    if !usable {
+        let ids = |entries: &[rove::Entry]| entries.iter().map(|e| e.focus).collect::<Vec<_>>();
+        let at = before.iter().position(|e| e.focus == current).unwrap_or(0);
+        m.current = menu::successor(&ids(before), at, &ids(now), |i| now[i].disabled).map(|i| now[i].focus);
+        ctx.request_repaint();
+    }
+    if focused.is_none_or(|f| f == current) {
+        if m.current.is_none() {
+            m.pending = Some(FocusStrategy::First);
+        }
+        if let Some(to) = m.current.or(home) {
+            focus(ctx, to);
+            m.moved = true;
+        }
+    }
+}
+
+/// Move the focus to `id`, and draw once more: until an item was drawn with the focus, egui takes
+/// the arrow keys for its own.
+fn focus(ctx: &Context, id: Id) {
+    ctx.memory_mut(|mm| mm.request_focus(id));
+    ctx.request_repaint();
 }
 
 /// How a menu's trigger was activated, other than by a mouse press (which acts on the way down):

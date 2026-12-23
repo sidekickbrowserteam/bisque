@@ -425,6 +425,22 @@ fn a_select_is_cleared_and_shows_what_the_app_finds() {
 }
 
 #[test]
+fn a_menu_longer_than_the_window_reaches_its_last_item() {
+    let mut u = user();
+    go(&mut u, Page::Menus);
+    u.tab_to("Time zone");
+    u.key(Key::ArrowUp);
+    u.frames(30);
+    assert_eq!(u.focused().as_deref(), Some("UTC+14:30"));
+    let (item, menu) = (u.rect("UTC+14:30"), u.get_by_role(Role::Menu).rect());
+    assert!(menu.expand(1.0).contains_rect(item), "{item} in {menu}");
+    u.key(Key::Home);
+    assert_eq!(u.focused().as_deref(), Some("UTC-12:00"));
+    u.key(Key::Escape);
+    assert_eq!(u.focused().as_deref(), Some("Time zone"));
+}
+
+#[test]
 fn the_menus_page_opens_and_chooses() {
     let mut u = user();
     go(&mut u, Page::Menus);

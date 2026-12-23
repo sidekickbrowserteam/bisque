@@ -72,6 +72,8 @@ pub struct Overlay<'a> {
     role: Role,
     label: Option<String>,
     place: Place,
+    /// Where its anchor puts it, already worked out from more than its size.
+    placed: Option<(Pos2, Side)>,
     trigger: Option<(Id, Rect)>,
     /// The trigger is scrolled out of view.
     trigger_hidden: bool,
@@ -94,6 +96,7 @@ impl<'a> Overlay<'a> {
             role: Role::Dialog,
             label: None,
             place: Place::Centered,
+            placed: None,
             trigger: None,
             trigger_hidden: false,
             animation: 0.0,
@@ -142,6 +145,12 @@ impl<'a> Overlay<'a> {
     /// Anchor it to `anchor` on `placement` with a `gap` (flips and shifts to stay on screen).
     pub fn anchor(mut self, anchor: Rect, placement: Placement, gap: f32) -> Self {
         self.place = Place::Anchored { anchor, placement, gap };
+        self
+    }
+
+    /// Where an anchored one goes, worked out by the caller (whose content is longer than what shows).
+    pub(crate) fn placed(mut self, pos: Pos2, side: Side) -> Self {
+        self.placed = Some((pos, side));
         self
     }
 
@@ -199,8 +208,23 @@ impl<'a> Overlay<'a> {
 
     /// Show it (call every frame, open or not, so it can animate out and give focus back).
     pub fn show<R>(self, ctx: &Context, content: impl FnOnce(&mut Ui, &OverlayState) -> R) -> OverlayOutput<R> {
-        let Self { id, open, layer: config, focus, role, label, place, trigger, trigger_hidden, animation, initial_focus, final_focus, description, prevent } =
-            self;
+        let Self {
+            id,
+            open,
+            layer: config,
+            focus,
+            role,
+            label,
+            place,
+            placed,
+            trigger,
+            trigger_hidden,
+            animation,
+            initial_focus,
+            final_focus,
+            description,
+            prevent,
+        } = self;
         let vetoed = |reason| prevent.as_ref().is_some_and(|p| p(reason));
         let host = host::host(ctx);
         let layer = LayerId::new(Order::Foreground, id);
@@ -390,6 +414,7 @@ impl<'a> Overlay<'a> {
         let (pos, side) = match place {
             Place::Centered => (screen.center() - size / 2.0, None),
             Place::At(p) => (p, None),
+            Place::Anchored { .. } if placed.is_some() => placed.map_or((screen.min, None), |(p, side)| (p, Some(side))),
             Place::Anchored { anchor, placement, gap } => {
                 let mut config = Config::popup(placement, crate::position::boundary(ctx), gap);
                 // "Start" is the right edge in right-to-left layouts.
@@ -402,6 +427,8 @@ impl<'a> Overlay<'a> {
 
         // Children find their parent while this content runs.
         lock(&host).showing.push(id);
+        // Its controls are its own, not items of the menu or toolbar it is shown from.
+        crate::rove::suspend(ctx);
         let parent_layer = {
             let h = lock(&host);
             h.recs.get(&id).and_then(|r| r.parent).and_then(|p| h.recs.get(&p)).map(|r| r.layer)
@@ -439,6 +466,7 @@ impl<'a> Overlay<'a> {
             })
             .inner
         });
+        crate::rove::resume(ctx);
         {
             let mut h = lock(&host);
             if h.showing.last() == Some(&id) {
