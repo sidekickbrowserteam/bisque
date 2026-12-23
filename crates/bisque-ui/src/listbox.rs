@@ -268,7 +268,7 @@ where
             for (n, section) in items.sections().iter().enumerate() {
                 group(ui, env, n, |ui| {
                     if !section.title.is_empty() {
-                        draw_heading(ui, env, n, &section.title, heading);
+                        draw_heading(ui, env, n, &section.title, false, heading);
                     }
                     for at in section.range.clone() {
                         option(ui, env, &mut pass, at, None, &mut content);
@@ -340,7 +340,7 @@ where
                         for (row, rect) in list {
                             match row {
                                 Row::Heading(n) => {
-                                    ui.scope_builder(UiBuilder::new().max_rect(rect), |ui| draw_heading(ui, env, n, &items.sections()[n].title, heading));
+                                    ui.scope_builder(UiBuilder::new().max_rect(rect), |ui| draw_heading(ui, env, n, &items.sections()[n].title, true, heading));
                                 }
                                 Row::Option(at) => option(ui, env, &mut pass, at, Some(rect), &mut content),
                             }
@@ -737,13 +737,18 @@ pub(crate) fn named_group(ui: &mut Ui, id: Id, title: &str, add: impl FnOnce(&mu
     crate::a11y(&ctx, id, |node| node.set_bounds(crate::bounds(rect)));
 }
 
-/// A heading is drawn for the eye only: the group's name says it to a screen reader.
-fn draw_heading<K: Eq + Hash>(ui: &mut Ui, env: &Env<'_, K>, n: usize, title: &str, heading: &mut Option<Heading<'_>>) {
+/// A heading is drawn for the eye only: the group's name says it to a screen reader. `in_row`: it
+/// has a whole row, and by default stands at its end, next to its own options.
+fn draw_heading<K: Eq + Hash>(ui: &mut Ui, env: &Env<'_, K>, n: usize, title: &str, in_row: bool, heading: &mut Option<Heading<'_>>) {
     let id = env.id.with(("bisque::heading", n));
     ui.scope_builder(UiBuilder::new().scope_id(id).sense(Sense::hover()), |ui| {
         crate::a11y(&env.ctx, id, |node| node.set_hidden());
         match heading {
             Some(draw) => draw(ui, title),
+            None if in_row => {
+                let side = ui.layout().horizontal_align();
+                ui.with_layout(egui::Layout::bottom_up(side), |ui| ui.weak(title));
+            }
             None => drop(ui.weak(title)),
         }
     });

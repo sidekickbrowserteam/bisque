@@ -508,10 +508,101 @@ fn lists_keep_their_height_wherever_they_are() {
                     "Files" | "Folder" | "Print" if page == Page::Grids => 28.0 * 7.0,
                     "Big grid" => 28.0 + 196.0,
                     "Rows" | "Big tree" => 196.0,
-                    _ => 100.0,
+                    // At least three rows.
+                    _ => 84.0,
                 };
                 assert!(rect.height() >= expected - 0.5, "{width}x{height} {page:?} {name}: {} high, not {expected}", rect.height());
             }
         }
+    }
+}
+
+/// Hovering and focusing a control changes how it looks, never where anything is.
+#[test]
+fn nothing_moves_when_a_control_is_hovered_or_focused() {
+    let mut moved = Vec::new();
+    for page in Page::ALL {
+        // High enough that nothing scrolls into view.
+        let h = Harness::builder().with_size(egui::vec2(1180.0, 2400.0)).with_step_dt(0.05).build_ui_state(|ui, g: &mut Gallery| g.ui(ui), Gallery::default());
+        bisque_ui::install(&h.ctx);
+        let mut u = User::new(h);
+        u.settle();
+        go(&mut u, page);
+        let places = |u: &User<'_, Gallery>| {
+            let nodes = u.query_all_by(|n| n.label().is_some() && n.role() != Role::Label);
+            let place = |b: egui::accesskit::Rect| egui::Rect::from_min_max(egui::pos2(b.x0 as f32, b.y0 as f32), egui::pos2(b.x1 as f32, b.y1 as f32));
+            nodes
+                .filter_map(|n| {
+                    n.accesskit_node().bounding_box().map(|b| ((n.accesskit_node().id(), n.accesskit_node().label().unwrap_or_default()), place(b)))
+                })
+                .collect::<std::collections::HashMap<_, _>>()
+        };
+        let before = places(&u);
+        // There Tab scrolls to the control, so only sizes have to stay.
+        let scrolls = page == Page::ScrollAreas;
+        let mut compare = |u: &User<'_, Gallery>, what: String| {
+            for (key, now) in places(u) {
+                if let Some(was) = before.get(&key).filter(|was| (!scrolls && (was.min - now.min).length() > 0.1) || (was.size() - now.size()).length() > 0.1) {
+                    moved.push(format!("{page:?}, {what}: {:?} {was:?} -> {now:?}", key.1));
+                }
+            }
+        };
+        for _ in 0..before.len().min(60) {
+            u.tab();
+            let focused = u.focused();
+            compare(&u, format!("focus on {focused:?}"));
+        }
+        let mut u2 = u;
+        for ((_, name), rect) in before.iter().filter(|(_, r)| r.height() < 60.0) {
+            u2.hover_at(rect.center());
+            compare(&u2, format!("hover on {name:?}"));
+        }
+    }
+    assert!(moved.is_empty(), "{} moves:\n{}", moved.len(), moved.iter().take(40).cloned().collect::<Vec<_>>().join("\n"));
+}
+
+/// A section's heading is nearer to its own options than to those before it, also by default.
+#[test]
+fn a_heading_is_nearer_to_its_own_options() {
+    fn heading_ink(ctx: &egui::Context, text: &str) -> Option<egui::Rect> {
+        fn find(shape: &egui::Shape, text: &str) -> Option<egui::Rect> {
+            match shape {
+                egui::Shape::Text(t) if t.galley.text() == text => Some(t.visual_bounding_rect()),
+                egui::Shape::Vec(v) => v.iter().find_map(|s| find(s, text)),
+                _ => None,
+            }
+        }
+        let layers: Vec<egui::LayerId> = ctx.memory(|m| m.layer_ids().collect());
+        ctx.graphics(|g| layers.iter().filter_map(|l| g.get(*l)).flat_map(|l| l.all_entries()).find_map(|s| find(&s.shape, text)))
+    }
+    for page in [Page::ListBox, Page::Select, Page::Combobox] {
+        let seen = std::rc::Rc::new(std::cell::Cell::new(None));
+        let out = seen.clone();
+        let scene = move |ui: &mut egui::Ui, g: &mut Gallery| {
+            g.ui(ui);
+            out.set(heading_ink(ui.ctx(), "Vegetables"));
+        };
+        let h = Harness::builder().with_size(egui::vec2(1180.0, 1400.0)).with_step_dt(0.05).build_ui_state(scene, Gallery::default());
+        bisque_ui::install(&h.ctx);
+        let mut u = User::new(h);
+        go(&mut u, page);
+        let name = match page {
+            Page::Select => "Lunch",
+            Page::Combobox => "Snack",
+            _ => "Shopping",
+        };
+        u.tab_to(name);
+        if page != Page::ListBox {
+            u.key(Key::ArrowDown);
+        }
+        u.settle();
+        let ink = seen.get().unwrap_or_else(|| panic!("{page:?}: no heading"));
+        let across = f64::from(ink.center().x);
+        let options = u.query_all_by_role(Role::ListBoxOption).filter_map(|n| n.accesskit_node().bounding_box());
+        let options: Vec<_> = options.filter(|b| b.x0 < across && across < b.x1).collect();
+        let above = options.iter().filter(|b| b.y1 <= f64::from(ink.center().y)).map(|b| f64::from(ink.top()) - b.y1).fold(f64::MAX, f64::min);
+        let below = options.iter().filter(|b| b.y0 >= f64::from(ink.center().y)).map(|b| b.y0 - f64::from(ink.bottom())).fold(f64::MAX, f64::min);
+        eprintln!("{page:?}: {above:.1} above, {below:.1} below");
+        assert!(above > below + 2.0 && below < 12.0, "{page:?}: {above} above, {below} below");
     }
 }

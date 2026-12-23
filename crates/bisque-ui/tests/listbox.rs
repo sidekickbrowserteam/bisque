@@ -811,3 +811,30 @@ fn how_it_was_pressed_is_reported() {
     let how = [PointerType::Virtual, PointerType::Touch, PointerType::Mouse, PointerType::Keyboard].map(|p| format!("changed {p:?}"));
     assert_eq!(u.state().log, how);
 }
+
+/// Without [`ListBox::heading`] a heading that has a whole row stands at the end of it, next to its
+/// own options and not to those before.
+#[test]
+fn a_default_heading_stands_next_to_its_own_options() {
+    fn ink(shape: &egui::Shape) -> Option<egui::Rect> {
+        match shape {
+            egui::Shape::Text(t) if t.galley.text() == "Roots" => Some(t.visual_bounding_rect()),
+            egui::Shape::Vec(v) => v.iter().find_map(ink),
+            _ => None,
+        }
+    }
+    let items = Collection::with_sections([("Fruit".to_owned(), vec![Item::new(0, "Apple")]), ("Roots".to_owned(), vec![Item::new(1, "Beet")])]);
+    let scene = move |ui: &mut egui::Ui, seen: &mut Option<(egui::Rect, egui::Rect)>| {
+        let area = ui.max_rect();
+        ListBox::single("Food", &items, &mut None).show_rows(ui, 40.0, 400.0, |ui, item, _| drop(ui.label(&item.label)));
+        let layer = ui.layer_id();
+        *seen = ui.ctx().graphics(|g| g.get(layer).and_then(|l| l.all_entries().find_map(|s| ink(&s.shape)))).map(|i| (i, area));
+    };
+    let mut h = Harness::builder().with_size(egui::vec2(300.0, 300.0)).build_ui_state(scene, None);
+    h.run();
+    let (ink, area) = h.state().expect("the heading is drawn");
+    // Its row is the third: heading, option, heading, option.
+    let row = egui::Rangef::new(area.top() + 80.0, area.top() + 120.0);
+    assert!(row.max - ink.bottom() < 6.0 && ink.top() - row.min > 12.0, "{ink:?} in {row:?}");
+    assert!(ink.left() < area.left() + 10.0, "at the start of the line");
+}

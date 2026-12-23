@@ -106,8 +106,9 @@ pub trait ComboboxLook<K> {
     fn option(&mut self, ui: &Ui, rect: Rect, item: &Item<K>, state: &OptionState);
     /// Paint a section's heading (default: its title, weak). It is as high as an option.
     fn heading(&mut self, ui: &Ui, rect: Rect, title: &str) {
-        let at = rect.left_center() + Vec2::new(self.text_margin().x, 0.0);
-        ui.painter().text(at, egui::Align2::LEFT_CENTER, title, egui::TextStyle::Small.resolve(ui.style()), ui.visuals().weak_text_color());
+        // Low in its row: nearer to its own options than to those before.
+        let at = rect.left_bottom() + Vec2::new(self.text_margin().x, -3.0);
+        ui.painter().text(at, egui::Align2::LEFT_BOTTOM, title, egui::TextStyle::Small.resolve(ui.style()), ui.visuals().weak_text_color());
     }
     /// Paint what shows when nothing matches; `text` is the locale's "No results." string.
     fn empty(&mut self, ui: &Ui, rect: Rect, text: &str);

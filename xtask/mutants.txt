@@ -5255,3 +5255,35 @@ file: crates/bisque-ui/src/tree.rs
 .min_scrolled_height(height);
 --- new
 .min_scrolled_height(0.0);
+
+## group: steady-look
+## about: headings near their own options, and nothing moves on hover or focus (docs/changes/0038)
+## tests: -p bisque-ui -p bisque-gallery --test listbox --test gallery
+
+### look: a default heading stands at the start of its row
+file: crates/bisque-ui/src/listbox.rs
+--- old
+None if in_row => {
+--- new
+None if false && in_row => {
+
+### look: a combobox's heading stands in the middle of its row
+file: crates/bisque-ui/src/combobox.rs
+--- old
+egui::Align2::LEFT_BOTTOM, title,
+--- new
+egui::Align2::LEFT_TOP, title,
+
+### look: a border on focus moves what comes after
+file: crates/bisque-gallery/src/lib.rs
+--- old
+(padding + usual - stroke.width.round() as i8).max(0)
+--- new
+padding
+
+### look: the cards' spacing comes through in lists
+file: crates/bisque-gallery/src/lib.rs
+--- old
+ui.spacing_mut().item_spacing.y = 0.0;
+--- new
+let _ = ui;

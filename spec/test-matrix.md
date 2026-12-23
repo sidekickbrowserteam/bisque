@@ -1307,3 +1307,12 @@ Planted bugs: group `phase2-tags` (66).
 | LH1 | A Grid, ListBox and Tree keep their height low in the window, in a flowing layout and in a small window | egui, user report | `lists_keep_their_height_wherever_they_are` |
 
 Planted bugs: group `list-heights` (3).
+
+## Steady looks (0038)
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| SL1 | Hovering or focusing a control moves nothing, on every gallery page | user report | `nothing_moves_when_a_control_is_hovered_or_focused` |
+| SL2 | A section's heading is nearer to its own options, in ListBox, Select and Combobox | user report | `a_heading_is_nearer_to_its_own_options`, `a_default_heading_stands_next_to_its_own_options` |
+
+Planted bugs: group `steady-look` (4).

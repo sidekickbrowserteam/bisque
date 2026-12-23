@@ -1345,7 +1345,7 @@ impl Gallery {
                     } else {
                         Stroke::new(1.0, v.widgets.noninteractive.bg_stroke.color)
                     };
-                    egui::Frame::new().corner_radius(8).stroke(stroke).fill(v.faint_bg_color).inner_margin(Margin::symmetric(12, 28)).show(ui, |ui| {
+                    bordered(egui::Frame::new().corner_radius(8).fill(v.faint_bg_color).inner_margin(Margin::symmetric(12, 28)), stroke, 1).show(ui, |ui| {
                         ui.set_width(ui.available_width().min(230.0));
                         ui.vertical_centered(|ui| ui.label(RichText::new("Right-click here").weak()));
                     });
@@ -1449,16 +1449,19 @@ impl Gallery {
         let count = |items: &Collection<u32>, s: &Selection<u32>| s.keys_in_order(items, &bisque_ui::core::SelectionConfig::MULTIPLE).count();
         cards(ui, |ui| {
             card(ui, "One choice", "Arrows move; Space or Enter selects; type to find. Kiwi is disabled.", |ui| {
+                rows_touch(ui);
                 if ListBox::single("Fruit", fruits, fruit).show(ui, option_row).changed.is_some() {
                     log.push(format!("Fruit: {}", fruit.as_ref().map_or("none".to_owned(), |k| name(fruits, k))));
                 }
             });
             card(ui, "Several, in sections", "Space toggles; Shift extends; Ctrl+A selects all; Escape clears.", |ui| {
-                if ListBox::multiple("Shopping", food, basket).show(ui, option_row).changed.is_some() {
+                rows_touch(ui);
+                if ListBox::multiple("Shopping", food, basket).heading(section_heading).show(ui, option_row).changed.is_some() {
                     log.push(format!("Shopping: {} selected", count(food, basket)));
                 }
             });
             card(ui, "Like a file manager", "The selection follows focus; Ctrl and Shift keep more. Enter or a double click opens.", |ui| {
+                rows_touch(ui);
                 let out = ListBox::multiple("Files", files, chosen_files).follow_focus(true).actions(true).show(ui, option_row);
                 if out.changed.is_some() {
                     log.push(format!("Files: {} selected", count(files, chosen_files)));
@@ -1468,11 +1471,13 @@ impl Gallery {
                 }
             });
             card(ui, "Ten thousand rows", "Only the rows in view are laid out.", |ui| {
+                rows_touch(ui);
                 if ListBox::single("Rows", rows, row).show_rows(ui, 28.0, 196.0, option_row).changed.is_some() {
                     log.push(format!("Rows: {}", row.as_ref().map_or("none".to_owned(), |k| name(rows, k))));
                 }
             });
             card(ui, "Disabled", "", |ui| {
+                rows_touch(ui);
                 ListBox::single("Locked list", fruits, &mut Some(1)).disabled(true).show(ui, option_row);
             });
         });
@@ -1488,6 +1493,7 @@ impl Gallery {
         };
         cards(ui, |ui| {
             card(ui, "One choice", "Right opens and goes in, Left closes and goes out, * opens all beside it. secrets.env is disabled.", |ui| {
+                rows_touch(ui);
                 let out = Tree::single("Documents", files, open, file).show(ui, tree_row);
                 toggled(log, files, &out.toggled);
                 if out.changed.is_some() {
@@ -1495,6 +1501,7 @@ impl Gallery {
                 }
             });
             card(ui, "Like a file manager", "The selection follows focus; Ctrl and Shift keep more. Enter or a double click runs the action.", |ui| {
+                rows_touch(ui);
                 let out = Tree::multiple("Folders", files, open_marked, marked).follow_focus(true).actions(true).show(ui, tree_row);
                 toggled(log, files, &out.toggled);
                 if out.changed.is_some() {
@@ -1506,6 +1513,7 @@ impl Gallery {
                 }
             });
             card(ui, "Navigation", "No selection: a press opens a folder and follows anything else.", |ui| {
+                rows_touch(ui);
                 let out = Tree::action("Contents", files, open_contents).show(ui, tree_row);
                 toggled(log, files, &out.toggled);
                 if let Some((k, _)) = out.action {
@@ -1513,6 +1521,7 @@ impl Gallery {
                 }
             });
             card(ui, "Ten thousand nodes", "Only the rows in view are laid out.", |ui| {
+                rows_touch(ui);
                 let out = Tree::single("Big tree", big, open_big, entry).show_rows(ui, 28.0, 196.0, tree_row);
                 if out.changed.is_some() {
                     log.push(format!("Big tree: {}", entry.as_ref().map_or("none".to_owned(), |k| name(big, k))));
@@ -1665,7 +1674,7 @@ impl Gallery {
                 }
             });
             card(ui, "Several, in sections", "The list stays open; Escape closes it.", |ui| {
-                let s = Select::multiple("Lunch", food, toppings).placeholder("Nothing yet").rows(28.0, 240.0).frame(popup);
+                let s = Select::multiple("Lunch", food, toppings).placeholder("Nothing yet").rows(28.0, 240.0).heading(section_heading).frame(popup);
                 if s.show(ui, select_button, option_row).changed.is_some() {
                     let n = toppings.keys_in_order(food, &bisque_ui::core::SelectionConfig::MULTIPLE).count();
                     log.push(format!("Lunch: {n} selected"));
@@ -1917,6 +1926,11 @@ fn cards(ui: &mut Ui, add: impl FnOnce(&mut Ui)) {
     });
 }
 
+/// The rows of a list have no space between them; the cards' own spacing would come through.
+fn rows_touch(ui: &mut Ui) {
+    ui.spacing_mut().item_spacing.y = 0.0;
+}
+
 const CARD_WIDTH: f32 = 270.0;
 
 fn card(ui: &mut Ui, title: &str, note: &str, add: impl FnOnce(&mut Ui)) {
@@ -1965,13 +1979,23 @@ fn face(ui: &Ui, hovered: bool, pressed: bool, focused: bool, focus_visible: boo
     if on {
         fill = ui.visuals().selection.bg_fill;
     }
-    egui::Frame::new().inner_margin(Margin::symmetric(10, 5)).corner_radius(CornerRadius::same(6)).fill(fill).stroke(wireframe::stroke(
-        ui,
-        hovered,
-        focused,
-        focus_visible,
-        disabled,
-    ))
+    let frame = egui::Frame::new().inner_margin(Margin::symmetric(10, 5)).corner_radius(CornerRadius::same(6)).fill(fill);
+    bordered(frame, wireframe::stroke(ui, hovered, focused, focus_visible, disabled), 1)
+}
+
+/// `frame` with a border that takes its room from the padding. In egui a border adds to the size, so
+/// a thicker one on focus would push everything after it aside. `usual`: its width at rest.
+fn bordered(frame: egui::Frame, stroke: Stroke, usual: i8) -> egui::Frame {
+    let less = |padding: i8| (padding + usual - stroke.width.round() as i8).max(0);
+    let m = frame.inner_margin;
+    frame.stroke(stroke).inner_margin(Margin { left: less(m.left), right: less(m.right), top: less(m.top), bottom: less(m.bottom) })
+}
+
+/// A section's heading, with more room above than below: it belongs to what follows.
+fn section_heading(ui: &mut Ui, title: &str) {
+    let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 28.0), Sense::hover());
+    let at = rect.left_bottom() + Vec2::new(12.0, -4.0);
+    ui.painter().text(at, egui::Align2::LEFT_BOTTOM, title, egui::TextStyle::Small.resolve(ui.style()), ui.visuals().weak_text_color());
 }
 
 fn text(ui: &Ui, label: &str, disabled: bool) -> RichText {
@@ -2017,7 +2041,7 @@ fn nav_look(ui: &mut Ui, st: &TabState, label: &str) {
         Color32::TRANSPARENT
     };
     let stroke = if c.focus_visible { wireframe::stroke(ui, false, true, true, false) } else { Stroke::NONE };
-    egui::Frame::new().inner_margin(Margin::symmetric(10, 6)).corner_radius(6).fill(fill).stroke(stroke).show(ui, |ui| {
+    bordered(egui::Frame::new().inner_margin(Margin::symmetric(10, 6)).corner_radius(6).fill(fill), stroke, 0).show(ui, |ui| {
         ui.set_width(170.0);
         if st.selected {
             ui.label(theme::strong(label));
@@ -2109,7 +2133,7 @@ fn bar_item_look(ui: &mut Ui, st: &MenuButtonState, label: &str) {
     let v = ui.visuals().clone();
     let fill = if st.open || st.hovered { v.widgets.hovered.weak_bg_fill } else { Color32::TRANSPARENT };
     let stroke = if st.focus_visible { wireframe::stroke(ui, false, true, true, false) } else { Stroke::NONE };
-    egui::Frame::new().inner_margin(Margin::symmetric(10, 5)).corner_radius(5).fill(fill).stroke(stroke).show(ui, |ui| {
+    bordered(egui::Frame::new().inner_margin(Margin::symmetric(10, 5)).corner_radius(5).fill(fill), stroke, 0).show(ui, |ui| {
         ui.add(egui::Label::new(text(ui, label, st.disabled)).extend());
     });
 }
@@ -2125,7 +2149,7 @@ fn menu_item_look(ui: &mut Ui, st: &MenuItemState, label: &str, shortcut: Option
     let v = ui.visuals().clone();
     let fill = if st.highlighted && !st.disabled { v.selection.bg_fill } else { Color32::TRANSPARENT };
     let stroke = if st.focus_visible { wireframe::stroke(ui, false, true, true, false) } else { Stroke::NONE };
-    egui::Frame::new().inner_margin(Margin::symmetric(8, 4)).corner_radius(3).fill(fill).stroke(stroke).show(ui, |ui| {
+    bordered(egui::Frame::new().inner_margin(Margin::symmetric(8, 4)).corner_radius(3).fill(fill), stroke, 0).show(ui, |ui| {
         ui.set_width(170.0);
         ui.horizontal(|ui| {
             if let Some(on) = st.checked {
