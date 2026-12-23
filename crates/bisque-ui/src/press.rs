@@ -35,6 +35,10 @@ pub fn hold_focus(response: &Response) {
     }
 }
 
+/// A press on a button that opened something, let go this near to it, was only a click with a shaky
+/// hand (Base UI: 5 px).
+pub(crate) const NEAR: f32 = 5.0;
+
 /// Run the press machine for `response` this frame.
 pub fn drive(response: &Response, config: PressConfig) -> PressResult {
     let ctx = &response.ctx;

@@ -178,6 +178,59 @@ fn base_ui_enter_space_arrows_and_typing_go_back_to_the_input() {
 }
 
 #[test]
+fn base_ui_a_chip_keeps_the_focus_through_shortcuts() {
+    let mut u = on_input(&[0, 1]);
+    u.key(Key::ArrowLeft);
+    for m in [Modifiers::COMMAND, Modifiers::ALT] {
+        u.chord(m, Key::C);
+        assert_eq!(chip(&u).as_deref(), Some("Banana"), "{m:?}");
+    }
+    assert_eq!((many(&u), text(&u).as_str()), (vec![0, 1], ""));
+}
+
+#[test]
+fn base_ui_backspace_removes_the_last_chip_after_coming_back_from_the_chips() {
+    let mut u = on_input(&[0, 1, 2]);
+    let at = u.get_by_role_and_label(Role::EditableComboBox, "Fruit").rect().center();
+    u.key(Key::ArrowLeft);
+    u.key(Key::ArrowLeft);
+    u.click_at(at);
+    u.key(Key::Backspace);
+    assert_eq!(many(&u), [0, 1]);
+    u.key(Key::ArrowLeft);
+    u.tab();
+    u.tab_to("Fruit");
+    u.key(Key::Backspace);
+    assert_eq!(many(&u), [0]);
+}
+
+#[test]
+fn base_ui_without_chips_left_stays_in_the_input_and_backspace_does_not_drop_a_hidden_choice() {
+    let mut u = on_input(&[]);
+    u.key(Key::ArrowLeft);
+    assert_eq!(u.focused().as_deref(), Some("Fruit"));
+    // Choices that aren't shown as chips can't be seen going (Base UI drops the last one).
+    let mut s = S { items: fruit(), many: Selection::new(), other: Selection::from_keys([1, 2]), disabled: false, rtl: false, toggled: vec![] };
+    s.items = fruit();
+    let mut u = with(s);
+    u.tab_to("Other");
+    u.key(Key::ArrowLeft);
+    u.key(Key::Backspace);
+    assert_eq!(u.focused().as_deref(), Some("Other"));
+    assert!(!u.state().other.is_empty() && u.state().other == Selection::from_keys([1, 2]));
+}
+
+#[test]
+fn ariakit_removing_a_chip_keeps_what_is_being_typed() {
+    let mut u = on_input(&[0, 1]);
+    u.type_text("che");
+    let at = u.rect("Remove Apple").center();
+    u.click_at(at);
+    assert_eq!((many(&u), text(&u).as_str()), (vec![1], "che"));
+    assert_eq!(u.focused().as_deref(), Some("Fruit"));
+}
+
+#[test]
 fn the_chips_are_no_tab_stop() {
     let mut u = user(&[0, 1]);
     u.tab_to("Before");

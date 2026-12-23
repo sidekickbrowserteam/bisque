@@ -59,6 +59,17 @@ where
         self
     }
 
+    /// Complete the text while typing, if the first suggestion starts with it (APG "list and inline
+    /// autocomplete"). The rest is selected, so typing goes on as if it weren't there; deleting
+    /// completes nothing. Turns on [`Autocomplete::inline`] and [`Autocomplete::auto_highlight`].
+    pub fn complete_typing(mut self, complete: bool) -> Self {
+        self.combobox.complete_typing = complete;
+        if complete {
+            self = self.inline(true).auto_highlight(true);
+        }
+        self
+    }
+
     /// Show only suggestions that match the text (the default). Pass `false` if `items` are already
     /// the right ones, such as the answer of a search service.
     pub fn filtered(mut self, filtered: bool) -> Self {
@@ -149,9 +160,7 @@ where
             (false, true) => Some(accesskit::AutoComplete::Inline),
             (false, false) => None,
         };
-        if !self.filtered {
-            combobox = combobox.filter(&|_, _| true);
-        }
+        combobox.given = !self.filtered;
         let (out, text) = combobox.run(ui, look);
         let chosen = out.changed.and_then(|c| Some(Change::new(c.value?, c.reason)));
         AutocompleteOutput { response: out.response, chosen, submitted: text.submitted, open: out.open }

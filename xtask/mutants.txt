@@ -2534,9 +2534,9 @@ is_some_and(|t| crate::expand_requested
 ### expand: the combobox button ignores Expand
 file: crates/bisque-ui/src/combobox.rs
 --- old
-        if trigger_press.activated.is_some() || (!disabled && crate::expand_requested(&ctx, trigger_id, m.is_open())) {
+|| (!disabled && crate::expand_requested(&ctx, trigger_id, m.is_open()))
 --- new
-        if trigger_press.activated.is_some() {
+
 
 ### expand: a combobox under a modal still opens
 file: crates/bisque-ui/src/combobox.rs
@@ -2888,18 +2888,18 @@ props.multiple.is_none() && !props.read_only;
 ### autocomplete: Enter without a highlight is taken
 file: crates/bisque-core/src/combobox.rs
 --- old
-Key::Enter if self.free_text => self.is_open() && self.highlighted.is_some(),
+Key::Enter if self.free_text || props.allow_custom_value =>
 --- new
-
+Key::Enter if props.allow_custom_value =>
 
 ### autocomplete: Tab doesn't call off a waiting list
 file: crates/bisque-core/src/combobox.rs
 --- old
 } else if self.open.is_some() {
-                    self.commit(props);
+ self.commit(props, out);
 --- new
 } else if self.is_open() {
-                    self.commit(props);
+ self.commit(props, out);
 
 ### autocomplete: Escape keeps the completion
 file: crates/bisque-core/src/combobox.rs
@@ -2915,9 +2915,11 @@ file: crates/bisque-core/src/combobox.rs
 ### autocomplete: the completion filters the list
 file: crates/bisque-core/src/combobox.rs
 --- old
-let query = if self.filtering { self.typed.as_deref().unwrap_or(&self.text) }
+if self.filtering {
+            self.value()
 --- new
-let query = if self.filtering { self.text.as_str() }
+if self.filtering {
+            &self.text
 
 ### autocomplete: the second completion counts as typed
 file: crates/bisque-core/src/combobox.rs
@@ -2950,28 +2952,32 @@ Event::Key(Key::Down | Key::Up)
 ### autocomplete: a caret key doesn't accept
 file: crates/bisque-core/src/combobox.rs
 --- old
-                self.caret_moved = true;
-                self.accept();
+self.inserted = false;
+ self.accept();
 --- new
-                self.caret_moved = true;
+self.inserted = false;
 
 ### autocomplete: leaving doesn't accept
 file: crates/bisque-core/src/combobox.rs
 --- old
-        self.close();
-        self.accept();
-        if !props
+self.close();
+ self.accept();
+ if props.free_text {
 --- new
-        self.close();
-        if !props
+self.close();
+ if props.free_text {
 
 ### autocomplete: leaving empties the field
 file: crates/bisque-core/src/combobox.rs
 --- old
-if !props.allow_custom_value && !props.free_text {
+self.accept();
+ if props.free_text {
+ return;
 --- new
-if !props.allow_custom_value {
+self.accept();
+ if props.free_text {
  self.text.clear();
+ return;
 
 ### autocomplete: a completion outlives its option
 file: crates/bisque-core/src/combobox.rs
@@ -2999,23 +3005,24 @@ None if props.free_text => None,
 ### autocomplete: the caret stays put when the text is replaced
 file: crates/bisque-ui/src/combobox.rs
 --- old
-state.cursor.set_char_range(Some(CCursorRange::one(end)));
+state.cursor.set_char_range(Some(CCursorRange::two(from, end)));
 --- new
-let _ = end;
+let _ = from;
 
 ### autocomplete: Backspace in an empty field counts as typing
 file: crates/bisque-ui/src/combobox.rs
 --- old
-let edited = m.text != mem.shown;
+let edited = m.text != mem.shown ||
 --- new
-let edited = input.changed();
+let edited = input.changed() ||
 
 ### autocomplete: the app's value is ignored
 file: crates/bisque-ui/src/combobox.rs
 --- old
-m.set_value(text);
+if text.as_str() != m.value() {
+                m.set_value(text);
 --- new
-
+if text.as_str() != m.value() {
 
 ### autocomplete: the list doesn't hear of an Enter it doesn't take
 file: crates/bisque-ui/src/combobox.rs
@@ -3028,9 +3035,9 @@ file: crates/bisque-ui/src/combobox.rs
 ### autocomplete: a held Enter submits again
 file: crates/bisque-ui/src/combobox.rs
 --- old
-matches!(ck, CKey::Enter | CKey::Escape) && !repeat
+if heard && !repeat {
 --- new
-matches!(ck, CKey::Enter | CKey::Escape)
+if heard && (!repeat || true) {
 
 ### autocomplete: Ctrl+Enter submits
 file: crates/bisque-ui/src/combobox.rs
@@ -3077,7 +3084,7 @@ file: crates/bisque-ui/src/autocomplete.rs
 ### autocomplete: filtered(false) still filters
 file: crates/bisque-ui/src/autocomplete.rs
 --- old
-combobox = combobox.filter(&|_, _| true);
+combobox.given = !self.filtered;
 --- new
 
 
@@ -3131,11 +3138,11 @@ self.text.is_empty() && (props.multiple.is_some() || props.selected.is_some())
 ### combobox multiple: closing keeps the search text
 file: crates/bisque-core/src/combobox.rs
 --- old
-        if props.multiple.is_some() || props.free_text {
-            self.commit(props);
+if props.multiple.is_some() || props.free_text {
+            self.commit(props, out);
 --- new
-        if props.multiple.is_none() {
-            self.commit(props);
+if props.multiple.is_none() {
+            self.commit(props, out);
 
 ### combobox multiple: opens on the first option, not the chosen one
 file: crates/bisque-core/src/combobox.rs
@@ -3168,9 +3175,9 @@ self.visible.partition_point(|&i| i <= item)
 ### combobox multiple: an automatic highlight comes back after a caret key
 file: crates/bisque-core/src/combobox.rs
 --- old
-props.auto_highlight && self.filtering && !self.caret_moved
+(self.highlighted.is_none() && !self.caret_moved)
 --- new
-props.auto_highlight && self.filtering
+self.highlighted.is_none()
 
 ### combobox multiple: not multiselectable
 file: crates/bisque-ui/src/combobox.rs
@@ -3390,9 +3397,9 @@ armed: false &&
 ### select: a drag let go outside stays open
 file: crates/bisque-ui/src/select.rs
 --- old
-if !over(response.rect) && !out.rect.is_some_and(over) {
+if !over(response.rect.expand(crate::press::NEAR)) &&
 --- new
-if false && !out.rect.is_some_and(over) {
+if false &&
 
 ### select: the opening click closes it again
 file: crates/bisque-ui/src/select.rs
@@ -5171,11 +5178,11 @@ file: crates/bisque-ui/src/combobox.rs
 ### tags: a press on the chips closes the list
 file: crates/bisque-ui/src/combobox.rs
 --- old
-            if on_chips {
-                input.request_focus();
-            } else if !ours {
+if on_chips {
+ input.request_focus();
+ } else if !ours
 --- new
-            if !ours {
+if !ours
 
 ### tags: a disabled combobox has live chips
 file: crates/bisque-ui/src/combobox.rs
@@ -5660,15 +5667,11 @@ if self.clearable && has_value {
 if self.clearable {
 
 ### states: open on click: a second click closes it
-file: crates/bisque-core/src/combobox.rs
+file: crates/bisque-ui/src/combobox.rs
 --- old
-Event::InputPressed => {
-if !self.is_open() {
+m.send(&props, Event::TextPressed, &mut fx);
 --- new
-Event::InputPressed => {
-if self.is_open() {
-self.dismiss(props);
-} else {
+m.send(&props, Event::TriggerPressed, &mut fx);
 
 ### states: open on click: without being asked
 file: crates/bisque-ui/src/combobox.rs
@@ -5854,3 +5857,352 @@ file: crates/bisque-ui/src/lib.rs
 ui.spacing_mut().scroll.kinetic.rubber_band = false;
 --- new
 let _ = ui;
+
+## group: combobox-app
+## about: results from the app, custom text, the drag from the button, completing while typing (docs/changes/0045)
+## tests: -p bisque-core -p bisque-ui --lib --test combobox_results --test autocomplete --test combobox --test fuzz
+
+### combobox app: custom text keeps the old choice
+file: crates/bisque-core/src/combobox.rs
+--- old
+out.push(Effect::Select(Change::new(None, SelectReason::Custom)));
+--- new
+
+
+### combobox app: the choice's own text counts as custom
+file: crates/bisque-core/src/combobox.rs
+--- old
+!props.read_only && self.text != self.revert_text(props) {
+--- new
+!props.read_only {
+
+### combobox app: Enter with custom text is taken
+file: crates/bisque-core/src/combobox.rs
+--- old
+Key::Enter if self.free_text || props.allow_custom_value =>
+--- new
+Key::Enter if self.free_text =>
+
+### combobox app: the machine doesn't hear Enter with custom text
+file: crates/bisque-ui/src/combobox.rs
+--- old
+CKey::Enter if free_text || self.allow_custom_value
+--- new
+CKey::Enter if free_text
+
+### combobox app: results are filtered again
+file: crates/bisque-core/src/combobox.rs
+--- old
+let query = if props.given { "" } else { self.query() };
+--- new
+let query = self.query();
+
+### combobox app: the filter of whole items is ignored
+file: crates/bisque-core/src/combobox.rs
+--- old
+Some(matches) => matches(item, query),
+--- new
+Some(_) => (props.filter)(&item.label, query),
+
+### combobox app: a finished search still has a query
+file: crates/bisque-core/src/combobox.rs
+--- old
+if self.filtering {
+            self.value()
+        } else {
+            ""
+--- new
+if true {
+            self.value()
+        } else {
+            ""
+
+### combobox app: names of chosen options are forgotten
+file: crates/bisque-core/src/combobox.rs
+--- old
+self.chosen.retain(|i| chosen(&i.key));
+--- new
+self.chosen.clear();
+
+### combobox app: dropped options are remembered
+file: crates/bisque-core/src/combobox.rs
+--- old
+self.chosen.retain(|i| chosen(&i.key));
+--- new
+
+
+### combobox app: a newer name is not taken
+file: crates/bisque-core/src/combobox.rs
+--- old
+Some(have) if have != item => have.clone_from(item),
+--- new
+
+
+### combobox app: the older name wins
+file: crates/bisque-core/src/combobox.rs
+--- old
+props.known.iter().chain(props.items)
+--- new
+props.items.iter().chain(props.known)
+
+### combobox app: a name that arrives late is not shown
+file: crates/bisque-core/src/combobox.rs
+--- old
+if same && item.label != shown && self.text == shown {
+--- new
+if false {
+
+### combobox app: a new name overwrites the typing
+file: crates/bisque-core/src/combobox.rs
+--- old
+.filter(|_| props.multiple.is_none() && !self.filtering)
+--- new
+.filter(|_| props.multiple.is_none())
+
+### combobox app: chips of known items come a frame late
+file: crates/bisque-ui/src/combobox.rs
+--- old
+m.remember(self.known.iter().chain(items), |k| chosen.is_selected(all, &MULTIPLE, k));
+--- new
+let _ = (all, chosen);
+
+### combobox app: old results are highlighted while new ones load
+file: crates/bisque-core/src/combobox.rs
+--- old
+if props.given && props.loading {
+--- new
+if false {
+
+### combobox app: loading takes the user's highlight
+file: crates/bisque-core/src/combobox.rs
+--- old
+if self.automatic {
+                    self.highlighted = None;
+--- new
+if true {
+                    self.highlighted = None;
+
+### combobox app: the automatic highlight stays on the old first result
+file: crates/bisque-core/src/combobox.rs
+--- old
+|| (props.given && self.automatic && self.highlighted.is_some())
+--- new
+
+
+### combobox app: the user's highlight jumps to the first result
+file: crates/bisque-core/src/combobox.rs
+--- old
+if key.is_some() {
+            self.highlighted = key;
+            self.automatic = false;
+--- new
+if key.is_some() {
+            self.highlighted = key;
+
+### combobox app: a highlight that moved is not scrolled to
+file: crates/bisque-ui/src/combobox.rs
+--- old
+let scroll_to = scroll_to.or(reveal).or(follow);
+--- new
+let scroll_to = scroll_to.or(reveal);
+ let _ = follow;
+
+### combobox app: hovering scrolls
+file: crates/bisque-ui/src/combobox.rs
+--- old
+if k == k0 && at != at0
+--- new
+if at != at0 || k != k0
+
+### combobox app: the highlight does not wait for results
+file: crates/bisque-core/src/combobox.rs
+--- old
+self.entry = (to.is_none() && !props.free_text && len == 0).then_some(entry);
+--- new
+self.entry = None;
+
+### combobox app: typing does not end the wait
+file: crates/bisque-core/src/combobox.rs
+--- old
+        // Whatever the user does, they aren't waiting any more.
+        self.entry = None;
+--- new
+
+
+### combobox app: the app's text is ignored
+file: crates/bisque-ui/src/combobox.rs
+--- old
+                m.sync(&props, &mut fx);
+                m.set_value(text);
+--- new
+                m.sync(&props, &mut fx);
+
+### combobox app: the app's empty text hides the choice
+file: crates/bisque-ui/src/combobox.rs
+--- old
+map_or(!text.is_empty(), |b| b != *text)
+--- new
+map_or(true, |b| b != *text)
+
+### combobox app: the app does not get the text
+file: crates/bisque-ui/src/combobox.rs
+--- old
+text.clone_from(&m.text);
+--- new
+
+
+### combobox app: a press on the text keeps the highlight
+file: crates/bisque-ui/src/combobox.rs
+--- old
+if m.is_open() {
+                m.send(&props, Event::TextPressed, &mut fx);
+--- new
+if m.is_open() {
+
+### combobox app: the look is not told the side
+file: crates/bisque-ui/src/combobox.rs
+--- old
+mem.side = Some(placed.placement.side);
+--- new
+let _ = placed;
+
+### combobox app: the side stays after closing
+file: crates/bisque-ui/src/combobox.rs
+--- old
+mem.side = None;
+--- new
+
+
+### combobox app: the look is not told there is nothing
+file: crates/bisque-ui/src/combobox.rs
+--- old
+empty: m.is_open() && m.visible().is_empty(),
+--- new
+empty: false,
+
+### combobox app: a mouse opens on release
+file: crates/bisque-ui/src/combobox.rs
+--- old
+if !disabled && !touch && crate::press::is_over(&trigger)
+--- new
+if false && !disabled && !touch && crate::press::is_over(&trigger)
+
+### combobox app: a finger opens at once
+file: crates/bisque-ui/src/combobox.rs
+--- old
+if !disabled && !touch &&
+--- new
+if !disabled && (touch || true) &&
+
+### combobox app: a drag does not highlight
+file: crates/bisque-ui/src/combobox.rs
+--- old
+if pointer_moved && crate::press::is_over(&response) {
+--- new
+if pointer_moved && response.hovered() {
+
+### combobox app: a drag chooses nothing
+file: crates/bisque-ui/src/combobox.rs
+--- old
+press.activated.or(dropped.then_some(PointerType::Mouse))
+--- new
+press.activated.filter(|_| dropped || true)
+
+### combobox app: a drag away leaves the list open
+file: crates/bisque-ui/src/combobox.rs
+--- old
+if !near(trigger_rect.expand(crate::press::NEAR)) &&
+--- new
+if false &&
+
+### combobox app: a shaky click closes the list
+file: crates/bisque-ui/src/combobox.rs
+--- old
+trigger_rect.expand(crate::press::NEAR)
+--- new
+trigger_rect
+
+### combobox app: a click on the button leaves the focus nowhere
+file: crates/bisque-ui/src/combobox.rs
+--- old
+            // egui takes the focus from a text field with a click elsewhere: on its release.
+            fx.push(Effect::FocusInput);
+--- new
+
+
+### combobox app: typing is not completed
+file: crates/bisque-core/src/combobox.rs
+--- old
+        self.complete_typed(props);
+
+
+--- new
+
+
+
+### combobox app: deleting completes
+file: crates/bisque-ui/src/combobox.rs
+--- old
+if inserted { Event::TextInserted } else { Event::TextEdited }
+--- new
+Event::TextInserted
+
+### combobox app: text is completed in its middle
+file: crates/bisque-ui/src/combobox.rs
+--- old
+inserted_last(&ctx) && caret_at(&ctx, input_id, end)
+--- new
+inserted_last(&ctx)
+
+### combobox app: the completion is not selected
+file: crates/bisque-ui/src/combobox.rs
+--- old
+m.completion().map_or(end, CCursor::new)
+--- new
+end
+
+### combobox app: the last letter of a completion is lost
+file: crates/bisque-ui/src/combobox.rs
+--- old
+|| (inserted && m.completion().is_some_and(|from| from < end))
+--- new
+
+
+### combobox app: a composition is never completed
+file: crates/bisque-ui/src/combobox.rs
+--- old
+if edited || composed {
+--- new
+if edited {
+
+### combobox app: a completion stays when another option is hovered
+file: crates/bisque-core/src/combobox.rs
+--- old
+if self.completion().is_some() {
+--- new
+if false {
+
+### combobox app: hovering drops what the arrow keys brought
+file: crates/bisque-core/src/combobox.rs
+--- old
+if self.completion().is_some() {
+--- new
+if true {
+
+### combobox app: completing minds the accents
+file: crates/bisque-core/src/combobox.rs
+--- old
+folded(l.encode_utf8(&mut [0; 4])) == folded(c.encode_utf8(&mut [0; 4]))
+--- new
+l.to_lowercase().eq(c.to_lowercase())
+
+### combobox app: a completion stays without its suggestion
+file: crates/bisque-core/src/combobox.rs
+--- old
+            None => self.drop_completion(),
+        }
+    }
+--- new
+            None => {}
+        }
+    }

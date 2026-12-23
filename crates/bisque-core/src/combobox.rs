@@ -28,7 +28,15 @@
 //!   text is emptied. Tab and leaving keep the text; Enter without a highlight closes the list and
 //!   goes on to the app (submit). With [`Props::inline`], moving the highlight by keyboard shows
 //!   its label in the input: [`Combobox::value`] stays the typed text until that is accepted
-//!   (Enter, Tab, a caret key, editing, leaving), and Escape puts the typed text back.
+//!   (Enter, Tab, a caret key, editing, leaving), and Escape puts the typed text back. With
+//!   [`Props::complete_typing`], text typed at the end is completed at once if the first match
+//!   starts with it (APG "list and inline autocomplete", Ariakit); deleting never completes.
+//! - **Custom text** ([`Props::allow_custom_value`]): leaving, Tab and Enter keep text that isn't the
+//!   selected option's, and then nothing is selected any more (React Aria). Enter without a
+//!   highlight also goes on to the app, which may submit the text (Zag).
+//! - **Results from the app** ([`Props::given`]): the items are the answer to [`Combobox::query`]
+//!   already. The chosen options needn't be among them; their names are remembered, or come from
+//!   [`Props::known`] (Base UI).
 //! - The number of options is announced when the list opens and whenever it changes.
 //!
 //! The machine owns the input text (`text`). The selected value belongs to the caller and comes in
@@ -40,6 +48,7 @@ use crate::collection::{Item, Section};
 use crate::locale::Message;
 use crate::modality::PointerType;
 use crate::navigation::{self, Wrap};
+use crate::typeahead::folded;
 
 /// Why the list opened.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -67,6 +76,8 @@ pub enum SelectReason {
     Tab,
     /// The input was emptied, or its clear button was pressed.
     Cleared,
+    /// Custom text took the place of the selected option.
+    Custom,
     /// Its chip was removed, or Backspace in the empty input took the last one.
     Removed,
 }
@@ -101,12 +112,16 @@ pub enum Key {
 pub enum Event<K> {
     /// The input's text was edited (the new text is already in [`Combobox::text`]).
     TextEdited,
+    /// The same, and what was typed is the end of the text now: it may be completed.
+    TextInserted,
     /// A key was pressed in the input. Send only keys for which [`Combobox::wants_key`] is true.
     Key(Key),
     /// The trigger (the button next to the input) was pressed.
     TriggerPressed,
     /// The input was pressed, and presses open the list.
     InputPressed,
+    /// The input was pressed while the list was open: the user is editing text again.
+    TextPressed,
     /// The button that empties the combobox was pressed.
     ClearPressed,
     /// An option was pressed.
@@ -140,6 +155,9 @@ pub enum Effect<K> {
     Announce(Message),
 }
 
+/// Decides whether an item matches the typed text.
+pub type ItemFilter<'a, K> = &'a dyn Fn(&Item<K>, &str) -> bool;
+
 /// Configuration and the caller-owned state, supplied every frame.
 pub struct Props<'a, K> {
     /// All options, in display order.
@@ -161,6 +179,8 @@ pub struct Props<'a, K> {
     pub loading: bool,
     /// Free text: moving the highlight by keyboard shows its label in the input.
     pub inline: bool,
+    /// Free text, with `inline` and `auto_highlight`: complete what is typed with the first match.
+    pub complete_typing: bool,
     /// Highlight the first match while typing, so Enter picks it.
     pub auto_highlight: bool,
     /// Whether arrow keys wrap around.
@@ -169,6 +189,12 @@ pub struct Props<'a, K> {
     pub page_size: usize,
     /// Does an option's label match the typed text?
     pub filter: crate::collection::Filter<'a>,
+    /// Does an option match the typed text, by more than its label? Used instead of `filter`.
+    pub matches: Option<ItemFilter<'a, K>>,
+    /// The items are the ones to show: they are the app's answer to [`Combobox::query`].
+    pub given: bool,
+    /// With `given`: options that may be chosen without being among `items`, for their names.
+    pub known: &'a [Item<K>],
 }
 
 impl<'a, K> Props<'a, K> {
@@ -185,12 +211,24 @@ impl<'a, K> Props<'a, K> {
             read_only: false,
             loading: false,
             inline: false,
+            complete_typing: false,
             auto_highlight: false,
             wrap: Wrap::Stop,
             page_size: 10,
             filter: &crate::collection::contains_words,
+            matches: None,
+            given: false,
+            known: &[],
         }
     }
+}
+
+/// Where the highlight goes when the list opens.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Entry {
+    Chosen,
+    ChosenOrFirst,
+    ChosenOrLast,
 }
 
 /// The combobox state machine.
@@ -212,6 +250,14 @@ pub struct Combobox<K> {
     /// The selection seen last frame; `None` until the first sync.
     last_selected: Option<Option<K>>,
     announced: Option<Message>,
+    /// The highlight is the automatic one, not the user's.
+    automatic: bool,
+    /// The last edit added to the end of the text.
+    inserted: bool,
+    /// Opened before there was anything to highlight: where it goes when results arrive.
+    entry: Option<Entry>,
+    /// Results from the app: the chosen options as they were last seen, in the order they came up.
+    chosen: Vec<Item<K>>,
 }
 
 impl<K> Default for Combobox<K> {
@@ -228,6 +274,10 @@ impl<K> Default for Combobox<K> {
             visible: Vec::new(),
             last_selected: None,
             announced: None,
+            automatic: false,
+            inserted: false,
+            entry: None,
+            chosen: Vec::new(),
         }
     }
 }
@@ -248,9 +298,31 @@ impl<K: Clone + PartialEq> Combobox<K> {
         self.typed.as_deref().unwrap_or(&self.text)
     }
 
-    /// Free text: the caller changed the value.
+    /// Where in the text a completion of what was typed starts, in characters. Select it from there,
+    /// so that typing goes on in its place.
+    pub fn completion(&self) -> Option<usize> {
+        let typed = self.typed.as_ref()?;
+        (self.inserted && self.automatic && self.text.starts_with(typed.as_str())).then(|| typed.chars().count())
+    }
+
+    /// What to search for: the typed text, or nothing while the whole list shows.
+    pub fn query(&self) -> &str {
+        if self.filtering {
+            self.value()
+        } else {
+            ""
+        }
+    }
+
+    /// Results from the app: the chosen options, in the order they came up.
+    pub fn chosen(&self) -> &[Item<K>] {
+        &self.chosen
+    }
+
+    /// The caller changed the text.
     pub fn set_value(&mut self, value: &str) {
         self.typed = None;
+        self.inserted = false;
         self.text.clear();
         self.text.push_str(value);
     }
@@ -277,12 +349,12 @@ impl<K: Clone + PartialEq> Combobox<K> {
     /// Should the egui layer take this key away from the text input (and from egui's own focus
     /// handling)? Keys we don't take keep their usual meaning: Enter on a closed list submits a
     /// form, Escape with nothing to undo closes a dialog, Tab moves focus, Left/Right/Home/End move
-    /// the caret. [`Key::Tab`] and [`Key::Caret`] are never taken but must still be sent; with free
-    /// text, Enter and Escape too (they call off a list that is waiting for suggestions).
+    /// the caret. [`Key::Tab`] and [`Key::Caret`] are never taken but must still be sent; Enter
+    /// with custom text, and with free text Enter and Escape, too (they call off a list that is waiting for suggestions).
     pub fn wants_key(&self, props: &Props<'_, K>, key: Key) -> bool {
         match key {
             Key::Down | Key::Up | Key::AltDown => true,
-            Key::Enter if self.free_text => self.is_open() && self.highlighted.is_some(),
+            Key::Enter if self.free_text || props.allow_custom_value => self.is_open() && self.highlighted.is_some(),
             Key::AltUp | Key::PageDown | Key::PageUp | Key::Enter => self.is_open(),
             Key::Escape => self.is_open() || self.text != self.revert_text(props),
             Key::Tab | Key::Caret => false,
@@ -295,10 +367,11 @@ impl<K: Clone + PartialEq> Combobox<K> {
         self.free_text = props.free_text;
         self.loading = props.loading;
         let selected = props.selected.cloned();
+        self.remember_chosen(props);
         if !props.free_text && self.last_selected.as_ref() != Some(&selected) {
             // The selection changed (by us or by the caller): show its text.
-            match label_of(props, selected.as_ref()) {
-                Some(label) => self.text = label.to_owned(),
+            match self.label_of(props, selected.as_ref()) {
+                Some(label) => self.text = label,
                 // Cleared: empty the input, unless the user is typing or custom text is allowed.
                 None if (!props.allow_custom_value || self.last_selected.is_none()) && !self.filtering => self.text.clear(),
                 None => {}
@@ -318,9 +391,23 @@ impl<K: Clone + PartialEq> Combobox<K> {
                 self.drop_completion();
             }
         }
-        if self.is_open() && self.highlighted.is_none() && props.auto_highlight && self.filtering && !self.caret_moved {
-            self.highlight(props, navigation::first(self.visible.len(), |p| self.disabled(props, p)), out);
+        if self.is_open() && self.filtering && props.auto_highlight {
+            if props.given && props.loading {
+                // Still the answer to the text before: Enter must not choose from it unasked.
+                if self.automatic {
+                    self.highlighted = None;
+                }
+            } else if (self.highlighted.is_none() && !self.caret_moved) || (props.given && self.automatic && self.highlighted.is_some()) {
+                self.highlight_first(props, out);
+            }
         }
+
+        if let Some(entry) = self.entry.take_if(|_| !self.visible.is_empty()) {
+            if self.is_open() && self.highlighted.is_none() {
+                self.enter(props, entry, out);
+            }
+        }
+        self.complete_typed(props);
 
         if self.is_open() {
             // While loading, the count isn't the answer yet.
@@ -342,8 +429,11 @@ impl<K: Clone + PartialEq> Combobox<K> {
     pub fn send(&mut self, props: &Props<'_, K>, event: Event<K>, out: &mut Vec<Effect<K>>) {
         let len = self.visible.len();
         let moves = matches!(event, Event::Key(Key::Down | Key::Up | Key::PageDown | Key::PageUp));
+        // Whatever the user does, they aren't waiting any more.
+        self.entry = None;
         match event {
-            Event::TextEdited => {
+            Event::TextEdited | Event::TextInserted => {
+                self.inserted = event == Event::TextInserted;
                 self.filtering = true;
                 self.caret_moved = false;
                 self.accept();
@@ -358,19 +448,12 @@ impl<K: Clone + PartialEq> Combobox<K> {
                 }
                 self.open.get_or_insert(OpenReason::Typing);
                 if props.auto_highlight {
-                    let first = navigation::first(self.visible.len(), |p| self.disabled(props, p));
-                    self.highlight(props, first, out);
+                    self.highlight_first(props, out);
                 }
             }
             Event::Key(Key::Down) | Event::Key(Key::Up) if !self.is_open() => {
                 self.open_list(props, OpenReason::Arrow);
-                let len = self.visible.len();
-                let from_selected = self.chosen_position(props);
-                let target = from_selected.or_else(|| match event {
-                    Event::Key(Key::Down) => navigation::first(len, |p| self.disabled(props, p)),
-                    _ => navigation::last(len, |p| self.disabled(props, p)),
-                });
-                self.highlight(props, target, out);
+                self.enter(props, if event == Event::Key(Key::Down) { Entry::ChosenOrFirst } else { Entry::ChosenOrLast }, out);
             }
             Event::Key(Key::Down) => {
                 let from = self.highlighted_position(props);
@@ -387,7 +470,7 @@ impl<K: Clone + PartialEq> Combobox<K> {
                     self.open_list(props, OpenReason::Arrow);
                 }
             }
-            Event::Key(Key::AltUp) => self.dismiss(props),
+            Event::Key(Key::AltUp) => self.dismiss(props, out),
             Event::Key(Key::PageDown) => {
                 let from = self.highlighted_position(props);
                 let to = navigation::page_down(len, from, props.page_size, |p| self.disabled(props, p));
@@ -402,7 +485,7 @@ impl<K: Clone + PartialEq> Combobox<K> {
                 if let Some(key) = self.highlighted.clone() {
                     self.choose(props, key, SelectReason::Enter, out);
                 } else {
-                    self.commit(props);
+                    self.commit(props, out);
                 }
             }
             Event::Key(Key::Escape) => {
@@ -415,29 +498,28 @@ impl<K: Clone + PartialEq> Combobox<K> {
                 if let Some(key) = self.highlighted.clone().filter(|_| chooses) {
                     self.choose(props, key, SelectReason::Tab, out);
                 } else if self.open.is_some() {
-                    self.commit(props);
+                    self.commit(props, out);
                 }
             }
-            Event::Key(Key::Caret) => {
+            Event::Key(Key::Caret) | Event::TextPressed => {
                 self.highlighted = None;
                 self.caret_moved = true;
+                self.inserted = false;
                 self.accept();
             }
             Event::TriggerPressed => {
                 if self.is_open() {
-                    self.dismiss(props);
+                    self.dismiss(props, out);
                 } else {
                     self.open_list(props, OpenReason::Trigger);
-                    let at_selected = self.chosen_position(props);
-                    self.highlight(props, at_selected, out);
+                    self.enter(props, Entry::Chosen, out);
                 }
                 out.push(Effect::FocusInput);
             }
             Event::InputPressed => {
                 if !self.is_open() {
                     self.open_list(props, OpenReason::Input);
-                    let at_selected = self.chosen_position(props);
-                    self.highlight(props, at_selected, out);
+                    self.enter(props, Entry::Chosen, out);
                 }
             }
             Event::ClearPressed => {
@@ -465,7 +547,13 @@ impl<K: Clone + PartialEq> Combobox<K> {
             }
             Event::OptionHovered(key) | Event::OptionFocusRequested(key) => {
                 if self.is_open() && self.is_enabled_visible(props, &key) && self.highlighted.as_ref() != Some(&key) {
+                    if self.completion().is_some() {
+                        // Of what is being typed, by another option (Ariakit). One the arrow keys
+                        // brought stays (Base UI).
+                        self.drop_completion();
+                    }
                     self.highlighted = Some(key);
+                    self.automatic = false;
                 }
             }
             Event::Expand => {
@@ -473,10 +561,10 @@ impl<K: Clone + PartialEq> Combobox<K> {
                     self.open_list(props, OpenReason::Assistive);
                 }
             }
-            Event::Collapse => self.dismiss(props),
+            Event::Collapse => self.dismiss(props, out),
             Event::Blur => {
                 self.close();
-                self.commit(props);
+                self.commit(props, out);
             }
         }
         if moves && props.inline && !props.read_only {
@@ -488,9 +576,70 @@ impl<K: Clone + PartialEq> Combobox<K> {
     // ---- helpers ----
 
     fn refilter(&mut self, props: &Props<'_, K>) {
-        self.visible.clear();
-        let query = if self.filtering { self.typed.as_deref().unwrap_or(&self.text) } else { "" };
-        self.visible.extend((0..props.items.len()).filter(|&i| query.is_empty() || (props.filter)(&props.items[i].label, query)));
+        let mut visible = std::mem::take(&mut self.visible);
+        visible.clear();
+        let query = if props.given { "" } else { self.query() };
+        let matches = |item: &Item<K>| match props.matches {
+            Some(matches) => matches(item, query),
+            None => (props.filter)(&item.label, query),
+        };
+        visible.extend((0..props.items.len()).filter(|&i| query.is_empty() || matches(&props.items[i])));
+        self.visible = visible;
+    }
+
+    /// Results from the app: keep the chosen options' names, which the next results may not hold.
+    /// [`Combobox::sync`] does it too; call it before that to have [`Combobox::chosen`] sooner.
+    pub fn remember<'i>(&mut self, items: impl Iterator<Item = &'i Item<K>>, chosen: impl Fn(&K) -> bool)
+    where
+        K: 'i,
+    {
+        self.chosen.retain(|i| chosen(&i.key));
+        for item in items.filter(|i| chosen(&i.key)) {
+            match self.chosen.iter_mut().find(|i| i.key == item.key) {
+                Some(have) if have != item => have.clone_from(item),
+                Some(_) => {}
+                None => self.chosen.push(item.clone()),
+            }
+        }
+    }
+
+    fn remember_chosen(&mut self, props: &Props<'_, K>) {
+        if !props.given || props.free_text {
+            self.chosen.clear();
+            return;
+        }
+        let shown = self.chosen.first().filter(|_| props.multiple.is_none()).map(|i| i.label.clone()).unwrap_or_default();
+        // `items` come after `known`: they are the news.
+        self.remember(props.known.iter().chain(props.items), |k| props.multiple.map_or(props.selected == Some(k), |f| f(k)));
+        // The same option by a new name, or its name at last: unless the user is writing.
+        if let Some(item) = self.chosen.first().filter(|_| props.multiple.is_none() && !self.filtering) {
+            let same = self.last_selected.as_ref().is_some_and(|s| s.as_ref() == Some(&item.key));
+            if same && item.label != shown && self.text == shown {
+                self.text.clone_from(&item.label);
+            }
+        }
+    }
+
+    fn label_of(&self, props: &Props<'_, K>, key: Option<&K>) -> Option<String> {
+        let key = key?;
+        label_of(props, Some(key)).map(str::to_owned).or_else(|| self.chosen.iter().find(|i| &i.key == key).map(|i| i.label.clone()))
+    }
+
+    /// Highlight where the list opens, or remember to when it is still empty.
+    fn enter(&mut self, props: &Props<'_, K>, entry: Entry, out: &mut Vec<Effect<K>>) {
+        let len = self.visible.len();
+        let to = self.chosen_position(props).or_else(|| match entry {
+            Entry::Chosen => None,
+            Entry::ChosenOrFirst => navigation::first(len, |p| self.disabled(props, p)),
+            Entry::ChosenOrLast => navigation::last(len, |p| self.disabled(props, p)),
+        });
+        self.highlight(props, to, out);
+        self.entry = (to.is_none() && !props.free_text && len == 0).then_some(entry);
+    }
+
+    fn highlight_first(&mut self, props: &Props<'_, K>, out: &mut Vec<Effect<K>>) {
+        self.highlight(props, navigation::first(self.visible.len(), |p| self.disabled(props, p)), out);
+        self.automatic = true;
     }
 
     fn disabled(&self, props: &Props<'_, K>, position: usize) -> bool {
@@ -506,6 +655,25 @@ impl<K: Clone + PartialEq> Combobox<K> {
         if let Some(label) = label_of(props, self.highlighted.as_ref()) {
             let typed = std::mem::replace(&mut self.text, label.to_owned());
             self.typed.get_or_insert(typed);
+        }
+    }
+
+    /// Free text: complete what is being typed with the automatic highlight's label.
+    fn complete_typed(&mut self, props: &Props<'_, K>) {
+        if !(props.complete_typing && props.auto_highlight && self.inserted && self.is_open()) || (self.highlighted.is_some() && !self.automatic) {
+            return;
+        }
+        let typed = self.value();
+        let rest = label_of(props, self.highlighted.as_ref()).and_then(|label| rest_of(label, typed)).filter(|r| !typed.is_empty() && !r.is_empty());
+        match rest {
+            Some(rest) => {
+                let typed = typed.to_owned();
+                self.text.clear();
+                self.text.push_str(&typed);
+                self.text.push_str(rest);
+                self.typed = Some(typed);
+            }
+            None => self.drop_completion(),
         }
     }
 
@@ -546,6 +714,7 @@ impl<K: Clone + PartialEq> Combobox<K> {
         }
         if key.is_some() {
             self.highlighted = key;
+            self.automatic = false;
         }
     }
 
@@ -562,9 +731,9 @@ impl<K: Clone + PartialEq> Combobox<K> {
 
     /// Closed by its trigger, Alt+Up or an assistive technology. In a multiple list the text was
     /// only a search, so it goes too; with free text a completion is accepted.
-    fn dismiss(&mut self, props: &Props<'_, K>) {
+    fn dismiss(&mut self, props: &Props<'_, K>, out: &mut Vec<Effect<K>>) {
         if props.multiple.is_some() || props.free_text {
-            self.commit(props);
+            self.commit(props, out);
         } else {
             self.close();
         }
@@ -598,11 +767,19 @@ impl<K: Clone + PartialEq> Combobox<K> {
 
     /// Leaving the input or Enter without a highlight: keep custom text if allowed, else put back
     /// the selected option's text.
-    fn commit(&mut self, props: &Props<'_, K>) {
+    fn commit(&mut self, props: &Props<'_, K>, out: &mut Vec<Effect<K>>) {
         self.close();
         self.accept();
-        if !props.allow_custom_value && !props.free_text {
+        if props.free_text {
+            return;
+        }
+        if !props.allow_custom_value {
             self.revert(props);
+            return;
+        }
+        self.filtering = false;
+        if props.selected.is_some() && !props.read_only && self.text != self.revert_text(props) {
+            out.push(Effect::Select(Change::new(None, SelectReason::Custom)));
         }
     }
 
@@ -614,12 +791,25 @@ impl<K: Clone + PartialEq> Combobox<K> {
     /// The text Escape puts back: the selected option's label, or the typed text when custom
     /// values are allowed and nothing is selected.
     fn revert_text(&self, props: &Props<'_, K>) -> String {
-        match label_of(props, props.selected) {
-            Some(label) => label.to_owned(),
+        match self.label_of(props, props.selected) {
+            Some(label) => label,
             None if props.allow_custom_value || props.free_text => self.text.clone(),
             None => String::new(),
         }
     }
+}
+
+/// What follows `start` in `label`, if it starts with it whatever the case and accents.
+fn rest_of<'a>(label: &'a str, start: &str) -> Option<&'a str> {
+    let mut rest = label.chars();
+    for c in start.chars() {
+        // As the default filter: "cafe" finds "Café".
+        let same = |l: char| l == c || folded(l.encode_utf8(&mut [0; 4])) == folded(c.encode_utf8(&mut [0; 4]));
+        if !rest.next().is_some_and(same) {
+            return None;
+        }
+    }
+    Some(rest.as_str())
 }
 
 fn label_of<'a, K: PartialEq>(props: &Props<'a, K>, key: Option<&K>) -> Option<&'a str> {

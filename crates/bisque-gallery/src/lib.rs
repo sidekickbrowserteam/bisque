@@ -198,6 +198,19 @@ pub struct Gallery {
     fruit: Option<u32>,
     city: Option<u32>,
     fixed: Option<u32>,
+    service: Service,
+    custom: (Option<u32>, String),
+    completed: String,
+}
+
+/// A search service that takes a moment to answer.
+#[derive(Default)]
+struct Service {
+    chosen: Option<u32>,
+    query: String,
+    asked: f64,
+    answer: Vec<Item<u32>>,
+    waiting: bool,
 }
 
 /// The Tree page's nodes and values.
@@ -420,6 +433,9 @@ impl Default for Gallery {
             fruit: None,
             city: Some(2),
             fixed: Some(1),
+            service: Service { waiting: true, ..Service::default() },
+            custom: (None, String::new()),
+            completed: String::new(),
         }
     }
 }
@@ -1758,6 +1774,33 @@ impl Gallery {
                 let combo = Combobox::new("Home city", &cities, &mut self.city).placeholder("Pick a city").clearable(true).open_on_click(true);
                 let about = if missing { "Pick a city" } else { "" };
                 combo.required(true).invalid(missing).description(about).show(ui, &mut Wireframe);
+            });
+            card(ui, "Found by the app", "The app searches, which takes it half a second. The choice keeps its name while other results show.", |ui| {
+                let s = &mut self.service;
+                let now = ui.input(|i| i.time);
+                if s.waiting && now - s.asked > 0.5 {
+                    let query = s.query.trim().to_lowercase();
+                    let places = cities.iter().map(|i| Item::new(i.key + 100, i.label.clone()));
+                    s.answer = places.chain(fruits.iter().cloned()).filter(|i| i.label.to_lowercase().contains(&query)).collect();
+                    s.waiting = false;
+                }
+                let place = Combobox::new("Place or fruit", &s.answer, &mut s.chosen).placeholder("Search").filtered(false).loading(s.waiting);
+                let out = place.show(ui, &mut Wireframe);
+                if out.query != s.query {
+                    (s.query, s.asked, s.waiting) = (out.query, now, true);
+                }
+                if s.waiting {
+                    ui.ctx().request_repaint_after(std::time::Duration::from_millis(100));
+                }
+            });
+            card(ui, "Your own text", "Text that isn't in the list is kept when you leave.", |ui| {
+                let (chosen, text) = &mut self.custom;
+                Combobox::new("Any city", &cities, chosen).allow_custom_value(true).input_text(text).show(ui, &mut Wireframe);
+                let from = if chosen.is_some() { "from the list" } else { "your own" };
+                ui.label(if text.is_empty() { "Nothing yet".to_owned() } else { format!("{text}: {from}") });
+            });
+            card(ui, "Autocomplete that completes", "Typing \"b\" fills in the first match, selected: type on, or press Tab to take it.", |ui| {
+                Autocomplete::new("Quick food", &self.lists.food, &mut self.completed).complete_typing(true).show(ui, &mut Wireframe);
             });
             card(ui, "Read-only", "Opens, but nothing can be chosen.", |ui| {
                 Combobox::new("Read-only city", &cities, &mut self.fixed).read_only(true).show(ui, &mut Wireframe);

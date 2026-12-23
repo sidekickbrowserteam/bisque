@@ -331,20 +331,23 @@ proptest! {
         disabled in prop::collection::vec(any::<bool>(), 10),
         inline: bool,
         auto_highlight: bool,
+        complete_typing: bool,
         steps in prop::collection::vec((step(), 0..=10usize), 0..60),
     ) {
         let all: Vec<Item<usize>> = LABELS.iter().enumerate().map(|(i, l)| Item::new(i, *l).disabled(disabled[i])).collect();
         let mut m: Combobox<usize> = Combobox::default();
         let mut value = String::new();
+        let (inline, auto_highlight) = (inline || complete_typing, auto_highlight || complete_typing);
         for (s, items) in steps {
             let mut fx = Vec::new();
-            let props = Props { free_text: true, inline, auto_highlight, ..Props::new(&all[..items], None) };
+            let props = Props { free_text: true, inline, auto_highlight, complete_typing, ..Props::new(&all[..items], None) };
             m.sync(&props, &mut fx);
             prop_assert_eq!(m.value(), value.as_str());
             let shown = |m: &Combobox<usize>, i: &usize| m.is_open() && m.visible().contains(i);
             let event = match s {
-                Step::Type(c) => { m.text.push(c); Some(Event::TextEdited) }
-                Step::Backspace => { m.text.pop(); Some(Event::TextEdited) }
+                // A completion of the typing is selected: an edit replaces it.
+                Step::Type(c) => { m.completion().is_some().then(|| m.text.clone_from(&value)); m.text.push(c); Some(Event::TextInserted) }
+                Step::Backspace => { if m.completion().is_some() { m.text.clone_from(&value) } else { m.text.pop(); } Some(Event::TextEdited) }
                 Step::Clear => { m.text.clear(); Some(Event::TextEdited) }
                 // Never taken, or not always, but always sent.
                 Step::Key(k) => (m.wants_key(&props, k) || matches!(k, Key::Tab | Key::Caret | Key::Enter | Key::Escape)).then_some(Event::Key(k)),
@@ -358,7 +361,7 @@ proptest! {
                 Step::Input => Some(Event::InputPressed),
                 Step::ClearButton => Some(Event::ClearPressed),
             };
-            let edited = matches!(event, Some(Event::TextEdited));
+            let edited = matches!(event, Some(Event::TextEdited | Event::TextInserted));
             let pressed = matches!(event, Some(Event::OptionPressed(..)));
             let cleared = matches!(event, Some(Event::ClearPressed));
             let accepts = matches!(event, Some(Event::Key(Key::Tab | Key::Caret | Key::AltUp | Key::Enter) | Event::Collapse | Event::Blur));
@@ -382,6 +385,9 @@ proptest! {
             }
             if m.text != value {
                 prop_assert!(inline && m.is_open() && m.highlighted().is_some());
+            }
+            if let Some(from) = m.completion() {
+                prop_assert!(complete_typing && m.text.chars().count() > from && m.text.starts_with(value.as_str()));
             }
             if m.is_open() {
                 prop_assert!(!m.visible().is_empty());

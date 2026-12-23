@@ -16,17 +16,22 @@
 //! - [`Combobox::multiple`] binds a [`Selection`]: choosing toggles, the list stays open, and the
 //!   input is described by what is chosen.
 //!   [`Combobox::chips`] shows it as tags that can be removed.
+//! - The list can be the app's answer to [`ComboboxOutput::query`] ([`Combobox::filtered`]).
+//! - **Mouse**: the trigger opens the list on the way down, so press, drag to an option and release
+//!   chooses it; released away from both closes it again (Base UI).
 //! - A polite live region announces how many options are available.
 
 use std::hash::Hash;
+use std::ops::Range;
 
 use crate::listbox::{named_group, Row, Rows};
 use crate::tag_group::{Leave, Tag, TagGroup};
 use bisque_core::collection::{contains_words, Filter};
-use bisque_core::combobox::{self as machine, Effect, Event, Key as CKey, Props, SelectReason};
+use bisque_core::combobox::{self as machine, Effect, Event, ItemFilter, Key as CKey, OpenReason, Props, SelectReason};
+use bisque_core::geometry::Side;
 use bisque_core::navigation::Wrap;
 use bisque_core::press::PressConfig;
-use bisque_core::{Change, Collection, Item, Section, Selection, SelectionConfig};
+use bisque_core::{Change, Collection, Item, PointerType, Section, Selection, SelectionConfig};
 use egui::text::{CCursor, CCursorRange, CharIndex};
 use egui::{
     accesskit, Area, EventFilter, Frame, Id, Key, KeyboardShortcut, Modifiers, Order, Rect, Response, Role, ScrollArea, Sense, TextEdit, Ui, UiBuilder, Vec2,
@@ -49,6 +54,10 @@ pub struct InputState {
     pub read_only: bool,
     /// Its value is invalid.
     pub invalid: bool,
+    /// Where the list is, while it is open: below it, or above where there is more room.
+    pub side: Option<Side>,
+    /// The list is open and nothing matches.
+    pub empty: bool,
 }
 
 /// The button that empties the combobox, for painting.
@@ -73,6 +82,8 @@ pub struct TriggerState {
     pub pressed: bool,
     /// It can't be used.
     pub disabled: bool,
+    /// Where the list is, while it is open.
+    pub side: Option<Side>,
 }
 
 /// One option, for painting.
@@ -160,10 +171,27 @@ pub struct ComboboxOutput<K> {
     pub cleared: bool,
     /// The list is open.
     pub open: bool,
+    /// Why it was opened.
+    pub open_reason: Option<OpenReason>,
+    /// What the user is searching for: the typed text, or nothing while the whole list shows. With
+    /// [`Combobox::filtered`]`(false)`, find the options for this.
+    pub query: String,
+    /// The highlighted option, for showing more about it.
+    pub highlighted: Option<K>,
+    /// The options drawn, as a range of those that match. Load more when it nears the end.
+    pub in_view: Range<usize>,
 }
 
 #[derive(Clone, Default)]
 struct Memory {
+    /// The trigger was pressed with the mouse, which is still down.
+    armed: bool,
+    /// See [`InputState::side`].
+    side: Option<Side>,
+    /// Where the highlight is in the list.
+    highlight_at: Option<(Id, usize)>,
+    /// The app's text as we last left it ([`Combobox::input_text`]).
+    bound: Option<String>,
     popup_rect: Option<Rect>,
     /// An input method (IME) composition is in progress: its keys aren't ours.
     composing: bool,
@@ -244,6 +272,7 @@ pub struct Combobox<'a, K: Eq + Hash> {
     allow_custom_value: bool,
     /// Free text: the highlighted option's label shows in the input.
     pub(crate) inline: bool,
+    pub(crate) complete_typing: bool,
     /// What the input tells a screen reader about its completion.
     pub(crate) completes: Option<accesskit::AutoComplete>,
     auto_highlight: bool,
@@ -257,6 +286,10 @@ pub struct Combobox<'a, K: Eq + Hash> {
     pub(crate) open_on_click: bool,
     pub(crate) description: String,
     filter: Option<Filter<'a>>,
+    matches: Option<ItemFilter<'a, K>>,
+    pub(crate) given: bool,
+    known: &'a [Item<K>],
+    input_text: Option<&'a mut String>,
     id_salt: Option<Id>,
     chips: Option<Chips<'a, K>>,
 }
@@ -290,6 +323,7 @@ where
             placeholder: None,
             allow_custom_value: false,
             inline: false,
+            complete_typing: false,
             completes: Some(accesskit::AutoComplete::List),
             auto_highlight: false,
             wrap: Wrap::Stop,
@@ -302,6 +336,10 @@ where
             open_on_click: false,
             description: String::new(),
             filter: None,
+            matches: None,
+            given: false,
+            known: &[],
+            input_text: None,
             id_salt: None,
             chips: None,
         }
@@ -313,7 +351,8 @@ where
         self
     }
 
-    /// Keep typed text that matches no option.
+    /// Keep typed text that matches no option, and choose nothing then. Read it with
+    /// [`Combobox::input_text`].
     pub fn allow_custom_value(mut self, allow: bool) -> Self {
         self.allow_custom_value = allow;
         self
@@ -395,6 +434,35 @@ where
         self
     }
 
+    /// Replace the default filter by one that sees the whole item, to find an option by more than
+    /// its label.
+    pub fn filter_items(mut self, matches: ItemFilter<'a, K>) -> Self {
+        self.matches = Some(matches);
+        self
+    }
+
+    /// Show only options that match the text (the default). Pass `false` if `items` are already the
+    /// right ones, such as the answer of a search service to [`ComboboxOutput::query`], in its
+    /// order. What is chosen needn't be among them: its name is remembered.
+    pub fn filtered(mut self, filtered: bool) -> Self {
+        self.given = !filtered;
+        self
+    }
+
+    /// With [`Combobox::filtered`]`(false)`: the items of what was chosen before the first answer,
+    /// for their names.
+    pub fn known(mut self, items: &'a [Item<K>]) -> Self {
+        self.known = items;
+        self
+    }
+
+    /// Bind the text in the input: read it, for a custom value, or change it, for example to empty
+    /// it after a choice.
+    pub fn input_text(mut self, text: &'a mut String) -> Self {
+        self.input_text = Some(text);
+        self
+    }
+
     /// Show what is chosen as chips above the input ([`Combobox::multiple`] only), each drawn by
     /// `chip`; draw its remove button with [`Tag::remove`]. As in Base UI, the chips are no Tab
     /// stop: Left at the start of the input goes to the last one, and Backspace in the empty input
@@ -442,8 +510,11 @@ where
         let mut unchosen = Vec::new();
         let mut chips = ChipsShown { group: Id::NULL, keys: Vec::new(), rect: Rect::NOTHING };
         let mut leave = None;
+        if let (Value::Multiple(all, chosen), true) = (&value, self.given) {
+            m.remember(self.known.iter().chain(items), |k| chosen.is_selected(all, &MULTIPLE, k));
+        }
         if let (Some(chip), Value::Multiple(all, chosen)) = (&mut self.chips, &mut value) {
-            let tags = Collection::new(chosen.keys_in_order(all, &MULTIPLE).filter_map(|k| all.item(k)).cloned().collect());
+            let tags = Collection::new(chosen_items(all, chosen, self.given.then(|| m.chosen())).cloned().collect());
             if !tags.is_empty() {
                 let name = locale.text().chosen(&self.label).into_owned();
                 let group = TagGroup::new(name, &tags).removable(true).locked(read_only).disabled(disabled).chips();
@@ -482,15 +553,27 @@ where
             read_only,
             loading: self.loading,
             inline: self.inline,
+            complete_typing: self.complete_typing,
             auto_highlight: self.auto_highlight,
             wrap: self.wrap,
             filter,
+            matches: self.matches,
+            given: self.given,
+            known: self.known,
             ..Props::new(items, selected_before.as_ref())
         };
         let mut fx: Vec<Effect<K>> = unchosen.into_iter().map(|k| Effect::Toggle(Change::new(k, SelectReason::Removed))).collect();
         let mut announcements: Vec<String> = Vec::new();
         if let Value::Text(text) = &value {
             if text.as_str() != m.value() {
+                m.set_value(text);
+            }
+        }
+        // On the first frame the chosen option names the text, unless the app has one already.
+        if let Some(text) = &self.input_text {
+            let new = mem.bound.as_ref().map_or(!text.is_empty(), |b| b != *text);
+            if new {
+                m.sync(&props, &mut fx);
                 m.set_value(text);
             }
         }
@@ -549,7 +632,8 @@ where
                     m.send(&props, Event::Key(ck), &mut fx);
                     return false;
                 }
-                if free_text && matches!(ck, CKey::Enter | CKey::Escape) && !repeat {
+                let heard = matches!(ck, CKey::Enter if free_text || self.allow_custom_value) || (free_text && ck == CKey::Escape);
+                if heard && !repeat {
                     // Not ours to take, but the list hears of it.
                     m.send(&props, Event::Key(ck), &mut fx);
                     text_output.submitted |= ck == CKey::Enter;
@@ -618,15 +702,19 @@ where
                 disabled,
                 read_only,
                 invalid: self.invalid,
+                side: mem.side,
+                empty: m.is_open() && m.visible().is_empty(),
             },
         );
 
         // The text field. When its text was replaced, the caret goes to the end, as in a browser;
-        // egui would leave it where it was, in the middle of the new text.
+        // egui would leave it where it was, in the middle of the new text. A completion of
+        // what was typed is selected, so that typing replaces it.
         if m.text != mem.shown {
             if let Some(mut state) = TextEdit::load_state(&ctx, input_id) {
                 let end = CCursor::new(m.text.chars().count());
-                state.cursor.set_char_range(Some(CCursorRange::one(end)));
+                let from = m.completion().map_or(end, CCursor::new);
+                state.cursor.set_char_range(Some(CCursorRange::two(from, end)));
                 state.store(&ctx, input_id);
             }
             mem.shown.clone_from(&m.text);
@@ -659,7 +747,10 @@ where
         }
         let mut input = ui.put(text_rect, edit);
         crate::reveal_focus(ui, input_id, rect);
-        let edited = m.text != mem.shown;
+        // Typing the last letter of a completion changes only what is selected.
+        let end = m.text.chars().count();
+        let inserted = !read_only && input.has_focus() && inserted_last(&ctx) && caret_at(&ctx, input_id, end);
+        let edited = m.text != mem.shown || (inserted && m.completion().is_some_and(|from| from < end));
         if edited {
             mem.shown.clone_from(&m.text);
         }
@@ -674,8 +765,10 @@ where
         mem.in_view = in_view;
         // egui also says "changed" for Backspace in an empty field.
         input.flags.set(egui::response::Flags::CHANGED, edited);
-        if edited {
-            m.send(&props, Event::TextEdited, &mut fx);
+        // A composition ends with the text it already had; now it may be completed.
+        let composed = self.complete_typing && inserted && ctx.input(|i| i.events.iter().any(|e| matches!(e, egui::Event::Ime(egui::ImeEvent::Commit(_)))));
+        if edited || composed {
+            m.send(&props, if inserted { Event::TextInserted } else { Event::TextEdited }, &mut fx);
         }
         if input.lost_focus() {
             // A click on our own trigger or popup takes egui focus away; those clicks give it back.
@@ -683,15 +776,17 @@ where
             let ours = pointer.is_some_and(|p| trigger_rect.contains(p) || mem.popup_rect.is_some_and(|r| r.contains(p)));
             if on_chips {
                 input.request_focus();
-            } else if !ours {
+            } else if !ours && !mem.armed {
                 m.send(&props, Event::Blur, &mut fx);
             }
         }
 
-        if self.open_on_click {
-            // Not `clicked()`, which a slow click isn't for egui. Keys are for the text.
-            let press = crate::press::drive(&input, PressConfig { enter: false, space: false, disabled });
-            if press.activated.is_some() {
+        // Not `clicked()`, which a slow click isn't for egui. Keys are for the text.
+        let press = crate::press::drive(&input, PressConfig { enter: false, space: false, disabled });
+        if press.activated.is_some() {
+            if m.is_open() {
+                m.send(&props, Event::TextPressed, &mut fx);
+            } else if self.open_on_click {
                 m.send(&props, Event::InputPressed, &mut fx);
             }
         }
@@ -728,17 +823,27 @@ where
         if !free_text {
             let trigger = ui.interact(trigger_rect, trigger_id, Sense::CLICK);
             let trigger_press = crate::press::drive(&trigger, PressConfig::BUTTON.disabled(disabled));
-            if trigger_press.activated.is_some() || (!disabled && crate::expand_requested(&ctx, trigger_id, m.is_open())) {
+            // A mouse press toggles at once; its release must not toggle back.
+            let (down, touch) = ctx.input(|i| (i.pointer.primary_pressed(), i.any_touches()));
+            mem.armed &= !down;
+            if !disabled && !touch && crate::press::is_over(&trigger) && crate::press::primary_down_plain(&ctx) {
+                m.send(&props, Event::TriggerPressed, &mut fx);
+                mem.armed = m.is_open();
+            } else if trigger_press.activated.is_some_and(|p| !matches!(p, PointerType::Mouse | PointerType::Pen))
+                || (!disabled && crate::expand_requested(&ctx, trigger_id, m.is_open()))
+            {
                 m.send(&props, Event::TriggerPressed, &mut fx);
             }
             look.trigger(
                 ui,
                 trigger_rect,
-                &TriggerState { open: m.is_open(), hovered: crate::press::is_over(&trigger), pressed: trigger_press.is_pressed, disabled },
+                &TriggerState { open: m.is_open(), hovered: crate::press::is_over(&trigger), pressed: trigger_press.is_pressed, disabled, side: mem.side },
             );
         }
 
         // The popup.
+        let released = mem.armed && ctx.input(|i| i.pointer.any_released());
+        let mut in_view = 0..0;
         let mut option_events: Vec<Event<K>> = Vec::new();
         // Whether the listbox node is in this frame's tree. A new Area's first frame is an
         // invisible sizing pass that egui doesn't expose, so the list can be open but not there
@@ -751,7 +856,11 @@ where
                 Effect::ScrollIntoView(k) => Some(k.clone()),
                 _ => None,
             });
-            let scroll_to = scroll_to.or(reveal);
+            // The app's next results put the highlighted option somewhere else.
+            let at = m.highlighted().filter(|_| self.given).and_then(|k| Some((listbox_id.with(k), m.visible().iter().position(|&i| &items[i].key == k)?)));
+            let moved = matches!((at, std::mem::replace(&mut mem.highlight_at, at)), (Some((k, at)), Some((k0, at0))) if k == k0 && at != at0);
+            let follow = m.highlighted().cloned().filter(|_| moved);
+            let scroll_to = scroll_to.or(reveal).or(follow);
             crate::hold_scroll(&ctx, &mut mem.hold, scroll_to.is_some() || edited);
             let option_height = look.option_height(ui);
             let visible = m.visible().to_vec();
@@ -763,7 +872,9 @@ where
             let mut config =
                 bisque_core::position::Config::popup(bisque_core::position::Placement::BOTTOM_START, crate::position::boundary(&ctx), 2.0).fit(false, true);
             config.rtl = locale.is_rtl();
-            let popup_rect = crate::position::place_rect(rect, Vec2::new(rect.width(), content_height), &config);
+            let placed = crate::position::place(rect, Vec2::new(rect.width(), content_height), &config);
+            let popup_rect = crate::position::from_core(placed.rect());
+            mem.side = Some(placed.placement.side);
             let content_height = popup_rect.height();
             let pos = popup_rect.min;
             mem.popup_rect = Some(popup_rect);
@@ -836,6 +947,7 @@ where
                 }
                 let highlighted_at = highlighted.as_ref().and_then(|k| visible.iter().position(|&i| &items[i].key == k));
                 let output = area.show_rows(ui, option_height, rows.count, |ui, range| {
+                    in_view = rows.options(&range);
                     ui.scope_builder(UiBuilder::new().accessibility_parent(listbox_id), |ui| {
                         let (origin, first) = (ui.max_rect().min, range.start);
                         let rect_of = |row: usize| {
@@ -888,13 +1000,16 @@ where
                                     let response = ui.interact(orect, option_id, Sense::CLICK);
                                     ui.advance_cursor_after_rect(orect);
                                     let press = crate::press::drive(&response, PressConfig::BUTTON.disabled(disabled || item.disabled));
-                                    if response.hovered() && pointer_moved {
+                                    // Not `hovered()`, which nothing else is during a press on the trigger.
+                                    if pointer_moved && crate::press::is_over(&response) {
                                         option_events.push(Event::OptionHovered(item.key.clone()));
                                     }
                                     if ctx.input(|i| i.has_accesskit_action_request(option_id, accesskit::Action::Focus)) {
                                         option_events.push(Event::OptionFocusRequested(item.key.clone()));
                                     }
-                                    if let Some(pointer) = press.activated {
+                                    // Released here after pressing the trigger.
+                                    let dropped = released && !disabled && crate::press::is_over(&response);
+                                    if let Some(pointer) = press.activated.or(dropped.then_some(PointerType::Mouse)) {
                                         option_events.push(Event::OptionPressed(item.key.clone(), pointer));
                                     }
                                     let state = OptionState {
@@ -927,6 +1042,8 @@ where
         } else {
             mem.popup_rect = None;
             mem.scroll_offset = 0.0;
+            mem.side = None;
+            mem.highlight_at = None;
         }
         let before = fx.len();
         for event in option_events {
@@ -934,6 +1051,17 @@ where
         }
         // Choosing brought back the whole list, which is laid out next frame.
         mem.reveal = fx[before..].iter().any(|e| matches!(e, Effect::ScrollIntoView(_)));
+        if released {
+            mem.armed = false;
+            let near = |r: Rect| ctx.input(|i| i.pointer.interact_pos()).is_some_and(|p| r.contains(p));
+            if !near(trigger_rect.expand(crate::press::NEAR)) && !mem.popup_rect.is_some_and(near) {
+                // Pressed, dragged away and let go: never mind.
+                m.send(&props, Event::Collapse, &mut fx);
+            }
+            // egui takes the focus from a text field with a click elsewhere: on its release.
+            fx.push(Effect::FocusInput);
+        }
+        mem.armed &= m.is_open();
 
         // Carry out the effects.
         let (mut changed, mut toggled, mut cleared) = (None, None, false);
@@ -978,9 +1106,13 @@ where
             read_only,
             loading: self.loading,
             inline: self.inline,
+            complete_typing: self.complete_typing,
             auto_highlight: self.auto_highlight,
             wrap: self.wrap,
             filter,
+            matches: self.matches,
+            given: self.given,
+            known: self.known,
             ..Props::new(items, selected_now.as_ref())
         };
         m.sync(&props, &mut fx);
@@ -1016,7 +1148,7 @@ where
             // The text is only a search: what is chosen is the input's description (React Aria).
             let mut about = String::new();
             if let Value::Multiple(all, chosen) = &value {
-                let labels: Vec<&str> = chosen.keys_in_order(all, &MULTIPLE).filter_map(|k| all.item(k)).map(|i| i.label.as_str()).collect();
+                let labels: Vec<&str> = chosen_items(all, chosen, self.given.then(|| m.chosen())).map(|i| i.label.as_str()).collect();
                 about = labels.join(", ");
             }
             if !self.description.is_empty() {
@@ -1067,7 +1199,14 @@ where
         }
 
         // A choice made by a press shows in the text field next frame; make sure there is one.
-        let repaint = changed.is_some() || toggled.is_some() || clear_pressed;
+        let repaint = changed.is_some() || toggled.is_some() || clear_pressed || m.text != mem.shown;
+        if let Some(text) = self.input_text {
+            if *text != m.text {
+                text.clone_from(&m.text);
+            }
+            mem.bound = Some(m.text.clone());
+        }
+        let (query, highlighted, open_reason) = (m.query().to_owned(), m.highlighted().cloned().filter(|_| open), m.open_reason());
         ctx.data_mut(|d| {
             d.insert_temp(id, m);
             d.insert_temp(memory_id, mem);
@@ -1075,8 +1214,17 @@ where
         if repaint {
             ctx.request_repaint();
         }
-        (ComboboxOutput { response: input, changed, toggled, cleared, open }, text_output)
+        (ComboboxOutput { response: input, changed, toggled, cleared, open, open_reason, query, highlighted, in_view }, text_output)
     }
+}
+
+/// The items of what is chosen: in the list's order, or if the list is the app's answer to a search,
+/// as remembered (`seen`), in the order they came up.
+fn chosen_items<'a, K: Clone + Eq + Hash>(all: &'a Collection<K>, chosen: &'a Selection<K>, seen: Option<&'a [Item<K>]>) -> impl Iterator<Item = &'a Item<K>> {
+    let listed = seen.is_none().then(|| chosen.keys_in_order(all, &MULTIPLE).filter_map(|k| all.item(k)));
+    // Not those removed since they were remembered.
+    let seen = seen.unwrap_or(&[]).iter().filter(|i| chosen.is_selected(all, &MULTIPLE, &i.key));
+    listed.into_iter().flatten().chain(seen)
 }
 
 /// The chips as they were drawn.
@@ -1088,8 +1236,27 @@ struct ChipsShown<K> {
 
 /// Is the caret at the start of the input's text, with nothing selected after it?
 fn caret_at_start(ctx: &egui::Context, input: Id) -> bool {
+    caret_at(ctx, input, 0)
+}
+
+/// Is the caret at this character, with nothing selected?
+fn caret_at(ctx: &egui::Context, input: Id, at: usize) -> bool {
     let range = TextEdit::load_state(ctx, input).and_then(|s| s.cursor.char_range());
-    range.is_none_or(|r| r.primary.index == CharIndex(0) && r.secondary.index == CharIndex(0))
+    range.is_none_or(|r| r.primary.index == CharIndex(at) && r.secondary.index == CharIndex(at))
+}
+
+/// Was the last edit this frame an insertion, not a deletion?
+fn inserted_last(ctx: &egui::Context) -> bool {
+    let inserts = |e: &egui::Event| match e {
+        egui::Event::Text(_) | egui::Event::Paste(_) | egui::Event::Ime(egui::ImeEvent::Commit(_)) => Some(true),
+        egui::Event::Key { key: Key::Backspace | Key::Delete, pressed: true, .. } | egui::Event::Cut => Some(false),
+        // Undo and redo.
+        egui::Event::Key { key: Key::Z | Key::Y, pressed: true, modifiers, .. } if modifiers.command => Some(false),
+        // Still being composed.
+        egui::Event::Ime(_) => Some(false),
+        _ => None,
+    };
+    ctx.input(|i| i.events.iter().rev().find_map(inserts)).unwrap_or(false)
 }
 
 /// The accessibility node of one option.

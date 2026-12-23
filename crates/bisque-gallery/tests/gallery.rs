@@ -386,6 +386,26 @@ fn the_autocompletes_suggest_complete_and_search() {
 }
 
 #[test]
+fn the_app_finds_the_options_and_reads_custom_text() {
+    let mut u = user();
+    go(&mut u, Page::Combobox);
+    u.tab_to("Place or fruit");
+    u.type_text("ok");
+    u.frames(60);
+    u.key(Key::ArrowDown);
+    u.key(Key::Enter);
+    let value = |u: &User<'static, Gallery>, name: &str| u.find(name).accesskit_node().value();
+    assert_eq!(value(&u, "Place or fruit").as_deref(), Some("Tokyo"));
+    u.tab_to("Any city");
+    u.type_text("Atlantis");
+    u.key(Key::Enter);
+    assert!(u.exists("Atlantis: your own"));
+    u.tab_to("Quick food");
+    u.type_text("ba");
+    assert_eq!(value(&u, "Quick food").as_deref(), Some("bagel"));
+}
+
+#[test]
 fn the_menus_page_opens_and_chooses() {
     let mut u = user();
     go(&mut u, Page::Menus);

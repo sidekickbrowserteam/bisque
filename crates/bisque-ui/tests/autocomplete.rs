@@ -18,6 +18,7 @@ struct S {
     inline: bool,
     filtered: bool,
     auto: bool,
+    complete: bool,
     disabled: bool,
     changes: Vec<String>,
     chosen: Vec<(usize, SelectReason)>,
@@ -38,6 +39,7 @@ impl Default for S {
             inline: false,
             filtered: true,
             auto: false,
+            complete: false,
             disabled: false,
             changes: vec![],
             chosen: vec![],
@@ -51,7 +53,9 @@ impl Default for S {
 fn scene(ui: &mut egui::Ui, s: &mut S) {
     bisque_ui::Button::new("Before").show(ui, |ui, _| ui.label("Before"));
     let field = Autocomplete::new("Search", &s.items, &mut s.value).placeholder("Search fruit");
-    let out = field.inline(s.inline).filtered(s.filtered).auto_highlight(s.auto).disabled(s.disabled).show(ui, &mut Wireframe);
+    let field = field.inline(s.inline).auto_highlight(s.auto);
+    let field = if s.complete { field.complete_typing(true) } else { field };
+    let out = field.filtered(s.filtered).disabled(s.disabled).show(ui, &mut Wireframe);
     if out.response.changed() {
         s.changes.push(s.value.clone());
     }
@@ -427,7 +431,7 @@ fn screen_reader_hears_an_autocomplete() {
 /// is always reported, and the tree is valid (the driver lints every frame).
 #[test]
 fn a_storm_of_input_reports_every_change() {
-    for (inline, seed) in [(false, 0x9e37_79b9_7f4a_7c15u64), (true, 0x2545_f491_4f6c_dd1d)] {
+    for (inline, complete, seed) in [(false, false, 0x9e37_79b9_7f4a_7c15u64), (true, false, 0x2545_f491_4f6c_dd1d), (true, true, 0x2545_f491_4f6c_dd1d)] {
         let mut seed = seed;
         let mut next = |n: u64| {
             seed ^= seed << 13;
@@ -435,7 +439,7 @@ fn a_storm_of_input_reports_every_change() {
             seed ^= seed << 17;
             seed % n
         };
-        let mut u = on_input(S { inline, ..S::default() });
+        let mut u = on_input(S { inline, complete, ..S::default() });
         for step in 0..400 {
             let (before, changes) = (value(&u).to_owned(), u.state().changes.len());
             let what = next(13);
@@ -476,4 +480,198 @@ fn a_storm_of_input_reports_every_change() {
         }
         assert!(u.state().chosen.len() > 10, "{}", u.state().chosen.len());
     }
+}
+
+// --- Completing while typing (APG "both", Ariakit) ---------------------------------------------------
+
+/// The field shows the completion of what is typed.
+fn completing(filtered: bool) -> User<'static, S> {
+    on_input(S { complete: true, filtered, ..S::default() })
+}
+
+/// What is selected in the field.
+fn selected(u: &mut User<'_, S>) -> String {
+    let id = u.harness().ctx.memory(|m| m.focused()).expect("focus");
+    let range = egui::TextEdit::load_state(&u.harness().ctx, id).and_then(|s| s.cursor.char_range()).expect("a caret");
+    let (a, b) = (range.primary.index.0.min(range.secondary.index.0), range.primary.index.0.max(range.secondary.index.0));
+    text(u).chars().skip(a).take(b - a).collect()
+}
+
+#[test]
+fn ariakit_typing_completes_with_the_first_match_and_selects_the_rest() {
+    let mut u = completing(true);
+    for (typed, shown, rest) in [("a", "apple", "pple"), ("p", "apple", "ple"), ("r", "apricot", "icot"), ("i", "apricot", "cot")] {
+        u.type_text(typed);
+        assert_eq!((text(&u).as_str(), selected(&mut u).as_str()), (shown, rest), "{typed}");
+    }
+    assert_eq!(value(&u), "apri", "the value is what was typed");
+    assert_eq!(active(&u).as_deref(), Some("Apricot"));
+    u.key(Key::Enter);
+    assert_eq!((value(&u), text(&u).as_str()), ("Apricot", "Apricot"));
+    assert_eq!(u.state().changes, ["a", "ap", "apr", "apri", "Apricot"]);
+}
+
+#[test]
+fn ariakit_typing_a_completion_to_its_end_keeps_it() {
+    let mut u = completing(true);
+    for (n, c) in "apple".char_indices() {
+        u.type_text(&c.to_string());
+        assert_eq!((text(&u).as_str(), value(&u)), ("apple", &"apple"[..=n]));
+    }
+    assert_eq!(selected(&mut u), "");
+    u.type_text("s");
+    assert_eq!((text(&u).as_str(), value(&u)), ("apples", "apples"));
+}
+
+#[test]
+fn ariakit_deleting_takes_the_completion_and_offers_no_new_one() {
+    let mut u = completing(true);
+    u.type_text("ap");
+    for left in ["ap", "a", ""] {
+        u.key(Key::Backspace);
+        assert_eq!((text(&u).as_str(), value(&u)), (left, left));
+        assert_eq!(selected(&mut u), "");
+        assert_eq!(active(&u).as_deref(), (!left.is_empty()).then_some("Apple"), "still the first match");
+    }
+    u.type_text("b");
+    assert_eq!(text(&u), "banana");
+}
+
+#[test]
+fn ariakit_a_match_that_does_not_start_with_the_text_completes_nothing() {
+    let mut u = completing(true);
+    u.type_text("an");
+    assert_eq!((text(&u).as_str(), active(&u).as_deref()), ("an", Some("Banana")));
+    u.key(Key::Enter);
+    assert_eq!(value(&u), "Banana");
+}
+
+#[test]
+fn a_completion_goes_when_another_suggestion_comes_first() {
+    let mut u = completing(false);
+    u.type_text("a");
+    assert_eq!((text(&u).as_str(), value(&u)), ("apple", "a"));
+    let mut items = u.state().items.to_vec();
+    let banana = items.iter().position(|i| i.label == "Banana").expect("a banana");
+    items.swap(0, banana);
+    u.state_mut().items = items;
+    u.settle();
+    assert_eq!((active(&u).as_deref(), text(&u).as_str()), (Some("Banana"), "a"));
+}
+
+#[test]
+fn completing_happens_only_at_the_end_of_the_text() {
+    let mut u = completing(true);
+    u.type_text("bn");
+    assert_eq!(text(&u), "bn");
+    u.key(Key::ArrowLeft);
+    u.type_text("a");
+    assert_eq!(text(&u), "ban", "the caret is in the middle");
+}
+
+#[test]
+fn completion_leaving_and_caret_keys_accept_escape_does_not() {
+    for (key, left) in [(Key::Tab, "apple"), (Key::End, "apple"), (Key::ArrowRight, "apple"), (Key::Escape, "ap")] {
+        let mut u = completing(true);
+        u.type_text("ap");
+        u.key(key);
+        assert_eq!((value(&u), text(&u).as_str()), (left, left), "{key:?}");
+    }
+    let mut u = completing(true);
+    u.type_text("ap");
+    let at = u.get_by_role(Role::EditableComboBox).rect().left_center() + egui::vec2(10.0, 0.0);
+    u.click_at(at);
+    assert_eq!(value(&u), "apple", "a click in the text is a caret key too");
+}
+
+#[test]
+fn ariakit_shift_and_arrows_change_what_typing_replaces() {
+    let mut u = completing(true);
+    u.type_text("ap");
+    u.chord(Modifiers::SHIFT, Key::ArrowLeft);
+    assert_eq!(selected(&mut u), "pl");
+    u.type_text("x");
+    assert_eq!(text(&u), "apxe");
+    // And back again after a reverse.
+    let mut u = completing(true);
+    u.type_text("applx");
+    assert_eq!(text(&u), "applx");
+    u.chord(Modifiers::SHIFT, Key::ArrowLeft);
+    u.chord(Modifiers::SHIFT, Key::ArrowLeft);
+    u.chord(Modifiers::SHIFT, Key::ArrowRight);
+    u.type_text("e");
+    assert_eq!(text(&u), "apple");
+}
+
+#[test]
+fn ariakit_hovering_another_suggestion_puts_the_typed_text_back() {
+    let mut u = completing(true);
+    u.type_text("a");
+    assert_eq!(text(&u), "apple");
+    let at = u.rect("Apricot").center();
+    u.hover_at(at);
+    u.hover_at(at + egui::vec2(3.0, 0.0));
+    assert_eq!((text(&u).as_str(), active(&u).as_deref()), ("a", Some("Apricot")));
+    u.type_text("p");
+    assert_eq!(text(&u), "apple");
+}
+
+#[test]
+fn completion_waits_for_suggestions_that_arrive_later() {
+    let mut u = completing(false);
+    u.state_mut().items.clear();
+    u.type_text("to");
+    assert_eq!(text(&u), "to");
+    u.state_mut().items = vec![Item::new(8, "Tokyo"), Item::new(9, "Toronto")];
+    u.settle();
+    assert_eq!((text(&u).as_str(), selected(&mut u).as_str()), ("tokyo", "kyo"));
+    // Other suggestions, another completion; none, no completion.
+    u.state_mut().items.remove(0);
+    u.settle();
+    assert_eq!(text(&u), "toronto");
+    u.state_mut().items.clear();
+    u.settle();
+    assert_eq!((text(&u).as_str(), value(&u)), ("to", "to"));
+}
+
+#[test]
+fn completion_counts_characters_and_ignores_case() {
+    let mut u = completing(true);
+    u.state_mut().items = vec![Item::new(1, "Émile Zola"), Item::new(2, "STRASSE")];
+    u.settle();
+    u.type_text("ém");
+    assert_eq!((text(&u).as_str(), selected(&mut u).as_str()), ("émile Zola", "ile Zola"));
+    u.chord(Modifiers::COMMAND, Key::A);
+    u.type_text("st");
+    assert_eq!(text(&u), "stRASSE");
+    // Ariakit: typed without its accents too.
+    u.chord(Modifiers::COMMAND, Key::A);
+    u.type_text("em");
+    assert_eq!(text(&u), "emile Zola");
+}
+
+#[test]
+fn ariakit_a_composition_is_completed_when_it_ends() {
+    let mut u = completing(true);
+    let preedit = |t: &str| Event::Ime(ImeEvent::Preedit { text: t.to_owned(), active_range_chars: None });
+    u.one_frame([preedit("a")]);
+    u.settle();
+    assert_eq!(text(&u), "a", "not while it is composed");
+    u.one_frame([Event::Ime(ImeEvent::Commit("a".to_owned()))]);
+    u.settle();
+    assert_eq!((text(&u).as_str(), selected(&mut u).as_str()), ("apple", "pple"));
+}
+
+#[test]
+fn fast_typing_several_letters_in_a_frame_completes_the_whole() {
+    let mut u = completing(true);
+    u.one_frame(["a", "p", "r"].map(|t| Event::Text(t.to_owned())));
+    u.settle();
+    assert_eq!((text(&u).as_str(), value(&u)), ("apricot", "apr"));
+    u.one_frame([
+        Event::Text("i".to_owned()),
+        Event::Key { key: Key::Backspace, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::NONE },
+    ]);
+    u.settle();
+    assert_eq!((text(&u).as_str(), value(&u)), ("apr", "apr"), "it ended with a deletion");
 }

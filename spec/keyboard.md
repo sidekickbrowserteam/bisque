@@ -122,8 +122,10 @@ One Tab stop: the list. It enters on the selected option (single selection), els
 | Alt+Down | Open without moving the highlight. |
 | Alt+Up | Close. |
 | Page Down / Page Up | Move the highlight by a page. |
-| Enter | Choose the highlighted option and close. Closed list: passes through (form submit). |
+| Enter | Choose the highlighted option and close. Closed list: passes through (form submit). With custom text and no highlight: close, keep the text and pass through. |
 | Tab / Shift+Tab | Choose the highlighted option, then focus moves on as usual. |
+| The button, with a mouse | Opens on the way down: press, drag to an option and release to choose it. Released elsewhere it closes; near the button it stays. |
+| A press in the text while open | As a caret key: the highlight is dropped. |
 | Escape | Open: close and restore the selected option's text. Closed: restore the text; passes through when there is nothing to undo. |
 | Left / Right / Home / End | Move the text caret; the highlight is dropped. |
 | Typing | Filter and open the list (optionally highlight the first match). Emptying the text clears the selection. |
@@ -169,6 +171,7 @@ A Combobox whose text is the value (Base UI, React Aria `SearchAutocomplete`). O
 | Down / Up on a closed list | Open the whole list on the suggestion the text names, else the first / last. |
 | Down / Up / PageDown / PageUp, inline | Also show the suggestion in the field. The value stays the typed text until Enter, Tab, a caret key, an edit or leaving accepts it; Escape puts the typed text back. |
 | Typing | The list shows only with a match; emptying the text closes it. |
+| Typing, with `complete_typing` | Also completes the text with the first suggestion if it starts with it, and selects the rest, which the next letter replaces. Deleting completes nothing. Tab, a caret key or leaving takes the completion; Escape and hovering another suggestion put the typed text back. |
 
 ### Tree ✅
 One Tab stop: the tree. It enters on the selected node, or the closed one around it (single selection), else as Listbox. The current node is the tree's `aria-activedescendant`. Only nodes whose parents are all open show.

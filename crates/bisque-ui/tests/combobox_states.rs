@@ -334,18 +334,19 @@ fn base_ui_a_click_in_the_input_opens_it_when_asked() {
         for (on, tap) in [(true, false), (true, true), (false, false)] {
             let mut u = filled(kind, |s| s.on_click = on);
             let at = field(&u).rect().center();
-            for _ in 0..2 {
+            for n in 0..2 {
                 if tap {
                     u.tap_at(at);
                 } else {
                     u.click_at(at);
                 }
                 assert_eq!(is_open(&u), on, "{kind:?}, tap {tap}: a second one doesn't close it");
+                // The second is for the text, as a caret key is (Ariakit).
+                assert_eq!(highlighted(&u).as_deref(), (on && n == 0).then_some("Banana"), "{kind:?}");
             }
             assert_eq!(u.focused().as_deref(), Some("Fruit"));
             if on {
                 assert_eq!(u.query_all_by_role(Role::ListBoxOption).count(), 4, "{kind:?}: all of them");
-                assert_eq!(highlighted(&u).as_deref(), Some("Banana"), "{kind:?}");
             }
         }
     }

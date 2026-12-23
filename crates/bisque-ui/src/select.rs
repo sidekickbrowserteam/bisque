@@ -478,7 +478,7 @@ where
         if m.armed && ctx.input(|i| i.pointer.any_released()) {
             m.armed = false;
             let over = |r: egui::Rect| ctx.input(|i| i.pointer.interact_pos()).is_some_and(|p| r.contains(p));
-            if !over(response.rect) && !out.rect.is_some_and(over) {
+            if !over(response.rect.expand(crate::press::NEAR)) && !out.rect.is_some_and(over) {
                 // Pressed, dragged away and let go: never mind (Base UI).
                 open = false;
             }

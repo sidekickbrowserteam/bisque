@@ -837,6 +837,15 @@ impl<'s> Rows<'s> {
         self.section(at).is_some_and(|n| !self.sections[n].title.is_empty() && self.sections[n].range.start == at)
     }
 
+    /// The options in these rows.
+    pub(crate) fn options(&self, rows: &std::ops::Range<usize>) -> std::ops::Range<usize> {
+        let mut at = rows.clone().filter_map(|row| match self.at(row) {
+            Row::Option(at) => Some(at),
+            Row::Heading(_) => None,
+        });
+        at.next().map_or(0..0, |first| first..at.next_back().unwrap_or(first) + 1)
+    }
+
     pub(crate) fn at(&self, row: usize) -> Row {
         // The last section that starts at or before the row (untitled empty ones have no rows).
         let n = self.starts.partition_point(|&s| s <= row);

@@ -120,6 +120,22 @@ impl H {
 // ---- opening and filtering ----
 
 #[test]
+fn only_what_is_chosen_is_remembered_in_the_order_it_came_up() {
+    let mut m = Combobox::<K>::default();
+    let items = [Item::new("a", "A"), Item::new("b", "B"), Item::new("c", "C")];
+    let names = |m: &Combobox<K>| m.chosen().iter().map(|i| i.key).collect::<Vec<_>>();
+    m.remember(items.iter(), |k| *k != "b");
+    m.remember([].iter(), |_| true);
+    assert_eq!(names(&m), ["a", "c"], "results without them");
+    m.remember(items.iter(), |_| true);
+    assert_eq!(names(&m), ["a", "c", "b"]);
+    m.remember([].iter(), |k| *k == "c");
+    assert_eq!(names(&m), ["c"]);
+    m.remember([Item::new("c", "See")].iter(), |_| true);
+    assert_eq!(m.chosen()[0].label, "See");
+}
+
+#[test]
 fn starts_closed_with_empty_text() {
     let h = H::new();
     assert!(!h.m.is_open());
