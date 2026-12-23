@@ -1,0 +1,712 @@
+library	file	group	test	verdict
+APG	grid_data_grids.js		Test for role="grid"	test apg_the_grid_its_rows_and_cells_say_what_they_are
+APG	grid_data_grids.js		aria-labelledby attribute on all examples	test apg_the_grid_its_rows_and_cells_say_what_they_are
+APG	grid_data_grids.js		aria-rowcount attribute in example 3	test apg_the_grid_its_rows_and_cells_say_what_they_are
+APG	grid_data_grids.js		aria-colcount attribute in example 3	test apg_the_grid_its_rows_and_cells_say_what_they_are
+APG	grid_data_grids.js		aria-rowindex attribute in example 3	test apg_the_grid_its_rows_and_cells_say_what_they_are
+APG	grid_data_grids.js		aria-colindex attribute in example 3	test apg_the_grid_its_rows_and_cells_say_what_they_are
+APG	grid_data_grids.js		aria-sort set appropriately in example 2	test react_aria_up_goes_to_a_header_that_sorts_and_space_sorts
+APG	grid_data_grids.js		Right arrow moves focus, example 1 and 2	test apg_arrows_move_by_cell_and_stop_at_the_edges
+APG	grid_data_grids.js		Right arrow moves focus, example 3	test apg_arrows_move_by_cell_and_stop_at_the_edges
+APG	grid_data_grids.js		Left arrow moves focus, example 1 and 2	test apg_arrows_move_by_cell_and_stop_at_the_edges
+APG	grid_data_grids.js		left arrow moves focus, example 3	test apg_arrows_move_by_cell_and_stop_at_the_edges
+APG	grid_data_grids.js		Key down moves focus, examples 1,2,3	test apg_arrows_move_by_cell_and_stop_at_the_edges
+APG	grid_data_grids.js		Key up moves focus, examples 1,2,3	test apg_arrows_move_by_cell_and_stop_at_the_edges
+APG	grid_data_grids.js		Page down moves focus in example 3	test page_keys_and_ctrl_end_scroll_the_rows
+APG	grid_data_grids.js		Page up moves focus in example 3	test page_keys_and_ctrl_end_scroll_the_rows
+APG	grid_data_grids.js		Home key moves focus	test apg_arrows_move_by_cell_and_stop_at_the_edges
+APG	grid_data_grids.js		End key moves focus	test apg_arrows_move_by_cell_and_stop_at_the_edges
+APG	grid_data_grids.js		Control+home moves focus	test apg_arrows_move_by_cell_and_stop_at_the_edges
+APG	grid_data_grids.js		Control+end moves focus	test apg_arrows_move_by_cell_and_stop_at_the_edges
+APG	grid_layout_grids.js		Test "role=grid" attribute exists	test apg_the_grid_its_rows_and_cells_say_what_they_are
+APG	grid_layout_grids.js		Test "aria-labelledby" attribute exists	test apg_the_grid_its_rows_and_cells_say_what_they_are
+APG	grid_layout_grids.js		Test "aria-rowcount" attribute exists	test apg_the_grid_its_rows_and_cells_say_what_they_are
+APG	grid_layout_grids.js		Test "role=row" attribute exists	test apg_the_grid_its_rows_and_cells_say_what_they_are
+APG	grid_layout_grids.js		test "aria-rowindex" attribute exists	test apg_the_grid_its_rows_and_cells_say_what_they_are
+APG	grid_layout_grids.js		Test "role=gridcell" attribute exists	test apg_the_grid_its_rows_and_cells_say_what_they_are
+APG	grid_layout_grids.js		Test "tabindex" appropriately set	test apg_one_tab_stop_that_enters_on_the_selected_row_or_the_first
+APG	grid_layout_grids.js		Right arrow key moves focus	test apg_arrows_move_by_cell_and_stop_at_the_edges
+APG	grid_layout_grids.js		Left arrow key moves focus	test apg_arrows_move_by_cell_and_stop_at_the_edges
+APG	grid_layout_grids.js		Down arrow key moves focus	test apg_arrows_move_by_cell_and_stop_at_the_edges
+APG	grid_layout_grids.js		Up arrow key moves focus	test apg_arrows_move_by_cell_and_stop_at_the_edges
+APG	grid_layout_grids.js		PageDown key moves focus	test page_keys_and_ctrl_end_scroll_the_rows
+APG	grid_layout_grids.js		PageUp key moves focus	test page_keys_and_ctrl_end_scroll_the_rows
+APG	grid_layout_grids.js		Home key moves focus	test apg_arrows_move_by_cell_and_stop_at_the_edges
+APG	grid_layout_grids.js		End key moves focus	test apg_arrows_move_by_cell_and_stop_at_the_edges
+APG	grid_layout_grids.js		control+home keys moves focus	test apg_arrows_move_by_cell_and_stop_at_the_edges
+APG	grid_layout_grids.js		Control+end keys moves focus	test apg_arrows_move_by_cell_and_stop_at_the_edges
+APG	table_sortable-table.js		Visual character entity for the sort order is hidden from AT	n/a the header is drawn by the app; screen readers get the direction
+APG	table_sortable-table.js		aria-sort value is updated when button is activated	test react_aria_up_goes_to_a_header_that_sorts_and_space_sorts
+APG	table_table.js		role="table" element exists	test apg_the_grid_its_rows_and_cells_say_what_they_are
+APG	table_table.js		"aria-label" attribute on table element	test apg_the_grid_its_rows_and_cells_say_what_they_are
+APG	table_table.js		"aria-describedby" attribute on table element	n/a a description is for a table that is read, not used
+APG	table_table.js		role="rowgroup" exists	test apg_the_grid_its_rows_and_cells_say_what_they_are
+APG	table_table.js		role="row" exists	test apg_the_grid_its_rows_and_cells_say_what_they_are
+APG	table_table.js		role="columnheader" exists	test apg_the_grid_its_rows_and_cells_say_what_they_are
+APG	table_table.js		role="cell" exists	test apg_the_grid_its_rows_and_cells_say_what_they_are
+RA	useGrid.test.js	useGrid	gridFocusMode = row, cellFocusMode = cell	differs one way into a cell: Enter or F2 goes in, Escape or F2 comes out (APG)
+RA	useGrid.test.js	useGrid	gridFocusMode = row, cellFocusMode = child	differs one way into a cell: Enter or F2 goes in, Escape or F2 comes out (APG)
+RA	useGrid.test.js	useGrid	gridFocusMode = cell, cellFocusMode = child	differs one way into a cell: Enter or F2 goes in, Escape or F2 comes out (APG)
+RA	useGrid.test.js	useGrid	gridFocusMode = cell, cellFocusMode = cell	differs one way into a cell: Enter or F2 goes in, Escape or F2 comes out (APG)
+RA	useGrid.test.js	useGrid	should restore focus to the child that was last focused within a cell, not the first child	differs one way into a cell: Enter or F2 goes in, Escape or F2 comes out (APG)
+RA	useGrid.test.js	useGrid	should cycle through matching rows on repeated character typeahead in row focus mode	test react_aria_typing_repeats_wraps_and_starts_over_after_a_pause
+RA	useGrid.test.js	useGrid	should cycle through matching rows on repeated character typeahead in cell focus mode	test react_aria_typing_repeats_wraps_and_starts_over_after_a_pause
+RA	useTable.test.tsx	useTable > actions on rows	calls onAction	test react_aria_rows_with_an_action_run_it
+RA	useTable.test.tsx	useTable > setting DOM props	sets the passed id	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+RAC	Table.test.js	Table	should restore focus to the associated dialog trigger inside a cell	test spectrum_a_menu_in_a_cell_is_opened_used_and_left_by_the_keys
+RAC	Table.test.js	Table	should render with default classes	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+RAC	Table.test.js	Table	should render with custom classes	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+RAC	Table.test.js	Table	should support DOM props	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+RAC	Table.test.js	Table	should support custom render function	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+RAC	Table.test.js	Table	(name built at run time)	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+RAC	Table.test.js	Table	should support select all with Mod+A	test spectrum_everything_is_selected_and_cleared
+RAC	Table.test.js	Table	should support select all with Mod+A (Control) on Windows	test spectrum_everything_is_selected_and_cleared
+RAC	Table.test.js	Table	should not select all with Mod+A when selection mode is single	test react_aria_ctrl_a_does_nothing_when_one_row_can_be_chosen
+RAC	Table.test.js	Table	should prevent Esc from clearing selection if escapeKeyBehavior is "none"	n/a Escape clears the selection unless it can't be empty
+RAC	Table.test.js	Table	should support range selection with shift+click on row checkboxes	n/a no column of checkboxes: rows are selected as a whole
+RAC	Table.test.js	Table	should support range selection with shift+space on row checkboxes	n/a no column of checkboxes: rows are selected as a whole
+RAC	Table.test.js	Table	should extend checkbox selection when selectedKeys is controlled	n/a no column of checkboxes: rows are selected as a whole
+RAC	Table.test.js	Table	should let Escape close a parent dialog when the selection cannot be emptied	test react_aria_escape_closes_the_dialog_when_there_is_nothing_to_clear
+RAC	Table.test.js	Table	should not render checkboxes for selection with selectionBehavior=replace	n/a no column of checkboxes: rows are selected as a whole
+RAC	Table.test.js	Table	should support dynamic collections	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+RAC	Table.test.js	Table	should support rows with a falsy key	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+RAC	Table.test.js	Table	should support column hover when sorting is allowed	n/a the look is the app's
+RAC	Table.test.js	Table	should not show column hover state when column is not sortable	n/a the look is the app's
+RAC	Table.test.js	Table > row focus events	should report row focus transitions using the keyboard	n/a the output says which cell is current: no focus events
+RAC	Table.test.js	Table > row focus events	should not report focus changes when a focused row rerenders	n/a the output says which cell is current: no focus events
+RAC	Table.test.js	Table > row focus events	should not report cell or descendant focus as row focus	n/a the output says which cell is current: no focus events
+RAC	Table.test.js	Table	should support hover	test react_aria_a_row_that_can_not_be_used_is_not_hovered
+RAC	Table.test.js	Table	should show hover state on draggable rows even when not selectable/actionable	differs not built: dragging rows
+RAC	Table.test.js	Table	should not show hover state when item is not interactive	n/a a grid's rows can be chosen or do something, unless disabled
+RAC	Table.test.js	Table	should support hover events on the TableHeader	n/a the look is the app's
+RAC	Table.test.js	Table	should support focus ring	n/a focus ring and press are given to the look: `GridCell::focus_visible`, `pressed`
+RAC	Table.test.js	Table	should support press state	n/a focus ring and press are given to the look: `GridCell::focus_visible`, `pressed`
+RAC	Table.test.js	Table	should not show press state when not interactive	n/a a grid's rows can be chosen or do something, unless disabled
+RAC	Table.test.js	Table	should support row actions	test react_aria_rows_with_an_action_run_it
+RAC	Table.test.js	Table	should support disabled state	test spectrum_a_range_by_the_pointer_starts_at_the_last_click_and_skips_disabled_rows
+RAC	Table.test.js	Table	should support isDisabled prop on rows	test spectrum_a_range_by_the_pointer_starts_at_the_last_click_and_skips_disabled_rows
+RAC	Table.test.js	Table	should support onAction on items	test react_aria_rows_with_an_action_run_it
+RAC	Table.test.js	Table	should support sorting	test react_aria_clicking_a_header_sorts_by_it
+RAC	Table.test.js	Table	should support empty state	test spectrum_an_empty_grid_keeps_the_focus_and_works_again_with_rows
+RAC	Table.test.js	Table	supports removing rows	test spectrum_the_row_below_takes_over_from_one_that_goes_else_the_one_above
+RAC	Table.test.js	Table	does not hang restoring focus when no focusable row remains	test react_aria_the_last_usable_row_that_goes_leaves_the_focus_on_the_grid
+RAC	Table.test.js	Table	should support refs	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+RAC	Table.test.js	Table	should support row render function and not call it with state	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+RAC	Table.test.js	Table	should support cell render props	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+RAC	Table.test.js	Table	should support column index in render props	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+RAC	Table.test.js	Table	should support colspan with cell index	differs not built: cells that span columns, grouped and nested headers
+RAC	Table.test.js	Table	should support columnHeader typeahead	n/a typing finds rows, not headers
+RAC	Table.test.js	Table	should support textValue overriding typeahead	n/a a row's label is what typing finds
+RAC	Table.test.js	Table	should cycle through matching rows on repeated character typeahead	test react_aria_typing_repeats_wraps_and_starts_over_after_a_pause
+RAC	Table.test.js	Table	should preserve cell focus when cycling and wrapping via repeated character typeahead	test react_aria_typing_repeats_wraps_and_starts_over_after_a_pause
+RAC	Table.test.js	Table	should support updating columns	test spectrum_columns_come_and_go
+RAC	Table.test.js	Table	should support updating and reordering a row at the same time	test react_aria_sorting_and_removing_rows_keep_the_current_cell
+RAC	Table.test.js	Table	should support onScroll	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+RAC	Table.test.js	Table	should support data-focus-visible-within	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+RAC	Table.test.js	Table	should support virtualizer	test a_hundred_thousand_row_grid_stays_fast
+RAC	Table.test.js	Table	should support nested collections with colliding keys	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+RAC	Table.test.js	Table > colSpan	should render table with colSpans	differs not built: cells that span columns, grouped and nested headers
+RAC	Table.test.js	Table > colSpan	should focus to the same colIndex when moving focus up or down	differs not built: cells that span columns, grouped and nested headers
+RAC	Table.test.js	Table > colSpan	should throw error if number of cells do not match column count	differs not built: cells that span columns, grouped and nested headers
+RAC	Table.test.js	Table > drag and drop	should support drag button slot	differs not built: dragging rows
+RAC	Table.test.js	Table > drag and drop > pointerDragSource	should allow dragging from anywhere on the row by default	differs not built: dragging rows
+RAC	Table.test.js	Table > drag and drop > pointerDragSource	should only allow pointer dragging from the drag button when set to "handle"	differs not built: dragging rows
+RAC	Table.test.js	Table > drag and drop > pointerDragSource	should not select the row when clicking the drag button when set to "handle"	differs not built: dragging rows
+RAC	Table.test.js	Table > drag and drop > pointerDragSource	should support keyboard dragging via the drag button when set to "handle"	differs not built: dragging rows
+RAC	Table.test.js	Table > drag and drop	should render drop indicators	differs not built: dragging rows
+RAC	Table.test.js	Table > drag and drop	should not skip drop positions before/after a disabled item	differs not built: dragging rows
+RAC	Table.test.js	Table > drag and drop	should support dropping on rows	differs not built: dragging rows
+RAC	Table.test.js	Table > drag and drop	should support dropping on the root	differs not built: dragging rows
+RAC	Table.test.js	Table > drag and drop	should support disabled drag and drop	differs not built: dragging rows
+RAC	Table.test.js	Table > drag and drop	should allow selection even when drag and drop is disabled	differs not built: dragging rows
+RAC	Table.test.js	Table > drag and drop	support drop target keyboard navigation	differs not built: dragging rows
+RAC	Table.test.js	Table > drag and drop	should select dropped item	differs not built: dragging rows
+RAC	Table.test.js	Table > drag and drop	should target the last row when dragging past the end of the table	differs not built: dragging rows
+RAC	Table.test.js	Table > column resizing	Column resizer accepts data attributes	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+RAC	Table.test.js	Table	should support overriding table style	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+RAC	Table.test.js	Table > links > (name built at run time)	should support links with selectionMode="none"	n/a rows are not links; an action opens what the app wants
+RAC	Table.test.js	Table > links > (name built at run time)	(name built at run time)	n/a rows are not links; an action opens what the app wants
+RAC	Table.test.js	Table > links > (name built at run time)	(name built at run time)	n/a rows are not links; an action opens what the app wants
+RAC	Table.test.js	Table > error state	should throw a warning if the rows are rendered staticly without ids but the cells are rendered dynamically	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+RAC	Table.test.js	Table > error state	should throw an error if two rows share an id	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+RAC	Table.test.js	Table > load more spinner	should render the load more element with the expected attributes	n/a the app adds rows when it likes: no loader row
+RAC	Table.test.js	Table > load more spinner	should still render the sentinel, but not render the spinner if it isnt loading	n/a the app adds rows when it likes: no loader row
+RAC	Table.test.js	Table > load more spinner	should not focus the load more row when using ArrowDown	n/a the app adds rows when it likes: no loader row
+RAC	Table.test.js	Table > load more spinner	should not focus the load more row when using End	n/a the app adds rows when it likes: no loader row
+RAC	Table.test.js	Table > load more spinner	should not focus the load more row when using PageDown	n/a the app adds rows when it likes: no loader row
+RAC	Table.test.js	Table > load more spinner	should disable the select all checkbox and column focusablity when the table is empty and loading	n/a the app adds rows when it likes: no loader row
+RAC	Table.test.js	Table > load more spinner	should not render no results state and the loader at the same time	n/a the app adds rows when it likes: no loader row
+RAC	Table.test.js	Table > load more spinner	should not include the loader in the selection when selecting all/deselecting all	n/a the app adds rows when it likes: no loader row
+RAC	Table.test.js	Table > load more spinner	should not crash when dragging over the loader	n/a the app adds rows when it likes: no loader row
+RAC	Table.test.js	Table > async loading	should render the loading element when loading	n/a the app adds rows when it likes: no loader row
+RAC	Table.test.js	Table > async loading	should render the sentinel but not the loading indicator when not loading	n/a the app adds rows when it likes: no loader row
+RAC	Table.test.js	Table > async loading	should span the sentinel across every column so it can be observed when scrolled horizontally	n/a the app adds rows when it likes: no loader row
+RAC	Table.test.js	Table > async loading	should properly render the renderEmptyState if table is empty	n/a the app adds rows when it likes: no loader row
+RAC	Table.test.js	Table > async loading	should fire onLoadMore when intersecting with the sentinel	n/a the app adds rows when it likes: no loader row
+RAC	Table.test.js	Table > async loading	should only fire loadMore when intersection is detected regardless of loading state	n/a the app adds rows when it likes: no loader row
+RAC	Table.test.js	Table > async loading	should automatically fire onLoadMore if there aren't enough items to fill the Table	n/a the app adds rows when it likes: no loader row
+RAC	Table.test.js	Table > async loading	accepts a user defined scrollRef	n/a the app adds rows when it likes: no loader row
+RAC	Table.test.js	Table > async loading > virtualized	should always render the sentinel even when virtualized	n/a the app adds rows when it likes: no loader row
+RAC	Table.test.js	Table > async loading > virtualized	should not reserve room for the loader if isLoading is false	n/a the app adds rows when it likes: no loader row
+RAC	Table.test.js	Table > async loading > virtualized	should have the correct row indicies after loading more items	n/a the app adds rows when it likes: no loader row
+RAC	Table.test.js	Table > with pointer events	should show checkboxes on long press	n/a no column of checkboxes: rows are selected as a whole
+RAC	Table.test.js	Table > contexts	should not propagate the checkbox context from selection into other cells	n/a no column of checkboxes: rows are selected as a whole
+RAC	Table.test.js	Table > Suspense	should support React Suspense without transitions	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+RAC	Table.test.js	Table > Suspense	should support React Suspense with transitions	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+RAC	Table.test.js	Table > Suspense	should not render excessively in React Suspense with transitions	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+RAC	Table.test.js	Table > selectionBehavior="replace" > (name built at run time)	should perform selection with single selection	test a_click_selects_the_row_makes_the_cell_current_and_keeps_focus
+RAC	Table.test.js	Table > selectionBehavior="replace" > (name built at run time)	should perform toggle selection in highlight mode when using modifier keys	test spectrum_replacing_a_click_selects_one_row_and_with_ctrl_adds_it
+RAC	Table.test.js	Table > selectionBehavior="replace" > (name built at run time)	should perform replace selection in highlight mode when not using modifier keys	test spectrum_replacing_a_click_selects_one_row_and_with_ctrl_adds_it
+RAC	Table.test.js	Table > shouldSelectOnPressUp	should select an item on pressing down when shouldSelectOnPressUp is not provided	differs a press is a click: it selects on release, like every Bisque control
+RAC	Table.test.js	Table > shouldSelectOnPressUp	should select an item on pressing down when shouldSelectOnPressUp is false	differs a press is a click: it selects on release, like every Bisque control
+RAC	Table.test.js	Table > shouldSelectOnPressUp	should select an item on pressing up when shouldSelectOnPressUp is true	differs a press is a click: it selects on release, like every Bisque control
+RAC	Table.test.js	Table	supports removing a column and adding it back static	test spectrum_columns_come_and_go
+RAC	Table.test.js	Table	supports removing a column and adding it back dynamic	test spectrum_columns_come_and_go
+RAC	Table.test.js	Table > press events	should support press events on items when using $interactionType	test how_it_was_pressed_is_reported
+RAC	Table.test.js	Table	should support table footer	differs not built: a footer, sections of rows
+RAC	Table.test.js	Table	should support table footer with virtualizer	differs not built: a footer, sections of rows
+RAC	Table.test.js	Table	should support multiple table bodies	differs not built: a footer, sections of rows
+RAC	Table.test.js	Table > keyboardNavigationBehavior='tab' and textfields in row	Tab from a focused cell moves focus to the first tabbable child	differs Tab leaves the grid; Enter or F2 goes into a cell (APG)
+RAC	Table.test.js	Table > keyboardNavigationBehavior='tab' and textfields in row	Tab from a cell with no tabbable children or from the last child in a cell exits the table	test apg_one_tab_stop_that_enters_on_the_selected_row_or_the_first
+RAC	Table.test.js	Table > keyboardNavigationBehavior='tab' and textfields in row	Shift+Tab from a child returns focus to the cell	test controls_in_cells_are_no_tab_stops_until_entered
+RAC	Table.test.js	Table > keyboardNavigationBehavior='tab' and textfields in row	should not navigate to next cell when arrow keys are pressed while a text input child has focus	test react_aria_keys_in_a_field_of_a_cell_are_the_fields
+RAC	Table.test.js	Table > keyboardNavigationBehavior='tab' and textfields in row	should not trigger typeahead when typing in a text input child	test react_aria_keys_in_a_field_of_a_cell_are_the_fields
+RAC	Table.test.js	Table > keyboardNavigationBehavior='tab' and textfields in row	should not trigger selection when pressing Space or Enter in a text input child	test react_aria_keys_in_a_field_of_a_cell_are_the_fields
+RAC	Table.test.js	Table > keyboardNavigationBehavior='tab' and textfields in row	should not trigger selection when clicking on a tabbable child element	test react_aria_clicking_a_control_presses_it_and_not_the_row
+RAC	Table.test.js	Table > keyboardNavigationBehavior='tab' and textfields in row	should not trigger row selection when clicking a TagGroup tag nested inside a cell	test react_aria_clicking_a_control_presses_it_and_not_the_row
+RAC	Table.test.js	Table > keyboardNavigationBehavior='tab' and textfields in row	should still trigger selection when clicking on a row with no tabbable children 	test react_aria_clicking_a_control_presses_it_and_not_the_row
+RAC	Table.test.js	Table > keyboardNavigationBehavior='tab' and textfields in row > focusMode='child'	arrow navigating to a focusMode="child" cell focuses the child directly	differs one way into a cell: Enter or F2 goes in, Escape or F2 comes out (APG)
+RAC	Table.test.js	Table > keyboardNavigationBehavior='tab' and textfields in row > focusMode='child'	allowsArrowNavigation allows arrow key row navigation when focused on child	differs one way into a cell: Enter or F2 goes in, Escape or F2 comes out (APG)
+RAC	Table.test.js	Table > keyboardNavigationBehavior='tab' and textfields in row > focusMode='child'	Shift+Tab from a focusMode="child" child skips the cell and does not return to it	differs one way into a cell: Enter or F2 goes in, Escape or F2 comes out (APG)
+RAC	Table.test.js	Table > cells with focusable children in arrow navigation mode	default focusMode: ArrowRight crosses from last child to first child of next cell, ArrowLeft reverses	differs one way into a cell: Enter or F2 goes in, Escape or F2 comes out (APG)
+RAC	Table.test.js	Table > cells with focusable children in arrow navigation mode > focusMode='cell'	arrow navigation with focusMode="cell": cell element stays focused on navigate, arrows enter/exit children within cell	differs one way into a cell: Enter or F2 goes in, Escape or F2 comes out (APG)
+RAC	Table.browser.test.tsx	Table load more	fires onLoadMore when a virtualized table is scrolled to the bottom after scrolling far to the right	n/a the app adds rows when it likes: no loader row
+RAC	Table.browser.test.tsx	Table load more	fires onLoadMore when a non-virtualized table is scrolled to the bottom after scrolling far to the right	n/a the app adds rows when it likes: no loader row
+RAC	GridList.test.js	GridList	should render with default classes	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+RAC	GridList.test.js	GridList	should render with custom classes	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+RAC	GridList.test.js	GridList	should support DOM props	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+RAC	GridList.test.js	GridList	should support slot	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+RAC	GridList.test.js	GridList	should support refs	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+RAC	GridList.test.js	GridList	should support custom render function	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+RAC	GridList.test.js	GridList	should support autoFocus	n/a the app focuses the grid when it likes
+RAC	GridList.test.js	GridList > autoFocus with selectOnFocus (selectionBehavior="replace")	selects the autofocused row when selectOnFocus with autoFocus=$autoFocus	n/a the app focuses the grid when it likes
+RAC	GridList.test.js	GridList > autoFocus with selectOnFocus (selectionBehavior="replace")	does not select the autofocused row when selectionMode="none"	n/a the app focuses the grid when it likes
+RAC	GridList.test.js	GridList > autoFocus with selectOnFocus (selectionBehavior="replace")	does not change an existing "all" selection when autofocusing	n/a the app focuses the grid when it likes
+RAC	GridList.test.js	GridList	should support hover	test react_aria_a_row_that_can_not_be_used_is_not_hovered
+RAC	GridList.test.js	GridList	should show hover state on draggable rows even when not selectable/actionable	differs not built: dragging rows
+RAC	GridList.test.js	GridList	should not show hover state when item is not interactive	n/a a grid's rows can be chosen or do something, unless disabled
+RAC	GridList.test.js	GridList	should support focus ring	n/a focus ring and press are given to the look: `GridCell::focus_visible`, `pressed`
+RAC	GridList.test.js	GridList	should support press state	n/a focus ring and press are given to the look: `GridCell::focus_visible`, `pressed`
+RAC	GridList.test.js	GridList	should not show press state when not interactive	n/a a grid's rows can be chosen or do something, unless disabled
+RAC	GridList.test.js	GridList	(name built at run time)	test spectrum_everything_is_selected_and_cleared
+RAC	GridList.test.js	GridList	should prevent Esc from clearing selection if escapeKeyBehavior is "none"	n/a Escape clears the selection unless it can't be empty
+RAC	GridList.test.js	GridList	should not handle Escape when the selection cannot be emptied	test react_aria_escape_closes_the_dialog_when_there_is_nothing_to_clear
+RAC	GridList.test.js	GridList	should support disabled state	test a_disabled_grid_is_no_tab_stop_and_ignores_everything
+RAC	GridList.test.js	GridList	should support isDisabled prop on items	test spectrum_a_range_by_the_pointer_starts_at_the_last_click_and_skips_disabled_rows
+RAC	GridList.test.js	GridList	should support onAction on items	test react_aria_rows_with_an_action_run_it
+RAC	GridList.test.js	GridList	should support onAction on list and list items	test react_aria_rows_with_an_action_run_it
+RAC	GridList.test.js	GridList > items arriving after an empty list	should navigate to the new rows while the list is focused	test spectrum_an_empty_grid_keeps_the_focus_and_works_again_with_rows
+RAC	GridList.test.js	GridList > items arriving after an empty list	should leave focus outside the list when items arrive after tabbing away	test react_aria_rows_that_come_after_the_focus_left_do_not_take_it
+RAC	GridList.test.js	GridList	should support empty state	test spectrum_an_empty_grid_keeps_the_focus_and_works_again_with_rows
+RAC	GridList.test.js	GridList	should tab through interactive empty state (shift=%s)	n/a an empty grid shows nothing of its own: the app draws beside it
+RAC	GridList.test.js	GridList	should allow text selection in an empty state input	n/a an empty grid shows nothing of its own: the app draws beside it
+RAC	GridList.test.js	GridList	should support dynamic collections	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+RAC	GridList.test.js	GridList	should support onScroll	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+RAC	GridList.test.js	GridList	should support grid layout	n/a a list laid out in tiles is not a data grid
+RAC	GridList.test.js	GridList	should support horizontal orientation	n/a a list laid out in tiles is not a data grid
+RAC	GridList.test.js	GridList	should support horizontal orientation with grid layout	n/a a list laid out in tiles is not a data grid
+RAC	GridList.test.js	GridList	should support selectionMode="replace" with checkboxes	n/a no column of checkboxes: rows are selected as a whole
+RAC	GridList.test.js	GridList	should support sections	differs not built: a footer, sections of rows
+RAC	GridList.test.js	GridList	should update collection when moving item to a different section	differs not built: a footer, sections of rows
+RAC	GridList.test.js	GridList > selectionBehavior="replace" > (name built at run time)	should perform selection with single selection	test a_click_selects_the_row_makes_the_cell_current_and_keeps_focus
+RAC	GridList.test.js	GridList > selectionBehavior="replace" > (name built at run time)	should perform toggle selection in highlight mode when using modifier keys	test spectrum_replacing_a_click_selects_one_row_and_with_ctrl_adds_it
+RAC	GridList.test.js	GridList > selectionBehavior="replace" > (name built at run time)	should perform replace selection in highlight mode when not using modifier keys	test spectrum_replacing_a_click_selects_one_row_and_with_ctrl_adds_it
+RAC	GridList.test.js	GridList	should support virtualizer	test a_hundred_thousand_row_grid_stays_fast
+RAC	GridList.test.js	GridList	should support rendering a TagGroup inside a GridListItem	test react_aria_clicking_a_control_presses_it_and_not_the_row
+RAC	GridList.test.js	GridList	should support rendering a TagGroup with tabbing navigation inside a GridListItem	test react_aria_clicking_a_control_presses_it_and_not_the_row
+RAC	GridList.test.js	GridList	should not propagate the checkbox context from selection into other cells	n/a no column of checkboxes: rows are selected as a whole
+RAC	GridList.test.js	GridList	should support nested collections with colliding keys	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+RAC	GridList.test.js	GridList > drag and drop	should support drag button slot	differs not built: dragging rows
+RAC	GridList.test.js	GridList > drag and drop	should start after the last item when all items are selected	differs not built: dragging rows
+RAC	GridList.test.js	GridList > drag and drop > pointerDragSource > after touch selection	(name built at run time)	differs not built: dragging rows
+RAC	GridList.test.js	GridList > drag and drop > pointerDragSource > after touch selection	(name built at run time)	differs not built: dragging rows
+RAC	GridList.test.js	GridList > drag and drop > pointerDragSource	should allow dragging from anywhere on the item by default	differs not built: dragging rows
+RAC	GridList.test.js	GridList > drag and drop > pointerDragSource	should only allow pointer dragging from the drag button when set to "handle"	differs not built: dragging rows
+RAC	GridList.test.js	GridList > drag and drop > pointerDragSource	should position custom drag previews relative to the item when set to "handle"	differs not built: dragging rows
+RAC	GridList.test.js	GridList > drag and drop > pointerDragSource	should ignore native drag events from item content when set to "handle"	differs not built: dragging rows
+RAC	GridList.test.js	GridList > drag and drop > pointerDragSource	(name built at run time)	differs not built: dragging rows
+RAC	GridList.test.js	GridList > drag and drop > pointerDragSource	should support keyboard dragging via the drag button when set to "handle"	differs not built: dragging rows
+RAC	GridList.test.js	GridList > drag and drop	should render drop indicators	differs not built: dragging rows
+RAC	GridList.test.js	GridList > drag and drop	should not skip drop positions before/after a disabled item	differs not built: dragging rows
+RAC	GridList.test.js	GridList > drag and drop	should support dropping on rows	differs not built: dragging rows
+RAC	GridList.test.js	GridList > drag and drop	should support dropping on the root	differs not built: dragging rows
+RAC	GridList.test.js	GridList > drag and drop	should support dropping with horizontal arrow keys when orientation is horizontal	differs not built: dragging rows
+RAC	GridList.test.js	GridList > drag and drop	should support drag and drop with sections	differs not built: dragging rows
+RAC	GridList.test.js	GridList > links > (name built at run time)	should support links with selectionMode="none"	n/a rows are not links; an action opens what the app wants
+RAC	GridList.test.js	GridList > links > (name built at run time)	(name built at run time)	n/a rows are not links; an action opens what the app wants
+RAC	GridList.test.js	GridList > links > (name built at run time)	(name built at run time)	n/a rows are not links; an action opens what the app wants
+RAC	GridList.test.js	GridList > links > (name built at run time)	should work with RouterProvider	n/a rows are not links; an action opens what the app wants
+RAC	GridList.test.js	GridList > shouldSelectOnPressUp	should select an item on pressing down when shouldSelectOnPressUp is not provided	differs a press is a click: it selects on release, like every Bisque control
+RAC	GridList.test.js	GridList > shouldSelectOnPressUp	should select an item on pressing down when shouldSelectOnPressUp is false	differs a press is a click: it selects on release, like every Bisque control
+RAC	GridList.test.js	GridList > shouldSelectOnPressUp	should select an item on pressing up when shouldSelectOnPressUp is true	differs a press is a click: it selects on release, like every Bisque control
+RAC	GridList.test.js	GridList > async loading	should render the loading element when loading	n/a the app adds rows when it likes: no loader row
+RAC	GridList.test.js	GridList > async loading	should render the sentinel but not the loading indicator when not loading	n/a the app adds rows when it likes: no loader row
+RAC	GridList.test.js	GridList > async loading	should properly render the renderEmptyState if gridlist is empty	n/a the app adds rows when it likes: no loader row
+RAC	GridList.test.js	GridList > async loading	should only fire loadMore when intersection is detected regardless of loading state	n/a the app adds rows when it likes: no loader row
+RAC	GridList.test.js	GridList > async loading > virtualized	should always render the sentinel even when virtualized	n/a the app adds rows when it likes: no loader row
+RAC	GridList.test.js	GridList > async loading > virtualized	should not reserve room for the loader if isLoading is false	n/a the app adds rows when it likes: no loader row
+RAC	GridList.test.js	GridList > async loading > virtualized	should have the correct row indicies after loading more items	n/a the app adds rows when it likes: no loader row
+RAC	GridList.test.js	GridList > item focus events	(name built at run time)	n/a the output says which cell is current: no focus events
+RAC	GridList.test.js	GridList > item focus events	should not report focus changes when a focused item rerenders	n/a the output says which cell is current: no focus events
+RAC	GridList.test.js	GridList > item focus events	should not report descendant focus as item focus	n/a the output says which cell is current: no focus events
+RAC	GridList.test.js	GridList > press events	should support press events on items when using $interactionType	test how_it_was_pressed_is_reported
+RAC	GridList.test.js	GridList > tab navigation and textfields	(name built at run time)	differs one way into a cell: Enter or F2 goes in, Escape or F2 comes out (APG)
+RAC	GridList.test.js	GridList > tab navigation and textfields	(name built at run time)	differs one way into a cell: Enter or F2 goes in, Escape or F2 comes out (APG)
+RAC	GridList.test.js	GridList > tab navigation and textfields	(name built at run time)	differs one way into a cell: Enter or F2 goes in, Escape or F2 comes out (APG)
+RAC	GridList.test.js	GridList > tab navigation and textfields	should not trigger selection when clicking on a tabbable child in arrow navigation mode	test react_aria_clicking_a_control_presses_it_and_not_the_row
+RAC	GridList.test.js	GridList > tab navigation and textfields	(name built at run time)	differs one way into a cell: Enter or F2 goes in, Escape or F2 comes out (APG)
+RAC	GridList.test.js	GridList > tab navigation and textfields	(name built at run time)	differs one way into a cell: Enter or F2 goes in, Escape or F2 comes out (APG)
+RAC	GridList.test.js	GridList > tab navigation and textfields	(name built at run time)	differs one way into a cell: Enter or F2 goes in, Escape or F2 comes out (APG)
+RAC	GridList.test.js	GridList > focusMode and allowsArrowNavigation	focusMode="child" auto-focuses first child when item receives focus	differs one way into a cell: Enter or F2 goes in, Escape or F2 comes out (APG)
+RAC	GridList.test.js	GridList > focusMode and allowsArrowNavigation	allowsArrowNavigation allows arrow key row navigation when focused on child	differs one way into a cell: Enter or F2 goes in, Escape or F2 comes out (APG)
+RAC	GridList.test.js	GridList > focusMode and allowsArrowNavigation > focusMode="child" with default arrow navigation	ArrowDown from child navigates to first child of next item	differs one way into a cell: Enter or F2 goes in, Escape or F2 comes out (APG)
+RAC	GridList.test.js	GridList > focusMode and allowsArrowNavigation > focusMode="child" with default arrow navigation	ArrowUp from child navigates to first child of previous item	differs one way into a cell: Enter or F2 goes in, Escape or F2 comes out (APG)
+RAC	GridList.test.js	GridList > focusMode and allowsArrowNavigation > focusMode="child" with default arrow navigation	ArrowLeft/Right cycles through children and row element	differs one way into a cell: Enter or F2 goes in, Escape or F2 comes out (APG)
+RAC	GridList.test.js	GridList > focusMode and allowsArrowNavigation > focusMode="child" with default arrow navigation > RTL	ArrowLeft/Right RTL cycle: ArrowLeft advances forward, ArrowRight wraps to last child	differs one way into a cell: Enter or F2 goes in, Escape or F2 comes out (APG)
+RAC	GridList.test.js	GridList > focusMode and allowsArrowNavigation > focusMode="row" (default) with tab navigation	Tab into list focuses row, Tab from row enters child, Shift+Tab returns to row	differs one way into a cell: Enter or F2 goes in, Escape or F2 comes out (APG)
+RAC	GridList.browser.test.tsx		selects a row via $interactionType in real browser grid layout	test a_click_selects_the_row_makes_the_cell_current_and_keeps_focus
+RAC	GridList.browser.test.tsx		restores focus to the last focused row, not a selection checkbox, when tabbing into a GridList inside a Dialog	test spectrum_tab_leaves_from_any_row_and_comes_back_to_the_same_cell
+RAC	GridList.browser.test.tsx		virtualizer renders items after toggling display:none	n/a immediate mode: hidden is not drawn
+RAC	GridList.browser.test.tsx		scrolls focused drop indicators into view during keyboard reordering	differs not built: dragging rows
+RS	Table.test.js	TableView	success	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+RS	TableTests.js		renders a static table	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+RS	TableTests.js		renders a static table with selection	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+RS	TableTests.js		accepts a UNSAFE_className	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+RS	TableTests.js		renders a dynamic table	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+RS	TableTests.js		renders a dynamic table with selection	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+RS	TableTests.js		renders contents even with falsy row ids	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
+RS	TableTests.js		renders a static table with colspans	differs not built: cells that span columns, grouped and nested headers
+RS	TableTests.js		should throw error if number of cells do not match column count	differs not built: cells that span columns, grouped and nested headers
+RS	TableTests.js		renders a static table with nested columns	differs not built: cells that span columns, grouped and nested headers
+RS	TableTests.js		renders a dynamic table with nested columns	differs not built: cells that span columns, grouped and nested headers
+RS	TableTests.js		renders a table with multiple row headers	differs not built: cells that span columns, grouped and nested headers
+RS	TableTests.js	keyboard focus > ArrowRight	should move focus to the next cell in a row with ArrowRight	test apg_arrows_move_by_cell_and_stop_at_the_edges
+RS	TableTests.js	keyboard focus > ArrowRight	should move focus to the previous cell in a row with ArrowRight in RTL	test react_aria_right_to_left_mirrors_the_arrows_and_the_columns
+RS	TableTests.js	keyboard focus > ArrowRight	should move focus to the row when on the last cell with ArrowRight	differs the arrows stop at the ends of a row (APG data grid)
+RS	TableTests.js	keyboard focus > ArrowRight	should move focus to the row when on the first cell with ArrowRight in RTL	differs the arrows stop at the ends of a row (APG data grid)
+RS	TableTests.js	keyboard focus > ArrowRight	should move focus from the row to the first cell with ArrowRight	differs the current thing is always a cell, never a whole row
+RS	TableTests.js	keyboard focus > ArrowRight	should move focus from the row to the last cell with ArrowRight in RTL	differs the current thing is always a cell, never a whole row
+RS	TableTests.js	keyboard focus > ArrowRight	should move to the next column header in a row with ArrowRight	test spectrum_the_arrows_go_along_the_headers
+RS	TableTests.js	keyboard focus > ArrowRight	should move to the previous column header in a row with ArrowRight in RTL	test spectrum_the_arrows_go_along_the_headers
+RS	TableTests.js	keyboard focus > ArrowRight	should move to the next nested column header in a row with ArrowRight	differs not built: cells that span columns, grouped and nested headers
+RS	TableTests.js	keyboard focus > ArrowRight	should move to the previous nested column header in a row with ArrowRight in RTL	differs not built: cells that span columns, grouped and nested headers
+RS	TableTests.js	keyboard focus > ArrowRight	should move to the first column header when focus is on the last column with ArrowRight	differs the arrows stop at the ends of a row (APG data grid)
+RS	TableTests.js	keyboard focus > ArrowRight	should move to the last column header when focus is on the first column with ArrowRight in RTL	differs the arrows stop at the ends of a row (APG data grid)
+RS	TableTests.js	keyboard focus > ArrowRight	should allow the user to focus disabled cells	differs disabled rows are passed over, as in every Bisque list
+RS	TableTests.js	keyboard focus > ArrowLeft	should move focus to the previous cell in a row with ArrowLeft	test apg_arrows_move_by_cell_and_stop_at_the_edges
+RS	TableTests.js	keyboard focus > ArrowLeft	should move focus to the next cell in a row with ArrowRight in RTL	test react_aria_right_to_left_mirrors_the_arrows_and_the_columns
+RS	TableTests.js	keyboard focus > ArrowLeft	should move focus to the row when on the first cell with ArrowLeft	differs the arrows stop at the ends of a row (APG data grid)
+RS	TableTests.js	keyboard focus > ArrowLeft	should move focus to the row when on the last cell with ArrowLeft in RTL	differs the arrows stop at the ends of a row (APG data grid)
+RS	TableTests.js	keyboard focus > ArrowLeft	should move focus from the row to the last cell with ArrowLeft	differs the current thing is always a cell, never a whole row
+RS	TableTests.js	keyboard focus > ArrowLeft	should move focus from the row to the first cell with ArrowLeft in RTL	differs the current thing is always a cell, never a whole row
+RS	TableTests.js	keyboard focus > ArrowLeft	should move to the previous column header in a row with ArrowLeft	test spectrum_the_arrows_go_along_the_headers
+RS	TableTests.js	keyboard focus > ArrowLeft	should move to the next column header in a row with ArrowLeft in RTL	test spectrum_the_arrows_go_along_the_headers
+RS	TableTests.js	keyboard focus > ArrowLeft	should move to the previous nested column header in a row with ArrowLeft	differs not built: cells that span columns, grouped and nested headers
+RS	TableTests.js	keyboard focus > ArrowLeft	should move to the next nested column header in a row with ArrowLeft in RTL	differs not built: cells that span columns, grouped and nested headers
+RS	TableTests.js	keyboard focus > ArrowLeft	should move to the last column header when focus is on the first column with ArrowLeft	differs the arrows stop at the ends of a row (APG data grid)
+RS	TableTests.js	keyboard focus > ArrowLeft	should move to the first column header when focus is on the last column with ArrowLeft in RTL	differs the arrows stop at the ends of a row (APG data grid)
+RS	TableTests.js	keyboard focus > ArrowLeft	should allow the user to focus disabled cells	differs disabled rows are passed over, as in every Bisque list
+RS	TableTests.js	keyboard focus > ArrowUp	should move focus to the cell above with ArrowUp	test apg_arrows_move_by_cell_and_stop_at_the_edges
+RS	TableTests.js	keyboard focus > ArrowUp	should move focus to the row above with ArrowUp	differs the current thing is always a cell, never a whole row
+RS	TableTests.js	keyboard focus > ArrowUp	should move focus to the column header above a cell in the first row with ArrowUp	test react_aria_up_goes_to_a_header_that_sorts_and_space_sorts
+RS	TableTests.js	keyboard focus > ArrowUp	should move focus to the column header above the first row with ArrowUp	differs the current thing is always a cell, never a whole row
+RS	TableTests.js	keyboard focus > ArrowUp	should move focus to the parent column header with ArrowUp	differs not built: cells that span columns, grouped and nested headers
+RS	TableTests.js	keyboard focus > ArrowUp	should allow the user to focus disabled rows	differs disabled rows are passed over, as in every Bisque list
+RS	TableTests.js	keyboard focus > ArrowDown	should move focus to the cell below with ArrowDown	test apg_arrows_move_by_cell_and_stop_at_the_edges
+RS	TableTests.js	keyboard focus > ArrowDown	should move focus to the row below with ArrowDown	differs the current thing is always a cell, never a whole row
+RS	TableTests.js	keyboard focus > ArrowDown	should move focus to the child column header with ArrowDown	differs not built: cells that span columns, grouped and nested headers
+RS	TableTests.js	keyboard focus > ArrowDown	should move focus to the cell below a column header with ArrowDown	test react_aria_up_goes_to_a_header_that_sorts_and_space_sorts
+RS	TableTests.js	keyboard focus > ArrowDown	should allow the user to focus disabled cells	differs disabled rows are passed over, as in every Bisque list
+RS	TableTests.js	keyboard focus > Home	should focus the first cell in a row with Home	test apg_arrows_move_by_cell_and_stop_at_the_edges
+RS	TableTests.js	keyboard focus > Home	should focus the first cell in the first row with ctrl + Home	test apg_arrows_move_by_cell_and_stop_at_the_edges
+RS	TableTests.js	keyboard focus > Home	should focus the first row with Home	differs the current thing is always a cell, never a whole row
+RS	TableTests.js	keyboard focus > End	should focus the last cell in a row with End	test apg_arrows_move_by_cell_and_stop_at_the_edges
+RS	TableTests.js	keyboard focus > End	should focus the last cell in the last row with ctrl + End	test apg_arrows_move_by_cell_and_stop_at_the_edges
+RS	TableTests.js	keyboard focus > End	should focus the last row with End	differs the current thing is always a cell, never a whole row
+RS	TableTests.js	keyboard focus > PageDown	should focus the cell a page below	test page_keys_and_ctrl_end_scroll_the_rows
+RS	TableTests.js	keyboard focus > PageDown	should focus the row a page below	differs the current thing is always a cell, never a whole row
+RS	TableTests.js	keyboard focus > PageUp	should focus the cell a page above	test page_keys_and_ctrl_end_scroll_the_rows
+RS	TableTests.js	keyboard focus > PageUp	should focus the row a page above	differs the current thing is always a cell, never a whole row
+RS	TableTests.js	keyboard focus > type to select	focuses cell by typing letters in rapid succession	test spectrum_typing_matches_the_first_column_only_and_several_letters
+RS	TableTests.js	keyboard focus > type to select	matches against all row header cells	test spectrum_typing_matches_the_first_column_only_and_several_letters
+RS	TableTests.js	keyboard focus > type to select	non row header columns don't match	test spectrum_typing_matches_the_first_column_only_and_several_letters
+RS	TableTests.js	keyboard focus > type to select	focuses row by typing letters in rapid succession	differs the current thing is always a cell, never a whole row
+RS	TableTests.js	keyboard focus > type to select	matches row against all row header cells	differs the current thing is always a cell, never a whole row
+RS	TableTests.js	keyboard focus > type to select	resets the search text after a timeout	test react_aria_typing_repeats_wraps_and_starts_over_after_a_pause
+RS	TableTests.js	keyboard focus > type to select	wraps around when reaching the end of the collection	test react_aria_typing_repeats_wraps_and_starts_over_after_a_pause
+RS	TableTests.js	keyboard focus > type to select	wraps around when no items past the current one match	test react_aria_typing_repeats_wraps_and_starts_over_after_a_pause
+RS	TableTests.js	keyboard focus > type to select > type ahead with dialog triggers	does not pick up typeahead from a dialog	test spectrum_a_menu_in_a_cell_is_opened_used_and_left_by_the_keys
+RS	TableTests.js	keyboard focus > focus marshalling	should retain focus on the pressed child	test react_aria_clicking_a_control_presses_it_and_not_the_row
+RS	TableTests.js	keyboard focus > focus marshalling	should marshall focus to the focusable element inside a cell	test apg_enter_and_f2_go_into_a_cell_and_escape_and_f2_come_back
+RS	TableTests.js	keyboard focus > focus marshalling	should support keyboard navigation after pressing focusable element inside a cell	test apg_enter_and_f2_go_into_a_cell_and_escape_and_f2_come_back
+RS	TableTests.js	keyboard focus > focus marshalling	should move focus to the first row when tabbing into the table from the start	test apg_one_tab_stop_that_enters_on_the_selected_row_or_the_first
+RS	TableTests.js	keyboard focus > focus marshalling	should move focus to the last row when tabbing into the table from the end	differs one Tab stop: from either side it enters at the current cell, else the first (APG)
+RS	TableTests.js	keyboard focus > focus marshalling	should move focus to the last focused cell when tabbing into the table from the start	test spectrum_tab_leaves_from_any_row_and_comes_back_to_the_same_cell
+RS	TableTests.js	keyboard focus > focus marshalling	should move focus to the last focused cell when tabbing into the table from the end	test spectrum_tab_leaves_from_any_row_and_comes_back_to_the_same_cell
+RS	TableTests.js	keyboard focus > focus marshalling	should not trap focus when navigating through a cell with a picker using the arrow keys	test apg_enter_and_f2_go_into_a_cell_and_escape_and_f2_come_back
+RS	TableTests.js	keyboard focus > focus marshalling	should move focus after the table when tabbing	test spectrum_tab_leaves_from_any_row_and_comes_back_to_the_same_cell
+RS	TableTests.js	keyboard focus > focus marshalling	should move focus after the table when tabbing from the last row	test spectrum_tab_leaves_from_any_row_and_comes_back_to_the_same_cell
+RS	TableTests.js	keyboard focus > focus marshalling	should move focus before the table when shift tabbing	test spectrum_tab_leaves_from_any_row_and_comes_back_to_the_same_cell
+RS	TableTests.js	keyboard focus > focus marshalling	should send focus to the appropriate key below if the focused row is removed	test spectrum_the_row_below_takes_over_from_one_that_goes_else_the_one_above
+RS	TableTests.js	keyboard focus > focus marshalling	should send focus to the appropriate key above if the focused last row is removed	test spectrum_the_row_below_takes_over_from_one_that_goes_else_the_one_above
+RS	TableTests.js	keyboard focus > focus marshalling	should send focus to the appropriate column and row if both the current row and column are removed	test spectrum_the_row_below_takes_over_from_one_that_goes_else_the_one_above
+RS	TableTests.js	keyboard focus > scrolling	should scroll to a cell when it is focused	test page_keys_and_ctrl_end_scroll_the_rows
+RS	TableTests.js	keyboard focus > scrolling	should scroll to a cell when it is focused off screen	test spectrum_rows_added_above_keep_the_current_cell_in_view
+RS	TableTests.js	keyboard focus > scrolling	should not scroll when a column header receives focus	test spectrum_going_to_a_header_does_not_scroll_the_rows
+RS	TableTests.js	selection > row selection	should select a row from checkbox	n/a no column of checkboxes: rows are selected as a whole
+RS	TableTests.js	selection > row selection	should select a row by pressing on a cell	test a_click_selects_the_row_makes_the_cell_current_and_keeps_focus
+RS	TableTests.js	selection > row selection	should select a row by pressing the Space key on a row	test space_and_enter_select_the_row_from_any_cell
+RS	TableTests.js	selection > row selection	should select a row by pressing the Enter key on a row	test space_and_enter_select_the_row_from_any_cell
+RS	TableTests.js	selection > row selection	should select a row by pressing the Space key on a cell	test space_and_enter_select_the_row_from_any_cell
+RS	TableTests.js	selection > row selection	should select a row by pressing the Enter key on a cell	test space_and_enter_select_the_row_from_any_cell
+RS	TableTests.js	selection > row selection	should support selecting multiple with a pointer	test spectrum_taps_toggle_rows
+RS	TableTests.js	selection > row selection	should support selecting multiple with the Space key	test space_and_enter_select_the_row_from_any_cell
+RS	TableTests.js	selection > row selection	should prevent Esc from clearing selection if escapeKeyBehavior is "none"	n/a Escape clears the selection unless it can't be empty
+RS	TableTests.js	selection > row selection	should not allow selection of a disabled row via checkbox click	n/a no column of checkboxes: rows are selected as a whole
+RS	TableTests.js	selection > row selection	should not allow selection of a disabled row by pressing on a cell	test spectrum_a_range_by_the_pointer_starts_at_the_last_click_and_skips_disabled_rows
+RS	TableTests.js	selection > row selection	should not allow the user to select a disabled row via keyboard	test spectrum_a_row_disabled_while_it_is_current_can_be_left
+RS	TableTests.js	selection > row selection > Space key with focus on a link within a cell	should toggle selection and prevent scrolling of the table	n/a rows are not links; an action opens what the app wants
+RS	TableTests.js	selection > range selection	should support selecting a range with a pointer	test spectrum_a_range_by_the_pointer_starts_at_the_last_click_and_skips_disabled_rows
+RS	TableTests.js	selection > range selection	should anchor range selections with a pointer	test spectrum_a_range_by_the_pointer_starts_at_the_last_click_and_skips_disabled_rows
+RS	TableTests.js	selection > range selection	should extend a selection with Shift + ArrowDown	test spectrum_shift_and_the_keys_extend_the_selection
+RS	TableTests.js	selection > range selection	should extend a selection with Shift + ArrowUp	test spectrum_shift_and_the_keys_extend_the_selection
+RS	TableTests.js	selection > range selection	should extend a selection with Ctrl + Shift + Home	test spectrum_shift_and_the_keys_extend_the_selection
+RS	TableTests.js	selection > range selection	should extend a selection with Ctrl + Shift + End	test spectrum_shift_and_the_keys_extend_the_selection
+RS	TableTests.js	selection > range selection	should extend a selection with Shift + PageDown	test spectrum_shift_and_the_page_keys_extend_the_selection
+RS	TableTests.js	selection > range selection	should extend a selection with Shift + PageUp	test spectrum_shift_and_the_page_keys_extend_the_selection
+RS	TableTests.js	selection > range selection	should not include disabled rows within a range selection	test spectrum_a_range_by_the_pointer_starts_at_the_last_click_and_skips_disabled_rows
+RS	TableTests.js	selection > select all	should support selecting all via the checkbox	n/a no column of checkboxes: rows are selected as a whole
+RS	TableTests.js	selection > select all	should support selecting all via ctrl + A	test spectrum_everything_is_selected_and_cleared
+RS	TableTests.js	selection > select all	should deselect an item after selecting all	test spectrum_everything_is_selected_and_cleared
+RS	TableTests.js	selection > select all	should shift click on an item after selecting all	test spectrum_a_click_with_shift_after_selecting_everything
+RS	TableTests.js	selection > select all	should support clearing selection via checkbox	n/a no column of checkboxes: rows are selected as a whole
+RS	TableTests.js	selection > select all	should support clearing selection via Escape	test spectrum_everything_is_selected_and_cleared
+RS	TableTests.js	selection > select all	should only call onSelectionChange if there are selections to clear	test spectrum_everything_is_selected_and_cleared
+RS	TableTests.js	selection > select all	should automatically select new items when select all is active	test spectrum_new_rows_are_selected_after_select_all_and_not_after_selecting_each
+RS	TableTests.js	selection > select all	manually selecting all should not auto select new items	test spectrum_new_rows_are_selected_after_select_all_and_not_after_selecting_each
+RS	TableTests.js	selection > select all	should not included disabled rows when selecting all	test spectrum_everything_is_selected_and_cleared
+RS	TableTests.js	selection > annoucements	should announce the selected or deselected row	test spectrum_how_many_rows_are_selected_is_said_when_it_is_more_than_the_current_one
+RS	TableTests.js	selection > annoucements	should announce the row and number of selected items when there are more than one	test spectrum_how_many_rows_are_selected_is_said_when_it_is_more_than_the_current_one
+RS	TableTests.js	selection > annoucements	should announce only the number of selected items when multiple are selected at once	test spectrum_how_many_rows_are_selected_is_said_when_it_is_more_than_the_current_one
+RS	TableTests.js	selection > annoucements	should announce select all	test spectrum_how_many_rows_are_selected_is_said_when_it_is_more_than_the_current_one
+RS	TableTests.js	selection > annoucements	should announce all row header columns	n/a a row has one label, which names it
+RS	TableTests.js	selection > annoucements	should announce changes in sort order	test apg_grid_session
+RS	TableTests.js	selection	can announce deselect even when items are swapped out completely	differs only what the user changes is said, not what the app changes
+RS	TableTests.js	selection	will not announce deselect caused by breadcrumb navigation	differs only what the user changes is said, not what the app changes
+RS	TableTests.js	selection	updates even if not focused	differs only what the user changes is said, not what the app changes
+RS	TableTests.js	selection > onAction	should trigger onAction when clicking rows with the mouse	test spectrum_rows_with_an_action_run_it_by_double_click_tap_and_enter
+RS	TableTests.js	selection > onAction	should trigger onAction when clicking rows with touch	test spectrum_rows_with_an_action_run_it_by_double_click_tap_and_enter
+RS	TableTests.js	selection > onAction > needs PointerEvent defined	should support long press to enter selection mode on touch	differs a long press does not start a selection mode
+RS	TableTests.js	selection > onAction	should trigger onAction when pressing Enter	test spectrum_rows_with_an_action_run_it_by_double_click_tap_and_enter
+RS	TableTests.js	selection > selectionStyle highlight	will replace the current selection with the new selection	test spectrum_replacing_a_click_selects_one_row_and_with_ctrl_adds_it
+RS	TableTests.js	selection > selectionStyle highlight	will add to the current selection if the command key is pressed	test spectrum_replacing_a_click_selects_one_row_and_with_ctrl_adds_it
+RS	TableTests.js	selection > selectionStyle highlight > needs pointerEvents	should toggle selection with touch	test spectrum_taps_toggle_rows
+RS	TableTests.js	selection > selectionStyle highlight > needs pointerEvents	should support single tap to perform onAction with touch	test spectrum_rows_with_an_action_run_it_by_double_click_tap_and_enter
+RS	TableTests.js	selection > selectionStyle highlight	should support double click to perform onAction with mouse	test spectrum_rows_with_an_action_run_it_by_double_click_tap_and_enter
+RS	TableTests.js	selection > selectionStyle highlight > needs pointerEvents	should support single tap to perform row selection with screen reader if onAction isn't provided	test a_screen_reader_can_focus_choose_and_sort
+RS	TableTests.js	selection > selectionStyle highlight > needs pointerEvents	should support single tap to perform onAction with screen reader	test a_screen_reader_can_focus_choose_and_sort
+RS	TableTests.js	selection > selectionStyle highlight > with pointer events > still needs pointer events install	should support long press to enter selection mode on touch	differs a long press does not start a selection mode
+RS	TableTests.js	selection > selectionStyle highlight	should support Enter to perform onAction with keyboard	test spectrum_rows_with_an_action_run_it_by_double_click_tap_and_enter
+RS	TableTests.js	selection > selectionStyle highlight	should perform onAction on single click with selectionMode: none	test react_aria_rows_with_an_action_run_it
+RS	TableTests.js	selection > selectionStyle highlight	should move selection when using the arrow keys	test spectrum_replacing_a_click_selects_one_row_and_with_ctrl_adds_it
+RS	TableTests.js	selection > selectionStyle highlight	should announce the new row when moving with the keyboard after multi select	test spectrum_going_from_many_rows_to_one_is_said
+RS	TableTests.js	selection > selectionStyle highlight	should support non-contiguous selection with the keyboard	test spectrum_replacing_a_click_selects_one_row_and_with_ctrl_adds_it
+RS	TableTests.js	selection > selectionStyle highlight	should not call onSelectionChange when hitting Space/Enter on the currently selected row	test react_aria_choosing_the_chosen_row_again_changes_nothing
+RS	TableTests.js	selection > selectionStyle highlight	should announce the current selection when moving from all to one item	test spectrum_going_from_many_rows_to_one_is_said
+RS	TableTests.js	single selection > row selection	should select a row from checkbox	n/a no column of checkboxes: rows are selected as a whole
+RS	TableTests.js	single selection > row selection	should select a row by pressing on a cell	test a_click_selects_the_row_makes_the_cell_current_and_keeps_focus
+RS	TableTests.js	single selection > row selection	should select a row by pressing the Space key on a row	test space_and_enter_select_the_row_from_any_cell
+RS	TableTests.js	single selection > row selection	should select a row by pressing the Enter key on a row	test space_and_enter_select_the_row_from_any_cell
+RS	TableTests.js	single selection > row selection	should select a row by pressing the Space key on a cell	test space_and_enter_select_the_row_from_any_cell
+RS	TableTests.js	single selection > row selection	should select a row by pressing the Enter key on a cell	test space_and_enter_select_the_row_from_any_cell
+RS	TableTests.js	single selection > row selection	will only select one if pointer is used to click on multiple rows	test react_aria_only_one_row_is_chosen_at_a_time
+RS	TableTests.js	single selection > row selection	will only select one if pointer is used to click on multiple checkboxes	n/a no column of checkboxes: rows are selected as a whole
+RS	TableTests.js	single selection > row selection	should support selecting single row only with the Space key	test space_and_enter_select_the_row_from_any_cell
+RS	TableTests.js	single selection > row selection	should not select a disabled row from checkbox or keyboard interaction	test spectrum_a_row_disabled_while_it_is_current_can_be_left
+RS	TableTests.js	single selection > row selection column header	should contain a hidden checkbox and VisuallyHidden accessible text	n/a no column of checkboxes: rows are selected as a whole
+RS	TableTests.js	press/hover interactions and selection mode	displays pressed/hover styles when row is pressed/hovered and selection mode is not "none"	test react_aria_a_row_that_can_not_be_used_is_not_hovered
+RS	TableTests.js	press/hover interactions and selection mode	doesn\'t show pressed/hover styles when row is pressed/hovered and selection mode is "none" and disabledBehavior="all"	n/a a grid's rows can be chosen or do something, unless disabled
+RS	TableTests.js	press/hover interactions and selection mode	shows pressed/hover styles when row is pressed/hovered and selection mode is "none", disabledBehavior="selection" and has a action	test react_aria_a_row_that_can_not_be_used_is_not_hovered
+RS	TableTests.js	press/hover interactions and selection mode	shows pressed/hover styles when row is pressed/hovered, disabledBehavior="selection", row is disabled and has a action	differs a disabled row can do nothing, also no action
+RS	TableTests.js	press/hover interactions and selection mode	doesn\'t show pressed/hover styles when row is pressed/hovered, has a action, but is disabled and disabledBehavior="all"	test react_aria_a_row_that_can_not_be_used_is_not_hovered
+RS	TableTests.js	CRUD	can add items	test spectrum_rows_added_above_keep_the_current_cell_in_view
+RS	TableTests.js	CRUD	can remove items	test spectrum_the_row_below_takes_over_from_one_that_goes_else_the_one_above
+RS	TableTests.js	CRUD	resets row indexes after deleting a row	test spectrum_the_rows_are_numbered_anew_when_one_goes
+RS	TableTests.js	CRUD	can bulk remove items	test spectrum_the_row_below_takes_over_from_one_that_goes_else_the_one_above
+RS	TableTests.js	CRUD	can edit items	test apg_a_cell_is_edited_in_place_and_f2_keeps_what_was_typed
+RS	TableTests.js	CRUD	keyboard navigation works as expected with menu buttons	test spectrum_a_menu_in_a_cell_is_opened_used_and_left_by_the_keys
+RS	TableTests.js	CRUD	menu buttons can be opened with Alt + ArrowDown	n/a the menu button is the app's; Down and Up open it
+RS	TableTests.js	CRUD	menu buttons can be opened with Alt + ArrowUp	n/a the menu button is the app's; Down and Up open it
+RS	TableTests.js	CRUD	menu keyboard navigation does not affect table	test spectrum_a_menu_in_a_cell_is_opened_used_and_left_by_the_keys
+RS	TableTests.js	with dialog trigger	arrow keys interactions don't move the focus away from the textfield in the dialog	test spectrum_a_menu_in_a_cell_is_opened_used_and_left_by_the_keys
+RS	TableTests.js	async loading	should display a spinner when loading	n/a the app adds rows when it likes: no loader row
+RS	TableTests.js	async loading	should display a spinner at the bottom when loading more	n/a the app adds rows when it likes: no loader row
+RS	TableTests.js	async loading	should not display a spinner when filtering	n/a the app adds rows when it likes: no loader row
+RS	TableTests.js	async loading	should fire onLoadMore when scrolling near the bottom	n/a the app adds rows when it likes: no loader row
+RS	TableTests.js	async loading	should automatically fire onLoadMore if there aren't enough items to fill the Table	n/a the app adds rows when it likes: no loader row
+RS	TableTests.js	sorting	should set the proper aria-describedby and aria-sort on sortable column headers	test apg_the_grid_its_rows_and_cells_say_what_they_are
+RS	TableTests.js	sorting	should set the proper aria-describedby and aria-sort on an ascending sorted column header	test apg_the_grid_its_rows_and_cells_say_what_they_are
+RS	TableTests.js	sorting	should set the proper aria-describedby and aria-sort on an descending sorted column header	test apg_the_grid_its_rows_and_cells_say_what_they_are
+RS	TableTests.js	sorting	should add sort direction info to the column header's aria-describedby for Android	test apg_the_grid_its_rows_and_cells_say_what_they_are
+RS	TableTests.js	sorting	should fire onSortChange when there is no existing sortDescriptor	test react_aria_clicking_a_header_sorts_by_it
+RS	TableTests.js	sorting	should toggle the sort direction from ascending to descending	test react_aria_clicking_a_header_sorts_by_it
+RS	TableTests.js	sorting	should toggle the sort direction from descending to ascending	test react_aria_clicking_a_header_sorts_by_it
+RS	TableTests.js	sorting	should trigger sorting on a different column	test react_aria_clicking_a_header_sorts_by_it
+RS	TableTests.js	empty state	should display an empty state when there are no items	n/a an empty grid shows nothing of its own: the app draws beside it
+RS	TableTests.js	empty state	empty table select all should be disabled	n/a no column of checkboxes: rows are selected as a whole
+RS	TableTests.js	empty state	should allow the user to tab into the table body	test spectrum_an_empty_grid_keeps_the_focus_and_works_again_with_rows
+RS	TableTests.js	empty state	should disable keyboard navigation within the table	test spectrum_an_empty_grid_keeps_the_focus_and_works_again_with_rows
+RS	TableTests.js	empty state	should shift focus to the table if table becomes empty via column sort	test spectrum_an_empty_grid_keeps_the_focus_and_works_again_with_rows
+RS	TableTests.js	empty state	should disable press interactions with the column headers	differs the headers of an empty grid still sort
+RS	TableTests.js	empty state	should re-enable functionality when the table recieves items	test spectrum_an_empty_grid_keeps_the_focus_and_works_again_with_rows
+RS	TableTests.js	links > (name built at run time)	should support links with selectionMode="none"	n/a rows are not links; an action opens what the app wants
+RS	TableTests.js	links > (name built at run time)	(name built at run time)	n/a rows are not links; an action opens what the app wants
+RS	TableTests.js	links > (name built at run time)	(name built at run time)	n/a rows are not links; an action opens what the app wants
+RS	TableTests.js	links > (name built at run time)	should work with RouterProvider	n/a rows are not links; an action opens what the app wants
+RS	TableSizing.test.tsx	TableViewSizing > layout > row heights	should layout rows with default height	n/a the look is the app's
+RS	TableSizing.test.tsx	TableViewSizing > layout > row heights	should layout rows with default height in large scale	n/a the look is the app's
+RS	TableSizing.test.tsx	TableViewSizing > layout > row heights	should layout rows with density="compact"	n/a the look is the app's
+RS	TableSizing.test.tsx	TableViewSizing > layout > row heights	should layout rows with density="compact" in large scale	n/a the look is the app's
+RS	TableSizing.test.tsx	TableViewSizing > layout > row heights	should layout rows with density="spacious"	n/a the look is the app's
+RS	TableSizing.test.tsx	TableViewSizing > layout > row heights	should layout rows with density="spacious" in large scale	n/a the look is the app's
+RS	TableSizing.test.tsx	TableViewSizing > layout > row heights	should support variable row heights with overflowMode="wrap"	differs all rows have one height: only those in view are laid out
+RS	TableSizing.test.tsx	TableViewSizing > layout > row heights	should support variable column header heights with overflowMode="wrap"	differs all rows have one height: only those in view are laid out
+RS	TableSizing.test.tsx	TableViewSizing > layout > row heights	should not throw error if selection mode changes with overflowMode="wrap" and selection was controlled	differs all rows have one height: only those in view are laid out
+RS	TableSizing.test.tsx	TableViewSizing > layout > row heights	should return the proper cell z-indexes for overflowMode="wrap"	differs all rows have one height: only those in view are laid out
+RS	TableSizing.test.tsx	TableViewSizing > layout > column widths	should divide the available width by default if no defaultWidth is provided	test spectrum_columns_share_the_room_within_their_limits
+RS	TableSizing.test.tsx	TableViewSizing > layout > column widths	should divide the available width by default in large scale	test spectrum_columns_share_the_room_within_their_limits
+RS	TableSizing.test.tsx	TableViewSizing > layout > column widths	should support explicitly sized columns	test spectrum_columns_share_the_room_within_their_limits
+RS	TableSizing.test.tsx	TableViewSizing > layout > column widths	should divide remaining width among remaining columns	test spectrum_columns_share_the_room_within_their_limits
+RS	TableSizing.test.tsx	TableViewSizing > layout > column widths	should support percentage widths	n/a widths are in points: the app knows its room
+RS	TableSizing.test.tsx	TableViewSizing > layout > column widths	should support minWidth	test spectrum_columns_share_the_room_within_their_limits
+RS	TableSizing.test.tsx	TableViewSizing > layout > column widths	should support minWidth and width working together	test spectrum_columns_share_the_room_within_their_limits
+RS	TableSizing.test.tsx	TableViewSizing > layout > column widths	should support maxWidth	test spectrum_columns_share_the_room_within_their_limits
+RS	TableSizing.test.tsx	TableViewSizing > layout > column widths	should support maxWidth and width working together	test spectrum_columns_share_the_room_within_their_limits
+RS	TableSizing.test.tsx	TableViewSizing > layout > column widths > bounded constraint on columns where dynamic columns exist before the bounded columns	should fulfill the constraints of the static columns and give remaining width to previously defined dynamic columns	test columns_share_the_room_within_their_limits
+RS	TableSizing.test.tsx	TableViewSizing > layout > column widths > multiple columns are bounded but earlier columns are 'less bounded' than future columns	should satisfy the conditions of all columns but also allocate remaining space to the 'less bounded' previous columns	test columns_share_the_room_within_their_limits
+RS	TableSizing.test.tsx	TableViewSizing > layout > column widths	should compute the correct widths for tiered headings with selection	differs not built: cells that span columns, grouped and nested headers
+RS	TableSizing.test.tsx	TableViewSizing > resizing columns > pointer	dragging the resizer works - desktop	differs not built: resizing columns by hand
+RS	TableSizing.test.tsx	TableViewSizing > resizing columns > pointer	dragging the resizer works - mobile	differs not built: resizing columns by hand
+RS	TableSizing.test.tsx	TableViewSizing > resizing columns > touch	dragging the resizer works - desktop	differs not built: resizing columns by hand
+RS	TableSizing.test.tsx	TableViewSizing > resizing columns > touch	dragging the resizer works - mobile	differs not built: resizing columns by hand
+RS	TableSizing.test.tsx	TableViewSizing > resizing columns > keyboard	arrow keys the resizer works - desktop $Name	differs not built: resizing columns by hand
+RS	TableSizing.test.tsx	TableViewSizing > resizing columns > keyboard	arrow keys the resizer works - mobile	differs not built: resizing columns by hand
+RS	TableSizing.test.tsx	TableViewSizing > resizing columns > keyboard	can exit resize via Enter	differs not built: resizing columns by hand
+RS	TableSizing.test.tsx	TableViewSizing > resizing columns > keyboard	can exit resize via Tab	differs not built: resizing columns by hand
+RS	TableSizing.test.tsx	TableViewSizing > resizing columns > keyboard	can exit resize via shift Tab	differs not built: resizing columns by hand
+RS	TableSizing.test.tsx	TableViewSizing > resizing columns	should prevent columns with child columns from being resizable	differs not built: cells that span columns, grouped and nested headers
+RS	TableSizing.test.tsx	TableViewSizing > updating columns	should support removing columns	test spectrum_columns_come_and_go
+RS	TableSizing.test.tsx	TableViewSizing > updating columns	should support adding columns	test spectrum_columns_come_and_go
+RS	TableSizing.test.tsx	TableViewSizing > updating columns	should update the row widths when removing and adding columns	test spectrum_columns_come_and_go
+RS	TableSizing.test.tsx	TableViewSizing > headerless columns	renders table with headerless column with default scale	n/a the look is the app's
+RS	TableSizing.test.tsx	TableViewSizing > headerless columns	renders table with headerless column with large scale	n/a the look is the app's
+RS	TableSizing.test.tsx	TableViewSizing > headerless columns	renders table with headerless column and divider	n/a the look is the app's
+RS	TableSizing.test.tsx	TableViewSizing > headerless columns	renders table with headerless column with tooltip	n/a the look is the app's
+RS	TableDnd.test.js	TableView > drag and drop > via mouse	should show a default drag preview on drag	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop > via mouse	should render a custom drag preview	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop > via mouse	should render a drag preview with highlight selection style	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop > via mouse	should render a drag preview with checkbox selection style	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop > via mouse	should allow drag and drop of a single row	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop > via mouse	should allow drag and drop of multiple rows	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop > via mouse	should allow drag operations on a disabled row with disabledBehavior="selection"	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop > via mouse	should not allow drag operations on a disabled row with disabledBehavior="all"	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop > via mouse > pointer event implementation needed for this	should not allow dragging when not selected when it conflicts with onAction	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop > via mouse	should update the global DnD state properly if dropping on a non-collection	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop > via mouse	should reset the global drop state on drag end even if a drop doesn't happen	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop > via mouse	should reset the global drop state on drop if a dragged item is a non RSP drag target	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop > via mouse	should update the dropCollectionRef during drag operations	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop > via mouse > using util handlers	should call onInsert when dropping between rows in a different table	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop > via mouse > using util handlers	should allow a user to perform an internal copy drop operation	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop > via mouse > using util handlers	should call onReorder when performing a insert drop in the source table	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop > via mouse > using util handlers	should call onRootDrop when dropping on the table root	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop > via mouse > using util handlers	should call onRootDrop when dropping on a empty table	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop > via mouse > using util handlers	should call onItemDrop when dropping on a folder in the table	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop > via mouse > using util handlers	should allow acceptedDragTypes to specify what drag items the table should accept	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop > via mouse > using util handlers	should default acceptedDragTypes to "all" if not provided by the user	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop > via mouse > using util handlers	should allow the user to specify what a valid drop target is via shouldAcceptItemDrop	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop > via mouse > using util handlers	should automatically disallow various drops if their respective util handler isn't provided	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop > via mouse > using util handlers	should allow the user to override the util handlers via onDrop and getDropOperations	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop > via mouse > using util handlers	should be able to perform drops if onDrop is provided without getDropOperation	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop > via mouse > using util handlers	should be able to perform drops if getDropOperation is provided without onDrop	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop > via mouse > using util handlers	should accept generic types/folder drops if acceptedDragTypes is "all"	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop > via mouse > using util handlers	should accept Folder drops if acceptedDragTypes contains the DIRECTORY_DRAG_TYPE	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop > via mouse > using util handlers	should accept a drop that contains a mix of allowed and disallowed drag types	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop > via mouse > using util handlers	should accept a drop that contains a mix of allowed and disallowed drag types (directories and file case)	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop > via mouse > using util handlers	should use acceptedDragTypes to filter items provided to the drop util handlers even if getDropOperation is provided	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop > via mouse > using util handlers	should perform no item filtering for user provided onDrop	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop > via mouse > using util handlers	should use shouldAcceptItem to filter out items to provide to onItemDrop	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop > via mouse > using util handlers	should use user provided getDropOperation to determine default drop operation if provided	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop > via keyboard	should allow drag and drop of a single row	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop > via keyboard	should allow drag and drop of multiple rows	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop > via keyboard	should update the global DnD state properly if dropping on a non-collection	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop > via keyboard	should reset the global drop state on drag end even if a drop doesn't happen	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop > via keyboard	should update the dropCollectionRef during drag operations	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop > via keyboard	support drop target keyboard navigation	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop > via keyboard > using util handlers	should call onInsert when dropping between rows in a different table	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop > via keyboard > using util handlers	should call onReorder when performing a insert drop in the source table	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop > via keyboard > using util handlers	should call onRootDrop when dropping on the table root	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop > via keyboard > using util handlers	should call onItemDrop when dropping on a folder in the table	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop > via keyboard > using util handlers	should allow acceptedDragTypes to specify what drag items the table should accept	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop > via keyboard > using util handlers	should allow the user to specify what a valid drop target is via shouldAcceptItemDrop	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop > via keyboard > using util handlers	should automatically disallow various drops if their respective util handler isn't provided	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop > via keyboard > using util handlers	should allow the user to override the util handlers via onDrop and getDropOperations	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop > via keyboard > using util handlers	should be able to perform drops if onDrop is provided without getDropOperation	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop > via keyboard > using util handlers	should be able to perform drops if getDropOperation is provided without onDrop	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop > via keyboard > using util handlers	should accept a drop that contains a mix of allowed and disallowed drag types	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop > via keyboard > using util handlers	should use shouldAcceptItem to filter out items to provide to onItemDrop	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop > via keyboard > using util handlers	should use user provided getDropOperation to determine default drop operation if provided	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop > via keyboard	should allow moving one row within a table	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop > via keyboard	should allow moving multiple rows within a table	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop > via keyboard	should allow moving one row into another table	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop > via keyboard	should allow moving multiple rows into another table	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop > via keyboard	should automatically focus an item after if it has been dropped on	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop > pointer event implementation needed for this one too	should make row selection happen on pressUp if table is draggable	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop	should toggle selection upon clicking the row checkbox	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop	should only display the drag handle on keyboard focus for dragggable items	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop	should display the drag handle on hover, press, or keyboard focus for disabled/non dragggable items with disabledBehavior="select"	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop	should not display the drag handle on hover, press, or keyboard focus for disabled/non dragggable items with disabledBehavior="all"	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop	should be able to insert next to a disabled key, disabled key is $disabledKeys	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop	should only count the selected keys that exist in the collection when dragging and dropping	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop	should automatically focus the newly added dropped item	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop	should support getAllowedDropOperations to limit allowed operations	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop > accessibility	drag handle should reflect the correct number of draggable rows	differs not built: dragging rows
+RS	TableDnd.test.js	TableView > drag and drop > accessibility	disabled rows and invalid drop targets should become aria-hidden when keyboard drag session starts	differs not built: dragging rows
+RS	TableNestedRows.test.js	TableView with expandable rows flag on > with nested rows	can render	differs not built: rows that open to show rows under them (a tree grid)
+RS	TreeGridTable.test.tsx	TableView with expandable rows	renders a $Name expandable rows table	differs not built: rows that open to show rows under them (a tree grid)
+RS	TreeGridTable.test.tsx	TableView with expandable rows	renders a $Name expandable rows table with selection	differs not built: rows that open to show rows under them (a tree grid)
+RS	TreeGridTable.test.tsx	TableView with expandable rows	shouldn't render a child row if its parent isn't included in the expanded keys	differs not built: rows that open to show rows under them (a tree grid)
+RS	TreeGridTable.test.tsx	TableView with expandable rows	should place the chevron cell on the first row header	differs not built: rows that open to show rows under them (a tree grid)
+RS	TreeGridTable.test.tsx	TableView with expandable rows > collapsing and expanding rows > with press	should expand a row when pressing the chevron	differs not built: rows that open to show rows under them (a tree grid)
+RS	TreeGridTable.test.tsx	TableView with expandable rows > collapsing and expanding rows > with press	should collapse a row when pressing the chevron	differs not built: rows that open to show rows under them (a tree grid)
+RS	TreeGridTable.test.tsx	TableView with expandable rows > collapsing and expanding rows > with keyboard	should expand a row via $Arrow if focus is on the row ($Locale)	differs not built: rows that open to show rows under them (a tree grid)
+RS	TreeGridTable.test.tsx	TableView with expandable rows > collapsing and expanding rows > with keyboard	should collapse a row via $Arrow if focus is on the row ($Locale)	differs not built: rows that open to show rows under them (a tree grid)
+RS	TreeGridTable.test.tsx	TableView with expandable rows > keyboard focus > ArrowDown	should move focus to the nested row's below	differs not built: rows that open to show rows under them (a tree grid)
+RS	TreeGridTable.test.tsx	TableView with expandable rows > keyboard focus > ArrowDown	should move focus to the nested row's cell below	differs not built: rows that open to show rows under them (a tree grid)
+RS	TreeGridTable.test.tsx	TableView with expandable rows > keyboard focus > ArrowDown	should move focus to the cell below a column header	differs not built: rows that open to show rows under them (a tree grid)
+RS	TreeGridTable.test.tsx	TableView with expandable rows > keyboard focus > ArrowDown	should allow the user to focus disabled nested rows	differs not built: rows that open to show rows under them (a tree grid)
+RS	TreeGridTable.test.tsx	TableView with expandable rows > keyboard focus > ArrowDown	should skip child rows of non-expanded parent rows	differs not built: rows that open to show rows under them (a tree grid)
+RS	TreeGridTable.test.tsx	TableView with expandable rows > keyboard focus > ArrowUp	should move focus to the nested row's above	differs not built: rows that open to show rows under them (a tree grid)
+RS	TreeGridTable.test.tsx	TableView with expandable rows > keyboard focus > ArrowUp	should move focus to the nested row's cell above	differs not built: rows that open to show rows under them (a tree grid)
+RS	TreeGridTable.test.tsx	TableView with expandable rows > keyboard focus > ArrowUp	should move focus to the column header above a cell in the first row 	differs not built: rows that open to show rows under them (a tree grid)
+RS	TreeGridTable.test.tsx	TableView with expandable rows > keyboard focus > ArrowUp	should move focus to the column header above the first row	differs not built: rows that open to show rows under them (a tree grid)
+RS	TreeGridTable.test.tsx	TableView with expandable rows > keyboard focus > ArrowUp	should allow the user to focus disabled nested rows	differs not built: rows that open to show rows under them (a tree grid)
+RS	TreeGridTable.test.tsx	TableView with expandable rows > keyboard focus > ArrowUp	should skip child rows of non-expanded parent rows	differs not built: rows that open to show rows under them (a tree grid)
+RS	TreeGridTable.test.tsx	TableView with expandable rows > keyboard focus > ArrowRight	should properly wrap focus with ArrowRight	differs not built: rows that open to show rows under them (a tree grid)
+RS	TreeGridTable.test.tsx	TableView with expandable rows > keyboard focus > ArrowRight	should move focus to parent if already collapsed (RTL)	differs not built: rows that open to show rows under them (a tree grid)
+RS	TreeGridTable.test.tsx	TableView with expandable rows > keyboard focus > ArrowRight	should properly wrap focus with ArrowRight when top level row is collapsed (RTL)	differs not built: rows that open to show rows under them (a tree grid)
+RS	TreeGridTable.test.tsx	TableView with expandable rows > keyboard focus > ArrowLeft	should move focus to parent if already collapsed	differs not built: rows that open to show rows under them (a tree grid)
+RS	TreeGridTable.test.tsx	TableView with expandable rows > keyboard focus > ArrowLeft	should properly wrap focus with ArrowLeft when top level row is collapsed	differs not built: rows that open to show rows under them (a tree grid)
+RS	TreeGridTable.test.tsx	TableView with expandable rows > keyboard focus > ArrowLeft	should properly wrap focus with ArrowLeft (RTL)	differs not built: rows that open to show rows under them (a tree grid)
+RS	TreeGridTable.test.tsx	TableView with expandable rows > keyboard focus > End	should focus the last nested row with End	differs not built: rows that open to show rows under them (a tree grid)
+RS	TreeGridTable.test.tsx	TableView with expandable rows > keyboard focus > Home	should focus the first row from a nested row with Home	differs not built: rows that open to show rows under them (a tree grid)
+RS	TreeGridTable.test.tsx	TableView with expandable rows > keyboard focus > PageDown	should focus a nested row a page below	differs not built: rows that open to show rows under them (a tree grid)
+RS	TreeGridTable.test.tsx	TableView with expandable rows > keyboard focus > PageUp	should focus a nested row a page above	differs not built: rows that open to show rows under them (a tree grid)
+RS	TreeGridTable.test.tsx	TableView with expandable rows > keyboard focus > type to select	should focus a nested row	differs not built: rows that open to show rows under them (a tree grid)
+RS	TreeGridTable.test.tsx	TableView with expandable rows > keyboard focus > scrolling	should scroll to a cell when it is focused	differs not built: rows that open to show rows under them (a tree grid)
+RS	TreeGridTable.test.tsx	TableView with expandable rows > keyboard focus > scrolling	should scroll to a nested row cell when it is focused off screen	differs not built: rows that open to show rows under them (a tree grid)
+RS	TreeGridTable.test.tsx	TableView with expandable rows > selection > row selection > with pointer	should select a row when clicking on the chevron cell	differs not built: rows that open to show rows under them (a tree grid)
+RS	TreeGridTable.test.tsx	TableView with expandable rows > selection > row selection > with pointer	should select a nested row on click	differs not built: rows that open to show rows under them (a tree grid)
+RS	TreeGridTable.test.tsx	TableView with expandable rows > selection > row selection > with keyboard	should select a nested row by pressing the Enter key on a row	differs not built: rows that open to show rows under them (a tree grid)
+RS	TreeGridTable.test.tsx	TableView with expandable rows > selection > row selection > with keyboard	should select a nested row by pressing the Space key on a row	differs not built: rows that open to show rows under them (a tree grid)
+RS	TreeGridTable.test.tsx	TableView with expandable rows > selection > row selection > with keyboard	should select a row by pressing the Enter key on a chevron cell	differs not built: rows that open to show rows under them (a tree grid)
+RS	TreeGridTable.test.tsx	TableView with expandable rows > selection > row selection > with keyboard	should select a row by pressing the Space key on a chevron cell	differs not built: rows that open to show rows under them (a tree grid)
+RS	TreeGridTable.test.tsx	TableView with expandable rows > selection > row selection	should select nested rows if select all checkbox is pressed	differs not built: rows that open to show rows under them (a tree grid)
+RS	TreeGridTable.test.tsx	TableView with expandable rows > selection > row selection	should not allow selection of disabled nested rows	differs not built: rows that open to show rows under them (a tree grid)
+RS	TreeGridTable.test.tsx	TableView with expandable rows > selection > range selection > with pointer	should support selecting a range from a top level row to a nested row	differs not built: rows that open to show rows under them (a tree grid)
+RS	TreeGridTable.test.tsx	TableView with expandable rows > selection > range selection > with pointer	should support selecting a range from a nested row to a top level row	differs not built: rows that open to show rows under them (a tree grid)
+RS	TreeGridTable.test.tsx	TableView with expandable rows > selection > range selection > with pointer	should support selecting a range from a top level row to a descendent child row	differs not built: rows that open to show rows under them (a tree grid)
+RS	TreeGridTable.test.tsx	TableView with expandable rows > selection > range selection > with pointer	should support selecting a range from a nested child row to its top level row ancestor	differs not built: rows that open to show rows under them (a tree grid)
+RS	TreeGridTable.test.tsx	TableView with expandable rows > selection > range selection > with pointer	should not include disabled rows	differs not built: rows that open to show rows under them (a tree grid)
+RS	TreeGridTable.test.tsx	TableView with expandable rows > selection > range selection > with keyboard	should extend a selection with Shift + ArrowDown through nested keys	differs not built: rows that open to show rows under them (a tree grid)
+RS	TreeGridTable.test.tsx	TableView with expandable rows > selection > range selection > with keyboard	should extend a selection with Shift + ArrowUp through nested keys	differs not built: rows that open to show rows under them (a tree grid)
+RS	TreeGridTable.test.tsx	TableView with expandable rows > selection > range selection > with keyboard	should extend a selection with Ctrl + Shift + Home	differs not built: rows that open to show rows under them (a tree grid)
+RS	TreeGridTable.test.tsx	TableView with expandable rows > selection > range selection > with keyboard	should extend a selection with Ctrl + Shift + End	differs not built: rows that open to show rows under them (a tree grid)
+RS	TreeGridTable.test.tsx	TableView with expandable rows > selection > range selection > with keyboard	should extend a selection with Shift + PageDown	differs not built: rows that open to show rows under them (a tree grid)
+RS	TreeGridTable.test.tsx	TableView with expandable rows > selection > range selection > with keyboard	should extend a selection with Shift + PageUp	differs not built: rows that open to show rows under them (a tree grid)
+RS	TreeGridTable.test.tsx	TableView with expandable rows > selection > range selection > with keyboard	should not include disabled rows	differs not built: rows that open to show rows under them (a tree grid)
+RS	TreeGridTable.test.tsx	TableView with expandable rows > selection > onAction	should trigger onAction when clicking nested rows with $Name	differs not built: rows that open to show rows under them (a tree grid)
+RS	TreeGridTable.test.tsx	TableView with expandable rows > selection > onAction	should trigger onAction when pressing Enter	differs not built: rows that open to show rows under them (a tree grid)
+RS	TreeGridTable.test.tsx	TableView with expandable rows > selection > selectionStyle highlight	should toggle selection with mouse	differs not built: rows that open to show rows under them (a tree grid)
+RS	TreeGridTable.test.tsx	TableView with expandable rows > selection > selectionStyle highlight	should toggle selection with touch	differs not built: rows that open to show rows under them (a tree grid)
+RS	TreeGridTable.test.tsx	TableView with expandable rows > selection > selectionStyle highlight	should support long press to enter selection mode on touch	differs not built: rows that open to show rows under them (a tree grid)
+RS	TreeGridTable.test.tsx	TableView with expandable rows > selection > selectionStyle highlight	should support double click to perform onAction with mouse	differs not built: rows that open to show rows under them (a tree grid)
+RS	TreeGridTable.test.tsx	TableView with expandable rows > selection > selectionStyle highlight	should support single tap to perform onAction with touch	differs not built: rows that open to show rows under them (a tree grid)
+RS	TreeGridTable.test.tsx	TableView with expandable rows > empty state	should display an empty state with the proper aria attributes	differs not built: rows that open to show rows under them (a tree grid)
+RS	TreeGridTable.test.tsx	TableView with expandable rows > loading state	should render a spinner row with the proper attributes when loading	differs not built: rows that open to show rows under them (a tree grid)
+S2	EditableTableView.test.tsx	TableView > keyboard	should edit text in a cell either through a TextField or a Picker	test apg_a_cell_is_edited_in_place_and_f2_keeps_what_was_typed
+S2	EditableTableView.test.tsx	TableView > keyboard	should perform validation when editing text in a cell	n/a what is typed is the field's and the app's
+S2	EditableTableView.test.tsx	TableView > keyboard	should be cancellable through the buttons in the dialog	n/a what is typed is the field's and the app's
+S2	EditableTableView.test.tsx	TableView > keyboard	should be cancellable through Escape key	test apg_escape_gives_up_an_edit_and_leaving_keeps_it
+S2	EditableTableView.test.tsx	TableView > pointer	should edit text in a cell	test apg_a_cell_is_edited_in_place_and_f2_keeps_what_was_typed
+S2	EditableTableView.test.tsx	TableView > pending	should display a pending state when editing a cell	n/a what is typed is the field's and the app's
+S2	EditableTableView.test.tsx	TableView > pending	should allow tabbing off a pending button	n/a what is typed is the field's and the app's
+S2	EditableTableView.test.tsx	TableView > pending > using action instead of onSubmit > keyboard	should edit text in a cell either through a TextField or a Picker	test apg_a_cell_is_edited_in_place_and_f2_keeps_what_was_typed
+S2	EditableTableView.test.tsx	TableView > pending > using action instead of onSubmit > keyboard	should perform validation when editing text in a cell	n/a what is typed is the field's and the app's
+S2	EditableTableView.test.tsx	TableView > pending > using action instead of onSubmit > keyboard	should be cancellable through the buttons in the dialog	n/a what is typed is the field's and the app's
+S2	EditableTableView.test.tsx	TableView > pending > using action instead of onSubmit > keyboard	should be cancellable through Escape key	test apg_escape_gives_up_an_edit_and_leaving_keeps_it
+S2	EditableTableView.test.tsx	TableView > pending > using action instead of onSubmit > pointer	should edit text in a cell	test apg_a_cell_is_edited_in_place_and_f2_keeps_what_was_typed
+S2	EditableTableView.test.tsx	TableView > pending > using action instead of onSubmit > pending	should display a pending state when editing a cell	n/a what is typed is the field's and the app's
+S2	EditableTableView.test.tsx	TableView > pending > using action instead of onSubmit > pending	should allow tabbing off a pending button	n/a what is typed is the field's and the app's
+S2	TableView.browser.test.tsx		selects a row via $interactionType	test a_click_selects_the_row_makes_the_cell_current_and_keeps_focus
+S2	TableView.test.tsx	TableView	should render custom menus	n/a the look is the app's
+S2	TableView.test.tsx	TableView	if the previously focused cell's row is disabled, the focus should still be restored to the cell when the disabled behavior is changed and the user navigates to the collection	test spectrum_a_row_disabled_while_it_is_current_can_be_left
+S2	TableView.test.tsx	TableView	should render empty state + nested collection without crashing	test spectrum_an_empty_grid_keeps_the_focus_and_works_again_with_rows
+S2	TableView.test.tsx	TableView	should support table footer	differs not built: a footer, sections of rows
+S2	TableView.test.tsx	TableView > tab keyboard navigation	row drag cell and checkbox cell auto focuses drag handle button/checkbox and allows arrow key nav	differs one way into a cell: Enter or F2 goes in, Escape or F2 comes out (APG)
+S2	TableView.test.tsx	TableView > tab keyboard navigation	column headers and selectAll header auto focuses their menu trigger/checkbox and allows arrow key nav	differs one way into a cell: Enter or F2 goes in, Escape or F2 comes out (APG)
+S2	TableView.test.tsx	TableView > tab keyboard navigation	textfield in cell works with tab mode	differs one way into a cell: Enter or F2 goes in, Escape or F2 comes out (APG)
+S2	TableView.test.tsx	TableView > pointerDragSource	should make the row draggable and visually hide the drag button by default	differs not built: dragging rows
+S2	TableView.test.tsx	TableView > pointerDragSource	should restrict mouse dragging to the handle while preserving its layout space	differs not built: dragging rows
+S2	TableView.test.tsx	TableView > pointerDragSource	should restrict dragging to the handle on touch devices	differs not built: dragging rows
+RSt	TableUtils.test.js	TableUtils > column building	real life case 1	test random_columns_fill_the_room_and_keep_their_limits
+RSt	TableUtils.test.js	TableUtils > column building	real life case 2	test random_columns_fill_the_room_and_keep_their_limits
+RSt	TableUtils.test.js	TableUtils > column building	real life case 3	test random_columns_fill_the_room_and_keep_their_limits
+RSt	TableUtils.test.js	TableUtils > column building	real life case 4	test random_columns_fill_the_room_and_keep_their_limits
+RSt	TableUtils.test.js	TableUtils > column building	defaultWidths	test spectrum_columns_share_the_room_within_their_limits
+RSt	TableUtils.test.js	TableUtils > column building	keeps columns flush with a fractional table width	test spectrum_columns_stay_flush_at_any_width
+RSt	TableUtils.test.js	TableUtils > column building	handles js fp rounding errors	test spectrum_columns_stay_flush_at_any_width
+RSt	TableUtils.test.js	TableUtils > table column layout	should generate column widths with defaults if none are provided	test spectrum_columns_share_the_room_within_their_limits
+RSt	TableUtils.test.js	TableUtils > resizing	can resize both controlled and uncontrolled columns	differs not built: resizing columns by hand
+RSt	TableUtils.test.js	TableUtils > resizing	can resize to bigger than the table	differs not built: resizing columns by hand
+RSt	TableUtils.test.js	TableUtils > resizing	can resize a later column smaller	differs not built: resizing columns by hand
+RA	tableResizingTests.tsx	Resizing > initial column sizes allowsResizing=$allowsResizing	should handle no value if table was written with default widths	differs not built: resizing columns by hand
+RA	tableResizingTests.tsx	Resizing > initial column sizes allowsResizing=$allowsResizing	should handle default pixel widths	differs not built: resizing columns by hand
+RA	tableResizingTests.tsx	Resizing > initial column sizes allowsResizing=$allowsResizing	should handle default percent widths	differs not built: resizing columns by hand
+RA	tableResizingTests.tsx	Resizing > initial column sizes allowsResizing=$allowsResizing	should handle default fr widths	differs not built: resizing columns by hand
+RA	tableResizingTests.tsx	Resizing > initial column sizes allowsResizing=$allowsResizing	should handle a mix of default widths	differs not built: resizing columns by hand
+RA	tableResizingTests.tsx	Resizing > initial column sizes allowsResizing=$allowsResizing	any single remaining column with an FR will take the remaining space, regardless of how many FRs it is "worth"	differs not built: resizing columns by hand
+RA	tableResizingTests.tsx	Resizing > initial column sizes allowsResizing=$allowsResizing	cannot size less than the minWidth	differs not built: resizing columns by hand
+RA	tableResizingTests.tsx	Resizing > initial column sizes allowsResizing=$allowsResizing	cannot size more than the maxWidth	differs not built: resizing columns by hand
+RA	tableResizingTests.tsx	Resizing > initial column sizes allowsResizing=$allowsResizing	minWidth can be a percent	differs not built: resizing columns by hand
+RA	tableResizingTests.tsx	Resizing > initial column sizes allowsResizing=$allowsResizing	maxWidth can be a percent	differs not built: resizing columns by hand
+RA	tableResizingTests.tsx	Resizing > interactions	can resize $col to be $delta px different	differs not built: resizing columns by hand
+RA	tableResizingTests.tsx	Resizing > interactions	cannot resize to be less than a minWidth, from start to end	differs not built: resizing columns by hand
+RA	tableResizingTests.tsx	Resizing > interactions	cannot resize to be less than a minWidth, from end to start	differs not built: resizing columns by hand
+RA	tableResizingTests.tsx	Resizing > interactions	cannot resize to be more than a maxWidth, from start to end	differs not built: resizing columns by hand
+RA	tableResizingTests.tsx	Resizing > interactions	cannot resize to be more than a maxWidth, from end to start	differs not built: resizing columns by hand
+RA	tableResizingTests.tsx	Resizing > interactions	resizing the starter column will preserve fr column ratios to the right	differs not built: resizing columns by hand
+RA	tableResizingTests.tsx	Resizing > interactions	resizing the last column will lock columns to pixels to the left	differs not built: resizing columns by hand
+RA	tableResizingTests.tsx	Resizing > interactions	can handle removing a column	differs not built: resizing columns by hand
+RA	tableResizingTests.tsx	Resizing > interactions	can handle adding a column	differs not built: resizing columns by hand
+RA	tableResizingTests.tsx	Resizing > interactions	can handle resizing, then removing an uncontrolled column, then adding the column again	differs not built: resizing columns by hand
+RA	tableResizingTests.tsx	Resizing > interactions	can handle resizing, then removing an controlled column, then adding the column again	differs not built: resizing columns by hand
+RA	tableResizingTests.tsx	Resizing > interactions	can add new columns after resizing	differs not built: resizing columns by hand
+RA	tableResizingTests.tsx	Resizing > interactions	can remove and re-add the resized column	differs not built: resizing columns by hand
+RA	tableResizingTests.tsx	Resizing > interactions	can resize smaller if the minWidth gets smaller	differs not built: resizing columns by hand
+RA	tableResizingTests.tsx	Resizing > interactions	onResize end called with values even if no resizing took place	differs not built: resizing columns by hand
+RA	tableResizingTests.tsx	Resizing > interactions	onResize end called with values even if no resizing took place uncontrolled	differs not built: resizing columns by hand
+RA	tableResizingTests.tsx	Resizing > interactions	onResizeStart called with expected values	differs not built: resizing columns by hand
+RA	tableResizingTests.tsx	Resizing > resizing table	will not affect pixel widths	differs not built: resizing columns by hand
+RA	tableResizingTests.tsx	Resizing > resizing table	will resize all percent columns	differs not built: resizing columns by hand
+RA	tableResizingTests.tsx	Resizing > resizing table	will resize all fr columns	differs not built: resizing columns by hand
+RA	tableResizingTests.tsx	Resizing > resizing table	will resize all fr columns only after percent columns	differs not built: resizing columns by hand

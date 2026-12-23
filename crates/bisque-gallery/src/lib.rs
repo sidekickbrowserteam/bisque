@@ -333,7 +333,11 @@ impl Default for Tables {
         Self {
             files: Collection::new((0..).zip(&data).map(item).collect()),
             data,
-            columns: vec![Column::new("Name").sortable(true), Column::new("Kind").width(84.0), Column::new("Size").width(84.0).sortable(true)],
+            columns: vec![
+                Column::new("Name").at_least(120.0).sortable(true),
+                Column::new("Kind").at_most(84.0),
+                Column::new("Size").width(84.0).sortable(true),
+            ],
             sort: None,
             file: Some(2),
             marked: Selection::new(),

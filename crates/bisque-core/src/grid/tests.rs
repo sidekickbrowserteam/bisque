@@ -281,3 +281,56 @@ proptest! {
         }
     }
 }
+
+#[test]
+fn columns_share_the_room_within_their_limits() {
+    const ANY: f32 = f32::INFINITY;
+    let w = |room, c: &[(Option<f32>, f32, f32)]| column_widths(room, c);
+    assert_eq!(w(900.0, &[(None, 80.0, ANY); 3]), [300.0; 3]);
+    assert_eq!(w(900.0, &[(Some(100.0), 80.0, ANY), (None, 80.0, ANY), (None, 80.0, ANY)]), [100.0, 400.0, 400.0]);
+    // One needs more than its share, one takes less: the others share the difference.
+    assert_eq!(w(900.0, &[(None, 500.0, ANY), (None, 80.0, ANY), (None, 80.0, ANY)]), [500.0, 200.0, 200.0]);
+    assert_eq!(w(900.0, &[(None, 0.0, 100.0), (None, 80.0, ANY), (None, 80.0, ANY)]), [100.0, 400.0, 400.0]);
+    // Both at once; only one of them is off once the other is settled.
+    assert_eq!(w(900.0, &[(None, 500.0, ANY), (None, 0.0, 250.0), (None, 0.0, ANY)]), [500.0, 200.0, 200.0]);
+    assert_eq!(w(1000.0, &[(None, 0.0, 200.0), (None, 0.0, 300.0), (None, 0.0, ANY)]), [200.0, 300.0, 500.0]);
+    // A given width keeps to its limits too, and the least wins over the most.
+    assert_eq!(w(900.0, &[(Some(50.0), 80.0, ANY), (Some(500.0), 0.0, 300.0), (Some(10.0), 60.0, 40.0)]), [80.0, 300.0, 60.0]);
+    // Too little room: the least, and wider than the room.
+    assert_eq!(w(100.0, &[(None, 80.0, ANY); 3]), [80.0; 3]);
+    assert_eq!(w(-5.0, &[(None, 0.0, ANY)]), [0.0]);
+    assert!(w(900.0, &[]).is_empty());
+}
+
+#[test]
+fn random_columns_fill_the_room_and_keep_their_limits() {
+    let mut x = 0x9E37_79B9_7F4A_7C15_u64;
+    let mut next = |n: u64| {
+        x ^= x << 13;
+        x ^= x >> 7;
+        x ^= x << 17;
+        (x % n) as f32
+    };
+    for round in 0..20_000 {
+        let columns: Vec<_> = (0..1 + next(7) as usize)
+            .map(|_| {
+                let min = next(200);
+                let max = if next(2) == 0.0 { f32::INFINITY } else { min + next(300) };
+                ((next(4) == 0.0).then(|| next(400)), min, max)
+            })
+            .collect();
+        let room = next(1500) + 0.3;
+        let widths = column_widths(room, &columns);
+        let all: f32 = widths.iter().sum();
+        for (w, c) in widths.iter().zip(&columns) {
+            assert!(*w >= c.1 && *w <= c.2, "round {round}: {w} in {c:?}");
+            // Shared widths differ only where a limit says so.
+            if c.0.is_none() && all < room - 0.1 {
+                assert!(*w == c.2, "round {round}: room is left, {columns:?} {widths:?}");
+            }
+            if c.0.is_none() && all > room + 0.1 {
+                assert!(*w == c.1, "round {round}: too wide, {columns:?} {widths:?}");
+            }
+        }
+    }
+}

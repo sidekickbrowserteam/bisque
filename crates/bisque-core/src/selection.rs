@@ -126,6 +126,11 @@ impl<K: Clone + Eq + Hash> Selection<K> {
         !self.all && self.keys.is_empty()
     }
 
+    /// More than one key, or "all"?
+    pub fn is_several(&self) -> bool {
+        self.all || self.keys.len() > 1
+    }
+
     /// Can `key` be selected at all?
     pub fn can_select(collection: &Collection<K>, config: &SelectionConfig, key: &K) -> bool {
         config.mode != SelectionMode::None && collection.item(key).is_some_and(|i| !i.disabled)

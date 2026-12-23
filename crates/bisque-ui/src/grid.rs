@@ -34,18 +34,33 @@ use crate::listbox::{modifiers, note_drag, pointer_focus, release, Value};
 pub struct Column {
     label: String,
     width: Option<f32>,
+    least: Option<f32>,
+    most: f32,
     sortable: bool,
 }
 
 impl Column {
     /// A column with this title. It shares the room the others leave.
     pub fn new(label: impl Into<String>) -> Self {
-        Self { label: label.into(), width: None, sortable: false }
+        Self { label: label.into(), width: None, least: None, most: f32::INFINITY, sortable: false }
     }
 
     /// Exactly this wide.
     pub fn width(mut self, points: f32) -> Self {
         self.width = Some(points.max(1.0));
+        self
+    }
+
+    /// At least this wide (80 for a column without a width of its own). A grid whose columns are all
+    /// at their least and still too wide scrolls sideways.
+    pub fn at_least(mut self, points: f32) -> Self {
+        self.least = Some(points);
+        self
+    }
+
+    /// At most this wide: the columns without a limit share what it leaves.
+    pub fn at_most(mut self, points: f32) -> Self {
+        self.most = points;
         self
     }
 
@@ -357,6 +372,13 @@ where
         });
         let config = SelectionConfig { mode: value.mode(), behavior, disallow_empty };
         let mut selection = value.take();
+        // Whether what the current cell says of itself tells all that a change does.
+        let several = selection.is_several();
+        let current = |mem: &Mem<K>, selection: &Selection<K>| {
+            let row = mem.grid.active().and_then(|a| a.row);
+            row.is_some_and(|k| selection.is_selected(rows, &config, &k))
+        };
+        let was_current = current(&mem, &selection);
         let sortable: Vec<bool> = columns.iter().map(|c| c.sortable && sort.is_some()).collect();
         let mut sorting = sort.as_deref().and_then(|s| *s);
         let props = Props { rows, sortable: &sortable, selection: config, page: mem.page, actions };
@@ -448,12 +470,11 @@ where
             let height = max_height.min(rows.len() as f32 * row_height).max(row_height);
             let bar = if rows.len() as f32 * row_height > height + 0.5 { ui.spacing().scroll.allocated_width() } else { 0.0 };
             let width = (ui.available_width() - bar).max(1.0);
-            let given: f32 = columns.iter().filter_map(|c| c.width).sum();
-            let open = columns.iter().filter(|c| c.width.is_none()).count();
-            let share = ((width - given) / open.max(1) as f32).max(MIN_WIDTH);
+            let limits: Vec<_> =
+                columns.iter().map(|c| (c.width, c.least.unwrap_or(if c.width.is_some() { 0.0 } else { MIN_WIDTH.min(c.most) }), c.most)).collect();
             let mut edges = vec![0.0];
-            for c in columns {
-                edges.push(edges[edges.len() - 1] + c.width.unwrap_or(share));
+            for w in machine::column_widths(width, &limits) {
+                edges.push(edges[edges.len() - 1] + w);
             }
             let content = edges[columns.len()].max(width);
 
@@ -641,6 +662,13 @@ where
         let mut response = inner.response;
         let rect = response.rect;
         crate::a11y(&ctx, id, |n| n.set_bounds(crate::bounds(rect)));
+        // Screen readers say that the current row is or isn't selected, not what happens to others.
+        let others = several || selection.is_several() || (selection.is_empty() && !was_current);
+        if sum.changed && config.mode == SelectionMode::Multiple && others {
+            let all = selection.is_select_all(rows, &config);
+            let words = crate::locale(&ctx).text().rows_selected(selection.keys_in_order(rows, &config).count(), all).into_owned();
+            crate::announce(&ctx, words, Politeness::Polite);
+        }
         value.store(selection, sum.changed, rows, &config);
         let sorted = sum.sort.is_some();
         if let Some((target, by)) = sort.zip(sorting).filter(|_| sorted) {

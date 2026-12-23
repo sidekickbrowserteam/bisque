@@ -4662,10 +4662,9 @@ let to = if at < offset { at } else { offset };
 ### grid: a column's width is ignored
 file: crates/bisque-ui/src/grid.rs
 --- old
-edges.push(edges[edges.len() - 1] + c.width.unwrap_or(share));
+(c.width, c.least
 --- new
-edges.push(edges[edges.len() - 1] + share);
-
+(None, c.least
 
 ### grid: a scrolling finger presses
 file: crates/bisque-ui/src/grid.rs
@@ -7011,3 +7010,121 @@ file: crates/bisque-ui/src/menu.rs
         if in_text {
 --- new
         if in_text && false {
+
+
+## group: grid-cases
+## about: Grid: column limits, saying how many rows are selected (docs/changes/0050)
+## tests: -p bisque-core -p bisque-ui --lib --test grid_cases
+
+### grid cases: a column ignores its least width
+file: crates/bisque-core/src/grid.rs
+--- old
+w.min(columns[i].2).max(columns[i].1)
+--- new
+w.min(columns[i].2)
+
+### grid cases: a column ignores its most width
+file: crates/bisque-core/src/grid.rs
+--- old
+w.min(columns[i].2).max(columns[i].1)
+--- new
+w.max(columns[i].1)
+
+### grid cases: the most width wins over the least
+file: crates/bisque-core/src/grid.rs
+--- old
+w.min(columns[i].2).max(columns[i].1)
+--- new
+w.max(columns[i].1).min(columns[i].2)
+
+### grid cases: a given width keeps to no limits
+file: crates/bisque-core/src/grid.rs
+--- old
+c.0.map(|w| clamp(i, w))
+--- new
+c.0
+
+### grid cases: columns at their least are settled when others are off by more
+file: crates/bisque-core/src/grid.rs
+--- old
+(w > share && off >= 0.0)
+--- new
+(w > share)
+
+### grid cases: columns at their most are settled when others are off by more
+file: crates/bisque-core/src/grid.rs
+--- old
+(w < share && off <= 0.0)
+--- new
+(w < share)
+
+### grid cases: a small given width is widened
+file: crates/bisque-ui/src/grid.rs
+--- old
+if c.width.is_some() { 0.0 } else { MIN_WIDTH.min(c.most) }
+--- new
+MIN_WIDTH.min(c.most)
+
+### grid cases: a most width below 80 is ignored
+file: crates/bisque-ui/src/grid.rs
+--- old
+MIN_WIDTH.min(c.most)
+--- new
+MIN_WIDTH
+
+### grid cases: columns have no least width
+file: crates/bisque-ui/src/grid.rs
+--- old
+MIN_WIDTH.min(c.most)
+--- new
+0.0
+
+### grid cases: how many rows are selected is not said for a range
+file: crates/bisque-ui/src/grid.rs
+--- old
+several || selection.is_several() ||
+--- new
+several ||
+
+### grid cases: how many rows are selected is not said going back to one
+file: crates/bisque-ui/src/grid.rs
+--- old
+several || selection.is_several() ||
+--- new
+selection.is_several() ||
+
+### grid cases: clearing from another row is not said
+file: crates/bisque-ui/src/grid.rs
+--- old
+ || (selection.is_empty() && !was_current)
+--- new
+
+
+### grid cases: how many rows are selected is said for the current row alone
+file: crates/bisque-ui/src/grid.rs
+--- old
+config.mode == SelectionMode::Multiple && others
+--- new
+config.mode == SelectionMode::Multiple
+
+### grid cases: disabled rows hide that all are selected
+file: crates/bisque-ui/src/grid.rs
+--- old
+let all = selection.is_select_all(rows, &config);
+--- new
+let all = selection.keys_in_order(rows, &config).count() == rows.len();
+
+### grid cases: one row is said as rows
+file: crates/bisque-core/src/locale.rs
+--- old
+1 => Cow::Borrowed("1 row selected."),
+--- new
+
+
+### grid cases: several is one
+file: crates/bisque-core/src/selection.rs
+--- old
+self.all || self.keys.len() > 1
+--- new
+self.all || !self.keys.is_empty()
+

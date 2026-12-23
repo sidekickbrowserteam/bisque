@@ -137,7 +137,7 @@ it. Test IDs are rows in `spec/test-matrix.md`.
 | Headers can get focus only if they do something | ✅ | GR8 |
 | Enter or F2 goes into a cell, Escape or F2 leaves; Escape may undo | ✅ | GR14, GR15 |
 | Controls in cells are not in the page's Tab order | ✅ Bisque's buttons, switches, toggles; ➖ other widgets are the app's (use `edit`) | GR13 |
-| Shift+Space selects the row, Ctrl+A all | ✅ | GR9 |
+| Shift+Space selects the row, Ctrl+A all | ✅ and how many are selected is announced | GR9, GC1, GC2, GC11 |
 | Ctrl+Space selects the column; selecting cells | ➖ not offered | — |
 | `aria-readonly` on cells that can't be edited | ➖ not set | — |
 

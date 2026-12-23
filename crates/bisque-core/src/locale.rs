@@ -374,6 +374,16 @@ pub trait Strings: Send + Sync + 'static {
         Cow::Owned(format!("{label}, chosen"))
     }
 
+    /// How many rows of a grid are selected now (React Aria).
+    fn rows_selected(&self, count: usize, all: bool) -> Cow<'_, str> {
+        match count {
+            0 => Cow::Borrowed("No rows selected."),
+            _ if all => Cow::Borrowed("All rows selected."),
+            1 => Cow::Borrowed("1 row selected."),
+            _ => Cow::Owned(format!("{count} rows selected.")),
+        }
+    }
+
     /// A grid's rows were sorted (React Aria).
     fn sorted_by(&self, column: &str, descending: bool) -> Cow<'_, str> {
         let order = if descending { "descending" } else { "ascending" };

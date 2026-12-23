@@ -280,5 +280,33 @@ impl<K: Clone + Eq + Hash> Grid<K> {
     }
 }
 
+/// The width of each column in `room`: a column is as wide as `widths` says, the others share what
+/// is left equally, each at least and at most as wide as its `(min, max)`. What one can't take or
+/// give goes to the rest. Wider than `room` in all, if the least widths are.
+pub fn column_widths(room: f32, columns: &[(Option<f32>, f32, f32)]) -> Vec<f32> {
+    let clamp = |i: usize, w: f32| w.min(columns[i].2).max(columns[i].1);
+    let mut out: Vec<Option<f32>> = columns.iter().enumerate().map(|(i, c)| c.0.map(|w| clamp(i, w))).collect();
+    loop {
+        let open: Vec<usize> = (0..out.len()).filter(|&i| out[i].is_none()).collect();
+        if open.is_empty() {
+            return out.into_iter().flatten().collect();
+        }
+        let share = (room - out.iter().flatten().sum::<f32>()) / open.len() as f32;
+        // Those the share doesn't fit are settled first, the side that is off by more (as CSS
+        // flexible lengths): the others then share what that leaves.
+        let off: f32 = open.iter().map(|&i| clamp(i, share) - share).sum();
+        let mut settled = false;
+        for &i in &open {
+            let w = clamp(i, share);
+            if (w > share && off >= 0.0) || (w < share && off <= 0.0) {
+                (out[i], settled) = (Some(w), true);
+            }
+        }
+        if !settled {
+            open.iter().for_each(|&i| out[i] = Some(share));
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests;

@@ -1548,3 +1548,23 @@ Planted bugs: group `menu-cases` (25).
 | MS12 | Random use matches a model | ours | `random_use_matches_the_model` |
 
 Planted bugs: group `menu-search` (22).
+
+## Grid: the reference tests (0050)
+
+`tests/grid_cases.rs`; ledger `spec/ported/grid.tsv`.
+
+| ID | Requirement | Source | Test |
+|---|---|---|---|
+| GC1 | Ranges by the pointer, Shift with the arrows and page keys, Ctrl+Shift+Home and End; disabled rows left out | React Spectrum | `spectrum_a_range_by_the_pointer_starts_at_the_last_click_and_skips_disabled_rows`, `spectrum_shift_and_the_keys_extend_the_selection`, `spectrum_shift_and_the_page_keys_extend_the_selection` |
+| GC2 | Everything selected, one less, a range after it, cleared; new rows | React Spectrum, React Aria | `spectrum_everything_is_selected_and_cleared`, `spectrum_a_click_with_shift_after_selecting_everything`, `spectrum_new_rows_are_selected_after_select_all_and_not_after_selecting_each` |
+| GC3 | Escape clears, then reaches the dialog around the grid | React Aria | `react_aria_escape_closes_the_dialog_when_there_is_nothing_to_clear` |
+| GC4 | One row at most; replacing; Ctrl; choosing the chosen row again; a press outside | React Aria, React Spectrum, ours | `react_aria_only_one_row_is_chosen_at_a_time`, `react_aria_ctrl_a_does_nothing_when_one_row_can_be_chosen`, `spectrum_replacing_a_click_selects_one_row_and_with_ctrl_adds_it`, `react_aria_choosing_the_chosen_row_again_changes_nothing`, `a_press_outside_the_rows_selects_nothing`, `what_moves_the_selection_is_said_once` |
+| GC5 | Actions by double click and Enter; taps; disabled rows do nothing and are not hovered | React Spectrum, React Aria | `spectrum_rows_with_an_action_run_it_by_double_click_tap_and_enter`, `spectrum_taps_toggle_rows`, `react_aria_a_row_that_can_not_be_used_is_not_hovered` |
+| GC6 | Rows and columns that go, come or are disabled under the focus; no rows at all | React Spectrum, React Aria | `spectrum_the_row_below_takes_over_from_one_that_goes_else_the_one_above`, `spectrum_columns_come_and_go`, `spectrum_an_empty_grid_keeps_the_focus_and_works_again_with_rows`, `react_aria_rows_that_come_after_the_focus_left_do_not_take_it`, `react_aria_the_last_usable_row_that_goes_leaves_the_focus_on_the_grid`, `spectrum_a_row_disabled_while_it_is_current_can_be_left`, `spectrum_the_rows_are_numbered_anew_when_one_goes` |
+| GC7 | Tab out and back; along the headers; scrolling | React Spectrum | `spectrum_tab_leaves_from_any_row_and_comes_back_to_the_same_cell`, `spectrum_the_arrows_go_along_the_headers`, `spectrum_rows_added_above_keep_the_current_cell_in_view`, `spectrum_going_to_a_header_does_not_scroll_the_rows` |
+| GC8 | Typing: repeats, wraps, starts over, first column only | React Aria, React Spectrum | `react_aria_typing_repeats_wraps_and_starts_over_after_a_pause`, `spectrum_typing_matches_the_first_column_only_and_several_letters` |
+| GC9 | A field and a menu in a cell keep their keys | React Aria, React Spectrum | `react_aria_keys_in_a_field_of_a_cell_are_the_fields`, `spectrum_a_menu_in_a_cell_is_opened_used_and_left_by_the_keys` |
+| GC10 | Column widths: shared, at least, at most, flush, in line with the header | React Spectrum | `spectrum_columns_share_the_room_within_their_limits`, `spectrum_columns_stay_flush_at_any_width`, `columns_share_the_room_within_their_limits`, `random_columns_fill_the_room_and_keep_their_limits`, `long_text_stays_in_its_cell_and_the_header_in_line_when_scrolled` |
+| GC11 | How many rows are selected is said | React Spectrum | `spectrum_how_many_rows_are_selected_is_said_when_it_is_more_than_the_current_one`, `spectrum_going_from_many_rows_to_one_is_said` |
+
+Planted bugs: group `grid-cases` (16).
