@@ -1527,3 +1527,24 @@ Planted bugs: group `menu-changes` (15).
 | MZ12 | Fingers on a menubar; a press on another control; a button whose menu opens beside it | Base UI, ours | `base_ui_fingers_on_a_menubar`, `base_ui_a_press_on_another_control_closes_the_menubars_menu_and_has_the_focus`, `a_menu_button_can_be_placed_beside_and_still_opened_by_down` |
 
 Planted bugs: group `menu-cases` (25).
+
+## A search field in a menu (0049)
+
+`tests/menu_search.rs`; ledger `spec/ported/menu.tsv`.
+
+| ID | Requirement | Source | Test |
+|---|---|---|---|
+| MS1 | Opened by key: in the field, first item current; by mouse: nothing current | Base UI | `a_key_opens_it_in_the_field_with_the_first_item_current`, `the_mouse_opens_it_in_the_field_with_nothing_current`, `what_opens_it_says_it_is_a_dialog` |
+| MS2 | Typing filters and makes the first match current; clearing it none; case and accents; a space changes nothing | Base UI | `typing_filters_and_makes_the_first_match_current`, `clearing_the_query_makes_nothing_current`, `accents_and_case_do_not_matter`, `a_space_after_the_query_changes_nothing`, `nothing_matches_and_enter_does_nothing`, `the_app_can_match_in_its_own_way` |
+| MS3 | The arrows go through the items and the field; Home, End and keys with modifiers are the text's | Base UI | `the_arrows_walk_the_list_and_stop_at_the_field_between_its_ends`, `home_and_end_are_the_texts_while_there_is_some`, `keys_with_modifiers_are_the_fields` |
+| MS4 | Right and Left open and close submenus only at the ends of the text; mirrored | Base UI | `right_opens_a_submenu_from_the_end_of_the_text_only_and_left_closes_it_from_the_start`, `right_opens_nothing_once_another_item_is_current`, `the_keys_across_are_mirrored_from_right_to_left`, `in_a_menubar_the_keys_across_change_menus_only_at_the_ends_of_the_text`, `in_a_menubar_right_opens_a_submenu_and_goes_on_from_any_other_item` |
+| MS5 | Submenus with and without a field of their own | Base UI | `a_submenu_without_a_field_is_an_ordinary_menu`, `a_field_in_a_submenu_of_an_ordinary_menu`, `a_click_on_a_submenus_item_goes_to_its_field`, `a_submenu_whose_item_no_longer_matches_closes` |
+| MS6 | Escape, Tab and Shift+Tab | Base UI | `escape_closes_a_submenu_then_the_menu_and_its_query_is_gone`, `tab_leaves_the_menu_and_closes_it`, `shift_tab_closes_it_and_goes_to_its_button` |
+| MS7 | The pointer makes an item current, the field keeps the focus; hovering in and out of submenus | Base UI | `the_pointer_makes_an_item_current_and_the_field_keeps_the_focus`, `a_submenu_opened_by_hovering_gets_the_focus_when_the_pointer_enters_it`, `leaving_a_submenu_that_was_typed_into_closes_it_and_forgets_the_query`, `a_key_goes_into_a_submenu_the_pointer_opened`, `opened_by_hovering_it_leaves_the_focus_alone_until_a_key` |
+| MS8 | Items that go, come or are disabled | Base UI | `a_current_item_that_goes_passes_it_to_its_neighbour`, `an_item_that_comes_leaves_the_current_one`, `a_press_on_a_disabled_item_leaves_the_field_the_focus` |
+| MS9 | Input methods and touch | Base UI | `enter_that_ends_a_composition_chooses_nothing`, `a_tap_opens_it_without_the_field_and_a_key_goes_to_it`, `a_tap_on_an_item_chooses_it_without_the_field` |
+| MS10 | Checkboxes, radio groups, dragging from the button, a press on it, a dialog around it | Base UI | `a_checkbox_is_changed_by_enter_and_by_a_click`, `a_group_and_its_radio_items_are_filtered`, `dragging_from_the_button_onto_an_item_chooses_it`, `a_press_on_its_button_closes_it`, `it_works_in_a_dialog` |
+| MS11 | A long list scrolls under the field | ours | `a_long_list_scrolls_under_the_field_to_the_current_item` |
+| MS12 | Random use matches a model | ours | `random_use_matches_the_model` |
+
+Planted bugs: group `menu-search` (22).

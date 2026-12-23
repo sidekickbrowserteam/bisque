@@ -33,6 +33,8 @@ pub(crate) struct Rec {
     pub seen: u64,
     pub scope: Option<FocusScope<Id>>,
     pub contain: bool,
+    /// Shift+Tab out of it stops at what had the focus before, instead of passing it.
+    pub back_to_trigger: bool,
     pub auto_focus_pending: bool,
     pub initial_focus: Option<Id>,
     /// Focus as last seen, to notice when it moves.
@@ -325,6 +327,7 @@ impl egui::Plugin for BisquePlugin {
             }
             _ => None,
         });
+        let mut stop = false;
         if let (Some(backwards), Some(f), false) = (tab, focused, h.composing) {
             let in_layer = layer_of(ctx, f);
             let owner = h.recs.iter().filter(|(_, r)| Some(r.layer) == in_layer && !r.contain && r.scope.is_some()).map(|(id, r)| (*id, r.clone())).next();
@@ -334,6 +337,7 @@ impl egui::Plugin for BisquePlugin {
                 let target = rec.scope.as_ref().and_then(|s| s.restore_to().copied()).filter(|t| widget_exists(ctx, *t));
                 if let Some(target) = target.filter(|_| leaving) {
                     restore = Some(target);
+                    stop = backwards && rec.back_to_trigger;
                     h.remember_closed(rec.layer, Some(target), rec.restore_layer);
                     for closed in h.stack.ids().filter(|l| h.descends(*l, id)).collect::<Vec<_>>() {
                         h.dismissed.insert(closed, DismissReason::FocusOutside);
@@ -348,6 +352,10 @@ impl egui::Plugin for BisquePlugin {
         drop(h);
         if let Some(target) = restore {
             ctx.memory_mut(|m| m.request_focus(target));
+            if stop {
+                // egui, which reads the key after this, would move on from there.
+                input.events.retain(|e| !matches!(e, Event::Key { key: Key::Tab, pressed: true, .. }));
+            }
         }
     }
 

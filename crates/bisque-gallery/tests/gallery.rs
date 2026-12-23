@@ -444,6 +444,20 @@ fn a_menu_opens_by_hovering_and_a_vertical_bar_by_its_keys() {
 }
 
 #[test]
+fn a_menu_with_a_search_field_finds_and_goes_into_a_submenu() {
+    let mut u = user();
+    go(&mut u, Page::Menus);
+    u.tab_to("Find an action");
+    u.key(Key::Enter);
+    u.type_text("move");
+    u.key(Key::ArrowRight);
+    u.type_text("pro");
+    assert!(u.exists("Projects") && !u.exists("Pictures"));
+    u.key(Key::Enter);
+    assert_eq!(u.focused().as_deref(), Some("Find an action"));
+}
+
+#[test]
 fn a_menu_longer_than_the_window_reaches_its_last_item() {
     let mut u = user();
     go(&mut u, Page::Menus);

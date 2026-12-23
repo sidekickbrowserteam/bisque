@@ -42,7 +42,9 @@ use bisque_core::position::Placement;
 use bisque_core::press::PressConfig;
 use bisque_core::roving::{Orientation, Roving};
 use bisque_core::{FocusScopeConfig, PointerType, Typeahead};
-use egui::{accesskit, Context, Event, Id, Key, LayerId, Modifiers, PointerButton, Rect, Response, Role, Ui, UiBuilder, Vec2, WidgetInfo};
+use egui::{
+    accesskit, Context, Event, EventFilter, Id, Key, LayerId, Modifiers, PointerButton, Rect, Response, Role, TextEdit, Ui, UiBuilder, Vec2, WidgetInfo,
+};
 
 use crate::rove::{self, Entry};
 use crate::{Hover, Overlay, OverlayOutput};
@@ -175,12 +177,49 @@ struct Mem {
     at_home: bool,
     /// A second finger came down: this touch is no long press.
     two_fingers: bool,
+    /// A submenu the pointer opened: see [`Spec::quiet`].
+    quiet: bool,
+    /// It has a search field (known once it was open).
+    searches: bool,
+    find: Find,
+}
+
+/// A menu's search field ([`MenuParts::search`]). It keeps the focus; the current item is `active`.
+#[derive(Clone, Debug, Default)]
+struct Find {
+    /// The field, once it was drawn.
+    id: Option<Id>,
+    query: String,
+    active: Option<Id>,
+    /// The query changed: the first match becomes current.
+    first: bool,
+    /// Enter, or the key that opens a submenu, was pressed on the active item.
+    enter: bool,
+    into: bool,
+    /// The active item opens a submenu.
+    active_opens: bool,
+    composing: bool,
+    /// What was typed before the field had the focus.
+    later: Vec<Event>,
+    /// The field was given the focus: it gets it back when a press takes it.
+    held: bool,
+    /// The pointer is on an item.
+    over: bool,
+    /// The field and the list as shown, and what the app draws around them (a frame's margins).
+    height: f32,
+    around: f32,
+    /// How much of the list doesn't fit (the menu's natural height is more by this).
+    hidden: f32,
 }
 
 impl Mem {
     fn load(ctx: &Context, id: Id) -> Self {
         let mut m: Mem = ctx.data(|d| d.get_temp(id)).unwrap_or_default();
         let frame = ctx.cumulative_frame_nr();
+        if m.frame + 1 < frame || !m.open {
+            // Closed: the next time it starts with an empty query.
+            m.find = Find::default();
+        }
         if m.frame + 1 < frame {
             // Not shown last frame: its parent closed, or the app stopped showing it.
             m.open = false;
@@ -213,6 +252,8 @@ struct Spec<'a> {
     left: bool,
     /// Hovering opened it, or the menu it is a submenu of.
     hovered: bool,
+    /// Hovering opened this one: its search field waits for the pointer or a key.
+    quiet: bool,
 }
 
 /// What [`run_menu`] reports.
@@ -238,9 +279,12 @@ fn run_menu<R>(ctx: &Context, id: Id, m: &mut Mem, open: &mut bool, spec: Spec<'
         *open = false;
     }
     let mut overlay = Overlay::popover(id, open)
-        .role(Role::Menu)
+        // With a search field it is a dialog that holds the field and the menu.
+        .role(if m.find.id.is_some() { Role::Dialog } else { Role::Menu })
         .label(spec.label)
         .keeps_focus(spec.left)
+        // From the field, Shift+Tab goes back to the button, not past it.
+        .back_to_trigger(m.find.id.is_some())
         // Focus moves in by the strategy, once the items exist; not to the first focusable.
         .focus(FocusScopeConfig { auto_focus: false, ..FocusScopeConfig::POPUP });
     if let Some(t) = spec.trigger {
@@ -278,7 +322,22 @@ fn run_menu<R>(ctx: &Context, id: Id, m: &mut Mem, open: &mut bool, spec: Spec<'
             // Noted before the items are drawn: egui drops the focus of one that is disabled now.
             m.current = Some(prev[at].focus);
         }
-        let typing_from = focus_in_menu.map(Some).or(spec.home_focused.then_some(None));
+        let field = m.find.id;
+        let typing_from = focus_in_menu.map(Some).or(spec.home_focused.then_some(None)).filter(|_| field.is_none());
+        if let Some(field) = field.filter(|_| spec.home_focused) {
+            // Typing on the button goes on in the field.
+            let typed = |e: &Event| matches!(e, Event::Text(t) if t != " ");
+            let find = &mut m.find;
+            ctx.input_mut(|i| {
+                if !i.modifiers.ctrl && !i.modifiers.alt && !i.modifiers.command {
+                    find.later.extend(i.events.iter().filter(|e| typed(e)).cloned());
+                    i.events.retain(|e| !typed(e));
+                }
+            });
+            if !find.later.is_empty() {
+                focus(ctx, field);
+            }
+        }
 
         // Typeahead first: Space in a search must not choose the item.
         if let Some(from) = typing_from {
@@ -304,12 +363,20 @@ fn run_menu<R>(ctx: &Context, id: Id, m: &mut Mem, open: &mut bool, spec: Spec<'
             resume_hover: m.held && !hold,
             traversing: false,
             child_open: false,
+            find: std::mem::take(&mut m.find),
+            prev: prev.clone(),
+            limit: height,
+            label: spec.label.to_owned(),
+            back: false,
         };
         let limit = if ui.is_sizing_pass() { f32::INFINITY } else { height };
         // Its own height: egui would shrink it to what is left of the window here.
         let area = egui::ScrollArea::vertical().id_salt("bisque::menu-rows").max_height(limit).min_scrolled_height(limit);
         let shown = area.show(ui, |ui| menu(ui, &mut parts));
-        m.natural = Some(shown.content_size);
+        m.find = parts.find;
+        m.searches = m.find.id.is_some();
+        m.find.around = (shown.content_size.y - m.find.height).max(0.0);
+        m.natural = Some(shown.content_size + Vec2::new(0.0, m.find.hidden));
         let r = shown.inner;
         crate::a11y(ctx, ui.unique_id(), |n| n.set_size_of_set(parts.index));
         let entries = rove::pop(ctx);
@@ -317,6 +384,20 @@ fn run_menu<R>(ctx: &Context, id: Id, m: &mut Mem, open: &mut bool, spec: Spec<'
         traversing = parts.traversing;
         child_open = parts.child_open;
         m.labels = parts.labels;
+        back |= parts.back;
+        if let Some(field) = m.find.id {
+            m.find.settle(ctx, field, &prev, &entries);
+            let focused = ctx.memory(|mm| mm.focused());
+            m.find.held |= focused == Some(field);
+            if m.find.held && ui.is_visible() && (focused.is_none() || focused.is_some() && focused == spec.trigger.map(|t| t.id) && !child_open) {
+                focus(ctx, field);
+            }
+            // The pointer left the item it had made current.
+            let left = !std::mem::take(&mut m.find.over) && ctx.input(|i| i.pointer.delta() != Vec2::ZERO && !i.any_touches());
+            if left && !child_open && by_pointer(ctx, None) && m.find.active.take().is_some() {
+                ctx.request_repaint();
+            }
+        }
 
         if rove::focused_in(ctx, &entries).is_some() {
             let inline_start = if rtl { Key::ArrowRight } else { Key::ArrowLeft };
@@ -335,7 +416,16 @@ fn run_menu<R>(ctx: &Context, id: Id, m: &mut Mem, open: &mut bool, spec: Spec<'
         }
         // Focus the first or last item once they exist (the first frame only sizes the menu), and
         // while there is none to use, when the first one comes.
-        if let Some(strategy) = m.pending.filter(|_| ui.is_visible() && !entries.is_empty()) {
+        if let (Some(field), Some(strategy)) = (m.find.id, m.pending.filter(|_| ui.is_visible())) {
+            // The field takes the focus, however the menu opened but by touch or hovering.
+            if !(spec.quiet && strategy == FocusStrategy::None) {
+                focus(ctx, field);
+                m.find.held = true;
+            }
+            m.find.active = strategy.target(entries.len(), |i| entries[i].disabled).map(|t| entries[t].focus);
+            m.pending = None;
+            m.moved = true;
+        } else if let Some(strategy) = m.pending.filter(|_| ui.is_visible() && !entries.is_empty()) {
             if let Some(t) = strategy.target(entries.len(), |i| entries[i].disabled) {
                 focus(ctx, entries[t].focus);
                 by_pointer(ctx, Some(false));
@@ -542,12 +632,16 @@ impl<'a> MenuButton<'a> {
                 m.pending = open.then_some(FocusStrategy::None);
                 m.armed = open;
                 m.hovered_at = None;
+                m.quiet = false;
                 if let Some(h) = &hover {
                     h.set_open(&ctx, open);
                 }
             } else if let Some(how) = opened_by(&ctx, id, shown.activated, open) {
-                open = !open;
+                // One the pointer opened is gone into, not closed.
+                open = !open || m.hovered_at.take().is_some();
                 m.pending = open.then_some(FocusStrategy::for_pointer(how));
+                // No on-screen keyboard until the field is tapped or a key is pressed.
+                m.quiet = how == PointerType::Touch;
             }
             if response.has_focus() {
                 home_keys(&ctx, &mut m, &mut open);
@@ -587,6 +681,7 @@ impl<'a> MenuButton<'a> {
             armed: m.armed,
             left,
             hovered: m.hovered_at.is_some(),
+            quiet: m.quiet || m.hovered_at.is_some(),
         };
         let ran = run_menu(&ctx, mem_id, &mut m, &mut open, spec, menu);
         if ctx.input(|i| i.pointer.any_released()) {
@@ -617,7 +712,7 @@ impl<'a> MenuButton<'a> {
 
         let controls = ran.out.node_id.filter(|_| open);
         crate::a11y(&ctx, id, |n| {
-            n.set_has_popup(accesskit::HasPopup::Menu);
+            n.set_has_popup(if m.searches { accesskit::HasPopup::Dialog } else { accesskit::HasPopup::Menu });
             crate::write_expanded(n, open, enabled);
             if let Some(c) = controls {
                 n.push_controlled(c.accesskit_id());
@@ -737,6 +832,7 @@ impl<'a> ContextMenu<'a> {
             armed: false,
             left: false,
             hovered: false,
+            quiet: false,
         };
         let ran = run_menu(&ctx, mem_id, &mut m, &mut open, spec, menu);
         if ran.close && open {
@@ -1033,6 +1129,7 @@ impl MenubarParts {
             armed: self.mem.armed,
             left: false,
             hovered: false,
+            quiet: false,
         };
         let ran = run_menu(&ctx, mem_id, &mut m, &mut open, spec, menu);
         if ran.close && open {
@@ -1067,7 +1164,7 @@ impl MenubarParts {
 
         let controls = ran.out.node_id.filter(|_| open);
         crate::a11y(&ctx, id, |n| {
-            n.set_has_popup(accesskit::HasPopup::Menu);
+            n.set_has_popup(if m.searches { accesskit::HasPopup::Dialog } else { accesskit::HasPopup::Menu });
             crate::write_expanded(n, open, enabled);
             if let Some(c) = controls {
                 n.push_controlled(c.accesskit_id());
@@ -1150,6 +1247,92 @@ pub struct MenuParts {
     /// Reported up: the pointer is on its way to a submenu of this menu; one is open.
     traversing: bool,
     child_open: bool,
+    find: Find,
+    /// The items, last frame.
+    prev: Vec<Entry>,
+    /// The highest the menu can be.
+    limit: f32,
+    label: String,
+    back: bool,
+}
+
+impl Find {
+    /// The current item after the items were drawn: the first match after typing, and a neighbour
+    /// when it went or was disabled.
+    fn settle(&mut self, ctx: &Context, field: Id, before: &[Entry], now: &[Entry]) {
+        let first = now.iter().find(|e| !e.disabled).map(|e| e.focus);
+        if std::mem::take(&mut self.first) {
+            self.active = first;
+            ctx.request_repaint();
+        } else if let Some(active) = self.active.filter(|a| !now.iter().any(|e| e.focus == *a && !e.disabled)) {
+            let ids = |entries: &[Entry]| entries.iter().map(|e| e.focus).collect::<Vec<_>>();
+            let at = before.iter().position(|e| e.focus == active).unwrap_or(0);
+            self.active = menu::successor(&ids(before), at, &ids(now), |i| now[i].disabled).map(|i| now[i].focus);
+            ctx.request_repaint();
+        }
+        (self.enter, self.into) = (false, false);
+        let active = self.active;
+        crate::a11y(ctx, field, |n| match active {
+            Some(a) => n.set_active_descendant(a.accesskit_id()),
+            None => n.clear_active_descendant(),
+        });
+    }
+
+    /// The keys the menu takes before the field sees them. Returns whether a submenu closes.
+    fn keys(&mut self, ctx: &Context, field: Id, prev: &[Entry]) -> bool {
+        let rtl = crate::locale(ctx).is_rtl();
+        let (end, start) = if rtl { (Key::ArrowLeft, Key::ArrowRight) } else { (Key::ArrowRight, Key::ArrowLeft) };
+        let mut back = false;
+        // Exactly: with Shift they select text (egui's `consume_key` lets Shift through).
+        let take = |key| take_exact(ctx, Modifiers::NONE, key);
+        for (key, step) in [(Key::ArrowDown, 1), (Key::ArrowUp, -1)] {
+            while take(key) {
+                self.active = step_from(self.active, step, prev);
+                by_pointer(ctx, Some(false));
+            }
+        }
+        self.enter = take(Key::Enter) && self.active.is_some();
+        if self.query.is_empty() && self.active.is_some() {
+            if take(Key::Home) {
+                self.active = step_from(None, 1, prev);
+            }
+            if take(Key::End) {
+                self.active = step_from(None, -1, prev);
+            }
+        }
+        let count = self.query.chars().count();
+        if self.active.is_some() && self.active_opens && crate::combobox::caret_at(ctx, field, count) && take(end) {
+            self.into = true;
+        }
+        if crate::combobox::caret_at(ctx, field, 0) && take(start) {
+            back = true;
+        }
+        back
+    }
+}
+
+/// Take a press of `key` with exactly these modifiers.
+fn take_exact(ctx: &Context, with: Modifiers, key: Key) -> bool {
+    ctx.input_mut(|i| {
+        let at = i.events.iter().position(|e| matches!(e, Event::Key { key: k, pressed: true, modifiers, .. } if *k == key && modifiers.matches_exact(with)));
+        at.map(|at| i.events.remove(at)).is_some()
+    })
+}
+
+/// The next item that can be used, from `active` or from the field (before the first, after the
+/// last); past the end it is the field again.
+fn step_from(active: Option<Id>, step: isize, items: &[Entry]) -> Option<Id> {
+    let len = items.len() as isize;
+    let from = active.and_then(|a| items.iter().position(|e| e.focus == a)).map(|i| i as isize);
+    let mut at = from.unwrap_or(if step > 0 { -1 } else { len }) + step;
+    while (0..len).contains(&at) {
+        let e = &items[at as usize];
+        if !e.disabled {
+            return Some(e.focus);
+        }
+        at += step;
+    }
+    None
 }
 
 /// One item's control, before it is an action or a submenu.
@@ -1227,15 +1410,24 @@ impl MenuParts {
             if let Some(how) = shown.activated.or((asked && !was_open).then_some(PointerType::Virtual)) {
                 // Enter, Space, a click: open (not choose). A click leaves focus on the item.
                 open = true;
-                if !response.has_focus() {
+                if let Some(field) = self.find.id {
+                    self.find.active = Some(item_id);
+                    if self.find.held && ctx.memory(|mm| mm.focused().is_none()) {
+                        // The press took it: back before the submenu opens, which would close if
+                        // the focus came to the field after that.
+                        focus(&ctx, field);
+                    }
+                } else if !response.has_focus() {
                     // A screen reader can open it from anywhere: closing it comes back here.
                     response.request_focus();
                 }
+                m.quiet = how == PointerType::Touch;
                 m.pending = Some(FocusStrategy::for_pointer(how));
                 hover.set_open(&ctx, true);
             }
             let inline_end = if rtl { Key::ArrowLeft } else { Key::ArrowRight };
-            if response.has_focus() && ctx.input_mut(|i| i.consume_key(Modifiers::NONE, inline_end)) {
+            let into = self.find.active == Some(item_id) && std::mem::take(&mut self.find.into);
+            if into || response.has_focus() && ctx.input_mut(|i| i.consume_key(Modifiers::NONE, inline_end)) {
                 open = true;
                 m.pending = Some(FocusStrategy::First);
                 hover.set_open(&ctx, true);
@@ -1246,8 +1438,11 @@ impl MenuParts {
             if h.opened && !open {
                 open = true;
                 m.pending = Some(FocusStrategy::None);
+                m.quiet = true;
                 // The pointer opened it: the item is current.
-                if !response.has_focus() {
+                if self.find.id.is_some() {
+                    self.find.active = Some(item_id);
+                } else if !response.has_focus() {
                     response.request_focus();
                 }
             }
@@ -1286,6 +1481,7 @@ impl MenuParts {
             armed: self.armed,
             left: false,
             hovered: self.hovered,
+            quiet: m.quiet,
         };
         let ran = run_menu(&ctx, mem_id, &mut m, &mut open, spec, menu);
         if ran.close && open {
@@ -1307,7 +1503,7 @@ impl MenuParts {
 
         let controls = ran.out.node_id.filter(|_| open);
         crate::a11y(&ctx, item_id, |n| {
-            n.set_has_popup(accesskit::HasPopup::Menu);
+            n.set_has_popup(if m.searches { accesskit::HasPopup::Dialog } else { accesskit::HasPopup::Menu });
             crate::write_expanded(n, open, enabled);
             if let Some(c) = controls {
                 n.push_controlled(c.accesskit_id());
@@ -1316,6 +1512,77 @@ impl MenuParts {
         m.open = open;
         m.store(&ctx, mem_id);
         SubmenuOutput { response, open, inner: ran.out.inner }
+    }
+
+    /// A search field above the items, which `items` adds: skip the ones [`MenuParts::matches`]
+    /// says no to. The field has the focus while Up and Down move through the items, Enter chooses
+    /// the current one, and typing makes the first match current. `field` lays out the
+    /// [`TextEdit`] it gets: give it your hint, frame and font, not another id.
+    pub fn search<R>(&mut self, ui: &mut Ui, field: impl FnOnce(&mut Ui, TextEdit<'_>) -> Response, items: impl FnOnce(&mut Ui, &mut Self) -> R) -> R {
+        let ctx = self.ctx.clone();
+        let id = crate::control::stable_id(ui, "bisque::menu-search");
+        let top = ui.cursor().top();
+        self.find.id = Some(id);
+        let focused = ctx.memory(|m| m.has_focus(id));
+        let busy = crate::composing(&ctx, &mut self.find.composing);
+        if focused {
+            let later = std::mem::take(&mut self.find.later);
+            ctx.input_mut(|i| drop(i.events.splice(0..0, later)));
+            if busy {
+                // They choose among the candidates.
+                ctx.input_mut(|i| i.events.retain(|e| !matches!(e, Event::Key { pressed: true, .. })));
+            } else {
+                self.back |= self.find.keys(&ctx, id, &self.prev);
+            }
+        }
+        let before = self.find.query.trim().to_owned();
+        let in_text = focused && !crate::combobox::caret_at(&ctx, id, self.find.query.chars().count());
+        let edit = TextEdit::singleline(&mut self.find.query)
+            .id(id)
+            .return_key(None::<egui::KeyboardShortcut>)
+            .desired_width(f32::INFINITY)
+            .event_filter(EventFilter { horizontal_arrows: true, vertical_arrows: true, escape: true, ..Default::default() });
+        let response = field(ui, edit);
+        if in_text {
+            // It moved the caret: not on to the next menu of a menubar as well.
+            let end = if crate::locale(&ctx).is_rtl() { Key::ArrowLeft } else { Key::ArrowRight };
+            while take_exact(&ctx, Modifiers::NONE, end) {}
+        }
+        let query = self.find.query.trim();
+        if query != before {
+            self.find.active = None;
+            self.find.first = !query.is_empty();
+            by_pointer(&ctx, Some(false));
+        }
+        let name = crate::locale(&ctx).text().search().into_owned();
+        crate::a11y(&ctx, id, |n| {
+            n.set_role(Role::SearchInput);
+            n.set_label(name);
+            n.set_auto_complete(accesskit::AutoComplete::List);
+            n.set_bounds(crate::bounds(response.rect));
+        });
+        // The field stays in view: only the items scroll.
+        let used = ui.cursor().top() - top;
+        let limit = if ui.is_sizing_pass() { f32::INFINITY } else { (self.limit - used - self.find.around).max(0.0) };
+        let area = egui::ScrollArea::vertical().id_salt("bisque::menu-found").max_height(limit).min_scrolled_height(limit);
+        let label = self.label.clone();
+        let builder = UiBuilder::new().id_salt("bisque::menu-list").accessibility_role(Role::Menu).accessibility_label(label);
+        let shown = area.show(ui, |ui| ui.scope_builder(builder, |ui| items(ui, self)).inner);
+        self.find.height = used + shown.inner_rect.height();
+        self.find.hidden = (shown.content_size.y - shown.inner_rect.height()).max(0.0);
+        shown.inner
+    }
+
+    /// Does an item with this label match what was typed (every word of it, in any case, with or
+    /// without accents)? Always, without a search field or a query.
+    pub fn matches(&self, label: &str) -> bool {
+        let query = self.find.query.trim();
+        query.is_empty() || bisque_core::collection::contains_words(label, query)
+    }
+
+    /// What was typed in the search field, for a matching of your own.
+    pub fn query(&self) -> &str {
+        self.find.query.trim()
     }
 
     /// A labelled group of items (radio items that belong together, a section).
@@ -1385,8 +1652,10 @@ impl MenuParts {
         expanded: Option<bool>,
         content: impl FnOnce(&mut Ui, &MenuItemState) -> R,
     ) -> Shown<R> {
+        let field = self.find.id;
+        let active = field.is_some() && self.find.active == Some(id);
         let state = |c: crate::ControlState, _| MenuItemState {
-            highlighted: c.focused || expanded == Some(true),
+            highlighted: c.focused || active || expanded == Some(true),
             hovered: c.hovered,
             pressed: c.pressed,
             focus_visible: c.focus_visible,
@@ -1412,16 +1681,39 @@ impl MenuParts {
             && !self.hold_hover
             && !self.traversing
             && !response.has_focus()
+            && !active
             && ctx.input(|i| (i.pointer.delta() != Vec2::ZERO || self.resume_hover) && !i.any_touches())
         {
             response.request_focus();
             by_pointer(ctx, Some(true));
+        }
+        self.find.over |= over;
+        if active && over && ctx.input(|i| i.pointer.delta() != Vec2::ZERO && !i.any_touches()) {
+            // Typing made it current; now it is the pointer's, which clears it when it leaves.
+            by_pointer(ctx, Some(true));
+        }
+        let mut activated = shown.activated;
+        if let Some(field) = field.filter(|_| enabled) {
+            // The field keeps the focus: whatever gives it to an item makes that one current.
+            if ctx.memory(|m| m.has_focus(id)) {
+                self.find.active = Some(id);
+                focus(ctx, field);
+            }
+            if self.find.active == Some(id) {
+                self.find.active_opens = expanded.is_some();
+            }
+            if active && std::mem::take(&mut self.find.enter) {
+                activated = Some(PointerType::Keyboard);
+            }
+            if self.find.active == Some(id) {
+                crate::reveal_item(ui, field, id, response.rect);
+            }
         }
         response.widget_info(|| WidgetInfo::labeled(Role::MenuItem, enabled, label));
         let index = self.index;
         crate::a11y(ctx, response.id, |n| n.set_position_in_set(index));
         self.index += 1;
         self.labels.push(label.to_owned());
-        Shown { response, activated: shown.activated, released_here, inner: shown.inner }
+        Shown { response, activated, released_here, inner: shown.inner }
     }
 }

@@ -1381,6 +1381,57 @@ impl Gallery {
             );
             card(
                 ui,
+                "With a search field",
+                "Type to filter; Up and Down move while the field keeps the focus, Enter chooses. Right at the end of the text opens Move to, Left at the start closes it.",
+                |ui| {
+                    MenuButton::new("Find an action").show(
+                        ui,
+                        |ui, st| menu_trigger_look(ui, st, "Find an action"),
+                        |ui, m| {
+                            menu_frame(ui, |ui| {
+                                m.search(
+                                    ui,
+                                    |ui, field| ui.add(field.hint_text("Search")),
+                                    |ui, m| {
+                                        for label in ["Rename", "Duplicate", "Archive", "Share", "Delete"] {
+                                            if m.matches(label) && m.item(ui, label, false, |ui, st| menu_item_look(ui, st, label, None)).chosen.is_some() {
+                                                log.push(format!("Find > {label}"));
+                                            }
+                                        }
+                                        if m.matches("Move to") {
+                                            m.submenu(
+                                                ui,
+                                                "Move to",
+                                                false,
+                                                |ui, st| menu_item_look(ui, st, "Move to", None),
+                                                |ui, m| {
+                                                    menu_frame(ui, |ui| {
+                                                        m.search(
+                                                            ui,
+                                                            |ui, field| ui.add(field.hint_text("Folder")),
+                                                            |ui, m| {
+                                                                for label in ["Documents", "Pictures", "Projects"] {
+                                                                    if m.matches(label)
+                                                                        && m.item(ui, label, false, |ui, st| menu_item_look(ui, st, label, None)).chosen.is_some()
+                                                                    {
+                                                                        log.push(format!("Move to > {label}"));
+                                                                    }
+                                                                }
+                                                            },
+                                                        )
+                                                    })
+                                                },
+                                            );
+                                        }
+                                    },
+                                )
+                            });
+                        },
+                    );
+                },
+            );
+            card(
+                ui,
                 "Longer than the window",
                 "It is as high as the room beside its button and scrolls; the keys, typing and the wheel reach every item.",
                 |ui| {

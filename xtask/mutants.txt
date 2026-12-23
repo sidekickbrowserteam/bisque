@@ -1683,7 +1683,7 @@ file: crates/bisque-core/src/menu.rs
 file: crates/bisque-ui/src/menu.rs
 --- old
         crate::a11y(&ctx, id, |n| {
-            n.set_has_popup(accesskit::HasPopup::Menu);
+            n.set_has_popup(if m.searches { accesskit::HasPopup::Dialog } else { accesskit::HasPopup::Menu });
             crate::write_expanded(n, open, enabled);
             if let Some(c) = controls {
                 n.push_controlled(c.accesskit_id());
@@ -1707,7 +1707,7 @@ file: crates/bisque-ui/src/menu.rs
 file: crates/bisque-ui/src/menu.rs
 --- old
         crate::a11y(&ctx, id, |n| {
-            n.set_has_popup(accesskit::HasPopup::Menu);
+            n.set_has_popup(if m.searches { accesskit::HasPopup::Dialog } else { accesskit::HasPopup::Menu });
             crate::write_expanded(n, open, enabled);
             if let Some(c) = controls {
                 n.push_controlled(c.accesskit_id());
@@ -1718,7 +1718,7 @@ file: crates/bisque-ui/src/menu.rs
         MenuButtonOutput {
 --- new
         crate::a11y(&ctx, id, |n| {
-            n.set_has_popup(accesskit::HasPopup::Menu);
+            n.set_has_popup(if m.searches { accesskit::HasPopup::Dialog } else { accesskit::HasPopup::Menu });
             crate::write_expanded(n, false, enabled);
             if let Some(c) = controls {
                 n.push_controlled(c.accesskit_id());
@@ -1732,7 +1732,7 @@ file: crates/bisque-ui/src/menu.rs
 file: crates/bisque-ui/src/menu.rs
 --- old
         crate::a11y(&ctx, id, |n| {
-            n.set_has_popup(accesskit::HasPopup::Menu);
+            n.set_has_popup(if m.searches { accesskit::HasPopup::Dialog } else { accesskit::HasPopup::Menu });
             crate::write_expanded(n, open, enabled);
             if let Some(c) = controls {
                 n.push_controlled(c.accesskit_id());
@@ -1743,7 +1743,7 @@ file: crates/bisque-ui/src/menu.rs
         MenuButtonOutput {
 --- new
         crate::a11y(&ctx, id, |n| {
-            n.set_has_popup(accesskit::HasPopup::Menu);
+            n.set_has_popup(if m.searches { accesskit::HasPopup::Dialog } else { accesskit::HasPopup::Menu });
             crate::write_expanded(n, open, enabled);
             if let Some(c) = controls {
                 let _ = c;
@@ -1773,16 +1773,10 @@ file: crates/bisque-ui/src/menu.rs
 file: crates/bisque-ui/src/menu.rs
 --- old
             } else if let Some(how) = opened_by(&ctx, id, shown.activated, open) {
-                open = !open;
-                m.pending = open.then_some(FocusStrategy::for_pointer(how));
-            }
-            if response.has_focus() {
+                // One
 --- new
             } else if let Some(how) = shown.activated {
-                open = !open;
-                m.pending = open.then_some(FocusStrategy::for_pointer(how));
-            }
-            if response.has_focus() {
+                // One
 
 ### menu: Up on the trigger opens on the first item
 file: crates/bisque-ui/src/menu.rs
@@ -1848,9 +1842,9 @@ file: crates/bisque-ui/src/menu.rs
 ### menu: typeahead from the trigger is ignored
 file: crates/bisque-ui/src/menu.rs
 --- old
-let typing_from = focus_in_menu.map(Some).or(spec.home_focused.then_some(None));
+focus_in_menu.map(Some).or(spec.home_focused.then_some(None)).filter(
 --- new
-let typing_from = focus_in_menu.map(Some);
+focus_in_menu.map(Some).filter(
 
 ### menu: Space in a search chooses the item
 file: crates/bisque-ui/src/menu.rs
@@ -1948,19 +1942,19 @@ file: crates/bisque-ui/src/menu.rs
 file: crates/bisque-ui/src/menu.rs
 --- old
             let inline_end = if rtl { Key::ArrowLeft } else { Key::ArrowRight };
-            if response.has_focus()
+            let into = self.find.active
 --- new
             let inline_end = if rtl { Key::ArrowLeft } else { Key::F24 };
-            if response.has_focus()
+            let into = self.find.active
 
 ### submenu: RTL isn't mirrored for opening
 file: crates/bisque-ui/src/menu.rs
 --- old
             let inline_end = if rtl { Key::ArrowLeft } else { Key::ArrowRight };
-            if response.has_focus()
+            let into = self.find.active
 --- new
             let inline_end = if rtl { Key::ArrowRight } else { Key::ArrowRight };
-            if response.has_focus()
+            let into = self.find.active
 
 ### submenu: Left doesn't close it
 file: crates/bisque-ui/src/menu.rs
@@ -2015,12 +2009,12 @@ file: crates/bisque-ui/src/menu.rs
             if h.opened && !open {
                 open = true;
                 m.pending = Some(FocusStrategy::None);
-                // The
+                m.quiet
 --- new
             if h.opened && !open && false {
                 open = true;
                 m.pending = Some(FocusStrategy::None);
-                // The
+                m.quiet
 
 ### submenu: hover never closes it
 file: crates/bisque-ui/src/menu.rs
@@ -2040,7 +2034,7 @@ file: crates/bisque-ui/src/menu.rs
 file: crates/bisque-ui/src/menu.rs
 --- old
         crate::a11y(&ctx, item_id, |n| {
-            n.set_has_popup(accesskit::HasPopup::Menu);
+            n.set_has_popup(if m.searches { accesskit::HasPopup::Dialog } else { accesskit::HasPopup::Menu });
 --- new
         crate::a11y(&ctx, item_id, |n| {
 
@@ -2048,11 +2042,11 @@ file: crates/bisque-ui/src/menu.rs
 file: crates/bisque-ui/src/menu.rs
 --- old
         crate::a11y(&ctx, item_id, |n| {
-            n.set_has_popup(accesskit::HasPopup::Menu);
+            n.set_has_popup(if m.searches { accesskit::HasPopup::Dialog } else { accesskit::HasPopup::Menu });
             crate::write_expanded(n, open, enabled);
 --- new
         crate::a11y(&ctx, item_id, |n| {
-            n.set_has_popup(accesskit::HasPopup::Menu);
+            n.set_has_popup(if m.searches { accesskit::HasPopup::Dialog } else { accesskit::HasPopup::Menu });
             crate::write_expanded(n, false, enabled);
 
 ### submenu: placement isn't mirrored in RTL
@@ -2081,9 +2075,9 @@ file: crates/bisque-ui/src/menu.rs
 ### submenu: its item isn't highlighted while open
 file: crates/bisque-ui/src/menu.rs
 --- old
-            highlighted: c.focused || expanded == Some(true),
+            highlighted: c.focused || active || expanded == Some(true),
 --- new
-            highlighted: c.focused,
+            highlighted: c.focused || active,
 
 ### hover: a shared edge counts as still over the trigger
 file: crates/bisque-ui/src/hover.rs
@@ -2287,7 +2281,7 @@ file: crates/bisque-ui/src/menu.rs
 ### menubar: a bar item never says it is expanded
 file: crates/bisque-ui/src/menu.rs
 --- old
-            n.set_has_popup(accesskit::HasPopup::Menu);
+            n.set_has_popup(if m.searches { accesskit::HasPopup::Dialog } else { accesskit::HasPopup::Menu });
             crate::write_expanded(n, open, enabled);
             if let Some(c) = controls {
                 n.push_controlled(c.accesskit_id());
@@ -2297,7 +2291,7 @@ file: crates/bisque-ui/src/menu.rs
         m.store(&ctx, mem_id);
         MenubarMenuOutput
 --- new
-            n.set_has_popup(accesskit::HasPopup::Menu);
+            n.set_has_popup(if m.searches { accesskit::HasPopup::Dialog } else { accesskit::HasPopup::Menu });
             crate::write_expanded(n, false, enabled);
             if let Some(c) = controls {
                 n.push_controlled(c.accesskit_id());
@@ -6709,6 +6703,7 @@ file: crates/bisque-ui/src/menu.rs
 file: crates/bisque-ui/src/menu.rs
 --- old
                 m.hovered_at = None;
+                m.quiet = false;
                 if let Some(h) = &hover {
                     h.set_open(&ctx, open);
                 }
@@ -6855,3 +6850,164 @@ file: crates/bisque-ui/src/menu.rs
                 if focus_inside && !(self.hovered && by_pointer(&ctx, None)) {
 --- new
                 if focus_inside {
+
+## group: menu-search
+## about: A search field in a menu (0049)
+## tests: -p bisque-ui -p bisque-core --test menu_search
+
+### menu search: the query is kept when it closes
+file: crates/bisque-ui/src/menu.rs
+--- old
+        if m.frame + 1 < frame || !m.open {
+--- new
+        if m.frame + 1 < frame {
+
+### menu search: typing makes nothing current
+file: crates/bisque-ui/src/menu.rs
+--- old
+            self.find.first = !query.is_empty();
+--- new
+            self.find.first = false;
+
+### menu search: clearing the query makes the first item current
+file: crates/bisque-ui/src/menu.rs
+--- old
+            self.find.first = !query.is_empty();
+--- new
+            self.find.first = true;
+
+### menu search: a space counts as another query
+file: crates/bisque-ui/src/menu.rs
+--- old
+        let before = self.find.query.trim().to_owned();
+--- new
+        let before = self.find.query.clone();
+
+### menu search: keys with Shift are taken
+file: crates/bisque-ui/src/menu.rs
+--- old
+modifiers.matches_exact(with)
+--- new
+modifiers.matches_logically(with)
+
+### menu search: Home and End leave the text
+file: crates/bisque-ui/src/menu.rs
+--- old
+        if self.query.is_empty() && self.active.is_some() {
+--- new
+        if self.active.is_some() {
+
+### menu search: Right opens a submenu from the middle of the text
+file: crates/bisque-ui/src/menu.rs
+--- old
+crate::combobox::caret_at(ctx, field, count) && take(end)
+--- new
+take(end)
+
+### menu search: Left closes a submenu from the middle of the text
+file: crates/bisque-ui/src/menu.rs
+--- old
+        if crate::combobox::caret_at(ctx, field, 0) && take(start) {
+--- new
+        if take(start) {
+
+### menu search: the keys across aren't mirrored
+file: crates/bisque-ui/src/menu.rs
+--- old
+        let (end, start) = if rtl { (Key::ArrowLeft, Key::ArrowRight) } else { (Key::ArrowRight, Key::ArrowLeft) };
+--- new
+        let _ = rtl;
+        let (end, start) = (Key::ArrowRight, Key::ArrowLeft);
+
+### menu search: Enter while composing chooses
+file: crates/bisque-ui/src/menu.rs
+--- old
+        let busy = crate::composing(&ctx, &mut self.find.composing);
+--- new
+        let busy = crate::composing(&ctx, &mut self.find.composing) && false;
+
+### menu search: the arrows stop on a disabled item
+file: crates/bisque-ui/src/menu.rs
+--- old
+        if !e.disabled {
+            return Some(e.focus);
+--- new
+        if !e.disabled || true {
+            return Some(e.focus);
+
+### menu search: an item stays current when the pointer left it
+file: crates/bisque-ui/src/menu.rs
+--- old
+            if left && !child_open && by_pointer(ctx, None)
+--- new
+            if left && false && by_pointer(ctx, None)
+
+### menu search: leaving an item typing had made current keeps it
+file: crates/bisque-ui/src/menu.rs
+--- old
+        if active && over && ctx.input(
+--- new
+        if active && over && false && ctx.input(
+
+### menu search: a click on a submenu's item loses the submenu
+file: crates/bisque-ui/src/menu.rs
+--- old
+                    if self.find.held && ctx.memory(|mm| mm.focused().is_none()) {
+--- new
+                    if false && ctx.memory(|mm| mm.focused().is_none()) {
+
+### menu search: a submenu opened by hovering takes the focus
+file: crates/bisque-ui/src/menu.rs
+--- old
+                m.quiet = true;
+--- new
+                m.quiet = false;
+
+### menu search: Shift+Tab passes the button
+file: crates/bisque-ui/src/menu.rs
+--- old
+        .back_to_trigger(m.find.id.is_some())
+--- new
+        .back_to_trigger(false)
+
+### menu search: Enter closes a menu the pointer opened
+file: crates/bisque-ui/src/menu.rs
+--- old
+                open = !open || m.hovered_at.take().is_some();
+--- new
+                open = !open;
+
+### menu search: typing on the button is lost
+file: crates/bisque-ui/src/menu.rs
+--- old
+            if !find.later.is_empty() {
+--- new
+            if !find.later.is_empty() && false {
+
+### menu search: a frame around it scrolls too
+file: crates/bisque-ui/src/menu.rs
+--- old
+(self.limit - used - self.find.around).max(0.0)
+--- new
+self.limit.max(0.0)
+
+### menu search: the current item isn't brought into view
+file: crates/bisque-ui/src/menu.rs
+--- old
+                crate::reveal_item(ui, field, id, response.rect);
+--- new
+                let _ = field;
+
+### menu search: Right acts for an item that isn't current any more
+file: crates/bisque-ui/src/menu.rs
+--- old
+                self.find.active_opens = expanded.is_some();
+--- new
+                self.find.active_opens |= expanded.is_some();
+
+### menu search: Right in the text also goes to the next menu of the bar
+file: crates/bisque-ui/src/menu.rs
+--- old
+        if in_text {
+--- new
+        if in_text && false {

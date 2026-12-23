@@ -76,6 +76,7 @@ pub struct Overlay<'a> {
     placed: Option<(Pos2, Side)>,
     /// Closing leaves the focus alone.
     keeps_focus: bool,
+    back_to_trigger: bool,
     trigger: Option<(Id, Rect)>,
     /// The trigger is scrolled out of view.
     trigger_hidden: bool,
@@ -100,6 +101,7 @@ impl<'a> Overlay<'a> {
             place: Place::Centered,
             placed: None,
             keeps_focus: false,
+            back_to_trigger: false,
             trigger: None,
             trigger_hidden: false,
             animation: 0.0,
@@ -154,6 +156,12 @@ impl<'a> Overlay<'a> {
     /// Where an anchored one goes, worked out by the caller (whose content is longer than what shows).
     pub(crate) fn placed(mut self, pos: Pos2, side: Side) -> Self {
         self.placed = Some((pos, side));
+        self
+    }
+
+    /// Shift+Tab out of it stops at what opened it, instead of passing it.
+    pub(crate) fn back_to_trigger(mut self, back_to_trigger: bool) -> Self {
+        self.back_to_trigger = back_to_trigger;
         self
     }
 
@@ -227,6 +235,7 @@ impl<'a> Overlay<'a> {
             place,
             placed,
             keeps_focus,
+            back_to_trigger,
             trigger,
             trigger_hidden,
             animation,
@@ -277,6 +286,7 @@ impl<'a> Overlay<'a> {
                         seen: frame,
                         scope: Some(scope),
                         contain: focus.contain,
+                        back_to_trigger,
                         auto_focus_pending: focus.auto_focus,
                         initial_focus,
                         last_focus: focused,
@@ -339,6 +349,7 @@ impl<'a> Overlay<'a> {
                 if let Some(rec) = rec {
                     let changed = focused != rec.last_focus;
                     let mut rec2 = rec.clone();
+                    rec2.back_to_trigger = back_to_trigger;
                     if inside {
                         // Focus is in: auto focus is done, and this is where a trap pulls back to.
                         rec2.auto_focus_pending = false;
@@ -584,6 +595,7 @@ pub(crate) fn passive_layer(ctx: &Context, id: Id, layer: LayerId, rect: Rect) {
             seen: frame,
             scope: None,
             contain: false,
+            back_to_trigger: false,
             auto_focus_pending: false,
             initial_focus: None,
             last_focus: None,

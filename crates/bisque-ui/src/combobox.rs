@@ -1248,7 +1248,7 @@ fn caret_at_start(ctx: &egui::Context, input: Id) -> bool {
 }
 
 /// Is the caret at this character, with nothing selected?
-fn caret_at(ctx: &egui::Context, input: Id, at: usize) -> bool {
+pub(crate) fn caret_at(ctx: &egui::Context, input: Id, at: usize) -> bool {
     let range = TextEdit::load_state(ctx, input).and_then(|s| s.cursor.char_range());
     range.is_none_or(|r| r.primary.index == CharIndex(at) && r.secondary.index == CharIndex(at))
 }
