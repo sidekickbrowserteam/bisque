@@ -234,9 +234,12 @@ impl<'a> Dialog<'a> {
         }
         if let Some(t) = &trigger {
             overlay = overlay.trigger(t);
-            if let Some((placement, gap)) = anchor {
-                overlay = overlay.anchor(t.rect, placement, gap);
-            }
+            // By what it is, not by whether it is modal now: that may change while it is open.
+            let anchor = anchor.or((kind == Kind::Popover).then_some((Placement::BOTTOM_START, 4.0)));
+            overlay = match anchor {
+                Some((placement, gap)) => overlay.anchor(t.rect, placement, gap),
+                None => overlay.centered(),
+            };
         }
         if let Some(f) = initial_focus.or(remembered_cancel) {
             overlay = overlay.initial_focus(f);

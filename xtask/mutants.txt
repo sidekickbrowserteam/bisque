@@ -243,10 +243,9 @@ file: crates/bisque-ui/src/host.rs
 ### recovery to a gone widget
 file: crates/bisque-ui/src/overlay.rs
 --- old
-                                .filter(|w| focusables(ctx, layer).contains(w))
-
+.filter(|w| layer_of(ctx, *w).is_some_and(|l| h.layer_within(id, l) && focusables(ctx, l).contains(w)))
 --- new
-
+.filter(|_| true)
 
 ### final focus ignored
 file: crates/bisque-ui/src/overlay.rs
@@ -7604,3 +7603,75 @@ file: crates/bisque-ui/src/hover_card.rs
                     n.push_controlled(c.accesskit_id());
 --- new
 
+## group: dialog-cases
+## tests: -p bisque-ui --test dialog_cases --test popover_cases --test dialog
+
+### dialog: Tab moves the focus while an input method composes
+file: crates/bisque-ui/src/host.rs
+--- old
+        if h.composing {
+--- new
+        if false {
+
+### dialog: a composition that never ended keeps the keys
+file: crates/bisque-ui/src/host.rs
+--- old
+        h.composing &= h.composing_in == focused;
+--- new
+
+
+### dialog: closing it takes the focus from where the user went
+file: crates/bisque-core/src/focus_scope.rs
+--- old
+self.config.restore && (focused.is_none() || focus_inside)
+--- new
+self.config.restore
+
+### dialog: its code gone, it takes the focus from where the user went
+file: crates/bisque-ui/src/host.rs
+--- old
+if scope.gives_back(focused.as_ref(), inside) {
+--- new
+if true {
+
+### dialog: the chosen place is ignored when nothing had the focus
+file: crates/bisque-ui/src/overlay.rs
+--- old
+scope.filter(|s| s.gives_back(focused.as_ref(), inside))?
+--- new
+scope.filter(|s| s.gives_back(focused.as_ref(), inside) && s.restore_to().is_some())?
+
+### dialog: its trap takes the focus from a popover opened in it
+file: crates/bisque-ui/src/overlay.rs
+--- old
+h.layer_within(id, l) && focusables(ctx, l)
+--- new
+l == layer && focusables(ctx, l)
+
+### dialog: one that is not modal goes to its trigger
+file: crates/bisque-ui/src/dialog.rs
+--- old
+None => overlay.centered(),
+--- new
+None => overlay,
+
+### popover: a modal one goes to the middle of the window
+file: crates/bisque-ui/src/dialog.rs
+--- old
+.or((kind == Kind::Popover).then_some((Placement::BOTTOM_START, 4.0)))
+--- new
+.or(None)
+
+### dialog: the trigger names it although it has a title
+file: crates/bisque-ui/src/dialog.rs
+--- old
+                if !named {
+--- new
+                if true {
+
+### dialog: its description stays after it is gone
+file: crates/bisque-ui/src/dialog.rs
+--- old
+n.set_description(parts.descriptions.iter().map(|(_, t)| t.as_str()).collect::<Vec<_>>().join(" "));
+--- new
+let _ = &parts.descriptions;

@@ -118,10 +118,15 @@ impl<W: Clone + PartialEq> FocusScope<W> {
         None
     }
 
+    /// Does closing it move the focus? Not if the user moved it out of the scope.
+    pub fn gives_back(&self, focused: Option<&W>, focus_inside: bool) -> bool {
+        self.config.restore && (focused.is_none() || focus_inside)
+    }
+
     /// The scope closes. `focused` is what has focus now and `focus_inside` whether it is in
     /// this scope; `exists` says whether an element is still there. Returns what to focus.
     pub fn close(self, focused: Option<&W>, focus_inside: bool, exists: impl Fn(&W) -> bool) -> Option<W> {
-        if !self.config.restore || (focused.is_some() && !focus_inside) {
+        if !self.gives_back(focused, focus_inside) {
             return None;
         }
         self.restore_to.filter(|r| exists(r))

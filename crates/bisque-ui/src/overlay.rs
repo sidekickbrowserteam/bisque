@@ -203,6 +203,12 @@ impl<'a> Overlay<'a> {
         self
     }
 
+    /// In the middle of the window, also with a trigger and when it isn't modal.
+    pub(crate) fn centered(mut self) -> Self {
+        self.place = Place::Centered;
+        self
+    }
+
     /// Animate in and out over this many seconds (see [`OverlayState::presence`]).
     pub fn animation(mut self, seconds: f32) -> Self {
         self.animation = seconds.max(0.0);
@@ -397,9 +403,11 @@ impl<'a> Overlay<'a> {
                         if rec.contain {
                             // Back to where it was; if that widget is gone (it was removed, or became
                             // disabled), the first focusable inside, or the dialog itself.
+                            // Focus that was in a popup opened from here goes back to that popup:
+                            // egui drops it on Escape, and when a press lands on plain text.
                             request = scope
                                 .focus_moved(focused.as_ref(), false)
-                                .filter(|w| focusables(ctx, layer).contains(w))
+                                .filter(|w| layer_of(ctx, *w).is_some_and(|l| h.layer_within(id, l) && focusables(ctx, l).contains(w)))
                                 .or_else(|| focusables(ctx, layer).first().copied())
                                 .or(rec.content_id.filter(|_| rec.self_focus));
                             if request.is_none() && rec.content_id.is_some() {
@@ -586,10 +594,10 @@ fn close(ctx: &Context, h: &mut host::Host, closed: &[Id], id: Id, focused: Opti
         }
     }
     // Escape makes egui drop focus first (focus is then "nowhere", which counts as inside).
-    let target = scope.and_then(|s| s.close(focused.as_ref(), inside || focused.is_none(), |_| true))?;
+    let scope = scope.filter(|s| s.gives_back(focused.as_ref(), inside))?;
     match final_focus {
         Some(f) if widget_exists(ctx, f) => Some(f),
-        _ => h.resolve_restore(ctx, Some(target), restore_layer),
+        _ => h.resolve_restore(ctx, scope.close(focused.as_ref(), inside, |_| true), restore_layer),
     }
 }
 

@@ -1,0 +1,891 @@
+library	file	group	test	verdict
+aria-practices	alertdialog_alertdialog.js		role="alertdialog" on div element	test dialog_semantics_role_name_modal
+aria-practices	alertdialog_alertdialog.js		"aria-labelledby" attribute on role="alertdialog"	test dialog_semantics_role_name_modal
+aria-practices	alertdialog_alertdialog.js		"aria-describedby" attribute on role="alertdialog"	test dialog_semantics_role_name_modal
+aria-practices	alertdialog_alertdialog.js		"aria-modal" attribute on role="alertdialog"	test dialog_semantics_role_name_modal
+aria-practices	alertdialog_alertdialog.js		role="alert" on div element	n/a the example's form, not the dialog
+aria-practices	alertdialog_alertdialog.js		tab changes focus within alertdialog	test tab_and_shift_tab_stay_inside_a_modal_dialog
+aria-practices	alertdialog_alertdialog.js		escape closes alertdialog	test escape_closes_a_dialog_and_an_alert_dialog
+aria-practices	alertdialog_alertdialog.js		save button saves note	n/a the example's form, not the dialog
+aria-practices	alertdialog_alertdialog.js		control-s saves note	n/a the example's form, not the dialog
+aria-practices	dialog-modal_dialog.js		role="dialog" on div element	test dialog_semantics_role_name_modal
+aria-practices	dialog-modal_dialog.js		"aria-labelledby" attribute on role="dialog"	test dialog_semantics_role_name_modal
+aria-practices	dialog-modal_dialog.js		(name built at run time)	test dialog_semantics_role_name_modal
+aria-practices	dialog-modal_dialog.js		"aria-modal" attribute on role="dialog"	test dialog_semantics_role_name_modal
+aria-practices	dialog-modal_dialog.js		tab changes focus within dialog	test tab_and_shift_tab_stay_inside_a_modal_dialog
+aria-practices	dialog-modal_dialog.js		shift tab changes focus within dialog	test tab_and_shift_tab_stay_inside_a_modal_dialog
+aria-practices	dialog-modal_dialog.js		escape closes dialog	test escape_closes_a_dialog_and_an_alert_dialog
+radix	dialog.test.tsx	given a default Dialog	should have no accessibility violations in default state	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	dialog.test.tsx	given a default Dialog > after clicking the trigger	should open the content	test the_trigger_says_it_opens_a_dialog_and_controls_it_only_while_open
+radix	dialog.test.tsx	given a default Dialog > after clicking the trigger	should have no accessibility violations	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	dialog.test.tsx	given a default Dialog > after clicking the trigger	should focus the close button	test a_dialog_focuses_its_first_part_and_an_alert_dialog_its_cancel
+radix	dialog.test.tsx	given a default Dialog > after clicking the trigger > when pressing escape	should close the content	test escape_closes_a_dialog_and_an_alert_dialog
+radix	dialog.test.tsx	aria-controls	should not reference a non-existent element while closed	test the_trigger_says_it_opens_a_dialog_and_controls_it_only_while_open
+radix	dialog.test.tsx	aria-controls	should reference the rendered content while open	test the_trigger_says_it_opens_a_dialog_and_controls_it_only_while_open
+radix	dialog.test.tsx	aria-controls	should reference content with a custom id while open	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	dialog.test.tsx	aria-labelledby / aria-describedby references	should reference `Title` and `Description` when they are rendered	test the_title_names_it_and_descriptions_describe_it
+radix	dialog.test.tsx	aria-labelledby / aria-describedby references	should normalize existing aria-describedby ids and append the Description id	test the_title_names_it_and_descriptions_describe_it
+radix	dialog.test.tsx	aria-labelledby / aria-describedby references	should not set `aria-labelledby` when no `Title` is rendered	test the_title_names_it_and_descriptions_describe_it
+radix	dialog.test.tsx	aria-labelledby / aria-describedby references	should not set `aria-describedby` when no `Description` is rendered	test the_title_names_it_and_descriptions_describe_it
+radix	dialog.test.tsx	aria-labelledby / aria-describedby references	should update references when `Title`/`Description` mount and unmount	test radix_its_name_and_description_follow_what_it_shows
+radix	dialog.test.tsx	aria-labelledby / aria-describedby references	should reference a `Title` with a custom id	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	dialog.test.tsx	aria-labelledby / aria-describedby references	should update the `Title` reference when its custom id changes or is removed	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	dialog.test.tsx	aria-labelledby / aria-describedby references	should fall back to a generated id for a `Title` with an empty id	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	dialog.test.tsx	aria-labelledby / aria-describedby references	should reference a `Description` with a custom id	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	dialog.test.tsx	aria-labelledby / aria-describedby references	should reference every rendered `Description` with unique ids	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	dialog.test.tsx	aria-labelledby / aria-describedby references	should merge `aria-describedby` on `Content` with custom `Description` ids	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	dialog.test.tsx	aria-labelledby / aria-describedby references	should update the `Description` reference when its custom id changes or is removed	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	dialog.test.tsx	aria-labelledby / aria-describedby references	should remove only the unmounted `Description` from `aria-describedby`	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	dialog.test.tsx	aria-labelledby / aria-describedby references	should keep custom id references across React strict mode remounts	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	dialog.test.tsx	given a modal Dialog	should restore `body` pointer-events after closing	test the_page_is_interactive_again_right_after_close
+radix	dialog.test.tsx	given a modal Dialog	should not prevent ctrl + wheel (page zoom) while open	test radix_ctrl_and_the_wheel_still_zoom
+radix	dialog.test.tsx	given a Dialog with `asChild` on the Content	forwards content props and the ref to the child (modal: $modal)	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	dialog.test.tsx	given a Dialog with `asChild` on the Content	registers portalled descendants as focus scope branches	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	dialog.test.tsx	given a Dialog with `asChild` on the Content	still dismisses on escape when slotted	test escape_closes_a_dialog_and_an_alert_dialog
+radix	dialog.test.tsx	given two overlapping modal Dialogs (forceMount)	should restore `body` pointer-events after both close	test the_page_is_interactive_again_right_after_close
+radix	dialog.test.tsx	given a modal Dialog containing a nested modal layer (eg. a DropdownMenu)	does not call `onOpenChange(false)` on a controlled dialog when the nested layer is dismissed by an outside interaction	test radix_escape_closes_only_the_top_layer
+radix	dialog.test.tsx	given a modal Dialog with an Overlay	gives the overlay a click listener of its own so iOS Safari dispatches click for taps on it (asChild: $asChild)	test radix_a_touch_outside_dismisses_on_the_tap_not_the_touch_down
+radix	dialog.test.tsx	given a modal Dialog with an Overlay	waits for the click that follows a pointer down on the overlay, then closes and calls the consumer handlers once	test radix_a_touch_outside_dismisses_on_the_tap_not_the_touch_down
+radix	dialog.test.tsx	given a modal Dialog with an Overlay	(name built at run time)	test radix_a_touch_outside_dismisses_on_the_tap_not_the_touch_down
+radix	dialog.test.tsx	given a Dialog inside a `Portal.Provider`	portals the overlay and content into the provided `container`	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	dialog.test.tsx	given a Dialog inside a `Portal.Provider`	prefers the `container` prop of `Dialog.Portal` over the provided `container`	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	dialog.test.tsx	given a modal Dialog containing a nested Portal	does not hide the nested Portal when both open in the same update	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	dialog.test.tsx	given a modal Dialog containing a nested Portal	enables pointer events on a layer in the nested Portal when both open in the same update	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	dialog.test.tsx	given a modal Dialog containing a nested Portal	does not hide a Portal nested inside another nested Portal	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	dialog.test.tsx	given a modal Dialog containing a nested Portal	does not warn about a nested Portal rendered into another document	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	dialog.test.tsx	given a modal Dialog containing a nested Portal	hides a Portal outside of the Dialog that opens in the same update	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	dialog.test.tsx	given a modal Dialog containing a nested Portal	hides the Dialog content behind a nested modal Dialog that opens in the same update	test radix_a_modal_one_in_another_keeps_tab_inside
+radix	dialog.test.tsx	given a modal Dialog containing a nested Portal into an external container	exposes the nested Portal when it opens after the Dialog	n/a DOM: shadow roots, frames and documents
+radix	dialog.test.tsx	given a modal Dialog containing a nested Portal into an external container	hides the external container again once the nested Portal closes	n/a DOM: shadow roots, frames and documents
+radix	dialog.test.tsx	given a modal Dialog containing a nested Portal into an external container	hides the external container once a nested Portal that opened with the Dialog closes	n/a DOM: shadow roots, frames and documents
+radix	dialog.test.tsx	given a modal Dialog containing a nested Portal into an external container	restores the external container once the Dialog closes	n/a DOM: shadow roots, frames and documents
+radix	dialog.test.tsx	given a modal Dialog containing a nested Portal into a shadow root container	exposes the nested Portal when it opens after the Dialog	n/a DOM: shadow roots, frames and documents
+radix	dialog.test.tsx	given a modal Dialog containing a nested Portal into a shadow root container	keeps hiding other content inside the shadow root when the nested Portal opens	n/a DOM: shadow roots, frames and documents
+radix	dialog.test.tsx	given a modal Dialog containing a nested Portal into a shadow root container	hides the shadow host again once the nested Portal closes	n/a DOM: shadow roots, frames and documents
+radix	dialog.test.tsx	given a modal Dialog containing a nested Portal into a shadow root container	hides the shadow host once a nested Portal that opened with the Dialog closes	n/a DOM: shadow roots, frames and documents
+radix	dialog.test.tsx	given a modal Dialog containing a nested Portal into a shadow root container	keeps a live region inside the shadow root exposed once a nested Portal that opened with the Dialog closes	n/a DOM: shadow roots, frames and documents
+radix	dialog.test.tsx	given a modal Dialog containing a nested Portal into a shadow root container	restores the shadow host once the Dialog closes	n/a DOM: shadow roots, frames and documents
+radix	dialog.test.tsx	given a modal Dialog containing a shadow host with a nested Portal inside its shadow root	does not hide content inside the shadow root while the nested Portal is open	n/a DOM: shadow roots, frames and documents
+radix	dialog.test.tsx	given a modal Dialog containing a shadow host with a nested Portal inside its shadow root	does not hide content inside the shadow root once the nested Portal closes	n/a DOM: shadow roots, frames and documents
+radix	dialog.test.tsx	Dialog.Trigger	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	dialog.test.tsx	Dialog.Trigger	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	dialog.test.tsx	Dialog.Overlay	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	dialog.test.tsx	Dialog.Overlay	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	dialog.test.tsx	Dialog.Content	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	dialog.test.tsx	Dialog.Content	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	dialog.test.tsx	Dialog.Content	forwards props to the child element when `asChild` is set on a non-modal dialog	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	dialog.test.tsx	Dialog.Title	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	dialog.test.tsx	Dialog.Title	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	dialog.test.tsx	Dialog.Description	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	dialog.test.tsx	Dialog.Description	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	dialog.test.tsx	Dialog.Close	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	dialog.test.tsx	Dialog.Close	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	alert-dialog.test.tsx	given a default AlertDialog	should have no accessibility violations in default state	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	alert-dialog.test.tsx	given a default AlertDialog > after clicking the trigger	should open the content	test the_trigger_says_it_opens_a_dialog_and_controls_it_only_while_open
+radix	alert-dialog.test.tsx	given a default AlertDialog > after clicking the trigger	should have no accessibility violations when open	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	alert-dialog.test.tsx	given a default AlertDialog > after clicking the trigger	should focus the cancel button	test a_dialog_focuses_its_first_part_and_an_alert_dialog_its_cancel
+radix	alert-dialog.test.tsx	AlertDialog.Trigger	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	alert-dialog.test.tsx	AlertDialog.Trigger	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	alert-dialog.test.tsx	AlertDialog.Overlay	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	alert-dialog.test.tsx	AlertDialog.Overlay	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	alert-dialog.test.tsx	AlertDialog.Content	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	alert-dialog.test.tsx	AlertDialog.Content	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	alert-dialog.test.tsx	AlertDialog.Title	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	alert-dialog.test.tsx	AlertDialog.Title	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	alert-dialog.test.tsx	AlertDialog.Description	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	alert-dialog.test.tsx	AlertDialog.Description	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	alert-dialog.test.tsx	AlertDialog.Action	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	alert-dialog.test.tsx	AlertDialog.Action	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	alert-dialog.test.tsx	AlertDialog.Cancel	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	alert-dialog.test.tsx	AlertDialog.Cancel	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	dismissable-layer.test.tsx	DismissableLayer	dismisses on an outside pointer interaction	test a_press_outside_closes_a_dialog_but_not_an_alert_dialog
+radix	dismissable-layer.test.tsx	DismissableLayer	dismisses immediately on pointer down outside by default	test a_popover_closes_on_escape_outside_press_and_tabbing_out
+radix	dismissable-layer.test.tsx	DismissableLayer	does not dismiss on pointer down inside	test a_popover_closes_on_escape_outside_press_and_tabbing_out
+radix	dismissable-layer.test.tsx	DismissableLayer	does not dismiss when pointer down outside is prevented	test ariakit_a_vetoed_dialog_stays_open_for_escape_and_outside_press
+radix	dismissable-layer.test.tsx	DismissableLayer	does not dismiss when interact outside is prevented for a pointer down outside event	test ariakit_a_vetoed_dialog_stays_open_for_escape_and_outside_press
+radix	dismissable-layer.test.tsx	DismissableLayer	dismisses on focus outside	test a_popover_closes_on_escape_outside_press_and_tabbing_out
+radix	dismissable-layer.test.tsx	DismissableLayer	does not dismiss on focus inside	test a_popover_closes_on_escape_outside_press_and_tabbing_out
+radix	dismissable-layer.test.tsx	DismissableLayer	does not dismiss when window regains focus on the previously focused outside element	test radix_window_blur_and_refocus_do_not_dismiss_a_popover
+radix	dismissable-layer.test.tsx	DismissableLayer	still dismisses when window regains focus onto a different outside element	test focus_moved_elsewhere_by_assistive_technology_closes_the_popover
+radix	dismissable-layer.test.tsx	DismissableLayer	does not dismiss when interacting with a branch	test radix_a_press_in_the_dialog_closes_only_the_child
+radix	dismissable-layer.test.tsx	DismissableLayer	defers touch pointer down outside dismissal until click	test radix_a_touch_outside_dismisses_on_the_tap_not_the_touch_down
+radix	dismissable-layer.test.tsx	DismissableLayer	does not flush sync when a deferred outside click is dispatched from a passive effect	test radix_a_touch_outside_dismisses_on_the_tap_not_the_touch_down
+radix	dismissable-layer.test.tsx	DismissableLayer	dismisses immediately on non-primary mouse pointer down outside	differs a right press outside a modal does nothing (Base UI, Radix `isRightClick`)
+radix	dismissable-layer.test.tsx	DismissableLayer	dismisses immediately on non-primary pen pointer down outside	differs a right press outside a modal does nothing (Base UI, Radix `isRightClick`)
+radix	dismissable-layer.test.tsx	DismissableLayer	cancels pending touch outside dismissal when pointer down moves back inside	test radix_a_touch_that_comes_back_inside_does_not_dismiss
+radix	dismissable-layer.test.tsx	DismissableLayer	treats a shadow tree inside the layer as inside	n/a DOM: shadow roots, frames and documents
+radix	dismissable-layer.test.tsx	DismissableLayer	dismisses when a later outside interaction event is stopped by default	n/a DOM: stopped events; a veto keeps it open
+radix	dismissable-layer.test.tsx	DismissableLayer	does not dismiss when a later outside interaction event is stopped and pointer down outside is deferred	test ariakit_a_vetoed_dialog_stays_open_for_escape_and_outside_press
+radix	dismissable-layer.test.tsx	DismissableLayer	dismisses when a registered dismiss surface stops propagation	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	dismissable-layer.test.tsx	DismissableLayer	dismisses when a registered dismiss surface stops propagation without deferring	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	dismissable-layer.test.tsx	DismissableLayer	only exempts registered dismiss surfaces from stopped propagation	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	dismissable-layer.test.tsx	DismissableLayer	gives a registered dismiss surface a click listener of its own until it unmounts so iOS Safari dispatches click for taps on it	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	dismissable-layer.test.tsx	DismissableLayer	does not dismiss when focus moves outside during a deferred stopped interaction	n/a DOM: stopped events; a veto keeps it open
+radix	dismissable-layer.test.tsx	DismissableLayer	does not dismiss a deferred parent when a child layer dismisses first	test radix_a_page_press_closes_a_dialog_and_its_non_modal_child_together
+radix	dismissable-layer.test.tsx	DismissableLayer	does not dismiss a deferred modal parent when a nested layer is dismissed by an outside touch tap	test radix_a_page_press_closes_a_dialog_and_its_non_modal_child_together
+radix	dismissable-layer.test.tsx	DismissableLayer	keeps a stable composed ref (no infinite render loop)	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	dismissable-layer.test.tsx	DismissableLayer	calls the latest escape key handler after re-rendering	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	dismissable-layer.test.tsx	DismissableLayer	observes the latest state when preventing escape dismissal	test ariakit_a_vetoed_dialog_stays_open_for_escape_and_outside_press
+radix	dismissable-layer.test.tsx	DismissableLayer	leaves an escape key that belongs to an IME composition to the input method	test floating_ui_escape_during_an_ime_composition_does_not_close_the_dialog
+radix	dismissable-layer.test.tsx	DismissableLayer	leaves an escape key the IME processed (keyCode 229) to the input method	test floating_ui_escape_during_an_ime_composition_does_not_close_the_dialog
+radix	dismissable-layer.test.tsx	DismissableLayer	dismisses on the escape key that follows a finished composition	test floating_ui_escape_during_an_ime_composition_does_not_close_the_dialog
+radix	dismissable-layer.test.tsx	given a layer nested in a layer that disables outside pointer events	enables pointer events on the nested layer when both mount in the same update	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	dismissable-layer.test.tsx	given a layer nested in a layer that disables outside pointer events	enables pointer events on the nested layer when it renders in a portal	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	dismissable-layer.test.tsx	given a layer nested in a layer that disables outside pointer events	disables pointer events on the parent when the nested layer also disables them	test radix_both_open_in_the_same_frame
+radix	dismissable-layer.test.tsx	given a layer nested in a layer that disables outside pointer events	dismisses the nested layer first on the escape key when both mount in the same update	test react_spectrum_a_field_in_a_popover_in_it_can_be_clicked_and_typed_in
+radix	dismissable-layer.test.tsx	given a layer nested in a layer that disables outside pointer events	does not dismiss the nested layer when the parent focuses itself as both mount in the same update	test radix_both_open_in_the_same_frame
+radix	dismissable-layer.test.tsx	given a layer nested in a layer that disables outside pointer events	dismisses the nested layer when focus moves into the parent after they mount	test base_ui_a_popover_in_it_and_its_parent
+radix	dismissable-layer.test.tsx	given a layer nested in a layer that disables outside pointer events	dismisses the nested layer when focus moves outside of all layers as they mount	test focus_moved_elsewhere_by_assistive_technology_closes_the_popover
+radix	dismissable-layer.test.tsx	given a layer nested in a layer that disables outside pointer events	keeps a sibling layer that mounts later above the nested layers	test base_ui_two_that_are_side_by_side_close_one_per_escape
+radix	dismissable-layer.test.tsx	DismissableLayer.Root	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	dismissable-layer.test.tsx	DismissableLayer.Root	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	dismissable-layer.test.tsx	DismissableLayer.Root	merges its own `pointerEvents` into the consumer’s `style`	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	dismissable-layer.test.tsx	DismissableLayer.Root	renders pointer-events auto override before the body is disabled	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	dismissable-layer.test.tsx	DismissableLayer.Branch	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	dismissable-layer.test.tsx	DismissableLayer.Branch	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	focus-scope.test.tsx	FocusScope > given a default FocusScope	should move focus back into the scope when it moves to an outside element	test aria_modal_screen_reader_focus_on_the_page_is_pulled_back_in
+radix	focus-scope.test.tsx	FocusScope > given a default FocusScope	should focus the next element in the scope on tab	test tab_and_shift_tab_stay_inside_a_modal_dialog
+radix	focus-scope.test.tsx	FocusScope > given a default FocusScope	should focus the last element in the scope on shift+tab from the first element in scope	test tab_and_shift_tab_stay_inside_a_modal_dialog
+radix	focus-scope.test.tsx	FocusScope > given a default FocusScope	should focus the first element in scope on tab from the last element in scope	test tab_and_shift_tab_stay_inside_a_modal_dialog
+radix	focus-scope.test.tsx	FocusScope > given a default FocusScope	should wrap focus on a plain shift+tab keydown from the first element in scope	test tab_and_shift_tab_stay_inside_a_modal_dialog
+radix	focus-scope.test.tsx	FocusScope > given a default FocusScope	should leave a tab that belongs to an IME composition to the input method	test radix_tab_belongs_to_the_input_method_while_it_composes
+radix	focus-scope.test.tsx	FocusScope > given a default FocusScope	should leave a tab the IME processed (keyCode 229) to the input method	test radix_tab_belongs_to_the_input_method_while_it_composes
+radix	focus-scope.test.tsx	FocusScope > given a FocusScope where the first focusable has a negative tabindex	should skip the element with a negative tabindex on tab	test react_aria_the_tab_trap_skips_disabled_widgets_also_when_wrapping
+radix	focus-scope.test.tsx	FocusScope > given a FocusScope where the first focusable has a negative tabindex	should skip the element with a negative tabindex on shift+tab	test react_aria_the_tab_trap_skips_disabled_widgets_also_when_wrapping
+radix	focus-scope.test.tsx	FocusScope > given a trapped FocusScope with branches	reclaims focus moved into an unregistered outside node	test aria_modal_screen_reader_focus_on_the_page_is_pulled_back_in
+radix	focus-scope.test.tsx	FocusScope > given a trapped FocusScope with branches	keeps focus when it moves into a registered branch	test floating_ui_presses_on_an_exempt_area_are_not_outside
+radix	focus-scope.test.tsx	FocusScope > given a trapped FocusScope with branches	does not recurse when an outside element refocuses itself on blur	test aria_modal_screen_reader_focus_on_the_page_is_pulled_back_in
+radix	focus-scope.test.tsx	FocusScope > given a trapped FocusScope whose content gets removed	moves focus to the container when the focused element is removed	test radix_when_the_focused_widget_inside_a_dialog_disappears_focus_stays_inside
+radix	focus-scope.test.tsx	FocusScope > given a trapped FocusScope whose content gets removed	does not move focus to the container when another element is removed while focus is on the body	test radix_when_the_focused_widget_inside_a_dialog_disappears_focus_stays_inside
+radix	focus-scope.test.tsx	FocusScope > given a FocusScope with internal focus handlers	should properly blur the last element in the scope before cycling back	test react_aria_the_tab_trap_skips_disabled_widgets_also_when_wrapping
+radix	focus-scope.test.tsx	FocusScope > ref stability	keeps a stable composed ref (no infinite render loop)	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	focus-scope.test.tsx	FocusScope > unmount timer	does not read realm globals after the environment has been torn down	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	focus-scope.test.tsx	FocusScope > unmount timer	still restores focus and honours `preventDefault` after unmount	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	focus-scope.test.tsx	FocusScope > given a FocusScope with hidden elements	should skip elements with display: none when looping backward	test react_aria_the_tab_trap_skips_disabled_widgets_also_when_wrapping
+radix	focus-scope.test.tsx	FocusScope > given a FocusScope with hidden elements	should skip elements with visibility: hidden when looping forward	test react_aria_the_tab_trap_skips_disabled_widgets_also_when_wrapping
+radix	focus-scope.test.tsx	FocusScope > given a portalled FocusScope nested in another that mount in the same update	focuses the nested scope	test radix_both_open_in_the_same_frame
+radix	focus-scope.test.tsx	FocusScope > given a portalled FocusScope nested in another that mount in the same update	auto-focuses the parent scope before the nested scope	test radix_both_open_in_the_same_frame
+radix	focus-scope.test.tsx	FocusScope > given a portalled FocusScope nested in another that mount in the same update	keeps the focus of the parent scope when the nested scope prevents auto-focus	n/a no way to stop the first focus: `initial_focus` chooses it
+radix	focus-scope.test.tsx	FocusScope > given a portalled FocusScope nested in another that mount in the same update	traps focus in the nested scope rather than the parent scope	test radix_a_modal_one_in_another_keeps_tab_inside
+radix	focus-scope.test.tsx	FocusScope > given a portalled FocusScope nested in another that mount in the same update	focuses the most deeply nested scope	test radix_both_open_in_the_same_frame
+radix	focus-scope.test.tsx	FocusScope > given a portalled FocusScope nested in another that mount in the same update	lets an inline nested scope auto-focus when the parent focused into it	test radix_both_open_in_the_same_frame
+radix	focus-scope.test.tsx	FocusScope > given a portalled FocusScope nested in another that mount in the same update	keeps the parent trap when the nested scope prevents auto-focus	n/a no way to stop the first focus: `initial_focus` chooses it
+radix	focus-scope.test.tsx	FocusScope > given a portalled FocusScope nested in another that mount in the same update	moves the trap to the nested scope once focus moves into it	test radix_a_modal_one_in_another_keeps_tab_inside
+radix	focus-scope.test.tsx	FocusScope > given a portalled FocusScope nested in another that mount in the same update	does not reclaim focus as it moves into a nested scope that prevented auto-focus	n/a no way to stop the first focus: `initial_focus` chooses it
+radix	focus-scope.test.tsx	FocusScope.Root	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	focus-scope.test.tsx	FocusScope.Root	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	focus-scope.test.tsx	FocusScope.Root	forwards props to the child element when `asChild` is set on a trapped, looping scope	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	DialogBackdrop.test.tsx	<Dialog.Backdrop />	has role="presentation"	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	DialogBackdrop.test.tsx	<Dialog.Backdrop /> > prop: forceRender	renders only the root backdrop by default	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	DialogBackdrop.test.tsx	<Dialog.Backdrop /> > prop: forceRender	always renders by default when not nested	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	DialogBackdrop.test.tsx	<Dialog.Backdrop /> > prop: forceRender	renders only the root backdrop with multiple nesting levels	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	DialogBackdrop.test.tsx	<Dialog.Backdrop /> > prop: forceRender	always renders when true	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	DialogClose.test.tsx	<Dialog.Close /> > prop: disabled	disables the button	differs a disabled close part is a `Button` with `request_close`
+base-ui	DialogClose.test.tsx	<Dialog.Close /> > prop: disabled	custom element	differs a disabled close part is a `Button` with `request_close`
+base-ui	DialogClose.test.tsx	<Dialog.Close />	closes the dialog when undefined is passed to the `onClick` prop	test close_and_cancel_parts_close_it_and_focus_goes_back
+base-ui	DialogClose.test.tsx	<Dialog.Close />	does not close the dialog when the Base UI click handler is prevented	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	DialogClose.test.tsx	<Dialog.Close />	does not request another close when clicked after the dialog has closed	test ariakit_while_it_fades_out_the_page_takes_clicks
+base-ui	DialogDescription.test.tsx	<Dialog.Description /> > prop: render	describes the popup with the id of the render element	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	DialogDescription.test.tsx	<Dialog.Description /> > prop: render	does not reference a missing id when the render element removes it	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	DialogDescription.test.tsx	<Dialog.Description /> > with two descriptions	does not let an older description without an id clear the newer description	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	DialogDescription.test.tsx	<Dialog.Description /> > with two descriptions	does not let an older description that unmounts clear the newer description	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	DialogPopup.test.tsx	<Dialog.Popup />	throws a descriptive error when rendered outside <Dialog.Root>	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	DialogPopup.test.tsx	<Dialog.Popup /> > prop: keepMounted	should keep the dialog mounted when keepMounted=true	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	DialogPopup.test.tsx	<Dialog.Popup /> > prop: keepMounted	(name built at run time)	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	DialogPopup.test.tsx	<Dialog.Popup /> > prop: id	(name built at run time)	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	DialogPopup.test.tsx	<Dialog.Popup /> > non-modal > Tab order of the popup content after focus leaves it	restores it when focus returns without a related target	n/a the focus ring is the app's: `focus_visible`
+base-ui	DialogPopup.test.tsx	<Dialog.Popup /> > non-modal > Tab order of the popup content after focus leaves it	keeps it when focus leaves without a related target	n/a the focus ring is the app's: `focus_visible`
+base-ui	DialogPopup.test.tsx	<Dialog.Popup /> > initial focus	focuses the popup and keeps focus on it on Tab when it has nothing tabbable	test a_dialog_with_nothing_focusable_focuses_itself
+base-ui	DialogPopup.test.tsx	<Dialog.Popup /> > display: contents ancestors	keeps initial focus working when the popup is wrapped by a display: contents ancestor	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	DialogPopup.test.tsx	<Dialog.Popup /> > display: contents ancestors	keeps trap-focus tab cycling inside the popup when wrapped by a display: contents ancestor	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	DialogPopup.test.tsx	<Dialog.Popup /> > prop: finalFocus	respects finalFocus when initialFocus points outside the popup	test react_aria_the_focus_goes_to_the_chosen_place_unless_the_user_went_elsewhere
+base-ui	DialogPopup.test.tsx	<Dialog.Popup /> > prop: finalFocus	moves final focus to trigger if initialFocus points outside the popup and finalFocus is not specified	test base_ui_final_focus_sends_focus_elsewhere_on_close
+base-ui	DialogPopup.test.tsx	<Dialog.Popup /> > return focus when opened from a popup item	(name built at run time)	test react_aria_a_dialog_opened_from_a_popover_item_restores_to_the_popover_trigger
+base-ui	DialogPopup.test.tsx	<Dialog.Popup />	does not return focus to the trigger of a popover that opened by default	test focus_returns_to_a_trigger_drawn_after_the_dialog
+base-ui	DialogPopup.test.tsx	<Dialog.Popup /> > nested dialog count	provides the number of open nested dialogs as a CSS variable	n/a the look of a stack of dialogs is the app's
+base-ui	DialogPopup.test.tsx	<Dialog.Popup /> > nested dialog count	decrements the count when an open nested dialog is unmounted	n/a the look of a stack of dialogs is the app's
+base-ui	DialogPopup.test.tsx	<Dialog.Popup /> > nested dialog count	does not change the count when a closed nested dialog is unmounted	n/a the look of a stack of dialogs is the app's
+base-ui	DialogPopup.test.tsx	<Dialog.Popup /> > nested dialog count	increments for nested alert dialog and decrements on close (cross-type)	n/a the look of a stack of dialogs is the app's
+base-ui	DialogPopup.test.tsx	<Dialog.Popup /> > style hooks	adds the `nested` and `nested-dialog-open` style hooks if a dialog has a parent dialog	n/a the look of a stack of dialogs is the app's
+base-ui	DialogPopup.test.tsx	<Dialog.Popup /> > style hooks	adds the `nested` and `nested-dialog-open` style hooks if a dialog has a parent alert dialog	n/a the look of a stack of dialogs is the app's
+base-ui	DialogPortal.test.tsx	<Dialog.Portal />	throws a descriptive error when a portaled part is rendered without <Dialog.Portal>	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	DialogPortal.test.tsx	<Dialog.Portal /> > Suspense integration	should not throw "Maximum update depth exceeded" when Suspense boundary is outside Portal	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	DialogRoot.detached-triggers.test.tsx	<Dialog.Root /> > does not re-render inactive triggers	when the popup opens and closes	n/a the app owns `open`: no handles, payloads or detached triggers
+base-ui	DialogRoot.detached-triggers.test.tsx	<Dialog.Root /> > does not re-render inactive triggers	when the popup moves to another trigger	n/a the app owns `open`: no handles, payloads or detached triggers
+base-ui	DialogRoot.detached-triggers.test.tsx	<Dialog.Root />	closes a nonmodal dialog on Escape from an inactive trigger inside a popover on every open	test radix_escape_closes_only_the_top_layer
+base-ui	DialogRoot.detached-triggers.test.tsx	<Dialog.Root />	opens a handle-backed dialog as topmost over a dialog that opened while it was closed	test react_spectrum_a_dialog_that_opens_the_next_one_gives_the_focus_back_to_the_first_trigger
+base-ui	DialogRoot.detached-triggers.test.tsx	<Dialog.Root />	resets nested state recorded while open when a handle-backed dialog closes	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	DialogRoot.detached-triggers.test.tsx	<Dialog.Root />	updates the parent nested state each time a handle-backed nested dialog opens and closes	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	DialogRoot.detached-triggers.test.tsx	<Dialog.Root />	keeps the parent nested state when a closed handle-backed nested dialog mounts	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	DialogRoot.detached-triggers.test.tsx	<Dialog.Root /> > handle-backed root ownership	hydrates a detached trigger from the stable fallback store	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	DialogRoot.detached-triggers.test.tsx	<Dialog.Root /> > handle-backed root ownership	keeps the server snapshot stable when the root closes before a delayed trigger hydrates	n/a the app owns `open`: no handles, payloads or detached triggers
+base-ui	DialogRoot.detached-triggers.test.tsx	<Dialog.Root /> > handle-backed root ownership	opens from a descendant layout effect on initial mount	n/a the app owns `open`: no handles, payloads or detached triggers
+base-ui	DialogRoot.detached-triggers.test.tsx	<Dialog.Root /> > handle-backed root ownership	opens with a payload from a descendant layout effect on initial mount	n/a the app owns `open`: no handles, payloads or detached triggers
+base-ui	DialogRoot.detached-triggers.test.tsx	<Dialog.Root /> > handle-backed root ownership	closes from a descendant layout effect on an initially open root	n/a the app owns `open`: no handles, payloads or detached triggers
+base-ui	DialogRoot.detached-triggers.test.tsx	<Dialog.Root /> > handle-backed root ownership	does not warn for a detached payload open in production	n/a the app owns `open`: no handles, payloads or detached triggers
+base-ui	DialogRoot.detached-triggers.test.tsx	<Dialog.Root /> > handle-backed root ownership	ignores openWithPayload() after the root unmounts and keeps the remounted root without payload	n/a the app owns `open`: no handles, payloads or detached triggers
+base-ui	DialogRoot.detached-triggers.test.tsx	<Dialog.Root /> > handle-backed root ownership	does not attach a replacement root store from an abandoned transition render	n/a the app owns `open`: no handles, payloads or detached triggers
+base-ui	DialogRoot.detached-triggers.test.tsx	<Dialog.Root /> > handle-backed root ownership	attaches a fresh root store when the handle prop changes to a previously dirtied handle	n/a the app owns `open`: no handles, payloads or detached triggers
+base-ui	DialogRoot.detached-triggers.test.tsx	<Dialog.Root /> > handle-backed root ownership	keeps a handle-backed dialog open and controllable across handle swaps on a live root	n/a the app owns `open`: no handles, payloads or detached triggers
+base-ui	DialogRoot.detached-triggers.test.tsx	<Dialog.Root /> > handle-backed root ownership	attaches and detaches a handle when the prop toggles on a live root	n/a the app owns `open`: no handles, payloads or detached triggers
+base-ui	DialogRoot.detached-triggers.test.tsx	<Dialog.Root /> > handle-backed root ownership	associates the requested trigger when opened by id in the same commit a root attaches	n/a the app owns `open`: no handles, payloads or detached triggers
+base-ui	DialogRoot.detached-triggers.test.tsx	<Dialog.Root /> > handle-backed root ownership > multiple roots sharing one handle	does not warn when one root replaces another during a route transition	n/a the app owns `open`: no handles, payloads or detached triggers
+base-ui	DialogRoot.detached-triggers.test.tsx	<Dialog.Root /> > handle-backed root ownership > multiple roots sharing one handle	keeps the newer root attached after the older root unmounts	n/a the app owns `open`: no handles, payloads or detached triggers
+base-ui	DialogRoot.detached-triggers.test.tsx	<Dialog.Root /> > handle-backed root ownership > multiple roots sharing one handle	restores control to the previous root when a newer overlapping root detaches	n/a the app owns `open`: no handles, payloads or detached triggers
+base-ui	DialogRoot.detached-triggers.test.tsx	<Dialog.Root /> > handle-backed root ownership > multiple roots sharing one handle	keeps the root attached through Strict Mode effect replay	n/a the app owns `open`: no handles, payloads or detached triggers
+base-ui	DialogRoot.detached-triggers.test.tsx	<Dialog.Root /> > multiple triggers within Root	keeps the payload reactive	n/a the app owns `open`: no handles, payloads or detached triggers
+base-ui	DialogRoot.detached-triggers.test.tsx	<Dialog.Root /> > multiple detached triggers	attaches fresh root state when the root remounts after being unmounted while open	n/a the app owns `open`: no handles, payloads or detached triggers
+base-ui	DialogRoot.detached-triggers.test.tsx	<Dialog.Root /> > multiple detached triggers	resets stale payload when a handle-backed root remounts	n/a the app owns `open`: no handles, payloads or detached triggers
+base-ui	DialogRoot.detached-triggers.test.tsx	<Dialog.Root /> > multiple detached triggers	notifies persistent detached triggers after attaching fresh root state on remount	n/a the app owns `open`: no handles, payloads or detached triggers
+base-ui	DialogRoot.detached-triggers.test.tsx	<Dialog.Root /> > multiple detached triggers	resets stale controlled open state when a handle-backed root remounts uncontrolled	n/a the app owns `open`: no handles, payloads or detached triggers
+base-ui	DialogRoot.detached-triggers.test.tsx	<Dialog.Root /> > multiple detached triggers	does not warn when a handle-backed root remounts controlled after being uncontrolled	n/a the app owns `open`: no handles, payloads or detached triggers
+base-ui	DialogRoot.detached-triggers.test.tsx	<Dialog.Root /> > multiple detached triggers	keeps ARIA controls in sync when a detached handle is recreated while open	n/a the app owns `open`: no handles, payloads or detached triggers
+base-ui	DialogRoot.detached-triggers.test.tsx	<Dialog.Root /> > multiple detached triggers	keeps the payload reactive	n/a the app owns `open`: no handles, payloads or detached triggers
+base-ui	DialogRoot.detached-triggers.test.tsx	<Dialog.Root /> > multiple detached triggers	closes a non-modal dialog with Escape from an inactive detached trigger	test base_ui_a_dialog_that_is_not_modal_leaves_the_page_usable
+base-ui	DialogRoot.detached-triggers.test.tsx	<Dialog.Root /> > imperative actions on the handle	associates an imperative open-by-id with a persistent detached trigger after the root remounts	n/a the app owns `open`: no handles, payloads or detached triggers
+base-ui	DialogRoot.detached-triggers.test.tsx	<Dialog.Root /> > imperative actions on the handle	stops resolving a handle-A trigger after the root switches to handle B	n/a the app owns `open`: no handles, payloads or detached triggers
+base-ui	DialogRoot.detached-triggers.test.tsx	<Dialog.Root /> > imperative actions on the handle	does not associate the only rendered trigger when opened with a payload	n/a the app owns `open`: no handles, payloads or detached triggers
+base-ui	DialogRoot.detached-triggers.test.tsx	<Dialog.Root /> > imperative actions on the handle	does not let a trigger that mounts while open replace the programmatic payload	n/a the app owns `open`: no handles, payloads or detached triggers
+base-ui	DialogRoot.detached-triggers.test.tsx	<Dialog.Root /> > imperative actions on the handle	keeps the programmatic payload when a controlled dialog declines a close request	n/a the app owns `open`: no handles, payloads or detached triggers
+base-ui	DialogRoot.test.tsx	<Dialog.Root />	ignores a native click whose pointerdown opened the dialog	test base_ui_opened_by_the_press_the_release_does_not_close_it
+base-ui	DialogRoot.test.tsx	<Dialog.Root />	reports nested drawer counts before passive effects	n/a the app owns `open`: no handles, payloads or detached triggers
+base-ui	DialogRoot.test.tsx	<Dialog.Root />	keeps trigger ownership when another trigger mounts while open	n/a the app owns `open`: no handles, payloads or detached triggers
+base-ui	DialogRoot.test.tsx	<Dialog.Root /> > (name built at run time)	rewires dismiss interactions after closing and reopening	test base_ui_closing_and_reopening_it_ten_times_works_the_same
+base-ui	DialogRoot.test.tsx	<Dialog.Root /> > (name built at run time)	ARIA attributes	test dialog_semantics_role_name_modal
+base-ui	DialogRoot.test.tsx	<Dialog.Root /> > (name built at run time)	keeps accessible names and descriptions in sync when label parts change	test radix_its_name_and_description_follow_what_it_shows
+base-ui	DialogRoot.test.tsx	<Dialog.Root /> > (name built at run time) > prop: onOpenChange	reports no trigger when closing with an initial trigger id that is not mounted	n/a the app owns `open`: no handles, payloads or detached triggers
+base-ui	DialogRoot.test.tsx	<Dialog.Root /> > (name built at run time) > prop: onOpenChange	calls onOpenChange with the reason for change when user clicks backdrop while the modal dialog is open	test a_press_outside_closes_a_dialog_but_not_an_alert_dialog
+base-ui	DialogRoot.test.tsx	<Dialog.Root /> > (name built at run time) > prop: onOpenChange	calls onOpenChange with the reason for change when user clicks outside while the non-modal dialog is open	test base_ui_a_dialog_that_is_not_modal_leaves_the_page_usable
+base-ui	DialogRoot.test.tsx	<Dialog.Root /> > (name built at run time) > prop: onOpenChange > clicks on user backdrop	detects clicks on user backdrop	test right_click_outside_does_nothing
+base-ui	DialogRoot.test.tsx	<Dialog.Root /> > (name built at run time) > prop: onOpenChange > clicks on user backdrop	does not change open state on non-main button clicks	test right_click_outside_does_nothing
+base-ui	DialogRoot.test.tsx	<Dialog.Root /> > (name built at run time) > prop: onOpenChange	emits a single internal openchange when closing on Escape	test escape_closes_a_dialog_and_an_alert_dialog
+base-ui	DialogRoot.test.tsx	<Dialog.Root /> > (name built at run time) > prop: onOpenChange	does not emit internal openchange when an Escape close is canceled	test ariakit_a_vetoed_dialog_stays_open_for_escape_and_outside_press
+base-ui	DialogRoot.test.tsx	<Dialog.Root /> > (name built at run time) > prop: disablePointerDismissal	(name built at run time)	test ariakit_a_vetoed_dialog_stays_open_for_escape_and_outside_press
+base-ui	DialogRoot.test.tsx	<Dialog.Root /> > (name built at run time) > prop: disablePointerDismissal	(name built at run time)	test ariakit_a_vetoed_dialog_stays_open_for_escape_and_outside_press
+base-ui	DialogRoot.test.tsx	<Dialog.Root /> > (name built at run time) > outside press event with backdrops	uses intentional outside press with user backdrop (mouse): closes on click, not on mousedown	test base_ui_a_modal_backdrop_closes_on_release_not_on_press
+base-ui	DialogRoot.test.tsx	<Dialog.Root /> > (name built at run time) > outside press event with backdrops	closing via intentional outside press with user backdrop (modal=true): works when portaled into a shadow DOM	test base_ui_a_modal_backdrop_closes_on_release_not_on_press
+base-ui	DialogRoot.test.tsx	<Dialog.Root /> > (name built at run time) > outside press event with backdrops	closing via outside press: works when clicking another element inside the same shadow root	n/a DOM: shadow roots, frames and documents
+base-ui	DialogRoot.test.tsx	<Dialog.Root /> > (name built at run time) > outside press event with backdrops	closes when the outside press targets the document	test base_ui_a_modal_backdrop_closes_on_release_not_on_press
+base-ui	DialogRoot.test.tsx	<Dialog.Root /> > (name built at run time) > outside press event with backdrops	suppresses only the click of a press that starts inside and ends on the document	test base_ui_a_drag_from_inside_a_dialog_released_outside_does_not_close_it
+base-ui	DialogRoot.test.tsx	<Dialog.Root /> > (name built at run time) > outside press event with backdrops	closing via outside press: works when clicking outside the shadow root	n/a DOM: shadow roots, frames and documents
+base-ui	DialogRoot.test.tsx	<Dialog.Root /> > (name built at run time) > outside press event with backdrops	closing via outside press: works for a modal dialog when clicking outside the shadow root	n/a DOM: shadow roots, frames and documents
+base-ui	DialogRoot.test.tsx	<Dialog.Root /> > (name built at run time)	waits for the exit transition to finish before unmounting	test radix_presence_an_exiting_dialog_is_inert_and_hidden_then_unmounted
+base-ui	DialogRoot.test.tsx	<Dialog.Root /> > (name built at run time) > prop: modal	makes other interactive elements on the page inert when a modal dialog is open	test a_click_on_the_page_below_a_modal_does_not_activate_it
+base-ui	DialogRoot.test.tsx	<Dialog.Root /> > (name built at run time) > prop: modal	does not make other interactive elements on the page inert when a non-modal dialog is open	test base_ui_a_dialog_that_is_not_modal_leaves_the_page_usable
+base-ui	DialogRoot.test.tsx	<Dialog.Root /> > (name built at run time) > prop: modal	should render an internal backdrop when `true`	n/a no hidden backdrop part: a modal layer blocks the page
+base-ui	DialogRoot.test.tsx	<Dialog.Root /> > (name built at run time) > prop: modal	should not render an internal backdrop when `false`	n/a no hidden backdrop part: a modal layer blocks the page
+base-ui	DialogRoot.test.tsx	<Dialog.Root /> > (name built at run time)	does not dismiss previous modal dialog when clicking new modal dialog	test ra_two_modals_closed_out_of_order_keep_the_page_inert_until_both_are_gone
+base-ui	DialogRoot.test.tsx	<Dialog.Root /> > (name built at run time)	dismisses non-nested dialogs one by one	test base_ui_two_that_are_side_by_side_close_one_per_escape
+base-ui	DialogRoot.test.tsx	<Dialog.Root /> > (name built at run time) > nested popups	should not dismiss the dialog when dismissing outside a nested modal menu	test radix_a_press_in_the_dialog_closes_only_the_child
+base-ui	DialogRoot.test.tsx	<Dialog.Root /> > (name built at run time) > nested popups	should not dismiss the dialog when dismissing outside a nested select popup	test radix_a_press_in_the_dialog_closes_only_the_child
+base-ui	DialogRoot.test.tsx	<Dialog.Root /> > (name built at run time) > nested popups	should not close the parent menu when Escape is pressed in a nested dialog	differs a menu closes when an item is chosen; the dialog gives the focus back to its button
+base-ui	DialogRoot.test.tsx	<Dialog.Root /> > (name built at run time) > pointerdown removal	moves focus to the popup when a focused child is removed on pointerdown and outside press still dismisses	test radix_when_the_focused_widget_inside_a_dialog_disappears_focus_stays_inside
+base-ui	DialogRoot.test.tsx	<Dialog.Root /> > (name built at run time) > pointerdown removal	dismisses on first outside click after NumberField scrub interaction (pointer lock path)	n/a no pointer lock: scrubbing a number is not built
+base-ui	DialogRoot.test.tsx	<Dialog.Root /> > (name built at run time) > prop: onOpenChangeComplete	waits for a restarted enter animation to finish	test reopening_during_the_exit_animation_works
+base-ui	DialogRoot.test.tsx	<Dialog.Root /> > (name built at run time) > prop: onOpenChangeComplete	does not get called on open when dismissed during the enter animation	test reopening_during_the_exit_animation_works
+base-ui	DialogRoot.test.tsx	<Dialog.Root />	does not close on a right-button outside press	test right_click_outside_does_nothing
+base-ui	DialogRoot.test.tsx	<Dialog.Root />	closes one sibling dialog per Escape press when several open together	test base_ui_two_that_are_side_by_side_close_one_per_escape
+base-ui	DialogRoot.test.tsx	<Dialog.Root />	closes the newest sibling dialog on Escape after an older one remounts its popup	test base_ui_two_that_are_side_by_side_close_one_per_escape
+base-ui	DialogRoot.test.tsx	<Dialog.Root />	closes a popover opened during a nested dialog, not the parent, on Escape after the nested dialog closes	test base_ui_two_that_are_side_by_side_close_one_per_escape
+base-ui	DialogRoot.test.tsx	<Dialog.Root /> > closed shadow root > nested $name	keeps the parent open on close (outer: $outer, nested: $nested)	n/a DOM: shadow roots, frames and documents
+base-ui	DialogRoot.test.tsx	<Dialog.Root /> > closed shadow root	still dismisses on a press outside the popup	n/a DOM: shadow roots, frames and documents
+base-ui	DialogRoot.test.tsx	<Dialog.Root /> > touch outside press	closes a non-modal dialog without a backdrop	test radix_a_touch_outside_dismisses_on_the_tap_not_the_touch_down
+base-ui	DialogRoot.test.tsx	<Dialog.Root /> > touch outside press	closes a trap-focus dialog without a backdrop	test radix_a_touch_outside_dismisses_on_the_tap_not_the_touch_down
+base-ui	DialogRoot.test.tsx	<Dialog.Root /> > touch outside press	does not close when another touch is still active on touchend	n/a egui turns the first finger only into a pointer
+base-ui	DialogRoot.test.tsx	<Dialog.Root /> > touch outside press	does not close when two touches are lifted simultaneously on touchend	n/a egui turns the first finger only into a pointer
+base-ui	DialogRoot.test.tsx	<Dialog.Root /> > touch outside press	does not close when multiple touches move past the drag dismissal threshold	n/a egui turns the first finger only into a pointer
+base-ui	DialogRoot.test.tsx	<Dialog.Root /> > touch outside press	closes as soon as a single touch moves past the drag dismissal threshold	n/a egui turns the first finger only into a pointer
+base-ui	DialogRoot.test.tsx	<Dialog.Root /> > external scroll lock handoff > when a third-party overlay is still unlocking > (name built at run time)	keeps the page locked until it takes over, and unlocks on close	test the_page_is_interactive_again_right_after_close
+base-ui	DialogRoot.test.tsx	<Dialog.Root /> > external scroll lock handoff	locks immediately when an external <body> lock cannot affect the page	n/a the page behind does not scroll: its layer is blocked
+base-ui	DialogRoot.test.tsx	<Dialog.Root />	returns focus to the menu trigger when a detached dialog trigger unmounts	test base_ui_opened_from_a_menu_it_focuses_a_field_and_returns_to_the_menu_button
+base-ui	DialogRoot.test.tsx	<Dialog.Root />	(name built at run time)	test apg_escape_closes_the_dialog_and_returns_focus_to_the_trigger
+base-ui	DialogRoot.test.tsx	<Dialog.Root />	(name built at run time)	test apg_escape_closes_the_dialog_and_returns_focus_to_the_trigger
+base-ui	DialogRoot.test.tsx	<Dialog.Root /> > (name built at run time)	returns focus when an autofocused input has focus	test base_ui_opened_from_a_menu_it_focuses_a_field_and_returns_to_the_menu_button
+base-ui	DialogRoot.test.tsx	<Dialog.Root /> > (name built at run time)	(name built at run time)	test apg_escape_closes_the_dialog_and_returns_focus_to_the_trigger
+base-ui	DialogRoot.test.tsx	<Dialog.Root /> > (name built at run time)	returns focus after a nested popover that stays mounted closed first	test apg_escape_closes_the_dialog_and_returns_focus_to_the_trigger
+base-ui	DialogRoot.test.tsx	<Dialog.Root /> > (name built at run time)	returns focus when the dialog closes from a nested popover opened by hover	test apg_escape_closes_the_dialog_and_returns_focus_to_the_trigger
+base-ui	DialogRoot.test.tsx	<Dialog.Root />	keeps focus trapped when dialog content contains a non-scrollable scroll area	test base_ui_what_scrolls_in_it_does_not_let_the_focus_out
+base-ui	DialogRoot.test.tsx	<Dialog.Root />	returns focus into the dialog when a close confirmation opened by an outside press closes	test ariakit_it_asks_before_changes_are_lost
+base-ui	DialogRoot.test.tsx	<Dialog.Root />	does not leak a non-modal popup field into an unrelated dialog return focus	test ariakit_after_an_outside_close_a_reopened_dialog_restores_normally
+base-ui	DialogTitle.test.tsx	<Dialog.Title /> > prop: render	labels the popup with the id of the render element	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	DialogTitle.test.tsx	<Dialog.Title /> > prop: render	does not reference a missing id when the render element removes it	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	DialogTitle.test.tsx	<Dialog.Title /> > with two titles	does not let an older title without an id clear the newer title	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	DialogTitle.test.tsx	<Dialog.Title /> > with two titles	does not let an older title that unmounts clear the newer title	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	DialogTrigger.test.tsx	<Dialog.Trigger />	throws a descriptive error without a root or handle	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	DialogTrigger.test.tsx	<Dialog.Trigger /> > prop: disabled	disables the dialog	test a_disabled_trigger_does_not_open
+base-ui	DialogTrigger.test.tsx	<Dialog.Trigger /> > prop: disabled	custom element	test a_disabled_trigger_does_not_open
+base-ui	DialogViewport.test.tsx	<Dialog.Viewport />	renders only when the dialog is mounted by default	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	DialogViewport.test.tsx	<Dialog.Viewport />	stays mounted when used within a keepMounted portal	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	AlertDialogRoot.test.tsx	<AlertDialog.Root />	ARIA attributes	test dialog_semantics_role_name_modal
+base-ui	AlertDialogRoot.test.tsx	<AlertDialog.Root />	synchronizes trigger ARIA attributes when initially open with a handle	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	AlertDialogRoot.test.tsx	<AlertDialog.Root />	synchronizes detached trigger ARIA attributes when initially open with a handle	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	AlertDialogRoot.test.tsx	<AlertDialog.Root />	does not re-render inactive detached triggers when the popup opens and closes	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	AlertDialogRoot.test.tsx	<AlertDialog.Root />	renders a viewport	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	AlertDialogRoot.test.tsx	<AlertDialog.Root /> > prop: onOpenChange	does not close when the backdrop is clicked	test a_press_outside_closes_a_dialog_but_not_an_alert_dialog
+base-ui	AlertDialogRoot.test.tsx	<AlertDialog.Root /> > prop: onOpenChange	keeps the trigger data-popup-open attribute and handle.isOpen when a controlled close is vetoed	test ariakit_a_vetoed_dialog_stays_open_for_escape_and_outside_press
+base-ui	AlertDialogRoot.test.tsx	<AlertDialog.Root /> > handle-backed roots	rewires the trigger and keeps pointer dismissal disabled after the root remounts while open	test a_press_outside_closes_a_dialog_but_not_an_alert_dialog
+base-ui	AlertDialogRoot.test.tsx	<AlertDialog.Root /> > handle-backed roots	enforces alert dialog state for handle-backed roots	test a_press_outside_closes_a_dialog_but_not_an_alert_dialog
+base-ui	AlertDialogRoot.test.tsx	<AlertDialog.Root /> > modality	makes other interactive elements on the page inert when a modal dialog is open	test a_click_on_the_page_below_a_modal_does_not_activate_it
+react-aria	Dialog.browser.test.tsx		opens via $interactionType and closes	test tab_and_shift_tab_stay_inside_a_modal_dialog
+react-aria	Dialog.browser.test.tsx		(name built at run time)	test tab_and_shift_tab_stay_inside_a_modal_dialog
+react-aria	Dialog.browser.test.tsx		(name built at run time)	test tab_and_shift_tab_stay_inside_a_modal_dialog
+react-aria	Dialog.ssr.test.js	Dialog SSR	should render without errors	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	Dialog.test.js	Dialog	should have a base default set of attributes	test dialog_semantics_role_name_modal
+react-aria	Dialog.test.js	Dialog	works with modal	test the_title_names_it_and_descriptions_describe_it
+react-aria	Dialog.test.js	Dialog	should set aria-describedby when Text slot="description" is used in alertdialog	test the_title_names_it_and_descriptions_describe_it
+react-aria	Dialog.test.js	Dialog	works with modal and custom underlay	n/a the look and its motion are the app's
+react-aria	Dialog.test.js	Dialog	has dismiss button when isDismissable	test close_and_cancel_parts_close_it_and_focus_goes_back
+react-aria	Dialog.test.js	Dialog	works with popover	test a_popover_toggles_on_its_trigger
+react-aria	Dialog.test.js	Dialog	should get default aria label from trigger	test without_a_title_the_trigger_names_it
+react-aria	Dialog.test.js	Dialog	should support render props	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	Dialog.test.js	Dialog	should support Modal being used standalone	test react_aria_an_overlay_open_on_the_first_frame_closes_cleanly
+react-aria	Dialog.test.js	Dialog	isOpen and defaultOpen should override state from context	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	Dialog.test.js	Dialog	supports isEntering and isExiting props	test radix_presence_an_exiting_dialog_is_inert_and_hidden_then_unmounted
+react-aria	Dialog.test.js	Dialog > onEnter and onExit	calls onEnter on ModalOverlay and Modal with their elements when opening	n/a the look and its motion are the app's
+react-aria	Dialog.test.js	Dialog > onEnter and onExit	remains entering until the promise returned by ModalOverlay onEnter resolves	n/a the look and its motion are the app's
+react-aria	Dialog.test.js	Dialog > onEnter and onExit	remains entering until the promise returned by Modal onEnter resolves	n/a the look and its motion are the app's
+react-aria	Dialog.test.js	Dialog > onEnter and onExit	calls onExit on ModalOverlay and Modal with their elements when closing	n/a the look and its motion are the app's
+react-aria	Dialog.test.js	Dialog > onEnter and onExit	remains mounted until the promise returned by ModalOverlay onExit resolves	n/a the look and its motion are the app's
+react-aria	Dialog.test.js	Dialog > onEnter and onExit	remains mounted until the promise returned by Modal onExit resolves	n/a the look and its motion are the app's
+react-aria	Dialog.test.js	Dialog > onEnter and onExit	waits for both ModalOverlay and Modal onExit promises before unmounting	n/a the look and its motion are the app's
+react-aria	Dialog.test.js	Dialog > onEnter and onExit	unmounts when the exit animation is cancelled	n/a the look and its motion are the app's
+react-aria	Dialog.test.js	Dialog > onEnter and onExit	calls the latest onEnter and onExit callbacks	n/a the look and its motion are the app's
+react-aria	Dialog.test.js	Dialog > onEnter and onExit	supports onEnter and onExit on a standalone Modal	n/a the look and its motion are the app's
+react-aria	Dialog.test.js	Dialog > portalProvider	should render the dialog in the portal container provided by the PortalProvider	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	Dialog.test.js	Dialog > portalContainer	should render the dialog in the portal container	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	Dialog.test.js	Dialog	ensure Input autoFocus works when opening Modal from MenuItem via keyboard	test base_ui_opened_from_a_menu_it_focuses_a_field_and_returns_to_the_menu_button
+react-aria	Dialog.test.js	Dialog	should not close Modal when DateRangePicker is dismissed by outside click	test radix_a_press_in_the_dialog_closes_only_the_child
+react-aria	Dialog.test.js	Dialog > restoreFocus	(name built at run time)	test base_ui_final_focus_sends_focus_elsewhere_on_close
+react-aria	Dialog.test.js	Dialog > restoreFocus	(name built at run time)	test apg_escape_closes_the_dialog_and_returns_focus_to_the_trigger
+react-aria	Dialog.test.js	Dialog > restoreFocus	does not restore focus when restoreFocus is false	test base_ui_final_focus_sends_focus_elsewhere_on_close
+react-aria	Dialog.test.js	Dialog > restoreFocus	(name built at run time)	test apg_escape_closes_the_dialog_and_returns_focus_to_the_trigger
+react-aria	Dialog.test.js	Dialog > restoreFocus	(name built at run time)	test apg_escape_closes_the_dialog_and_returns_focus_to_the_trigger
+react-aria	Modal.browser.test.tsx		does not scroll the modal into view when the backdrop is pressed	n/a an overlay is a layer, not a part of the page that scrolls
+react-aria	useDialog.test.js	useDialog	should have role="dialog" by default	test dialog_semantics_role_name_modal
+react-aria	useDialog.test.js	useDialog	should accept role="alertdialog"	test dialog_semantics_role_name_modal
+react-aria	useDialog.test.js	useDialog	should focus the overlay on mount	test a_dialog_focuses_its_first_part_and_an_alert_dialog_its_cancel
+react-aria	useDialog.test.js	useDialog	should not focus the overlay if something inside is auto focused	test apg_initial_focus_goes_to_the_chosen_element
+react-aria	useDialog.test.js	useDialog > aria-describedby for alertdialog	should set aria-describedby on alertdialog when content is rendered	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	useDialog.test.js	useDialog > aria-describedby for alertdialog	should not auto-wire aria-describedby on regular dialog, but contentProps.id is still provided	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	useDialog.test.js	useDialog > aria-describedby for alertdialog	should allow aria-describedby override on alertdialog	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	useDialog.test.js	useDialog > aria-describedby for alertdialog	should not generate contentProps.id when aria-describedby is provided	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	useDialog.test.js	useDialog > dev warnings	should warn when dialog has no accessible title	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	useDialog.test.js	useDialog > dev warnings	should not warn when aria-label is provided	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	useDialog.test.js	useDialog > dev warnings	should not warn when aria-labelledby is provided	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	useDialog.test.js	useDialog > dev warnings	should not warn when a title element is rendered	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	FocusScope.test.js	FocusScope > focus containment	should contain focus within the scope	test tab_and_shift_tab_stay_inside_a_modal_dialog
+react-aria	FocusScope.test.js	FocusScope > focus containment	should work with nested elements	test should_lock_tab_navigation_inside_direct_child_focus_scope
+react-aria	FocusScope.test.js	FocusScope > focus containment	should skip non-tabbable elements	test react_aria_the_tab_trap_skips_disabled_widgets_also_when_wrapping
+react-aria	FocusScope.test.js	FocusScope > focus containment	should only skip content editable which are false	test react_aria_the_tab_trap_skips_disabled_widgets_also_when_wrapping
+react-aria	FocusScope.test.js	FocusScope > focus containment	should do nothing if a modifier key is pressed	test should_do_nothing_if_a_modifier_key_is_pressed
+react-aria	FocusScope.test.js	FocusScope > focus containment	should work with multiple focus scopes	test should_work_with_multiple_focus_scopes
+react-aria	FocusScope.test.js	FocusScope > focus containment	should restore focus to the last focused element in the scope when re-entering the browser	test react_aria_focus_returns_inside_a_dialog_after_the_window_comes_back
+react-aria	FocusScope.test.js	FocusScope > focus containment	should restore focus to the last focused element in the scope on focus out	test aria_modal_screen_reader_focus_on_the_page_is_pulled_back_in
+react-aria	FocusScope.test.js	FocusScope > focus containment	focus properly moves into child iframe on click	n/a DOM: shadow roots, frames and documents
+react-aria	FocusScope.test.js	FocusScope > focus containment	should select all text in input when tabbing	differs egui's field keeps its caret on Tab; the app's field may select all
+react-aria	FocusScope.test.js	FocusScope > focus restoration	should restore focus to the previously focused node on unmount	test apg_escape_closes_the_dialog_and_returns_focus_to_the_trigger
+react-aria	FocusScope.test.js	FocusScope > focus restoration	should restore focus to the previously focused node after a child with autoFocus unmounts	test react_aria_a_dialog_opened_from_a_popover_item_restores_to_the_popover_trigger
+react-aria	FocusScope.test.js	FocusScope > focus restoration	should move focus after the previously focused node when tabbing away from a scope with autoFocus	test react_aria_tab_out_of_a_popover_goes_after_its_trigger
+react-aria	FocusScope.test.js	FocusScope > focus restoration	should move focus before the previously focused node when tabbing away from a scope with Shift+Tab	test react_aria_shift_tab_out_of_a_popover_goes_before_its_trigger
+react-aria	FocusScope.test.js	FocusScope > focus restoration	should restore focus to the previously focused node after children change	test focus_returns_to_a_trigger_drawn_after_the_dialog
+react-aria	FocusScope.test.js	FocusScope > focus restoration	should move focus to the element after the previously focused node on Tab	test react_aria_tab_out_of_a_popover_goes_after_its_trigger
+react-aria	FocusScope.test.js	FocusScope > focus restoration	should move focus to the previous element after the previously focused node on Shift+Tab	test react_aria_shift_tab_out_of_a_popover_goes_before_its_trigger
+react-aria	FocusScope.test.js	FocusScope > focus restoration	should skip over elements within the scope when moving focus to the next element	test react_aria_tab_out_of_a_popover_goes_after_its_trigger
+react-aria	FocusScope.test.js	FocusScope > focus restoration	should not handle tabbing if the focus scope does not restore focus	test should_not_handle_tabbing_if_the_focus_scope_does_not_restore_focus
+react-aria	FocusScope.test.js	FocusScope > focus restoration	contain=$contain, isPortaled=$isPortaled should restore focus to previous nodeToRestore when the nodeToRestore for the unmounting scope in no longer in the DOM	test should_restore_to_the_correct_scope_on_unmount
+react-aria	FocusScope.test.js	FocusScope > focus restoration > focusable first in scope	should restore focus to the first focusable or tabbable element within the scope when focus is lost within the scope	test aria_modal_screen_reader_focus_on_the_page_is_pulled_back_in
+react-aria	FocusScope.test.js	FocusScope > focus restoration	should not not restore focus when active element is outside the scope	test react_aria_the_focus_goes_to_the_chosen_place_unless_the_user_went_elsewhere
+react-aria	FocusScope.test.js	FocusScope > focus restoration	should allow restoration to be overridden with a custom event	test react_aria_the_focus_goes_to_the_chosen_place_unless_the_user_went_elsewhere
+react-aria	FocusScope.test.js	FocusScope > focus restoration	should not bubble focus scope restoration event out of nested focus scopes	n/a DOM: a custom event, a function
+react-aria	FocusScope.test.js	FocusScope > restore focus target	loses focus to the body when the element focused at mount was removed	test react_aria_restore_target_removed_while_open
+react-aria	FocusScope.test.js	FocusScope > restore focus target	restores focus to the given ref (trigger removed: %s)	test react_aria_restore_target_removed_while_open
+react-aria	FocusScope.test.js	FocusScope > restore focus target	restores focus to the default target when the ref is empty	test react_aria_the_chosen_place_is_used_when_nothing_had_the_focus
+react-aria	FocusScope.test.js	FocusScope > restore focus target	(name built at run time)	test react_aria_the_focus_goes_to_the_chosen_place_unless_the_user_went_elsewhere
+react-aria	FocusScope.test.js	FocusScope > restore focus target	passes the interaction modality and default target to the function	n/a DOM: a custom event, a function
+react-aria	FocusScope.test.js	FocusScope > restore focus target	passes the element focus is about to return to as the default target	test react_aria_the_focus_goes_to_the_chosen_place_unless_the_user_went_elsewhere
+react-aria	FocusScope.test.js	FocusScope > restore focus target	restores focus to another element when there is no default target	test react_aria_the_chosen_place_is_used_when_nothing_had_the_focus
+react-aria	FocusScope.test.js	FocusScope > restore focus target	does not move focus to the given ref when the user moved focus elsewhere	test react_aria_the_focus_goes_to_the_chosen_place_unless_the_user_went_elsewhere
+react-aria	FocusScope.test.js	FocusScope > restoreFocus without contain	does not restore focus from a later dialog to the panel trigger (panel restoreFocus: %s)	test should_restore_to_the_correct_scope_on_unmount
+react-aria	FocusScope.test.js	FocusScope > restoreFocus without contain	tabs out of a popover to the element after its trigger (panel restoreFocus: %s)	test react_aria_tab_out_of_a_popover_goes_after_its_trigger
+react-aria	FocusScope.test.js	FocusScope > auto focus	should auto focus the first tabbable element in the scope on mount	test a_dialog_focuses_its_first_part_and_an_alert_dialog_its_cancel
+react-aria	FocusScope.test.js	FocusScope > auto focus	should do nothing if something is already focused in the scope	test apg_initial_focus_goes_to_the_chosen_element
+react-aria	FocusScope.test.js	FocusScope > focus manager	should move focus forward	test focus_manager_moves_forward_backward_and_wraps
+react-aria	FocusScope.test.js	FocusScope > focus manager	should move focus forward and wrap around	test focus_manager_moves_forward_backward_and_wraps
+react-aria	FocusScope.test.js	FocusScope > focus manager	should move focus forward but only to tabbable elements	test focus_manager_skips_what_accept_rejects
+react-aria	FocusScope.test.js	FocusScope > focus manager	should move focus forward but only to tabbable elements while accounting for container elements within the scope	test focus_manager_skips_what_accept_rejects
+react-aria	FocusScope.test.js	FocusScope > focus manager	should move focus forward and allow users to skip certain elements	test focus_manager_skips_what_accept_rejects
+react-aria	FocusScope.test.js	FocusScope > focus manager	should move focus backward	test focus_manager_moves_forward_backward_and_wraps
+react-aria	FocusScope.test.js	FocusScope > focus manager	should move focus backward and wrap around	test focus_manager_moves_forward_backward_and_wraps
+react-aria	FocusScope.test.js	FocusScope > focus manager	should move focus backward but only to tabbable elements	test focus_manager_skips_what_accept_rejects
+react-aria	FocusScope.test.js	FocusScope > focus manager	should move focus backward but only to tabbable elements while accounting for container elements within the scope	test focus_manager_skips_what_accept_rejects
+react-aria	FocusScope.test.js	FocusScope > focus manager	should move focus backward and allow users to skip certain elements	test focus_manager_skips_what_accept_rejects
+react-aria	FocusScope.test.js	FocusScope	skips radio buttons that are in the same group and are not the selectable one forwards	test react_aria_tab_goes_round_with_one_stop_for_a_radio_group
+react-aria	FocusScope.test.js	FocusScope	skips radio buttons that are in the same group and are not the selectable one forwards outside of a form	test react_aria_tab_goes_round_with_one_stop_for_a_radio_group
+react-aria	FocusScope.test.js	FocusScope	skips radio buttons that are in the same group and are not the selectable one backwards	test react_aria_tab_goes_round_with_one_stop_for_a_radio_group
+react-aria	FocusScope.test.js	FocusScope	skips radio buttons that are in the same group and are not the selectable one backwards outside of a form	test react_aria_tab_goes_round_with_one_stop_for_a_radio_group
+react-aria	FocusScope.test.js	FocusScope	handles forms with a single radio button without crashing	test react_aria_tab_goes_round_with_one_stop_for_a_radio_group
+react-aria	FocusScope.test.js	FocusScope > nested focus scopes	should make child FocusScopes the active scope regardless of DOM structure	test radix_a_modal_one_in_another_keeps_tab_inside
+react-aria	FocusScope.test.js	FocusScope > nested focus scopes	should lock tab navigation inside direct child focus scope	test should_lock_tab_navigation_inside_direct_child_focus_scope
+react-aria	FocusScope.test.js	FocusScope > nested focus scopes	should lock tab navigation inside nested child focus scope	test radix_a_modal_one_in_another_keeps_tab_inside
+react-aria	FocusScope.test.js	FocusScope > nested focus scopes	should not lock tab navigation inside a nested focus scope without contain	test should_not_lock_tab_navigation_inside_a_nested_focus_scope_without_contain
+react-aria	FocusScope.test.js	FocusScope > nested focus scopes	should not lock tab navigation inside a nested focus scope with restore and not contain	test should_not_lock_tab_navigation_inside_a_nested_focus_scope_without_contain
+react-aria	FocusScope.test.js	FocusScope > nested focus scopes	should restore to the correct scope on unmount	test should_restore_to_the_correct_scope_on_unmount
+react-aria	FocusScope.test.js	FocusScope > nested focus scopes	should not lock focus inside a focus scope with a child scope in a portal	test should_not_lock_tab_navigation_inside_a_nested_focus_scope_without_contain
+react-aria	FocusScope.test.js	FocusScope > nested focus scopes	should lock focus inside a child focus scope with contain in a portal	test radix_a_modal_one_in_another_keeps_tab_inside
+react-aria	FocusScope.test.js	FocusScope > scope child of document.body	should navigate in and out of scope in DOM order when the nodeToRestore is the document.body	test react_aria_tab_out_of_a_popover_goes_after_its_trigger
+react-aria	FocusScope.test.js	FocusScope > node to restore edge cases	does not throw when there is no focusable element to restore focus to	test does_not_throw_when_there_is_no_focusable_element_to_restore_focus_to
+react-aria	FocusScope.test.js	FocusScope > node to restore edge cases	tracks node to restore if the node to restore was removed in another part of the tree	test react_aria_a_dialog_opened_from_a_popover_item_restores_to_the_popover_trigger
+react-aria	FocusScope.test.js	FocusScope > FocusScope with Shadow DOM	should contain focus within the shadow DOM scope	n/a DOM: shadow roots, frames and documents
+react-aria	FocusScope.test.js	FocusScope > FocusScope with Shadow DOM	should manage focus within nested shadow DOMs	n/a DOM: shadow roots, frames and documents
+react-aria	FocusScope.test.js	FocusScope > FocusScope with Shadow DOM	should restore focus to the element outside shadow DOM on unmount, with FocusScope outside as well	n/a DOM: shadow roots, frames and documents
+react-aria	FocusScope.test.js	FocusScope > FocusScope with Shadow DOM	should autofocus and lock tab navigation inside shadow DOM	n/a DOM: shadow roots, frames and documents
+react-aria	FocusScope.test.js	FocusScope > FocusScope with Shadow DOM	should handle web component scenario with multiple nested portals and UNSAFE_PortalProvider	n/a DOM: shadow roots, frames and documents
+react-aria	FocusScope.test.js	FocusScope > Unmounting cleanup	should not leak request animation frames	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	FocusScopeOwnerDocument.test.js	FocusScope > focus containment	should contain focus within the scope	test tab_and_shift_tab_stay_inside_a_modal_dialog
+react-aria	FocusScopeOwnerDocument.test.js	FocusScope > focus containment	focus properly moves into child iframe on click	n/a DOM: shadow roots, frames and documents
+react-aria	FocusScopeOwnerDocument.test.js	FocusScope > focus restoration	should restore focus to the previously focused node on unmount	test apg_escape_closes_the_dialog_and_returns_focus_to_the_trigger
+react-aria	FocusScopeOwnerDocument.test.js	FocusScope > focus restoration > focusable first in scope	should restore focus to the first focusable or tabbable element within the scope when focus is lost within the scope	test aria_modal_screen_reader_focus_on_the_page_is_pulled_back_in
+react-aria	FocusScopeOwnerDocument.test.js	FocusScope > auto focus	should auto focus the first tabbable element in the scope on mount	test a_dialog_focuses_its_first_part_and_an_alert_dialog_its_cancel
+react-aria	FocusScopeOwnerDocument.test.js	FocusScope > auto focus	should do nothing if something is already focused in the scope	test apg_initial_focus_goes_to_the_chosen_element
+react-aria	FocusScopeOwnerDocument.test.js	FocusScope > focus manager	should move focus forward	test focus_manager_moves_forward_backward_and_wraps
+react-aria	FocusScopeOwnerDocument.test.js	FocusScope > focus manager	should move focus forward and wrap around	test focus_manager_moves_forward_backward_and_wraps
+react-aria	DismissButton.test.tsx	DismissButton	should have a default aria-label	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	DismissButton.test.tsx	DismissButton	should accept an aria-label	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	DismissButton.test.tsx	DismissButton	should accept an aria-labelledby	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	DismissButton.test.tsx	DismissButton	should accept an aria-labelledby and aria-label	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	Overlay.test.js	Overlay	restores focus to the element returned by a restoreFocus function	test react_aria_the_focus_goes_to_the_chosen_place_unless_the_user_went_elsewhere
+react-aria	ariaHideOutside.test.js	ariaHideOutside	should hide everything except the provided element [button]	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	ariaHideOutside.test.js	ariaHideOutside	should hide everything except multiple elements	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	ariaHideOutside.test.js	ariaHideOutside	should not traverse into an already hidden container	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	ariaHideOutside.test.js	ariaHideOutside	should not overwrite an existing aria-hidden prop	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	ariaHideOutside.test.js	ariaHideOutside	should handle when a new element is added outside while active	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	ariaHideOutside.test.js	ariaHideOutside	should handle when a new element is added to an already hidden container	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	ariaHideOutside.test.js	ariaHideOutside	should handle when a new element is added along with a top layer element	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	ariaHideOutside.test.js	ariaHideOutside	should recognize dynamically added top layer element with data-react-aria-top-layer="" (attribute presence)	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	ariaHideOutside.test.js	ariaHideOutside	should handle when a new element is added inside a target element	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	ariaHideOutside.test.js	ariaHideOutside	should handle when a new element is added and then reparented	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	ariaHideOutside.test.js	ariaHideOutside	should handle when a new element is added and then reparented to a hidden container	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	ariaHideOutside.test.js	ariaHideOutside	work when called multiple times	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	ariaHideOutside.test.js	ariaHideOutside	work when called multiple times and restored out of order	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	ariaHideOutside.test.js	ariaHideOutside	should hide everything except the provided element [row]	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	ariaHideOutside.test.js	ariaHideOutside	should unhide after item reorder	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	ariaHideOutside.test.js	ariaHideOutside with shadow DOM	should hide everything except the provided element [button]	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	ariaHideOutside.test.js	ariaHideOutside with shadow DOM > ariaHideOutside with Shadow DOM	should not apply aria-hidden to direct parents of the shadow root	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	ariaHideOutside.test.js	ariaHideOutside with shadow DOM > ariaHideOutside with Shadow DOM	should correctly apply aria-hidden based on shadow DOM structure	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	ariaHideOutside.test.js	ariaHideOutside with shadow DOM > ariaHideOutside with Shadow DOM	should hide non-direct parent elements like header when modal is in Shadow DOM	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	ariaHideOutside.test.js	ariaHideOutside with shadow DOM > ariaHideOutside with Shadow DOM	should handle a modal inside nested Shadow DOM structures and hide sibling content in the outer shadow root	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	ariaHideOutside.test.js	ariaHideOutside with shadow DOM > ariaHideOutside with Shadow DOM	should handle a modal inside deeply nested Shadow DOM structures	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	ariaHideOutside.test.js	ariaHideOutside with shadow DOM > ariaHideOutside with Shadow DOM	should handle dynamic content added to the shadow DOM after ariaHideOutside is applied	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	ariaHideOutside.test.js	ariaHideOutside with shadow DOM > ariaHideOutside with nested Shadow DOMs	should hide appropriate elements including those in nested shadow roots without targets	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	ariaHideOutside.test.js	ariaHideOutside with shadow DOM > ariaHideOutside with nested Shadow DOMs	should handle input and popup pattern in shadow DOM	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	calculatePosition.test.ts	calculatePosition	(name built at run time)	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	calculatePosition.test.ts	calculatePosition > overlay target has margin	checks if overlay positions correctly	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	useModal.ssr.test.js	OverlayContainer SSR	should render without errors	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	useModal.test.js	useModal	should set aria-hidden on parent providers on mount and remove on unmount	test aria_modal_screen_reader_click_on_the_page_does_nothing
+react-aria	useModal.test.js	useModal	should work with nested modals	test aria_modal_screen_reader_click_on_the_page_does_nothing
+react-aria	useModal.test.js	useModal	can specify a different container from the default document.body	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	useModal.test.js	useModal > error state	if inside another container, throws an error	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	useModalOverlay.test.js	useModalOverlay > $type	should hide the overlay when clicking outside if shouldCloseOnInteractOutside returns true	test a_press_outside_closes_a_dialog_but_not_an_alert_dialog
+react-aria	useModalOverlay.test.js	useModalOverlay > $type	should not hide the overlay when clicking outside if shouldCloseOnInteractOutside returns false	test a_press_outside_closes_a_dialog_but_not_an_alert_dialog
+react-aria	useOverlay.shadow.test.js	useOverlay with shadow dom > $type	should close the overlay when clicking outside if shouldCloseOnInteractOutside returns true	n/a DOM: shadow roots, frames and documents
+react-aria	useOverlay.shadow.test.js	useOverlay with shadow dom > $type	should not close the overlay when clicking outside if shouldCloseOnInteractOutside returns false	n/a DOM: shadow roots, frames and documents
+react-aria	useOverlay.test.js	useOverlay > $type	should not focus the overlay if a child is focused	test apg_initial_focus_goes_to_the_chosen_element
+react-aria	useOverlay.test.js	useOverlay > $type	should hide the overlay when clicking outside if isDismissble is true	test a_press_outside_closes_a_dialog_but_not_an_alert_dialog
+react-aria	useOverlay.test.js	useOverlay > $type	should hide the overlay when clicking outside if shouldCloseOnInteractOutside returns true	test a_press_outside_closes_a_dialog_but_not_an_alert_dialog
+react-aria	useOverlay.test.js	useOverlay > $type	should not hide the overlay when clicking outside if shouldCloseOnInteractOutside returns false	test a_press_outside_closes_a_dialog_but_not_an_alert_dialog
+react-aria	useOverlay.test.js	useOverlay > $type	should not hide the overlay when clicking outside if isDismissable is false	test a_press_outside_closes_a_dialog_but_not_an_alert_dialog
+react-aria	useOverlay.test.js	useOverlay > $type	should only hide the top-most overlay	test radix_escape_closes_only_the_top_layer
+react-aria	useOverlay.test.js	useOverlay	should hide the overlay when pressing the escape key	test escape_closes_a_dialog_and_an_alert_dialog
+react-aria	useOverlay.test.js	useOverlay	should still hide the overlay when pressing the escape key if isDismissable is false	test ariakit_a_vetoed_dialog_stays_open_for_escape_and_outside_press
+react-aria	useOverlayPosition.browser.test.tsx		(name built at run time)	n/a placement is tested with the positioner (`position` tests)
+react-aria	useOverlayPosition.browser.test.tsx		(name built at run time)	n/a placement is tested with the positioner (`position` tests)
+react-aria	useOverlayPosition.test.tsx	useOverlayPosition	should position the overlay relative to the trigger	n/a placement is tested with the positioner (`position` tests)
+react-aria	useOverlayPosition.test.tsx	useOverlayPosition	should position the overlay relative to the trigger at top	n/a placement is tested with the positioner (`position` tests)
+react-aria	useOverlayPosition.test.tsx	useOverlayPosition	should update the position on window resize	n/a placement is tested with the positioner (`position` tests)
+react-aria	useOverlayPosition.test.tsx	useOverlayPosition	should update the position on props change	n/a placement is tested with the positioner (`position` tests)
+react-aria	useOverlayPosition.test.tsx	useOverlayPosition	should update the overlay's maxHeight by the given one if it's smaller than available viewport height.	n/a placement is tested with the positioner (`position` tests)
+react-aria	useOverlayPosition.test.tsx	useOverlayPosition	should close the overlay when the trigger scrolls	test react_aria_a_popup_closes_when_its_trigger_is_scrolled_away
+react-aria	useOverlayPosition.test.tsx	useOverlayPosition	should not close the overlay when an adjacent scrollable region scrolls	differs it follows its trigger until that is out of view
+react-aria	useOverlayPosition.test.tsx	useOverlayPosition	should close the overlay when the body scrolls	test react_aria_a_popup_closes_when_its_trigger_is_scrolled_away
+react-aria	useOverlayPosition.test.tsx	useOverlayPosition	should close the overlay when the document scrolls	test react_aria_a_popup_closes_when_its_trigger_is_scrolled_away
+react-aria	useOverlayPosition.test.tsx	useOverlayPosition	should close the overlay when target is window in a scroll event	test react_aria_a_popup_closes_when_its_trigger_is_scrolled_away
+react-aria	useOverlayPosition.test.tsx	useOverlayPosition	should not close the overlay when a contentEditable trigger itself scrolls	differs it follows its trigger until that is out of view
+react-aria	useOverlayPosition.test.tsx	useOverlayPosition	arrow should be hidden when using assistive technologies	n/a the arrow is drawn by the app
+react-aria	useOverlayPosition.test.tsx	useOverlayPosition with positioned container	should position the overlay relative to the trigger	n/a placement is tested with the positioner (`position` tests)
+react-aria	useOverlayPosition.test.tsx	useOverlayPosition with positioned container	should position the overlay relative to the trigger at top	n/a placement is tested with the positioner (`position` tests)
+react-aria	useOverlayTrigger.test.js	useOverlayTrigger	should close the overlay when the trigger scrolls with useOverlayPosition for backward compatibility	test react_aria_a_popup_closes_when_its_trigger_is_scrolled_away
+react-aria	useOverlayTrigger.test.js	useOverlayTrigger	should not close the overlay when an adjacent scrollable region scrolls with useOverlayPosition for backward compatibility	differs it follows its trigger until that is out of view
+react-aria	useOverlayTrigger.test.js	useOverlayTrigger	should close the overlay when the body scrolls with useOverlayPosition for backward compatibility	test react_aria_a_popup_closes_when_its_trigger_is_scrolled_away
+react-aria	usePopover.shadow.test.tsx	usePopover with Shadow DOM and UNSAFE_PortalProvider	should handle popover interactions with UNSAFE_PortalProvider in shadow DOM	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	usePopover.shadow.test.tsx	empty test	should pass	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	usePopover.test.tsx	usePopover	should not close popover on scroll	differs it follows its trigger until that is out of view
+react-aria	usePreventScroll.test.js	usePreventScroll	should set overflow: hidden on the body on mount and remove on unmount	test radix_wheel_over_the_page_under_a_modal_does_not_scroll_it
+react-aria	usePreventScroll.test.js	usePreventScroll	should work with nested modals	test ra_two_modals_closed_out_of_order_keep_the_page_inert_until_both_are_gone
+react-aria	usePreventScroll.test.js	usePreventScroll	should work with nested/multiple modals regardless of unmount order	test ra_two_modals_closed_out_of_order_keep_the_page_inert_until_both_are_gone
+react-aria	usePreventScroll.test.js	usePreventScroll	should remove overflow: hidden when isDisabled option is true	test radix_wheel_over_the_page_under_a_modal_does_not_scroll_it
+react-spectrum	AlertDialog.test.js	AlertDialog	renders alert dialog with onPrimaryAction	test react_spectrum_an_alert_dialog_with_its_action_disabled
+react-spectrum	AlertDialog.test.js	AlertDialog	renders 2 button alert dialog with onPrimaryAction / onCancel	test react_spectrum_an_alert_dialog_with_its_action_disabled
+react-spectrum	AlertDialog.test.js	AlertDialog	renders a 3 button alert dialog with onPrimaryAction / onCancel	test react_spectrum_an_alert_dialog_with_its_action_disabled
+react-spectrum	AlertDialog.test.js	AlertDialog	disable its confirm button	test react_spectrum_an_alert_dialog_with_its_action_disabled
+react-spectrum	AlertDialog.test.js	AlertDialog	autofocus its confirm button	test apg_initial_focus_goes_to_the_chosen_element
+react-spectrum	AlertDialog.test.js	AlertDialog	autofocus its cancel button	test a_dialog_focuses_its_first_part_and_an_alert_dialog_its_cancel
+react-spectrum	AlertDialog.test.js	AlertDialog	disable its secondary button	test react_spectrum_an_alert_dialog_with_its_action_disabled
+react-spectrum	AlertDialog.test.js	AlertDialog	autofocus its secondary button	test apg_initial_focus_goes_to_the_chosen_element
+react-spectrum	AlertDialog.test.js	AlertDialog	can add test ids	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-spectrum	AlertDialog.test.js	AlertDialog	should have aria-describedby pointing to the content	test the_title_names_it_and_descriptions_describe_it
+react-spectrum	AlertDialog.test.js	AlertDialog	accepts custom aria-describedby	test the_title_names_it_and_descriptions_describe_it
+react-spectrum	Dialog.ssr.test.js	Dialog SSR	Dialog should render without errors	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-spectrum	Dialog.test.js	Dialog	does not auto focus anything inside	test a_dialog_focuses_its_first_part_and_an_alert_dialog_its_cancel
+react-spectrum	Dialog.test.js	Dialog	auto focuses the dialog itself if there is no focusable child	test a_dialog_with_nothing_focusable_focuses_itself
+react-spectrum	Dialog.test.js	Dialog	autofocuses any element that has autofocus inside	test apg_initial_focus_goes_to_the_chosen_element
+react-spectrum	Dialog.test.js	Dialog	should be labelled by its header	test the_title_names_it_and_descriptions_describe_it
+react-spectrum	Dialog.test.js	Dialog	if aria-labelledby is specified, then that takes precedence over the title	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-spectrum	Dialog.test.js	Dialog	if aria-label is specified, then that takes precedence over the title	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-spectrum	Dialog.test.js	Dialog	should support custom data attributes	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-spectrum	DialogContainer.test.js	DialogContainer	should open and close a dialog based on controlled state	test apg_escape_closes_the_dialog_and_returns_focus_to_the_trigger
+react-spectrum	DialogContainer.test.js	DialogContainer	should support closing a dialog via the Escape key	test escape_closes_a_dialog_and_an_alert_dialog
+react-spectrum	DialogContainer.test.js	DialogContainer	should not close a dialog via the Escape key if isKeyboardDismissDisabled	test ariakit_a_vetoed_dialog_stays_open_for_escape_and_outside_press
+react-spectrum	DialogContainer.test.js	DialogContainer	should not close when clicking outside the dialog by default	test a_press_outside_closes_a_dialog_but_not_an_alert_dialog
+react-spectrum	DialogContainer.test.js	DialogContainer	should close when clicking outside the dialog when isDismissible	test a_press_outside_closes_a_dialog_but_not_an_alert_dialog
+react-spectrum	DialogContainer.test.js	DialogContainer	should not close the dialog when a trigger unmounts	test react_aria_restore_target_removed_while_open
+react-spectrum	DialogContainer.test.js	DialogContainer	should be able to have dialogs open dialogs and still restore focus	test react_spectrum_a_dialog_that_opens_the_next_one_gives_the_focus_back_to_the_first_trigger
+react-spectrum	DialogContainer.test.js	DialogContainer > portalContainer	should render the dialog in the portal container	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-spectrum	DialogTrigger.test.js	DialogTrigger	should trigger a modal by default	test the_trigger_says_it_opens_a_dialog_and_controls_it_only_while_open
+react-spectrum	DialogTrigger.test.js	DialogTrigger	should trigger a tray	n/a no trays or phone layouts
+react-spectrum	DialogTrigger.test.js	DialogTrigger	should trigger a popover	test a_popover_toggles_on_its_trigger
+react-spectrum	DialogTrigger.test.js	DialogTrigger	popovers should be closeable	test close_and_cancel_parts_close_it_and_focus_goes_back
+react-spectrum	DialogTrigger.test.js	DialogTrigger	should trigger a modal instead of a popover on mobile	n/a no trays or phone layouts
+react-spectrum	DialogTrigger.test.js	DialogTrigger	should trigger a tray instead of a popover on mobile if mobileType="tray"	n/a no trays or phone layouts
+react-spectrum	DialogTrigger.test.js	DialogTrigger	(name built at run time)	n/a no trays or phone layouts
+react-spectrum	DialogTrigger.test.js	DialogTrigger	should restore focus to the trigger when the dialog is closed	test apg_escape_closes_the_dialog_and_returns_focus_to_the_trigger
+react-spectrum	DialogTrigger.test.js	DialogTrigger	should restore focus to the trigger when the dialog is closed from a hidden dismiss button	differs no hidden close button: Escape works with a screen reader; give it a close part
+react-spectrum	DialogTrigger.test.js	DialogTrigger	popovers should be closeable by clicking their trigger while they are open	test a_popover_toggles_on_its_trigger
+react-spectrum	DialogTrigger.test.js	DialogTrigger	should set aria-hidden on parent providers on mount and remove on unmount	test aria_modal_screen_reader_click_on_the_page_does_nothing
+react-spectrum	DialogTrigger.test.js	DialogTrigger	can be controlled	test apg_escape_closes_the_dialog_and_returns_focus_to_the_trigger
+react-spectrum	DialogTrigger.test.js	DialogTrigger	can be uncontrolled with defaultOpen	test apg_escape_closes_the_dialog_and_returns_focus_to_the_trigger
+react-spectrum	DialogTrigger.test.js	DialogTrigger	can be closed by buttons the user adds	test close_and_cancel_parts_close_it_and_focus_goes_back
+react-spectrum	DialogTrigger.test.js	DialogTrigger	can be closed by dismiss button in dialog	test close_and_cancel_parts_close_it_and_focus_goes_back
+react-spectrum	DialogTrigger.test.js	DialogTrigger	dismissable modals can be closed by clicking outside the dialog	test a_press_outside_closes_a_dialog_but_not_an_alert_dialog
+react-spectrum	DialogTrigger.test.js	DialogTrigger	non dismissable modals cannot be closed by clicking outside the dialog	test a_press_outside_closes_a_dialog_but_not_an_alert_dialog
+react-spectrum	DialogTrigger.test.js	DialogTrigger	mobile type modals should be closable by clicking outside the modal	test a_press_outside_closes_a_dialog_but_not_an_alert_dialog
+react-spectrum	DialogTrigger.test.js	DialogTrigger	non-modals can be closed by clicking outside the dialog regardless of isDismissable	test a_popover_closes_on_escape_outside_press_and_tabbing_out
+react-spectrum	DialogTrigger.test.js	DialogTrigger	disable closing dialog via escape key	test ariakit_a_vetoed_dialog_stays_open_for_escape_and_outside_press
+react-spectrum	DialogTrigger.test.js	DialogTrigger	should warn when unmounting a dialog trigger while a modal is open	test react_aria_restore_target_removed_while_open
+react-spectrum	DialogTrigger.test.js	DialogTrigger	should not try to restore focus to the outer dialog when the inner dialog opens	test should_restore_to_the_correct_scope_on_unmount
+react-spectrum	DialogTrigger.test.js	DialogTrigger	input in nested popover should be interactive with a click	test react_spectrum_a_field_in_a_popover_in_it_can_be_clicked_and_typed_in
+react-spectrum	DialogTrigger.test.js	DialogTrigger > portalContainer	should render the dialog in the portal container	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-spectrum	DialogTrigger.test.js	DialogTrigger > portalContainer	should render the tray in the portal container	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-spectrum	DialogTrigger.test.js	DialogTrigger > portalContainer	should render the popover in the portal container	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-spectrum	Modal.test.js	Modal	should render nothing if isOpen is not set	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-spectrum	Modal.test.js	Modal	should render when isOpen is true	test react_aria_an_overlay_open_on_the_first_frame_closes_cleanly
+react-spectrum	Modal.test.js	Modal	hides the modal when pressing the escape key	test escape_closes_a_dialog_and_an_alert_dialog
+react-spectrum	Modal.test.js	Modal	doesn't hide the modal when clicking outside by default	test a_press_outside_closes_a_dialog_but_not_an_alert_dialog
+react-spectrum	Modal.test.js	Modal	hides the modal when clicking outside if isDismissible is true	test a_press_outside_closes_a_dialog_but_not_an_alert_dialog
+react-spectrum	Overlay.test.js	Overlay	should render nothing if isOpen is not set	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-spectrum	Overlay.test.js	Overlay	should render into a portal in the body	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-spectrum	Popover.test.js	Popover > parity	$Name has a tabIndex set	test a_dialog_with_nothing_focusable_focuses_itself
+react-spectrum	Popover.test.js	Popover > parity	$Name auto focuses the first tabbable element by default	test a_dialog_focuses_its_first_part_and_an_alert_dialog_its_cancel
+react-spectrum	Popover.test.js	Popover > parity	$Name auto focuses the dialog itself if there is no focusable child	test a_dialog_with_nothing_focusable_focuses_itself
+react-spectrum	Popover.test.js	Popover > parity	$Name allows autofocus prop on a child element to work as expected	test apg_initial_focus_goes_to_the_chosen_element
+react-spectrum	Popover.test.js	Popover > parity	$Name contains focus within the popover	test tab_and_shift_tab_stay_inside_a_modal_dialog
+react-spectrum	Popover.test.js	Popover > v3	hides the popover when pressing the escape key	test escape_closes_a_dialog_and_an_alert_dialog
+react-spectrum	Popover.test.js	Popover > v3	hides the popover when clicking outside	test a_popover_closes_on_escape_outside_press_and_tabbing_out
+react-spectrum	Popover.test.js	Popover > v3	hides the popover on blur when shouldCloseOnBlur is true	test a_popover_closes_on_escape_outside_press_and_tabbing_out
+react-spectrum	Popover.test.js	Popover > v3	does not close when focus is lost with no replacement, such as switching tabs	test radix_window_blur_and_refocus_do_not_dismiss_a_popover
+react-spectrum	Popover.test.js	Popover > v3	should have hidden dismiss buttons for screen readers	differs no hidden close button: Escape works with a screen reader; give it a close part
+react-spectrum	Tray.test.js	Tray	should render nothing if isOpen is not set	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-spectrum	Tray.test.js	Tray	should render when isOpen is true	test react_aria_an_overlay_open_on_the_first_frame_closes_cleanly
+react-spectrum	Tray.test.js	Tray	hides the tray when pressing the escape key	test escape_closes_a_dialog_and_an_alert_dialog
+react-spectrum	Tray.test.js	Tray	hides the tray when clicking outside	test a_press_outside_closes_a_dialog_but_not_an_alert_dialog
+react-spectrum	Tray.test.js	Tray	hides the tray on blur when shouldCloseOnBlur is true	test a_popover_closes_on_escape_outside_press_and_tabbing_out
+react-spectrum	Tray.test.js	Tray	does not close when focus is lost with no replacement, such as switching tabs	test radix_window_blur_and_refocus_do_not_dismiss_a_popover
+react-spectrum	Tray.test.js	Tray	should have hidden dismiss buttons for screen readers	differs no hidden close button: Escape works with a screen reader; give it a close part
+ariakit	browser.test.ts		keeps the focused field still once the dialog is opaque	test a_dialog_focuses_its_first_part_and_an_alert_dialog_its_cancel
+ariakit	test-browser.ts		page @visual	n/a the look and its motion are the app's
+ariakit	test-browser.ts		opens the ${name} dialog @visual	test the_trigger_says_it_opens_a_dialog_and_controls_it_only_while_open
+ariakit	test-browser.ts		opens a nested dialog over the dialog that opened it @visual	n/a the look and its motion are the app's
+ariakit	test-browser.ts		keeps the dialog in place when its opening ends	n/a the look and its motion are the app's
+ariakit	test.ts		moves focus into the dialog and back to its disclosure on Escape	test a_dialog_focuses_its_first_part_and_an_alert_dialog_its_cancel
+ariakit	test.ts		closes the dialog from its dismiss	test close_and_cancel_parts_close_it_and_focus_goes_back
+ariakit	test.ts		submits the form and closes the dialog with the new name	test close_and_cancel_parts_close_it_and_focus_goes_back
+ariakit	test.ts		keeps the saved name when the form is canceled	test close_and_cancel_parts_close_it_and_focus_goes_back
+ariakit	test.ts		focuses the action after a long body without scrolling the body	n/a a long body scrolls by itself; its buttons are outside it
+ariakit	test.ts		closes the nested dialog first on Escape	test radix_escape_closes_only_the_top_layer
+ariakit	test.ts		runs no dialog or backdrop animation when the user prefers reduced motion	n/a the look and its motion are the app's
+ariakit	test.ts		names an icon-only dismiss whose label prop is undefined	n/a a close part has a name, always
+ariakit	test.ts		names an icon-only dismiss whose children are empty	n/a a close part has a name, always
+ariakit	test-chrome.ts		restyles the page once when a modal dialog opens	n/a the look and its motion are the app's
+ariakit	test-chrome.ts		(name built at run time)	n/a the look and its motion are the app's
+ariakit	test-chrome.ts		opens a popover in place without restyling the main area	n/a the look and its motion are the app's
+ariakit	test-chrome.ts		(name built at run time)	n/a the look and its motion are the app's
+ariakit	test.ts		opens a modal dialog without adding elements to the shell	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+ariakit	test.ts		opens a popover in a portal without adding elements to the shell	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+ariakit	test.ts		opens a dialog from a plain button again without adding elements to the shell	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+ariakit	test.ts		follows the scroll container of the dialog	n/a the look and its motion are the app's
+ariakit	test.ts		covers only the sections on screen once the dialog opens	n/a the look and its motion are the app's
+ariakit	test.ts		keeps the label below the header at the end of the terms	n/a the look and its motion are the app's
+ariakit	test.ts		opens without resize loop errors	n/a the look and its motion are the app's
+ariakit	test.ts		outlines the terms below the dialog title	n/a the look and its motion are the app's
+ariakit	test.ts		opens the dialog without highlighting an option	n/a the look and its motion are the app's
+ariakit	browser.test.ts		dialog with explicit store waits for leave transition before unmount	n/a the look and its motion are the app's
+ariakit	browser.test.ts		controlled dialog without explicit store waits for leave transition before unmount	n/a the look and its motion are the app's
+ariakit	browser.test.ts		route dialog without unmountOnHide preserves close behavior	n/a the look and its motion are the app's
+ariakit	browser.test.ts		locks the page scroll and preserves the html inline overflow-y	test radix_wheel_over_the_page_under_a_modal_does_not_scroll_it
+ariakit	test.ts		scroll lock preserves the html element's inline overflow-y	n/a the look and its motion are the app's
+ariakit	test.ts		fallback scroll lock also hides the html overflow	n/a the look and its motion are the app's
+ariakit	browser.test.ts		data-enter is re-added when dialog with render wrapper reopens	n/a the look and its motion are the app's
+ariakit	chrome-firefox.test.ts		does not throw when a document event has a non-Node target	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+ariakit	browser.test.ts		does not reclaim Escape stopped before React's document ${phase} listener	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+ariakit	browser.test.ts		respects a child handler delegated to document	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+ariakit	browser.test.ts		respects a child capture handler delegated to document	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+ariakit	browser.test.ts		respects default prevention delegated to document	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+ariakit	browser.test.ts		hides after its own bubble handler delegated to document	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+ariakit	browser.test.ts		hides after its own capture handler delegated to document	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+ariakit	browser.test.ts		hides when hideOnEscape stops Escape in a document root	test ariakit_escape_goes_to_a_field_that_uses_it_first
+ariakit	browser.test.ts		closes on global Escape outside a document-root dialog	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+ariakit	browser.test.ts		lets an ancestor capture handler own global Escape	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+ariakit	browser.test.ts		lets an ancestor capture handler own Escape in a document root	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+ariakit	test.ts		lets a child handle Escape before the dialog	test ariakit_escape_goes_to_a_field_that_uses_it_first
+ariakit	test.ts		lets a ${portal} child handle Escape before the dialog	test ariakit_escape_goes_to_a_field_that_uses_it_first
+ariakit	test.ts		lets an ancestor capture handler own Escape	test ariakit_escape_goes_to_a_field_that_uses_it_first
+ariakit	test.ts		lets an ancestor capture handler own Escape outside	test ariakit_escape_goes_to_a_field_that_uses_it_first
+ariakit	test.ts		hides after its own bubble handler stops Escape	test ariakit_escape_goes_to_a_field_that_uses_it_first
+ariakit	test.ts		hides after its own capture handler stops Escape	test ariakit_escape_goes_to_a_field_that_uses_it_first
+ariakit	test.ts		stops Escape before a third-party dialog bubble handler	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+ariakit	test.ts		can stop Escape before a third-party dialog capture handler	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+ariakit	test.ts		calls a rejected hideOnEscape callback once	test escape_closes_a_dialog_and_an_alert_dialog
+ariakit	test.ts		calls an accepted hideOnEscape callback once	test escape_closes_a_dialog_and_an_alert_dialog
+ariakit	test.ts		accepts default prevention from hideOnEscape	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+ariakit	test.ts		hides when hideOnEscape stops Escape from a React portal	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+ariakit	test.ts		closes on an unclaimed Escape outside the dialog	test escape_closes_a_dialog_and_an_alert_dialog
+ariakit	browser.test.ts		(name built at run time)	n/a the look and its motion are the app's
+ariakit	browser.test.ts		closing the dialog keeps body styles set while it was open	n/a the look and its motion are the app's
+ariakit	browser.test.ts		closing the dialog keeps the page's own body overflow longhand	n/a the look and its motion are the app's
+ariakit	test.ts		padding fallback keeps body styles set while the dialog was open	n/a the look and its motion are the app's
+ariakit	browser.test.ts		lets clicks reach the page while the backdrop fades out	test ariakit_while_it_fades_out_the_page_takes_clicks
+ariakit	browser.test.ts		lets the page under the fading backdrop take the pointer from the first frame	test ariakit_while_it_fades_out_the_page_takes_clicks
+ariakit	browser.test.ts		lets clicks reach the page after the fading backdrop gets another element	test ariakit_while_it_fades_out_the_page_takes_clicks
+ariakit	browser.test.ts		takes a dialog with a display transition off the page when Ariakit hides it (${name})	n/a the look and its motion are the app's
+ariakit	test.ts		(name built at run time)	n/a the look and its motion are the app's
+ariakit	test.ts		TransitionStyleUnset opens again	n/a the look and its motion are the app's
+ariakit	test.ts		keeps the transition in the style prop of a dialog that opens again	n/a the look and its motion are the app's
+ariakit	test.ts		keeps a transition longhand of the style prop each time the dialog opens	n/a the look and its motion are the app's
+ariakit	browser.test.ts		backdrop fades out on close when only the backdrop is animated	n/a the look and its motion are the app's
+ariakit	browser.test.ts		backdrop finishes its longer fade out when the panel has a shorter transition	n/a the look and its motion are the app's
+ariakit	test.ts		backdrop toggle keeps the contents of a modal dialog	n/a the look and its motion are the app's
+ariakit	test.ts		changing the backdrop's appearance keeps the contents	n/a the look and its motion are the app's
+ariakit	test.ts		backdrop toggle keeps the contents of an inline dialog	n/a the look and its motion are the app's
+ariakit	test.ts		backdrop carries the hidden attribute along with the dialog	n/a the look and its motion are the app's
+ariakit	browser.test.ts		combobox input preserves scroll position when results change	n/a covered by the combobox's, grid's and tabs' ledgers
+ariakit	test.ts		open dialog with click and hide with esc	test escape_closes_a_dialog_and_an_alert_dialog
+ariakit	test.ts		open dialog with click and hide by clicking outside	test a_press_outside_closes_a_dialog_but_not_an_alert_dialog
+ariakit	test.ts		open dialog with enter and hide by pressing enter on esc button	test close_and_cancel_parts_close_it_and_focus_goes_back
+ariakit	test.ts		navigate through items with keyboard	n/a covered by the combobox's, grid's and tabs' ledgers
+ariakit	test.ts		navigate through items with mouse	n/a covered by the combobox's, grid's and tabs' ledgers
+ariakit	test.ts		search	n/a covered by the combobox's, grid's and tabs' ledgers
+ariakit	test.ts	%s	open command menu when button is clicked and focus on the first option	n/a covered by the combobox's, grid's and tabs' ledgers
+ariakit	test.ts	%s	close command menu when Escape key is pressed	n/a covered by the combobox's, grid's and tabs' ledgers
+ariakit	test.ts	%s	close command menu when clicking outside	n/a covered by the combobox's, grid's and tabs' ledgers
+ariakit	test.ts	%s	close command menu when clicking on the esc button	test close_and_cancel_parts_close_it_and_focus_goes_back
+ariakit	test.ts	%s	filter options when typing	n/a covered by the combobox's, grid's and tabs' ledgers
+ariakit	test.ts	%s	closing and reopening the command menu should reset filter	n/a covered by the combobox's, grid's and tabs' ledgers
+ariakit	test.ts	Tabs - %s	the first tab is selected by default	n/a covered by the combobox's, grid's and tabs' ledgers
+ariakit	test.ts	Tabs - %s	pressing Tab key should select tabs	n/a covered by the combobox's, grid's and tabs' ledgers
+ariakit	test.ts	Tabs - %s	pressing Tab key past the last tab should move focus to the Esc button	n/a covered by the combobox's, grid's and tabs' ledgers
+ariakit	test.ts	Tabs - %s	change tabs with arrow keys after pressing Tab key	n/a covered by the combobox's, grid's and tabs' ledgers
+ariakit	test.ts	Grids - %s	pressing arrow keys moves focus between grid items and tabs	n/a covered by the combobox's, grid's and tabs' ledgers
+ariakit	test.ts	Grids - %s	move horizontally to wrap lines	n/a covered by the combobox's, grid's and tabs' ledgers
+ariakit	test.ts	Grids - %s	focusShift	n/a covered by the combobox's, grid's and tabs' ledgers
+ariakit	test.ts		keep dialog open when pressing escape	test ariakit_a_vetoed_dialog_stays_open_for_escape_and_outside_press
+ariakit	test.ts		keep dialog open when clicking outside	test ariakit_a_vetoed_dialog_stays_open_for_escape_and_outside_press
+ariakit	test.ts		opens from the disclosure with ${trigger}	test the_trigger_says_it_opens_a_dialog_and_controls_it_only_while_open
+ariakit	test.ts		keeps the only dialog button as the page's sole tab stop	test a_dialog_with_nothing_focusable_focuses_itself
+ariakit	test.ts		closes with Escape and restores disclosure focus	test apg_escape_closes_the_dialog_and_returns_focus_to_the_trigger
+ariakit	test.ts		closes on outside click without restoring disclosure focus	differs the focus goes back to the button, as after Escape (Floating UI)
+ariakit	test.ts		closes on a synchronous outside click without restoring disclosure focus	differs the focus goes back to the button, as after Escape (Floating UI)
+ariakit	test.ts		closes once when onClose hides the store on Escape	test escape_closes_a_dialog_and_an_alert_dialog
+ariakit	test.ts		closes once when onClose hides the store from the dismiss button	test close_and_cancel_parts_close_it_and_focus_goes_back
+ariakit	test.ts		closes from the dismiss button with ${trigger}	test close_and_cancel_parts_close_it_and_focus_goes_back
+ariakit	test-browser.ts		show before JavaScript enhancement	test the_trigger_says_it_opens_a_dialog_and_controls_it_only_while_open
+ariakit	test.ts		show on disclosure click	test apg_dialog_moves_focus_inside_on_open
+ariakit	test.ts		show on disclosure enter	test apg_dialog_moves_focus_inside_on_open
+ariakit	test.ts		show on disclosure space	test apg_dialog_moves_focus_inside_on_open
+ariakit	test.ts		focus trap	test tab_and_shift_tab_stay_inside_a_modal_dialog
+ariakit	test.ts		hide on escape	test escape_closes_a_dialog_and_an_alert_dialog
+ariakit	test.ts		hide on click outside	test a_press_outside_closes_a_dialog_but_not_an_alert_dialog
+ariakit	test.ts		hide on dismiss button click	test close_and_cancel_parts_close_it_and_focus_goes_back
+ariakit	test.ts		hide on dismiss button enter	test close_and_cancel_parts_close_it_and_focus_goes_back
+ariakit	test.ts		hide on dismiss button space	test close_and_cancel_parts_close_it_and_focus_goes_back
+ariakit	test.ts		dialog opens when render prop has onClick={undefined}	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+ariakit	test.ts		className does not include falsy values from render prop	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+ariakit	test-chrome.ts		Escape closes only the Combobox popover in a Dialog	test ariakit_a_combobox_in_it_closes_before_its_tooltip_and_the_dialog
+ariakit	test-chrome.ts		Escape closes only the Combobox popover in a Popover	test ariakit_a_combobox_in_it_closes_before_its_tooltip_and_the_dialog
+ariakit	test-chrome.ts		Escape closes only the Combobox popover next to an open Dialog	test ariakit_a_combobox_in_it_closes_before_its_tooltip_and_the_dialog
+ariakit	test-chrome.ts		Escape closes the Combobox popover that was in the DOM before a Dialog outside its tree opened	test ariakit_a_combobox_in_it_closes_before_its_tooltip_and_the_dialog
+ariakit	browser.test.ts		Escape closes the Combobox popover before a Dialog outside its tree when a Dialog in a shadow root has the same id	n/a DOM: shadow roots, frames and documents
+ariakit	browser.test.ts		Escape closes the Popover before a Dialog in a shadow root when the popover renders in the document	n/a DOM: shadow roots, frames and documents
+ariakit	test.ts		Escape requests one close in Menu	n/a covered by each one's own ledger
+ariakit	test.ts		Escape requests one close in Hovercard	n/a covered by each one's own ledger
+ariakit	test.ts		Escape requests one close in Tooltip	n/a covered by each one's own ledger
+ariakit	test.ts		Escape requests one close in ComboboxSelect	n/a covered by each one's own ledger
+ariakit	test.ts		Escape requests one close in Select	n/a covered by each one's own ledger
+ariakit	test.ts		Escape requests one close in Combobox with an active item	test ariakit_a_combobox_in_it_closes_before_its_tooltip_and_the_dialog
+ariakit	test.ts		Escape requests one close in ComboboxSelect with ComboboxInput	n/a covered by each one's own ledger
+ariakit	test.ts		Escape requests one close in Menu with Combobox	n/a covered by each one's own ledger
+ariakit	test.ts		Escape closes only the Combobox popover in a Dialog	test ariakit_a_combobox_in_it_closes_before_its_tooltip_and_the_dialog
+ariakit	test.ts		Escape closes only the Combobox popover with an active item in a Dialog	test ariakit_a_combobox_in_it_closes_before_its_tooltip_and_the_dialog
+ariakit	test.ts		Escape closes only the ComboboxSelect popover in a Dialog	test a_combobox_list_in_a_dialog_is_part_of_it
+ariakit	test.ts		Escape closes the Combobox popover before a Dialog outside its tree	test ariakit_a_combobox_in_it_closes_before_its_tooltip_and_the_dialog
+ariakit	test.ts		Escape closes the Combobox popover with an active item before a Dialog outside its tree	test ariakit_a_combobox_in_it_closes_before_its_tooltip_and_the_dialog
+ariakit	test.ts		Escape closes the Combobox popover before the Tooltip of its input	test ariakit_a_combobox_in_it_closes_before_its_tooltip_and_the_dialog
+ariakit	test.ts		Escape closes the Tooltip that opened after the Combobox popover of its anchor	test ariakit_a_combobox_in_it_closes_before_its_tooltip_and_the_dialog
+ariakit	test.ts		Escape closes only the Popover that opened together with the Dialog around it	test radix_both_open_in_the_same_frame
+ariakit	test.ts		Escape closes the Combobox popover before a Dialog outside its tree after the popover element changes	n/a DOM: an element replaced, renamed or moved to another root
+ariakit	test.ts		Escape closes the Combobox popover before a Dialog outside its tree after the Dialog element changes	n/a DOM: an element replaced, renamed or moved to another root
+ariakit	test.ts		Clicking an element that appears after the Popover opened keeps it open after the Dialog element changes	n/a DOM: an element replaced, renamed or moved to another root
+ariakit	test.ts		Escape closes the Combobox popover before a Dialog outside its tree after the Dialog id and portal change	n/a DOM: an element replaced, renamed or moved to another root
+ariakit	test.ts		Escape closes the Combobox popover before a Dialog outside its tree after the Dialog moves to a portal	n/a DOM: an element replaced, renamed or moved to another root
+ariakit	test.ts		Escape closes the Combobox popover before a Dialog outside its tree after the Dialog moves to a portal and back	n/a DOM: an element replaced, renamed or moved to another root
+ariakit	test.ts		Escape closes the Combobox popover before a Dialog outside its tree after the Dialog moves to a new portal node	n/a DOM: an element replaced, renamed or moved to another root
+ariakit	test.ts		Escape closes the modal Dialog before a Dialog outside its tree after that Dialog moves to a portal	n/a DOM: an element replaced, renamed or moved to another root
+ariakit	test.ts		Escape closes the Combobox popover before a Popover outside its tree after the Popover moves out of a portal	n/a DOM: an element replaced, renamed or moved to another root
+ariakit	test.ts		Escape closes the Combobox popover before a Menu outside its tree after the Menu moves out of a portal	n/a DOM: an element replaced, renamed or moved to another root
+ariakit	test.ts		Escape closes the modal Dialog before a Popover outside its tree after that Popover moves out of a portal	n/a DOM: an element replaced, renamed or moved to another root
+ariakit	test.ts		Clicking the backdrop of a Dialog closes the Combobox popover that opened after it after the Dialog moves out of a portal	n/a DOM: an element replaced, renamed or moved to another root
+ariakit	test.ts		Clicking the backdrop of a Popover closes the Combobox popover that opened after it after the Popover moves out of a portal	n/a DOM: an element replaced, renamed or moved to another root
+ariakit	test.ts		Clicking the backdrop of a Dialog under the modal Dialog keeps it open after that Dialog moves out of a portal	n/a DOM: an element replaced, renamed or moved to another root
+ariakit	test.ts		Clicking the backdrop of a Dialog closes the Combobox popover that opened after it after the Dialog gets that backdrop	n/a DOM: an element replaced, renamed or moved to another root
+ariakit	test.ts		Clicking the backdrop of a Popover closes the Combobox popover that opened after it after the Popover gets that backdrop	n/a DOM: an element replaced, renamed or moved to another root
+ariakit	test.ts		Clicking the backdrop of a Dialog under the modal Dialog keeps it open after that Dialog gets that backdrop	n/a DOM: an element replaced, renamed or moved to another root
+ariakit	test.ts		Clicking the backdrop of a Dialog closes the Dialog after the backdrop element changes	n/a DOM: an element replaced, renamed or moved to another root
+ariakit	test.ts		Clicking the backdrop of a Dialog closes the Combobox popover that opened after it after the backdrop element changes	n/a DOM: an element replaced, renamed or moved to another root
+ariakit	test.ts		The modal Dialog keeps the modal Dialog that opened after it enabled after it moves out of a portal	n/a DOM: an element replaced, renamed or moved to another root
+ariakit	test.ts		The modal Dialog keeps the modal Dialog that opened after it enabled after it moves to a portal	n/a DOM: an element replaced, renamed or moved to another root
+ariakit	test.ts		The modal Dialog keeps the modal Dialog that opened next to it enabled after it moves to a portal	n/a DOM: an element replaced, renamed or moved to another root
+ariakit	test.ts		The modal Dialog keeps the modal Dialog that opened after it enabled after it moves to a new portal node	n/a DOM: an element replaced, renamed or moved to another root
+ariakit	test.ts		The modal Dialog nested in a modal Dialog still disables it after that Dialog moves out of a portal	n/a DOM: an element replaced, renamed or moved to another root
+ariakit	test.ts		The modal Dialog still disables the elements around it after it moves between a shadow root and a portal	n/a DOM: an element replaced, renamed or moved to another root
+ariakit	browser.test.ts		opens a form dialog whose control is named self	n/a DOM: an element replaced, renamed or moved to another root
+ariakit	browser.test.ts		opens a form dialog whose controls are named self and document	n/a DOM: an element replaced, renamed or moved to another root
+ariakit	test.ts		restores dialog focus past a named activeElement form	n/a DOM: an element replaced, renamed or moved to another root
+ariakit	test.ts		keeps escaped focus past a named activeElement form	n/a DOM: an element replaced, renamed or moved to another root
+ariakit	test.ts		modal dialog without a dismiss element gets a hidden one	differs no hidden close button: Escape works with a screen reader; give it a close part
+ariakit	test.ts		hidden dismiss closes the dialog and restores focus	differs no hidden close button: Escape works with a screen reader; give it a close part
+ariakit	test.ts		escape closes the dialog from the hidden dismiss	differs no hidden close button: Escape works with a screen reader; give it a close part
+ariakit	test.ts		hidden dismiss doesn't count as outside a dialog that never took focus	differs no hidden close button: Escape works with a screen reader; give it a close part
+ariakit	test.ts		modal dialog with a dismiss element gets no hidden one	differs no hidden close button: Escape works with a screen reader; give it a close part
+ariakit	test.ts		dismiss owned by a nested popup doesn't replace the hidden one	differs no hidden close button: Escape works with a screen reader; give it a close part
+ariakit	test.ts		dialog owning a dismiss after a nested popup's gets no hidden one	differs no hidden close button: Escape works with a screen reader; give it a close part
+ariakit	test.ts		dismiss owned by a submenu doesn't replace the hidden one	differs no hidden close button: Escape works with a screen reader; give it a close part
+ariakit	test.ts		dismiss mounted while the dialog is open replaces the hidden one	differs no hidden close button: Escape works with a screen reader; give it a close part
+ariakit	test.ts		dismiss unmounted while the dialog is open brings the hidden one back	differs no hidden close button: Escape works with a screen reader; give it a close part
+ariakit	test.ts		nested dialog disables the hidden dismiss and restores it	differs no hidden close button: Escape works with a screen reader; give it a close part
+ariakit	test.ts		later dialog disables the hidden dismiss of a dialog that moves out of a portal	differs no hidden close button: Escape works with a screen reader; give it a close part
+ariakit	test.ts		later dialog disables the hidden dismiss that mounts while it is open	differs no hidden close button: Escape works with a screen reader; give it a close part
+ariakit	test.ts		open/hide dialog without filling in the form	test ariakit_it_asks_before_changes_are_lost
+ariakit	test.ts		try to hide the dialog with Escape after filling in the form	test ariakit_it_asks_before_changes_are_lost
+ariakit	test.ts		try to hide the dialog by clicking outside after filling in the form	test ariakit_it_asks_before_changes_are_lost
+ariakit	test.ts		try to hide the dialog by clicking on the dismiss button after filling in the form	test ariakit_it_asks_before_changes_are_lost
+ariakit	browser.test.ts		hides the popover when focus moves to the parent document	n/a DOM: shadow roots, frames and documents
+ariakit	browser.test.ts		toggles an iframe popover from its parent disclosure	n/a DOM: shadow roots, frames and documents
+ariakit	browser.test.ts		keeps the iframe popover open when dragging from its parent disclosure	n/a DOM: shadow roots, frames and documents
+ariakit	browser.test.ts		hides the popover when clicking an existing sibling iframe	n/a DOM: shadow roots, frames and documents
+ariakit	browser.test.ts		hides the popover when a sibling frame reuses the disclosure ID	n/a DOM: shadow roots, frames and documents
+ariakit	browser.test.ts		hides the popover when clicking a bodyless frame document	n/a DOM: shadow roots, frames and documents
+ariakit	browser.test.ts		keeps the popover open when clicking an existing contained iframe	n/a DOM: shadow roots, frames and documents
+ariakit	browser.test.ts		renders a dialog in the page when its disclosure is in an iframe	n/a DOM: shadow roots, frames and documents
+ariakit	chrome-safari.test.ts		shows the modal Dialog before it disables the page	n/a when the page is blocked is one frame: `the_page_is_interactive_again_right_after_close`
+ariakit	chrome-safari.test.ts		shows the modal Dialog before it disables the page when it opens again	n/a when the page is blocked is one frame: `the_page_is_interactive_again_right_after_close`
+ariakit	chrome-safari.test.ts		disables the page before a modal Dialog without a backdrop paints	n/a when the page is blocked is one frame: `the_page_is_interactive_again_right_after_close`
+ariakit	chrome-safari.test.ts		disables the page before a Tab press that follows the key press that opens the modal Dialog	test ariakit_keys_and_clicks_right_behind_the_key_that_opens_it_miss_the_page
+ariakit	chrome-safari.test.ts		disables the page before a click that follows the key press that opens the modal Dialog	test ariakit_keys_and_clicks_right_behind_the_key_that_opens_it_miss_the_page
+ariakit	chrome-safari.test.ts		shows a modal Dialog that replaces another one before it disables the page	n/a when the page is blocked is one frame: `the_page_is_interactive_again_right_after_close`
+ariakit	chrome-safari.test.ts		keeps the page disabled when the element of the modal Dialog changes	n/a when the page is blocked is one frame: `the_page_is_interactive_again_right_after_close`
+ariakit	browser.test.ts		dragging the cursor to outside the dialog	test base_ui_a_drag_from_inside_a_dialog_released_outside_does_not_close_it
+ariakit	browser.test.ts		dragging the cursor to outside the menu	test ariakit_a_menu_in_it_closes_first
+ariakit	browser.test.ts		dragging the cursor to outside both	test ariakit_a_menu_in_it_closes_first
+ariakit	test-mobile.ts		menu closes when tapping dialog	test ariakit_a_menu_in_it_closes_first
+ariakit	test-mobile.ts		menu closes when tapping outside	test ariakit_a_menu_in_it_closes_first
+ariakit	test.ts		show dialog	test ariakit_a_menu_in_it_closes_first
+ariakit	test.ts		show/hide menu	test ariakit_a_menu_in_it_closes_first
+ariakit	test.ts		hide menu and dialog with esc	test ariakit_a_menu_in_it_closes_first
+ariakit	test.ts		hide menu by clicking on dialog	test ariakit_a_menu_in_it_closes_first
+ariakit	test.ts		hide both menu and dialog by clicking outside dialog	test ariakit_a_menu_in_it_closes_first
+ariakit	test.ts		move back to menu button with Shift+Tab	n/a covered by the menu's ledger
+ariakit	test-chrome.ts		menu in popup window closes on Escape	n/a one window: another window has its own overlays
+ariakit	test-chrome.ts		menu in popup window closes on click outside	n/a one window: another window has its own overlays
+ariakit	test-chrome.ts		menu in popup window restores focus to trigger on close	n/a one window: another window has its own overlays
+ariakit	test-chrome.ts		dialog in popup window returns focus to the button that opened it	n/a one window: another window has its own overlays
+ariakit	test.ts		show cart dialog	test radix_escape_closes_only_the_top_layer
+ariakit	test.ts		hide cart dialog with escape	test radix_escape_closes_only_the_top_layer
+ariakit	test.ts		hide cart dialog by clicking outside	test radix_escape_closes_only_the_top_layer
+ariakit	test.ts		show confirm dialog	test radix_escape_closes_only_the_top_layer
+ariakit	test.ts		hide confirm dialog by pressing escape	test radix_escape_closes_only_the_top_layer
+ariakit	test.ts		hide confirm dialog by clicking outside	test radix_escape_closes_only_the_top_layer
+ariakit	test.ts		remove product	test radix_escape_closes_only_the_top_layer
+ariakit	browser.test.ts		hide ${name}${type} dialog by clicking outside	test a_press_outside_closes_a_dialog_but_not_an_alert_dialog
+ariakit	browser.test.ts		hide all ${name} no backdrop dialogs by clicking outside	test base_ui_two_that_are_side_by_side_close_one_per_escape
+ariakit	browser.test.ts		hide only the topmost ${name} no backdrop dialog by clicking on the parent dialog	test base_ui_two_that_are_side_by_side_close_one_per_escape
+ariakit	browser.test.ts		(name built at run time)	test a_press_outside_closes_a_dialog_but_not_an_alert_dialog
+ariakit	test.ts		show dialog and hide with escape	test escape_closes_a_dialog_and_an_alert_dialog
+ariakit	test.ts		fall back to body padding without scrollbar-gutter support	n/a the look and its motion are the app's
+ariakit	test.ts		hide ${name}${type} dialog by pressing Escape	test escape_closes_a_dialog_and_an_alert_dialog
+ariakit	test.ts		show ${label} dialog and hide with escape	test escape_closes_a_dialog_and_an_alert_dialog
+ariakit	test-chrome-firefox.ts		opens and closes the route-driven dialog	n/a routes and history
+ariakit	test-chrome-firefox.ts		supports direct navigation and browser history	n/a routes and history
+ariakit	chrome-firefox.test.ts		show notification	test floating_ui_presses_on_an_exempt_area_are_not_outside
+ariakit	chrome-firefox.test.ts		show notification with modal	test floating_ui_presses_on_an_exempt_area_are_not_outside
+ariakit	browser.test.ts		keeps a ComboboxPopover open when interacting with a persistent element	test floating_ui_presses_on_an_exempt_area_are_not_outside
+ariakit	browser.test.ts		stays open when interacting with a persistent element before the dialog is focused	test floating_ui_presses_on_an_exempt_area_are_not_outside
+ariakit	browser.test.ts		stays open on right-clicking a persistent element before the dialog is focused	test floating_ui_presses_on_an_exempt_area_are_not_outside
+ariakit	browser.test.ts		keeps persistent elements after replacing an open dialog node	test floating_ui_presses_on_an_exempt_area_are_not_outside
+ariakit	browser.test.ts		stays open on a newly inserted outside element after replacing a focused dialog	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+ariakit	browser.test.ts		closes on a newly inserted outside element after replacing a dialog that was not focused	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+ariakit	browser.test.ts		stays open when interacting with a persistent shadow element	test floating_ui_presses_on_an_exempt_area_are_not_outside
+ariakit	browser.test.ts		ignores focus events from disconnected shadow elements	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+ariakit	browser.test.ts		closes when interacting inside an unrelated shadow root	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+ariakit	browser.test.ts		closes when interacting with a same-id dialog in another root	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+ariakit	browser.test.ts		closes on a no-focus outside shadow click	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+ariakit	browser.test.ts		stays open when dragging from persistent shadow content	test floating_ui_presses_on_an_exempt_area_are_not_outside
+ariakit	test.ts		keeps descendants of a persistent form inside the dialog context	test floating_ui_presses_on_an_exempt_area_are_not_outside
+ariakit	test.ts		keeps the documented behavior after the dialog has been focused	test floating_ui_presses_on_an_exempt_area_are_not_outside
+ariakit	test.ts		still closes when interacting outside before the dialog is focused	test a_popover_closes_on_escape_outside_press_and_tabbing_out
+ariakit	chrome-firefox.test.ts		resets outside-interaction focus tracking when reopened	test ariakit_after_an_outside_close_a_reopened_dialog_restores_normally
+ariakit	chrome-firefox.test.ts		hide on escape with a persistent nested hovercard	test ariakit_escape_closes_it_until_the_pointer_has_left
+ariakit	test.ts		show/hide on disclosure click with mouse	test the_trigger_says_it_opens_a_dialog_and_controls_it_only_while_open
+ariakit	test.ts		show/hide on disclosure click with keyboard	test the_trigger_says_it_opens_a_dialog_and_controls_it_only_while_open
+ariakit	test.ts		hide on escape	test escape_closes_a_dialog_and_an_alert_dialog
+ariakit	test.ts		hide on click outside	test a_press_outside_closes_a_dialog_but_not_an_alert_dialog
+ariakit	test.ts		hide on submit	test close_and_cancel_parts_close_it_and_focus_goes_back
+ariakit	test-chrome.ts		show/hide	test the_trigger_says_it_opens_a_dialog_and_controls_it_only_while_open
+ariakit	browser.test.ts		menu button receives focus after menu closes	test base_ui_opened_from_a_menu_it_focuses_a_field_and_returns_to_the_menu_button
+ariakit	browser.test.ts		clicking non-interactive element before programmatic open does not hijack disclosure	test react_aria_without_a_trigger_it_opens_closes_and_gives_the_focus_back
+ariakit	test.ts		interact with menu	test base_ui_opened_from_a_menu_it_focuses_a_field_and_returns_to_the_menu_button
+ariakit	test.ts		show/hide create list dialog	test base_ui_opened_from_a_menu_it_focuses_a_field_and_returns_to_the_menu_button
+ariakit	test.ts		create list	test base_ui_opened_from_a_menu_it_focuses_a_field_and_returns_to_the_menu_button
+ariakit	test.ts		repeatedly showing/hiding manage lists dialog	test base_ui_closing_and_reopening_it_ten_times_works_the_same
+ariakit	test.ts		repeatedly showing/hiding information dialog	test base_ui_closing_and_reopening_it_ten_times_works_the_same
+ariakit	test.ts		keeps focus on the menu button when the pointer moves over the closing menu	n/a a menu that closes takes no pointer
+ariakit	chrome-firefox.test.ts		typing into a dialog with an inline portalRef keeps focus and value	test react_spectrum_a_field_in_a_popover_in_it_can_be_clicked_and_typed_in
+ariakit	chrome-firefox.test.ts		typing into a portal with an inline portalRef keeps focus and value	test react_spectrum_a_field_in_a_popover_in_it_can_be_clicked_and_typed_in
+ariakit	test.ts		starts on Cancel and stays open on a click outside	test react_spectrum_an_alert_dialog_with_its_action_disabled
+ariakit	test.ts		deletes the project and keeps focus on the disabled button	differs a disabled button never takes the focus
+ariakit	test.ts		starts on Cancel and closes on Escape without deleting	test react_spectrum_an_alert_dialog_with_its_action_disabled
+ariakit	test.ts		closes the dialog when the form is sent	test close_and_cancel_parts_close_it_and_focus_goes_back
+ariakit	test.ts		archives the projects from the alert dialog	test close_and_cancel_parts_close_it_and_focus_goes_back
+ariakit	test.ts		closes without archiving from Cancel	test close_and_cancel_parts_close_it_and_focus_goes_back
+ariakit	test.ts		moves between sections and saves	test close_and_cancel_parts_close_it_and_focus_goes_back
+ariakit	test.ts		keeps the close button on the corner inset	n/a the look and its motion are the app's
+ariakit	test.ts		keeps the sidebar in place when main scrolls	n/a the look and its motion are the app's
+ariakit	test.ts		closes on Escape without saving	test escape_closes_a_dialog_and_an_alert_dialog
+ariakit	test.ts		resets the filters and closes	test close_and_cancel_parts_close_it_and_focus_goes_back
+ariakit	test.ts		fills the height of the window at its end edge	n/a the look and its motion are the app's
+ariakit	test.ts		moves focus to the field and back to its disclosure on Escape	test apg_escape_closes_the_dialog_and_returns_focus_to_the_trigger
+ariakit	test.ts		closes the dialog from its close button	test close_and_cancel_parts_close_it_and_focus_goes_back
+ariakit	test.ts		closes the dialog when the form is sent	test close_and_cancel_parts_close_it_and_focus_goes_back
+ariakit	test.ts		closes the dialog on a click outside	test a_press_outside_closes_a_dialog_but_not_an_alert_dialog
+ariakit	test.ts		moves focus between the field, the actions, and the close button	test tab_and_shift_tab_stay_inside_a_modal_dialog
+ariakit	test.ts		keeps the close button on the corner inset	n/a the look and its motion are the app's
+ariakit	test.ts		closes the dialog when the form is sent	test close_and_cancel_parts_close_it_and_focus_goes_back
+ariakit	test.ts		puts the footer on the bottom edge of the dialog	n/a the look and its motion are the app's
+ariakit	test.ts		closes the dialog from Cancel	test close_and_cancel_parts_close_it_and_focus_goes_back

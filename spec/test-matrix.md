@@ -1620,3 +1620,20 @@ Planted bugs: group `tooltip-cases` (12).
 | HC6 | Named, controlled by its trigger, animated | ours | `it_is_a_named_dialog_that_its_trigger_controls`, `it_animates_out_and_comes_back_meanwhile` |
 
 Planted bugs: group `popover-cases` (28).
+
+## Dialog and AlertDialog: the reference tests (0054)
+
+`tests/dialog_cases.rs`; ledger `spec/ported/dialog.tsv`.
+
+| ID | Requirement | Source | Test |
+|---|---|---|---|
+| DG1 | Name and description follow what it shows | Radix, Base UI | `radix_its_name_and_description_follow_what_it_shows` |
+| DG2 | One after the other, from a menu, side by side: the focus and Escape | React Spectrum, Base UI | `react_spectrum_a_dialog_that_opens_the_next_one_gives_the_focus_back_to_the_first_trigger`, `base_ui_opened_from_a_menu_it_focuses_a_field_and_returns_to_the_menu_button`, `base_ui_two_that_are_side_by_side_close_one_per_escape` |
+| DG3 | "Discard changes?" on Escape and on a press outside | Ariakit, Base UI | `ariakit_it_asks_before_changes_are_lost` |
+| DG4 | Popovers, menus, comboboxes, tooltips and fields in it use Escape and presses first | React Spectrum, Ariakit | `react_spectrum_a_field_in_a_popover_in_it_can_be_clicked_and_typed_in`, `ariakit_a_menu_in_it_closes_first`, `ariakit_a_combobox_in_it_closes_before_its_tooltip_and_the_dialog`, `ariakit_escape_goes_to_a_field_that_uses_it_first` |
+| DG5 | The Tab loop: one stop per radio group, scrolling content, input methods | React Aria, Base UI, Radix | `react_aria_tab_goes_round_with_one_stop_for_a_radio_group`, `base_ui_what_scrolls_in_it_does_not_let_the_focus_out`, `radix_tab_belongs_to_the_input_method_while_it_composes`, `a_composition_that_never_ended_does_not_hold_the_keys` |
+| DG6 | Where the focus goes after closing, unless the user went elsewhere | React Aria | `react_aria_the_focus_goes_to_the_chosen_place_unless_the_user_went_elsewhere`, `react_aria_the_chosen_place_is_used_when_nothing_had_the_focus` |
+| DG7 | Input around opening and closing: the opening press, what follows the opening key, clicks while it fades | Base UI, Ariakit | `base_ui_opened_by_the_press_the_release_does_not_close_it`, `ariakit_keys_and_clicks_right_behind_the_key_that_opens_it_miss_the_page`, `ariakit_while_it_fades_out_the_page_takes_clicks` |
+| DG8 | Not modal; turning modal moves nothing | Base UI, ours | `base_ui_a_dialog_that_is_not_modal_leaves_the_page_usable`, `it_stays_where_it_is_when_it_turns_modal_or_back`, `it_stays_at_its_trigger_when_it_turns_modal` |
+
+Planted bugs: group `dialog-cases` (10).

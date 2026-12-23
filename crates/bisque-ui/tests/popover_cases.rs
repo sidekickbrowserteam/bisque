@@ -427,3 +427,14 @@ fn radix_a_modal_one_in_another_keeps_tab_inside() {
     assert_eq!(u.focused().as_deref(), Some("Deep"));
     assert!(u.state().open && u.state().inner);
 }
+
+#[test]
+fn it_stays_at_its_trigger_when_it_turns_modal() {
+    let mut u = user(|_| {});
+    open_by_key(&mut u);
+    let at = u.get_by_role(Role::Dialog).rect();
+    assert!(at.top() < u.rect("Info").bottom() + 10.0, "below its trigger: {at:?}");
+    u.state_mut().modal = true;
+    u.settle();
+    assert_eq!(u.get_by_role(Role::Dialog).rect(), at);
+}

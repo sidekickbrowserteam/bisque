@@ -75,6 +75,9 @@ pub(crate) struct Host {
     pub pending_outside: Vec<Id>,
     /// An IME composition is in progress: Escape and Tab belong to the input method.
     pub composing: bool,
+    /// The widget it is in: one that never ends (its field went away, or the platform didn't
+    /// say) must not keep the keys.
+    pub composing_in: Option<Id>,
     /// A finger is down (from its touch-start until its end): the pointer press it makes is a
     /// touch. Kept across frames, as the platform may deliver the touch and the press apart.
     pub touching: bool,
@@ -256,8 +259,10 @@ impl egui::Plugin for BisquePlugin {
                     if let Some(scope) = rec.scope {
                         let back = scope.restore_to().copied();
                         h.remember_closed(rec.layer, back, rec.restore_layer);
-                        let target = scope.close(focused.as_ref(), inside, |_| true);
-                        restore = h.resolve_restore(ctx, rec.final_focus.or(target), rec.restore_layer).or(restore);
+                        if scope.gives_back(focused.as_ref(), inside) {
+                            let target = scope.close(focused.as_ref(), inside, |_| true);
+                            restore = h.resolve_restore(ctx, rec.final_focus.or(target), rec.restore_layer).or(restore);
+                        }
                     }
                 }
             }
@@ -271,7 +276,13 @@ impl egui::Plugin for BisquePlugin {
                     egui::ImeEvent::Preedit { text, .. } => !text.is_empty(),
                     _ => false,
                 };
+                h.composing_in = focused;
             }
+        }
+        h.composing &= h.composing_in == focused;
+        if h.composing {
+            // egui moves the focus on every Tab it sees.
+            input.events.retain(|e| !matches!(e, Event::Key { key: Key::Tab, pressed: true, .. }));
         }
 
         // Outside presses, decided once for every overlay against last frame's rectangles.
