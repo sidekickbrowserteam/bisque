@@ -166,6 +166,14 @@ it. Test IDs are rows in `spec/test-matrix.md`.
 | Page Up / Page Down | ✅ by the options in view (the APG's example: 10) | LB14 |
 | An assistive technology can open, choose and close | ✅ | SE20, P28 |
 
+With `Select::search` (Base UI's Combobox with its input in the popup):
+
+| Requirement | Status | Tests |
+|---|---|---|
+| The popup is a named `dialog`; the trigger has `aria-haspopup=dialog` and controls it | ✅ | SS1 |
+| The field has the focus and `aria-activedescendant`, and controls the list | ✅ its role is `searchbox` (Base UI: `combobox`) | SS1, SS2 |
+| The number of matches, or that there are none, is said | ✅ | SS7 |
+
 ## APG: Menu Button
 
 | Requirement | Status | Tests |

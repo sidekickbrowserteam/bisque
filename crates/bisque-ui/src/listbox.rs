@@ -67,6 +67,10 @@ pub(crate) struct InPopup {
     pub home: bool,
     /// The mouse press that opened it is still down: releasing it on an option chooses it.
     pub armed: bool,
+    /// A search field holds the keyboard focus for the list, and has the active descendant.
+    pub field: Option<Id>,
+    /// Bring the current option into view.
+    pub reveal: bool,
 }
 
 pub(crate) enum Value<'a, K: Eq + Hash> {
@@ -311,6 +315,7 @@ where
                 let target = if top < mem.scroll { top } else { mem.scroll.max(bottom - height) };
                 if target != mem.scroll {
                     area = area.vertical_scroll_offset(target);
+                    crate::no_bounce(ui);
                 }
             }
             let out = area.show_rows(ui, row_height, rows.count, |ui, range| {
@@ -388,7 +393,9 @@ where
 
         // Inside a toolbar the list is one item, a Tab stop only when the toolbar says so.
         let slot = crate::rove::begin_item(&ctx, disabled);
-        let focusable = !disabled && slot.is_none_or(|s| s.stop);
+        let field = popup.and_then(|p| p.field);
+        let focus_id = field.unwrap_or(id);
+        let focusable = !disabled && field.is_none() && slot.is_none_or(|s| s.stop);
         let sense = if focusable { Sense::focusable_noninteractive() } else { Sense::hover() };
         crate::rove::suspend(&ctx);
 
@@ -404,8 +411,12 @@ where
             builder = builder.disabled();
         }
         let inner = ui.scope_builder(builder, |ui| {
-            let response = ui.response();
-            crate::press::hold_focus(&response);
+            let mut response = ui.response();
+            // Focus asked for the list goes to its search field.
+            response.id = focus_id;
+            if field.is_none() {
+                crate::press::hold_focus(&response);
+            }
             if !disabled && crate::AtActions::read(&ctx, id).focus {
                 response.request_focus();
             }
@@ -425,14 +436,16 @@ where
                 }
             });
 
-            keep_focus = pointer_focus(&response, disabled, mem.focused, &mut mem.dragged);
-            let mut focused = !disabled && ctx.memory(|m| m.has_focus(id));
+            // A finger on an option brings up no on-screen keyboard for the search field.
+            let finger = field.is_some() && !mem.focused && ctx.input(|i| i.any_touches());
+            keep_focus = pointer_focus(&response, disabled || finger, mem.focused, &mut mem.dragged);
+            let mut focused = !disabled && ctx.memory(|m| m.has_focus(focus_id));
             // An opening popup is laid out invisibly first: it can't take focus before it shows.
             if popup.is_some_and(|p| p.home) && !focused && ui.is_visible() {
                 response.request_focus();
                 focused = true;
             }
-            let mut reveal = mem.list.sync(&props) && focused;
+            let mut reveal = (mem.list.sync(&props) && focused) || popup.is_some_and(|p| p.reveal);
             if let Some(entry) = popup.and_then(|p| p.entry) {
                 mem.list.open(&props, &selection, entry);
                 reveal = true;
@@ -500,20 +513,20 @@ where
                 to_list |= how == PointerType::Virtual;
             }
             if to_list {
-                ctx.memory_mut(|m| m.request_focus(id));
+                ctx.memory_mut(|m| m.request_focus(focus_id));
                 ctx.request_repaint();
             }
             // Only an option in this frame's tree: AccessKit panics on a missing one (0014).
             // `shown_active`, not the machine's: a press may just have moved that one.
             if let Some(key) = shown_active.as_ref().filter(|_| focused && active_exposed) {
                 let option = option_id(id, key).accesskit_id();
-                crate::a11y(&ctx, id, |n| n.set_active_descendant(option));
+                crate::a11y(&ctx, focus_id, |n| n.set_active_descendant(option));
             }
         });
 
         // The scope's end checks for clicks elsewhere once more.
         if keep_focus && ctx.memory(|m| m.focused().is_none()) {
-            ctx.memory_mut(|m| m.request_focus(id));
+            ctx.memory_mut(|m| m.request_focus(focus_id));
         }
         crate::rove::resume(&ctx);
         if slot.is_some() {

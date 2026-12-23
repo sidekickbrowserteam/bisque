@@ -35,7 +35,7 @@ BU	ComboboxChipRemove.test.tsx	<Combobox.ChipRemove /> > prop: readOnly	should b
 BU	ComboboxChipRemove.test.tsx	<Combobox.ChipRemove /> > interaction behavior	should remove chip on click when enabled	test base_ui_delete_and_backspace_remove_a_chip_and_go_to_the_next
 BU	ComboboxChipRemove.test.tsx	<Combobox.ChipRemove /> > interaction behavior	should focus input after removing chip	test base_ui_delete_and_backspace_remove_a_chip_and_go_to_the_next
 BU	ComboboxChipRemove.test.tsx	<Combobox.ChipRemove /> > interaction behavior	should keep the popup open while removing a chip	test base_ui_a_press_on_the_chips_focuses_the_input_and_keeps_the_list
-BU	ComboboxChipRemove.test.tsx	<Combobox.ChipRemove /> > interaction behavior	keeps a popup input focused when removing a chip rendered outside the popup	open feature: the input inside the popup (a Select with search)
+BU	ComboboxChipRemove.test.tsx	<Combobox.ChipRemove /> > interaction behavior	keeps a popup input focused when removing a chip rendered outside the popup	n/a a Select has no chips
 BU	ComboboxChipRemove.test.tsx	<Combobox.ChipRemove /> > interaction behavior	should prevent event propagation	n/a the chip decides what its button does; no event propagation
 BU	ComboboxChipRemove.test.tsx	<Combobox.ChipRemove /> > interaction behavior	allows click and keyboard events to propagate when requested	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
 BU	ComboboxChipRemove.test.tsx	<Combobox.ChipRemove /> > interaction behavior	ignores click and keyboard activation on a non-native button: %o	n/a the chip decides what its button does; no event propagation
@@ -55,7 +55,7 @@ BU	ComboboxChips.test.tsx	<Combobox.Chips />	lets nested chip onContextMenu call
 BU	ComboboxChips.test.tsx	<Combobox.Chips />	does not treat chip remove presses as chips-area presses	test base_ui_a_press_on_the_chips_focuses_the_input_and_keeps_the_list
 BU	ComboboxChips.test.tsx	<Combobox.Chips />	does not focus or open when disabled by Field.Root	test base_ui_a_disabled_combobox_has_disabled_chips
 BU	ComboboxChips.test.tsx	<Combobox.Chips />	focuses the input and opens when readOnly	test base_ui_read_only_chips_stay
-BU	ComboboxChips.test.tsx	<Combobox.Chips />	opens and focuses an input rendered inside the popup when the chips area is pressed	open feature: the input inside the popup (a Select with search)
+BU	ComboboxChips.test.tsx	<Combobox.Chips />	opens and focuses an input rendered inside the popup when the chips area is pressed	n/a a Select has no chips
 BU	ComboboxChips.test.tsx	<Combobox.Chips />	clears the highlighted chip when the popup opens	test base_ui_going_to_a_chip_closes_the_list
 BU	ComboboxClear.test.tsx	<Combobox.Clear />	renders in single mode when a value is selected	test base_ui_the_clear_button_empties_it_and_focuses_the_input
 BU	ComboboxClear.test.tsx	<Combobox.Clear />	does not render without a value by default	test base_ui_the_clear_button_empties_it_and_focuses_the_input
@@ -64,10 +64,10 @@ BU	ComboboxClear.test.tsx	<Combobox.Clear />	renders and clears chips in multipl
 BU	ComboboxClear.test.tsx	<Combobox.Clear />	click clears selected value and focuses input	test base_ui_the_clear_button_empties_it_and_focuses_the_input
 BU	ComboboxClear.test.tsx	<Combobox.Clear />	clears after pointer interaction marks keyboard navigation inactive	test base_ui_clearing_keeps_an_open_list_and_shows_all_of_it
 BU	ComboboxClear.test.tsx	<Combobox.Clear />	does not dismiss the popup on click (outsidePress is blocked)	test base_ui_clearing_keeps_an_open_list_and_shows_all_of_it
-BU	ComboboxClear.test.tsx	<Combobox.Clear />	does not dismiss a popup input when the clear button is rendered outside it	open feature: the input inside the popup (a Select with search)
+BU	ComboboxClear.test.tsx	<Combobox.Clear />	does not dismiss a popup input when the clear button is rendered outside it	open sort with Select: a clear button
 BU	ComboboxClear.test.tsx	<Combobox.Clear />	is disabled when root disabled and does nothing on click	test base_ui_a_locked_combobox_is_not_cleared
 BU	ComboboxClear.test.tsx	<Combobox.Clear />	when root is readOnly it does nothing on click	test base_ui_a_locked_combobox_is_not_cleared
-BU	ComboboxClear.test.tsx	<Combobox.Clear />	clears selection without closing and restores popup input focus	open feature: the input inside the popup (a Select with search)
+BU	ComboboxClear.test.tsx	<Combobox.Clear />	clears selection without closing and restores popup input focus	open sort with Select: a clear button
 BU	ComboboxClear.test.tsx	<Combobox.Clear /> > animations	triggers enter animation via data-starting-style when becoming visible	n/a animated by the app
 BU	ComboboxClear.test.tsx	<Combobox.Clear /> > animations	triggers exit animation via data-ending-style before unmount	n/a animated by the app
 BU	ComboboxCollection.test.tsx	<Combobox.Collection />	renders filtered items	test typing_opens_a_filtered_listbox
@@ -201,7 +201,7 @@ BU	createItems.test.tsx	Combobox.createItems > integration	labels a derived sele
 BU	createItems.test.tsx	Combobox.createItems > integration	lets a custom root filter match source fields that are neither the value nor the label	open a filter of the app's own
 BU	createItems.test.tsx	Combobox.createItems > integration	labels a selected value that is not in the collection as itself	n/a items are keys with labels: no object values, comparers or label callbacks
 BU	createItems.test.tsx	Combobox.createItems > integration	uses the default label fallback outside the collection	n/a items are keys with labels: no object values, comparers or label callbacks
-BU	createItems.test.tsx	Combobox.createItems > integration	uses derived labels for closed trigger typeahead	open feature: the input inside the popup (a Select with search)
+BU	createItems.test.tsx	Combobox.createItems > integration	uses derived labels for closed trigger typeahead	test base_ui_typing_on_the_closed_trigger_chooses
 BU	createItems.test.tsx	Combobox.createItems > integration	does not stringify null when no value is selected	n/a items are keys with labels: no object values, comparers or label callbacks
 BU	createItems.test.tsx	Combobox.createItems > integration	does not treat source value fields as derived selections	n/a items are keys with labels: no object values, comparers or label callbacks
 BU	createItems.test.tsx	Combobox.createItems > integration	toggles derived values in multiple mode	n/a items are keys with labels: no object values, comparers or label callbacks
@@ -257,9 +257,9 @@ BU	ComboboxList.test.tsx	<Combobox.List />	selects the highlighted item with Ent
 BU	ComboboxList.test.tsx	<Combobox.List />	ignores Enter when interaction is disabled: %o	test disabled_combobox_is_skipped_and_ignores_assistive_actions
 BU	ComboboxPopup.test.tsx	<Combobox.Popup />	exposes open state via data attributes mapping	n/a data attributes and roles of the popup element
 BU	ComboboxPopup.test.tsx	<Combobox.Popup />	sets role to presentation when input renders outside the popup	n/a data attributes and roles of the popup element
-BU	ComboboxPopup.test.tsx	<Combobox.Popup />	sets role to dialog when input renders inside the popup	open feature: the input inside the popup (a Select with search)
-BU	ComboboxPopup.test.tsx	<Combobox.Popup />	focuses the popup instead of its input when opened by touch	open feature: the input inside the popup (a Select with search)
-BU	ComboboxPopup.test.tsx	<Combobox.Popup />	honors initialFocus={false}	open feature: the input inside the popup (a Select with search)
+BU	ComboboxPopup.test.tsx	<Combobox.Popup />	sets role to dialog when input renders inside the popup	test base_ui_the_popup_is_a_dialog_the_trigger_controls
+BU	ComboboxPopup.test.tsx	<Combobox.Popup />	focuses the popup instead of its input when opened by touch	test base_ui_a_finger_opens_it_without_the_on_screen_keyboard
+BU	ComboboxPopup.test.tsx	<Combobox.Popup />	honors initialFocus={false}	differs the field always takes the focus, except when opened by touch
 BU	ComboboxPopup.test.tsx	<Combobox.Popup />	passes the close type of an item press to a finalFocus function	open focus goes somewhere else on close
 BU	ComboboxPopup.test.tsx	<Combobox.Popup />	returns focus to an explicitly provided element when the popup closes	open focus goes somewhere else on close
 BU	ComboboxPopup.test.tsx	<Combobox.Popup /> > data-instant	is "dismiss" when Escape closes the popup	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
@@ -299,20 +299,20 @@ BU	ComboboxRoot.test.tsx	<Combobox.Root /> > manual unmount lifecycle	completes 
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > server-side rendering	sets combobox aria attributes on the input	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > server-side rendering	sets combobox aria attributes on the trigger when input is inside popup	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > server-side rendering	does not link Combobox.Label to trigger before hydration	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
-BU	ComboboxRoot.test.tsx	<Combobox.Root />	does not focus input when closing via trigger click (input inside popup)	open feature: the input inside the popup (a Select with search)
-BU	ComboboxRoot.test.tsx	<Combobox.Root /> > input inside popup composition	selects with the keyboard, restores focus, and resets the query on reopen	open feature: the input inside the popup (a Select with search)
-BU	ComboboxRoot.test.tsx	<Combobox.Root /> > input inside popup composition	discards an uncommitted query on Escape and preserves the selection	open feature: the input inside the popup (a Select with search)
-BU	ComboboxRoot.test.tsx	<Combobox.Root /> > input inside popup composition	keeps filtering responsive when the selection close is canceled	open feature: the input inside the popup (a Select with search)
-BU	ComboboxRoot.test.tsx	<Combobox.Root /> > input inside popup composition	clears a single-select query and restores the selection when reopening during the close animation	open feature: the input inside the popup (a Select with search)
-BU	ComboboxRoot.test.tsx	<Combobox.Root /> > input inside popup composition	preserves a typed query when input reopens single-select during the close animation	open feature: the input inside the popup (a Select with search)
+BU	ComboboxRoot.test.tsx	<Combobox.Root />	does not focus input when closing via trigger click (input inside popup)	test base_ui_a_mouse_opens_it_with_the_field_focused_and_closes_it_onto_the_trigger
+BU	ComboboxRoot.test.tsx	<Combobox.Root /> > input inside popup composition	selects with the keyboard, restores focus, and resets the query on reopen	test base_ui_choosing_closes_and_the_next_search_starts_empty
+BU	ComboboxRoot.test.tsx	<Combobox.Root /> > input inside popup composition	discards an uncommitted query on Escape and preserves the selection	test base_ui_escape_drops_the_search_and_keeps_the_choice
+BU	ComboboxRoot.test.tsx	<Combobox.Root /> > input inside popup composition	keeps filtering responsive when the selection close is canceled	n/a changes are written to the value, not asked for: nothing to cancel
+BU	ComboboxRoot.test.tsx	<Combobox.Root /> > input inside popup composition	clears a single-select query and restores the selection when reopening during the close animation	n/a no close animation: the popup is gone at once
+BU	ComboboxRoot.test.tsx	<Combobox.Root /> > input inside popup composition	preserves a typed query when input reopens single-select during the close animation	n/a no close animation: the popup is gone at once
 BU	ComboboxRoot.test.tsx	<Combobox.Root />	does not aria-hide the input group when the input is outside the popup	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
 BU	ComboboxRoot.test.tsx	<Combobox.Root />	does not aria-hide a label pointing to the input when the input is outside the popup	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
 BU	ComboboxRoot.test.tsx	<Combobox.Root />	dismisses the popup when clicking a plain wrapper around the input	test base_ui_a_press_beside_the_text_focuses_the_input
 BU	ComboboxRoot.test.tsx	<Combobox.Root />	does not dismiss when pressing portalled content inside the popup but outside the list	open an app control inside the popup
 BU	ComboboxRoot.test.tsx	<Combobox.Root />	does not navigate the list with arrow keys from portalled controls inside the popup	open an app control inside the popup
 BU	ComboboxRoot.test.tsx	<Combobox.Root />	does not dismiss when pressing content inside a nested popover	open an app control inside the popup
-BU	ComboboxRoot.test.tsx	<Combobox.Root />	wraps modal focus from popup controls back to the input	open feature: the input inside the popup (a Select with search)
-BU	ComboboxRoot.test.tsx	<Combobox.Root />	closes a modal popup when Tab moves focus on from the input outside it	open feature: the input inside the popup (a Select with search)
+BU	ComboboxRoot.test.tsx	<Combobox.Root />	wraps modal focus from popup controls back to the input	n/a the popup is not modal
+BU	ComboboxRoot.test.tsx	<Combobox.Root />	closes a modal popup when Tab moves focus on from the input outside it	n/a a modal popup with the input outside it
 BU	ComboboxRoot.test.tsx	<Combobox.Root />	does not cause infinite re-renders when items becomes undefined	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
 BU	ComboboxRoot.test.tsx	<Combobox.Root />	hides the trigger when popup is open with input outside the popup	differs the list closes when its field is out of view
 BU	ComboboxRoot.test.tsx	<Combobox.Root />	does not render the start dismiss button while closed	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
@@ -354,7 +354,7 @@ BU	ComboboxRoot.test.tsx	<Combobox.Root /> > selection behavior > single	registe
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > selection behavior > single	does not highlight the previous item after the value changes while open (no items prop)	test react_stately_a_choice_by_the_app_while_open_shows_and_keeps_it_open
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > selection behavior > single	re-highlights the selection on reopen when the value object is recreated with equal contents (no items prop)	n/a items are keys with labels: no object values, comparers or label callbacks
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > selection behavior > multiple	should handle multiple selection	test react_aria_multiple_selection_toggles_and_stays_open
-BU	ComboboxRoot.test.tsx	<Combobox.Root /> > selection behavior > multiple	opens with an empty input and highlights the first selected item (input inside popup)	open feature: the input inside the popup (a Select with search)
+BU	ComboboxRoot.test.tsx	<Combobox.Root /> > selection behavior > multiple	opens with an empty input and highlights the first selected item (input inside popup)	test base_ui_it_opens_with_an_empty_field_on_the_first_chosen_option
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > selection behavior > multiple	anchors the highlight to the first selected item in rendered order regardless of value order	test react_aria_it_opens_on_the_first_chosen_option
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > selection behavior > multiple	anchors the highlight to the first selected item with individually rendered items	test react_aria_it_opens_on_the_first_chosen_option
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > selection behavior > multiple	anchors to the first selected item in rendered order across groups	test react_aria_it_opens_on_the_first_chosen_option
@@ -365,12 +365,12 @@ BU	ComboboxRoot.test.tsx	<Combobox.Root /> > selection behavior > multiple	keeps
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > selection behavior > multiple	moves the anchor when the anchor item value changes	test react_stately_a_choice_by_the_app_while_open_shows_and_keeps_it_open
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > selection behavior > multiple	moves the anchor to the next selected item when the anchor item leaves the list	test react_stately_a_choice_by_the_app_while_open_shows_and_keeps_it_open
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > selection behavior > multiple	restores the anchor rather than the toggled item when deselecting while filtering	differs after emptying a multiple search nothing is highlighted, so that Enter does not drop a choice
-BU	ComboboxRoot.test.tsx	<Combobox.Root /> > selection behavior > multiple	restores the highlight to the first selected item when clearing (input inside popup)	open feature: the input inside the popup (a Select with search)
+BU	ComboboxRoot.test.tsx	<Combobox.Root /> > selection behavior > multiple	restores the highlight to the first selected item when clearing (input inside popup)	test the_chosen_option_is_brought_into_view_when_the_whole_list_is_back
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > selection behavior > multiple	keeps the popup open and highlights the newly selected item after clearing its query	test choosing_while_filtering_keeps_the_option_in_view_of_the_whole_list
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > selection behavior > multiple	keeps the toggled item highlighted when deselecting a selected item	test base_ui_the_highlight_stays_on_what_was_toggled_and_goes_on_from_there
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > selection behavior > multiple	clears the highlight when filtering deselects the only selected item	differs after emptying a multiple search nothing is highlighted, so that Enter does not drop a choice
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > selection behavior > multiple	clears a closing query and restores the first selected item on reopen	differs after emptying a multiple search nothing is highlighted, so that Enter does not drop a choice
-BU	ComboboxRoot.test.tsx	<Combobox.Root /> > selection behavior > multiple	scrolls the first selected item into view when clearing (input inside popup)	open feature: the input inside the popup (a Select with search)
+BU	ComboboxRoot.test.tsx	<Combobox.Root /> > selection behavior > multiple	scrolls the first selected item into view when clearing (input inside popup)	test the_chosen_option_is_brought_into_view_when_the_whole_list_is_back
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > selection behavior > multiple	restores the highlight when clearing with the input outside the popup	differs after emptying a multiple search nothing is highlighted, so that Enter does not drop a choice
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > selection behavior > multiple	resets selectedIndex when clearing all selections while open	test react_stately_a_choice_by_the_app_while_open_shows_and_keeps_it_open
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > selection behavior > multiple	re-syncs selectedIndex after an external controlled update when closing	test caller_changing_the_selection_updates_the_text
@@ -395,7 +395,7 @@ BU	ComboboxRoot.test.tsx	<Combobox.Root /> > aria attributes	sets aria-expanded 
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > aria attributes	sets the popup type on the input when rendered inline as a grid	open feature: options in a grid
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > aria attributes	keeps the input expanded when rendered inline without the `open` prop	n/a no list without its popup here (inline list)
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > aria attributes	sets correct attributes on the item when highlighted	test options_carry_position_selection_and_disabled_state
-BU	ComboboxRoot.test.tsx	<Combobox.Root /> > aria attributes	sets aria-controls to the dialog popup on trigger	open feature: the input inside the popup (a Select with search)
+BU	ComboboxRoot.test.tsx	<Combobox.Root /> > aria attributes	sets aria-controls to the dialog popup on trigger	test base_ui_the_popup_is_a_dialog_the_trigger_controls
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > aria attributes	points aria-controls at a custom popup id on the trigger	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > aria attributes	points aria-controls at a popup id supplied through the render prop	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
 BU	ComboboxRoot.test.tsx	<Combobox.Root />	should handle browser autofill	n/a browser autofill
@@ -417,7 +417,7 @@ BU	ComboboxRoot.test.tsx	<Combobox.Root />	does not mark the field dirty when in
 BU	ComboboxRoot.test.tsx	<Combobox.Root />	should pass autoComplete to the hidden input	n/a browser autofill
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > scroll locking > touch scroll lock	applies scroll lock when a touch-opened popup covers the viewport width	n/a screen covering lists on phones
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > scroll locking > touch scroll lock	does not apply scroll lock when a touch-opened popup is narrower than the viewport	n/a screen covering lists on phones
-BU	ComboboxRoot.test.tsx	<Combobox.Root />	does not open on programmatic input events	open feature: the input inside the popup (a Select with search)
+BU	ComboboxRoot.test.tsx	<Combobox.Root />	does not open on programmatic input events	n/a DOM events
 BU	ComboboxRoot.test.tsx	<Combobox.Root />	opens on paste input events	test base_ui_paste_opens_it_and_filters
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: id	sets the id on the input when it is outside the popup	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: id	sets the id on the trigger when the input is inside the popup	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
@@ -448,7 +448,7 @@ BU	ComboboxRoot.test.tsx	<Combobox.Root /> > initial input value derivation	deri
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > initial input value derivation	defaultInputValue overrides derivation when provided	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > initial input value derivation	inputValue overrides derivation when provided	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > initial input value derivation	multiple mode initial input remains empty	test starts_closed_with_empty_text
-BU	ComboboxRoot.test.tsx	<Combobox.Root /> > initial input value derivation	does not set input value for input-inside-popup pattern	open feature: the input inside the popup (a Select with search)
+BU	ComboboxRoot.test.tsx	<Combobox.Root /> > initial input value derivation	does not set input value for input-inside-popup pattern	test base_ui_it_opens_with_an_empty_field_on_the_first_chosen_option
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > input value synchronization	updates derived input when controlled value changes externally	test caller_changing_the_selection_updates_the_text
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > input value synchronization	does not force-mount the list when controlled value changes externally (strict: %s)	n/a items are keys with labels: no object values, comparers or label callbacks
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > input value synchronization	re-derives input when items array changes	test caller_changing_the_selection_updates_the_text
@@ -465,8 +465,8 @@ BU	ComboboxRoot.test.tsx	<Combobox.Root /> > reopening during the close animatio
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > reopening during the close animation	keeps a keystroke typed into an empty input when items refresh synchronously	n/a the list is not drawn while it closes
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > reopening during the close animation	releases the frozen query when controlled open reopens the popup	n/a cancelled or controlled events: the app owns the selection, not the open state or the text
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > reopening during the close animation	unfreezes filtering when a controlled open ignores the close request (multiple, input outside popup)	n/a cancelled or controlled events: the app owns the selection, not the open state or the text
-BU	ComboboxRoot.test.tsx	<Combobox.Root /> > reopening during the close animation	opens blank when the input only mirrors the selection (single, input inside popup)	open feature: the input inside the popup (a Select with search)
-BU	ComboboxRoot.test.tsx	<Combobox.Root /> > reopening during the close animation	keeps an input value set in the same batch as a controlled reopen (input inside popup)	open feature: the input inside the popup (a Select with search)
+BU	ComboboxRoot.test.tsx	<Combobox.Root /> > reopening during the close animation	opens blank when the input only mirrors the selection (single, input inside popup)	n/a no close animation: the popup is gone at once
+BU	ComboboxRoot.test.tsx	<Combobox.Root /> > reopening during the close animation	keeps an input value set in the same batch as a controlled reopen (input inside popup)	n/a no close animation: the popup is gone at once
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > reopening during the close animation	shows every item when selection reopens the popup	n/a the list is not drawn while it closes
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > reopening during the close animation	highlights the first item when ArrowDown reopens the popup	test zag_keys_in_the_frame_it_opens_count
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > reopening during the close animation	selects the first enabled item after Enter closes and ArrowDown reopens the popup	test zag_keys_in_the_frame_it_opens_count
@@ -488,7 +488,7 @@ BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: multiple	"multiple" clears un
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: multiple	keeps the active item when the post-selection input clear is canceled	n/a cancelled or controlled events: the app owns the selection, not the open state or the text
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: multiple	keeps the filter text when the "item-press" close is canceled (input outside popup)	n/a cancelled or controlled events: the app owns the selection, not the open state or the text
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: multiple	marks the close-path clear as an item press only when an item press closed the popup (input outside popup)	n/a cancelled or controlled events: the app owns the selection, not the open state or the text
-BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: multiple	keeps the filter text when the selection clear is canceled (input inside popup)	open feature: the input inside the popup (a Select with search)
+BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: multiple	keeps the filter text when the selection clear is canceled (input inside popup)	n/a changes are written to the value, not asked for: nothing to cancel
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: multiple	keeps the filter text in an inline list when the selection clear is canceled	n/a no list without its popup here (inline list)
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: multiple	still clears the kept filter text once the popup closes	n/a cancelled or controlled events: the app owns the selection, not the open state or the text
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: multiple	clears the input with the "input-clear" reason and the item click event on pointer selection	test base_ui_choosing_while_filtering_empties_the_input
@@ -496,14 +496,14 @@ BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: multiple	clears the input wit
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: multiple	keeps the filter text when a drag-select release commits the selection	open press on the button, drag to an option and release
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: multiple	clears the pending filter with the "input-clear" reason when reopening interrupts the close animation	n/a the list is not drawn while it closes
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: multiple	releases the frozen query when reopening during the close animation with the input outside the popup	n/a the list is not drawn while it closes
-BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: multiple	does not close popup when filtering with input inside popup in multiple mode	open feature: the input inside the popup (a Select with search)
-BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: multiple	keeps the popup input focused through keyboard selection and restores the last selection	open feature: the input inside the popup (a Select with search)
-BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: multiple	keeps filtered popup content stable while closing with input inside popup	open feature: the input inside the popup (a Select with search)
-BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: multiple	keeps filtered popup content stable when input changes during the close animation	open feature: the input inside the popup (a Select with search)
-BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: multiple	clears the deferred popup input when reopening during close animation	open feature: the input inside the popup (a Select with search)
-BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: multiple	does not emit another clear when controlled input is already empty on interrupted close	open feature: the input inside the popup (a Select with search)
+BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: multiple	does not close popup when filtering with input inside popup in multiple mode	test base_ui_several_choosing_empties_the_search_and_stays
+BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: multiple	keeps the popup input focused through keyboard selection and restores the last selection	test base_ui_several_choosing_empties_the_search_and_stays
+BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: multiple	keeps filtered popup content stable while closing with input inside popup	n/a no close animation: the popup is gone at once
+BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: multiple	keeps filtered popup content stable when input changes during the close animation	n/a no close animation: the popup is gone at once
+BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: multiple	clears the deferred popup input when reopening during close animation	n/a no close animation: the popup is gone at once
+BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: multiple	does not emit another clear when controlled input is already empty on interrupted close	n/a no close animation: the popup is gone at once
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: multiple	"multiple" clears typed input on close when no selection made	test base_ui_a_multiple_search_is_emptied_on_closing
-BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: multiple	does not clear popup input after canceled multiple value changes	open feature: the input inside the popup (a Select with search)
+BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: multiple	does not clear popup input after canceled multiple value changes	n/a changes are written to the value, not asked for: nothing to cancel
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: multiple	"single" clears typed input on close when no selection made (input outside popup)	test blur_puts_back_the_selected_text
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: filter	uses custom filter to narrow results	open a filter of the app's own
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: filter	resets filtered results after selecting when using a custom search stringifier	open a filter of the app's own
@@ -599,9 +599,9 @@ BU	ComboboxRoot.test.tsx	<Combobox.Root /> > Form > serialization for object val
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > Form > serialization for object values	serializes multiple {value,label} objects into multiple hidden inputs	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > Form > serialization for object values	falls back to itemToStringValue when object lacks value	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > Form	triggers native HTML validation on submit	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
-BU	ComboboxRoot.test.tsx	<Combobox.Root /> > Form	focuses trigger and surfaces errors when input is inside popup	open feature: the input inside the popup (a Select with search)
+BU	ComboboxRoot.test.tsx	<Combobox.Root /> > Form	focuses trigger and surfaces errors when input is inside popup	n/a forms aren't Bisque's
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > Form	submits when input renders a field-aware input	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
-BU	ComboboxRoot.test.tsx	<Combobox.Root /> > Form	submits when input inside popup renders a field-aware input	open feature: the input inside the popup (a Select with search)
+BU	ComboboxRoot.test.tsx	<Combobox.Root /> > Form	submits when input inside popup renders a field-aware input	n/a forms aren't Bisque's
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > Form	clears external errors on change	n/a HTML forms: the app checks the value and passes `invalid`
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > Form	submits on Enter when no item is highlighted (does not prevent)	test ariakit_enter_without_a_highlight_closes_and_chooses_nothing
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > Form	prevents submit on Enter when an item is highlighted	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
@@ -643,7 +643,7 @@ BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: isItemEqualToValue	properly d
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: isItemEqualToValue	passes item as the first comparator argument in multiple mode	n/a items are keys with labels: no object values, comparers or label callbacks
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: isItemEqualToValue	does not call comparator with null when clearing the value	n/a items are keys with labels: no object values, comparers or label callbacks
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: isItemEqualToValue	does not call comparator with undefined when items load asynchronously after opening	n/a items are keys with labels: no object values, comparers or label callbacks
-BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: isItemEqualToValue	keeps showing items after selecting in controlled input-inside-popup async load flow	open feature: the input inside the popup (a Select with search)
+BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: isItemEqualToValue	keeps showing items after selecting in controlled input-inside-popup async load flow	open feature: the app gives the options for a search
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: highlightItemOnHover	highlights an item on mouse move by default	test zag_a_resting_pointer_does_not_take_the_highlight
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: highlightItemOnHover	does not highlight items from mouse movement when disabled	n/a no switch for highlighting on hover
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: loopFocus	loops focus from last to first item with ArrowDown by default	test arrows_wrap_when_asked
@@ -696,7 +696,7 @@ BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > prop: disabled	ignores native
 BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > prop: disabled	should prioritize local disabled over root disabled	n/a one combobox has one disabled state
 BU	ComboboxTrigger.test.tsx	<Combobox.Trigger />	validates the $name value when blurred	n/a HTML forms: the app checks the value and passes `invalid`
 BU	ComboboxTrigger.test.tsx	<Combobox.Trigger />	ignores a pending mouseup after the trigger unmounts	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
-BU	ComboboxTrigger.test.tsx	<Combobox.Trigger />	does not select when closed typeahead matches a sparse label without a value	open feature: the input inside the popup (a Select with search)
+BU	ComboboxTrigger.test.tsx	<Combobox.Trigger />	does not select when closed typeahead matches a sparse label without a value	n/a every option has a label
 BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > prop: readOnly	applies the data-readonly style hook only when readOnly	test base_ui_read_only_opens_and_changes_nothing
 BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > prop: readOnly	opens the popup when readOnly	test base_ui_read_only_opens_and_changes_nothing
 BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > prop: readOnly	opens on $name when readOnly	test base_ui_read_only_opens_and_changes_nothing
@@ -710,30 +710,30 @@ BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > interaction behavior	does not
 BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > interaction behavior	fires with reason trigger-press when Trigger is clicked	test trigger_opens_the_full_list_and_focuses_the_input
 BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > interaction behavior	keeps focus on the input after a screen reader press	test a_click_a_tap_and_a_screen_reader_toggle_and_focus_stays_in_the_input
 BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > drag selection	commits selection when the input is outside the popup	open press on the button, drag to an option and release
-BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > drag selection	commits selection when the input is inside the popup and the pointer is released over an item	open feature: the input inside the popup (a Select with search)
+BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > drag selection	commits selection when the input is inside the popup and the pointer is released over an item	test base_ui_press_drag_and_release_on_an_option_chooses_it
 BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > drag selection	does not double-commit when a non-primary touch lands on another item	open press on the button, drag to an option and release
 BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > drag selection	commits a later drag-select onto an item whose earlier pointerdown never released	open press on the button, drag to an option and release
 BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > drag selection	does not commit selection if the pointer never hovers the item	open press on the button, drag to an option and release
 BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > cancel-open	closes the popup when mouseup occurs outside the trigger bounds	open press on the button, drag to an option and release
 BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > cancel-open	keeps the popup open when mouseup remains near the trigger bounds	open press on the button, drag to an option and release
 BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > cancel-open	closes the popup when the release is more than 5px outside the trigger bounds	open press on the button, drag to an option and release
-BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > aria attributes	sets aria-required attribute when required (input inside popup)	open feature: the input inside the popup (a Select with search)
+BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > aria attributes	sets aria-required attribute when required (input inside popup)	open sort with Select: required
 BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > aria attributes	does not set aria-required attribute when the input is outside the popup	test base_ui_states_are_said
 BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > aria attributes	sets aria-readonly attribute when readOnly (input inside popup)	test base_ui_read_only_opens_and_changes_nothing
 BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > aria attributes	does not set aria-readonly attribute when the input is outside the popup	test base_ui_read_only_opens_and_changes_nothing
 BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > aria attributes	sets all aria attributes on the input when closed	test exposes_a_named_collapsed_editable_combobox
 BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > aria attributes	sets all aria attributes on the trigger when open	test trigger_opens_the_full_list_and_focuses_the_input
-BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > typeahead	selects item when typing on focused trigger (input inside popup)	open feature: the input inside the popup (a Select with search)
-BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > typeahead	selects item when typing after the popup has been opened and closed (items prop, strict: %s)	open feature: the input inside the popup (a Select with search)
-BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > typeahead	cycles to the next matching item when typing after open/close (no items prop, keepMounted %s)	open feature: the input inside the popup (a Select with search)
-BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > typeahead	cycles from the selected item after reordering items while closed (no items prop)	open feature: the input inside the popup (a Select with search)
-BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > typeahead	only matches mounted indexed item labels when typing on the focused trigger	open feature: the input inside the popup (a Select with search)
+BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > typeahead	selects item when typing on focused trigger (input inside popup)	test base_ui_typing_on_the_closed_trigger_chooses
+BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > typeahead	selects item when typing after the popup has been opened and closed (items prop, strict: %s)	test base_ui_typing_on_the_closed_trigger_chooses
+BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > typeahead	cycles to the next matching item when typing after open/close (no items prop, keepMounted %s)	open sort with Select
+BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > typeahead	cycles from the selected item after reordering items while closed (no items prop)	open sort with Select
+BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > typeahead	only matches mounted indexed item labels when typing on the focused trigger	n/a mounting
 BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > data state attributes	sets data-popup-side to the current popup side	open the look gets no side and no "nothing matches" flag
 BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > data state attributes	toggles data-list-empty when the filtered list is empty	open the look gets no side and no "nothing matches" flag
-BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > data state attributes	has data-placeholder when no value is selected	open feature: the input inside the popup (a Select with search)
-BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > data state attributes	does not have data-placeholder when value is selected	open feature: the input inside the popup (a Select with search)
-BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > data state attributes	has data-placeholder when multiple mode has empty array	open feature: the input inside the popup (a Select with search)
-BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > data state attributes	does not have data-placeholder when multiple mode has a default value	open feature: the input inside the popup (a Select with search)
+BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > data state attributes	has data-placeholder when no value is selected	test react_aria_the_placeholder_shows_until_something_is_chosen
+BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > data state attributes	does not have data-placeholder when value is selected	test react_aria_the_placeholder_shows_until_something_is_chosen
+BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > data state attributes	has data-placeholder when multiple mode has empty array	open sort with Select
+BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > data state attributes	does not have data-placeholder when multiple mode has a default value	open sort with Select
 BU	handleInputPress.test.ts	handleInputPress	handles an event whose target is not an Element	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
 BU	parts.test.ts	Combobox part utilities	returns no index after removing the only chip	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
 BU	parts.test.ts	Combobox part utilities	does nothing when the highlighted item is not rendered	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes

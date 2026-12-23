@@ -63,7 +63,7 @@ pub enum Room {
     Cell,
 }
 
-pub const ALL: [&str; 32] = [
+pub const ALL: [&str; 33] = [
     "button",
     "toggle",
     "link",
@@ -87,6 +87,7 @@ pub const ALL: [&str; 32] = [
     "tree rows",
     "grid",
     "select",
+    "select search",
     "combobox",
     "combobox several",
     "combobox clearable",
@@ -200,6 +201,10 @@ pub fn draw(ui: &mut egui::Ui, v: &mut V) {
             |ui, _| f(ui, "Select"),
             |ui, i, _| f(ui, &i.label),
         )),
+        "select search" => {
+            let select = Select::single("Select", &lots, &mut v.one).placeholder("None").rows(24.0, 120.0);
+            drop(select.search(|ui, edit| ui.add(edit)).show(ui, |ui, _| f(ui, "Select"), |ui, i, _| f(ui, &i.label)));
+        }
         "combobox" => drop(Combobox::new("Combo", lots.items(), &mut v.one).show(ui, &mut Wireframe)),
         "combobox several" => drop(Combobox::multiple("Combo", &lots, &mut v.many).show(ui, &mut Wireframe)),
         "combobox clearable" => {

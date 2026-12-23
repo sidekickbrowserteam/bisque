@@ -110,6 +110,9 @@ One Tab stop: the list. It enters on the selected option (single selection), els
 | Open: Escape | Close, choosing nothing. |
 | Open, multiple: Shift+arrows, Shift+Space, Ctrl+A | As Listbox. |
 | AT actions | Click, Expand, Collapse on the trigger; Click, Focus on options. |
+| With a search field: typing, Left, Right, Home, End, Backspace, Ctrl+A, Space | The field's. The first match is current; without a search the chosen option. |
+| With a search field: Up, Down, Page Up / Down, Enter, Alt+Up, Tab | The list's, as above. Choosing one of several empties the search. |
+| With a search field: Escape | Close, dropping the search. During an IME composition all keys are the IME's. |
 
 ### Combobox ✅
 | Key | Behavior |

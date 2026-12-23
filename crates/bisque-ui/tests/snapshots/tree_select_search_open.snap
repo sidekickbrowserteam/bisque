@@ -1,0 +1,24 @@
+Button "Before"
+  Label value="Before"
+ComboBox "Fruit" value="Banana" [expanded]
+  Label value="Banana"
+Button "After"
+  Label value="After"
+Dialog "Fruit"
+  SearchInput "Search" active="Banana"
+    TextRun
+  ListBox "Fruit"
+    ListBoxOption "Apple" (1 of 6)
+      Label value="Apple"
+    ListBoxOption "Banana" [focused] [selected] (2 of 6)
+      Label value="Banana"
+    ListBoxOption "Blueberry" [disabled] (3 of 6)
+      Label value="Blueberry" [disabled]
+    ListBoxOption "Cherry" (4 of 6)
+      Label value="Cherry"
+    ListBoxOption "Crème" (5 of 6)
+      Label value="Crème"
+    ListBoxOption "Kiwi" (6 of 6)
+      Label value="Kiwi"
+Status [live]
+Alert [live]

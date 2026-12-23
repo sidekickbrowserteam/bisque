@@ -474,18 +474,21 @@ impl Gallery {
 
         let mut nav = None;
         egui::Panel::left("bisque-gallery-nav").default_size(210.0).frame(side).show(ui, |ui| {
-            ui.label(RichText::new("COMPONENTS").small().weak());
-            ui.add_space(2.0);
-            let out = Tabs::new("Components", &mut self.page).orientation(Orientation::Vertical).show(ui, |list, ui| {
-                ui.vertical(|ui| {
-                    for p in Page::ALL {
-                        list.tab(ui, p, p.title(), false, |ui, st| nav_look(ui, st, p.title()));
-                    }
+            // There are more pages than fit in a low window.
+            egui::ScrollArea::vertical().show(ui, |ui| {
+                ui.label(RichText::new("COMPONENTS").small().weak());
+                ui.add_space(2.0);
+                let out = Tabs::new("Components", &mut self.page).orientation(Orientation::Vertical).show(ui, |list, ui| {
+                    ui.vertical(|ui| {
+                        for p in Page::ALL {
+                            list.tab(ui, p, p.title(), false, |ui, st| nav_look(ui, st, p.title()));
+                        }
+                    });
                 });
+                ui.add_space(12.0);
+                ui.label(RichText::new("Arrows move between pages; Tab goes to the page.").weak().small());
+                nav = Some(out);
             });
-            ui.add_space(12.0);
-            ui.label(RichText::new("Arrows move between pages; Tab goes to the page.").weak().small());
-            nav = Some(out);
         });
 
         let mut log = Vec::new();
@@ -1678,6 +1681,17 @@ impl Gallery {
                 if s.show(ui, select_button, option_row).changed.is_some() {
                     let n = toppings.keys_in_order(food, &bisque_ui::core::SelectionConfig::MULTIPLE).count();
                     log.push(format!("Lunch: {n} selected"));
+                }
+            });
+            card(ui, "With a search", "Type to narrow the list; the arrows, Enter and Tab stay the list's.", |ui| {
+                let s = Select::single("Searched line", rows, line).rows(28.0, 240.0).frame(popup);
+                let s = s.search(|ui, edit| {
+                    let r = ui.add(edit.hint_text("Find a row").margin(Margin::symmetric(8, 6)));
+                    ui.add_space(4.0);
+                    r
+                });
+                if s.show(ui, select_button, option_row).changed.is_some() {
+                    log.push(format!("Searched line: {}", text(rows, line)));
                 }
             });
             card(ui, "Ten thousand options", "Opens on the chosen one.", |ui| {

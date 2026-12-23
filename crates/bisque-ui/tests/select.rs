@@ -570,6 +570,16 @@ fn the_popup_is_as_wide_as_the_trigger_and_fits_the_window() {
     assert!(l.bottom() <= t.top(), "more room above: {l:?} {t:?}");
     let screen = u.ctx.content_rect();
     assert!(screen.contains_rect(l), "{l:?} in {screen:?}");
+    // Just under a full list of room: it gets lower, and isn't put beside the trigger.
+    for height in [120.0, 160.0, 200.0] {
+        let h = Harness::builder().with_size(egui::vec2(500.0, height)).build_ui_state(scene, S { items: numbered(100), ..S::default() });
+        bisque_ui::install(&h.ctx);
+        let mut u = User::new(h);
+        u.tab_to("Fruit");
+        u.key(Key::Enter);
+        let (t, l) = (trigger(&u), u.get_by_role(Role::ListBox).rect());
+        assert!(l.top() >= t.bottom() && (l.left() - t.left()).abs() < 1.0, "{height}: {l:?} {t:?}");
+    }
     // Hardly any room on either side: it shrinks, and still scrolls to the end.
     let h = Harness::builder().with_size(egui::vec2(300.0, 150.0)).build_ui_state(scene, S { items: numbered(100), top: 20.0, ..S::default() });
     bisque_ui::install(&h.ctx);

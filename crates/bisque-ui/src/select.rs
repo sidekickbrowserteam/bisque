@@ -11,18 +11,23 @@
 //! - **Multiple**: the list stays open.
 //! - **Mouse**: opens on the way down, so press, drag to an option and release chooses it; released
 //!   anywhere else it closes, on the trigger it stays open.
+//! - **[`Select::search`]** puts a field above the list that holds the focus: typing leaves only the
+//!   options that match, the first of them current; the arrows, Enter and Tab stay the list's.
 //! - The popup is at least as wide as the trigger and only as high as there is room for.
 
 use std::hash::Hash;
+use std::sync::Arc;
 
+use bisque_core::collection::{contains_words, Filter};
 use bisque_core::layer::DismissReason;
 use bisque_core::listbox::Entry;
+use bisque_core::locale::Message;
 use bisque_core::position::Placement;
 use bisque_core::press::PressConfig;
 use bisque_core::typeahead::Typeahead;
 use bisque_core::{Collection, Item, PointerType, Selection, SelectionConfig};
 use egui::accesskit::{self, Role};
-use egui::{Context, Event, Frame, Id, Key, Response, Ui};
+use egui::{Context, Event, EventFilter, Frame, Id, Key, Response, TextEdit, Ui};
 
 use crate::listbox::{Heading, InPopup, ListBox, ListOptionState};
 use crate::Overlay;
@@ -68,6 +73,12 @@ enum Value<'a, K: Eq + Hash> {
     Multiple(&'a mut Selection<K>),
 }
 
+/// Lays out the search field, and returns its response.
+type Search<'a> = Box<dyn FnOnce(&mut Ui, TextEdit<'_>) -> Response + 'a>;
+
+/// Shows that no option matches.
+type NoMatch<'a> = Box<dyn FnOnce(&mut Ui, &str) + 'a>;
+
 /// A headless select. See the module docs.
 pub struct Select<'a, K: Eq + Hash> {
     label: String,
@@ -84,6 +95,9 @@ pub struct Select<'a, K: Eq + Hash> {
     max_height: f32,
     frame: Frame,
     heading: Option<Heading<'a>>,
+    search: Option<Search<'a>>,
+    no_match: Option<NoMatch<'a>>,
+    filter: Option<Filter<'a>>,
 }
 
 #[derive(Clone)]
@@ -96,6 +110,31 @@ struct Mem<K> {
     /// The list's current option last frame (Tab chooses it).
     active: Option<K>,
     frame: u64,
+    find: Find<K>,
+}
+
+/// The search field's part.
+#[derive(Clone)]
+struct Find<K> {
+    query: String,
+    /// The options that match it, last frame.
+    found: Option<Arc<Collection<K>>>,
+    composing: bool,
+    /// Keys that came after one of the list's in the same frame: they act on what it did.
+    later: Vec<Event>,
+    /// Bring the current option into view: the whole list is back.
+    reveal: bool,
+    /// The highest the popup was, and whether it is above the trigger.
+    height: f32,
+    above: bool,
+    /// A finger opened it: no on-screen keyboard until the field is tapped or a key is pressed.
+    touch: bool,
+}
+
+impl<K> Default for Find<K> {
+    fn default() -> Self {
+        Self { query: String::new(), found: None, composing: false, later: Vec::new(), reveal: false, height: 0.0, above: false, touch: false }
+    }
 }
 
 impl<'a, K> Select<'a, K>
@@ -118,6 +157,9 @@ where
             max_height: 300.0,
             frame: Frame::NONE,
             heading: None,
+            search: None,
+            no_match: None,
+            filter: None,
         }
     }
 
@@ -187,10 +229,53 @@ where
         self
     }
 
+    /// Put a search field above the options (Base UI's Combobox with its input in the popup). Lay
+    /// it out with `field`, which gets a [`TextEdit`] to add: give it your hint, frame and font,
+    /// and put what you like around it.
+    ///
+    /// ```ignore
+    /// Select::single("Country", &countries, &mut country).search(|ui, edit| ui.add(edit.hint_text("Find")))
+    /// ```
+    pub fn search(mut self, field: impl FnOnce(&mut Ui, TextEdit<'_>) -> Response + 'a) -> Self {
+        self.search = Some(Box::new(field));
+        self
+    }
+
+    /// What shows when no option matches the search (default: the locale's "No results.", weak).
+    pub fn no_match(mut self, show: impl FnOnce(&mut Ui, &str) + 'a) -> Self {
+        self.no_match = Some(Box::new(show));
+        self
+    }
+
+    /// Replace the filter of the search (default: every typed word appears in the label, ignoring
+    /// case and accents).
+    pub fn filter(mut self, filter: Filter<'a>) -> Self {
+        self.filter = Some(filter);
+        self
+    }
+
     /// Show the trigger with `trigger` and, while open, each option in view with `option` (call
     /// every frame).
     pub fn show(self, ui: &mut Ui, trigger: impl FnOnce(&mut Ui, &SelectState), option: impl FnMut(&mut Ui, &Item<K>, &ListOptionState)) -> SelectOutput {
-        let Select { label, items, mut value, placeholder, disabled, keep_open, wrap, placement, gap, width, row_height, max_height, frame, heading } = self;
+        let Select {
+            label,
+            items,
+            mut value,
+            placeholder,
+            disabled,
+            keep_open,
+            wrap,
+            placement,
+            gap,
+            width,
+            row_height,
+            max_height,
+            frame,
+            heading,
+            search,
+            no_match,
+            filter,
+        } = self;
         let ctx = ui.ctx().clone();
         let id = crate::control::stable_id(ui, ("bisque::select", &label));
         let mem_id = id.with("memory");
@@ -262,6 +347,7 @@ where
                 if let Some(how) = how {
                     open = !open;
                     m.entry = Some(Entry::SelectedOrFirst);
+                    m.find.touch = how == PointerType::Touch;
                     if how == PointerType::Keyboard {
                         take_opening_key(&ctx);
                     }
@@ -275,16 +361,22 @@ where
 
         let popup_width = (width.unwrap_or(response.rect.width()) - frame.total_margin().sum().x).max(row_height);
         let screen = crate::position::from_core(crate::position::boundary(&ctx));
-        let room = (screen.bottom() - response.rect.bottom()).max(response.rect.top() - screen.top()) - gap - frame.total_margin().sum().y;
-        let max_height = max_height.min(room).max(row_height);
+        let searches = search.is_some();
+        let field_id = id.with("search");
+        let room = (screen.bottom() - response.rect.bottom()).max(response.rect.top() - screen.top())
+            - gap
+            - bisque_core::position::POPUP_PADDING
+            - frame.total_margin().sum().y;
         // Focus "home": on the trigger, or nowhere (a click on the trigger drops it).
         let home = ctx.memory(|mm| mm.focused()).is_none_or(|f| f == id);
-        let in_popup = InPopup { entry: m.entry, home, armed: m.armed };
+        let mut in_popup = InPopup { entry: m.entry, home: home && !searches, armed: m.armed, field: searches.then_some(field_id), reveal: false };
+        let find = &mut m.find;
         let mut laid_out = false;
         // The popup's list is no item of a toolbar the trigger is in.
         crate::rove::suspend(&ctx);
-        let out = Overlay::popover(id.with("popup"), &mut open)
-            .role(Role::GenericContainer)
+        let popup = Overlay::popover(id.with("popup"), &mut open);
+        let popup = if searches { popup.label(label.as_str()) } else { popup.role(Role::GenericContainer) };
+        let out = popup
             .focus(bisque_core::focus_scope::FocusScopeConfig { auto_focus: false, ..bisque_core::focus_scope::FocusScopeConfig::POPUP })
             .trigger(&response)
             .final_focus(id)
@@ -297,25 +389,88 @@ where
                 frame
                     .show(ui, |ui| {
                         ui.set_width(popup_width);
+                        let top = ui.cursor().top();
+                        // Above the trigger the field would move with every option that goes.
+                        if find.above {
+                            ui.set_min_height(find.height);
+                        }
+                        let mut used = 0.0;
+                        let found;
+                        let whole = items;
+                        let mut items = items;
+                        if let Some(field) = search {
+                            if search_field(ui, field_id, find, home, field) {
+                                // The best match, or without a search where it opened.
+                                in_popup.entry = Some(if find.query.is_empty() { Entry::SelectedOrFirst } else { Entry::First });
+                            }
+                            used = ui.cursor().top() - top;
+                            in_popup.reveal = std::mem::take(&mut find.reveal);
+                            if !find.query.is_empty() {
+                                let filter: Filter<'_> = filter.unwrap_or(&contains_words);
+                                found = items.filter(|i| filter(&i.label, &find.query), find.found.take());
+                                find.found = Some(found.clone());
+                                items = &found;
+                            }
+                            if in_popup.entry.is_some() && was_open {
+                                let said = Message::OptionCount(items.len()).text(crate::locale(ui.ctx()).text());
+                                crate::host::announce(ui.ctx(), said, bisque_core::announce::Politeness::Polite);
+                            }
+                            if items.is_empty() {
+                                let text = crate::locale(ui.ctx()).text().no_results().into_owned();
+                                ui.scope(|ui| {
+                                    ui.set_min_height(row_height);
+                                    match no_match {
+                                        Some(show) => show(ui, &text),
+                                        None => drop(ui.weak(&text)),
+                                    }
+                                });
+                                find.height = find.height.max(ui.min_rect().height());
+                                return None;
+                            }
+                        }
+                        // The list gets what the field leaves of the room.
+                        let max_height = max_height.min(room - used).max(row_height);
+                        // Chosen options the search hides stay chosen.
+                        let mut all = Selection::new();
                         let mut list = match &mut value {
                             Value::Single(v) => ListBox::single(label.as_str(), items, v).disallow_empty(true),
+                            Value::Multiple(s) if s.is_all() && !find.query.is_empty() => {
+                                all = Selection::from_keys(s.keys_in_order(whole, &SelectionConfig::MULTIPLE).cloned());
+                                ListBox::multiple(label.as_str(), items, &mut all)
+                            }
                             Value::Multiple(s) => ListBox::multiple(label.as_str(), items, s),
                         };
                         if let Some(h) = heading {
                             list = list.heading(h);
                         }
-                        Some(list.wrap(wrap).in_popup(in_popup).show_rows(ui, row_height, max_height, option))
+                        let list = list.wrap(wrap).in_popup(in_popup).show_rows(ui, row_height, max_height, option);
+                        if let Value::Multiple(s) = &mut value {
+                            if s.is_all() && list.changed.is_some() && !find.query.is_empty() {
+                                **s = all;
+                            }
+                        }
+                        find.height = find.height.max(ui.min_rect().height());
+                        Some(list)
                     })
                     .inner
             });
         crate::rove::resume(&ctx);
 
+        if let Some(rect) = out.rect.filter(|_| searches) {
+            m.find.above = rect.center().y < response.rect.center().y;
+        }
         let mut list_id = None;
+        m.active = None;
         if let Some(list) = out.inner.flatten() {
             m.entry = None;
             m.active = list.active;
             list_id = laid_out.then_some(list.response.id);
             changed = list.changed.or(changed);
+            if list.changed.is_some() && !m.find.query.is_empty() {
+                // On to the next one: the whole list is back, at the option just chosen.
+                m.find.query.clear();
+                m.find.reveal = true;
+            }
             if list.pressed.is_some() && !keep_open.unwrap_or(!single) {
                 open = false;
             }
@@ -332,6 +487,7 @@ where
             m.armed = false;
             m.entry = None;
             m.active = None;
+            m.find = Find::default();
         }
         if open != was_open || changed.is_some() {
             ctx.request_repaint();
@@ -345,13 +501,17 @@ where
             } else if !placeholder.is_empty() {
                 n.set_placeholder(placeholder.as_str());
             }
-            n.set_has_popup(accesskit::HasPopup::Listbox);
+            n.set_has_popup(if searches { accesskit::HasPopup::Dialog } else { accesskit::HasPopup::Listbox });
             // Offered with no options too, as Click is: a node with an expanded state must.
             crate::write_expanded(n, open, enabled);
-            if let Some(list) = list_id.filter(|_| open) {
-                n.push_controlled(list.accesskit_id());
+            let popup = if searches { out.node_id } else { list_id };
+            if let Some(popup) = popup.filter(|_| open) {
+                n.push_controlled(popup.accesskit_id());
             }
         });
+        if let Some(list) = list_id.filter(|_| searches && open) {
+            crate::a11y(&ctx, field_id, |n| n.push_controlled(list.accesskit_id()));
+        }
         m.open = open;
         ctx.data_mut(|d| d.insert_temp(mem_id, m));
         SelectOutput { response, changed, open, dismissed: out.dismissed }
@@ -360,8 +520,15 @@ where
 
 fn load<K: Clone + Send + Sync + 'static>(ctx: &Context, id: Id) -> Mem<K> {
     let frame = ctx.cumulative_frame_nr();
-    let mut m =
-        ctx.data(|d| d.get_temp::<Mem<K>>(id)).unwrap_or(Mem { open: false, entry: None, armed: false, typeahead: Typeahead::default(), active: None, frame });
+    let mut m = ctx.data(|d| d.get_temp::<Mem<K>>(id)).unwrap_or(Mem {
+        open: false,
+        entry: None,
+        armed: false,
+        typeahead: Typeahead::default(),
+        active: None,
+        frame,
+        find: Find::default(),
+    });
     if m.frame + 1 < frame {
         // Not shown last frame: whatever it is in went away, and the list with it.
         m.open = false;
@@ -370,6 +537,91 @@ fn load<K: Clone + Send + Sync + 'static>(ctx: &Context, id: Id) -> Mem<K> {
     }
     m.frame = frame;
     m
+}
+
+/// The search field: returns whether its text changed. The keys the list uses are taken before the
+/// field sees them and put back for the list.
+fn search_field<K>(ui: &mut Ui, id: Id, find: &mut Find<K>, home: bool, field: Search<'_>) -> bool {
+    let Find { query, composing, later, touch, .. } = find;
+    let ctx = ui.ctx().clone();
+    let focused = ctx.memory(|m| m.has_focus(id));
+    if !later.is_empty() {
+        let first = std::mem::take(later);
+        ctx.input_mut(|i| drop(i.events.splice(0..0, first)));
+    }
+    let busy = crate::composing(&ctx, composing);
+    let typed = |e: &Event| matches!(e, Event::Key { pressed: true, .. } | Event::Text(_) | Event::Paste(_) | Event::Ime(_));
+    let passes = |e: &Event| matches!(e, Event::Key { key: Key::Escape | Key::Tab, .. });
+    if busy {
+        // They choose among the candidates, and would move the caret out of the composition.
+        ctx.input_mut(|i| i.events.retain(|e| !matches!(e, Event::Key { pressed: true, .. })));
+    }
+    let mut keys = Vec::new();
+    if (focused && !busy) || (home && !focused) {
+        ctx.input_mut(|i| {
+            i.events.retain(|e| {
+                if !typed(e) || passes(e) {
+                    return true;
+                }
+                if !focused || (!keys.is_empty() && !is_list_key(e)) || !later.is_empty() {
+                    // Without focus yet, or after a key of the list: next frame.
+                    later.push(e.clone());
+                    return false;
+                }
+                if is_list_key(e) {
+                    keys.push(e.clone());
+                    return false;
+                }
+                true
+            });
+        });
+    }
+    let before = query.clone();
+    let edit = TextEdit::singleline(query).id(id).return_key(None::<egui::KeyboardShortcut>).desired_width(f32::INFINITY).event_filter(EventFilter {
+        horizontal_arrows: true,
+        vertical_arrows: true,
+        escape: true,
+        ..Default::default()
+    });
+    let response = field(ui, edit);
+    if home && !focused && ui.is_visible() && (!*touch || !later.is_empty()) {
+        ctx.memory_mut(|m| m.request_focus(id));
+    }
+    let name = crate::locale(&ctx).text().search().into_owned();
+    crate::a11y(&ctx, id, |n| {
+        n.set_role(Role::SearchInput);
+        n.set_label(name);
+        n.set_auto_complete(accesskit::AutoComplete::List);
+        n.set_bounds(crate::bounds(response.rect));
+    });
+    // What the field used isn't the list's too.
+    if focused {
+        ctx.input_mut(|i| {
+            i.events.retain(|e| {
+                !matches!(e, Event::Text(_))
+                    && !matches!(e, Event::Key { key, pressed: true, modifiers, .. } if LIST_KEYS.contains(key) && (*key != Key::A || modifiers.command))
+            });
+            i.events.extend(keys);
+        });
+    }
+    if !later.is_empty() {
+        ctx.request_repaint();
+    }
+    *query != before
+}
+
+/// Keys the list acts on when it has the focus itself.
+const LIST_KEYS: [Key; 9] = [Key::ArrowDown, Key::ArrowUp, Key::PageDown, Key::PageUp, Key::Enter, Key::Home, Key::End, Key::Space, Key::A];
+
+/// Is this key the list's, though the search field has the focus?
+fn is_list_key(e: &Event) -> bool {
+    let Event::Key { key, pressed: true, modifiers: m, .. } = e else { return false };
+    let plain = !(m.ctrl || m.command || m.shift);
+    match key {
+        Key::ArrowUp => plain,
+        Key::ArrowDown | Key::PageDown | Key::PageUp | Key::Enter => plain && !m.alt,
+        _ => false,
+    }
 }
 
 fn tab_pressed(ctx: &Context) -> bool {

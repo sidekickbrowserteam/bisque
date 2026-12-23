@@ -344,6 +344,11 @@ pub trait Strings: Send + Sync + 'static {
         Cow::Borrowed("Clear")
     }
 
+    /// The accessible name of the field that searches the options of a select.
+    fn search(&self) -> Cow<'_, str> {
+        Cow::Borrowed("Search")
+    }
+
     /// The accessible name of the toast region (Base UI, React Aria).
     fn notifications(&self) -> Cow<'_, str> {
         Cow::Borrowed("Notifications")

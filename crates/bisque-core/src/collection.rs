@@ -8,6 +8,7 @@ use crate::typeahead::folded;
 use std::collections::HashMap;
 use std::hash::Hash;
 use std::ops::Range;
+use std::sync::Arc;
 
 /// One item of a collection: a stable key, the text that names it, and whether it can be chosen.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -91,6 +92,22 @@ impl<K: Clone + Eq + Hash> Collection<K> {
         Self { items, sections, index }
     }
 
+    /// The items `keep` keeps, in their sections; a section without any goes. `last`, the answer
+    /// of the last frame, comes back if it still holds: that saves indexing the keys again.
+    pub fn filter(&self, mut keep: impl FnMut(&Item<K>) -> bool, last: Option<Arc<Self>>) -> Arc<Self> {
+        let kept: Vec<usize> = (0..self.items.len()).filter(|&i| keep(&self.items[i])).collect();
+        let at = |i: usize| kept.partition_point(|&k| k < i);
+        let sections = self.sections.iter().map(|s| Section { title: s.title.clone(), range: at(s.range.start)..at(s.range.end) });
+        let sections: Vec<Section> = sections.filter(|s| !s.range.is_empty()).collect();
+        let holds = |last: &Arc<Self>| {
+            last.items.len() == kept.len() && last.sections == sections && kept.iter().zip(&last.items).all(|(&i, item)| self.items[i] == *item)
+        };
+        match last.filter(holds) {
+            Some(last) => last,
+            None => Arc::new(Self::build(kept.iter().map(|&i| self.items[i].clone()).collect(), sections)),
+        }
+    }
+
     /// Number of items.
     pub fn len(&self) -> usize {
         self.items.len()
@@ -165,6 +182,26 @@ pub fn contains_words(label: &str, query: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn filtering_keeps_sections_with_items_and_the_last_answer_while_it_holds() {
+        let of = |r: Range<usize>| r.map(|i| Item::new(i, format!("Item {i}"))).collect::<Vec<_>>();
+        let all = Collection::with_sections([("A".to_owned(), of(0..3)), ("B".to_owned(), of(3..5)), ("C".to_owned(), of(5..8))]);
+        let some = all.filter(|i| i.key < 2 || i.key == 6, None);
+        assert_eq!(some.items().iter().map(|i| i.key).collect::<Vec<_>>(), [0, 1, 6]);
+        assert_eq!(some.sections(), [Section { title: "A".into(), range: 0..2 }, Section { title: "C".into(), range: 2..3 }]);
+        assert_eq!(some.index_of(&6), Some(2));
+        let again = all.filter(|i| i.key < 2 || i.key == 6, Some(some.clone()));
+        assert!(Arc::ptr_eq(&some, &again));
+        // Another item, another text, or another section: not the same answer.
+        assert_eq!(all.filter(|i| i.key < 2 || i.key == 7, Some(some.clone())).index_of(&7), Some(2));
+        let renamed = Collection::with_sections([("A".to_owned(), of(0..3)), ("B".to_owned(), of(3..5)), ("D".to_owned(), of(5..8))]);
+        assert_eq!(renamed.filter(|i| i.key < 2 || i.key == 6, Some(some.clone())).sections()[1].title, "D");
+        let mut items = of(0..8);
+        items[1].disabled = true;
+        assert!(Collection::new(items).filter(|i| i.key < 2 || i.key == 6, Some(some)).is_disabled(1));
+        assert!(all.filter(|_| false, None).is_empty());
+    }
 
     #[test]
     fn keys_index_and_sections() {

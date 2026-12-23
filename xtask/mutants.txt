@@ -3446,9 +3446,9 @@ n.set_placeholder(placeholder.as_str());
 ### select: the popup ignores the room there is
 file: crates/bisque-ui/src/select.rs
 --- old
-let max_height = max_height.min(room).max(row_height);
+max_height.min(room - used).max(row_height)
 --- new
-let _ = room; let max_height = max_height.max(row_height);
+max_height.max(row_height)
 
 ### select: the popup is as wide as its text
 file: crates/bisque-ui/src/select.rs
@@ -5711,3 +5711,146 @@ file: crates/bisque-ui/src/combobox.rs
 n.set_invalid(accesskit::Invalid::True);
 --- new
 
+## group: select-search
+## about: a search field in a Select's popup; lists that grow while they are scrolled (docs/changes/0044)
+## tests: -p bisque-core -p bisque-ui --lib --test select_search --test grow --test select
+
+### select search: the search is kept for the next time
+file: crates/bisque-ui/src/select.rs
+--- old
+m.find = Find::default();
+--- new
+
+
+### select search: choosing one of several keeps the search
+file: crates/bisque-ui/src/select.rs
+--- old
+m.find.query.clear();
+--- new
+
+
+### select search: the chosen option isn't brought back into view
+file: crates/bisque-ui/src/select.rs
+--- old
+m.find.reveal = true;
+--- new
+
+
+### select search: the current option stays when the text changes
+file: crates/bisque-ui/src/select.rs
+--- old
+in_popup.entry = Some(if find.query.is_empty() { Entry::SelectedOrFirst } else { Entry::First });
+--- new
+let _ = Entry::First;
+
+### select search: deleting the search goes to the first option
+file: crates/bisque-ui/src/select.rs
+--- old
+if find.query.is_empty() { Entry::SelectedOrFirst } else { Entry::First }
+--- new
+Entry::First
+
+### select search: the number of matches isn't said
+file: crates/bisque-ui/src/select.rs
+--- old
+if in_popup.entry.is_some() && was_open {
+--- new
+if false {
+
+### select search: select all forgets hidden options
+file: crates/bisque-ui/src/select.rs
+--- old
+Value::Multiple(s) if s.is_all() && !find.query.is_empty() =>
+--- new
+Value::Multiple(s) if false && s.is_all() =>
+
+### select search: a finger brings up the keyboard
+file: crates/bisque-ui/src/select.rs
+--- old
+(!*touch || !later.is_empty())
+--- new
+true
+
+### select search: a tapped option brings up the keyboard
+file: crates/bisque-ui/src/listbox.rs
+--- old
+let finger = field.is_some() &&
+--- new
+let finger = false &&
+
+### select search: keys after a choice in the same frame are lost
+file: crates/bisque-ui/src/select.rs
+--- old
+later.push(e.clone());
+--- new
+
+
+### select search: the input method's keys move the caret
+file: crates/bisque-ui/src/select.rs
+--- old
+if busy {
+--- new
+if false {
+
+### select search: the field moves with a list above the trigger
+file: crates/bisque-ui/src/select.rs
+--- old
+if find.above {
+--- new
+if false {
+
+### select search: the popup is higher than the window
+file: crates/bisque-ui/src/select.rs
+--- old
+max_height.min(room - used)
+--- new
+max_height.min(room)
+
+### select search: the trigger controls the list, not the dialog
+file: crates/bisque-ui/src/select.rs
+--- old
+let popup = if searches { out.node_id } else { list_id };
+--- new
+let popup = list_id;
+
+### select search: the trigger says it opens a list
+file: crates/bisque-ui/src/select.rs
+--- old
+if searches { accesskit::HasPopup::Dialog } else { accesskit::HasPopup::Listbox }
+--- new
+accesskit::HasPopup::Listbox
+
+### select search: the field doesn't say its list
+file: crates/bisque-ui/src/select.rs
+--- old
+n.push_controlled(list.accesskit_id())
+--- new
+drop((n, list))
+
+### select search: sections without a match stay
+file: crates/bisque-core/src/collection.rs
+--- old
+.filter(|s| !s.range.is_empty()).collect()
+--- new
+.collect()
+
+### select search: the last answer is kept for other options
+file: crates/bisque-core/src/collection.rs
+--- old
+last.filter(holds)
+--- new
+last.filter(|l| l.len() == kept.len())
+
+### select search: the margin at the window's edge isn't counted
+file: crates/bisque-ui/src/select.rs
+--- old
+- bisque_core::position::POPUP_PADDING
+--- new
+
+
+### select search: a list that grew springs back
+file: crates/bisque-ui/src/lib.rs
+--- old
+ui.spacing_mut().scroll.kinetic.rubber_band = false;
+--- new
+let _ = ui;

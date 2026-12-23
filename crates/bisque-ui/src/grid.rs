@@ -525,6 +525,9 @@ where
                 to[0] = to[0].or(Some(content - width));
                 mem.placed = true;
             }
+            if to != [None; 2] {
+                crate::no_bounce(ui);
+            }
             if let Some(x) = to[0] {
                 area = area.horizontal_scroll_offset(x);
             }

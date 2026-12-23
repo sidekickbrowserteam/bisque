@@ -340,6 +340,11 @@ fn the_select_page_opens_chooses_and_types() {
     assert!(u.exists("Smoothie: Banana"), "logged");
     u.type_text("p");
     assert!(u.exists("Smoothie: Pear"));
+    u.tab_to("Searched line");
+    u.key(Key::Enter);
+    u.type_text("4321");
+    u.key(Key::Enter);
+    assert!(u.exists("Searched line: Row 4321"));
     u.tab_to("Line");
     u.key(Key::End);
     u.key(Key::Enter);
@@ -559,6 +564,37 @@ fn nothing_moves_when_a_control_is_hovered_or_focused() {
         }
     }
     assert!(moved.is_empty(), "{} moves:\n{}", moved.len(), moved.iter().take(40).cloned().collect::<Vec<_>>().join("\n"));
+}
+
+/// Tab, forwards and back: what has the focus is on the screen, on every page and in a low window.
+#[test]
+fn tab_brings_what_it_focuses_into_view() {
+    let mut hidden = Vec::new();
+    for (width, height) in [(1180.0, 760.0), (1180.0, 420.0), (700.0, 420.0)] {
+        let h = Harness::builder().with_size(egui::vec2(width, height)).with_step_dt(0.05).build_ui_state(|ui, g: &mut Gallery| g.ui(ui), Gallery::default());
+        bisque_ui::install(&h.ctx);
+        let mut u = User::new(h);
+        for page in Page::ALL {
+            go(&mut u, page);
+            for n in 0..80 {
+                if n < 50 {
+                    u.tab();
+                } else {
+                    u.shift_tab();
+                }
+                let Some(node) = u.query_by(|n| n.is_focused()) else { continue };
+                // A list says where its current option is.
+                let node = node.accesskit_node();
+                let at = node.active_descendant().unwrap_or(node);
+                let Some(b) = at.bounding_box() else { continue };
+                let shown = (b.y1.min(f64::from(height)) - b.y0.max(0.0)).max(0.0);
+                if shown < (b.y1 - b.y0).min(f64::from(height) * 0.5) - 0.5 {
+                    hidden.push(format!("{width}x{height} {page:?} #{n} {:?} {:?}: {:.0}..{:.0}", at.role(), at.label(), b.y0, b.y1));
+                }
+            }
+        }
+    }
+    assert!(hidden.is_empty(), "{} hidden:\n{}", hidden.len(), hidden.iter().take(60).cloned().collect::<Vec<_>>().join("\n"));
 }
 
 /// A section's heading is nearer to its own options than to those before it, also by default.

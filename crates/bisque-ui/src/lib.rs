@@ -142,6 +142,29 @@ pub(crate) fn already_revealed(ctx: &egui::Context, id: egui::Id) {
     ctx.data_mut(|d| d.insert_temp(revealed_id(), (id, id)));
 }
 
+/// Do this frame's keys belong to an input method? `open` says whether a composition is in
+/// progress, from frame to frame.
+pub(crate) fn composing(ctx: &egui::Context, open: &mut bool) -> bool {
+    let before = *open;
+    let mut committed = false;
+    ctx.input(|i| {
+        for e in &i.events {
+            match e {
+                egui::Event::Ime(egui::ImeEvent::Preedit { text, .. }) => *open = !text.is_empty(),
+                egui::Event::Ime(egui::ImeEvent::Commit(_)) => (*open, committed) = (false, true),
+                _ => {}
+            }
+        }
+    });
+    before || *open || committed
+}
+
+/// The scroll area shown next in `ui` is put somewhere this frame. egui still has its old length
+/// then: in one that also grew it would take the place for one past the end, and spring back.
+pub(crate) fn no_bounce(ui: &mut egui::Ui) {
+    ui.spacing_mut().scroll.kinetic.rubber_band = false;
+}
+
 /// Ask the scroll area around `ui` to show `rect`.
 pub(crate) fn show_rect(ui: &egui::Ui, rect: egui::Rect) {
     // egui gives the request to the scroll area that ends next. In a popup without one, that is the

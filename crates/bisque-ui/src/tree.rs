@@ -234,6 +234,7 @@ where
                 let target = if top < mem.scroll { top } else { mem.scroll.max(top + row_height - height) };
                 if target != mem.scroll {
                     area = area.vertical_scroll_offset(target);
+                    crate::no_bounce(ui);
                 }
             }
             let out = area.show_rows(ui, row_height, count, |ui, range| {

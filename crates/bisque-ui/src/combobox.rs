@@ -503,22 +503,7 @@ where
         let had_focus = ctx.memory(|mem| mem.has_focus(input_id));
         // IME: between a non-empty preedit and its commit, Enter/Escape/arrows drive the input
         // method's candidate window. Some platforms still deliver those keys; never act on them.
-        let composing_before = mem.composing;
-        let committed = ctx.input(|i| {
-            let mut committed = false;
-            for e in &i.events {
-                match e {
-                    egui::Event::Ime(egui::ImeEvent::Preedit { text, .. }) => mem.composing = !text.is_empty(),
-                    egui::Event::Ime(egui::ImeEvent::Commit(_)) => {
-                        mem.composing = false;
-                        committed = true;
-                    }
-                    _ => {}
-                }
-            }
-            committed
-        });
-        let ime_busy = composing_before || mem.composing || committed;
+        let ime_busy = crate::composing(&ctx, &mut mem.composing);
         if had_focus && !disabled && !ime_busy {
             const KEYS: [(Modifiers, Key, CKey); 8] = [
                 (Modifiers::ALT, Key::ArrowDown, CKey::AltDown),
@@ -843,6 +828,7 @@ where
                     };
                     if target != current {
                         area = area.vertical_scroll_offset(target);
+                        crate::no_bounce(ui);
                     }
                 } else if edited {
                     // New matches: the best are first.

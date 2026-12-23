@@ -1413,3 +1413,24 @@ Planted bugs: 3 more in `ledger-combobox`.
 | CX9 | Whatever the user does, read-only chooses nothing and loading says no count | ours | `combobox_invariants` |
 
 On the bench as `combobox clearable`. Planted bugs: group `combobox-states` (20).
+
+## Select with a search field; scrolling what grows (0044)
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| SS1 | The popup is a dialog the trigger controls; the field is named and controls the list | BU | `base_ui_the_popup_is_a_dialog_the_trigger_controls` |
+| SS2 | Opens with an empty field, focused, on the chosen option; the mouse opens and closes it | BU | `base_ui_it_opens_with_an_empty_field_on_the_first_chosen_option`, `base_ui_a_mouse_opens_it_with_the_field_focused_and_closes_it_onto_the_trigger` |
+| SS3 | A finger brings up no on-screen keyboard, until the field is tapped or a key is pressed | BU | `base_ui_a_finger_opens_it_without_the_on_screen_keyboard` |
+| SS4 | Typing filters, the first match is current; the app's own filter; sections without a match go | BU, ours | `typing_leaves_the_matching_options_the_first_of_them_current`, `the_app_can_replace_the_filter`, `sections_without_a_match_go` |
+| SS5 | Choosing closes and empties the search; Escape drops it and keeps the choice | BU | `base_ui_choosing_closes_and_the_next_search_starts_empty`, `base_ui_escape_drops_the_search_and_keeps_the_choice` |
+| SS6 | Several: choosing empties the search and stays, on the option chosen, in view; hidden choices stay, also after Ctrl+A | BU, ours | `base_ui_several_choosing_empties_the_search_and_stays`, `select_all_is_kept_apart_from_the_options_the_search_hides`, `the_chosen_option_is_brought_into_view_when_the_whole_list_is_back` |
+| SS7 | No match: said and shown, nothing to choose; the number of matches is said | ours | `no_match_says_so_and_nothing_can_be_chosen`, `the_number_of_matches_is_said` |
+| SS8 | Which keys are the field's and which the list's; many keys in one frame; an IME | ours | `the_field_keeps_the_keys_of_text_and_the_list_the_others`, `tab_chooses_the_current_option_and_moves_on`, `keys_that_come_faster_than_frames_all_count_and_in_order`, `an_input_method_keeps_its_keys` |
+| SS9 | Closed: typing chooses. Press, drag and release chooses | BU | `base_ui_typing_on_the_closed_trigger_chooses`, `base_ui_press_drag_and_release_on_an_option_chooses_it` |
+| SS10 | A screen reader opens, moves, chooses and closes it | ours | `an_assistive_technology_can_do_all_of_it` |
+| SS11 | The field stays where it is while the list gets shorter, below and above the trigger; both fit in a low window, under the trigger (a plain Select too) | ours | `the_field_does_not_move_while_the_list_gets_shorter`, `the_field_and_the_list_both_fit_in_a_low_window`, `the_popup_is_as_wide_as_the_trigger_and_fits_the_window` |
+| SS12 | 10,000 options within a frame; random input | ours | `ten_thousand_options_are_searched_within_a_frame`, `a_storm_of_input_keeps_what_is_shown_and_chosen_right` |
+| SS13 | A list, tree, grid or combobox that grows and is scrolled in one frame stays there | egui hazard | `it_stays_at_the_end_it_was_sent_to_while_growing` |
+| SS14 | Tab brings what it focuses into view: every gallery page, both ways, in three window sizes | user report | `tab_brings_what_it_focuses_into_view` |
+
+On the bench as `select search`. Planted bugs: group `select-search` (20).
