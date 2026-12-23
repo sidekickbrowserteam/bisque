@@ -35,6 +35,8 @@ pub(crate) struct Rec {
     pub contain: bool,
     /// Shift+Tab out of it stops at what had the focus before, instead of passing it.
     pub back_to_trigger: bool,
+    /// Tab from the trigger goes into it: it opened without taking the focus.
+    pub tab_into: bool,
     pub auto_focus_pending: bool,
     pub initial_focus: Option<Id>,
     /// Focus as last seen, to notice when it moves.
@@ -330,7 +332,14 @@ impl egui::Plugin for BisquePlugin {
         let mut stop = false;
         if let (Some(backwards), Some(f), false) = (tab, focused, h.composing) {
             let in_layer = layer_of(ctx, f);
-            let owner = h.recs.iter().filter(|(_, r)| Some(r.layer) == in_layer && !r.contain && r.scope.is_some()).map(|(id, r)| (*id, r.clone())).next();
+            let into = h.recs.values_mut().find(|r| !backwards && r.tab_into && r.trigger.is_some_and(|(t, _)| t == f));
+            if let Some((first, scope)) = into.and_then(|r| Some((*focusables(ctx, r.layer).first()?, r.scope.as_mut()?))) {
+                scope.set_restore_to(Some(f));
+                restore = Some(first);
+                stop = true;
+            }
+            let owner =
+                h.recs.iter().filter(|(_, r)| !stop && Some(r.layer) == in_layer && !r.contain && r.scope.is_some()).map(|(id, r)| (*id, r.clone())).next();
             if let Some((id, rec)) = owner {
                 let order = focusables(ctx, rec.layer);
                 let leaving = if backwards { order.first() == Some(&f) } else { order.last() == Some(&f) };

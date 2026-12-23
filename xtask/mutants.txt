@@ -7399,3 +7399,208 @@ file: crates/bisque-ui/src/tooltip.rs
 mem.quiet = focused && (mem.quiet ||
 --- new
 mem.quiet = (mem.quiet ||
+
+## group: popover-cases
+## tests: -p bisque-ui --test popover_cases --test hover_card --test battle_overlay --test menu_cases
+
+### popover: a trap turned on while open is ignored
+file: crates/bisque-ui/src/overlay.rs
+--- old
+                    scope.set_config(focus);
+--- new
+
+
+### popover: the focus may still leave once it is modal
+file: crates/bisque-ui/src/overlay.rs
+--- old
+r.contain = focus.contain;
+--- new
+r.contain = r.contain;
+
+### popover: the stack keeps its first settings
+file: crates/bisque-ui/src/overlay.rs
+--- old
+if *open && in_stack {
+--- new
+if false && *open && in_stack {
+
+### overlay: Escape gives the focus back to one that took none
+file: crates/bisque-ui/src/overlay.rs
+--- old
+if let Some(target) = restore.filter(|_| !keeps_focus) {
+                    restore_focus
+--- new
+if let Some(target) = restore {
+                    restore_focus
+
+### hover card: Tab passes it
+file: crates/bisque-ui/src/host.rs
+--- old
+!backwards && r.tab_into
+--- new
+false && r.tab_into
+
+### hover card: Shift+Tab goes into it
+file: crates/bisque-ui/src/host.rs
+--- old
+!backwards && r.tab_into
+--- new
+r.tab_into
+
+### hover card: Tab out of it goes back to where the focus was before
+file: crates/bisque-ui/src/host.rs
+--- old
+scope.set_restore_to(Some(f));
+--- new
+let _ = &scope;
+
+### hover card: Tab at the end of a card passes the card in it
+file: crates/bisque-ui/src/host.rs
+--- old
+h.recs.iter().filter(|(_, r)| !stop && Some(r.layer)
+--- new
+h.recs.iter().filter(|(_, r)| Some(r.layer)
+
+### hover card: a trigger that was gone keeps it
+file: crates/bisque-ui/src/hover_card.rs
+--- old
+if m.seen + 1 < frame {
+--- new
+if false {
+
+### hover card: two are open
+file: crates/bisque-ui/src/hover_card.rs
+--- old
+m.open &= !waits;
+--- new
+
+
+### hover card: the next one waits its delay
+file: crates/bisque-ui/src/hover_card.rs
+--- old
+HoverConfig { open_delay: 0.0, rest: 0.0, ..config }
+--- new
+config
+
+### hover card: a trigger on the way takes over
+file: crates/bisque-ui/src/hover_card.rs
+--- old
+other.is_some_and(|c| c.traversing)
+--- new
+false
+
+### hover card: a click opens it by focus
+file: crates/bisque-ui/src/hover_card.rs
+--- old
+let focus = on_trigger && !m.quiet;
+--- new
+let focus = on_trigger;
+
+### hover card: a key after a click opens it
+file: crates/bisque-ui/src/hover_card.rs
+--- old
+m.quiet = on_trigger && (m.quiet ||
+--- new
+m.quiet = on_trigger && (false ||
+
+### hover card: focus back from it opens it again
+file: crates/bisque-ui/src/hover_card.rs
+--- old
+if focus && !m.was_focused && !m.from_card {
+--- new
+if focus && !m.was_focused {
+
+### hover card: from the card once, focus never opens it
+file: crates/bisque-ui/src/hover_card.rs
+--- old
+            m.from_card = false;
+--- new
+            m.from_card |= false;
+
+### hover card: focus opens it at once
+file: crates/bisque-ui/src/hover_card.rs
+--- old
+m.focus_at = Some(now + config.open_delay);
+--- new
+m.focus_at = Some(now);
+
+### hover card: leaving the trigger with the focus keeps it
+file: crates/bisque-ui/src/hover_card.rs
+--- old
+                m.by_focus = false;
+            }
+            if let
+--- new
+            }
+            if let
+
+### hover card: it closes over the focus
+file: crates/bisque-ui/src/hover_card.rs
+--- old
+m.by_focus || inside || child || held
+--- new
+m.by_focus || child || held
+
+### hover card: a card in it does not keep it
+file: crates/bisque-ui/src/hover_card.rs
+--- old
+m.by_focus || inside || child || held
+--- new
+m.by_focus || inside || held
+
+### hover card: a drag out of it closes it
+file: crates/bisque-ui/src/hover_card.rs
+--- old
+m.by_focus || inside || child || held
+--- new
+m.by_focus || inside || child
+
+### hover card: any held button keeps it
+file: crates/bisque-ui/src/hover_card.rs
+--- old
+m.rect.is_some_and(|r| r.contains(p))
+--- new
+m.rect.is_some()
+
+### hover card: Escape is forgotten while the pointer rests
+file: crates/bisque-ui/src/hover_card.rs
+--- old
+            // Escape, a press outside, or the trigger was scrolled away.
+            hover.set_open(ctx, false);
+--- new
+            // Escape, a press outside, or the trigger was scrolled away.
+
+### hover card: it gives the focus to its trigger
+file: crates/bisque-ui/src/hover_card.rs
+--- old
+.keeps_focus(!in_card)
+--- new
+.keeps_focus(false)
+
+### hover card: it keeps the focus to itself
+file: crates/bisque-ui/src/hover_card.rs
+--- old
+.keeps_focus(!in_card)
+--- new
+.keeps_focus(true)
+
+### hover card: leaving with the focus dismisses it like a popover
+file: crates/bisque-ui/src/hover_card.rs
+--- old
+focus_outside: false
+--- new
+focus_outside: true
+
+### hover card: disabled is ignored
+file: crates/bisque-ui/src/hover_card.rs
+--- old
+if disabled || !trigger.enabled()
+--- new
+if !trigger.enabled()
+
+### hover card: its trigger does not control it
+file: crates/bisque-ui/src/hover_card.rs
+--- old
+                    n.push_controlled(c.accesskit_id());
+--- new
+

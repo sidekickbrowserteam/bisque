@@ -250,7 +250,7 @@ fn it_fits_a_narrow_window() {
 fn every_component_is_on_the_bench() {
     let scene = include_str!("bench_scene/mod.rs");
     // Shown over the window, or drawn by another one: `layout.rs` and their own tests have them.
-    let elsewhere = ["Overlay", "Dialog", "Tooltip", "Toasts", "ContextMenu"];
+    let elsewhere = ["Overlay", "Dialog", "HoverCard", "Tooltip", "Toasts", "ContextMenu"];
     let mut missing = vec![];
     for file in std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/src")).unwrap() {
         let text = std::fs::read_to_string(file.unwrap().path()).unwrap();

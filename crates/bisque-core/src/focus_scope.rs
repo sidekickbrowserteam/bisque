@@ -63,6 +63,11 @@ impl<W: Clone + PartialEq> FocusScope<W> {
         self.config
     }
 
+    /// Change its settings while it is open (a popover that becomes modal on a small window).
+    pub fn set_config(&mut self, config: FocusScopeConfig) {
+        self.config = config;
+    }
+
     /// The element focus returns to on close.
     pub fn restore_to(&self) -> Option<&W> {
         self.restore_to.as_ref()

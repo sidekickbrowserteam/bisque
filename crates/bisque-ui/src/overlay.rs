@@ -77,6 +77,7 @@ pub struct Overlay<'a> {
     /// Closing leaves the focus alone.
     keeps_focus: bool,
     back_to_trigger: bool,
+    tab_into: bool,
     trigger: Option<(Id, Rect)>,
     /// The trigger is scrolled out of view.
     trigger_hidden: bool,
@@ -102,6 +103,7 @@ impl<'a> Overlay<'a> {
             placed: None,
             keeps_focus: false,
             back_to_trigger: false,
+            tab_into: false,
             trigger: None,
             trigger_hidden: false,
             animation: 0.0,
@@ -163,6 +165,17 @@ impl<'a> Overlay<'a> {
     pub(crate) fn back_to_trigger(mut self, back_to_trigger: bool) -> Self {
         self.back_to_trigger = back_to_trigger;
         self
+    }
+
+    /// Tab from its trigger goes into it.
+    pub(crate) fn tab_into(mut self, tab_into: bool) -> Self {
+        self.tab_into = tab_into;
+        self
+    }
+
+    /// The layer of a popover with this `id_salt`.
+    pub(crate) fn layer_of_popover(id_salt: impl std::hash::Hash + std::fmt::Debug) -> LayerId {
+        LayerId::new(Order::Foreground, Id::unique(("bisque::overlay", id_salt)))
     }
 
     /// Closing it gives the focus back to nobody (the caller sees to it).
@@ -236,6 +249,7 @@ impl<'a> Overlay<'a> {
             placed,
             keeps_focus,
             back_to_trigger,
+            tab_into,
             trigger,
             trigger_hidden,
             animation,
@@ -287,6 +301,7 @@ impl<'a> Overlay<'a> {
                         scope: Some(scope),
                         contain: focus.contain,
                         back_to_trigger,
+                        tab_into,
                         auto_focus_pending: focus.auto_focus,
                         initial_focus,
                         last_focus: focused,
@@ -313,11 +328,19 @@ impl<'a> Overlay<'a> {
                 }
                 h = lock(&host);
             }
+            if *open && in_stack {
+                // Its settings may have changed while open; it keeps its place.
+                h.stack.push(id, parent, config);
+            }
             if let Some(r) = h.recs.get_mut(&id) {
                 r.seen = frame;
                 r.trigger = trigger;
                 r.trigger_seen |= !trigger_hidden;
                 r.config = config;
+                r.contain = focus.contain;
+                if let Some(scope) = &mut r.scope {
+                    scope.set_config(focus);
+                }
                 r.initial_focus = initial_focus;
                 r.final_focus = final_focus;
             }
@@ -514,7 +537,7 @@ impl<'a> Overlay<'a> {
                 let closed = h.stack.remove(id);
                 let restore = close(ctx, &mut h, &closed, id, ctx.memory(|m| m.focused()).or(focused));
                 drop(h);
-                if let Some(target) = restore {
+                if let Some(target) = restore.filter(|_| !keeps_focus) {
                     restore_focus(ctx, &host, target);
                 }
                 ctx.request_repaint();
@@ -596,6 +619,7 @@ pub(crate) fn passive_layer(ctx: &Context, id: Id, layer: LayerId, rect: Rect) {
             scope: None,
             contain: false,
             back_to_trigger: false,
+            tab_into: false,
             auto_focus_pending: false,
             initial_focus: None,
             last_focus: None,

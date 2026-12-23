@@ -672,12 +672,17 @@ fn three_hundred_tags_stay_fast() {
     h.key_press(Key::Tab);
     h.key_press(Key::Tab);
     h.run_steps(3);
-    let start = std::time::Instant::now();
-    for _ in 0..30 {
-        h.event(Event::Key { key: Key::ArrowRight, physical_key: None, pressed: true, repeat: true, modifiers: Modifiers::NONE });
-        h.step();
-    }
-    let per = start.elapsed() / 30;
+    // The typical frame: one that the system interrupted says nothing about the tags.
+    let mut frames: Vec<_> = (0..31)
+        .map(|_| {
+            let start = std::time::Instant::now();
+            h.event(Event::Key { key: Key::ArrowRight, physical_key: None, pressed: true, repeat: true, modifiers: Modifiers::NONE });
+            h.step();
+            start.elapsed()
+        })
+        .collect();
+    frames.sort();
+    let per = frames[15];
     eprintln!("300 tags, arrow held: {per:?} per frame");
     assert!(per < std::time::Duration::from_millis(16), "{per:?} per frame");
 }

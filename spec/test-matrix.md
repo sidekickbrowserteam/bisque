@@ -1601,3 +1601,22 @@ Planted bugs: group `number-cases` (25).
 | TT6 | No delay; a delay cut short; a mouse after a finger; the pointer elsewhere; a disabled neighbour; hovering anew after a click | React Aria, React Spectrum, Ariakit, Base UI | `react_aria_without_a_delay_it_opens_at_once`, `spectrum_leaving_while_it_warms_up_starts_the_delay_anew`, `base_ui_a_mouse_opens_it_after_a_finger_was_there`, `ariakit_one_open_by_focus_stays_while_the_pointer_moves_elsewhere`, `base_ui_hovering_a_disabled_neighbour_closes_it`, `base_ui_once_a_click_closed_it_hovering_anew_opens_it` |
 
 Planted bugs: group `tooltip-cases` (12).
+
+## Popover and HoverCard: the reference tests (0053)
+
+`tests/popover_cases.rs`, `tests/hover_card.rs`; ledger `spec/ported/popover.tsv`.
+
+| ID | Requirement | Source | Test |
+|---|---|---|---|
+| PP1 | A menu, combobox, popover or tooltip in a popover closes by itself first; choosing keeps the popover | Base UI | `base_ui_a_menu_in_it_opens_and_closes_by_itself`, `base_ui_choosing_in_a_menu_in_it_keeps_it_open`, `base_ui_tabbing_on_from_a_combobox_in_it_closes_only_the_list`, `base_ui_a_popover_in_it_and_its_parent`, `base_ui_the_first_escape_closes_a_tooltip_in_it` |
+| PP2 | Both opened at once; a modal one in another | Radix | `radix_both_open_in_the_same_frame`, `radix_a_modal_one_in_another_keeps_tab_inside` |
+| PP3 | It turns modal, and back, while open | Ariakit, ours | `ariakit_it_becomes_modal_and_back_while_open`, `a_press_outside_one_that_became_modal_leaves_its_parent_open` |
+| PP4 | Alone on the page; without a trigger; opened by the app; a dialog over it; no scrolling | Base UI, React Aria, Ariakit | `base_ui_alone_on_the_page_tab_does_not_get_lost`, `react_aria_without_a_trigger_it_opens_closes_and_gives_the_focus_back`, `base_ui_its_trigger_closes_one_the_app_opened`, `base_ui_a_press_in_a_dialog_that_was_open_before_closes_it`, `ariakit_opening_one_scrolls_nothing` |
+| HC1 | Hover card: delays in and out, sweeping, a quick return, touch | Base UI, Radix, Ariakit | `base_ui_hover_opens_it_after_600_ms_and_leaving_closes_it_after_300`, `radix_leaving_before_the_delay_or_sweeping_across_opens_nothing`, `ariakit_a_pointer_that_quickly_returns_keeps_it`, `a_finger_never_opens_it` |
+| HC2 | The way to it is safe, across other triggers too; the next one opens at once; never two | Ariakit, Base UI | `ariakit_the_way_to_the_card_leads_across_another_trigger`, `base_ui_going_on_to_another_trigger_opens_its_card_at_once`, `a_storm_of_input_leaves_at_most_one_card_per_layer` |
+| HC3 | Keyboard: focus opens it, Tab goes in and out, Shift+Tab back | Base UI, Ariakit | `base_ui_focus_opens_it_after_the_delay_and_leaving_closes_it`, `ariakit_tab_goes_into_the_card_and_on_from_its_trigger`, `tab_out_of_one_the_pointer_opened_goes_on_from_its_trigger_not_from_the_focus_before`, `ariakit_with_nothing_to_focus_in_it_tab_goes_on` |
+| HC4 | Escape and presses; the focus or a drag inside keeps it; it moves no focus | Ariakit, WCAG 1.4.13 | `ariakit_escape_closes_it_until_the_pointer_has_left`, `ariakit_a_press_on_the_trigger_leaves_it_open_and_one_outside_closes_it`, `ariakit_a_click_in_the_card_keeps_it_while_the_focus_is_there`, `ariakit_a_drag_that_starts_in_it_keeps_it_until_it_ends` |
+| HC5 | A card in a card; a trigger that goes, is disabled, scrolls away; the window left | Base UI, Ariakit | `base_ui_a_card_in_a_card_keeps_the_outer_one`, `base_ui_the_focus_in_a_card_in_a_card_keeps_both`, `tab_from_the_end_of_a_card_in_a_card_goes_on_from_the_outer_trigger`, `base_ui_a_trigger_that_goes_or_is_disabled_takes_it_along`, `ariakit_it_goes_when_its_trigger_is_scrolled_away`, `base_ui_leaving_the_window_and_coming_back_opens_nothing` |
+| HC6 | Named, controlled by its trigger, animated | ours | `it_is_a_named_dialog_that_its_trigger_controls`, `it_animates_out_and_comes_back_meanwhile` |
+
+Planted bugs: group `popover-cases` (28).

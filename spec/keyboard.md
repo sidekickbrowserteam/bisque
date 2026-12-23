@@ -64,6 +64,9 @@ Tab/Shift+Tab: cycle **inside** the dialog (trap). Escape: close (alert dialogs 
 ### Popover ✅
 Enter/Space on the trigger: toggle (a press on the trigger while open closes it). Focus moves to its first part. Escape: close, focus returns to the trigger. Tab: moves through its content; Tab past the end closes a non-modal popover and focus goes to what follows the trigger. A press outside closes it. Modal popovers trap Tab like a dialog.
 
+### Hover card ✅
+Opens after 600 ms of hover, or of keyboard focus on its trigger; the focus stays. Tab goes into it, from its last part to what follows the trigger; Shift+Tab from its first part back to the trigger. Escape closes it (the focus moves only if it was inside), and it stays closed until pointer and focus have left. Enter on the trigger does what the trigger does. Touch never opens it, so nothing may be reachable only there.
+
 ### Tooltip ✅
 Shown at once when keyboard focus arrives on its trigger (not on focus from a click), and after 600 ms of hover (at once within 400 ms of another tooltip). Escape: hide it without moving focus; the Escape goes no further (a dialog around it stays open). Activating the trigger (click, Enter, Space) hides it. Hidden by Escape or a press, it stays hidden until the pointer and focus leave. Hoverable: the pointer can cross to it (WCAG 1.4.13). Touch never shows it. One at a time; of nested triggers the innermost shows its own. A key pressed after a click doesn't show it. A disabled trigger shows it only if asked to (`on_disabled`), and then has the text as its description at all times. Never focusable.
 

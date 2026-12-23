@@ -16,9 +16,10 @@ use bisque_ui::core::toggle::Checked;
 use bisque_ui::wireframe::{self, Wireframe};
 use bisque_ui::{
     Accordion, Autocomplete, Button, ButtonState, Checkbox, ClearState, Collection, Column, Combobox, ContextMenu, Dialog, Disclosure, Expanded, Grid,
-    GridCell, GridHeader, Item, Link, ListBox, ListOptionState, Locale, MenuButton, MenuButtonState, MenuItemState, Menubar, Meter, MeterState, NumberField,
-    Orientation, Priority, ProgressBar, RadioGroup, ScrollArea, ScrollBar, Select, SelectState, Selection, Separator, ShowBars, Slider, SliderState, Sort,
-    StepperState, Switch, TabState, Tabs, Tag, TagGroup, ToastOptions, Toasts, ToggleButton, Toolbar, Tooltip, Tree, TreeData, TreeNode, TreeRow,
+    GridCell, GridHeader, HoverCard, Item, Link, ListBox, ListOptionState, Locale, MenuButton, MenuButtonState, MenuItemState, Menubar, Meter, MeterState,
+    NumberField, Orientation, Priority, ProgressBar, RadioGroup, ScrollArea, ScrollBar, Select, SelectState, Selection, Separator, ShowBars, Slider,
+    SliderState, Sort, StepperState, Switch, TabState, Tabs, Tag, TagGroup, ToastOptions, Toasts, ToggleButton, Toolbar, Tooltip, Tree, TreeData, TreeNode,
+    TreeRow,
 };
 use egui::{Color32, CornerRadius, Margin, Pos2, RichText, Sense, Stroke, Ui, Vec2};
 
@@ -1099,9 +1100,10 @@ impl Gallery {
         });
     }
 
-    fn tooltips(&mut self, ui: &mut Ui, _log: &mut Vec<String>) {
+    fn tooltips(&mut self, ui: &mut Ui, log: &mut Vec<String>) {
         let ctx = ui.ctx().clone();
         cards(ui, |ui| {
+            Self::hover_cards(ui, log);
             card(ui, "In a toolbar", "Hover 600 ms; then the next shows at once. Tab shows it at once; Escape hides it.", |ui| {
                 Toolbar::new("Editor").show(ui, |ui| {
                     for (name, tip) in [("B", "Bold (Ctrl+B)"), ("I", "Italic (Ctrl+I)"), ("U", "Underline (Ctrl+U)"), ("Link", "Insert link")] {
@@ -1133,6 +1135,28 @@ impl Gallery {
                         ui.label("Free shipping on orders over $50. Returns within 30 days.");
                     });
                 });
+            });
+        });
+    }
+
+    fn hover_cards(ui: &mut Ui, log: &mut Vec<String>) {
+        let ctx = ui.ctx().clone();
+        card(ui, "Hover card", "Rest on a name, or Tab to it; Tab again goes into the card. Escape closes it.", |ui| {
+            ui.horizontal(|ui| {
+                for (name, about) in [("Ada Lovelace", "Wrote the first program."), ("Grace Hopper", "Wrote the first compiler.")] {
+                    let r = Button::new(name).show(ui, |ui, st| button_face(ui, st, name)).response;
+                    let out = HoverCard::new(format!("About {name}")).show(&ctx, &r, |ui, _| {
+                        theme::popup_frame(ui).inner_margin(Margin::same(10)).show(ui, |ui| {
+                            ui.set_max_width(220.0);
+                            ui.strong(name);
+                            ui.label(about);
+                            Button::new("Follow").show(ui, |ui, st| button_face(ui, st, "Follow")).pressed.is_some()
+                        })
+                    });
+                    if out.inner.is_some_and(|i| i.inner) {
+                        log.push(format!("Followed {name}"));
+                    }
+                }
             });
         });
     }

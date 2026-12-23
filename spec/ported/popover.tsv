@@ -1,0 +1,540 @@
+library	file	group	test	verdict
+radix	popover.test.tsx	aria-controls	should not reference a non-existent element while closed	test a_popover_toggles_on_its_trigger
+radix	popover.test.tsx	aria-controls	should reference the rendered content while open	test a_popover_toggles_on_its_trigger
+radix	popover.test.tsx	aria-controls	should not reference the content before it is open	test a_popover_toggles_on_its_trigger
+radix	popover.test.tsx	aria-controls	should reference the content when it is open	test a_popover_toggles_on_its_trigger
+radix	popover.test.tsx	aria-controls	should stop referencing the content once it closes	test a_popover_toggles_on_its_trigger
+radix	popover.test.tsx	Title and Description	should not reference a title or description when none are rendered	test the_title_names_it_and_descriptions_describe_it
+radix	popover.test.tsx	Title and Description	should label the content via aria-labelledby when a Title is rendered	test the_title_names_it_and_descriptions_describe_it
+radix	popover.test.tsx	Title and Description	should describe the content via aria-describedby when a Description is rendered	test the_title_names_it_and_descriptions_describe_it
+radix	popover.test.tsx	Title and Description	should reference both Title and Description when rendered together	test the_title_names_it_and_descriptions_describe_it
+radix	popover.test.tsx	given a Popover with `asChild` on the Content	forwards content props and the ref to the child (modal: $modal)	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	popover.test.tsx	given a closed Popover	positions the content against the trigger once it opens	n/a placement is tested with the positioner (`position` tests)
+radix	popover.test.tsx	given a closed Popover	positions the content against a custom anchor once it opens	n/a placement is tested with the positioner (`position` tests)
+radix	popover.test.tsx	given a modal Popover containing a nested Popover	does not hide the nested Popover when both open in the same update	test radix_both_open_in_the_same_frame
+radix	popover.test.tsx	given a modal Popover containing a nested Popover	does not warn about a nested Popover rendered into another document	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	popover.test.tsx	given a modal Popover containing a nested Popover	keeps the nested Popover open and focused when both open in the same update	test radix_both_open_in_the_same_frame
+radix	popover.test.tsx	given a modal Popover containing a nested Popover	traps focus in a nested modal Popover when both open in the same update	test radix_a_modal_one_in_another_keeps_tab_inside
+radix	popover.test.tsx	given a modal Popover containing a nested Popover	keeps focus trapped in the modal Popover when a nested modal Popover opening with it prevents auto-focus	test radix_a_modal_one_in_another_keeps_tab_inside
+radix	popover.test.tsx	given a modal Popover containing a nested Popover	exposes a nested Popover that opens later into an external container	test radix_both_open_in_the_same_frame
+radix	popover.test.tsx	given a Popover with a custom anchor	positions the content against an anchor rendered before the trigger	n/a placement is tested with the positioner (`position` tests)
+radix	popover.test.tsx	given a Popover with a custom anchor	positions the content against an anchor rendered before the trigger when open by default	n/a placement is tested with the positioner (`position` tests)
+radix	popover.test.tsx	given a Popover with a custom anchor	moves the content back to the trigger when the anchor unmounts	n/a placement is tested with the positioner (`position` tests)
+radix	popover.test.tsx	Popover.Anchor	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	popover.test.tsx	Popover.Anchor	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	popover.test.tsx	Popover.Anchor	keeps a `virtualRef` anchor after an `<Activity>` hide and show	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	popover.test.tsx	Popover.Trigger	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	popover.test.tsx	Popover.Trigger	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	popover.test.tsx	Popover.Content	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	popover.test.tsx	Popover.Content	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	popover.test.tsx	Popover.Content	spreads props it does not consume onto the element it renders on a modal popover	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	popover.test.tsx	Popover.Content	forwards props to the child element when `asChild` is set on a modal popover	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	popover.test.tsx	Popover.Title	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	popover.test.tsx	Popover.Title	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	popover.test.tsx	Popover.Description	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	popover.test.tsx	Popover.Description	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	popover.test.tsx	Popover.Close	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	popover.test.tsx	Popover.Close	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	popover.test.tsx	Popover.Arrow	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	popover.test.tsx	Popover.Arrow	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	popover.test.tsx	handlers with a narrower parameter type than the prop	accepts an `onOpenChange` handler typed with a narrower parameter	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	popover.test.tsx	focus guards	does not mount focus guards when non-modal	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	popover.test.tsx	focus guards	mounts focus guards when modal and removes them on close	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	hover-card.test.tsx	HoverCard	does not open when leaving the trigger before the open delay elapses	test radix_leaving_before_the_delay_or_sweeping_across_opens_nothing
+radix	hover-card.test.tsx	HoverCard	opens after the open delay when the trigger stays hovered	test base_ui_hover_opens_it_after_600_ms_and_leaving_closes_it_after_300
+radix	hover-card.test.tsx	HoverCard	closes after the close delay when leaving an open trigger	test base_ui_hover_opens_it_after_600_ms_and_leaving_closes_it_after_300
+radix	hover-card.test.tsx	HoverCard	does not leave a card open when sweeping across a list of triggers	test radix_leaving_before_the_delay_or_sweeping_across_opens_nothing
+radix	hover-card.test.tsx	given a closed HoverCard	positions the content against the trigger once it opens	n/a placement is tested with the positioner (`position` tests)
+radix	hover-card.test.tsx	HoverCard.Trigger	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	hover-card.test.tsx	HoverCard.Trigger	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	hover-card.test.tsx	HoverCard.Content	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	hover-card.test.tsx	HoverCard.Content	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	hover-card.test.tsx	HoverCard.Arrow	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	hover-card.test.tsx	HoverCard.Arrow	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	PopoverBackdrop.test.tsx	<Popover.Backdrop />	does not start an entry phase when initially open (controlled=%s)	n/a the look and its motion are the app's
+base-ui	PopoverBackdrop.test.tsx	<Popover.Backdrop />	sets `pointer-events: none` style on backdrop if opened by hover	differs not built: a click popover that hovering opens too; `HoverCard` is for hover
+base-ui	PopoverBackdrop.test.tsx	<Popover.Backdrop />	does not set `pointer-events: none` style on backdrop if opened by click	differs not built: a click popover that hovering opens too; `HoverCard` is for hover
+base-ui	PopoverClose.test.tsx	<Popover.Close />	renders when popover is closed	test close_and_cancel_parts_close_it_and_focus_goes_back
+base-ui	PopoverClose.test.tsx	<Popover.Close />	should close popover when clicked	test close_and_cancel_parts_close_it_and_focus_goes_back
+base-ui	PopoverClose.test.tsx	<Popover.Close />	keeps the trigger when closing with a tooltip trigger close button	n/a a close button with a tooltip is a button like any other
+base-ui	PopoverClose.test.tsx	<Popover.Close />	falls back to the active trigger element when the active trigger id is unregistered	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	PopoverClose.test.tsx	<Popover.Close />	reports no trigger when the active trigger id has no mounted trigger	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	PopoverClose.test.tsx	<Popover.Close />	(name built at run time)	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	PopoverClose.test.tsx	<Popover.Close />	does not enable modal focus management when close is not rendered	test close_and_cancel_parts_close_it_and_focus_goes_back
+base-ui	PopoverDescription.test.tsx	<Popover.Description />	describes the popup element with its id	test the_title_names_it_and_descriptions_describe_it
+base-ui	PopoverDescription.test.tsx	<Popover.Description /> > prop: id	describes the popup element with a custom id	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	PopoverDescription.test.tsx	<Popover.Description /> > prop: id	keeps the generated id when undefined	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	PopoverDescription.test.tsx	<Popover.Description /> > prop: render	describes the popup with the id of the render element	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	PopoverDescription.test.tsx	<Popover.Description /> > prop: render	does not reference a missing id when the render element removes it	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	PopoverDescription.test.tsx	<Popover.Description /> > with two descriptions	does not let an older description without an id clear the newer description	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	PopoverDescription.test.tsx	<Popover.Description /> > with two descriptions	does not let an older description that unmounts clear the newer description	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	PopoverPopup.test.tsx	<Popover.Popup />	throws a descriptive error when rendered outside <Popover.Root>	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	PopoverPopup.test.tsx	<Popover.Popup />	throws a descriptive error when rendered outside <Popover.Positioner>	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	PopoverPopup.test.tsx	<Popover.Popup />	should render the children	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	PopoverPopup.test.tsx	<Popover.Popup /> > prop: id	keeps the generated id when undefined	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	PopoverPopup.test.tsx	<Popover.Popup /> > focus return	shows the focus ring of the trigger after a keyboard close when a keepMounted popup reopens before focus returns	test wcag_2_4_7_restored_focus_is_visible_after_keyboard_use_only
+base-ui	PopoverPopup.test.tsx	<Popover.Popup /> > Tab order	skips the content of a closed keepMounted popup	test base_ui_tab_skips_a_popover_that_is_animating_out
+base-ui	PopoverPopup.test.tsx	<Popover.Popup /> > Tab order > inside an iframe	(name built at run time)	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	PopoverPopup.test.tsx	<Popover.Popup />	focuses the popup when the active element becomes display:none	test radix_when_the_focused_widget_inside_a_dialog_disappears_focus_stays_inside
+base-ui	PopoverPopup.test.tsx	<Popover.Popup /> > openOnHover: delay + click	returns focus to the trigger if opened by click before the hover delay completes	differs not built: a click popover that hovering opens too; `HoverCard` is for hover
+base-ui	PopoverPopup.test.tsx	<Popover.Popup /> > inside a toolbar	(name built at run time)	n/a a toolbar around a popover: its keys end at the overlay
+base-ui	PopoverPopup.test.tsx	<Popover.Popup /> > inside a toolbar	keeps composite keys working inside the popup content	n/a a toolbar around a popover: its keys end at the overlay
+base-ui	PopoverPopupTransitionState.test.tsx	Popover popup transition state	starts each opening once when the popup is kept mounted	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	PopoverPositioner.test.tsx	<Popover.Positioner />	throws a descriptive error when rendered outside <Popover.Portal>	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	PopoverPositioner.test.tsx	<Popover.Positioner />	remains anchored if keepMounted=false	n/a placement is tested with the positioner (`position` tests)
+base-ui	PopoverPositioner.test.tsx	<Popover.Positioner />	remains anchored if keepMounted=true	n/a placement is tested with the positioner (`position` tests)
+base-ui	PopoverPositioner.test.tsx	<Popover.Positioner />	does not follow the anchor when its ancestor scrolls	differs it follows its trigger, and closes once that is out of view
+base-ui	PopoverPositioner.test.tsx	<Popover.Positioner />	observes a custom anchor for keepMounted auto-updates	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	PopoverPositioner.test.tsx	<Popover.Positioner />	remains anchored to the trigger when closing from a tooltip trigger close	n/a a close button with a tooltip is a button like any other
+base-ui	PopoverPositioner.test.tsx	<Popover.Positioner /> > transform origin	points to the anchor center for center alignment	n/a placement is tested with the positioner (`position` tests)
+base-ui	PopoverPositioner.test.tsx	<Popover.Positioner /> > transform origin	points to the popup start edge for start alignment	n/a placement is tested with the positioner (`position` tests)
+base-ui	PopoverPositioner.test.tsx	<Popover.Positioner /> > transform origin	points to the popup logical start edge for start alignment in RTL	n/a placement is tested with the positioner (`position` tests)
+base-ui	PopoverPositioner.test.tsx	<Popover.Positioner /> > transform origin	uses the floating element direction for RTL alignment	n/a placement is tested with the positioner (`position` tests)
+base-ui	PopoverPositioner.test.tsx	<Popover.Positioner /> > transform origin	points to the popup end edge for end alignment	n/a placement is tested with the positioner (`position` tests)
+base-ui	PopoverPositioner.test.tsx	<Popover.Positioner /> > transform origin	points to the popup logical end edge for end alignment in RTL	n/a placement is tested with the positioner (`position` tests)
+base-ui	PopoverPositioner.test.tsx	<Popover.Positioner /> > transform origin	places the side coordinate first for horizontal sides	n/a placement is tested with the positioner (`position` tests)
+base-ui	PopoverPositioner.test.tsx	<Popover.Positioner /> > transform origin	points to the popup end edge for horizontal end alignment	n/a placement is tested with the positioner (`position` tests)
+base-ui	PopoverPositioner.test.tsx	<Popover.Positioner /> > transform origin	accounts for sideOffset	n/a placement is tested with the positioner (`position` tests)
+base-ui	PopoverPositioner.test.tsx	<Popover.Positioner /> > transform origin	accounts for sideOffset on top side	n/a placement is tested with the positioner (`position` tests)
+base-ui	PopoverPositioner.test.tsx	<Popover.Positioner /> > transform origin	keeps the popup start edge as the origin with alignOffset	n/a placement is tested with the positioner (`position` tests)
+base-ui	PopoverPositioner.test.tsx	<Popover.Positioner /> > transform origin	does not let the virtual arrow displace the popup on a narrow anchor	n/a placement is tested with the positioner (`position` tests)
+base-ui	PopoverPositioner.test.tsx	<Popover.Positioner /> > transform origin	points to the flipped edge when the alignment flips	n/a placement is tested with the positioner (`position` tests)
+base-ui	PopoverPositioner.test.tsx	<Popover.Positioner /> > transform origin	keeps the popup start edge as the origin for a 1px cross-axis shift	n/a placement is tested with the positioner (`position` tests)
+base-ui	PopoverPositioner.test.tsx	<Popover.Positioner /> > transform origin	points to the anchor center when start alignment is shifted on the cross axis	n/a placement is tested with the positioner (`position` tests)
+base-ui	PopoverPositioner.test.tsx	<Popover.Positioner /> > transform origin	points to the anchor center when end alignment is shifted on the cross axis	n/a placement is tested with the positioner (`position` tests)
+base-ui	PopoverPositioner.test.tsx	<Popover.Positioner /> > transform origin	points to the anchor center when horizontal alignment is shifted on the cross axis	n/a placement is tested with the positioner (`position` tests)
+base-ui	PopoverPositioner.test.tsx	<Popover.Positioner /> > transform origin	points to the arrow when present regardless of alignment	n/a placement is tested with the positioner (`position` tests)
+base-ui	PopoverPositioner.test.tsx	<Popover.Positioner /> > transform origin	points to the anchor center when the popup is shifted to overlap the anchor	n/a placement is tested with the positioner (`position` tests)
+base-ui	PopoverRoot.detached-triggers.test.tsx	<Popover.Root />	opens by trigger from a descendant layout effect on initial mount	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	PopoverRoot.detached-triggers.test.tsx	<Popover.Root />	hands off hover between detached triggers when the rendered component retains a stale ref	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	PopoverRoot.detached-triggers.test.tsx	<Popover.Root />	keeps registration on the attached store when a stale-ref component swaps its host node	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	PopoverRoot.detached-triggers.test.tsx	<Popover.Root />	does not detach the consumer ref when the handle attaches to a root	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	PopoverRoot.detached-triggers.test.tsx	<Popover.Root /> > does not re-render inactive triggers	when a click opens and closes the popup	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	PopoverRoot.detached-triggers.test.tsx	<Popover.Root /> > does not re-render inactive triggers	when a touch press opens and closes the popup	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	PopoverRoot.detached-triggers.test.tsx	<Popover.Root /> > does not re-render inactive triggers	when a modal popup closes from Popover.Close	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	PopoverRoot.detached-triggers.test.tsx	<Popover.Root /> > does not re-render inactive triggers	when the popup moves to another trigger	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	PopoverRoot.detached-triggers.test.tsx	<Popover.Root /> > does not re-render inactive triggers > with openOnHover	when a hover opens the popup	differs not built: a click popover that hovering opens too; `HoverCard` is for hover
+base-ui	PopoverRoot.detached-triggers.test.tsx	<Popover.Root /> > does not re-render inactive triggers > with openOnHover	when a press takes over a hover-opened popup	differs not built: a click popover that hovering opens too; `HoverCard` is for hover
+base-ui	PopoverRoot.detached-triggers.test.tsx	<Popover.Root /> > after a prop-only reopen	keeps the popup open when the last hovered trigger is pressed	differs not built: a click popover that hovering opens too; `HoverCard` is for hover
+base-ui	PopoverRoot.detached-triggers.test.tsx	<Popover.Root />	dismisses a keyboard-reopened popup on a virtual outside click after a touch session	n/a touch screens and screen readers use the same press
+base-ui	PopoverRoot.detached-triggers.test.tsx	<Popover.Root /> > multiple triggers within Root	returns focus to the active trigger when opening programmatically from body focus	test base_ui_its_trigger_closes_one_the_app_opened
+base-ui	PopoverRoot.detached-triggers.test.tsx	<Popover.Root /> > multiple triggers within Root	returns focus to the previous element when the trigger unmounts while open	test react_aria_restore_target_removed_while_open
+base-ui	PopoverRoot.detached-triggers.test.tsx	<Popover.Root /> > multiple detached triggers	does not apply the trigger-change instant to a hover close after switching triggers	n/a the look and its motion are the app's
+base-ui	PopoverRoot.detached-triggers.test.tsx	<Popover.Root /> > multiple detached triggers	does not apply the trigger-change instant to a non-hover close after switching triggers	n/a the look and its motion are the app's
+base-ui	PopoverRoot.detached-triggers.test.tsx	<Popover.Root /> > multiple detached triggers	does not apply the trigger-change instant after switching back to the original trigger	n/a the look and its motion are the app's
+base-ui	PopoverRoot.detached-triggers.test.tsx	<Popover.Root /> > multiple detached triggers	does not restore the trigger-change instant after a reopen on the same trigger	n/a the look and its motion are the app's
+base-ui	PopoverRoot.detached-triggers.test.tsx	<Popover.Root /> > multiple detached triggers	does not apply the trigger-change instant to a prop-driven close after a switch	n/a the look and its motion are the app's
+base-ui	PopoverRoot.detached-triggers.test.tsx	<Popover.Root /> > multiple detached triggers	does not restore the trigger-change instant when a controlled close commits late	n/a the look and its motion are the app's
+base-ui	PopoverRoot.detached-triggers.test.tsx	<Popover.Root /> > multiple detached triggers	does not restore the trigger-change instant after a hover close has started	n/a the look and its motion are the app's
+base-ui	PopoverRoot.detached-triggers.test.tsx	<Popover.Root /> > multiple detached triggers	renders focus guards around the active detached trigger and reports it on close	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	PopoverRoot.detached-triggers.test.tsx	<Popover.Root /> > multiple detached triggers	keeps positioning correct when conditional triggers unmount and the tree remounts	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > closing before the popup attaches	waits for the closing animation once the popup attaches	n/a the look and its motion are the app's
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > closing before the popup attaches	unmounts the popup when a layout effect closes it on mount	n/a the look and its motion are the app's
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > closing before the popup attaches	unmounts the popup when a layout effect closes it right after a press opens it	n/a the look and its motion are the app's
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > hover intent across opens	closes a later hover open on leave after a press inside an earlier one	differs not built: a click popover that hovering opens too; `HoverCard` is for hover
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > hover intent across opens > with multiple triggers	keeps a click-opened popup open when the pointer leaves its trigger	differs not built: a click popover that hovering opens too; `HoverCard` is for hover
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > hover intent across opens > with multiple triggers	closes on leave when hovering another trigger takes over a click-opened popup	differs not built: a click popover that hovering opens too; `HoverCard` is for hover
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > hover intent across opens > with multiple triggers	does not move back to a clicked trigger when its pending hover delay elapses after another trigger takes over	differs not built: a click popover that hovering opens too; `HoverCard` is for hover
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > focus after an outside press	(name built at run time)	test base_ui_a_modal_backdrop_closes_on_release_not_on_press
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > dismissal across open sessions	(name built at run time)	test a_popover_closes_on_escape_outside_press_and_tabbing_out
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > dismissal across open sessions	keeps a mouse press across an open call while already open	test a_popover_closes_on_escape_outside_press_and_tabbing_out
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time)	should render the children	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > uncontrolled open	should close when the anchor is clicked twice	test a_popover_toggles_on_its_trigger
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > uncontrolled open	rewires dismiss interactions after closing and reopening	test a_popover_closes_on_escape_outside_press_and_tabbing_out
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > controlled open	should call onChange when the open state changes	test a_popover_toggles_on_its_trigger
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > controlled open	unmounts on a normal close after preventUnmountOnClose and external reopen	test a_popover_closes_on_escape_outside_press_and_tabbing_out
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > controlled open	does not close after hovering out of a popup opened externally	differs not built: a click popover that hovering opens too; `HoverCard` is for hover
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > controlled open	closes after hovering out of a popup opened by its trigger	differs not built: a click popover that hovering opens too; `HoverCard` is for hover
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > controlled open	cleans up the safe polygon handler after a hover-opened popup becomes click-sticky	differs not built: a click popover that hovering opens too; `HoverCard` is for hover
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > nested menu interactions	keeps the popover open when a nested menu opens via Enter using a shared container	test base_ui_a_menu_in_it_opens_and_closes_by_itself
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > nested menu interactions	keeps the popover open when a nested menu opens via pointer using a shared container	test base_ui_a_menu_in_it_opens_and_closes_by_itself
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > nested menu interactions	(name built at run time)	test base_ui_a_menu_in_it_opens_and_closes_by_itself
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > prop: defaultOpen	remains uncontrolled, so a trigger click closes it	test base_ui_its_trigger_closes_one_the_app_opened
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > prop: defaultOpen	does not close after hovering out of a popup opened without trigger hover	differs not built: a click popover that hovering opens too; `HoverCard` is for hover
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > prop: delay	should open after delay with rest type by default	differs not built: a click popover that hovering opens too; `HoverCard` is for hover
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > prop: closeDelay	should close after delay	differs not built: a click popover that hovering opens too; `HoverCard` is for hover
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > hover close transitions	reopens immediately when re-hovering the trigger during a hover close transition	differs not built: a click popover that hovering opens too; `HoverCard` is for hover
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > BaseUIChangeEventDetails	onOpenChange cancel() prevents closing from a close press without changing the trigger	n/a the app owns `open`: nothing is kept mounted, unmounted or canceled
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > BaseUIChangeEventDetails	unmounts on a later normal close after a preventUnmountOnClose cycle and reopen	n/a the app owns `open`: nothing is kept mounted, unmounted or canceled
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > focus management	focuses the trigger after the popover is closed but not unmounted	test reopening_during_the_exit_animation_works
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > focus management	restores temporarily disabled focus before focusing a reopened keepMounted popover	test reopening_during_the_exit_animation_works
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > focus management	does not move focus to the popover when opened with hover	differs not built: a click popover that hovering opens too; `HoverCard` is for hover
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > focus management	does not change focus when opened with hover and closed	differs not built: a click popover that hovering opens too; `HoverCard` is for hover
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > focus management > with the popup following immediately the only trigger	moves focus to the element following the trigger, excluding the popup, when tabbing forward from the open popup	test react_aria_tab_out_of_a_popover_goes_after_its_trigger
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > focus management > with the popup following immediately the only trigger	closes a nested combobox popup when tabbing out of the popover	test base_ui_tabbing_on_from_a_combobox_in_it_closes_only_the_list
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > focus management > with the popup following immediately the only trigger	closes a nested combobox popup when tabbing backward to the trigger	test base_ui_tabbing_on_from_a_combobox_in_it_closes_only_the_list
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > focus management > with the popup following immediately the only trigger	moves focus to the trigger when tabbing backward from the open popup then to the popup when tabbing forward	differs Shift+Tab goes before the trigger (React Aria), not onto it
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > focus management > with focusable elements between the trigger and the popup	closes and moves focus before the trigger when tabbing backward from the focused trigger	test react_aria_shift_tab_out_of_a_popover_goes_before_its_trigger
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > focus management > with focusable elements between the trigger and the popup	moves focus to the element following the trigger when tabbing forward from the open popup	test react_aria_tab_out_of_a_popover_goes_after_its_trigger
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > focus management > with focusable elements between the trigger and the popup	moves focus to the trigger when tabbing backward from the open popup then to the popup when tabbing forward	differs Shift+Tab goes before the trigger (React Aria), not onto it
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > focus management > with focusable elements between the trigger and the popup	moves focus to the element preceding the trigger when tabbing backward from the trigger while open	test react_aria_shift_tab_out_of_a_popover_goes_before_its_trigger
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > focus management > with the popup preceding immediately the only trigger	moves focus to the element following the trigger, excluding the popup, when tabbing forward from the open popup	test react_aria_tab_out_of_a_popover_goes_after_its_trigger
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > focus management > with the popup preceding immediately the only trigger	moves focus to the trigger when tabbing backward from the open popup then to the popup when tabbing forward	differs Shift+Tab goes before the trigger (React Aria), not onto it
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > outside press event with backdrops	uses intentional outside press with user backdrop (mouse): closes on click, not on mousedown	test base_ui_a_modal_backdrop_closes_on_release_not_on_press
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > outside press event with backdrops	uses intentional outside press with internal backdrop (modal=true): closes on click, not on mousedown	test base_ui_a_modal_backdrop_closes_on_release_not_on_press
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > non-modal focus transitions	closes as soon as focus leaves the popup on pointer down outside	test a_popover_closes_on_escape_outside_press_and_tabbing_out
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > non-modal focus transitions	closes as soon as focus leaves the popup on pointer down outside after a nested trigger was pressed	test a_popover_closes_on_escape_outside_press_and_tabbing_out
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > non-modal focus transitions	moves focus to the next element when tabbing out of a nested menu inside the popover	test base_ui_tabbing_on_from_a_combobox_in_it_closes_only_the_list
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > non-modal focus transitions > during the exit animation	moves focus to the element following the trigger when tabbing forward from the trigger	test base_ui_tab_skips_a_popover_that_is_animating_out
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > non-modal focus transitions > with no other tabbable element on the page	does not loop focus between guards when tabbing out of the popup	test base_ui_alone_on_the_page_tab_does_not_get_lost
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > non-modal focus transitions > with no other tabbable element on the page	does not loop focus between guards when shift-tabbing out of the trigger	test base_ui_alone_on_the_page_tab_does_not_get_lost
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > pointerdown removal	moves focus to the popup when a focused child is removed on pointerdown and outside press still dismisses	test radix_when_the_focused_widget_inside_a_dialog_disappears_focus_stays_inside
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > prop: actionsRef	unmounts the popover when the `unmount` method is called	n/a the app owns `open`: nothing is kept mounted, unmounted or canceled
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > prop: actionsRef	does not repeat closing completion when `unmount` is called after the automatic unmount	n/a the app owns `open`: nothing is kept mounted, unmounted or canceled
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > prop: actionsRef	keeps the opt-out when a controlled close is applied in a transition	n/a the app owns `open`: nothing is kept mounted, unmounted or canceled
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > prop: actionsRef	ignores `unmount` while the popup is open	n/a the app owns `open`: nothing is kept mounted, unmounted or canceled
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > prop: actionsRef	unmounts when `close` and `unmount` are called in one batch	n/a the app owns `open`: nothing is kept mounted, unmounted or canceled
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > prop: actionsRef	unmounts when `close` and `unmount` are called in one batch while controlled	n/a the app owns `open`: nothing is kept mounted, unmounted or canceled
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > prop: actionsRef	still unmounts on a later close after `unmount` was called while open	n/a the app owns `open`: nothing is kept mounted, unmounted or canceled
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > prop: actionsRef	still unmounts on a later close after `unmount` and a reopen in one batch	n/a the app owns `open`: nothing is kept mounted, unmounted or canceled
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > prop: actionsRef	completes closing once when `unmount` is called twice in one batch	n/a the app owns `open`: nothing is kept mounted, unmounted or canceled
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > prop: actionsRef	completes closing once when a popup descendant calls `unmount` on a controlled close	n/a the app owns `open`: nothing is kept mounted, unmounted or canceled
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > prop: actionsRef	completes closing once when a popup descendant calls `unmount` in the commit that applies a pending `unmount`	n/a the app owns `open`: nothing is kept mounted, unmounted or canceled
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > prop: actionsRef	drops `unmount` when a controlled close is declined	n/a the app owns `open`: nothing is kept mounted, unmounted or canceled
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > prop: actionsRef	closes the popover when the `close` method is called	n/a the app owns `open`: nothing is kept mounted, unmounted or canceled
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > prop: actionsRef	clears the active trigger when `unmount` is called right after a controlled close	n/a the app owns `open`: nothing is kept mounted, unmounted or canceled
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > prop: actionsRef	clears the active trigger when a popup part calls `unmount` as a controlled close renders	n/a the app owns `open`: nothing is kept mounted, unmounted or canceled
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > prop: modal	(name built at run time)	test a_modal_popover_traps_focus_and_blocks_the_page
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > prop: modal	should only render focus guards inside the popup when `true`	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > prop: modal	should keep trigger focus guards when `true` without a close part	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > prop: modal	should not render an internal backdrop when `false`	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > prop: modal > with openOnHover	enables modal behavior after a hover-open is clicked	differs not built: a click popover that hovering opens too; `HoverCard` is for hover
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > prop: modal > with openOnHover	reopens on hover after an impatient click is followed by a close button press	differs not built: a click popover that hovering opens too; `HoverCard` is for hover
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > scroll locking > touch scroll lock	(name built at run time)	test radix_a_touch_outside_dismisses_on_the_tap_not_the_touch_down
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > scroll locking > touch scroll lock	(name built at run time)	test radix_a_touch_outside_dismisses_on_the_tap_not_the_touch_down
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > nested popup interactions	returns focus through nested programmatic popovers in close order	test base_ui_a_popover_in_it_and_its_parent
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > nested popup interactions	keeps the parent popover open when press starts in nested popover and ends outside	test base_ui_a_popover_in_it_and_its_parent
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > nested popup interactions	should not close popover when scrolling nested popup on touch	n/a a scrolling finger presses nothing
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > (name built at run time) > nested popup interactions	should close child popover when clicking parent popover	test base_ui_a_popover_in_it_and_its_parent
+base-ui	PopoverRoot.test.tsx	<Popover.Root />	keeps the popover open when Escape closes a nested dialog after a backdrop press	test ra_two_modals_closed_out_of_order_keep_the_page_inert_until_both_are_gone
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > outside press in a dialog outside its React tree	(name built at run time)	test a_popover_closes_on_escape_outside_press_and_tabbing_out
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > outside press in a dialog outside its React tree	closes when pressing inside a modal dialog opened before it	test base_ui_a_press_in_a_dialog_that_was_open_before_closes_it
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > preventUnmountOnClose()	does not close again on focus out after the popup closed	n/a the app owns `open`: nothing is kept mounted, unmounted or canceled
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > preventUnmountOnClose()	does not leak from a canceled close into a synchronous second close	n/a the app owns `open`: nothing is kept mounted, unmounted or canceled
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > preventUnmountOnClose()	unmounts on a normal close after a prevented close and initially open remount	n/a the app owns `open`: nothing is kept mounted, unmounted or canceled
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > data-instant with a controlled `open` prop	keeps the instant type of a close request the parent accepts	n/a the look and its motion are the app's
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > data-instant with a controlled `open` prop	drops the instant type of the open request when the prop closes the popup	n/a the look and its motion are the app's
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > data-instant with a controlled `open` prop	drops the instant type of a dismissal when the prop reopens the popup	n/a the look and its motion are the app's
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > close requests	reports the active trigger for an outside press close	test a_popover_closes_on_escape_outside_press_and_tabbing_out
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > close requests	marks a close without a reason as a dismissal	test a_popover_closes_on_escape_outside_press_and_tabbing_out
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > hover open after a dismissal	renders the open popup without the dismissal instant type	n/a the look and its motion are the app's
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > hover open after a dismissal	cancels a pending hover open when the `close` action is called	differs not built: a click popover that hovering opens too; `HoverCard` is for hover
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > after a close from a trigger	closes when that trigger is pressed after a controlled open without a trigger	test base_ui_its_trigger_closes_one_the_app_opened
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > after a close from a trigger	returns focus to that trigger when a later open started from the body	test base_ui_its_trigger_closes_one_the_app_opened
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > nested popups from other families	closes only a tooltip open inside it on the first Escape, and itself on the next	test base_ui_the_first_escape_closes_a_tooltip_in_it
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > nested popups from other families	currently closes the popover along with a hover-opened preview card inside it on Escape from the popover	differs not built: a click popover that hovering opens too; `HoverCard` is for hover
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > nested popups from other families	currently closes a hover-opened popover when the pointer leaves it for a tooltip popup opened inside it	differs not built: a click popover that hovering opens too; `HoverCard` is for hover
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > nested popups from other families	currently closes a hover-opened popover when the pointer leaves it for a select popup opened inside it	differs not built: a click popover that hovering opens too; `HoverCard` is for hover
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > nested popups from other families	keeps the popover open while pressing between the triggers of a nested menu	test base_ui_a_menu_in_it_opens_and_closes_by_itself
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > nested popups from other families	closes on Escape after a nested menu that switched triggers has closed	test base_ui_a_menu_in_it_opens_and_closes_by_itself
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > popup tree membership	knows its tree, node and parent from the first render, and registers its node under that id	test base_ui_a_popover_in_it_and_its_parent
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > popup tree membership	closes on Escape and on an outside press while a kept-mounted popover nested in it is closed	test base_ui_a_popover_in_it_and_its_parent
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > popup tree membership	closes on Escape after a nested popover closes once its portal unmounted while open	test base_ui_a_popover_in_it_and_its_parent
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > popup tree membership	closes a hover-opened popover on leave while a kept-mounted popover nested in it is closed	differs not built: a click popover that hovering opens too; `HoverCard` is for hover
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > popup tree membership	keeps a hover-opened popover open when the pointer leaves it for an open popover nested in it	differs not built: a click popover that hovering opens too; `HoverCard` is for hover
+base-ui	PopoverRoot.test.tsx	<Popover.Root /> > popup tree membership	closes only a kept-mounted nested popover on Escape from the parent while it is open, then the parent	test base_ui_a_popover_in_it_and_its_parent
+base-ui	PopoverTitle.test.tsx	<Popover.Title />	labels the popup element with its id	test the_title_names_it_and_descriptions_describe_it
+base-ui	PopoverTitle.test.tsx	<Popover.Title /> > prop: id	labels the popup element with a custom id	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	PopoverTitle.test.tsx	<Popover.Title /> > prop: id	keeps the generated id when undefined	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	PopoverTitle.test.tsx	<Popover.Title /> > prop: render	labels the popup with the id of the render element	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	PopoverTitle.test.tsx	<Popover.Title /> > prop: render	does not reference a missing id when the render element removes it	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	PopoverTitle.test.tsx	<Popover.Title /> > with two titles	does not let an older title without an id clear the newer title	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	PopoverTitle.test.tsx	<Popover.Title /> > with two titles	does not let an older title that unmounts clear the newer title	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	PopoverTrigger.react17.test.tsx	<Popover.Trigger /> with the React 17 id fallback	opens on hover	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	PopoverTrigger.react17.test.tsx	<Popover.Trigger /> with the React 17 id fallback	keeps the server-rendered trigger and opens the popup on hover after hydration	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	PopoverTrigger.test.tsx	<Popover.Trigger />	throws a descriptive error when rendered without a root or a handle	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	PopoverTrigger.test.tsx	<Popover.Trigger /> > prop: disabled	disables the popover	test base_ui_enter_and_space_open_and_close_it_and_disabled_does_neither
+base-ui	PopoverTrigger.test.tsx	<Popover.Trigger /> > prop: disabled	custom element	test base_ui_enter_and_space_open_and_close_it_and_disabled_does_neither
+base-ui	PopoverTrigger.test.tsx	<Popover.Trigger /> > prop: disabled	does not open on hover when disabled	differs not built: a click popover that hovering opens too; `HoverCard` is for hover
+base-ui	PopoverTrigger.test.tsx	<Popover.Trigger /> > openOnHover opened by touch	keeps ownership on the tapped trigger when a sibling trigger is hovered	n/a each trigger has its own popover; none is shared or moved
+base-ui	PopoverTrigger.test.tsx	<Popover.Trigger /> > openOnHover opened by touch	hands ownership to a hovered sibling trigger when opened by mouse	differs not built: a click popover that hovering opens too; `HoverCard` is for hover
+base-ui	PopoverTrigger.test.tsx	<Popover.Trigger /> > style hooks	should have the data-popup-open and data-pressed attributes when open by clicking	test a_popover_toggles_on_its_trigger
+base-ui	PopoverTrigger.test.tsx	<Popover.Trigger /> > style hooks	should have the data-popup-open but not the data-pressed attribute when open by hover	differs not built: a click popover that hovering opens too; `HoverCard` is for hover
+base-ui	PopoverTrigger.test.tsx	<Popover.Trigger /> > style hooks	should not have the data-popup-open and data-pressed attributes when open by click when `openOnHover=true` and `delay=0`	differs not built: a click popover that hovering opens too; `HoverCard` is for hover
+base-ui	PopoverTrigger.test.tsx	<Popover.Trigger /> > style hooks	should have the data-popup-open and data-pressed attributes when open by click when `openOnHover=true`	differs not built: a click popover that hovering opens too; `HoverCard` is for hover
+base-ui	PopoverTrigger.test.tsx	<Popover.Trigger /> > impatient clicks with `openOnHover=true`	closes the popover if the user clicks patiently	differs not built: a click popover that hovering opens too; `HoverCard` is for hover
+base-ui	PopoverTrigger.test.tsx	<Popover.Trigger /> > impatient clicks with `openOnHover=true`	sticks if the user clicks impatiently	differs not built: a click popover that hovering opens too; `HoverCard` is for hover
+base-ui	PopoverTrigger.test.tsx	<Popover.Trigger /> > impatient clicks with `openOnHover=true`	sticks when clicked before the hover delay completes	differs not built: a click popover that hovering opens too; `HoverCard` is for hover
+base-ui	PopoverTrigger.test.tsx	<Popover.Trigger /> > impatient clicks with `openOnHover=true`	should keep the popover open when re-hovered and clicked within the patient threshold	differs not built: a click popover that hovering opens too; `HoverCard` is for hover
+base-ui	PopoverTrigger.test.tsx	<Popover.Trigger /> > opened by hover	(name built at run time)	differs not built: a click popover that hovering opens too; `HoverCard` is for hover
+base-ui	PopoverTrigger.test.tsx	<Popover.Trigger /> > opened by hover	(name built at run time)	differs not built: a click popover that hovering opens too; `HoverCard` is for hover
+base-ui	PopoverTrigger.test.tsx	<Popover.Trigger />	should toggle closed with Enter or Space when rendering a <div>	test base_ui_enter_and_space_open_and_close_it_and_disabled_does_neither
+base-ui	PreviewCardBackdrop.test.tsx	<PreviewCard.Backdrop />	sets `pointer-events: none` style	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	PreviewCardPopup.test.tsx	<PreviewCard.Popup />	throws a descriptive error when rendered outside <PreviewCard.Root>	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	PreviewCardPopup.test.tsx	<PreviewCard.Popup />	throws a descriptive error when rendered outside <PreviewCard.Positioner>	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	PreviewCardPopup.test.tsx	<PreviewCard.Popup />	should render the children	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	PreviewCardPositioner.test.tsx	<PreviewCard.Positioner />	throws a descriptive error when rendered outside <PreviewCard.Portal>	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	PreviewCardPositioner.test.tsx	<PreviewCard.Positioner /> > multiline inline trigger	positions the popup relative to the hovered line of a multiline trigger	differs the card sits by the whole trigger, not by the hovered line
+base-ui	PreviewCardPositioner.test.tsx	<PreviewCard.Positioner /> > multiline inline trigger > with delayed opening	uses the latest hovered line	differs the card sits by the whole trigger, not by the hovered line
+base-ui	PreviewCardPositioner.test.tsx	<PreviewCard.Positioner /> > multiline inline trigger	keeps the popup aligned after page scroll	differs the card sits by the whole trigger, not by the hovered line
+base-ui	PreviewCardPositioner.test.tsx	<PreviewCard.Positioner /> > multiline inline trigger	stays anchored to the opened line while already open	differs the card sits by the whole trigger, not by the hovered line
+base-ui	PreviewCardPositioner.test.tsx	<PreviewCard.Positioner /> > multiline inline trigger	re-anchors to a newly entered line while reopening during close transition	differs the card sits by the whole trigger, not by the hovered line
+base-ui	PreviewCardPositioner.test.tsx	<PreviewCard.Positioner /> > multiline inline trigger	positions the popup relative to the side-aligned rect when open is controlled	differs the card sits by the whole trigger, not by the hovered line
+base-ui	PreviewCardPositioner.test.tsx	<PreviewCard.Positioner /> > multiline inline trigger	clears hovered-line coords after close before controlled reopen of the same trigger	differs the card sits by the whole trigger, not by the hovered line
+base-ui	PreviewCardPositioner.test.tsx	<PreviewCard.Positioner /> > multiline inline trigger	ignores stale hovered coords when a controlled trigger switch reuses the popup	differs the card sits by the whole trigger, not by the hovered line
+base-ui	PreviewCardPositioner.test.tsx	<PreviewCard.Positioner /> > multiline inline trigger	uses the hovered line with a custom anchor in a clipped keepMounted portal	differs the card sits by the whole trigger, not by the hovered line
+base-ui	PreviewCardPositioner.test.tsx	<PreviewCard.Positioner /> > multiline inline trigger	positions the popup relative to the side-aligned rect when opened via focus	differs the card sits by the whole trigger, not by the hovered line
+base-ui	PreviewCardPositioner.test.tsx	<PreviewCard.Positioner /> > multiline inline trigger	clears hovered-line coords when opened via focus	differs the card sits by the whole trigger, not by the hovered line
+base-ui	PreviewCardRoot.detached-triggers.test.tsx	<PreviewCard.Root /> > does not re-render inactive triggers	when opened and closed imperatively	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	PreviewCardRoot.detached-triggers.test.tsx	<PreviewCard.Root /> > does not re-render inactive triggers	when the popup moves to another trigger	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	PreviewCardRoot.detached-triggers.test.tsx	<PreviewCard.Root /> > does not re-render inactive triggers	when focus opens and closes the popup	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	PreviewCardRoot.detached-triggers.test.tsx	<PreviewCard.Root /> > does not re-render inactive triggers	when hover opens and closes the popup	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	PreviewCardRoot.detached-triggers.test.tsx	<PreviewCard.Root /> > handle-backed root ownership	keeps a default-open root open while a detached trigger migrates after the initial commit	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	PreviewCardRoot.detached-triggers.test.tsx	<PreviewCard.Root /> > multiple triggers within Root	should open the preview card immediately when hovering another trigger	test base_ui_going_on_to_another_trigger_opens_its_card_at_once
+base-ui	PreviewCardRoot.detached-triggers.test.tsx	<PreviewCard.Root /> > multiple triggers within Root	should open again after escape when focusing another trigger	test base_ui_focus_opens_it_after_the_delay_and_leaving_closes_it
+base-ui	PreviewCardRoot.detached-triggers.test.tsx	<PreviewCard.Root /> > multiple triggers within Root	should switch immediately when focusing another trigger while open	test base_ui_going_on_to_another_trigger_opens_its_card_at_once
+base-ui	PreviewCardRoot.detached-triggers.test.tsx	<PreviewCard.Root /> > multiple triggers within Root	should close when the active trigger unmounts	test base_ui_a_trigger_that_goes_or_is_disabled_takes_it_along
+base-ui	PreviewCardRoot.detached-triggers.test.tsx	<PreviewCard.Root /> > multiple triggers within Root	should remain open when the active trigger unmount close is canceled	n/a each trigger has its own popover; none is shared or moved
+base-ui	PreviewCardRoot.detached-triggers.test.tsx	<PreviewCard.Root /> > multiple detached triggers	should reposition to a different trigger when reopened with keepMounted=true	n/a each trigger has its own popover; none is shared or moved
+base-ui	PreviewCardRoot.detached-triggers.test.tsx	<PreviewCard.Root /> > multiple detached triggers	should close when the active detached trigger unmounts	test base_ui_a_trigger_that_goes_or_is_disabled_takes_it_along
+base-ui	PreviewCardRoot.detached-triggers.test.tsx	<PreviewCard.Root /> > multiple detached triggers	opens immediately when entering trigger B during trigger A close transition	test base_ui_going_on_to_another_trigger_opens_its_card_at_once
+base-ui	PreviewCardRoot.detached-triggers.test.tsx	<PreviewCard.Root /> > multiple detached triggers	still respects trigger B open delay after trigger A close transition finishes	test base_ui_going_on_to_another_trigger_opens_its_card_at_once
+base-ui	PreviewCardRoot.detached-triggers.test.tsx	<PreviewCard.Root /> > multiple detached triggers	reopens immediately when re-hovering trigger A during its close transition	test ariakit_a_pointer_that_quickly_returns_keeps_it
+base-ui	PreviewCardRoot.detached-triggers.test.tsx	<PreviewCard.Root /> > multiple detached triggers	respects open delay on later same-trigger hovers after close lifecycle finishes	test base_ui_hover_opens_it_after_600_ms_and_leaving_closes_it_after_300
+base-ui	PreviewCardRoot.test.tsx	<PreviewCard.Root />	keeps the payload while a controlled reopen moves to another trigger	n/a each trigger has its own popover; none is shared or moved
+base-ui	PreviewCardRoot.test.tsx	<PreviewCard.Root /> > data-instant	is focus when the card opens from trigger focus	n/a the look and its motion are the app's
+base-ui	PreviewCardRoot.test.tsx	<PreviewCard.Root /> > data-instant	is dismiss when Escape closes the card	n/a the look and its motion are the app's
+base-ui	PreviewCardRoot.test.tsx	<PreviewCard.Root /> > (name built at run time) > uncontrolled open	should open when the trigger is hovered	test base_ui_hover_opens_it_after_600_ms_and_leaving_closes_it_after_300
+base-ui	PreviewCardRoot.test.tsx	<PreviewCard.Root /> > (name built at run time) > uncontrolled open	should close when the trigger is unhovered	test base_ui_hover_opens_it_after_600_ms_and_leaving_closes_it_after_300
+base-ui	PreviewCardRoot.test.tsx	<PreviewCard.Root /> > (name built at run time) > uncontrolled open	should open when the trigger is focused	test base_ui_focus_opens_it_after_the_delay_and_leaving_closes_it
+base-ui	PreviewCardRoot.test.tsx	<PreviewCard.Root /> > (name built at run time) > uncontrolled open	should close when the trigger is blurred	test base_ui_focus_opens_it_after_the_delay_and_leaving_closes_it
+base-ui	PreviewCardRoot.test.tsx	<PreviewCard.Root /> > (name built at run time) > prop: onOpenChange	should call onOpenChange when the open state changes	test base_ui_hover_opens_it_after_600_ms_and_leaving_closes_it_after_300
+base-ui	PreviewCardRoot.test.tsx	<PreviewCard.Root /> > (name built at run time) > prop: onOpenChange	does not close after hovering out of a popup opened externally	n/a the app does not open a hover card
+base-ui	PreviewCardRoot.test.tsx	<PreviewCard.Root /> > (name built at run time) > prop: onOpenChange	closes after hovering out of a popup opened by its trigger	test base_ui_hover_opens_it_after_600_ms_and_leaving_closes_it_after_300
+base-ui	PreviewCardRoot.test.tsx	<PreviewCard.Root /> > (name built at run time) > prop: onOpenChange	does not call onOpenChange again when the trigger is re-hovered while open	test base_ui_hover_opens_it_after_600_ms_and_leaving_closes_it_after_300
+base-ui	PreviewCardRoot.test.tsx	<PreviewCard.Root /> > (name built at run time) > prop: defaultOpen	closes when the trigger is unhovered after opening by default	n/a the app does not open a hover card
+base-ui	PreviewCardRoot.test.tsx	<PreviewCard.Root /> > (name built at run time) > prop: defaultOpen	does not close after hovering out of a popup opened without trigger hover	n/a the app does not open a hover card
+base-ui	PreviewCardRoot.test.tsx	<PreviewCard.Root /> > (name built at run time) > prop: delay	should open after delay with rest type by default	test base_ui_hover_opens_it_after_600_ms_and_leaving_closes_it_after_300
+base-ui	PreviewCardRoot.test.tsx	<PreviewCard.Root /> > (name built at run time) > prop: closeDelay	should close after delay	test base_ui_hover_opens_it_after_600_ms_and_leaving_closes_it_after_300
+base-ui	PreviewCardRoot.test.tsx	<PreviewCard.Root /> > (name built at run time) > dismissal	reopens on hover after Escape closes it	test ariakit_escape_closes_it_until_the_pointer_has_left
+base-ui	PreviewCardRoot.test.tsx	<PreviewCard.Root /> > (name built at run time) > prop: actionsRef	unmounts the preview card when the `unmount` method is called	n/a the app does not open a hover card
+base-ui	PreviewCardRoot.test.tsx	<PreviewCard.Root /> > (name built at run time) > prop: actionsRef	closes the preview card when the `close` method is called	n/a the app does not open a hover card
+base-ui	PreviewCardRoot.test.tsx	<PreviewCard.Root /> > nested preview card interactions	keeps the parent preview card open when clicking nested trigger	test base_ui_a_card_in_a_card_keeps_the_outer_one
+base-ui	PreviewCardRoot.test.tsx	<PreviewCard.Root /> > nested preview card interactions	keeps the parent preview card open when press starts in nested popup and ends outside	test base_ui_a_card_in_a_card_keeps_the_outer_one
+base-ui	PreviewCardRoot.test.tsx	<PreviewCard.Root /> > nested preview card interactions	keeps the parent preview card open when hovering nested trigger	test base_ui_a_card_in_a_card_keeps_the_outer_one
+base-ui	PreviewCardRoot.test.tsx	<PreviewCard.Root /> > nested preview card interactions > race condition between close timers and hover-open logic	keeps the parent open and re-opens the child when re-entering after partial close	test base_ui_a_card_in_a_card_keeps_the_outer_one
+base-ui	PreviewCardRoot.test.tsx	<PreviewCard.Root /> > nested preview card interactions > synchronized closing	parent popup closes as soon as the child popup closes	differs the outer card closes after its own delay
+base-ui	PreviewCardRoot.test.tsx	<PreviewCard.Root /> > close requests	reports the active trigger for an Escape close	test ariakit_escape_closes_it_until_the_pointer_has_left
+base-ui	PreviewCardRoot.test.tsx	<PreviewCard.Root /> > popup tree membership	closes a nested preview card and its parent when the pointer leaves both	test base_ui_a_card_in_a_card_keeps_the_outer_one
+base-ui	PreviewCardRoot.test.tsx	<PreviewCard.Root /> > popup tree membership	closes on leave after a nested preview card closes once its portal unmounted while open	test base_ui_a_card_in_a_card_keeps_the_outer_one
+base-ui	PreviewCardRoot.test.tsx	<PreviewCard.Root /> > popup tree membership	closes on leave while a kept-mounted preview card nested in it is closed	test base_ui_a_card_in_a_card_keeps_the_outer_one
+base-ui	PreviewCardTrigger.test.tsx	<PreviewCard.Trigger />	throws without PreviewCard.Root or a handle	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	PreviewCardTrigger.test.tsx	<PreviewCard.Trigger />	stays closed when focus returns to the trigger after leaving the window, once the card has unmounted	test base_ui_leaving_the_window_and_coming_back_opens_nothing
+base-ui	PreviewCardViewport.test.tsx	<PreviewCard.Viewport />	throws a descriptive error when rendered outside <PreviewCard.Positioner>	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	Popover.test.js	Popover	works with a dialog	test base_ui_enter_and_space_open_and_close_it_and_disabled_does_neither
+react-aria	Popover.test.js	Popover	applies overlay id to standalone popover	test react_aria_without_a_trigger_it_opens_closes_and_gives_the_focus_back
+react-aria	Popover.test.js	Popover	prefers aria-label over the trigger label on a standalone popover	test react_aria_without_a_trigger_it_opens_closes_and_gives_the_focus_back
+react-aria	Popover.test.js	Popover	labels a standalone popover by its trigger when no aria-label is provided	test without_a_title_the_trigger_names_it
+react-aria	Popover.test.js	Popover	should handle focus	test react_aria_without_a_trigger_it_opens_closes_and_gives_the_focus_back
+react-aria	Popover.test.js	Popover	should support render props	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	Popover.test.js	Popover	positions an arrow supplied by the custom render function	n/a the arrow is drawn by the app; the paint closure gets the side and the trigger
+react-aria	Popover.test.js	Popover	should support being used standalone	test react_aria_without_a_trigger_it_opens_closes_and_gives_the_focus_back
+react-aria	Popover.test.js	Popover	(name built at run time)	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	Popover.test.js	Popover	isOpen and defaultOpen should override state from context	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	Popover.test.js	Popover	supports isEntering and isExiting props	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	Popover.test.js	Popover	supports overriding styles	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	Popover.test.js	Popover > portalProvider	should render the dialog in the portal container set by the PortalProvider	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	Popover.test.js	Popover > portalContainer	should render the dialog in the portal container	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	Popover.test.js	Popover	should support custom Pressable trigger	test base_ui_enter_and_space_open_and_close_it_and_disabled_does_neither
+ariakit	browser.test.ts		takes a closed popover off the page when Ariakit hides it	n/a the look and its motion are the app's
+ariakit	browser.test.ts		keeps the focused button still once the popover is opaque	n/a the look and its motion are the app's
+ariakit	test-browser.ts		page @visual	n/a the look and its motion are the app's
+ariakit	test-browser.ts		floats the live popover away from its disclosure @visual	n/a the look and its motion are the app's
+ariakit	test-chrome-firefox.ts		keeps the frame and popover boundaries in forced colors @visual	n/a the look and its motion are the app's
+ariakit	test.ts		closes the live popover on Escape while others are held open	test a_popover_closes_on_escape_outside_press_and_tabbing_out
+ariakit	test.ts		closes the live popover on a click outside	test a_popover_closes_on_escape_outside_press_and_tabbing_out
+ariakit	test.ts		closes a held popover from its dismiss and reopens it from its disclosure	test close_and_cancel_parts_close_it_and_focus_goes_back
+ariakit	test.ts		closes a popover from a dismiss without children	test close_and_cancel_parts_close_it_and_focus_goes_back
+ariakit	test.ts		describes a popover that has no heading	test the_title_names_it_and_descriptions_describe_it
+ariakit	test.ts		runs no popover animation when the user prefers reduced motion	n/a the look and its motion are the app's
+ariakit	test.ts		closes the More info popover of a box on Escape	test a_popover_closes_on_escape_outside_press_and_tabbing_out
+ariakit	test.ts		keeps the selected push of the disclosure while open and hovered	n/a the look and its motion are the app's
+ariakit	test.ts		names an icon-only dismiss whose label prop is undefined	n/a the app's own names and pictures
+ariakit	test.ts		names an icon-only dismiss whose children are empty	n/a the app's own names and pictures
+ariakit	test-chrome.ts		restyles the page once when a modal dialog opens	n/a the look and its motion are the app's
+ariakit	test-chrome.ts		(name built at run time)	n/a the look and its motion are the app's
+ariakit	test-chrome.ts		opens a popover in place without restyling the main area	n/a the look and its motion are the app's
+ariakit	test-chrome.ts		(name built at run time)	n/a the look and its motion are the app's
+ariakit	test.ts		opens a modal dialog without adding elements to the shell	n/a the overlay is a layer, not a part of the page
+ariakit	test.ts		opens a popover in a portal without adding elements to the shell	n/a the overlay is a layer, not a part of the page
+ariakit	test.ts		opens a dialog from a plain button again without adding elements to the shell	n/a the overlay is a layer, not a part of the page
+ariakit	browser.test.ts		names the input with the label rendered inside the popover	n/a a combobox in a popover of its own: covered by its ledger
+ariakit	browser.test.ts		focuses the input when clicking the label inside the popover	n/a a combobox in a popover of its own: covered by its ledger
+ariakit	browser.test.ts		closes the modal popover with Escape from the input inside it	n/a a combobox in a popover of its own: covered by its ledger
+ariakit	browser.test.ts		keeps the combobox select interactive while the rest is inert	n/a a combobox in a popover of its own: covered by its ledger
+ariakit	browser.test.ts		keeps the value when a descendant consumes Escape	n/a a combobox in a popover of its own: covered by its ledger
+ariakit	browser.test.ts		keeps the value when a descendant stops the Escape propagation	n/a a combobox in a popover of its own: covered by its ledger
+ariakit	browser.test.ts		doesn't reset for a different close from a consumed Escape	n/a a combobox in a popover of its own: covered by its ledger
+ariakit	test.ts		restores the value from before the popover was shown (${label})	n/a a combobox in a popover of its own: covered by its ledger
+ariakit	test.ts		honors a resetOnEscape callback	n/a a combobox in a popover of its own: covered by its ledger
+ariakit	test.ts		still restores when hideOnEscape prevents the default	n/a a combobox in a popover of its own: covered by its ledger
+ariakit	test.ts		runs reset once for one accepted Escape	n/a a combobox in a popover of its own: covered by its ledger
+ariakit	test.ts		runs reset once for a controlled close request	n/a a combobox in a popover of its own: covered by its ledger
+ariakit	test.ts		doesn't reset when onClose prevents the close	n/a a combobox in a popover of its own: covered by its ledger
+ariakit	test.ts		preserves the original baseline after a prevented close	n/a a combobox in a popover of its own: covered by its ledger
+ariakit	test.ts		keeps tracking the baseline after a close is prevented before moving	n/a a combobox in a popover of its own: covered by its ledger
+ariakit	test.ts		keeps tracking a synchronous selection update from a vetoing onClose	n/a a combobox in a popover of its own: covered by its ledger
+ariakit	test.ts		resets after an unprevented controlled close request	n/a a combobox in a popover of its own: covered by its ledger
+ariakit	test.ts		restores the value committed before an arrow key reopened the popover	n/a a combobox in a popover of its own: covered by its ledger
+ariakit	test.ts		restores a value set while closed after an arrow key opened the popover	n/a a combobox in a popover of its own: covered by its ledger
+ariakit	test.ts		restores a value typed while closed after a click opened the popover	n/a a combobox in a popover of its own: covered by its ledger
+ariakit	test.ts		tracks selection changes after an arrow key opened the popover (${label})	n/a a combobox in a popover of its own: covered by its ledger
+ariakit	test.ts		doesn't render the popover when the selected value changes	n/a a combobox in a popover of its own: covered by its ledger
+ariakit	test.ts		doesn't steal focus after focus leaves the popover	n/a a combobox in a popover of its own: covered by its ledger
+ariakit	test.ts		restores after the active item is cleared by hovering out	n/a a combobox in a popover of its own: covered by its ledger
+ariakit	test.ts		still restores when the descendant is out of the event path	n/a a combobox in a popover of its own: covered by its ledger
+ariakit	test.ts		keeps the previewed value when clicking outside after a consumed Escape	n/a a combobox in a popover of its own: covered by its ledger
+ariakit	test.ts		keeps the previewed value when the popover is toggled closed after a consumed Escape	n/a a combobox in a popover of its own: covered by its ledger
+ariakit	test.ts		reports nothing when a descendant keeps the popover open	n/a a combobox in a popover of its own: covered by its ledger
+ariakit	test.ts		doesn't reuse a consumed Escape for a later close	n/a a combobox in a popover of its own: covered by its ledger
+ariakit	test.ts		restores independently across open sessions	n/a a combobox in a popover of its own: covered by its ledger
+ariakit	test.ts		tracks selection changes before the first move	n/a a combobox in a popover of its own: covered by its ledger
+ariakit	test.ts		doesn't re-arm selection capture when moves reset while open	n/a a combobox in a popover of its own: covered by its ledger
+ariakit	test.ts		captures the baseline when an already-open store replaces the store	n/a a combobox in a popover of its own: covered by its ledger
+ariakit	browser.test.ts		reopened portaled popover focuses the first focusable element when a hidden element comes first	test react_aria_without_a_trigger_it_opens_closes_and_gives_the_focus_back
+ariakit	test.ts		positions the popover next to PopoverAnchor when rendered ${label.toLowerCase()}	n/a placement is tested with the positioner (`position` tests)
+ariakit	test.ts		falls back to PopoverDisclosure when PopoverAnchor unmounts	n/a placement is tested with the positioner (`position` tests)
+ariakit	test.ts		preserves HovercardAnchor after keyboard activation	n/a each trigger has its own popover; none is shared or moved
+ariakit	test.ts		keeps MenuButton as the disclosure for MenuAnchor	n/a each trigger has its own popover; none is shared or moved
+ariakit	test.ts		keeps a hover menu open over MenuButton	n/a each trigger has its own popover; none is shared or moved
+ariakit	test.ts		positions SelectPopover next to SelectAnchor	n/a each trigger has its own popover; none is shared or moved
+ariakit	test.ts		uses the ${type.toLowerCase()} Combobox anchor	n/a each trigger has its own popover; none is shared or moved
+ariakit	test.ts		uses the ${label.toLowerCase()} Combobox anchor	n/a each trigger has its own popover; none is shared or moved
+ariakit	test.ts		clears the disclosure fallback when it unmounts	n/a each trigger has its own popover; none is shared or moved
+ariakit	test.ts		restores the disclosure when a callback ref changes	n/a each trigger has its own popover; none is shared or moved
+ariakit	test.ts		uses ComboboxDisclosure when the combobox input unmounts	n/a each trigger has its own popover; none is shared or moved
+ariakit	test.ts		provides the Combobox store to disclosure descendants	n/a each trigger has its own popover; none is shared or moved
+ariakit	test.ts		keeps the popover pinned to the previous disclosure	n/a each trigger has its own popover; none is shared or moved
+ariakit	test.ts		keeps the combobox popover pinned to the previous input	n/a each trigger has its own popover; none is shared or moved
+ariakit	test.ts		keeps the popover pinned when its disclosure is detached	n/a each trigger has its own popover; none is shared or moved
+ariakit	test.ts		keeps the combobox popover pinned when its input is detached	n/a each trigger has its own popover; none is shared or moved
+ariakit	test.ts		preserves ComboboxAnchor when ComboboxSelect is replaced	n/a each trigger has its own popover; none is shared or moved
+ariakit	browser.test.ts		arrow keeps pointing at the anchor after the popover flips on scroll in RTL	n/a the look and its motion are the app's
+ariakit	browser.test.ts		arrow keeps pointing at the anchor after a placement change in RTL	n/a the look and its motion are the app's
+ariakit	browser.test.ts		arrow stays clear of the rounded end of a pill tooltip near the viewport side	n/a the look and its motion are the app's
+ariakit	browser.test.ts		arrow reaches a square corner next to it when the other corners are rounded	n/a the look and its motion are the app's
+ariakit	browser.test.ts		explicit arrowPadding takes precedence over the corner radius	n/a the look and its motion are the app's
+ariakit	browser.test.ts		arrow keeps off the vertical extent of the corners on a vertical side	n/a the look and its motion are the app's
+ariakit	browser.test.ts		arrow keeps off the horizontal extent of the corners on a horizontal side	n/a the look and its motion are the app's
+ariakit	browser.test.ts		arrow stroke matches the ring box-shadow	n/a the look and its motion are the app's
+ariakit	test.ts		arrow takes the new theme colors when the popover opens after a theme switch	n/a the look and its motion are the app's
+ariakit	test.ts		arrow follows the new corner radius when the tooltip opens after a shape change	n/a the look and its motion are the app's
+ariakit	chrome-firefox.test.ts		exposes the overflow padding variable on a closed popover	n/a the look and its motion are the app's
+ariakit	browser.test.ts		does not scroll when opening the controlled popover	test ariakit_opening_one_scrolls_nothing
+ariakit	test.ts		toggles provider popover with click, Enter, and Space	test base_ui_enter_and_space_open_and_close_it_and_disabled_does_neither
+ariakit	test.ts		hides provider popover with Escape from disclosure and content	test a_popover_closes_on_escape_outside_press_and_tabbing_out
+ariakit	test.ts		controlled standalone popover closes through onClose	test base_ui_enter_and_space_open_and_close_it_and_disabled_does_neither
+ariakit	test.ts		toggles controlled standalone popover with ${trigger}	test base_ui_enter_and_space_open_and_close_it_and_disabled_does_neither
+ariakit	test.ts		hides controlled standalone popover with Escape from disclosure	test a_popover_closes_on_escape_outside_press_and_tabbing_out
+ariakit	test.ts		names the Formatting button as the opener of a programmatic open	test base_ui_its_trigger_closes_one_the_app_opened
+ariakit	test.ts		returns focus to the named button when dismissed from inside	test base_ui_its_trigger_closes_one_the_app_opened
+ariakit	test.ts		dismisses with Escape from the field the caret is in	test a_popover_closes_on_escape_outside_press_and_tabbing_out
+ariakit	test.ts		keeps a mounted button as the opener when the open names none	test base_ui_its_trigger_closes_one_the_app_opened
+ariakit	test.ts		replaces the fallback after an open that captured nothing	n/a each trigger has its own popover; none is shared or moved
+ariakit	test.ts		replaces the fallback after the popup's own store is replaced	n/a each trigger has its own popover; none is shared or moved
+ariakit	test.ts		falls back to the focused field when no button is mounted	test react_aria_without_a_trigger_it_opens_closes_and_gives_the_focus_back
+ariakit	test.ts		(name built at run time)	n/a each trigger has its own popover; none is shared or moved
+ariakit	test.ts		re-renders when the disclosure positioning fallback changes	n/a placement is tested with the positioner (`position` tests)
+ariakit	test.ts		falls back from right to top and bottom	n/a placement is tested with the positioner (`position` tests)
+ariakit	test.ts		tracks focus within the popover trigger group	n/a each trigger has its own popover; none is shared or moved
+ariakit	test.ts		toggles a lazy popover with ${trigger}	test base_ui_enter_and_space_open_and_close_it_and_disabled_does_neither
+ariakit	test.ts		hides a lazy popover with Escape from disclosure	test a_popover_closes_on_escape_outside_press_and_tabbing_out
+ariakit	test.ts		hides a lazy popover with Escape from content	test a_popover_closes_on_escape_outside_press_and_tabbing_out
+ariakit	test.ts		changes from a desktop popover to a mobile modal	test ariakit_it_becomes_modal_and_back_while_open
+ariakit	test.ts		shows and hides on text selection	n/a a popover at a selection of text: `Overlay::at`; the app decides when
+ariakit	test.ts		tabs backward into the selection popover	n/a a popover at a selection of text: `Overlay::at`; the app decides when
+ariakit	test.ts		keeps the popover open when its button is clicked	differs the trigger toggles
+ariakit	chrome-firefox.test.ts		ignores stale async positioning after a new effect runs	n/a placement is tested with the positioner (`position` tests)
+ariakit	browser.test.ts		slides the shared hovercard to the next anchor	n/a each trigger has its own popover; none is shared or moved
+ariakit	browser.test.ts		opens in place again at another anchor	n/a each trigger has its own popover; none is shared or moved
+ariakit	test.ts		closes the hovercard on Escape	test ariakit_escape_closes_it_until_the_pointer_has_left
+ariakit	test.ts		closes the hovercard with the dismiss button	differs no close button of its own: leaving, Escape and a press outside close it
+ariakit	test.ts		doesn't open the hovercard on focus	differs focus opens the card (Base UI), so it needs no separate button
+ariakit	test.ts		opens the hovercard from the keyboard with the disclosure	differs focus opens the card (Base UI), so it needs no separate button
+ariakit	test.ts		names a disclosure without children	differs focus opens the card (Base UI), so it needs no separate button
+ariakit	test.ts		names the buttons when their optional label is empty	differs focus opens the card (Base UI), so it needs no separate button
+ariakit	test.ts		doesn't slide with reduced motion	n/a each trigger has its own popover; none is shared or moved
+ariakit	test.ts		does not throw when a focusout has a non-Node relatedTarget	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+ariakit	browser.test.ts		keep the hovercard in a shadow root open on mouse leave while focus is inside it	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+ariakit	browser.test.ts		keep a nested hovercard in a shadow root open on mouse leave while focus is inside it	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+ariakit	browser.test.ts		hide the hovercard in a shadow root on mouse leave without focus inside it	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+ariakit	browser.test.ts		hide the nested hovercards in a shadow root on mouse leave without focus inside them	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+ariakit	browser.test.ts		keep the hovercard open while the mouse moves in a frame inside it	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+ariakit	browser.test.ts		keep the hovercard open while the mouse moves in a nested frame inside it	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+ariakit	browser.test.ts		keep a hovercard open while the mouse moves in a frame inside a nested hovercard	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+ariakit	browser.test.ts		keep the hovercard open while focus is in a frame inside it	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+ariakit	browser.test.ts		keep a hovercard open while focus is in a frame inside a nested hovercard	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+ariakit	browser.test.ts		keep the hovercard open when its anchor scrolls out of view while focus is in a frame inside it	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+ariakit	browser.test.ts		keep a hovercard open when its anchor scrolls out of view while focus is in a frame inside a nested hovercard	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+ariakit	browser.test.ts		hide the hovercard when the mouse moves in a frame outside it	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+ariakit	chrome-firefox.test.ts		keep the hovercard open when a frame inside it scrolls under the mouse	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+ariakit	test.ts		keep the hovercard open while a drag on a resize grip inside it goes past its edge	test ariakit_a_drag_that_starts_in_it_keeps_it_until_it_ends
+ariakit	test.ts		keep the hovercards open while a drag on a resize grip inside a nested hovercard goes past their edges	test ariakit_a_drag_that_starts_in_it_keeps_it_until_it_ends
+ariakit	test.ts		hide the hovercard while a press that started outside it lasts	test ariakit_a_drag_that_starts_in_it_keeps_it_until_it_ends
+ariakit	test.ts		shows the hovercard after hovering	test base_ui_hover_opens_it_after_600_ms_and_leaving_closes_it_after_300
+ariakit	test.ts		keeps the disclosure hidden after mouse focus	differs focus opens the card (Base UI), so it needs no separate button
+ariakit	test.ts		shows and focuses the disclosure with the keyboard	differs focus opens the card (Base UI), so it needs no separate button
+ariakit	test.ts		toggles the hovercard disclosure with ${trigger}	differs focus opens the card (Base UI), so it needs no separate button
+ariakit	test.ts		Escape restores focus to the anchor	test ariakit_a_click_in_the_card_keeps_it_while_the_focus_is_there
+ariakit	test.ts		hovering after disclosure use does not autofocus the card	differs focus opens the card (Base UI), so it needs no separate button
+ariakit	test.ts		hides the disclosure when keyboard focus leaves	differs focus opens the card (Base UI), so it needs no separate button
+ariakit	browser.test.ts		move the hovercard without closing it when the old anchor scrolls out	differs not built: hovering what a scroll moves under the pointer is left to egui
+ariakit	browser.test.ts		ignore page scrolls while the mouse rests in a frame next to the anchors	differs not built: hovering what a scroll moves under the pointer is left to egui
+ariakit	chrome-firefox.test.ts		move an open hovercard to the anchor that a scroll moves under the mouse	differs not built: hovering what a scroll moves under the pointer is left to egui
+ariakit	chrome-firefox.test.ts		open a closed hovercard when a scroll moves an anchor under the mouse	differs not built: hovering what a scroll moves under the pointer is left to egui
+ariakit	chrome-firefox.test.ts		hide the hovercard when a scroll leaves no anchor under the mouse	differs not built: hovering what a scroll moves under the pointer is left to egui
+ariakit	chrome-firefox.test.ts		move the hovercard when a scroll moves a nested anchor under the mouse	differs not built: hovering what a scroll moves under the pointer is left to egui
+ariakit	chrome-firefox.test.ts		hide the hovercard by its own callback when its anchor is also a tooltip anchor	differs not built: hovering what a scroll moves under the pointer is left to egui
+ariakit	chrome-firefox.test.ts		hover both anchors of one element when a scroll moves it under the mouse	differs not built: hovering what a scroll moves under the pointer is left to egui
+ariakit	chrome-firefox.test.ts		show the next tooltip at once while another tooltip is open	n/a covered by the tooltip's ledger
+ariakit	chrome-firefox.test.ts		keep the hovercard on its anchor without hoverOnScroll	differs not built: hovering what a scroll moves under the pointer is left to egui
+ariakit	chrome-firefox.test.ts		keep the hovercard open when the page scrolls under an anchor in a shadow root	differs not built: hovering what a scroll moves under the pointer is left to egui
+ariakit	chrome-firefox.test.ts		keep a hovercard in a shadow root open when the page scrolls under it	differs not built: hovering what a scroll moves under the pointer is left to egui
+ariakit	chrome-firefox.test.ts		ignore scrolls after a key press until the mouse moves	differs not built: hovering what a scroll moves under the pointer is left to egui
+ariakit	chrome-firefox.test.ts		keep counting scrolls after a modifier key press	differs not built: hovering what a scroll moves under the pointer is left to egui
+ariakit	chrome-firefox.test.ts		count only the scrolls that the hoverOnScroll callback accepts	differs not built: hovering what a scroll moves under the pointer is left to egui
+ariakit	chrome-firefox.test.ts		keep the hovercard open when the page scrolls while the mouse rests in its frame	differs not built: hovering what a scroll moves under the pointer is left to egui
+ariakit	chrome-firefox.test.ts		count scrolls as hover again after the mouse moves from a frame back to the list	differs not built: hovering what a scroll moves under the pointer is left to egui
+ariakit	firefox-safari.test.ts		ignore page scrolls while the mouse rests in a cross-origin frame next to the anchors	differs not built: hovering what a scroll moves under the pointer is left to egui
+ariakit	chrome-firefox.test.ts		does not hide an open hovercard on wheel	test ariakit_it_goes_when_its_trigger_is_scrolled_away
+ariakit	test-chrome.ts		hideOnClick blocks the hovercard after a click with no mouse move before it	differs a press on the trigger leaves it open
+ariakit	test-chrome.ts		(name built at run time)	differs a press on the trigger leaves it open
+ariakit	test.ts		shows after hovering and hides after hovering outside	test base_ui_hover_opens_it_after_600_ms_and_leaving_closes_it_after_300
+ariakit	test.ts		stays open while focused	test ariakit_a_click_in_the_card_keeps_it_while_the_focus_is_there
+ariakit	test.ts		stays open when the pointer quickly returns	test ariakit_a_pointer_that_quickly_returns_keeps_it
+ariakit	test.ts		Escape closes an unfocused hovercard without moving focus	test ariakit_escape_closes_it_until_the_pointer_has_left
+ariakit	test.ts		Escape closes a focused hovercard and restores the anchor	test ariakit_a_click_in_the_card_keeps_it_while_the_focus_is_there
+ariakit	test.ts		hideOnClick shows the hovercard again after the mouse leaves the anchor without a move	differs a press on the trigger leaves it open
+ariakit	test.ts		stays open when focus moves into it while a hide is pending	test ariakit_tab_goes_into_the_card_and_on_from_its_trigger
+ariakit	test.ts		stays open when focus moves into a nested hovercard while a hide is pending	test base_ui_a_card_in_a_card_keeps_the_outer_one
+ariakit	test.ts		Escape keeps the hovercard closed while the pointer rests on the anchor	test ariakit_escape_closes_it_until_the_pointer_has_left
+ariakit	test.ts		keeps the hovercard open when its anchor is clicked	test ariakit_a_press_on_the_trigger_leaves_it_open_and_one_outside_closes_it
+ariakit	test.ts		hideOnClick hides the hovercard until the pointer leaves the anchor	differs a press on the trigger leaves it open
+ariakit	test.ts		hideOnClick keeps the hovercard hidden while the pointer moves from the ::before of the anchor into it	differs a press on the trigger leaves it open
+ariakit	test.ts		toggling a nested hovercard does not reinstall the parent mousemove listener	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+ariakit	test.ts		closes nested hovercard on Escape when focus is outside	test base_ui_a_card_in_a_card_keeps_the_outer_one
+ariakit	chrome-firefox.test.ts		a mouse that stops on another link on the way to the hovercard shows that link's hovercard	test base_ui_going_on_to_another_trigger_opens_its_card_at_once
+ariakit	chrome-firefox.test.ts		a key press while the mouse stops on the way to the hovercard still hides it	test base_ui_hover_opens_it_after_600_ms_and_leaving_closes_it_after_300
+ariakit	chrome-firefox.test.ts		a short stop on the way to the hovercard keeps it open when the mouse reaches it	test ariakit_the_way_to_the_card_leads_across_another_trigger
+ariakit	chrome-firefox.test.ts		a mouse that moves through another link to the hovercard keeps it open	test ariakit_the_way_to_the_card_leads_across_another_trigger
+ariakit	browser.test.ts		counts one opening while moving within a shadow anchor	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+ariakit	browser.test.ts		keeps the hovercard visible when the pointer is over a shadow root widget	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+ariakit	popover-store.test.ts		syncs the disclosure element with the anchor element	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+ariakit	popover-store.test.ts		preserves an anchor registered before the disclosure	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+ariakit	popover-store.test.ts		preserves an anchor that later becomes the disclosure	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+ariakit	popover-store.test.ts		preserves an explicit anchor matching a previous fallback	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+ariakit	popover-store.test.ts		updates the disclosure fallback when reinitialized	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+ariakit	popover-store.test.ts		updates an inherited disclosure fallback	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+ariakit	popover-store.test.ts		preserves an explicit anchor matching the current fallback	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+ariakit	popover-store.test.ts		preserves an explicit anchor set with a function	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+ariakit	popover-store.test.ts		follows the fallback after setState clears an explicit anchor	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+ariakit	popover-store.test.ts		preserves an explicit anchor when reinitialized	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+ariakit	popover-store.test.ts		(name built at run time)	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+ariakit	popover-store.test.ts		preserves an explicit anchor when a linked store is created later	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+ariakit	popover-store.test.ts		(name built at run time)	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+ariakit	popover-store.test.ts		preserves an explicit anchor set on an outdated linked store	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+ariakit	popover-store.test.ts		(name built at run time)	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+ariakit	popover-store.test.ts		follows the fallback after setState clears a stopped store	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+ariakit	popover-store.test.ts		follows the fallback after setState rewrites it on a stopped store	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+ariakit	popover-store.test.ts		does not share an explicit anchor through the popover option	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+ariakit	popover-store.test.ts		a hide request on a store linked through the popover option runs the handler	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes

@@ -20,6 +20,7 @@ pub mod disclosure;
 pub mod grid;
 pub mod host;
 pub mod hover;
+pub mod hover_card;
 pub mod link;
 pub mod listbox;
 pub mod locale;
@@ -62,6 +63,7 @@ pub use disclosure::{Accordion, AccordionItems, Disclosure, DisclosureState, Tri
 pub use grid::{Column, Grid, GridCell, GridHeader, GridOutput};
 pub use host::{announce, install};
 pub use hover::{Hover, HoverOutput};
+pub use hover_card::{HoverCard, HoverCardOutput};
 pub use link::{Link, LinkOutput};
 pub use listbox::{ListBox, ListBoxOutput, ListOptionState};
 pub use locale::{locale, set_locale, Locale};
