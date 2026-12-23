@@ -157,12 +157,23 @@ pub struct Thumbs {
 }
 
 impl Thumbs {
+    /// The value a gap above (`side` 1) or below (-1) `value`, without float noise: 0.425 less two
+    /// steps of 0.05 is 0.325, not 0.32499999999999996 (Radix).
+    fn beside(&self, value: f64, side: f64) -> f64 {
+        let step = self.range.key_step();
+        let g = self.gap.max(0.0) * step;
+        if g == 0.0 {
+            return value;
+        }
+        let x = value + side * g;
+        round_near(x, decimals(step).max(decimals(value)), value.abs().max(x.abs()))
+    }
+
     /// The range thumb `index` may take: from its left neighbour + gap to its right neighbour
     /// − gap (React Aria exposes these as each thumb's own min and max).
     pub fn bounds(&self, values: &[f64], index: usize) -> (f64, f64) {
-        let g = self.gap.max(0.0) * self.range.key_step();
-        let lo = if index == 0 { self.range.min } else { values[index - 1] + g };
-        let hi = values.get(index + 1).map_or(self.range.max, |v| v - g);
+        let lo = if index == 0 { self.range.min } else { self.beside(values[index - 1], 1.0) };
+        let hi = values.get(index + 1).map_or(self.range.max, |v| self.beside(*v, -1.0));
         let lo = lo.clamp(self.range.min, self.range.max);
         let hi = hi.clamp(self.range.min, self.range.max);
         if lo > hi {
@@ -191,16 +202,47 @@ impl Thumbs {
             *v = self.range.snap(*v);
         }
         values.sort_by(|a, b| a.total_cmp(b));
-        let g = self.gap.max(0.0) * self.range.key_step();
         for i in 1..values.len() {
-            if values[i] < values[i - 1] + g {
-                values[i] = self.range.snap(values[i - 1] + g).min(self.range.max);
+            let least = self.beside(values[i - 1], 1.0);
+            if values[i] < least {
+                values[i] = self.range.snap(least).min(self.range.max);
             }
         }
         // Pushed past max: walk back from the right.
         for i in (0..values.len().saturating_sub(1)).rev() {
-            if values[i] > values[i + 1] - g {
-                values[i] = (values[i + 1] - g).max(self.range.min);
+            let most = self.beside(values[i + 1], -1.0);
+            if values[i] > most {
+                values[i] = most.max(self.range.min);
+            }
+        }
+    }
+
+    /// Which thumb a drag that hasn't moved anything yet takes along towards `value`: `index`,
+    /// or, when a neighbour holds it there, the next one that way that `under` says was pressed
+    /// too and that can move. So thumbs on the same spot can always be pulled apart, also at the
+    /// ends of the track (Base UI).
+    pub fn pulled(&self, values: &[f64], index: usize, value: f64, under: impl Fn(usize) -> bool) -> usize {
+        let Some(&from) = values.get(index) else { return index };
+        let to = self.range.snap(value);
+        let mut i = index;
+        loop {
+            let (lo, hi) = self.bounds(values, i);
+            let next = if to < from {
+                if lo < values[i] {
+                    return i;
+                }
+                i.checked_sub(1)
+            } else if to > from {
+                if hi > values[i] {
+                    return i;
+                }
+                Some(i + 1).filter(|n| *n < values.len())
+            } else {
+                None
+            };
+            match next {
+                Some(n) if under(n) => i = n,
+                _ => return index,
             }
         }
     }
@@ -307,6 +349,19 @@ mod tests {
         let mut v = [10.0, 10.0, 10.0];
         t.normalize(&mut v);
         assert_eq!(v, [6.0, 8.0, 10.0]);
+    }
+
+    #[test]
+    fn a_pull_takes_the_pressed_thumb_that_can_move() {
+        let t = Thumbs { range: Range::new(0.0, 100.0, Some(1.0)), gap: 0.0 };
+        let v = [50.0, 50.0, 50.0];
+        assert_eq!(t.pulled(&v, 1, 20.0, |_| true), 0);
+        assert_eq!(t.pulled(&v, 1, 80.0, |_| true), 2);
+        assert_eq!(t.pulled(&v, 1, 50.2, |_| true), 1, "not a step yet");
+        assert_eq!(t.pulled(&v, 1, 20.0, |i| i != 0), 1, "only what was pressed");
+        assert_eq!(t.pulled(&[0.0, 0.0], 1, -5.0, |_| true), 1, "nowhere to go");
+        assert_eq!(t.pulled(&[40.0, 50.0], 1, 20.0, |_| true), 1, "it can move itself");
+        assert_eq!(t.pulled(&[], 0, 20.0, |_| true), 0);
     }
 
     #[test]

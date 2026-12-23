@@ -1652,3 +1652,20 @@ Planted bugs: group `dialog-cases` (10).
 | TS6 | Anything in any order | ours | `a_storm_keeps_the_focus_and_the_limit_in_order` |
 
 Planted bugs: group `toast-cases` (16).
+
+## Coverage plan step 2: Slider (0056)
+
+Ledger: `spec/ported/slider.tsv` (569 reference tests, none open). Tests: `tests/slider_cases.rs`.
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| SC1 | Thumbs on one spot, also at the ends, of three, held by a gap, pressed from beside: the one that can move moves, and has the focus | Base UI, Radix, ours | `base_ui_thumbs_on_top_of_each_other_can_always_be_pulled_apart`, `base_ui_of_three_the_one_that_can_move_moves`, `thumbs_held_apart_by_a_gap_can_be_pulled_apart_too_and_the_focus_follows`, `a_press_beside_two_on_one_spot_can_go_either_way`, core `a_pull_takes_the_pressed_thumb_that_can_move` |
+| SC2 | The dragged one stays the dragged one | Radix, Base UI | `base_ui_the_dragged_one_keeps_moving_after_it_has_met_another`, `once_one_has_moved_the_drag_never_changes_thumbs` |
+| SC3 | During a drag: values come and go, disabled, resized, a second finger | Base UI, React Spectrum | `base_ui_values_that_come_and_go_during_a_drag`, `base_ui_disabled_during_a_drag_it_stops_and_loses_the_focus`, `base_ui_it_may_be_resized_while_dragged`, `react_spectrum_a_second_finger_changes_nothing` |
+| SC4 | Exact numbers: tiny steps, gaps of fractional steps | Radix | `radix_tiny_and_scientific_steps_stay_exact`, `radix_a_gap_of_fractional_steps_stops_exactly` |
+| SC5 | No range, no width, no values | Base UI, ours | `base_ui_without_a_range_nothing_breaks`, `a_slider_with_no_width_or_no_values_does_not_break` |
+| SC6 | Thumbs inside the track at both ends, right to left, vertical; the fill ends at the thumb | Radix, Base UI | `radix_thumbs_can_stay_inside_the_track_at_both_ends` |
+| SC7 | The ring is for the keyboard | Base UI, React Aria | `base_ui_the_ring_shows_for_the_keyboard_not_for_the_mouse` |
+| SC8 | A number field with the same value: what is typed doesn't undo the press on the track | React Aria | `react_aria_text_still_being_typed_counts_before_a_press_on_the_track` |
+
+Planted bugs: group `slider-cases` (12).

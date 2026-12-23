@@ -1037,7 +1037,7 @@ file: crates/bisque-ui/src/disclosure.rs
 ### thumbs: the gap isn't kept from the lower neighbour
 file: crates/bisque-core/src/range.rs
 --- old
-        let lo = if index == 0 { self.range.min } else { values[index - 1] + g };
+        let lo = if index == 0 { self.range.min } else { self.beside(values[index - 1], 1.0) };
 --- new
         let lo = if index == 0 { self.range.min } else { values[index - 1] };
 
@@ -1117,10 +1117,10 @@ file: crates/bisque-ui/src/slider.rs
 ### slider: a press on the track doesn't focus the thumb
 file: crates/bisque-ui/src/slider.rs
 --- old
-                            drag = Some(Drag { thumb: i, offset: 0.0, start });
+                            drag = Some(Drag { thumb: i, offset: 0.0, start, count: n, pressed });
                             responses[i].request_focus();
 --- new
-                            drag = Some(Drag { thumb: i, offset: 0.0, start });
+                            drag = Some(Drag { thumb: i, offset: 0.0, start, count: n, pressed });
 
 ### slider: a drag commits even when back at the start
 file: crates/bisque-ui/src/slider.rs
@@ -7800,3 +7800,95 @@ file: crates/bisque-ui/src/overlay.rs
 h.composing || h.visit.is_some()
 --- new
 h.composing
+
+## group: slider-cases
+## about: Slider's reference tests (0056)
+## tests: -p bisque-core -p bisque-ui --lib --test slider --test slider_cases
+
+### slider: thumbs on one spot can't be pulled apart
+file: crates/bisque-ui/src/slider.rs
+--- old
+                            if i != d.thumb {
+--- new
+                            if false && i != d.thumb {
+
+### slider: only thumbs on exactly one spot are pulled apart, not those a gap holds
+file: crates/bisque-ui/src/slider.rs
+--- old
+values[i] == values[d.thumb] || responses[i].rect.contains(at);
+--- new
+values[i] == values[d.thumb] || (false && responses[i].rect.contains(at));
+
+### slider: a thumb pulled along jumps to the pointer
+file: crates/bisque-ui/src/slider.rs
+--- old
+offset: d.offset + range.fraction(d.start) - range.fraction(values[i]), start
+--- new
+offset: d.offset, start
+
+### slider: the focus stays on the thumb that couldn't move
+file: crates/bisque-ui/src/slider.rs
+--- old
+start: values[i], ..d };
+                                responses[i].request_focus();
+--- new
+start: values[i], ..d };
+
+### slider: the drag may change thumbs after one has moved
+file: crates/bisque-ui/src/slider.rs
+--- old
+                            d.pressed = None;
+--- new
+
+### slider: a drag goes on with other values
+file: crates/bisque-ui/src/slider.rs
+--- old
+.filter(|d: &Drag| d.count == n);
+--- new
+.filter(|d: &Drag| d.thumb < n);
+
+### slider: disabling it doesn't end the drag
+file: crates/bisque-ui/src/slider.rs
+--- old
+            } else {
+                drag = None;
+            }
+--- new
+            }
+
+### slider: thumbs inside the track aren't
+file: crates/bisque-ui/src/slider.rs
+--- old
+            let travel = if inside { travel(
+--- new
+            let travel = if inside && false { travel(
+
+### slider: the pointer is read over the whole track, not the travel
+file: crates/bisque-ui/src/slider.rs
+--- old
+            let fraction_at = |p: Pos2| fraction_at(travel,
+--- new
+            let fraction_at = |p: Pos2| fraction_at(track_rect,
+
+### slider: a fill ends beside the thumb
+file: crates/bisque-ui/src/slider.rs
+--- old
+        point_at(self.travel, self
+--- new
+        point_at(self.track, self
+
+### thumbs: a gap of fractional steps leaves float noise
+file: crates/bisque-core/src/range.rs
+--- old
+        round_near(x, decimals(step).max(decimals(value)), value.abs().max(x.abs()))
+--- new
+        x
+
+### thumbs: a pull goes the wrong way
+file: crates/bisque-core/src/range.rs
+--- old
+            let next = if to < from {
+                if lo < values[i] {
+--- new
+            let next = if to < from {
+                if hi < values[i] {

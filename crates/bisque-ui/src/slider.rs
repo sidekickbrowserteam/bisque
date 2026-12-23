@@ -8,7 +8,8 @@
 //!   own minimum and maximum. Each thumb is a Tab stop.
 //! - Pointer: pressing the track moves the closest thumb there and focuses it; dragging moves
 //!   it; grabbing a thumb keeps the point you grabbed under the pointer, and doesn't change
-//!   the value by itself.
+//!   the value by itself. Of several thumbs under the pointer, the one that can go the way you
+//!   drag moves. A drag ends when the number of values changes.
 //! - Thumbs never cross: a thumb stops at its neighbour (plus [`Slider::min_steps_between`]),
 //!   and each thumb tells assistive technology its own minimum and maximum (APG).
 //! - `changed` reports every change; `committed` reports once when an interaction ends with
@@ -46,6 +47,8 @@ pub struct ThumbState {
 pub struct SliderState {
     /// The track.
     pub track: Rect,
+    /// Where the thumbs' centres go: the track, or less of it with [`Slider::thumbs_inside`].
+    pub travel: Rect,
     /// The thumbs, in value order.
     pub thumbs: Vec<ThumbState>,
     /// It can't be used.
@@ -57,9 +60,10 @@ pub struct SliderState {
 }
 
 impl SliderState {
-    /// The point on the track at `fraction` (0 = the minimum end), for painting fills.
+    /// The point on the track at `fraction` (0 = the minimum end), for painting fills: where the
+    /// centre of a thumb there is.
     pub fn point_at(&self, fraction: f64) -> Pos2 {
-        point_at(self.track, self.orientation, self.rtl, fraction)
+        point_at(self.travel, self.orientation, self.rtl, fraction)
     }
 }
 
@@ -86,6 +90,7 @@ pub struct Slider<'a> {
     thumb_labels: Vec<String>,
     format: Option<Box<dyn Fn(f64) -> String + 'a>>,
     thumb_size: f32,
+    inside: bool,
 }
 
 impl<'a> Slider<'a> {
@@ -101,6 +106,7 @@ impl<'a> Slider<'a> {
             thumb_labels: Vec::new(),
             format: None,
             thumb_size: 20.0,
+            inside: false,
         }
     }
 
@@ -152,9 +158,16 @@ impl<'a> Slider<'a> {
         self
     }
 
+    /// Keep the thumbs inside the track at both ends (Radix and Base UI `thumbAlignment="edge"`).
+    /// Default: their centres reach the ends, so half a thumb stands out there.
+    pub fn thumbs_inside(mut self, inside: bool) -> Self {
+        self.inside = inside;
+        self
+    }
+
     /// Lay out the track at `size` and paint it with `paint`.
     pub fn show(self, ui: &mut Ui, size: Vec2, paint: impl FnOnce(&mut Ui, &SliderState)) -> SliderOutput {
-        let Slider { label, values, range, gap, orientation, disabled, thumb_labels, format, thumb_size } = self;
+        let Slider { label, values, range, gap, orientation, disabled, thumb_labels, format, thumb_size, inside } = self;
         let ctx = ui.ctx().clone();
         let disabled = disabled || !ui.is_enabled();
         let locale = crate::locale(&ctx);
@@ -186,8 +199,9 @@ impl<'a> Slider<'a> {
             });
             let (track_rect, _) = ui.allocate_exact_size(size, Sense::hover());
             let track = ui.interact(track_rect, id.with("track"), if disabled { Sense::hover() } else { Sense::CLICK | Sense::DRAG });
-            let place = |v: f64| point_at(track_rect, orientation, rtl, range.fraction(v));
-            let fraction_at = |p: Pos2| fraction_at(track_rect, orientation, rtl, p);
+            let travel = if inside { travel(track_rect, orientation, thumb_size) } else { track_rect };
+            let place = |v: f64| point_at(travel, orientation, rtl, range.fraction(v));
+            let fraction_at = |p: Pos2| fraction_at(travel, orientation, rtl, p);
             let value_at = |f: f64| range.min + f * (range.max - range.min);
 
             // Thumbs, created where they were at the start of the frame.
@@ -203,7 +217,8 @@ impl<'a> Slider<'a> {
 
             let touch = ctx.input(|i| i.any_touches());
             let pointer_kind = if touch { PointerType::Touch } else { PointerType::Mouse };
-            let mut drag: Option<Drag> = ctx.data(|d| d.get_temp(drag_key));
+            // Other values than the ones it began with: which thumb was meant is anyone's guess.
+            let mut drag: Option<Drag> = ctx.data(|d| d.get_temp(drag_key)).filter(|d: &Drag| d.count == n);
 
             if !disabled {
                 // Pointer down: on a thumb, grab it; on the track, move the closest thumb there.
@@ -212,26 +227,38 @@ impl<'a> Slider<'a> {
                     let on_thumb = (0..n).rev().find(|&i| crate::press::is_over(&responses[i]));
                     if let (Some(pos), Some(i)) = (pos, on_thumb) {
                         let offset = fraction_at(pos) - range.fraction(values[i]);
-                        drag = Some(Drag { thumb: i, offset, start: values[i] });
+                        drag = Some(Drag { thumb: i, offset, start: values[i], count: n, pressed: Some(pos) });
                         responses[i].request_focus();
                     } else if let (Some(pos), true) = (pos, crate::press::is_over(&track)) {
                         let target = value_at(fraction_at(pos));
                         if let Some(i) = thumbs.closest(values, target) {
                             let start = values[i];
+                            let mut pressed = Some(pos);
                             if thumbs.set(values, i, target) {
                                 changed = Some((i, pointer_kind));
+                                pressed = None;
                             }
-                            drag = Some(Drag { thumb: i, offset: 0.0, start });
+                            drag = Some(Drag { thumb: i, offset: 0.0, start, count: n, pressed });
                             responses[i].request_focus();
                         }
                     }
-                } else if let Some(d) = drag.filter(|d| d.thumb < n) {
+                } else if let Some(mut d) = drag {
                     let (down, pos) = ctx.input(|i| (i.pointer.primary_down(), i.pointer.interact_pos()));
                     if let (true, Some(pos)) = (down, pos) {
-                        let target = value_at((fraction_at(pos) - d.offset).clamp(0.0, 1.0));
-                        if thumbs.set(values, d.thumb, target) {
-                            changed = Some((d.thumb, pointer_kind));
+                        let target = |d: &Drag| value_at((fraction_at(pos) - d.offset).clamp(0.0, 1.0));
+                        if let Some(at) = d.pressed {
+                            let under = |i: usize| values[i] == values[d.thumb] || responses[i].rect.contains(at);
+                            let i = thumbs.pulled(values, d.thumb, target(&d), under);
+                            if i != d.thumb {
+                                d = Drag { thumb: i, offset: d.offset + range.fraction(d.start) - range.fraction(values[i]), start: values[i], ..d };
+                                responses[i].request_focus();
+                            }
                         }
+                        if thumbs.set(values, d.thumb, target(&d)) {
+                            changed = Some((d.thumb, pointer_kind));
+                            d.pressed = None;
+                        }
+                        drag = Some(d);
                     }
                     if !down {
                         // Released, or the pointer is gone (a cancelled touch): commit.
@@ -333,7 +360,7 @@ impl<'a> Slider<'a> {
                     focus_visible: focused && focus_visible,
                 });
             }
-            let state = SliderState { track: track_rect, thumbs: states, disabled, orientation, rtl };
+            let state = SliderState { track: track_rect, travel, thumbs: states, disabled, orientation, rtl };
             paint(ui, &state);
             track
         });
@@ -352,6 +379,19 @@ struct Drag {
     /// Where on the thumb it was grabbed, as a fraction of the track.
     offset: f64,
     start: f64,
+    /// How many values there were.
+    count: usize,
+    /// Where it was pressed, until something moves: another thumb there may be the one meant.
+    pressed: Option<Pos2>,
+}
+
+/// The track without half a thumb at each end; its middle if a thumb doesn't fit.
+fn travel(track: Rect, orientation: Orientation, thumb: f32) -> Rect {
+    let by = |length: f32| (thumb / 2.0).min(length.max(0.0) / 2.0);
+    match orientation {
+        Orientation::Horizontal => track.shrink2(Vec2::new(by(track.width()), 0.0)),
+        Orientation::Vertical => track.shrink2(Vec2::new(0.0, by(track.height()))),
+    }
 }
 
 fn point_at(track: Rect, orientation: Orientation, rtl: bool, fraction: f64) -> Pos2 {

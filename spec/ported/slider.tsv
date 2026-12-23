@@ -1,0 +1,570 @@
+library	file	group	test	verdict
+aria-practices	slider_slider-color-viewer.js		"aria-hidden" set to "true" on SVG elements	n/a the look is the app's
+aria-practices	slider_slider-color-viewer.js		role="group" on div element	test semantics_single
+aria-practices	slider_slider-color-viewer.js		"aria-labelledby" set on group	test semantics_single
+aria-practices	slider_slider-color-viewer.js		role="slider" on div element	test semantics_single
+aria-practices	slider_slider-color-viewer.js		"tabindex" set to "0" on sliders	test every_thumb_is_a_tab_stop_in_order
+aria-practices	slider_slider-color-viewer.js		"aria-valuemax" set to "255" on sliders	test semantics_single
+aria-practices	slider_slider-color-viewer.js		"aria-valuemin" set to "0" on sliders	test semantics_single
+aria-practices	slider_slider-color-viewer.js		"aria-valuenow" reflects slider value	test semantics_single
+aria-practices	slider_slider-color-viewer.js		"aria-labelledby" set on sliders	test semantics_single
+aria-practices	slider_slider-color-viewer.js		Right arrow increases slider value by 1	test arrows_step_up_and_down_and_commit_each_time
+aria-practices	slider_slider-color-viewer.js		up arrow increases slider value by 1	test arrows_step_up_and_down_and_commit_each_time
+aria-practices	slider_slider-color-viewer.js		page up increases slider value by 10	test page_keys_and_shift_arrows_move_a_tenth_in_whole_steps
+aria-practices	slider_slider-color-viewer.js		key end set slider at max value	test home_and_end
+aria-practices	slider_slider-color-viewer.js		left arrow decreases slider value by 1	test arrows_step_up_and_down_and_commit_each_time
+aria-practices	slider_slider-color-viewer.js		down arrow decreases slider value by 1	test arrows_step_up_and_down_and_commit_each_time
+aria-practices	slider_slider-color-viewer.js		page down decreases slider value by 10	test page_keys_and_shift_arrows_move_a_tenth_in_whole_steps
+aria-practices	slider_slider-color-viewer.js		home set slider value to minimum	test home_and_end
+aria-practices	slider_slider-multithumb.js		role="none" on SVG element	n/a the look is the app's
+aria-practices	slider_slider-multithumb.js		SVG g elements used for the rail have aria-hidden	n/a the look is the app's
+aria-practices	slider_slider-multithumb.js		SVG g elements used for the range have aria-hidden	n/a the look is the app's
+aria-practices	slider_slider-multithumb.js		role="slider" on div element	test semantics_single
+aria-practices	slider_slider-multithumb.js		"tabindex" set to "0" on sliders	test every_thumb_is_a_tab_stop_in_order
+aria-practices	slider_slider-multithumb.js		"aria-valuemax" set on sliders	test semantics_single
+aria-practices	slider_slider-multithumb.js		"aria-valuemin" set to "0" on sliders	test semantics_single
+aria-practices	slider_slider-multithumb.js		"aria-valuenow" reflects slider value	test semantics_single
+aria-practices	slider_slider-multithumb.js		"aria-label" set on sliders	test default_thumb_names_for_several_thumbs
+aria-practices	slider_slider-multithumb.js		Right arrow increases slider value by 1	test arrows_step_up_and_down_and_commit_each_time
+aria-practices	slider_slider-multithumb.js		Up arrow increases slider value by 1	test arrows_step_up_and_down_and_commit_each_time
+aria-practices	slider_slider-multithumb.js		Page up increases slider value by 10	test page_keys_and_shift_arrows_move_a_tenth_in_whole_steps
+aria-practices	slider_slider-multithumb.js		left arrow decreases slider value by 1	test arrows_step_up_and_down_and_commit_each_time
+aria-practices	slider_slider-multithumb.js		down arrow decreases slider value by 1	test arrows_step_up_and_down_and_commit_each_time
+aria-practices	slider_slider-multithumb.js		page down decreases slider value by 10	test page_keys_and_shift_arrows_move_a_tenth_in_whole_steps
+aria-practices	slider_slider-multithumb.js		home sends value to minimum	test home_and_end_on_a_range_stop_at_the_neighbour
+aria-practices	slider_slider-multithumb.js		end sends value to minimum	test home_and_end_on_a_range_stop_at_the_neighbour
+aria-practices	slider_slider-rating.js		"aria-hidden" set to "true" on SVG element	n/a the look is the app's
+aria-practices	slider_slider-rating.js		role="slider" on div element	test semantics_single
+aria-practices	slider_slider-rating.js		"tabindex" set to "0" on sliders	test every_thumb_is_a_tab_stop_in_order
+aria-practices	slider_slider-rating.js		"aria-valuemax" set on sliders	test semantics_single
+aria-practices	slider_slider-rating.js		"aria-valuemin" set on sliders	test semantics_single
+aria-practices	slider_slider-rating.js		"aria-valuenow" reflects slider value	test semantics_single
+aria-practices	slider_slider-rating.js		"aria-valuetext" reflects slider value	test value_text_uses_the_step_decimals_or_a_custom_format
+aria-practices	slider_slider-rating.js		"aria-labelledby" set on sliders	test semantics_single
+aria-practices	slider_slider-rating.js		Right arrow increases slider value by 1	test arrows_step_up_and_down_and_commit_each_time
+aria-practices	slider_slider-rating.js		up arrow increases slider value by 1	test arrows_step_up_and_down_and_commit_each_time
+aria-practices	slider_slider-rating.js		page up increases slider value by big step	test page_keys_and_shift_arrows_move_a_tenth_in_whole_steps
+aria-practices	slider_slider-rating.js		key end set slider at max value	test home_and_end
+aria-practices	slider_slider-rating.js		left arrow decreases slider value by 1	test arrows_step_up_and_down_and_commit_each_time
+aria-practices	slider_slider-rating.js		down arrow decreases slider value by 1	test arrows_step_up_and_down_and_commit_each_time
+aria-practices	slider_slider-rating.js		page down decreases slider value by big step	test page_keys_and_shift_arrows_move_a_tenth_in_whole_steps
+aria-practices	slider_slider-rating.js		home set slider value to minimum	test home_and_end
+aria-practices	slider_slider-seek.js		role="none" on SVG element	n/a the look is the app's
+aria-practices	slider_slider-seek.js		SVG rects used for the rail have aria-hidden	n/a the look is the app's
+aria-practices	slider_slider-seek.js		role="slider" on SVG g element	test semantics_single
+aria-practices	slider_slider-seek.js		"tabindex" set to "0" on sliders	test every_thumb_is_a_tab_stop_in_order
+aria-practices	slider_slider-seek.js		"aria-valuemax" set on sliders	test semantics_single
+aria-practices	slider_slider-seek.js		"aria-valuemin" set on sliders	test semantics_single
+aria-practices	slider_slider-seek.js		"aria-valuenow" reflects slider value	test semantics_single
+aria-practices	slider_slider-seek.js		"aria-valuetext" reflects slider value	test value_text_uses_the_step_decimals_or_a_custom_format
+aria-practices	slider_slider-seek.js		"aria-labelledby" set on sliders	test semantics_single
+aria-practices	slider_slider-seek.js		Right arrow increases slider value by 1	test arrows_step_up_and_down_and_commit_each_time
+aria-practices	slider_slider-seek.js		up arrow increases slider value by 1	test arrows_step_up_and_down_and_commit_each_time
+aria-practices	slider_slider-seek.js		page up increases slider value by big step	test page_keys_and_shift_arrows_move_a_tenth_in_whole_steps
+aria-practices	slider_slider-seek.js		key end set slider at max value	test home_and_end
+aria-practices	slider_slider-seek.js		left arrow decreases slider value by 1	test arrows_step_up_and_down_and_commit_each_time
+aria-practices	slider_slider-seek.js		down arrow decreases slider value by 1	test arrows_step_up_and_down_and_commit_each_time
+aria-practices	slider_slider-seek.js		page down decreases slider value by big step	test page_keys_and_shift_arrows_move_a_tenth_in_whole_steps
+aria-practices	slider_slider-seek.js		home set slider value to minimum	test home_and_end
+aria-practices	slider_slider-temperature.js		role="none" on SVG element	n/a the look is the app's
+aria-practices	slider_slider-temperature.js		SVG rects used for the rail have aria-hidden	n/a the look is the app's
+aria-practices	slider_slider-temperature.js		role="slider" on SVG g element	test semantics_single
+aria-practices	slider_slider-temperature.js		"tabindex" set to "0" on sliders	test every_thumb_is_a_tab_stop_in_order
+aria-practices	slider_slider-temperature.js		"aria-orientation" set on sliders	test vertical_announces_its_orientation
+aria-practices	slider_slider-temperature.js		"aria-valuemax" set on sliders	test semantics_single
+aria-practices	slider_slider-temperature.js		"aria-valuemin" set on sliders	test semantics_single
+aria-practices	slider_slider-temperature.js		"aria-valuenow" reflects slider value	test semantics_single
+aria-practices	slider_slider-temperature.js		"aria-labelledby" set on sliders	test semantics_single
+aria-practices	slider_slider-temperature.js		Right arrow increases slider value by 1	test arrows_step_up_and_down_and_commit_each_time
+aria-practices	slider_slider-temperature.js		up arrow increases slider value by 1	test arrows_step_up_and_down_and_commit_each_time
+aria-practices	slider_slider-temperature.js		page up increases slider value by big step	test page_keys_and_shift_arrows_move_a_tenth_in_whole_steps
+aria-practices	slider_slider-temperature.js		key end set slider at max value	test home_and_end
+aria-practices	slider_slider-temperature.js		left arrow decreases slider value by 1	test arrows_step_up_and_down_and_commit_each_time
+aria-practices	slider_slider-temperature.js		down arrow decreases slider value by 1	test arrows_step_up_and_down_and_commit_each_time
+aria-practices	slider_slider-temperature.js		page down decreases slider value by big step	test page_keys_and_shift_arrows_move_a_tenth_in_whole_steps
+aria-practices	slider_slider-temperature.js		home set slider value to minimum	test home_and_end
+radix	slider.test.tsx	Slider	steps by a normal step value on arrow key press	test arrows_step_up_and_down_and_commit_each_time
+radix	slider.test.tsx	Slider	preserves a fractional minimum when stepping with arrow keys	test a_fractional_minimum_keeps_its_precision
+radix	slider.test.tsx	Slider	snaps a track click to a step offset from a fractional minimum	test a_fractional_minimum_keeps_its_precision
+radix	slider.test.tsx	Slider	keeps finite steps when scaling by the minimum precision would overflow	test radix_tiny_and_scientific_steps_stay_exact
+radix	slider.test.tsx	Slider	(name built at run time)	test radix_tiny_and_scientific_steps_stay_exact
+radix	slider.test.tsx	Slider	keeps fractional bounds for Home, End and large keyboard steps	test a_fractional_minimum_keeps_its_precision
+radix	slider.test.tsx	Slider > when the value is off the step grid	snaps to the next aligned value on arrow up without skipping a step	test an_off_grid_value_steps_to_the_next_grid_point
+radix	slider.test.tsx	Slider > when the value is off the step grid	snaps to the next aligned value on arrow down without skipping a step	test an_off_grid_value_steps_to_the_next_grid_point
+radix	slider.test.tsx	Slider	steps correctly when step is serialized in scientific notation	test radix_tiny_and_scientific_steps_stay_exact
+radix	slider.test.tsx	Slider	preserves precision for fractional scientific-notation steps	test radix_tiny_and_scientific_steps_stay_exact
+radix	slider.test.tsx	Slider > ref stability	keeps a stable composed ref on the root	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	slider.test.tsx	Slider > ref stability	keeps a stable composed ref on the thumb	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	slider.test.tsx	Slider > when dragging a range thumb to overlap another	calls `onValueCommit` with the narrowed value	test dragging_follows_the_pointer_and_commits_once_on_release
+radix	slider.test.tsx	Slider > when dragging a range thumb to overlap another	does not call `onValueCommit` when the value is unchanged	test clicking_a_thumb_without_moving_changes_and_commits_nothing
+radix	slider.test.tsx	Slider > when pointer capture is lost during a drag	calls `onValueCommit` when capture is lost before `pointerup`	test a_pointer_that_vanishes_mid_drag_still_commits
+radix	slider.test.tsx	Slider > when pointer capture is lost during a drag	calls `onValueCommit` when a touch drag is cancelled	test a_pointer_that_vanishes_mid_drag_still_commits
+radix	slider.test.tsx	Slider > when pointer capture is lost during a drag	calls `onValueCommit` once when capture is lost after `pointerup`	test a_pointer_that_vanishes_mid_drag_still_commits
+radix	slider.test.tsx	Slider > when a dragged thumb ties with another thumb	keeps moving the dragged thumb after a controlled parent separates the thumbs	test base_ui_the_dragged_one_keeps_moving_after_it_has_met_another
+radix	slider.test.tsx	Slider > when a key press commits a value	calls `onValueCommit` once per change in strict mode	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	slider.test.tsx	Slider > when a key press commits a value	allows `onValueCommit` to update the state of another component	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	slider.test.tsx	Slider > when a key press commits a value	calls `onValueCommit` with the new value for each arrow key press	test arrows_step_up_and_down_and_commit_each_time
+radix	slider.test.tsx	Slider > when a key press commits a value	calls `onValueCommit` with the new value for each larger step	test page_keys_and_shift_arrows_move_a_tenth_in_whole_steps
+radix	slider.test.tsx	Slider > when a key press commits a value	calls `onValueCommit` with the new value when Home and End move the thumb	test home_and_end
+radix	slider.test.tsx	Slider > when a key press commits a value	calls `onValueCommit` with the new value for each key press in a controlled slider	test arrows_step_up_and_down_and_commit_each_time
+radix	slider.test.tsx	Slider > when a key press commits a value	does not call `onValueCommit` when a key press does not change the value	test at_the_ends_keys_do_nothing_and_commit_nothing
+radix	slider.test.tsx	Slider > when a key press commits a value	does not call `onValueCommit` when `minStepsBetweenThumbs` blocks a key press	test min_steps_between_thumbs_holds_for_keys_pointer_and_screen_reader
+radix	slider.test.tsx	Slider > when a key press commits a value	does not call `onValueCommit` again when the thumb loses focus	n/a a commit comes from a key or a release, never from the focus
+radix	slider.test.tsx	Slider > when a key press changes the value	calls `onValueCommit` after `onValueChange` in an uncontrolled slider	test dragging_follows_the_pointer_and_commits_once_on_release
+radix	slider.test.tsx	Slider > when a key press changes the value	calls `onValueCommit` after `onValueChange` in a controlled slider	test dragging_follows_the_pointer_and_commits_once_on_release
+radix	slider.test.tsx	Slider > when pressing an element inside a thumb	focuses the thumb without moving it	test clicking_a_thumb_without_moving_changes_and_commits_nothing
+radix	slider.test.tsx	Slider > thumbAlignment	maps the pointer across the whole slider with the default `edge-proportional`	test radix_thumbs_can_stay_inside_the_track_at_both_ends
+radix	slider.test.tsx	Slider > thumbAlignment	moves a pressed thumb to the value under the pointer with the default `edge-proportional`	test radix_thumbs_can_stay_inside_the_track_at_both_ends
+radix	slider.test.tsx	Slider > thumbAlignment	moves the thumb nearest by value when thumbs differ in size with the default `edge-proportional`	test the_closest_thumb_moves_and_stops_at_its_neighbour
+radix	slider.test.tsx	Slider > thumbAlignment	moves the thumb nearest by value when thumbs are close together with the default `edge-proportional`	test the_closest_thumb_moves_and_stops_at_its_neighbour
+radix	slider.test.tsx	Slider > thumbAlignment	keeps the thumb center under the pointer with `edge`	test radix_thumbs_can_stay_inside_the_track_at_both_ends
+radix	slider.test.tsx	Slider > thumbAlignment	ignores the thumb size with `center`	test pressing_the_track_moves_the_thumb_and_focuses_it
+radix	slider.test.tsx	Slider > thumbAlignment	keeps the grabbed point of the thumb under the pointer with `edge`	test grabbing_a_thumb_off_centre_keeps_the_grab_point
+radix	slider.test.tsx	Slider > thumbAlignment	keeps the grabbed point of a vertical thumb under the pointer with `edge`	test vertical_drag_bottom_is_the_minimum
+radix	slider.test.tsx	Slider > thumbAlignment	keeps the grabbed point of the thumb under the pointer with `center`	test grabbing_a_thumb_off_centre_keeps_the_grab_point
+radix	slider.test.tsx	Slider > thumbAlignment	keeps the grabbed point of a right-to-left thumb under the pointer with `center`	test rtl_track_fills_from_the_right
+radix	slider.test.tsx	Slider > thumbAlignment	forgets the grab offset once a drag ends	test grabbing_a_thumb_off_centre_keeps_the_grab_point
+radix	slider.test.tsx	Slider > thumbAlignment	keeps the grabbed point under the pointer when pressing an element inside the thumb with `edge`	test grabbing_a_thumb_off_centre_keeps_the_grab_point
+radix	slider.test.tsx	Slider > thumbAlignment	moves the thumb with the nearest edge when thumbs differ in size	n/a all thumbs have one size
+radix	slider.test.tsx	Slider > thumbAlignment	uses the size of the dragged thumb when thumbs differ in size	n/a all thumbs have one size
+radix	slider.test.tsx	Slider > thumbAlignment	moves the thumb with the nearest edge when vertical thumbs differ in size	n/a all thumbs have one size
+radix	slider.test.tsx	Slider > thumbAlignment	moves the thumb with the nearest edge when right-to-left thumbs differ in size	n/a all thumbs have one size
+radix	slider.test.tsx	Slider > thumbAlignment	skips a nearer thumb that would have to pass its neighbour to reach the pointer	test thumbs_held_apart_by_a_gap_can_be_pulled_apart_too_and_the_focus_follows
+radix	slider.test.tsx	Slider > thumbAlignment	skips a nearer thumb that cannot pass its neighbour when thumb order is preserved	test thumbs_held_apart_by_a_gap_can_be_pulled_apart_too_and_the_focus_follows
+radix	slider.test.tsx	Slider > thumbAlignment	moves a small thumb hidden under a larger one when thumb order is preserved	test thumbs_held_apart_by_a_gap_can_be_pulled_apart_too_and_the_focus_follows
+radix	slider.test.tsx	Slider > thumbAlignment	moves the thumb on the side of the pointer when stacked thumbs preserve their order	test thumbs_held_apart_by_a_gap_can_be_pulled_apart_too_and_the_focus_follows
+radix	slider.test.tsx	Slider > thumbAlignment	keeps the value continuous when dragging a thumb past a differently sized thumb	n/a all thumbs have one size
+radix	slider.test.tsx	Slider > thumbAlignment	keeps the value continuous when dragging a grabbed thumb past a differently sized thumb	n/a all thumbs have one size
+radix	slider.test.tsx	Slider > thumbAlignment	uses the current size of the dragged thumb when it changes during a drag	n/a all thumbs have one size
+radix	slider.test.tsx	Slider > thumbAlignment	stops a dragged thumb at a differently sized neighbour when thumb order is preserved	n/a all thumbs have one size
+radix	slider.test.tsx	Slider > thumbAlignment	moves the thumb with the nearest edge when inverted thumbs differ in size	n/a all thumbs have one size
+radix	slider.test.tsx	Slider > thumbAlignment	moves the thumb with the nearest edge when inverted vertical thumbs differ in size	n/a all thumbs have one size
+radix	slider.test.tsx	Slider > thumbAlignment	moves the thumb with the nearest edge when `center` thumbs differ in size	n/a all thumbs have one size
+radix	slider.test.tsx	Slider > Home and End keys on a range slider	moves the focused second thumb to the minimum and follows it with focus	test home_and_end_on_a_range_stop_at_the_neighbour
+radix	slider.test.tsx	Slider > Home and End keys on a range slider	moves the focused first thumb to the maximum and follows it with focus	test home_and_end_on_a_range_stop_at_the_neighbour
+radix	slider.test.tsx	Slider > Home and End keys on a range slider	keeps focus on the second thumb and respects the minimum gap on Home	test home_and_end_on_a_range_stop_at_the_neighbour
+radix	slider.test.tsx	Slider > Home and End keys on a range slider	keeps focus on the first thumb and respects the minimum gap on End	test home_and_end_on_a_range_stop_at_the_neighbour
+radix	slider.test.tsx	Slider > preserveThumbOrder	allows thumbs to swap by default	differs thumbs stop at each other, as in React Aria; swapping and pushing are not built
+radix	slider.test.tsx	Slider > preserveThumbOrder	keeps focus on the moving thumb when it reaches the value of another thumb	differs thumbs stop at each other, as in React Aria; swapping and pushing are not built
+radix	slider.test.tsx	Slider > preserveThumbOrder	keeps focus next to the crossed thumb when the moving thumb lands on the value of another thumb	differs thumbs stop at each other, as in React Aria; swapping and pushing are not built
+radix	slider.test.tsx	Slider > preserveThumbOrder	prevents a thumb from crossing its neighbor when set	test thumbs_never_cross_by_keyboard
+radix	slider.test.tsx	Slider > preserveThumbOrder	respects `minStepsBetweenThumbs` when preserving order	test min_steps_between_thumbs_holds_for_keys_pointer_and_screen_reader
+radix	slider.test.tsx	Slider > preserveThumbOrder	stops a fractional thumb exactly `minStepsBetweenThumbs` short of its neighbor	test radix_a_gap_of_fractional_steps_stops_exactly
+radix	slider.test.tsx	Slider > preserveThumbOrder	stops a thumb exactly `minStepsBetweenThumbs` short of an off-grid neighbor	n/a no neighbour is off the grid: values are put on it when shown
+radix	slider.test.tsx	Slider > preserveThumbOrder	does not cross an off-grid neighbor	n/a no neighbour is off the grid: values are put on it when shown
+radix	slider.test.tsx	Slider > preserveThumbOrder	stops a thumb exactly at a high-precision neighbor	n/a no neighbour is off the grid: values are put on it when shown
+radix	slider.test.tsx	Slider > preserveThumbOrder	stops a thumb `minStepsBetweenThumbs` short of a high-precision neighbor	n/a no neighbour is off the grid: values are put on it when shown
+radix	slider.test.tsx	Slider > preserveThumbOrder	stops a thumb a fractional `minStepsBetweenThumbs` short of a high-precision neighbor	differs the gap is whole steps, as in React Aria
+radix	slider.test.tsx	Slider > preserveThumbOrder	stops a thumb a fractional `minStepsBetweenThumbs` short of a neighbor with 15 significant digits	differs the gap is whole steps, as in React Aria
+radix	slider.test.tsx	Slider > minStepsBetweenThumbs	allows a fractional thumb to step to exactly the minimum distance from its neighbor	test radix_a_gap_of_fractional_steps_stops_exactly
+radix	slider.test.tsx	Slider > minStepsBetweenThumbs	does not allow a thumb to step closer than the minimum distance from an off-grid neighbor	n/a no neighbour is off the grid: values are put on it when shown
+radix	slider.test.tsx	Slider > minStepsBetweenThumbs	respects a fractional `minStepsBetweenThumbs`	differs the gap is whole steps, as in React Aria
+radix	slider.test.tsx	Slider > within a form that is reset	should restore its `defaultValue` when the form is reset (uncontrolled)	n/a forms: the values are the app's, which sends and resets them
+radix	slider.test.tsx	Slider > within a form that is reset	should restore its initial `value` when the form is reset (controlled)	n/a forms: the values are the app's, which sends and resets them
+radix	slider.test.tsx	Slider > within a form that is reset	should not move focus to the thumb when the form is reset (uncontrolled)	n/a forms: the values are the app's, which sends and resets them
+radix	slider.test.tsx	Slider > within a form that is reset	should not move focus to the thumb when the form is reset (controlled)	n/a forms: the values are the app's, which sends and resets them
+radix	slider.test.tsx	Slider > within a form that is reset	should still focus the thumb that moves when the track is pressed after a reset	n/a forms: the values are the app's, which sends and resets them
+radix	slider.test.tsx	Slider > within a form that is reset	should still focus the thumb that moves when the form is reset during a drag	n/a forms: the values are the app's, which sends and resets them
+radix	slider.test.tsx	Slider > with external form association	should restore its `defaultValue` when reset from an external form	n/a forms: the values are the app's, which sends and resets them
+radix	slider.test.tsx	Slider > with external form association	should not move focus to the thumb when reset from an external form	n/a forms: the values are the app's, which sends and resets them
+radix	slider.test.tsx	Slider > with external form association	should restore its initial `value` when reset from an external form	n/a forms: the values are the app's, which sends and resets them
+radix	slider.test.tsx	Slider.Root	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	slider.test.tsx	Slider.Root	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	slider.test.tsx	Slider.Root	sets `touch-action: none` by default	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	slider.test.tsx	Slider.Root	allows the `style` prop to override `touch-action`	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	slider.test.tsx	Slider.Root	does not set `touch-action` when disabled	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	slider.test.tsx	Slider.Track	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	slider.test.tsx	Slider.Track	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	slider.test.tsx	Slider.Range	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	slider.test.tsx	Slider.Range	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	slider.test.tsx	Slider.Range > origin	fills from `min` by default	n/a the app paints the range, from `point_at`
+radix	slider.test.tsx	Slider.Range > origin	fills from `origin` to a thumb above it	n/a the app paints the range, from `point_at`
+radix	slider.test.tsx	Slider.Range > origin	fills from `origin` to a thumb below it	n/a the app paints the range, from `point_at`
+radix	slider.test.tsx	Slider.Range > origin	has no width when the thumb is at `origin`	n/a the app paints the range, from `point_at`
+radix	slider.test.tsx	Slider.Range > origin	clamps an `origin` outside of `min` and `max`	n/a the app paints the range, from `point_at`
+radix	slider.test.tsx	Slider.Range > origin	follows `inverted`	n/a the app paints the range, from `point_at`
+radix	slider.test.tsx	Slider.Range > origin	is ignored with multiple thumbs	n/a the app paints the range, from `point_at`
+radix	slider.test.tsx	Slider.Range > thumbAlignment	ends at the value with the default `edge-proportional`	test radix_thumbs_can_stay_inside_the_track_at_both_ends
+radix	slider.test.tsx	Slider.Range > thumbAlignment	ends at the value with `center`	test pressing_the_track_moves_the_thumb_and_focuses_it
+radix	slider.test.tsx	Slider.Thumb	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	slider.test.tsx	Slider.Thumb	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	slider.test.tsx	Slider.ThumbTrigger	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	slider.test.tsx	Slider.ThumbTrigger	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	slider.test.tsx	Slider.BubbleInput	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	slider.test.tsx	Slider.BubbleInput	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	slider.test.tsx	Slider.BubbleInput	does not bubble a programmatic value change to ancestor `onInput` handlers	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	slider.test.tsx	Slider.BubbleInput	bubbles a user-driven value change to ancestor `onInput` handlers	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	slider.test.tsx	Slider.BubbleInput	bubbles a user-driven change to ancestor `onInput` handlers in a controlled slider	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	slider.test.tsx	Slider.BubbleInput	bubbles a user-driven change to ancestor `onInput` handlers when the controlled value is applied later	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	slider.test.tsx	Slider.BubbleInput	bubbles a user-driven change to ancestor `onInput` handlers when the controlled value is applied in a transition	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	slider.test.tsx	Slider.BubbleInput	bubbles the value a controlled parent applies in place of the user-requested one to ancestor `onInput` handlers	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	slider.test.tsx	Slider.BubbleInput	only bubbles the user-driven thumb change to ancestor `onInput` handlers in a range slider	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	slider.test.tsx	Slider.BubbleInput	only bubbles the user-driven thumb change to ancestor `onInput` handlers when a controlled parent moves another thumb in the same render	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	slider.test.tsx	Slider.BubbleInput	bubbles every thumb value a user drag changes to ancestor `onInput` handlers when a controlled parent adjusts the values	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	slider.test.tsx	Slider.BubbleInput	does not treat a programmatic change as user-driven after a rejected user interaction	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	slider.test.tsx	Slider.BubbleInput	does not re-render the slider for pointer moves that do not change the value	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	SliderControl.test.tsx	<Slider.Control />	does not apply a tabIndex by default	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	SliderControl.test.tsx	<Slider.Control />	throws a descriptive error when rendered outside <Slider.Root>	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	SliderControl.test.tsx	<Slider.Control />	moves the first of several thumbs stacked at the maximum	test base_ui_of_three_the_one_that_can_move_moves
+base-ui	SliderControl.test.tsx	<Slider.Control />	clears the grabbed offset when swapping to a thumb that is not rendered	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	SliderControl.test.tsx	<Slider.Control />	ignores a drag when collision behavior cannot satisfy the minimum distance	test min_steps_between_thumbs_holds_for_keys_pointer_and_screen_reader
+base-ui	SliderControl.test.tsx	<Slider.Control />	(name built at run time)	test pressing_the_track_moves_the_thumb_and_focuses_it
+base-ui	SliderControl.test.tsx	<Slider.Control />	preserves single-element array values on track press	test pressing_the_track_moves_the_thumb_and_focuses_it
+base-ui	SliderControl.test.tsx	<Slider.Control />	releases pointer capture when the interaction ends	n/a DOM: pointer capture
+base-ui	SliderControl.test.tsx	<Slider.Control />	degrades safely when a custom render function drops the control ref	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	SliderControl.test.tsx	<Slider.Control />	(name built at run time)	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	SliderControl.test.tsx	<Slider.Control />	(name built at run time)	test a_slider_with_no_width_or_no_values_does_not_break
+base-ui	SliderControl.test.tsx	<Slider.Control /> > cancelled gestures	(name built at run time)	test react_spectrum_a_second_finger_changes_nothing
+base-ui	SliderControl.test.tsx	<Slider.Control /> > cancelled gestures	(name built at run time)	test base_ui_disabled_during_a_drag_it_stops_and_loses_the_focus
+base-ui	SliderControl.test.tsx	<Slider.Control /> > cancelled gestures	(name built at run time)	test a_pointer_that_vanishes_mid_drag_still_commits
+base-ui	SliderControl.test.tsx	<Slider.Control /> > cancelled gestures	(name built at run time)	test a_pointer_that_vanishes_mid_drag_still_commits
+base-ui	SliderControl.test.tsx	<Slider.Control />	does not resurrect a removed thumb value when the range shrinks mid-drag	test base_ui_values_that_come_and_go_during_a_drag
+base-ui	SliderControl.test.tsx	<Slider.Control />	does not commit a stale value when the range shrinks mid-drag and the pressed thumb stays valid	test base_ui_values_that_come_and_go_during_a_drag
+base-ui	SliderControl.test.tsx	<Slider.Control />	clears cached interaction state when the controlled range grows mid-drag	test base_ui_values_that_come_and_go_during_a_drag
+base-ui	SliderIndicator.test.tsx	<Slider.Indicator />	preserves keyboard and indicator parity for $axis $alignment $valueShape sliders	test radix_thumbs_can_stay_inside_the_track_at_both_ends
+base-ui	SliderLabel.test.tsx	<Slider.Label />	focuses the registered thumb when composed within a Field	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	SliderLabel.test.tsx	<Slider.Label />	focuses the thumb in its shadow root when the outer document has a matching ID	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	SliderLabel.test.tsx	<Slider.Label />	focuses a thumb in the light DOM from a label in a shadow root	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	SliderLabel.test.tsx	<Slider.Label />	does not throw when the label is clicked in a detached React root	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	SliderLabel.test.tsx	<Slider.Label />	does nothing when a Field slider has no thumb to focus	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	SliderLabel.test.tsx	<Slider.Label /> > prop: render	labels the thumb with the id of the render element	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	SliderLabel.test.tsx	<Slider.Label /> > prop: render	does not reference a missing id when the render element removes it	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	SliderRoot.test.tsx	<Slider.Root />	warns when max is not greater than min	test base_ui_without_a_range_nothing_breaks
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > server-side rendering	does not link Slider.Label before hydration	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	SliderRoot.test.tsx	<Slider.Root />	should not break when initial value is out of range	test values_from_outside_are_put_in_range_and_order_silently
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > ARIA attributes	has the correct aria attributes	test semantics_single
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > ARIA attributes	should update aria-valuenow	test semantics_single
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > ARIA attributes	should set default aria-valuetext on range slider thumbs	test semantics_range_each_thumb_is_bounded_by_its_neighbour
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > rtl	should handle RTL	test rtl_track_fills_from_the_right
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > prop: disabled	should render data-disabled on all subcomponents	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > prop: disabled	explicitly blurs the focused thumb when disabled	test base_ui_disabled_during_a_drag_it_stops_and_loses_the_focus
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > prop: disabled	should not respond to drag events after becoming disabled	test base_ui_disabled_during_a_drag_it_stops_and_loses_the_focus
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > prop: disabled	should not respond to drag events if disabled	test disabled_ignores_everything_and_leaves_the_tab_order
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > prop: disabled	does not drag a thumb disabled via the `disabled` prop	differs one thumb of several cannot be disabled alone; the slider can
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > prop: disabled	does not drag a disabled thumb with touch events	differs one thumb of several cannot be disabled alone; the slider can
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > prop: disabled	does not change a single disabled thumb when pressing the track	differs one thumb of several cannot be disabled alone; the slider can
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > prop: disabled	does not select a disabled thumb when pressing the track	differs one thumb of several cannot be disabled alone; the slider can
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > prop: orientation	sets the `aria-orientation` attribute	test vertical_announces_its_orientation
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > prop: orientation	sets the data-orientation attribute	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > prop: orientation	does not set the orientation via appearance for WebKit browsers	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > prop: orientation	should report the right position	test vertical_drag_bottom_is_the_minimum
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > prop: step	supports non-integer values	test float_steps_land_on_round_numbers
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > prop: step	should round value to step precision	test float_steps_land_on_round_numbers
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > prop: step	should not fail to round value to step precision when step is very small	test radix_tiny_and_scientific_steps_stay_exact
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > prop: step	should not fail to round value to step precision when step is very small and negative	test radix_tiny_and_scientific_steps_stay_exact
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > prop: max	sets the max attribute on the input	test semantics_single
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > prop: max	should not go more than the max	test dragging_past_the_ends_clamps
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > prop: max	should reach right edge value	test dragging_past_the_ends_clamps
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > prop: min	sets the min attribute on the input	test semantics_single
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > prop: min	should use min as the step origin	test a_fractional_minimum_keeps_its_precision
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > prop: min	should not go less than the min	test dragging_past_the_ends_clamps
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > prop: min	clamps range values that fall outside the min and max bounds	test values_from_outside_are_put_in_range_and_order_silently
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > prop: minStepsBetweenValues	should enforce a minimum difference between range slider values	test min_steps_between_thumbs_holds_for_keys_pointer_and_screen_reader
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > prop: onValueCommitted	single value	test dragging_follows_the_pointer_and_commits_once_on_release
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > prop: onValueCommitted	(name built at run time)	test touch_drags_too
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > prop: onValueCommitted	commits a real touch track tap	test touch_drags_too
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > prop: onValueCommitted	keeps tracking a touch drag with touch listeners after the browser cancels the pointer	test touch_drags_too
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > prop: onValueCommitted	(name built at run time)	test a_pointer_that_vanishes_mid_drag_still_commits
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > prop: onValueCommitted	(name built at run time)	test a_pointer_that_vanishes_mid_drag_still_commits
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > prop: onValueCommitted	array value	test dragging_follows_the_pointer_and_commits_once_on_release
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > prop: onValueCommitted	does not commit a canceled change	n/a the values are the app's own: nothing to refuse or to apply later
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > prop: onValueCommitted	does not commit when keyboard interaction leaves the value unchanged	test at_the_ends_keys_do_nothing_and_commit_nothing
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > prop: onValueCommitted	does not commit when keyboard interaction leaves a range value unchanged	test at_the_ends_keys_do_nothing_and_commit_nothing
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > prop: onValueCommitted	does not commit when thumb press leaves the value unchanged	test clicking_a_thumb_without_moving_changes_and_commits_nothing
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > prop: onValueCommitted	does not commit a canceled track press	n/a the values are the app's own: nothing to refuse or to apply later
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > prop: onValueCommitted	does not commit a canceled drag	n/a the values are the app's own: nothing to refuse or to apply later
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > prop: onValueCommitted	commits the last applied value when a later move is canceled	n/a the values are the app's own: nothing to refuse or to apply later
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > prop: onValueCommitted	commits the last applied range value when a later move is canceled	n/a the values are the app's own: nothing to refuse or to apply later
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > events	should call handlers	test dragging_follows_the_pointer_and_commits_once_on_release
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > events	should support touch events	test touch_drags_too
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > events	should only listen to changes from the same touchpoint	test react_spectrum_a_second_finger_changes_nothing
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > events	does not call onValueCommitted on outside taps after a touch interaction	n/a DOM: listeners on the document
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > events	removes the document touchend listener after a touch interaction	n/a DOM: listeners on the document
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > events	should hedge against a dropped mouseup event	test a_pointer_that_vanishes_mid_drag_still_commits
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > events	should focus the slider when touching	test pressing_the_track_moves_the_thumb_and_focuses_it
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > events	should focus the slider when dragging	test pressing_the_track_moves_the_thumb_and_focuses_it
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > events	should not override the event.target on touch events	n/a DOM: listeners on the document
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > events	should not override the event.target on mouse events	n/a DOM: listeners on the document
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > dragging state	should not apply data-dragging for click modality	test clicking_a_thumb_without_moving_changes_and_commits_nothing
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > dragging state	should apply data-dragging for dragging modality	test base_ui_the_dragged_one_keeps_moving_after_it_has_met_another
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > prop: onValueChange	is called when clicking on the control	test pressing_the_track_moves_the_thumb_and_focuses_it
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > prop: onValueChange	is not called when clicking on the thumb	test clicking_a_thumb_without_moving_changes_and_commits_nothing
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > prop: onValueChange	should not react to right clicks	test right_click_and_ctrl_click_do_nothing
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > prop: onValueChange	provides the change reason for input events	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > prop: onValueChange	provides the change reason for keyboard interactions	test arrows_step_up_and_down_and_commit_each_time
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > prop: onValueChange	shows :focus-visible after keyboard interaction following a pointer press	test base_ui_the_ring_shows_for_the_keyboard_not_for_the_mouse
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > prop: onValueChange	provides the change reason for track presses	test pressing_the_track_moves_the_thumb_and_focuses_it
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > prop: onValueChange	drags the intended thumb when 3 thumbs are present	test base_ui_of_three_the_one_that_can_move_moves
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > prop: onValueChange	(name built at run time)	test base_ui_of_three_the_one_that_can_move_moves
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > prop: onValueChange	keeps the original pressed thumb after a canceled swap and commits the next accepted move	n/a the values are the app's own: nothing to refuse or to apply later
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > prop: onValueChange	should fire only when the value changes	test a_drag_that_returns_to_the_start_commits_nothing
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > prop: onValueChange	(name built at run time)	test dragging_follows_the_pointer_and_commits_once_on_release
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > prop: onValueChange	should pass "name" and "value" as part of the event.target for onValueChange	n/a DOM: listeners on the document
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > prop: onValueChange	should not rely on the global event when cloning change events	n/a DOM: listeners on the document
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > prop: onValueChange	should handle keyboard changes inside a shadow root	n/a DOM: listeners on the document
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > prop: onValueChange	onValueCommitted is called with the same value as the latest onValueChange when pointerUp occurs at a different location than onValueChange	test dragging_follows_the_pointer_and_commits_once_on_release
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > keyboard interactions > $direction, orientation: $orientation > key: $key	decrements the value	test arrows_step_up_and_down_and_commit_each_time
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > keyboard interactions > $direction, orientation: $orientation > key: $key	decrements the value by largeStep when Shift is pressed	test page_keys_and_shift_arrows_move_a_tenth_in_whole_steps
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > keyboard interactions > $direction, orientation: $orientation > key: $key	stops at min when decrementing while Shift is pressed	test at_the_ends_keys_do_nothing_and_commit_nothing
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > keyboard interactions > $direction, orientation: $orientation > key: $key	increments the value	test arrows_step_up_and_down_and_commit_each_time
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > keyboard interactions > $direction, orientation: $orientation > key: $key	rounds fractional values to the configured step	test float_steps_land_on_round_numbers
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > keyboard interactions > $direction, orientation: $orientation > key: $key	increments the value by largeStep when Shift is pressed	test page_keys_and_shift_arrows_move_a_tenth_in_whole_steps
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > keyboard interactions > $direction, orientation: $orientation > key: $key	stops at max when incrementing while Shift is pressed	test at_the_ends_keys_do_nothing_and_commit_nothing
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > keyboard interactions > $direction, orientation: $orientation > key: End	sets value to max in a single value slider	test home_and_end
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > keyboard interactions > $direction, orientation: $orientation > key: End	sets value to the maximum possible value in a range slider	test home_and_end_on_a_range_stop_at_the_neighbour
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > keyboard interactions > $direction, orientation: $orientation > key: Home	sets value to min in a single value slider	test home_and_end
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > keyboard interactions > $direction, orientation: $orientation > key: Home	sets value to the minimum possible value in a range slider	test home_and_end_on_a_range_stop_at_the_neighbour
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > keyboard interactions > $direction, orientation: $orientation > key: PageUp	increments the value by largeStep	test page_keys_and_shift_arrows_move_a_tenth_in_whole_steps
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > keyboard interactions > $direction, orientation: $orientation > key: PageUp	preserves largeStep increments when step uses a different grid	test page_keys_and_shift_arrows_move_a_tenth_in_whole_steps
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > keyboard interactions > $direction, orientation: $orientation > key: PageUp	does not exceed max	test at_the_ends_keys_do_nothing_and_commit_nothing
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > keyboard interactions > $direction, orientation: $orientation > key: PageDown	decrements the value by largeStep	test page_keys_and_shift_arrows_move_a_tenth_in_whole_steps
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > keyboard interactions > $direction, orientation: $orientation > key: PageDown	does not go below min	test at_the_ends_keys_do_nothing_and_commit_nothing
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > keyboard interactions	keypresses should correct invalid values	test an_off_grid_value_steps_to_the_next_grid_point
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > prop: format	formats the value	test value_text_uses_the_step_decimals_or_a_custom_format
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > prop: format	recomputes the thumb aria text when the format option changes	test value_text_uses_the_step_decimals_or_a_custom_format
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > prop: format	formats range values	test value_text_uses_the_step_decimals_or_a_custom_format
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > prop: locale	sets the locale when formatting a single value	test value_text_uses_the_step_decimals_or_a_custom_format
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > prop: locale	sets the locale when formatting a range value	test value_text_uses_the_step_decimals_or_a_custom_format
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > Form	clears external errors on change	n/a forms: the values are the app's, which sends and resets them
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > Form > form submission	should include the slider value	n/a forms: the values are the app's, which sends and resets them
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > Form > form submission	should include range slider value	n/a forms: the values are the app's, which sends and resets them
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > Form > form submission	submits clamped range slider values to onFormSubmit	n/a forms: the values are the app's, which sends and resets them
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > Form > form submission	submits a clamped single-thumb slider value to onFormSubmit	n/a forms: the values are the app's, which sends and resets them
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > Form > form submission	submits to an external form when `form` is provided	n/a forms: the values are the app's, which sends and resets them
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > Field	should receive disabled prop from Field.Root	n/a field state and validation are the app's
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > Field	should receive name prop from Field.Root	n/a field state and validation are the app's
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > Field	[data-touched]	n/a field state and validation are the app's
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > Field	[data-dirty]	n/a field state and validation are the app's
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > Field	[data-dirty] with a range value	n/a field state and validation are the app's
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > Field	[data-focused]	n/a field state and validation are the app's
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > Field > [data-focused] without a blur event	is removed when the focused thumb becomes disabled	test base_ui_disabled_during_a_drag_it_stops_and_loses_the_focus
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > Field > [data-focused] without a blur event	is removed when the focused thumb unmounts	test base_ui_disabled_during_a_drag_it_stops_and_loses_the_focus
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > Field > [data-focused] without a blur event	is kept when focus moved to a sibling before the first thumb is disabled	test every_thumb_is_a_tab_stop_in_order
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > Field > [data-focused] without a blur event	is kept when a sibling thumb is disabled or unmounted	test every_thumb_is_a_tab_stop_in_order
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > Field > prop: validate	validationMode=onSubmit	n/a field state and validation are the app's
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > Field > prop: validate	moves focus to the range input on invalid submit	n/a field state and validation are the app's
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > Field > prop: validate	validationMode=onBlur	n/a field state and validation are the app's
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > Field > prop: validate	validationMode=onBlur preserves single-element array values	n/a field state and validation are the app's
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > Field > prop: validate	validationMode=onChange	n/a field state and validation are the app's
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > Field > prop: validate	validates once when changed by the user	n/a field state and validation are the app's
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > Field > prop: validate	validates once with an array value for range sliders when changed by the user	n/a field state and validation are the app's
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > Field > prop: validate	revalidates when the controlled value changes externally	n/a field state and validation are the app's
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > Field > prop: validate	receives an array value for range sliders	n/a field state and validation are the app's
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > Field > prop: validate	does not call validate on change when validationMode is omitted	n/a field state and validation are the app's
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > Field	Field.Label	n/a labels are the app's; each thumb has a name
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > Field	Slider.Label	n/a labels are the app's; each thumb has a name
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > Field	Slider.Label focuses slider on click	n/a labels are the app's; each thumb has a name
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > Field	Slider.Label does not focus a thumb on click for range sliders	n/a labels are the app's; each thumb has a name
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > Field	does not set aria-labelledby when getAriaLabel is provided	n/a labels are the app's; each thumb has a name
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > Field	does not set fallback aria-labelledby when no label is rendered	n/a labels are the app's; each thumb has a name
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > Field	updates Slider.Label linkage when root id changes	n/a labels are the app's; each thumb has a name
+base-ui	SliderRoot.test.tsx	<Slider.Root /> > Field	Field.Description	n/a labels are the app's; each thumb has a name
+base-ui	SliderThumb.test.tsx	<Slider.Thumb />	adds data-disabled when only the thumb is disabled	differs one thumb of several cannot be disabled alone; the slider can
+base-ui	SliderThumb.test.tsx	<Slider.Thumb />	sets the thumb index data attribute	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	SliderThumb.test.tsx	<Slider.Thumb />	settles when the rendered component recreates its merged ref	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	SliderThumb.test.tsx	<Slider.Thumb /> > ARIA attributes	(name built at run time)	test value_text_uses_the_step_decimals_or_a_custom_format
+base-ui	SliderThumb.test.tsx	<Slider.Thumb /> > ARIA attributes	prefers getAriaValueText over a direct aria-valuetext prop	test value_text_uses_the_step_decimals_or_a_custom_format
+base-ui	SliderThumb.test.tsx	<Slider.Thumb /> > ARIA attributes	formats aria-valuetext with en-US until hydrated, then with the runtime locale	test value_text_uses_the_step_decimals_or_a_custom_format
+base-ui	SliderThumb.test.tsx	<Slider.Thumb /> > prop: onKeyDown	forwards key events that the slider does not handle	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	SliderThumb.test.tsx	<Slider.Thumb /> > prop: onKeyDown	(name built at run time)	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	SliderThumb.test.tsx	<Slider.Thumb /> > prop: onKeyDown	allows preventing the internal key handling	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	SliderThumb.test.tsx	<Slider.Thumb /> > prop: onKeyDown	does not commit NaN when more thumbs are rendered than values	test a_slider_with_no_width_or_no_values_does_not_break
+base-ui	SliderThumb.test.tsx	<Slider.Thumb /> > events > focus and blur	single thumb	test every_thumb_is_a_tab_stop_in_order
+base-ui	SliderThumb.test.tsx	<Slider.Thumb /> > events > focus and blur	multiple thumbs	test every_thumb_is_a_tab_stop_in_order
+base-ui	SliderThumb.test.tsx	<Slider.Thumb /> > events > focus and blur	does not emit extra blur and focus events when restoring focus-visible	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	SliderThumb.test.tsx	<Slider.Thumb /> > events > focus and blur	forwards focus and blur to the input so `currentTarget` is the input	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	SliderThumb.test.tsx	<Slider.Thumb /> > events > focus and blur	does not commit field validation when moving focus between range thumbs	n/a field state and validation are the app's
+base-ui	SliderThumb.test.tsx	<Slider.Thumb /> > events > focus and blur	commits field validation when focus moves from a thumb to an arbitrary Control child	n/a field state and validation are the app's
+base-ui	SliderThumb.test.tsx	<Slider.Thumb /> > events > change	handles change events	test arrows_step_up_and_down_and_commit_each_time
+base-ui	SliderThumb.test.tsx	<Slider.Thumb /> > events > change	does not change the value beyond min and max	test at_the_ends_keys_do_nothing_and_commit_nothing
+base-ui	SliderThumb.test.tsx	<Slider.Thumb /> > events > change	handles non-integer values	test float_steps_land_on_round_numbers
+base-ui	SliderThumb.test.tsx	<Slider.Thumb /> > prop: tabIndex	does not apply tabIndex to the thumb element by default	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	SliderThumb.test.tsx	<Slider.Thumb /> > prop: tabIndex	can be removed from the tab sequence	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	SliderThumb.test.tsx	<Slider.Thumb /> > prop: children	renders the nested input as a sibling to children	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	SliderThumb.test.tsx	<Slider.Thumb /> > prop: children	renders the nested input when using the short form render prop	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	SliderThumb.test.tsx	<Slider.Thumb /> > prop: children	renders the nested input when using the long form render prop	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	SliderThumb.test.tsx	<Slider.Thumb /> > prop: inputRef	can focus the input element	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	SliderThumb.test.tsx	<Slider.Thumb />	places the hidden input exactly over the thumb	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	SliderThumb.test.tsx	<Slider.Thumb />	preserves the grab offset when dragging a vertical thumb	test vertical_drag_bottom_is_the_minimum
+base-ui	SliderThumb.test.tsx	<Slider.Thumb /> > stacking order	relies on DOM order before any thumb is used	n/a the app paints the thumbs in its order
+base-ui	SliderThumb.test.tsx	<Slider.Thumb /> > stacking order	keeps the most recently active thumb on top after focus moves away	n/a the app paints the thumbs in its order
+base-ui	SliderThumb.test.tsx	<Slider.Thumb /> > prop: thumbAlignment	recomputes inset positions when the slider becomes visible (strict: $strict)	test radix_thumbs_can_stay_inside_the_track_at_both_ends
+base-ui	SliderThumb.test.tsx	<Slider.Thumb /> > prop: thumbAlignment	recomputes range inset positions when the slider becomes visible (strict: $strict)	test radix_thumbs_can_stay_inside_the_track_at_both_ends
+base-ui	SliderThumb.test.tsx	<Slider.Thumb /> > prop: thumbAlignment	recomputes inset positions when the control resizes	test base_ui_it_may_be_resized_while_dragged
+base-ui	SliderThumb.test.tsx	<Slider.Thumb /> > prop: thumbAlignment	recomputes inset positions when the value changes	test radix_thumbs_can_stay_inside_the_track_at_both_ends
+base-ui	SliderThumb.test.tsx	<Slider.Thumb /> > prop: thumbAlignment	hides the thumb when min and max become equal	test base_ui_without_a_range_nothing_breaks
+base-ui	SliderThumb.test.tsx	<Slider.Thumb /> > prop: thumbAlignment	(name built at run time)	test radix_thumbs_can_stay_inside_the_track_at_both_ends
+base-ui	SliderThumb.test.tsx	<Slider.Thumb /> > prop: thumbAlignment	moves the indicator start to a thumb that becomes the first thumb	n/a the look is the app's
+base-ui	SliderThumb.test.tsx	<Slider.Thumb /> > prop: thumbAlignment	disconnects its ResizeObserver when the slider unmounts during the mount measurement	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	SliderThumb.test.tsx	<Slider.Thumb /> > prop: thumbAlignment > updates inset positions before the next paint	after the control resizes	test base_ui_it_may_be_resized_while_dragged
+base-ui	SliderThumb.test.tsx	<Slider.Thumb /> > prop: thumbAlignment > updates inset positions before the next paint	after the slider is shown again	test base_ui_it_may_be_resized_while_dragged
+base-ui	SliderThumb.test.tsx	<Slider.Thumb /> > (name built at run time) > positions the thumb when dragged	single thumb	test dragging_follows_the_pointer_and_commits_once_on_release
+base-ui	SliderThumb.test.tsx	<Slider.Thumb /> > (name built at run time) > positions the thumb when dragged	multiple thumbs	test the_closest_thumb_moves_and_stops_at_its_neighbour
+base-ui	SliderThumb.test.tsx	<Slider.Thumb /> > (name built at run time) > positions the thumb when dragged > prop: thumbCollisionBehavior	prevents thumbs from passing each other when set to "none"	test the_closest_thumb_moves_and_stops_at_its_neighbour
+base-ui	SliderThumb.test.tsx	<Slider.Thumb /> > (name built at run time) > positions the thumb when dragged > prop: thumbCollisionBehavior	pushes adjacent thumbs forward when set to "push"	differs thumbs stop at each other, as in React Aria; swapping and pushing are not built
+base-ui	SliderThumb.test.tsx	<Slider.Thumb /> > (name built at run time) > positions the thumb when dragged > prop: thumbCollisionBehavior	allows thumbs to swap when set to "swap"	differs thumbs stop at each other, as in React Aria; swapping and pushing are not built
+base-ui	SliderThumb.test.tsx	<Slider.Thumb /> > (name built at run time) > positions the thumb when dragged > prop: thumbCollisionBehavior	maintains minimum steps between values when swapping	differs thumbs stop at each other, as in React Aria; swapping and pushing are not built
+base-ui	SliderThumb.test.tsx	<Slider.Thumb /> > (name built at run time) > positions the thumb when the controlled value changes externally	single thumb	test values_from_outside_are_put_in_range_and_order_silently
+base-ui	SliderThumb.test.tsx	<Slider.Thumb /> > (name built at run time) > positions the thumb when the controlled value changes externally	multiple thumbs	test values_from_outside_are_put_in_range_and_order_silently
+base-ui	SliderThumb.test.tsx	<Slider.Thumb /> > (name built at run time)	thumb should not go out of bounds when the controlled value goes out of bounds	test values_from_outside_are_put_in_range_and_order_silently
+base-ui	SliderThumb.test.tsx	<Slider.Thumb /> > server-side rendering	single thumb	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	SliderThumb.test.tsx	<Slider.Thumb /> > server-side rendering	renders the inline pre-hydration script for edge-aligned thumbs	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	SliderThumb.test.tsx	<Slider.Thumb /> > server-side rendering	renders a single pre-hydration script with the last thumb	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	SliderThumb.test.tsx	<Slider.Thumb /> > server-side rendering	multiple thumbs	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	SliderValue.test.tsx	<Slider.Value />	renders a single value	test value_text_uses_the_step_decimals_or_a_custom_format
+base-ui	SliderValue.test.tsx	<Slider.Value />	renders a range	test value_text_uses_the_step_decimals_or_a_custom_format
+base-ui	SliderValue.test.tsx	<Slider.Value />	associates the output with every thumb input	n/a labels are the app's; each thumb has a name
+base-ui	SliderValue.test.tsx	<Slider.Value />	renders all thumb values	test value_text_uses_the_step_decimals_or_a_custom_format
+base-ui	SliderValue.test.tsx	<Slider.Value />	recomputes the formatted output when the format option changes	test value_text_uses_the_step_decimals_or_a_custom_format
+base-ui	SliderValue.test.tsx	<Slider.Value /> > prop: children	accepts a render function	test value_text_uses_the_step_decimals_or_a_custom_format
+base-ui	SliderValue.test.tsx	<Slider.Value /> > server-side rendering	hydrates directly inside Root without a mismatch, then uses the runtime locale	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	SliderValue.test.tsx	<Slider.Value /> > server-side rendering	hydrates inside a Suspense boundary without a mismatch, then uses the runtime locale	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	getPushedThumbValues.test.ts	getPushedThumbValues	pushes the next thumb forward when moving past it	differs thumbs stop at each other, as in React Aria; swapping and pushing are not built
+base-ui	getPushedThumbValues.test.ts	getPushedThumbValues	ensures minimum distance between thumbs while pushing forward	differs thumbs stop at each other, as in React Aria; swapping and pushing are not built
+base-ui	getPushedThumbValues.test.ts	getPushedThumbValues	pushes previous thumbs backward when moving before them	differs thumbs stop at each other, as in React Aria; swapping and pushing are not built
+base-ui	getPushedThumbValues.test.ts	getPushedThumbValues	pushes multiple thumbs in sequence	differs thumbs stop at each other, as in React Aria; swapping and pushing are not built
+base-ui	getPushedThumbValues.test.ts	getPushedThumbValues	allows fractional minimum distances	differs thumbs stop at each other, as in React Aria; swapping and pushing are not built
+base-ui	getPushedThumbValues.test.ts	getPushedThumbValues	restores pushed thumbs towards their initial value when space allows	differs thumbs stop at each other, as in React Aria; swapping and pushing are not built
+base-ui	getSliderValue.test.ts	getSliderValue	clamps a single value to the min/max range	test values_from_outside_are_put_in_range_and_order_silently
+base-ui	getSliderValue.test.ts	getSliderValue > range neighbours	does not let a thumb cross a neighbour whose value is 0	test thumbs_never_cross_by_keyboard
+base-ui	getSliderValue.test.ts	getSliderValue > range neighbours	bounds a thumb between its real neighbours	test thumbs_never_cross_by_keyboard
+base-ui	getSliderValue.test.ts	getSliderValue > range neighbours	leaves the outer edges unbounded by missing neighbours	test thumbs_never_cross_by_keyboard
+base-ui	resolveThumbCollision.test.ts	resolveThumbCollision	prevents thumbs from passing each other when behavior is "none"	test thumbs_never_cross_by_keyboard
+base-ui	resolveThumbCollision.test.ts	resolveThumbCollision	pushes thumbs forward without cling when behavior is "push"	differs thumbs stop at each other, as in React Aria; swapping and pushing are not built
+base-ui	resolveThumbCollision.test.ts	resolveThumbCollision	keeps pushed thumbs in place when moving backward in push mode	differs thumbs stop at each other, as in React Aria; swapping and pushing are not built
+base-ui	resolveThumbCollision.test.ts	resolveThumbCollision	swaps thumbs when behavior is "swap"	differs thumbs stop at each other, as in React Aria; swapping and pushing are not built
+base-ui	resolveThumbCollision.test.ts	resolveThumbCollision	maintains swap continuity with minimum steps when provided current and initial values	differs thumbs stop at each other, as in React Aria; swapping and pushing are not built
+base-ui	resolveThumbCollision.test.ts	resolveThumbCollision	does not swap before reaching neighbour value with minimum steps	differs thumbs stop at each other, as in React Aria; swapping and pushing are not built
+base-ui	resolveThumbCollision.test.ts	resolveThumbCollision	swaps once reaching the neighbour value with minimum steps	differs thumbs stop at each other, as in React Aria; swapping and pushing are not built
+base-ui	resolveThumbCollision.test.ts	resolveThumbCollision	does not swap backward before reaching neighbour value with minimum steps	differs thumbs stop at each other, as in React Aria; swapping and pushing are not built
+base-ui	resolveThumbCollision.test.ts	resolveThumbCollision	swaps backward once reaching the neighbour value with minimum steps	differs thumbs stop at each other, as in React Aria; swapping and pushing are not built
+base-ui	resolveThumbCollision.test.ts	resolveThumbCollision	does not move the clamped neighbour when swapping across with minimum steps	differs thumbs stop at each other, as in React Aria; swapping and pushing are not built
+base-ui	resolveThumbCollision.test.ts	resolveThumbCollision	uses current values when a controlled range grows during a swap interaction	differs thumbs stop at each other, as in React Aria; swapping and pushing are not built
+base-ui	resolveThumbCollision.test.ts	resolveThumbCollision	returns a scalar when the live values shrink to one item during an interaction	test base_ui_values_that_come_and_go_during_a_drag
+base-ui	roundValueToStep.test.ts	roundValueToStep	preserves precision from the step origin	test a_fractional_minimum_keeps_its_precision
+base-ui	roundValueToStep.test.ts	roundValueToStep	preserves decimal precision for steps greater than one	test float_steps_land_on_round_numbers
+react-aria	Slider.ssr.test.js	Slider SSR	should render with NumberField without hydration errors	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+react-aria	Slider.test.js	Slider	should render a slider with default class	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+react-aria	Slider.test.js	Slider	should render a slider with custom class	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+react-aria	Slider.test.js	Slider	should support DOM props	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+react-aria	Slider.test.js	Slider	should support custom render function	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+react-aria	Slider.test.js	Slider	should support render props	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+react-aria	Slider.test.js	Slider	should support slot	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+react-aria	Slider.test.js	Slider	should support focus ring	test base_ui_the_ring_shows_for_the_keyboard_not_for_the_mouse
+react-aria	Slider.test.js	Slider	should show the focus ring on the thumb when clicking the label	test base_ui_the_ring_shows_for_the_keyboard_not_for_the_mouse
+react-aria	Slider.test.js	Slider	should support dragging state	test base_ui_the_dragged_one_keeps_moving_after_it_has_met_another
+react-aria	Slider.test.js	Slider	should support hover state	n/a hover is in the state; tested for all controls
+react-aria	Slider.test.js	Slider	should support disabled state	test disabled_ignores_everything_and_leaves_the_tab_order
+react-aria	Slider.test.js	Slider	should support orientation	test vertical_announces_its_orientation
+react-aria	Slider.test.js	Slider	should support two thumbs	test semantics_range_each_thumb_is_bounded_by_its_neighbour
+react-aria	Slider.test.js	Slider	should support three thumbs	test base_ui_of_three_the_one_that_can_move_moves
+react-aria	Slider.test.js	Slider	should support multiple thumbs (controlled)	test semantics_range_each_thumb_is_bounded_by_its_neighbour
+react-aria	Slider.test.js	Slider	should support repeat keydown events when holding Page Up/Page Down	test holding_an_arrow_or_page_key_repeats
+react-aria	Slider.test.js	Slider	should support clicking on the track to move the thumb	test pressing_the_track_moves_the_thumb_and_focuses_it
+react-aria	Slider.test.js	Slider	should support input ref	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+react-aria	Slider.test.js	Slider	should support form prop	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+react-aria	Slider.test.js	Slider	should support horizontal SliderFill	n/a the app paints the range, from `point_at`
+react-aria	Slider.test.js	Slider	should support horizontal SliderFill with offset	n/a the app paints the range, from `point_at`
+react-aria	Slider.test.js	Slider	should support vertical SliderFill	n/a the app paints the range, from `point_at`
+react-aria	Slider.test.js	Slider	should support vertical SliderFill with offset	n/a the app paints the range, from `point_at`
+react-aria	Slider.test.js	Slider	commits pending NumberField text before a track press starts dragging	test react_aria_text_still_being_typed_counts_before_a_press_on_the_track
+react-aria	Slider.test.js	Slider > with PointerEvent	commits pending NumberField text before a range track press starts dragging	test react_aria_text_still_being_typed_counts_before_a_press_on_the_track
+react-aria	Slider.test.js	Slider	keeps the composed NumberField ref stable across value updates	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+react-aria	Slider.test.js	Slider	should support composing a NumberField inside Slider	test react_aria_text_still_being_typed_counts_before_a_press_on_the_track
+react-aria	Slider.test.js	Slider	should support disabled state, aria-label, and form reset/submit with composed NumberField	n/a forms: the values are the app's, which sends and resets them
+react-aria	Slider.test.js	Slider	labels the slotted NumberField and leaves an independent NumberField alone	test react_aria_text_still_being_typed_counts_before_a_press_on_the_track
+react-aria	Slider.test.js	Slider	resets both editable range values (controlled: %s)	n/a forms: the values are the app's, which sends and resets them
+react-aria	Slider.test.js	Slider	keeps the NumberField disabled state in sync with the thumb	n/a the app disables both
+react-aria	Slider.test.js	Slider	should support slotted NumberFields and boundary arrow navigation for multi-thumb Sliders	test react_aria_text_still_being_typed_counts_before_a_press_on_the_track
+react-aria	useSlider.test.js	useSlider > aria labels	should have the right labels when setting label	test semantics_single
+react-aria	useSlider.test.js	useSlider > aria labels	should have the right labels when setting aria-label	test semantics_single
+react-aria	useSlider.test.js	useSlider > interactions on track	should allow you to set value of closest thumb by clicking on track	test the_closest_thumb_moves_and_stops_at_its_neighbour
+react-aria	useSlider.test.js	useSlider > interactions on track	should allow you to set value of closest thumb by dragging on track	test the_closest_thumb_moves_and_stops_at_its_neighbour
+react-aria	useSlider.test.js	useSlider > interactions on track	should not allow you to set value if disabled	test disabled_ignores_everything_and_leaves_the_tab_order
+react-aria	useSlider.test.js	useSlider > interactions on track	should allow you to set value of closest thumb by dragging on track (vertical)	test vertical_drag_bottom_is_the_minimum
+react-aria	useSlider.test.js	useSlider > interactions on track using pointerEvents	should allow you to set value of closest thumb by clicking on track	test the_closest_thumb_moves_and_stops_at_its_neighbour
+react-aria	useSlider.test.js	useSlider > interactions on track using pointerEvents	should allow you to set value of closest thumb by dragging on track	test the_closest_thumb_moves_and_stops_at_its_neighbour
+react-aria	useSlider.test.js	useSlider > interactions on track using pointerEvents	should allow you to set value of before thumbs when thumbs stacked	test stacked_thumbs_before_moves_the_lower_after_moves_the_upper
+react-aria	useSlider.test.js	useSlider > interactions on track using pointerEvents	should allow you to set value of after thumbs when thumbs stacked	test stacked_thumbs_before_moves_the_lower_after_moves_the_upper
+react-aria	useSlider.test.js	useSlider > interactions on track using pointerEvents	should allow you to set value of before thumbs when many thumbs and stacked	test stacked_thumbs_before_moves_the_lower_after_moves_the_upper
+react-aria	useSlider.test.js	useSlider > interactions on track using pointerEvents	should allow you to set value of after thumbs when many thumbs and stacked	test stacked_thumbs_before_moves_the_lower_after_moves_the_upper
+react-aria	useSlider.test.js	useSlider > interactions on track using pointerEvents	should not allow you to set value if disabled	test disabled_ignores_everything_and_leaves_the_tab_order
+react-aria	useSliderThumb.test.js	useSliderThumb > aria labels	should have the right labels with Slider-level label	test semantics_single
+react-aria	useSliderThumb.test.js	useSliderThumb > aria labels	should have the right labels with Slider thumb label	test semantics_range_each_thumb_is_bounded_by_its_neighbour
+react-aria	useSliderThumb.test.js	useSliderThumb > aria labels	should have the right labels with Slider thumb aria-label	test semantics_single
+react-aria	useSliderThumb.test.js	useSliderThumb > interactions on thumbs, where track does not contain thumbs > using PointerEvents	can be moved by dragging	test dragging_follows_the_pointer_and_commits_once_on_release
+react-aria	useSliderThumb.test.js	useSliderThumb > interactions on thumbs, where track does not contain thumbs > using MouseEvents	can be moved by dragging	test dragging_follows_the_pointer_and_commits_once_on_release
+react-aria	useSliderThumb.test.js	useSliderThumb > interactions on thumbs, where track contains thumbs > using PointerEvents	can be moved by dragging	test the_closest_thumb_moves_and_stops_at_its_neighbour
+react-aria	useSliderThumb.test.js	useSliderThumb > interactions on thumbs, where track contains thumbs > using MouseEvents	can be moved by dragging	test the_closest_thumb_moves_and_stops_at_its_neighbour
+react-aria	useSliderThumb.test.js	useSliderThumb > interactions on thumbs, where track contains thumbs > using MouseEvents	can be moved by dragging (vertical)	test vertical_drag_bottom_is_the_minimum
+react-aria	useSliderThumb.test.js	useSliderThumb > interactions on thumbs, where track contains thumbs > using KeyEvents	can be moved with keys	test thumbs_never_cross_by_keyboard
+react-aria	useSliderThumb.test.js	useSliderThumb > interactions on thumbs, where track contains thumbs > using KeyEvents	can be moved with keys at the beginning of the slider	test at_the_ends_keys_do_nothing_and_commit_nothing
+react-aria	useSliderThumb.test.js	useSliderThumb > interactions on thumbs, where track contains thumbs > using KeyEvents	can be moved with keys at the end of the slider	test at_the_ends_keys_do_nothing_and_commit_nothing
+react-aria	useSliderThumb.test.js	useSliderThumb > interactions on thumbs, where track contains thumbs > using KeyEvents	can be moved with keys (vertical)	test vertical_takes_all_four_arrows
+react-aria	useSliderThumb.test.js	useSliderThumb > interactions on thumbs, where track contains thumbs > using KeyEvents	can be moved with keys (vertical) at the bottom of the slider	test at_the_ends_keys_do_nothing_and_commit_nothing
+react-aria	useSliderThumb.test.js	useSliderThumb > interactions on thumbs, where track contains thumbs > using KeyEvents	can be moved with keys (vertical) at the top of the slider	test at_the_ends_keys_do_nothing_and_commit_nothing
+react-stately	useSliderState.test.js	useSliderState	should allow setting and reading values, percentages, and labels	test semantics_range_each_thumb_is_bounded_by_its_neighbour
+react-stately	useSliderState.test.js	useSliderState	should enforce maxValue and minValue for multiple thumbs	test thumbs_never_cross_by_keyboard
+react-stately	useSliderState.test.js	useSliderState	should round values to nearest step with two thumbs	test the_step_size_is_respected
+react-stately	useSliderState.test.js	useSliderState	should round values to nearest step with three thumbs	test the_step_size_is_respected
+react-stately	useSliderState.test.js	useSliderState	should call onChange and onChangeEnd appropriately	test dragging_follows_the_pointer_and_commits_once_on_release
+react-stately	useSliderState.test.js	useSliderState	should not call onChange and onChangeEnd if not being moved	test clicking_a_thumb_without_moving_changes_and_commits_nothing
+react-stately	useSliderState.test.js	useSliderState	should not call onChange repeatedly when value is unchanged in controlled slider	n/a the values are the app's own: nothing to refuse or to apply later
+react-spectrum	RangeSlider.test.tsx	RangeSlider	supports aria-label	test semantics_range_each_thumb_is_bounded_by_its_neighbour
+react-spectrum	RangeSlider.test.tsx	RangeSlider	supports label	test semantics_range_each_thumb_is_bounded_by_its_neighbour
+react-spectrum	RangeSlider.test.tsx	RangeSlider	supports showValueLabel: false	n/a the look is the app's
+react-spectrum	RangeSlider.test.tsx	RangeSlider	supports disabled	test disabled_ignores_everything_and_leaves_the_tab_order
+react-spectrum	RangeSlider.test.tsx	RangeSlider	can be focused	test every_thumb_is_a_tab_stop_in_order
+react-spectrum	RangeSlider.test.tsx	RangeSlider	supports defaultValue	test values_from_outside_are_put_in_range_and_order_silently
+react-spectrum	RangeSlider.test.tsx	RangeSlider	can be controlled	test values_from_outside_are_put_in_range_and_order_silently
+react-spectrum	RangeSlider.test.tsx	RangeSlider	supports a custom valueLabel	n/a the look is the app's
+react-spectrum	RangeSlider.test.tsx	RangeSlider	supports form name	n/a forms: the values are the app's, which sends and resets them
+react-spectrum	RangeSlider.test.tsx	RangeSlider	supports form reset	n/a forms: the values are the app's, which sends and resets them
+react-spectrum	RangeSlider.test.tsx	RangeSlider	resets to defaultValue when submitting form action	n/a forms: the values are the app's, which sends and resets them
+react-spectrum	RangeSlider.test.tsx	RangeSlider > formatOptions	prefixes the value with a plus sign if needed	test value_text_uses_the_step_decimals_or_a_custom_format
+react-spectrum	RangeSlider.test.tsx	RangeSlider > formatOptions	supports setting custom formatOptions	test value_text_uses_the_step_decimals_or_a_custom_format
+react-spectrum	RangeSlider.test.tsx	RangeSlider > keyboard interactions	$Name moves the slider in the correct direction	test rtl_swaps_left_and_right_but_not_up_and_down
+react-spectrum	RangeSlider.test.tsx	RangeSlider > keyboard interactions	$Name respects the step size	test the_step_size_is_respected
+react-spectrum	RangeSlider.test.tsx	RangeSlider > keyboard interactions	$Name is clamped by min/max	test at_the_ends_keys_do_nothing_and_commit_nothing
+react-spectrum	RangeSlider.test.tsx	RangeSlider > mouse interactions	can click and drag handle	test dragging_follows_the_pointer_and_commits_once_on_release
+react-spectrum	RangeSlider.test.tsx	RangeSlider > mouse interactions	cannot click and drag handle when disabled	test disabled_ignores_everything_and_leaves_the_tab_order
+react-spectrum	RangeSlider.test.tsx	RangeSlider > mouse interactions	can click on track to move nearest handle	test the_closest_thumb_moves_and_stops_at_its_neighbour
+react-spectrum	RangeSlider.test.tsx	RangeSlider > mouse interactions	cannot click on track to move nearest handle when disabled	test disabled_ignores_everything_and_leaves_the_tab_order
+react-spectrum	RangeSlider.test.tsx	RangeSlider > mouse interactions	clicking on the label should focus the first thumb	n/a the visible label is the app's
+react-spectrum	Slider.test.tsx	Slider	supports aria-label	test semantics_single
+react-spectrum	Slider.test.tsx	Slider	supports label	test semantics_single
+react-spectrum	Slider.test.tsx	Slider	supports showValueLabel: false	n/a the look is the app's
+react-spectrum	Slider.test.tsx	Slider	supports disabled	test disabled_ignores_everything_and_leaves_the_tab_order
+react-spectrum	Slider.test.tsx	Slider	can be focused	test every_thumb_is_a_tab_stop_in_order
+react-spectrum	Slider.test.tsx	Slider	supports defaultValue	test values_from_outside_are_put_in_range_and_order_silently
+react-spectrum	Slider.test.tsx	Slider	clamps value & defaultValue to the allowed range $Name	test values_from_outside_are_put_in_range_and_order_silently
+react-spectrum	Slider.test.tsx	Slider	can be controlled	test values_from_outside_are_put_in_range_and_order_silently
+react-spectrum	Slider.test.tsx	Slider	supports a custom getValueLabel	n/a the look is the app's
+react-spectrum	Slider.test.tsx	Slider	supports form name	n/a forms: the values are the app's, which sends and resets them
+react-spectrum	Slider.test.tsx	Slider	supports form reset	n/a forms: the values are the app's, which sends and resets them
+react-spectrum	Slider.test.tsx	Slider	resets to defaultValue when submitting form action	n/a forms: the values are the app's, which sends and resets them
+react-spectrum	Slider.test.tsx	Slider > formatOptions	prefixes the value with a plus sign if needed	test value_text_uses_the_step_decimals_or_a_custom_format
+react-spectrum	Slider.test.tsx	Slider > formatOptions	supports setting custom formatOptions	test value_text_uses_the_step_decimals_or_a_custom_format
+react-spectrum	Slider.test.tsx	Slider > keyboard interactions	$Name moves the slider in the correct direction	test rtl_swaps_left_and_right_but_not_up_and_down
+react-spectrum	Slider.test.tsx	Slider > keyboard interactions	$Name moves the slider in the correct direction orientation vertical	test vertical_takes_all_four_arrows
+react-spectrum	Slider.test.tsx	Slider > keyboard interactions	$Name respects the step size	test the_step_size_is_respected
+react-spectrum	Slider.test.tsx	Slider > keyboard interactions	$Name sets page size to a multiple of step	test page_keys_and_shift_arrows_move_a_tenth_in_whole_steps
+react-spectrum	Slider.test.tsx	Slider > keyboard interactions	$Name sets page size to a multiple of step (scenario: step is less than min)	test page_keys_and_shift_arrows_move_a_tenth_in_whole_steps
+react-spectrum	Slider.test.tsx	Slider > keyboard interactions	$Name sets page size to a multiple of step (scenario: step is greater than max)	test page_keys_and_shift_arrows_move_a_tenth_in_whole_steps
+react-spectrum	Slider.test.tsx	Slider > keyboard interactions	$Name is clamped by min/max	test at_the_ends_keys_do_nothing_and_commit_nothing
+react-spectrum	Slider.test.tsx	Slider > mouse interactions	can click and drag handle	test dragging_follows_the_pointer_and_commits_once_on_release
+react-spectrum	Slider.test.tsx	Slider > mouse interactions	cannot click and drag handle when disabled	test disabled_ignores_everything_and_leaves_the_tab_order
+react-spectrum	Slider.test.tsx	Slider > mouse interactions	can click on track to move handle	test pressing_the_track_moves_the_thumb_and_focuses_it
+react-spectrum	Slider.test.tsx	Slider > mouse interactions	cannot click on track to move handle when disabled	test disabled_ignores_everything_and_leaves_the_tab_order
+react-spectrum	Slider.test.tsx	Slider > mouse interactions	clicking on the label should focus the first thumb	n/a the visible label is the app's
+react-spectrum	Slider.test.tsx	Slider > touch interactions	doesn't jump to second touch on track while already dragging	test react_spectrum_a_second_finger_changes_nothing
+ariakit	browser.test.ts		puts the drawn thumb under the pointer that sets the value	test pressing_the_track_moves_the_thumb_and_focuses_it
+ariakit	browser.test.ts		shows the focus ring on the thumb when the input has keyboard focus	test base_ui_the_ring_shows_for_the_keyboard_not_for_the_mouse
+ariakit	browser.test.ts		moves the value with arrow keys after a click	test arrows_step_up_and_down_and_commit_each_time
+ariakit	browser.test.ts		shows no focus ring on the thumb when a field before it has focus	test base_ui_the_ring_shows_for_the_keyboard_not_for_the_mouse
+ariakit	test-browser.ts		page @visual	n/a the look is the app's
+ariakit	test.ts		moves the thumb with a controlled value	test values_from_outside_are_put_in_range_and_order_silently
+ariakit	test.ts		keeps the thumb at a value that the parent limits	test values_from_outside_are_put_in_range_and_order_silently
+ariakit	test.ts		submits the value and moves the thumb back on a form reset	n/a forms: the values are the app's, which sends and resets them
+ariakit	test.ts		moves the thumb back when a form that owns it after render resets	n/a forms: the values are the app's, which sends and resets them
+ariakit	test.ts		shows the native input in forced colors	n/a the look is the app's
