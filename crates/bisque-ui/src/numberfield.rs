@@ -9,7 +9,7 @@
 //!   reverts to the last value; an empty field means no value.
 //! - Keys: Up/Down ± step, Shift+Up/Down and Page Up/Down ± a page, Home/End the minimum/maximum
 //!   when there is one (otherwise they move the caret).
-//! - The buttons step on press and repeat while held (after 400 ms, 600 ms for touch, then
+//! - The buttons step on press (a finger: when it is lifted, unless it scrolled) and repeat while held (after 400 ms, 600 ms for touch, then
 //!   every 60 ms); they are not Tab stops and are disabled at the limits (APG).
 //! - The wheel steps only while the field has focus and the pointer is over it; Ctrl+wheel
 //!   (zoom) is left alone.
@@ -64,7 +64,12 @@ pub struct NumberField<'a> {
     percent: bool,
     grouping: bool,
     wheel: bool,
+    any: bool,
+    decimals: Option<u32>,
 }
+
+/// A finger that moves this far before it stepped is scrolling (egui's limit for a click).
+const SCROLLS: f32 = 6.0;
 
 #[derive(Clone, Debug, Default)]
 struct Mem {
@@ -86,7 +91,18 @@ struct Hold {
 impl<'a> NumberField<'a> {
     /// A field named `label`.
     pub fn new(label: impl Into<String>, value: &'a mut Option<f64>) -> Self {
-        Self { label: label.into(), value, bounds: Bounds::default(), disabled: false, read_only: false, percent: false, grouping: true, wheel: true }
+        Self {
+            label: label.into(),
+            value,
+            bounds: Bounds::default(),
+            disabled: false,
+            read_only: false,
+            percent: false,
+            grouping: true,
+            wheel: true,
+            any: false,
+            decimals: None,
+        }
     }
 
     /// Bounds and step (default: none, none, 1).
@@ -107,7 +123,21 @@ impl<'a> NumberField<'a> {
         self
     }
 
-    /// Accept a trailing `%` as hundredths (the value 0.5 is typed "50%").
+    /// Keep any number within the range, also between the steps (12.5 with a step of 1): the step
+    /// is only for the arrows, the buttons and the wheel.
+    pub fn any_number(mut self, any: bool) -> Self {
+        self.any = any;
+        self
+    }
+
+    /// Show at least this many decimals ("12.50"). With [`Self::any_number`] exactly this many,
+    /// and what is typed is rounded to them; without it the step says how fine values are.
+    pub fn decimals(mut self, decimals: u32) -> Self {
+        self.decimals = Some(decimals);
+        self
+    }
+
+    /// Show and read hundredths: the value 0.5 is "50%", typed with or without the sign.
     pub fn percent(mut self, percent: bool) -> Self {
         self.percent = percent;
         self
@@ -126,10 +156,12 @@ impl<'a> NumberField<'a> {
     }
 
     /// Lay out the field: call [`Parts::input`] once, and the buttons if you want them.
-    pub fn show(self, ui: &mut Ui, layout: impl FnOnce(&mut Ui, &mut Parts<'_>)) -> NumberFieldOutput {
+    pub fn show(mut self, ui: &mut Ui, layout: impl FnOnce(&mut Ui, &mut Parts<'_>)) -> NumberFieldOutput {
         let ctx = ui.ctx().clone();
         let disabled = self.disabled || !ui.is_enabled();
         let id = crate::control::stable_id(ui, ("bisque::numberfield", &self.label));
+        self.bounds.any = self.any;
+        self.bounds.digits = self.decimals.map(|d| if self.percent { d + 2 } else { d });
         let seps = Separators::of(crate::locale(&ctx).tag());
         let mut mem: Mem = ctx.data(|d| d.get_temp(id)).unwrap_or_default();
         let input_id = id.with("input");
@@ -140,12 +172,17 @@ impl<'a> NumberField<'a> {
         }
         // Show the value unless the user is typing; a change from outside shows even then.
         if mem.shown != Some(*self.value) && (!focused || mem.shown.is_some()) {
-            mem.text = core::text(*self.value, seps, &self.bounds, self.grouping);
+            mem.text = core::text(*self.value, seps, &self.bounds, self.grouping, self.percent);
             mem.shown = Some(*self.value);
         }
+        let by_mouse = mem.hold.is_some_and(|h| !h.touch);
         let mut parts = Parts { field: self, id, input_id, seps, disabled, mem, changed: None, response: None };
         layout(ui, &mut parts);
         let Parts { mem, changed, response, .. } = parts;
+        // egui takes the focus from a text field when a click elsewhere ends, also on its buttons.
+        if focused && !disabled && by_mouse && mem.hold.is_none() {
+            ctx.memory_mut(|m| m.request_focus(input_id));
+        }
         ctx.data_mut(|d| d.insert_temp(id, mem));
         if let (Some(r), Some(_)) = (&response, changed) {
             let mut r = r.clone();
@@ -190,13 +227,40 @@ impl Parts<'_> {
             *self.field.value = v;
             self.changed = Some(how);
         }
-        self.mem.text = core::text(v, self.seps, &self.field.bounds, self.field.grouping);
+        self.mem.text = self.text_of(v);
         self.mem.shown = Some(v);
     }
 
-    /// Commit the typed text (Enter, blur, or before a step).
+    fn text_of(&self, v: Option<f64>) -> String {
+        core::text(v, self.seps, &self.field.bounds, self.field.grouping, self.field.percent)
+    }
+
+    /// Something was typed that isn't the value yet.
+    fn is_dirty(&self) -> bool {
+        self.mem.shown != Some(*self.field.value) || self.mem.text != self.text_of(*self.field.value)
+    }
+
+    fn typed(&self) -> Commit {
+        core::commit(&self.mem.text, self.seps, &self.field.bounds, self.field.percent)
+    }
+
+    /// The value as it would be if the typed text were committed.
+    fn current(&self) -> Option<f64> {
+        match self.typed() {
+            _ if !self.is_dirty() => *self.field.value,
+            Commit::Empty => None,
+            Commit::Revert => *self.field.value,
+            Commit::Value(v) => Some(v),
+        }
+    }
+
+    /// Commit the typed text (Enter, blur, or before a step). Untouched text may show fewer
+    /// decimals than the value has: it changes nothing.
     fn commit_text(&mut self, how: PointerType) {
-        match core::commit(&self.mem.text, self.seps, &self.field.bounds, self.field.percent) {
+        if !self.is_dirty() {
+            return;
+        }
+        match self.typed() {
             Commit::Empty => self.set(None, how),
             Commit::Revert => self.set(*self.field.value, how),
             Commit::Value(v) => self.set(Some(v), how),
@@ -208,9 +272,7 @@ impl Parts<'_> {
             return;
         }
         // Typed but not committed text counts (Base UI "steps when input is dirty").
-        if self.mem.shown != Some(*self.field.value) || self.mem.text != core::text(*self.field.value, self.seps, &self.field.bounds, self.field.grouping) {
-            self.commit_text(how);
-        }
+        self.commit_text(how);
         let to = self.field.bounds.step_by(*self.field.value, n);
         self.set(to, how);
     }
@@ -301,7 +363,7 @@ impl Parts<'_> {
         }
 
         // The text field.
-        let before = self.mem.text.clone();
+        let before = (self.mem.text.clone(), TextEdit::load_state(&ctx, input_id));
         let response = if self.field.read_only || self.disabled {
             let mut shown = self.mem.text.as_str();
             ui.add_enabled(!self.disabled, TextEdit::singleline(&mut shown).id(input_id).frame(Frame::NONE).desired_width(width))
@@ -311,9 +373,13 @@ impl Parts<'_> {
         ctx.data_mut(|d| d.insert_temp(id.with("rect"), response.rect));
         crate::reveal_focus(ui, input_id, response.rect);
         if response.changed() && !self.field.read_only {
-            let ok = number::is_partial(&self.mem.text, self.seps, bounds.allows_negative()) && (self.field.percent || !self.mem.text.contains('%'));
+            let ok = number::is_partial(&self.mem.text, self.seps, bounds.allows_negative()) && (self.field.percent || !number::has_percent(&self.mem.text));
             if !ok {
-                self.mem.text = before; // refuse the keystroke
+                // Refuse the keystroke; the caret and the selection stay too.
+                self.mem.text = before.0;
+                if let Some(state) = before.1 {
+                    state.store(&ctx, input_id);
+                }
             }
         }
         if matches!(at.set_value, Some(crate::SetValue::Text(_))) && self.can_change() {
@@ -378,7 +444,7 @@ impl Parts<'_> {
     fn stepper<R>(&mut self, ui: &mut Ui, up: bool, content: impl FnOnce(&mut Ui, &StepperState) -> R) -> R {
         let ctx = ui.ctx().clone();
         let sid = self.id.with(if up { "increment" } else { "decrement" });
-        let enabled = self.can_change() && self.field.bounds.can_step(*self.field.value, up);
+        let enabled = self.can_change() && self.field.bounds.can_step(self.current(), up);
         let sense = if enabled { Sense::CLICK } else { Sense::hover() };
         let pressed_before = self.mem.hold.is_some_and(|h| h.up == up && h.inside);
         let inner = ui.scope_builder(UiBuilder::new().scope_id(sid).sense(sense), |ui| {
@@ -394,18 +460,28 @@ impl Parts<'_> {
         if enabled && over && crate::press::primary_down_plain(&ctx) {
             let touch = ctx.input(|i| i.any_touches());
             let how = if touch { PointerType::Touch } else { PointerType::Mouse };
-            self.step(n, how);
             self.mem.hold = Some(Hold { up, start: now, done: 0, touch, inside: true });
+            ctx.request_repaint();
+            // A finger may be about to scroll: it steps when it is lifted, or once it is held.
             if !touch {
+                self.step(n, how);
                 // Keep typing where you were (React Spectrum focuses the input on press).
                 ctx.memory_mut(|m| m.request_focus(self.input_id));
             }
         } else if let Some(mut h) = self.mem.hold.filter(|h| h.up == up) {
-            let down = ctx.input(|i| i.pointer.primary_down());
-            if !down {
+            let how = if h.touch { PointerType::Touch } else { PointerType::Mouse };
+            let (down, moved) = ctx.input(|i| {
+                let p = &i.pointer;
+                (p.primary_down(), p.press_origin().zip(p.latest_pos()).is_some_and(|(a, b)| a.distance(b) > SCROLLS))
+            });
+            if !self.can_change() || (h.touch && h.done == 0 && moved) {
+                self.mem.hold = None;
+            } else if !down {
+                if h.touch && h.done == 0 && h.inside {
+                    self.step(n, how);
+                }
                 self.mem.hold = None;
             } else {
-                let how = if h.touch { PointerType::Touch } else { PointerType::Mouse };
                 if over && !h.inside {
                     // Back in: step again and start over (Base UI).
                     self.step(n, how);

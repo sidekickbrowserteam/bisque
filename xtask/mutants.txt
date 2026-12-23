@@ -1231,9 +1231,10 @@ file: crates/bisque-ui/src/numberfield.rs
 ### numberfield: a step ignores typed text
 file: crates/bisque-ui/src/numberfield.rs
 --- old
-        if self.mem.shown != Some(*self.field.value) || self.mem.text != core::text(*self.field.value, self.seps, &self.field.bounds, self.field.grouping) {
+        self.commit_text(how);
+        let to = self.field.bounds.step_by
 --- new
-        if false {
+        let to = self.field.bounds.step_by
 
 ### numberfield: Home always goes to the minimum, also without one
 file: crates/bisque-ui/src/numberfield.rs
@@ -1261,9 +1262,9 @@ file: crates/bisque-ui/src/numberfield.rs
 ### numberfield: bad keystrokes are accepted
 file: crates/bisque-ui/src/numberfield.rs
 --- old
-                self.mem.text = before; // refuse the keystroke
+                self.mem.text = before.0;
 --- new
-                let _ = before;
+                let _ = before.0;
 
 ### numberfield: a minus is allowed whatever the minimum
 file: crates/bisque-ui/src/numberfield.rs
@@ -1295,9 +1296,9 @@ file: crates/bisque-ui/src/numberfield.rs
 ### numberfield: buttons stay enabled at the limits
 file: crates/bisque-ui/src/numberfield.rs
 --- old
-        let enabled = self.can_change() && self.field.bounds.can_step(*self.field.value, up);
+self.can_change() && self.field.bounds.can_step(self.current(), up)
 --- new
-        let enabled = self.can_change();
+self.can_change()
 
 ### numberfield: a button press doesn't focus the input
 file: crates/bisque-ui/src/numberfield.rs
@@ -1308,11 +1309,9 @@ file: crates/bisque-ui/src/numberfield.rs
 ### numberfield: holding never stops
 file: crates/bisque-ui/src/numberfield.rs
 --- old
-            if !down {
-                self.mem.hold = None;
+            } else if !down {
 --- new
-            if !down && false {
-                self.mem.hold = None;
+            } else if !down && false {
 
 ### numberfield: coming back over the button doesn't step
 file: crates/bisque-ui/src/numberfield.rs
@@ -7128,3 +7127,187 @@ self.all || self.keys.len() > 1
 --- new
 self.all || !self.keys.is_empty()
 
+## group: number-cases
+## about: NumberField: scripts, separators, percents, any number, what is typed, fingers on the buttons (docs/changes/0051)
+## tests: -p bisque-core -p bisque-ui --lib --test number_cases --test numberfield --test battle_range
+
+### number cases: a refused character moves the caret
+file: crates/bisque-ui/src/numberfield.rs
+--- old
+if let Some(state) = before.1 {
+--- new
+if let Some(state) = before.1.filter(|_| false) {
+
+### number cases: the buttons ignore what is typed
+file: crates/bisque-ui/src/numberfield.rs
+--- old
+can_step(self.current(), up)
+--- new
+can_step(*self.field.value, up)
+
+### number cases: letting go of a button loses the focus
+file: crates/bisque-ui/src/numberfield.rs
+--- old
+if focused && !disabled && by_mouse && mem.hold.is_none()
+--- new
+if false && by_mouse
+
+### number cases: a finger that scrolls steps
+file: crates/bisque-ui/src/numberfield.rs
+--- old
+(h.touch && h.done == 0 && moved)
+--- new
+(false && moved)
+
+### number cases: a tap does not step
+file: crates/bisque-ui/src/numberfield.rs
+--- old
+if h.touch && h.done == 0 && h.inside {
+--- new
+if false {
+
+### number cases: lifting a finger that held steps once more
+file: crates/bisque-ui/src/numberfield.rs
+--- old
+if h.touch && h.done == 0 && h.inside {
+--- new
+if h.touch && h.inside {
+
+### number cases: a hold goes on after the field was disabled
+file: crates/bisque-ui/src/numberfield.rs
+--- old
+if !self.can_change() || (h.touch
+--- new
+if (h.touch
+
+### number cases: leaving an untouched field changes a finer value
+file: crates/bisque-ui/src/numberfield.rs
+--- old
+        if !self.is_dirty() {
+            return;
+        }
+--- new
+
+
+### number cases: percents are shown with the decimals of the value
+file: crates/bisque-ui/src/numberfield.rs
+--- old
+if self.percent { d + 2 } else { d }
+--- new
+d
+
+### number cases: any number is snapped
+file: crates/bisque-core/src/numberfield.rs
+--- old
+        if self.any {
+            let v = self.clamp(self.digits
+--- new
+        if false {
+            let v = self.clamp(self.digits
+
+### number cases: what is typed is not rounded to the decimals
+file: crates/bisque-core/src/numberfield.rs
+--- old
+self.digits.map_or(v, |d| round_to(v, d))
+--- new
+v
+
+### number cases: any number leaves the range
+file: crates/bisque-core/src/numberfield.rs
+--- old
+let v = self.clamp(self.digits
+--- new
+let v = (self.digits
+
+### number cases: stepping any number leaves noise
+file: crates/bisque-core/src/numberfield.rs
+--- old
+self.snap(round_near(v + by, decimals(self.step).max(decimals(v)), v.abs().max(by.abs())))
+--- new
+self.snap(v + by)
+
+### number cases: a percent is shown as a fraction
+file: crates/bisque-core/src/numberfield.rs
+--- old
+number::format(v * 100.0,
+--- new
+number::format(v,
+
+### number cases: Persian digits are refused
+file: crates/bisque-core/src/number.rs
+--- old
+0x0660, 0x06F0,
+--- new
+0x0660, 0x0660,
+
+### number cases: Han digits are refused
+file: crates/bisque-core/src/number.rs
+--- old
+.or_else(han)
+--- new
+
+
+### number cases: marks of direction are refused
+file: crates/bisque-core/src/number.rs
+--- old
+'\u{061C}' | '\u{200E}' |
+--- new
+'\u{061C}' |
+
+### number cases: the Arabic decimal point groups
+file: crates/bisque-core/src/number.rs
+--- old
+'\u{066B}' => Some(s.decimal)
+--- new
+'\u{066B}' => Some(s.group)
+
+### number cases: of two separators the locale decides
+file: crates/bisque-core/src/number.rs
+--- old
+if last == s.decimal ||
+--- new
+if last == s.decimal && false ||
+
+### number cases: another locale's separators need no thousands
+file: crates/bisque-core/src/number.rs
+--- old
+.count() == 3 {
+            return (last
+--- new
+.count() < 9 {
+            return (last
+
+### number cases: digits are grouped after the decimal point
+file: crates/bisque-core/src/number.rs
+--- old
+c if c != decimal && !seen_decimal &&
+--- new
+c if c != decimal &&
+
+### number cases: a percent sign before the number is refused
+file: crates/bisque-core/src/number.rs
+--- old
+.or_else(|| text.strip_prefix('%'))
+--- new
+
+
+### number cases: a percent needs its sign
+file: crates/bisque-core/src/number.rs
+--- old
+let v = if percent {
+--- new
+let v = if percent && has_percent(text) {
+
+### number cases: a zero before a dot is thousands
+file: crates/bisque-core/src/number.rs
+--- old
+ && before.trim_start_matches(['-', '+']) != "0"
+--- new
+
+
+### number cases: four digits before a dot are thousands
+file: crates/bisque-core/src/number.rs
+--- old
+(1..=3).contains(&digits(before))
+--- new
+digits(before) > 0

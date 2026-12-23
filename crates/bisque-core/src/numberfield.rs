@@ -21,11 +21,15 @@ pub struct Bounds {
     pub max: Option<f64>,
     /// The step (default 1).
     pub step: f64,
+    /// Values between the steps are kept: only the arrows, buttons and wheel use the step.
+    pub any: bool,
+    /// How many decimals to show at least; with `any`, exactly, and values are rounded to them.
+    pub digits: Option<u32>,
 }
 
 impl Default for Bounds {
     fn default() -> Self {
-        Self { min: None, max: None, step: 1.0 }
+        Self { min: None, max: None, step: 1.0, any: false, digits: None }
     }
 }
 
@@ -40,11 +44,18 @@ impl Bounds {
             }
         }
         let step = step.filter(|s| s.is_finite() && *s > 0.0).unwrap_or(1.0);
-        Self { min, max, step }
+        Self { min, max, step, ..Self::default() }
     }
 
+    /// Where the steps are counted from: the minimum. One that is so far away that f64 can't tell
+    /// its steps apart is replaced by the grid point next to 0 (the remainder is exact).
     fn origin(&self) -> f64 {
-        self.min.unwrap_or(0.0)
+        let min = self.min.unwrap_or(0.0);
+        if (min / self.step).abs() < 1e12 {
+            min
+        } else {
+            min % self.step
+        }
     }
 
     fn places(&self) -> u32 {
@@ -62,6 +73,10 @@ impl Bounds {
     pub fn snap(&self, v: f64) -> Option<f64> {
         if !v.is_finite() {
             return None;
+        }
+        if self.any {
+            let v = self.clamp(self.digits.map_or(v, |d| round_to(v, d)));
+            return Some(if v == 0.0 { 0.0 } else { v });
         }
         let o = self.origin();
         let v = self.clamp(v);
@@ -104,6 +119,10 @@ impl Bounds {
             let start = if n > 0.0 { self.min } else { self.max };
             return self.snap(start.unwrap_or_else(|| self.clamp(0.0)));
         };
+        if self.any {
+            let (v, by) = (self.clamp(v), n * self.step);
+            return self.snap(round_near(v + by, decimals(self.step).max(decimals(v)), v.abs().max(by.abs())));
+        }
         let o = self.origin();
         let pos = (self.clamp(v) - o) / self.step;
         let near = pos.round();
@@ -167,9 +186,20 @@ pub fn commit(text: &str, seps: Separators, bounds: &Bounds, percent: bool) -> C
     }
 }
 
-/// The text for `value` (empty for none), with the step's decimals.
-pub fn text(value: Option<f64>, seps: Separators, bounds: &Bounds, grouping: bool) -> String {
-    value.map_or_else(String::new, |v| number::format(v, seps, Some(bounds.places()), grouping))
+/// The text for `value` (empty for none), with the step's decimals or the bounds' `digits`.
+/// `percent`: in hundredths with a `%` (0.5 is "50%").
+pub fn text(value: Option<f64>, seps: Separators, bounds: &Bounds, grouping: bool, percent: bool) -> String {
+    let Some(v) = value else { return String::new() };
+    let digits = match bounds.digits {
+        Some(d) if bounds.any => d,
+        None if bounds.any => decimals(v).min(12),
+        d => bounds.places().max(d.unwrap_or(0)),
+    };
+    if percent {
+        number::format(v * 100.0, seps, Some(digits.saturating_sub(2)), grouping) + "%"
+    } else {
+        number::format(v, seps, Some(digits), grouping)
+    }
 }
 
 #[cfg(test)]
@@ -252,9 +282,9 @@ mod tests {
     #[test]
     fn text_uses_the_step_decimals() {
         let b = Bounds::new(None, None, Some(0.25));
-        assert_eq!(text(Some(1.5), EN, &b, true), "1.50");
-        assert_eq!(text(Some(1234.0), EN, &Bounds::default(), true), "1,234");
-        assert_eq!(text(None, EN, &b, true), "");
+        assert_eq!(text(Some(1.5), EN, &b, true, false), "1.50");
+        assert_eq!(text(Some(1234.0), EN, &Bounds::default(), true, false), "1,234");
+        assert_eq!(text(None, EN, &b, true, false), "");
     }
 
     #[test]
@@ -278,5 +308,83 @@ mod tests {
         assert!(Bounds::default().allows_negative());
         assert!(!Bounds::new(Some(0.0), None, None).allows_negative());
         assert!(Bounds::new(Some(-1.0), None, None).allows_negative());
+    }
+
+    #[test]
+    fn base_ui_any_number_is_kept_and_the_step_is_for_stepping() {
+        let b = Bounds { any: true, ..Bounds::new(Some(0.0), Some(100.0), None) };
+        assert_eq!(commit("12.345", EN, &b, false), Commit::Value(12.345));
+        assert_eq!(commit("1234", EN, &b, false), Commit::Value(100.0));
+        assert_eq!(text(Some(12.345), EN, &b, true, false), "12.345");
+        assert_eq!((b.step_by(Some(12.5), 1.0), b.step_by(Some(12.5), -1.0)), (Some(13.5), Some(11.5)));
+        assert_eq!((b.step_by(Some(99.5), 1.0), b.step_by(Some(0.5), -1.0)), (Some(100.0), Some(0.0)));
+        let b = Bounds { step: 0.1, ..b };
+        assert_eq!(b.step_by(Some(0.2), 1.0), Some(0.3), "no float noise");
+        assert_eq!(b.step_by(Some(1.1), -10.0), Some(0.1));
+        let b = Bounds { digits: Some(2), ..b };
+        assert_eq!(commit("12.345", EN, &b, false), Commit::Value(12.35));
+        assert_eq!(text(Some(12.5), EN, &b, true, false), "12.50");
+    }
+
+    #[test]
+    fn percents_are_shown_as_they_are_typed() {
+        let b = Bounds::new(Some(0.0), Some(1.0), Some(0.01));
+        for (v, t) in [(0.0, "0%"), (0.07, "7%"), (0.29, "29%"), (1.0, "100%")] {
+            assert_eq!(text(Some(v), EN, &b, true, true), t);
+            assert_eq!(commit(t, EN, &b, true), Commit::Value(v));
+        }
+        let b = Bounds { step: 0.005, ..b };
+        assert_eq!(text(Some(0.125), EN, &b, true, true), "12.5%");
+        let b = Bounds { digits: Some(4), ..b };
+        assert_eq!(text(Some(0.125), EN, &b, true, true), "12.50%");
+    }
+
+    #[test]
+    fn base_ui_steps_of_cents_leave_no_float_noise() {
+        for any in [false, true] {
+            for cents in [1, 3, 10, 15, 25] {
+                let b = Bounds { any, ..Bounds::new(None, None, Some(f64::from(cents) / 100.0)) };
+                for tick in -60..=60 {
+                    for n in [-3, -1, 1, 3] {
+                        let (from, to) = (f64::from(tick * cents) / 100.0, f64::from((tick + n) * cents) / 100.0);
+                        assert_eq!(b.step_by(Some(from), f64::from(n)), Some(to), "{from} by {n} of {cents} cents, any {any}");
+                    }
+                }
+            }
+            for min in [-1999, 5] {
+                let b = Bounds { any, ..Bounds::new(Some(f64::from(min) / 100.0), None, Some(0.25)) };
+                for tick in 1..=60 {
+                    let at = |t: i32| f64::from(min + t * 25) / 100.0;
+                    assert_eq!((b.step_by(Some(at(tick)), 1.0), b.step_by(Some(at(tick)), -1.0)), (Some(at(tick + 1)), Some(at(tick - 1))));
+                }
+            }
+            // What the app computed carries noise: a step gives a clean number.
+            let b = Bounds { any, ..Bounds::new(None, None, Some(0.1)) };
+            for (v, n, to) in [(0.1 + 0.2, 1.0, 0.4), (0.1 + 0.7, 1.0, 0.9), (0.3 - 0.1, -1.0, 0.1)] {
+                let got = b.step_by(Some(v), n).unwrap();
+                assert!((got - to).abs() < 1e-15, "{v} by {n}: {got}, any {any}");
+            }
+        }
+    }
+
+    #[test]
+    fn base_ui_fine_steps_and_large_values_move_exactly_one_step() {
+        for any in [false, true] {
+            let by = |v: f64, step: f64, min: Option<f64>, n: f64| Bounds { any, ..Bounds::new(min, None, Some(step)) }.step_by(Some(v), n).unwrap();
+            assert_eq!(by(0.0002, 0.0001, None, 1.0), 0.0003);
+            // f64 has no finer numbers than 2.4e-7 here: right as shown.
+            assert_eq!(format!("{:.6}", by(1_700_000_000.0, 0.000_001, None, 1.0)), "1700000000.000001");
+            assert_eq!(format!("{:.6}", by(1_700_000_000.0, 0.000_001, None, -1.0)), "1699999999.999999");
+            assert_eq!(by(1_700_000_000_000_000.0, 1.0, None, 1.0), 1_700_000_000_000_001.0);
+            assert_eq!(by(2.0, 1.0, Some(-9_007_199_254_740_991.0), 1.0), 3.0);
+            assert_eq!(by(0.0, 1.0, Some(-(2f64.powi(50))), 1.0), 1.0);
+            assert_eq!(by(1.0, 3.0, Some(-9_007_199_254_740_989.0), 1.0), 4.0, "{any}");
+            let mut v = 0.1;
+            for _ in 0..3 {
+                let next = by(v, 1e-16, None, 1.0);
+                assert!(next > v && next - v < 2e-16, "{v} to {next}, any {any}");
+                v = next;
+            }
+        }
     }
 }

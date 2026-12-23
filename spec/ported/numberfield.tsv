@@ -1,0 +1,812 @@
+library	file	group	test	verdict
+aria-practices	spinbutton_datepicker.js		role="group" on div element	n/a a date made of spinbuttons is its own control
+aria-practices	spinbutton_datepicker.js		"aria-labelledby" attribute on group	n/a a date made of spinbuttons is its own control
+aria-practices	spinbutton_datepicker.js		role="spinbutton" on div element	n/a a date made of spinbuttons is its own control
+aria-practices	spinbutton_datepicker.js		"aria-valuemax" represents the minimum value on spinbuttons	n/a a date made of spinbuttons is its own control
+aria-practices	spinbutton_datepicker.js		"aria-valuemin" represents the maximum value on spinbuttons	n/a a date made of spinbuttons is its own control
+aria-practices	spinbutton_datepicker.js		"aria-valuenow" reflects spinbutton value as a number	n/a a date made of spinbuttons is its own control
+aria-practices	spinbutton_datepicker.js		"aria-valuetext" reflects spin button value as a text string	n/a a date made of spinbuttons is its own control
+aria-practices	spinbutton_datepicker.js		"aria-label" provides accessible name for the spin buttons to screen reader users	n/a a date made of spinbuttons is its own control
+aria-practices	spinbutton_datepicker.js		"tabindex=-1" removes previous and next from the tab order of the page	n/a a date made of spinbuttons is its own control
+aria-practices	spinbutton_datepicker.js		"aria-label" provides accessible name for the previous and next buttons to screen reader users	n/a a date made of spinbuttons is its own control
+aria-practices	spinbutton_datepicker.js		"aria-hidden" hides decorative and redundant content form screen reader users	n/a a date made of spinbuttons is its own control
+aria-practices	spinbutton_datepicker.js		up arrow on day	n/a a date made of spinbuttons is its own control
+aria-practices	spinbutton_datepicker.js		down arrow on day	n/a a date made of spinbuttons is its own control
+aria-practices	spinbutton_datepicker.js		up arrow on month	n/a a date made of spinbuttons is its own control
+aria-practices	spinbutton_datepicker.js		down arrow on month	n/a a date made of spinbuttons is its own control
+aria-practices	spinbutton_datepicker.js		up arrow on year	n/a a date made of spinbuttons is its own control
+aria-practices	spinbutton_datepicker.js		down arrow on year	n/a a date made of spinbuttons is its own control
+aria-practices	spinbutton_datepicker.js		page up on day	n/a a date made of spinbuttons is its own control
+aria-practices	spinbutton_datepicker.js		page down on day	n/a a date made of spinbuttons is its own control
+aria-practices	spinbutton_datepicker.js		page up on month	n/a a date made of spinbuttons is its own control
+aria-practices	spinbutton_datepicker.js		page down on month	n/a a date made of spinbuttons is its own control
+aria-practices	spinbutton_datepicker.js		page up on year	n/a a date made of spinbuttons is its own control
+aria-practices	spinbutton_datepicker.js		down arrow on year	n/a a date made of spinbuttons is its own control
+aria-practices	spinbutton_datepicker.js		home on day	n/a a date made of spinbuttons is its own control
+aria-practices	spinbutton_datepicker.js		end on day	n/a a date made of spinbuttons is its own control
+aria-practices	spinbutton_datepicker.js		home on month	n/a a date made of spinbuttons is its own control
+aria-practices	spinbutton_datepicker.js		end on month	n/a a date made of spinbuttons is its own control
+aria-practices	spinbutton_datepicker.js		home on year	n/a a date made of spinbuttons is its own control
+aria-practices	spinbutton_datepicker.js		end on year	n/a a date made of spinbuttons is its own control
+aria-practices	spinbutton_quantity.js		role="spinbutton" on input element	test semantics_spinbutton_and_steppers
+aria-practices	spinbutton_quantity.js		"aria-valuemin" represents the minimum value on spinbuttons	test semantics_spinbutton_and_steppers
+aria-practices	spinbutton_quantity.js		"aria-valuemax" represents the maximum value on spinbuttons	test semantics_spinbutton_and_steppers
+aria-practices	spinbutton_quantity.js		"aria-valuenow" reflects spinbutton value as a number	test semantics_spinbutton_and_steppers
+aria-practices	spinbutton_quantity.js		"aria-errormessage" is used to provide an error message for the spinbutton.	n/a the app says what is wrong, beside the field
+aria-practices	spinbutton_quantity.js		"tabindex=-1" removes increment and decrement buttons from page tab order	test the_buttons_are_not_tab_stops
+aria-practices	spinbutton_quantity.js		increment and decrement buttons use aria-controls to reference spinner	n/a AccessKit has no such relation on Windows; the buttons are named after the field
+aria-practices	spinbutton_quantity.js		"title" provides accessible name for the increment and decrement buttons	test semantics_spinbutton_and_steppers
+aria-practices	spinbutton_quantity.js		"aria-hidden" hides symbolic accname equivalent from screen reader users	n/a their text is not in the tree; their names are ours
+aria-practices	spinbutton_quantity.js		notification mechanism uses ariaNotify or output element	test screen_reader_hears_name_role_and_value
+aria-practices	spinbutton_quantity.js		end	test home_and_end_go_to_the_limits_when_there_are_limits
+aria-practices	spinbutton_quantity.js		home	test home_and_end_go_to_the_limits_when_there_are_limits
+aria-practices	spinbutton_quantity.js		up arrow	test up_and_down_step_and_stop_at_the_limits
+aria-practices	spinbutton_quantity.js		down arrow	test up_and_down_step_and_stop_at_the_limits
+aria-practices	spinbutton_quantity.js		Expected behavior for direct input of numeric values	test typing_commits_on_enter_not_on_each_key
+aria-practices	spinbutton_quantity.js		increment button	test a_button_press_steps_once_on_press_and_focuses_the_input
+aria-practices	spinbutton_quantity.js		decrement button	test a_button_press_steps_once_on_press_and_focuses_the_input
+react-aria	useNumberField.test.ts	useNumberField hook > should return numberFieldProps	with default numberField props if no props are provided	n/a DOM or React: parts, refs, SSR, slots, attributes, events of the browser
+react-aria	useNumberField.test.ts	useNumberField hook > should return numberFieldProps	with appropriate props if placeholder is defined	n/a DOM or React: parts, refs, SSR, slots, attributes, events of the browser
+react-aria	useNumberField.test.ts	useNumberField hook > should return numberFieldProps	all events are merged into the input element	n/a DOM or React: parts, refs, SSR, slots, attributes, events of the browser
+react-aria	useSpinButton.test.js	useSpinButton	should have role="spinbutton" and aria props	test semantics_spinbutton_and_steppers
+react-aria	useSpinButton.test.js	useSpinButton	should have aria-disabled if isDisabled is set	test disabled_is_inert_and_out_of_the_tab_order
+react-aria	useSpinButton.test.js	useSpinButton	should have aria-readonly if isReadOnly is set	test read_only_is_focusable_but_unchangeable
+react-aria	useSpinButton.test.js	useSpinButton	should trigger onIncrement on arrow up	test up_and_down_step_and_stop_at_the_limits
+react-aria	useSpinButton.test.js	useSpinButton	should trigger onDecrement on arrow down	test up_and_down_step_and_stop_at_the_limits
+react-aria	useSpinButton.test.js	useSpinButton	should trigger onIncrementPage on page up	test page_keys_and_shift_arrows_move_a_page
+react-aria	useSpinButton.test.js	useSpinButton	should fall back to onIncrement on page up if onIncrementPage is not available	test page_keys_and_shift_arrows_move_a_page
+react-aria	useSpinButton.test.js	useSpinButton	should trigger onDecrementPage on page up	test page_keys_and_shift_arrows_move_a_page
+react-aria	useSpinButton.test.js	useSpinButton	should fall back to onDecrement on page up if onDecrementPage is not available	test page_keys_and_shift_arrows_move_a_page
+react-aria	useSpinButton.test.js	useSpinButton	should trigger onDecrementToMin on home key	test home_and_end_go_to_the_limits_when_there_are_limits
+react-aria	useSpinButton.test.js	useSpinButton	should trigger onIncrementToMax on end key	test home_and_end_go_to_the_limits_when_there_are_limits
+react-aria	useSpinButton.test.js	useSpinButton	should announce on value change while focused	test screen_reader_hears_name_role_and_value
+react-aria	useSpinButton.test.js	useSpinButton	should announce on textValue change while focused	test screen_reader_hears_name_role_and_value
+react-aria	useSpinButton.test.js	useSpinButton	should substitute a minus sign for hyphen in the textValue for negative values	test screen_reader_hears_name_role_and_value
+react-aria	useNumberFieldState.test.ts	useNumberFieldState > formatOptions stability	does not reset inputValue when re-rendered with same formatOptions content	test spectrum_without_grouping_none_is_shown_but_it_is_read
+react-aria	useNumberFieldState.test.ts	useNumberFieldState > formatOptions stability	resets inputValue when formatOptions content actually changes	test spectrum_without_grouping_none_is_shown_but_it_is_read
+react-aria	useNumberFieldState.test.ts	useNumberFieldState > formatOptions stability	does not reset inputValue when re-rendered with undefined formatOptions	test spectrum_without_grouping_none_is_shown_but_it_is_read
+react-aria	NumberField.test.js	NumberField	provides slots	n/a DOM or React: parts, refs, SSR, slots, attributes, events of the browser
+react-aria	NumberField.test.js	NumberField	should support slot	n/a DOM or React: parts, refs, SSR, slots, attributes, events of the browser
+react-aria	NumberField.test.js	NumberField	should support custom render function	n/a DOM or React: parts, refs, SSR, slots, attributes, events of the browser
+react-aria	NumberField.test.js	NumberField	should support hover state	n/a the look is the app's
+react-aria	NumberField.test.js	NumberField	should support focus visible state	n/a the look is the app's
+react-aria	NumberField.test.js	NumberField	should support read-only state	test read_only_is_focusable_but_unchangeable
+react-aria	NumberField.test.js	NumberField	should support render props	n/a DOM or React: parts, refs, SSR, slots, attributes, events of the browser
+react-aria	NumberField.test.js	NumberField	should support form value	n/a no forms: the app checks and sends the value
+react-aria	NumberField.test.js	NumberField	should support disabled when having a form value	n/a no forms: the app checks and sends the value
+react-aria	NumberField.test.js	NumberField	should render data- attributes only on the outer element	n/a DOM or React: parts, refs, SSR, slots, attributes, events of the browser
+react-aria	NumberField.test.js	NumberField	supports validation errors	n/a the app says what is wrong, beside the field
+react-aria	NumberField.test.js	NumberField	(name built at run time)	test base_ui_digits_of_other_scripts
+react-aria	NumberField.test.js	NumberField	keeps the locale numbering system after a lone period	test base_ui_digits_of_other_scripts
+react-aria	NumberField.test.js	NumberField	(name built at run time)	test base_ui_digits_of_other_scripts
+react-aria	NumberField.test.js	NumberField	(name built at run time)	test base_ui_digits_of_other_scripts
+react-aria	NumberField.test.js	NumberField	supports pasting value in another numbering system	test base_ui_digits_of_other_scripts
+react-aria	NumberField.test.js	NumberField	should support arabic singular and dual counts	test base_ui_digits_of_other_scripts
+react-aria	NumberField.test.js	NumberField	should support repeat keydown events when holding an arrow key	test holding_an_arrow_repeats
+react-aria	NumberField.test.js	NumberField	should not type the grouping characters when useGrouping is false	test spectrum_without_grouping_none_is_shown_but_it_is_read
+react-aria	NumberField.test.js	NumberField	should not type the grouping characters when useGrouping is false and in German locale	test spectrum_without_grouping_none_is_shown_but_it_is_read
+react-aria	NumberField.test.js	NumberField	should trigger onChange via programmatic click() on stepper buttons	n/a DOM or React: parts, refs, SSR, slots, attributes, events of the browser
+react-aria	NumberField.test.js	NumberField	should allow you to delete the first digit in a number if it is followed by a group separator	test spectrum_the_first_digit_before_a_separator_can_be_deleted
+react-aria	NumberField.test.js	NumberField	supports onChange	n/a a change shows as one frame after it: `NumberFieldOutput::changed`
+react-aria	NumberField.test.js	NumberField	should support pasting into a format	test base_ui_pasting_goes_to_the_caret_or_over_the_selection
+react-aria	NumberField.test.js	NumberField	should not change the input value if the new value is not accepted	test a_value_from_outside_shows_even_while_focused_and_is_repaired_silently
+react-aria	NumberField.test.js	NumberField	should not reset validation errors on blur when value has not changed	n/a the app says what is wrong, beside the field
+react-aria	NumberField.test.js	NumberField	should not change the edited input value when value snapping is disabled	test spectrum_any_number_in_the_range_is_kept_without_snapping
+react-aria	NumberField.test.js	NumberField > auto spinning	stops spinning if the associated button is disabled	test the_buttons_are_disabled_at_the_limits
+react-spectrum	NumberField.ssr.test.js	NumberField SSR	should render without errors	n/a DOM or React: parts, refs, SSR, slots, attributes, events of the browser
+react-spectrum	NumberField.test.js	NumberField	$Name has correct aria and props	test semantics_spinbutton_and_steppers
+react-spectrum	NumberField.test.js	NumberField	attaches a user provided ref to the outer div	n/a DOM or React: parts, refs, SSR, slots, attributes, events of the browser
+react-spectrum	NumberField.test.js	NumberField	attaches a user provided ref to the outer div with a label	n/a DOM or React: parts, refs, SSR, slots, attributes, events of the browser
+react-spectrum	NumberField.test.js	NumberField	$Name uses inputMode=$inputMode on $platform $UA with $props	n/a on-screen keyboards: egui gives the platform no hint
+react-spectrum	NumberField.test.js	NumberField	$Name switches to numeric inputMode if maximumFractionDigits is 0 and no negative numbers	n/a on-screen keyboards: egui gives the platform no hint
+react-spectrum	NumberField.test.js	NumberField	$Name switches to numeric for currencies that have no decimals	n/a on-screen keyboards: egui gives the platform no hint
+react-spectrum	NumberField.test.js	NumberField	$Name switches to numeric for percentages	n/a on-screen keyboards: egui gives the platform no hint
+react-spectrum	NumberField.test.js	NumberField	$Name handles input change	test typing_commits_on_enter_not_on_each_key
+react-spectrum	NumberField.test.js	NumberField	$Name handles just typing a minus sign from empty	test a_minus_only_when_the_minimum_allows_it
+react-spectrum	NumberField.test.js	NumberField	$Name handles starting a number with a decimal input change	test a_decimal_starts_with_a_point
+react-spectrum	NumberField.test.js	NumberField	cannot type random letter after a number	test characters_that_cannot_make_a_number_are_refused
+react-spectrum	NumberField.test.js	NumberField	$Name handles input change with custom step number	test commit_snaps_to_the_step_and_clamps
+react-spectrum	NumberField.test.js	NumberField	$Name fires state change then blur	test commit_snaps_to_the_step_and_clamps
+react-spectrum	NumberField.test.js	NumberField	clamps value & defaultValue to the allowed range $Name	test commit_snaps_to_the_step_and_clamps
+react-spectrum	NumberField.test.js	NumberField	$Name will not allow typing of a number less than the min	test a_minus_only_when_the_minimum_allows_it
+react-spectrum	NumberField.test.js	NumberField	$Name will allow typing of a number less than the min when value snapping is disabled	differs values stay in the range
+react-spectrum	NumberField.test.js	NumberField	$Name will allow typing of a number between min and max	test typing_commits_on_enter_not_on_each_key
+react-spectrum	NumberField.test.js	NumberField	$Name will not allow typing of a number greater than the max	test commit_snaps_to_the_step_and_clamps
+react-spectrum	NumberField.test.js	NumberField	$Name will allow typing of a number greater than the max when value snapping is disabled	differs values stay in the range
+react-spectrum	NumberField.test.js	NumberField	$Name increment value by one when increment button is pressed	test a_button_press_steps_once_on_press_and_focuses_the_input
+react-spectrum	NumberField.test.js	NumberField	$Name decrement value by one when increment button is pressed	test a_button_press_steps_once_on_press_and_focuses_the_input
+react-spectrum	NumberField.test.js	NumberField	$Name use step for increasing and decreasing value	test base_ui_steps_of_cents_leave_no_float_noise
+react-spectrum	NumberField.test.js	NumberField	does not lose precision	test base_ui_steps_of_cents_leave_no_float_noise
+react-spectrum	NumberField.test.js	NumberField	$Name decrement value when scrolling downwards or left in LTR	test the_wheel_steps_only_while_focused_and_ignores_zoom
+react-spectrum	NumberField.test.js	NumberField	$Name cannot scroll to step when not focused	test the_wheel_steps_only_while_focused_and_ignores_zoom
+react-spectrum	NumberField.test.js	NumberField	$Name increment value when scrolling upwards	test the_wheel_steps_only_while_focused_and_ignores_zoom
+react-spectrum	NumberField.test.js	NumberField	$Name decrement value when scrolling down	test the_wheel_steps_only_while_focused_and_ignores_zoom
+react-spectrum	NumberField.test.js	NumberField	$Name should not fire increment or decrement if it is a zoom event	test the_wheel_steps_only_while_focused_and_ignores_zoom
+react-spectrum	NumberField.test.js	NumberField	$Name onChange is not called when controlled at minValue and decrement is pressed	test the_buttons_are_disabled_at_the_limits
+react-spectrum	NumberField.test.js	NumberField	$Name onChange is not called when controlled at maxValue and increment is pressed	test the_buttons_are_disabled_at_the_limits
+react-spectrum	NumberField.test.js	NumberField	$Name can hide step buttons	n/a the look is the app's
+react-spectrum	NumberField.test.js	NumberField	$Name step buttons show for mobile	n/a the look is the app's
+react-spectrum	NumberField.test.js	NumberField	$Name step buttons show for mobile quiet	n/a the look is the app's
+react-spectrum	NumberField.test.js	NumberField	$Name starting from empty field, will start at the 0 if neither min or max are defined	test stepping_from_empty_starts_at_the_min_or_max
+react-spectrum	NumberField.test.js	NumberField	$Name starting from empty field, will start from the min value	test stepping_from_empty_starts_at_the_min_or_max
+react-spectrum	NumberField.test.js	NumberField	$Name starting from empty field, will start at from the max value	test stepping_from_empty_starts_at_the_min_or_max
+react-spectrum	NumberField.test.js	NumberField	$Name properly will return the same number from onChange as is displayed	test committing_the_shown_text_gives_the_value_back
+react-spectrum	NumberField.test.js	NumberField	$Name properly formats defaultValue	test locale_decimals_and_grouping
+react-spectrum	NumberField.test.js	NumberField	$Name calls onChange with typed value and properly formats	test typing_commits_on_enter_not_on_each_key
+react-spectrum	NumberField.test.js	NumberField	$Name will not call onChange with NaN before a valid input has been typed	test partial_or_invalid_text_reverts_on_blur
+react-spectrum	NumberField.test.js	NumberField	$Name will parse numbers even if they have currency in them	differs not built: currencies and units; the app draws them beside the field
+react-spectrum	NumberField.test.js	NumberField	$Name will not call onChange with NaN twice in a row	test partial_or_invalid_text_reverts_on_blur
+react-spectrum	NumberField.test.js	NumberField	$Name if an invalid input is left, then revert to last good value	test partial_or_invalid_text_reverts_on_blur
+react-spectrum	NumberField.test.js	NumberField	$Name can have specified fraction digits	test base_ui_decimals_are_shown_and_what_is_typed_is_rounded_to_them
+react-spectrum	NumberField.test.js	NumberField	$Name does not round to step on commit when value snapping is disabled	test spectrum_any_number_in_the_range_is_kept_without_snapping
+react-spectrum	NumberField.test.js	NumberField	$Name rounds to step on commit	test commit_snaps_to_the_step_and_clamps
+react-spectrum	NumberField.test.js	NumberField	$Name properly formats percents	test spectrum_percents_are_shown_typed_and_stepped_as_percents
+react-spectrum	NumberField.test.js	NumberField	$Name properly formats percent for 2.11	test spectrum_percents_are_shown_typed_and_stepped_as_percents
+react-spectrum	NumberField.test.js	NumberField	$Name properly formats percents as a unit	test spectrum_percents_are_shown_typed_and_stepped_as_percents
+react-spectrum	NumberField.test.js	NumberField	$Name properly formats value	test locale_decimals_and_grouping
+react-spectrum	NumberField.test.js	NumberField	$Name properly formats value when value changes	test locale_decimals_and_grouping
+react-spectrum	NumberField.test.js	NumberField	$Name properly formats value when formatter changes	test spectrum_without_grouping_none_is_shown_but_it_is_read
+react-spectrum	NumberField.test.js	NumberField	$Name keeps formatting on focus	test spectrum_the_buttons_follow_what_is_typed
+react-spectrum	NumberField.test.js	NumberField	$Name properly formats currencySign accounting	differs not built: currencies and units; the app draws them beside the field
+react-spectrum	NumberField.test.js	NumberField	$Name can use accounting sign in arabic with latin numerals	differs not built: currencies and units; the app draws them beside the field
+react-spectrum	NumberField.test.js	NumberField	$Name can edit a currencySign accounting in a locale that does not use the parenthesis notation	differs not built: currencies and units; the app draws them beside the field
+react-spectrum	NumberField.test.js	NumberField	$Name keeps formatted value on focus	n/a the text shown is the same with and without focus
+react-spectrum	NumberField.test.js	NumberField	$Name pressing increment & decrement keeps formatting	n/a the text shown is the same with and without focus
+react-spectrum	NumberField.test.js	NumberField	$Name pressing up arrow & down arrow keeps focus state formatting	n/a the text shown is the same with and without focus
+react-spectrum	NumberField.test.js	NumberField	$Name sets number value on enter	test typing_commits_on_enter_not_on_each_key
+react-spectrum	NumberField.test.js	NumberField	$Name sets invalid input value to valid number value on blur	test commit_snaps_to_the_step_and_clamps
+react-spectrum	NumberField.test.js	NumberField	$Name sets invalid input value to valid step on blur	test commit_snaps_to_the_step_and_clamps
+react-spectrum	NumberField.test.js	NumberField	goes to valid max on `end`	test home_and_end_go_to_the_limits_when_there_are_limits
+react-spectrum	NumberField.test.js	NumberField	goes to valid step max on `end`	test home_and_end_go_to_the_limits_when_there_are_limits
+react-spectrum	NumberField.test.js	NumberField	goes to valid min on `home`	test home_and_end_go_to_the_limits_when_there_are_limits
+react-spectrum	NumberField.test.js	NumberField	goes to valid step min on `home`	test home_and_end_go_to_the_limits_when_there_are_limits
+react-spectrum	NumberField.test.js	NumberField	$direction $Name starts from the right place	test base_ui_steps_of_cents_leave_no_float_noise
+react-spectrum	NumberField.test.js	NumberField	$direction $Name step 3 starts from the right place	test commit_snaps_to_the_step_and_clamps
+react-spectrum	NumberField.test.js	NumberField	$Name typing in locale stays consistent	test committing_the_shown_text_gives_the_value_back
+react-spectrum	NumberField.test.js	NumberField	$Name typing group characters works	test locale_decimals_and_grouping
+react-spectrum	NumberField.test.js	NumberField	$Name will not allow invalid characters	test characters_that_cannot_make_a_number_are_refused
+react-spectrum	NumberField.test.js	NumberField	advances automatically if the arrows are held down	test holding_an_arrow_repeats
+react-spectrum	NumberField.test.js	NumberField	advances automatically to the limit and not beyond	test holding_an_arrow_repeats
+react-spectrum	NumberField.test.js	NumberField	advances increment starting from undefined	test stepping_from_empty_starts_at_the_min_or_max
+react-spectrum	NumberField.test.js	NumberField	advances increment starting from undefined where min is defined	test stepping_from_empty_starts_at_the_min_or_max
+react-spectrum	NumberField.test.js	NumberField	advances decrement starting from undefined	test stepping_from_empty_starts_at_the_min_or_max
+react-spectrum	NumberField.test.js	NumberField	$Name handles input change with custom decimal step number	test commit_snaps_to_the_step_and_clamps
+react-spectrum	NumberField.test.js	NumberField	$Name will start with uncommitted value when stepper buttons are pressed	test typed_text_then_a_step_steps_from_the_typed_value
+react-spectrum	NumberField.test.js	NumberField	$Name adjust the text field value if the resulting number is the same - inc	test typed_text_then_a_step_steps_from_the_typed_value
+react-spectrum	NumberField.test.js	NumberField	$Name adjust the text field value if the resulting number is the same - dec	test typed_text_then_a_step_steps_from_the_typed_value
+react-spectrum	NumberField.test.js	NumberField	$Name selects input text on focus	test keyboard_focus_selects_the_text_so_typing_replaces_it
+react-spectrum	NumberField.test.js	NumberField	$Name isReadOnly cannot be stepped	test read_only_is_focusable_but_unchangeable
+react-spectrum	NumberField.test.js	NumberField	$Name has proper aria attributes	test semantics_spinbutton_and_steppers
+react-spectrum	NumberField.test.js	NumberField > labeling	string label	test semantics_spinbutton_and_steppers
+react-spectrum	NumberField.test.js	NumberField > labeling	aria-label	test semantics_spinbutton_and_steppers
+react-spectrum	NumberField.test.js	NumberField > labeling	JSX label	test semantics_spinbutton_and_steppers
+react-spectrum	NumberField.test.js	NumberField > labeling	aria-labelledby	test semantics_spinbutton_and_steppers
+react-spectrum	NumberField.test.js	NumberField > labeling	custom incrementAriaLabel	n/a their text is not in the tree; their names are ours
+react-spectrum	NumberField.test.js	NumberField > labeling	custom decrementAriaLabel	n/a their text is not in the tree; their names are ours
+react-spectrum	NumberField.test.js	NumberField > labeling	error message	n/a the app says what is wrong, beside the field
+react-spectrum	NumberField.test.js	NumberField > labeling	description	n/a the app says what is wrong, beside the field
+react-spectrum	NumberField.test.js	NumberField	$Name 0 is rendered	test a_value_from_outside_shows_even_while_focused_and_is_repaired_silently
+react-spectrum	NumberField.test.js	NumberField	$Name 10 is rendered and will not change the value in the input for steppers	test a_value_from_outside_shows_even_while_focused_and_is_repaired_silently
+react-spectrum	NumberField.test.js	NumberField	$Name 10 is rendered and will not change the value in the input for typed text	test a_value_from_outside_shows_even_while_focused_and_is_repaired_silently
+react-spectrum	NumberField.test.js	NumberField	$Name 10 is rendered and will change if the controlled version is implemented	test a_value_from_outside_shows_even_while_focused_and_is_repaired_silently
+react-spectrum	NumberField.test.js	NumberField	$Name can be invalid	n/a the app says what is wrong, beside the field
+react-spectrum	NumberField.test.js	NumberField	$Name supports labels	test semantics_spinbutton_and_steppers
+react-spectrum	NumberField.test.js	NumberField	$Name will re-enable the steppers if the value causing it to be disabled is deleted	test spectrum_the_buttons_follow_what_is_typed
+react-spectrum	NumberField.test.js	NumberField	should disable the steppers if the typed value is greater than the maximum	test spectrum_the_buttons_follow_what_is_typed
+react-spectrum	NumberField.test.js	NumberField	should disable the steppers if the typed value is smaller than the minimum	test spectrum_the_buttons_follow_what_is_typed
+react-spectrum	NumberField.test.js	NumberField	should disable the steppers if the typed value is greater than the maximum step	test spectrum_the_buttons_follow_what_is_typed
+react-spectrum	NumberField.test.js	NumberField	should disable the steppers if the typed value is greater than the minimum step	test spectrum_the_buttons_follow_what_is_typed
+react-spectrum	NumberField.test.js	NumberField	$Name can type in a numeral system that is not the default for the locale	test base_ui_digits_of_other_scripts
+react-spectrum	NumberField.test.js	NumberField	$Name can type in a numeral system that is not the default for arab system	test base_ui_digits_of_other_scripts
+react-spectrum	NumberField.test.js	NumberField	$Name can type any kind of whitespace	differs spaces around the number are let pass, other blanks are refused
+react-spectrum	NumberField.test.js	NumberField	%s formats	differs shown with Latin digits; other scripts are read
+react-spectrum	NumberField.test.js	NumberField	%s can have latin numerals entered	test base_ui_digits_of_other_scripts
+react-spectrum	NumberField.test.js	NumberField	%s can have latin numerals entered with SAR	test base_ui_digits_of_other_scripts
+react-spectrum	NumberField.test.js	NumberField	%s can have arabic numerals entered	test base_ui_digits_of_other_scripts
+react-spectrum	NumberField.test.js	NumberField	%s can have hanidec numerals entered	test base_ui_digits_of_other_scripts
+react-spectrum	NumberField.test.js	NumberField	%s can have devanagari numerals entered	test base_ui_digits_of_other_scripts
+react-spectrum	NumberField.test.js	NumberField	%s can have bengali numerals entered	test base_ui_digits_of_other_scripts
+react-spectrum	NumberField.test.js	NumberField	should maintain original parser and formatting when restoring a previous value	test committing_the_shown_text_gives_the_value_back
+react-spectrum	NumberField.test.js	NumberField > beforeinput	(name built at run time)	n/a input methods insert whole text, which is checked as a paste is
+react-spectrum	NumberField.test.js	NumberField > beforeinput	(name built at run time)	n/a input methods insert whole text, which is checked as a paste is
+react-spectrum	NumberField.test.js	NumberField > beforeinput	(name built at run time)	n/a input methods insert whole text, which is checked as a paste is
+react-spectrum	NumberField.test.js	NumberField > beforeinput	(name built at run time)	n/a input methods insert whole text, which is checked as a paste is
+react-spectrum	NumberField.test.js	NumberField > beforeinput	(name built at run time)	n/a input methods insert whole text, which is checked as a paste is
+react-spectrum	NumberField.test.js	NumberField > beforeinput	(name built at run time)	n/a input methods insert whole text, which is checked as a paste is
+react-spectrum	NumberField.test.js	NumberField > beforeinput	(name built at run time)	n/a input methods insert whole text, which is checked as a paste is
+react-spectrum	NumberField.test.js	NumberField > beforeinput	(name built at run time)	n/a input methods insert whole text, which is checked as a paste is
+react-spectrum	NumberField.test.js	NumberField	handles compositionend events and undoes them if invalid	n/a input methods insert whole text, which is checked as a paste is
+react-spectrum	NumberField.test.js	NumberField	adds data attributes to textField	n/a DOM or React: parts, refs, SSR, slots, attributes, events of the browser
+react-spectrum	NumberField.test.js	NumberField > locale specific > spanish (spain)	can determine the group symbol	test locale_decimals_and_grouping
+react-spectrum	NumberField.test.js	NumberField	can be reset to blank using null	test clearing_the_field_empties_the_value
+react-spectrum	NumberField.test.js	NumberField	supports form value	n/a no forms: the app checks and sends the value
+react-spectrum	NumberField.test.js	NumberField	supports form reset	n/a no forms: the app checks and sends the value
+react-spectrum	NumberField.test.js	NumberField	resets to defaultValue when submitting form action	n/a no forms: the app checks and sends the value
+react-spectrum	NumberField.test.js	NumberField > validation > validationBehavior=native	supports isRequired	n/a the app says what is wrong, beside the field
+react-spectrum	NumberField.test.js	NumberField > validation > validationBehavior=native	commits validation changes when pressing increment/decrement buttons	n/a the app says what is wrong, beside the field
+react-spectrum	NumberField.test.js	NumberField > validation > validationBehavior=native	supports validate function	n/a the app says what is wrong, beside the field
+react-spectrum	NumberField.test.js	NumberField > validation > validationBehavior=native	supports server validation	n/a the app says what is wrong, beside the field
+react-spectrum	NumberField.test.js	NumberField > validation > validationBehavior=native	supports customizing native error messages	n/a the app says what is wrong, beside the field
+react-spectrum	NumberField.test.js	NumberField > validation > validationBehavior=native	only commits on blur if the value changed	n/a the app says what is wrong, beside the field
+react-spectrum	NumberField.test.js	NumberField > validation > validationBehavior=aria	supports validate function	n/a the app says what is wrong, beside the field
+react-spectrum	NumberField.test.js	NumberField > validation > validationBehavior=aria	supports server validation	n/a the app says what is wrong, beside the field
+react-spectrum	NumberField.test.tsx	NumberField	should label the input with the prefix	test semantics_spinbutton_and_steppers
+react-aria	NumberParser.test.js	NumberParser > parse	should support basic numbers	test parse_in_each_locale
+react-aria	NumberParser.test.js	NumberParser > parse	should support decimals	test parse_in_each_locale
+react-aria	NumberParser.test.js	NumberParser > parse	(name built at run time)	test base_ui_the_digits_of_every_script_that_is_read
+react-aria	NumberParser.test.js	NumberParser > parse	(name built at run time)	test base_ui_the_digits_of_every_script_that_is_read
+react-aria	NumberParser.test.js	NumberParser > parse	(name built at run time)	test base_ui_the_digits_of_every_script_that_is_read
+react-aria	NumberParser.test.js	NumberParser > parse	(name built at run time)	test base_ui_the_digits_of_every_script_that_is_read
+react-aria	NumberParser.test.js	NumberParser > parse	(name built at run time)	test base_ui_the_digits_of_every_script_that_is_read
+react-aria	NumberParser.test.js	NumberParser > parse	(name built at run time)	test base_ui_the_digits_of_every_script_that_is_read
+react-aria	NumberParser.test.js	NumberParser > parse	(name built at run time)	test base_ui_the_digits_of_every_script_that_is_read
+react-aria	NumberParser.test.js	NumberParser > parse	should support group characters	test parse_in_each_locale
+react-aria	NumberParser.test.js	NumberParser > parse	should support signDisplay	n/a signs are shown for negative numbers only
+react-aria	NumberParser.test.js	NumberParser > parse	should support negative numbers with different minus signs	test parse_in_each_locale
+react-aria	NumberParser.test.js	NumberParser > parse	should return NaN for random characters	test base_ui_what_is_not_a_number
+react-aria	NumberParser.test.js	NumberParser > parse	should return NaN for invalid grouping	differs grouping signs may stand anywhere before the decimal point: a digit may just have been deleted
+react-aria	NumberParser.test.js	NumberParser > parse > currency	should parse without the currency symbol	differs not built: currencies and units; the app draws them beside the field
+react-aria	NumberParser.test.js	NumberParser > parse > currency	should ignore currency symbols	differs not built: currencies and units; the app draws them beside the field
+react-aria	NumberParser.test.js	NumberParser > parse > currency	should ignore currency codes	differs not built: currencies and units; the app draws them beside the field
+react-aria	NumberParser.test.js	NumberParser > parse > currency	should ignore currency names	differs not built: currencies and units; the app draws them beside the field
+react-aria	NumberParser.test.js	NumberParser > parse > currency	should handle when the currency symbol contains valid number characters	differs not built: currencies and units; the app draws them beside the field
+react-aria	NumberParser.test.js	NumberParser > parse > currency	should support accounting format	differs not built: currencies and units; the app draws them beside the field
+react-aria	NumberParser.test.js	NumberParser > parse > currency	should support normal negative numbers in accounting format	differs not built: currencies and units; the app draws them beside the field
+react-aria	NumberParser.test.js	NumberParser > parse > currency	should return NaN for unknown currency symbols	differs not built: currencies and units; the app draws them beside the field
+react-aria	NumberParser.test.js	NumberParser > parse > currency	should return NaN for unknown currency codes	differs not built: currencies and units; the app draws them beside the field
+react-aria	NumberParser.test.js	NumberParser > parse > currency	should return NaN for unknown currency names	differs not built: currencies and units; the app draws them beside the field
+react-aria	NumberParser.test.js	NumberParser > parse > currency	should return NaN for partial currency codes	differs not built: currencies and units; the app draws them beside the field
+react-aria	NumberParser.test.js	NumberParser > parse > currency	should return NaN for partial currency names	differs not built: currencies and units; the app draws them beside the field
+react-aria	NumberParser.test.js	NumberParser > parse > units	should parse with units	differs not built: currencies and units; the app draws them beside the field
+react-aria	NumberParser.test.js	NumberParser > parse > units	should parse with narrow units	differs not built: currencies and units; the app draws them beside the field
+react-aria	NumberParser.test.js	NumberParser > parse > units	should parse with long units	differs not built: currencies and units; the app draws them beside the field
+react-aria	NumberParser.test.js	NumberParser > parse > units	should parse with singular long units	differs not built: currencies and units; the app draws them beside the field
+react-aria	NumberParser.test.js	NumberParser > parse > units	should return NaN for unknown units	differs not built: currencies and units; the app draws them beside the field
+react-aria	NumberParser.test.js	NumberParser > parse > units	should return NaN for partial units	differs not built: currencies and units; the app draws them beside the field
+react-aria	NumberParser.test.js	NumberParser > parse > units	should support plural forms	differs not built: currencies and units; the app draws them beside the field
+react-aria	NumberParser.test.js	NumberParser > parse > percents	should parse a percent	test base_ui_percents_are_hundredths_with_or_without_the_sign
+react-aria	NumberParser.test.js	NumberParser > parse > percents	should parse a percent with decimals	test base_ui_percents_are_hundredths_with_or_without_the_sign
+react-aria	NumberParser.test.js	NumberParser > parse	should parse a percent with signs	n/a signs are shown for negative numbers only
+react-aria	NumberParser.test.js	NumberParser > parse	should parse a percent with decimals and exceptZero	n/a signs are shown for negative numbers only
+react-aria	NumberParser.test.js	NumberParser > parse > NumberFormat options	supports roundingIncrement	differs decimals and percents only: no rounding modes, significant digits, compact or scientific forms
+react-aria	NumberParser.test.js	NumberParser > parse	should parse a swiss currency number	differs not built: currencies and units; the app draws them beside the field
+react-aria	NumberParser.test.js	NumberParser > parse	should parse arabic singular and dual counts	differs shown with Latin digits; other scripts are read
+react-aria	NumberParser.test.js	NumberParser > parse > round trips	should fully reverse NumberFormat	test committing_the_shown_text_gives_the_value_back
+react-aria	NumberParser.test.js	NumberParser > parse > counter examples	can still get all plural literals with minimum significant digits	differs decimals and percents only: no rounding modes, significant digits, compact or scientific forms
+react-aria	NumberParser.test.js	NumberParser > parse > counter examples	formatted units keep their number	differs decimals and percents only: no rounding modes, significant digits, compact or scientific forms
+react-aria	NumberParser.test.js	NumberParser > parse > counter examples	should handle small numbers	differs decimals and percents only: no rounding modes, significant digits, compact or scientific forms
+react-aria	NumberParser.test.js	NumberParser > parse > counter examples	should handle currency small numbers	differs not built: currencies and units; the app draws them beside the field
+react-aria	NumberParser.test.js	NumberParser > parse > counter examples	should handle hanidec small numbers	differs shown with Latin digits; other scripts are read
+react-aria	NumberParser.test.js	NumberParser > parse > counter examples	should handle beng with minimum integer digits	differs shown with Latin digits; other scripts are read
+react-aria	NumberParser.test.js	NumberParser > parse > counter examples	should handle percent with minimum integer digits	differs decimals and percents only: no rounding modes, significant digits, compact or scientific forms
+react-aria	NumberParser.test.js	NumberParser > parse > counter examples	should handle non-grouping in russian locale	test spectrum_without_grouping_none_is_shown_but_it_is_read
+react-aria	NumberParser.test.js	NumberParser > isValidPartialNumber	(name built at run time)	test base_ui_the_digits_of_every_script_that_is_read
+react-aria	NumberParser.test.js	NumberParser > isValidPartialNumber	should support basic numbers	test partial_input_while_typing
+react-aria	NumberParser.test.js	NumberParser > isValidPartialNumber	should support decimals	test partial_input_while_typing
+react-aria	NumberParser.test.js	NumberParser > isValidPartialNumber	should support group characters	test partial_input_while_typing
+react-aria	NumberParser.test.js	NumberParser > isValidPartialNumber	should return false for invalid grouping	differs grouping signs may stand anywhere before the decimal point: a digit may just have been deleted
+react-aria	NumberParser.test.js	NumberParser > isValidPartialNumber	should reject random characters	test characters_that_cannot_make_a_number_are_refused
+react-aria	NumberParser.test.js	NumberParser > isValidPartialNumber	should support signDisplay	n/a signs are shown for negative numbers only
+react-aria	NumberParser.test.js	NumberParser > isValidPartialNumber	should support negative numbers with different minus signs	test partial_input_while_typing
+react-aria	NumberParser.test.js	NumberParser > isValidPartialNumber	should return false for negative numbers if minValue >= 0	test a_minus_only_when_the_minimum_allows_it
+react-aria	NumberParser.test.js	NumberParser > isValidPartialNumber	should return false for positive numbers and signDisplay if maxValue < 0	differs a minus is refused when the minimum is 0 or more; a plus is always let pass
+react-aria	NumberParser.test.js	NumberParser > isValidPartialNumber	should support currency	differs not built: currencies and units; the app draws them beside the field
+react-aria	NumberParser.test.js	NumberParser > isValidPartialNumber	should support units	differs not built: currencies and units; the app draws them beside the field
+react-aria	NumberParser.test.js	NumberParser > isValidPartialNumber	should support percents	test spectrum_percents_are_shown_typed_and_stepped_as_percents
+react-aria	NumberParser.test.js	NumberParser > getNumberingSystem	(name built at run time)	test base_ui_digits_of_other_scripts
+react-aria	NumberParser.test.js	NumberParser > getNumberingSystem	should detect non-default numerals	test base_ui_digits_of_other_scripts
+react-aria	NumberParser.test.js	NumberParser > getNumberingSystem	should return the default numbering system for a locale	test base_ui_digits_of_other_scripts
+react-aria	NumberParser.test.js	NumberParser > getNumberingSystem	should support using non-default numbering systems for a locale	test base_ui_digits_of_other_scripts
+base-ui	NumberFieldDecrement.test.tsx	<NumberField.Decrement /> > prop: snapOnStep	should decrement by exact step without rounding when snapOnStep is false	test base_ui_any_number_is_kept_and_the_step_is_for_stepping
+base-ui	NumberFieldDecrement.test.tsx	<NumberField.Decrement /> > prop: snapOnStep	should snap on decrement when snapOnStep is true	test stepping_snaps_clamps_and_never_skips
+base-ui	NumberFieldDecrement.test.tsx	<NumberField.Decrement /> > prop: snapOnStep	should decrement with respect to the min value	test stepping_snaps_clamps_and_never_skips
+base-ui	NumberFieldGroup.test.tsx	<NumberField.Group />	has role prop	n/a DOM or React: parts, refs, SSR, slots, attributes, events of the browser
+base-ui	NumberFieldIncrement.test.tsx	<NumberField.Increment /> > press and hold	stops the hold on release when an ancestor stops pointerup propagation	test holding_a_button_repeats_after_400_ms_then_every_60
+base-ui	NumberFieldIncrement.test.tsx	<NumberField.Increment /> > press and hold	starts the hold once a touch press settles and ignores the compatibility click	test react_aria_a_finger_steps_when_it_is_lifted
+base-ui	NumberFieldIncrement.test.tsx	<NumberField.Increment /> > press and hold	does not start the hold when the touch moves like a scroll	test react_aria_a_finger_that_scrolls_does_not_step
+base-ui	NumberFieldIncrement.test.tsx	<NumberField.Increment /> > press and hold	treats a touch press with several small moves as a tap	test react_aria_a_finger_steps_when_it_is_lifted
+base-ui	NumberFieldIncrement.test.tsx	<NumberField.Increment />	places the caret at the end of the input when a mouse press focuses it	test base_ui_a_press_on_a_button_puts_the_caret_at_the_end
+base-ui	NumberFieldIncrement.test.tsx	<NumberField.Increment /> > prop: snapOnStep	should increment by exact step without rounding when snapOnStep is false	test base_ui_any_number_is_kept_and_the_step_is_for_stepping
+base-ui	NumberFieldIncrement.test.tsx	<NumberField.Increment /> > prop: snapOnStep	should snap on increment when snapOnStep is true	test stepping_snaps_clamps_and_never_skips
+base-ui	NumberFieldIncrement.test.tsx	<NumberField.Increment /> > prop: snapOnStep	should increment with respect to the min value	test stepping_snaps_clamps_and_never_skips
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	throws a descriptive error when rendered outside <NumberField.Root>	n/a DOM or React: parts, refs, SSR, slots, attributes, events of the browser
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	has textbox role	test semantics_spinbutton_and_steppers
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	allows overriding the form provided by the root	n/a DOM or React: parts, refs, SSR, slots, attributes, events of the browser
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	should not allow non-numeric characters on change	test characters_that_cannot_make_a_number_are_refused
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	should not allow non-numeric characters on keydown	test characters_that_cannot_make_a_number_are_refused
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	should allow numeric characters on change	test typing_commits_on_enter_not_on_each_key
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	should increment on keydown ArrowUp	test up_and_down_step_and_stop_at_the_limits
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	should decrement on keydown ArrowDown	test up_and_down_step_and_stop_at_the_limits
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	should set the value to min on keydown Home	test home_and_end_go_to_the_limits_when_there_are_limits
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	should set the value to max on keydown End	test home_and_end_go_to_the_limits_when_there_are_limits
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	uses smallStep and snapOnStep when holding Alt with ArrowUp/ArrowDown	differs no small step with Alt; Shift and the page keys make the large one
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	advances by a smallStep finer than 3 fraction digits	test base_ui_fine_steps_and_large_values_move_exactly_one_step
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	increments with keyboard from numeric state, not rounded display text	test base_ui_a_value_finer_than_what_is_shown_survives_a_visit
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	decrements with keyboard from numeric state, not rounded display text	test base_ui_a_value_finer_than_what_is_shown_survives_a_visit
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	increments with keyboard from numeric state after a no-edit blur cycle	test base_ui_a_value_finer_than_what_is_shown_survives_a_visit
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	steps keyboard from dirty input text when the controlled value lags onValueChange	test typed_text_then_a_step_steps_from_the_typed_value
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	does not commit a stale value when a synced keyboard step is canceled after an external change	n/a a change is seen after the fact: nothing cancels it
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	keeps dirty-input authority after a non-mutating key so the next keyboard step uses dirty text	test typed_text_then_a_step_steps_from_the_typed_value
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	keeps dirty-input authority after a non-mutating key so a button step uses dirty text	test typed_text_then_a_step_steps_from_the_typed_value
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	commits dirty text on blur after a cursor key when the controlled value does not mirror it	test base_ui_a_value_finer_than_what_is_shown_survives_a_visit
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	allows unicode plus/minus, permille and fullwidth digits on keydown when formatted as percent	differs per mille and signs in the middle or behind a minus are not read
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	blocks percent and permille symbols on keydown when not formatted as percent	test characters_that_cannot_make_a_number_are_refused
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	(name built at run time)	differs decimals and percents only: no rounding modes, significant digits, compact or scientific forms
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	accepts a typed negative exponent when negatives are not allowed	differs decimals and percents only: no rounding modes, significant digits, compact or scientific forms
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	applies locale-aware decimal/group gating (de-DE)	test locale_decimals_and_grouping
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	allows space key when locale uses space-like grouping (pl-PL)	test locale_decimals_and_grouping
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	commits formatted value only on blur	test typing_commits_on_enter_not_on_each_key
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	should commit validated number on blur (min)	test commit_snaps_to_the_step_and_clamps
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	should commit validated number on blur (max)	test commit_snaps_to_the_step_and_clamps
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	should not snap number to step on blur	test spectrum_any_number_in_the_range_is_kept_without_snapping
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	should commit validated number on blur (step and min)	test commit_snaps_to_the_step_and_clamps
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	should preserve default formatting on first blur after external value change	test base_ui_decimals_are_shown_and_what_is_typed_is_rounded_to_them
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	should update input value after increment/decrement followed by external value change	test a_value_from_outside_shows_even_while_focused_and_is_repaired_silently
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	should update input value after decrement followed by external value change	test a_value_from_outside_shows_even_while_focused_and_is_repaired_silently
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	should allow typing after default formatting on blur	test base_ui_decimals_are_shown_and_what_is_typed_is_rounded_to_them
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	should format to default canonical representation on blur	test locale_decimals_and_grouping
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	should handle multiple blur cycles with default formatting	test locale_decimals_and_grouping
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	should handle edge case where parsed value equals current value but input differs	test a_value_from_outside_shows_even_while_focused_and_is_repaired_silently
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	should apply default formatting after external change during typing	test a_value_from_outside_shows_even_while_focused_and_is_repaired_silently
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	should round to explicit maximumFractionDigits on blur	test base_ui_decimals_are_shown_and_what_is_typed_is_rounded_to_them
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	(name built at run time)	test base_ui_decimals_are_shown_and_what_is_typed_is_rounded_to_them
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	should not throw on blur when format uses roundingIncrement with fixed fraction digits	differs decimals and percents only: no rounding modes, significant digits, compact or scientific forms
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	should commit roundingIncrement values on blur	differs decimals and percents only: no rounding modes, significant digits, compact or scientific forms
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	should commit significant digit rounded values on blur	differs decimals and percents only: no rounding modes, significant digits, compact or scientific forms
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	should preserve tiny percent significant digit rounded values on blur	differs decimals and percents only: no rounding modes, significant digits, compact or scientific forms
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	should commit roundingMode values on blur without explicit precision	differs decimals and percents only: no rounding modes, significant digits, compact or scientific forms
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	should format controlled values with rounding options after external value changes	differs decimals and percents only: no rounding modes, significant digits, compact or scientific forms
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	(name built at run time)	differs decimals and percents only: no rounding modes, significant digits, compact or scientific forms
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	should parse locale prefix percent values on blur	test base_ui_percents_are_hundredths_with_or_without_the_sign
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	should preserve exact percent precision boundaries with directional roundingMode on blur	differs decimals and percents only: no rounding modes, significant digits, compact or scientific forms
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	should preserve high-precision percent boundaries with directional roundingMode on blur	differs decimals and percents only: no rounding modes, significant digits, compact or scientific forms
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	should commit the clamped value when blur rounding crosses a boundary	differs decimals and percents only: no rounding modes, significant digits, compact or scientific forms
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	should round currency values on blur without percent scaling	differs not built: currencies and units; the app draws them beside the field
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	should not commit values that overflow while parsing on blur	test base_ui_what_is_not_a_number
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	should not commit a canceled blur change	n/a a change is seen after the fact: nothing cancels it
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	should preserve default numeric precision while formatting display on blur	test base_ui_decimals_are_shown_and_what_is_typed_is_rounded_to_them
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	should preserve values typed with more than 15 significant digits	n/a f64 holds 15 to 17 digits; the text is made from it
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	keeps full numeric precision across no-edit focus/blur cycles and subsequent stepping	test base_ui_a_value_finer_than_what_is_shown_survives_a_visit
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	commits parsed value on blur and normalizes display for fr-FR	test locale_decimals_and_grouping
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	(name built at run time)	differs shown with Latin digits; other scripts are read
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	commits an edited negative pt-BR currency value on blur	differs not built: currencies and units; the app draws them beside the field
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	commits an edited value whose unit label contains a period (pl-PL)	differs not built: currencies and units; the app draws them beside the field
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	(name built at run time)	differs not built: currencies and units; the app draws them beside the field
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	(name built at run time)	differs not built: currencies and units; the app draws them beside the field
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	commits an edited grouped compact value (de-DE)	differs decimals and percents only: no rounding modes, significant digits, compact or scientific forms
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	keeps the stored value on blur after a rejected edit to compact text	differs decimals and percents only: no rounding modes, significant digits, compact or scientific forms
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	(name built at run time)	differs decimals and percents only: no rounding modes, significant digits, compact or scientific forms
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	does not report a change when blurring a NaN value	test a_value_from_outside_shows_even_while_focused_and_is_repaired_silently
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	(name built at run time)	differs not built: currencies and units; the app draws them beside the field
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	commits an edited accounting negative on blur	differs not built: currencies and units; the app draws them beside the field
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	reads an accounting negative as negative after its closing parenthesis is deleted	differs not built: currencies and units; the app draws them beside the field
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	warns in development when clipboard text cannot be read during paste handling	n/a DOM or React: parts, refs, SSR, slots, attributes, events of the browser
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	warns without an owner stack when React cannot provide one	n/a DOM or React: parts, refs, SSR, slots, attributes, events of the browser
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input />	reports an unchanged value once when a paste event carries no clipboard data	n/a DOM or React: parts, refs, SSR, slots, attributes, events of the browser
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input /> > single sign character	blocks a second minus sign when the existing one is not selected	test base_ui_a_second_minus_only_over_the_first
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input /> > single sign character	(name built at run time)	test base_ui_a_second_minus_only_over_the_first
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input /> > single sign character	allows a minus sign when the whole value is selected	test base_ui_a_second_minus_only_over_the_first
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input /> > focus selection	keeps the selection the browser set when focus moves into the input	test base_ui_a_press_on_a_button_puts_the_caret_at_the_end
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input /> > consumer-prevented defaults	does not mark the field focused when the focus default is prevented	n/a DOM or React: parts, refs, SSR, slots, attributes, events of the browser
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input /> > consumer-prevented defaults	does not reformat, touch, or commit on blur when the blur default is prevented	n/a DOM or React: parts, refs, SSR, slots, attributes, events of the browser
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input /> > consumer-prevented defaults	ignores a change whose native default was already prevented	n/a DOM or React: parts, refs, SSR, slots, attributes, events of the browser
+base-ui	NumberFieldInput.test.tsx	<NumberField.Input /> > consumer-prevented defaults	does not step when the keydown default is prevented	n/a DOM or React: parts, refs, SSR, slots, attributes, events of the browser
+base-ui	NumberFieldRoot.iOS.test.tsx	<NumberField.Root /> iOS	uses the decimal keyboard when negative values are impossible	n/a on-screen keyboards: egui gives the platform no hint
+base-ui	NumberFieldRoot.iOS.test.tsx	<NumberField.Root /> iOS	uses the text keyboard when negative values are allowed	n/a on-screen keyboards: egui gives the platform no hint
+base-ui	NumberFieldRoot.iOS.test.tsx	<NumberField.Root /> iOS	uses the text keyboard when no minimum is set	n/a on-screen keyboards: egui gives the platform no hint
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: defaultValue	should accept a number value	test a_value_from_outside_shows_even_while_focused_and_is_repaired_silently
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: defaultValue	should accept an `undefined` value	test a_value_from_outside_shows_even_while_focused_and_is_repaired_silently
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: value	should accept a number value that can change over time	test a_value_from_outside_shows_even_while_focused_and_is_repaired_silently
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: value	should accept an `undefined` value	test a_value_from_outside_shows_even_while_focused_and_is_repaired_silently
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: value	should accept a `null` value	test a_value_from_outside_shows_even_while_focused_and_is_repaired_silently
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: value	should be `null` when the input is empty but not trimmed	test clearing_the_field_empties_the_value
+base-ui	NumberFieldRoot.test.tsx	<NumberField />	blocks submission when step mismatch occurs	n/a no forms: the app checks and sends the value
+base-ui	NumberFieldRoot.test.tsx	<NumberField />	blocks submission when step mismatch occurs with default step	n/a no forms: the app checks and sends the value
+base-ui	NumberFieldRoot.test.tsx	<NumberField />	does not block submission when step="any"	n/a no forms: the app checks and sends the value
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: onValueChange	should be called when the value changes	n/a a change shows as one frame after it: `NumberFieldOutput::changed`
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: onValueChange	should be called with a number when transitioning from `null`	n/a a change shows as one frame after it: `NumberFieldOutput::changed`
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: onValueChange	should be called with `null` when empty and transitioning from a number	n/a a change shows as one frame after it: `NumberFieldOutput::changed`
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: onValueChange	includes the reason for parseable typing	n/a a change shows as one frame after it: `NumberFieldOutput::changed`
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: onValueChange	includes the reason when clearing the value	n/a a change shows as one frame after it: `NumberFieldOutput::changed`
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: onValueChange	includes the reason for keyboard increments	n/a a change shows as one frame after it: `NumberFieldOutput::changed`
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: onValueChange	includes the reason for increment button presses	n/a a change shows as one frame after it: `NumberFieldOutput::changed`
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: onValueChange	includes the reason for decrement button presses	n/a a change shows as one frame after it: `NumberFieldOutput::changed`
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: onValueChange	includes the reason for wheel scrubbing	n/a a change shows as one frame after it: `NumberFieldOutput::changed`
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > typing behavior (parseable changes)	fires onValueChange for each parseable change while typing	differs the value changes on Enter, on leaving and by steps, not with each key
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > typing behavior (parseable changes)	does not fire onValueChange for non-numeric composition/partial input	test partial_input_while_typing
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > typing behavior (parseable changes)	handles sign and decimal partials vs. parseable numbers	test characters_that_cannot_make_a_number_are_refused
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > typing behavior (parseable changes)	allows typing a decimal while replacing a selection	test partial_input_while_typing
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > typing behavior (parseable changes)	accepts grouping while typing and parses progressively	test partial_input_while_typing
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > typing behavior (parseable changes)	respects locale decimal separator while typing (de-DE)	test locale_decimals_and_grouping
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > typing behavior (parseable changes)	parses percent while typing and commits canonical percent value	test spectrum_percents_are_shown_typed_and_stepped_as_percents
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > typing behavior (parseable changes)	parses an interleaved percent sign while typing (1%2 -> 12%)	differs per mille and signs in the middle or behind a minus are not read
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > typing behavior (parseable changes)	accepts currency symbol while typing and parses numeric value	differs not built: currencies and units; the app draws them beside the field
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > typing behavior (parseable changes)	accepts multi-character currency symbols while typing (e.g. pt-BR BRL)	differs not built: currencies and units; the app draws them beside the field
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > typing behavior (parseable changes)	accepts multi-character unit symbols while typing (e.g. km/h)	differs not built: currencies and units; the app draws them beside the field
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > typing behavior (parseable changes)	accepts exponent separators while typing (scientific notation)	differs decimals and percents only: no rounding modes, significant digits, compact or scientific forms
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > typing behavior (parseable changes)	ignores bidi/format control characters in the value (e.g. RTL exponent signs)	differs decimals and percents only: no rounding modes, significant digits, compact or scientific forms
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > typing behavior (parseable changes)	allows deleting trailing currency symbols with locale literals	differs not built: currencies and units; the app draws them beside the field
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > typing behavior (parseable changes)	allows backspace to remove trailing currency symbol that follows a locale literal	differs not built: currencies and units; the app draws them beside the field
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > typing behavior (parseable changes)	does not commit on blur for invalid input	test partial_or_invalid_text_reverts_on_blur
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: onValueCommitted	fires on blur with committed numeric value	test leaving_the_field_commits
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: onValueCommitted	fires null on blur when input is cleared	test clearing_the_field_empties_the_value
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: onValueCommitted	reports and displays the clamped value on blur, not the raw input	test commit_snaps_to_the_step_and_clamps
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: onValueCommitted	reports and displays the min-clamped value on blur, not the raw input	test commit_snaps_to_the_step_and_clamps
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: onValueCommitted	fires on keyboard interactions (ArrowUp/Down/Home/End)	test up_and_down_step_and_stop_at_the_limits
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: onValueCommitted	fires when using increment/decrement buttons	test a_button_press_steps_once_on_press_and_focuses_the_input
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: onValueCommitted	includes the correct reason for increment and decrement button presses	n/a a change shows as one frame after it: `NumberFieldOutput::changed`
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: onValueCommitted	does not fire when blurring an untouched empty field	test partial_or_invalid_text_reverts_on_blur
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: onValueCommitted	does not fire on keyboard steps that do not change the value	test the_buttons_are_disabled_at_the_limits
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: onValueCommitted	fires once per press-release even after mouseleave/mouseenter during a hold	n/a one change per frame is reported
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: onValueCommitted	does not commit a canceled keyboard change	n/a a change is seen after the fact: nothing cancels it
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: onValueCommitted	does not commit a canceled clear on blur	n/a a change is seen after the fact: nothing cancels it
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: disabled	should disable the input	test disabled_is_inert_and_out_of_the_tab_order
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: readOnly	should mark the input as readOnly	test read_only_is_focusable_but_unchangeable
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: readOnly	keeps focus state in sync on a readOnly field	test read_only_is_focusable_but_unchangeable
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: readOnly	does not render aria-readonly on stepper buttons	n/a DOM or React: parts, refs, SSR, slots, attributes, events of the browser
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: required	should mark the input as required	n/a the app says what is wrong, beside the field
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: name	should set the name attribute on the hidden input	n/a no forms: the app checks and sends the value
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: name	marks the hidden input readOnly when the field is readOnly	n/a no forms: the app checks and sends the value
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: min	prevents the raw value from going below the `min` prop	test commit_snaps_to_the_step_and_clamps
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: min	allows the value to go above the `min` prop	test commit_snaps_to_the_step_and_clamps
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: max	prevents the value from going above the `max` prop	test commit_snaps_to_the_step_and_clamps
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: max	allows the value to go below the `max` prop	test commit_snaps_to_the_step_and_clamps
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: allowOutOfRange	allows typing a negative value via keyboard when min is 0	test a_minus_only_when_the_minimum_allows_it
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: allowOutOfRange	allows range overflow validation when true	differs values stay in the range
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: allowOutOfRange	still clamps step interactions when true	differs values stay in the range
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: allowOutOfRange	clamps to range when false	test commit_snaps_to_the_step_and_clamps
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: step	(name built at run time)	test base_ui_fine_steps_and_large_values_move_exactly_one_step
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: step > (name built at run time)	(name built at run time)	test base_ui_steps_of_cents_leave_no_float_noise
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: step	defaults to 1	test up_and_down_step_and_stop_at_the_limits
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: step	should increment the value by the `step` prop	test up_and_down_step_and_stop_at_the_limits
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: step	should snap when incrementing to the nearest multiple of the `step` prop	test stepping_snaps_clamps_and_never_skips
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: step	should decrement the value by the `step` prop	test up_and_down_step_and_stop_at_the_limits
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: step	should snap when decrementing to the nearest multiple of the `step` prop	test stepping_snaps_clamps_and_never_skips
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: step	advances by a step finer than 3 fraction digits	test base_ui_fine_steps_and_large_values_move_exactly_one_step
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: step	cleans binary floating point noise introduced by stepping	test base_ui_steps_of_cents_leave_no_float_noise
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: step	cleans cancellation noise when a step leaves a much smaller value	test base_ui_steps_of_cents_leave_no_float_noise
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: step	keeps a small difference when the previous value has more than 15 significant digits	test base_ui_fine_steps_and_large_values_move_exactly_one_step
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: step	cleans cancellation noise when snapping to a step grid based at `min`	test base_ui_steps_of_cents_leave_no_float_noise
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: step	advances on consecutive steps when snapping to a grid based at a distant `min`	test base_ui_fine_steps_and_large_values_move_exactly_one_step
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: step	increments a price calculated by subtraction from its displayed cent	test base_ui_steps_of_cents_leave_no_float_noise
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: step	advances when dividing by the step lands just short of a tick	test base_ui_steps_of_cents_leave_no_float_noise
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: step	preserves large fractional values when stepping cleanup would be too coarse	test base_ui_any_number_is_kept_and_the_step_is_for_stepping
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: largeStep	should increment the value by the default `largeStep` prop of 10 while holding the shift key	test page_keys_and_shift_arrows_move_a_page
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: largeStep	should decrement the value by the default `largeStep` prop of 10 while holding the shift key	test page_keys_and_shift_arrows_move_a_page
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: largeStep	should use explicit `largeStep` value if provided while holding the shift key	test page_keys_and_shift_arrows_move_a_page
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: largeStep	should not use the `largeStep` prop if no longer holding the shift key	test page_keys_and_shift_arrows_move_a_page
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: smallStep	should increment the value by the default `smallStep` prop of 0.1 while holding the alt key	differs no small step with Alt; Shift and the page keys make the large one
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: smallStep	should decrement the value by the default `smallStep` prop of 0.1 while holding the alt key	differs no small step with Alt; Shift and the page keys make the large one
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: smallStep	should use explicit `smallStep` value if provided while holding the alt key	differs no small step with Alt; Shift and the page keys make the large one
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: smallStep	should not use the `smallStep` prop if no longer holding the alt key	differs no small step with Alt; Shift and the page keys make the large one
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: format	pastes and submits $name with grouping disabled	test base_ui_of_two_kinds_of_separators_the_last_is_the_decimal_point
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: format	accepts either Swiss grouping apostrophe while editing with grouping disabled	test spectrum_without_grouping_none_is_shown_but_it_is_read
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: format	commits a typed comma group and dot decimal in a comma-decimal locale with grouping disabled	test base_ui_of_two_kinds_of_separators_the_last_is_the_decimal_point
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: format	keeps the thousands when the fraction is deleted after a US decimal in de-DE	test base_ui_of_two_kinds_of_separators_the_last_is_the_decimal_point
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: format	reformats the visible text when the format prop changes at the same value	test spectrum_without_grouping_none_is_shown_but_it_is_read
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: format	should format the value using the provided options	test locale_decimals_and_grouping
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: format	reflects controlled value changes in the textbox	test a_value_from_outside_shows_even_while_focused_and_is_repaired_silently
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: allowWheelScrub	does not scrub on wheel when disabled	test the_wheel_steps_only_while_focused_and_ignores_zoom
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: allowWheelScrub	does not scrub on wheel when readOnly	test the_wheel_steps_only_while_focused_and_ignores_zoom
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: allowWheelScrub	should allow the user to scrub the input value with the mouse wheel	test the_wheel_steps_only_while_focused_and_ignores_zoom
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: allowWheelScrub	should not allow the user to scrub the input value with the mouse wheel if `allowWheelScrub` is `false`	test the_wheel_steps_only_while_focused_and_ignores_zoom
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: allowWheelScrub	does not scrub on wheel while pinch-zooming (ctrlKey)	test the_wheel_steps_only_while_focused_and_ignores_zoom
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: allowWheelScrub	does not scrub on wheel when the input is not focused	test the_wheel_steps_only_while_focused_and_ignores_zoom
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: allowWheelScrub	does not scrub on a horizontal wheel event, and lets it scroll the page	test base_ui_a_wheel_that_turns_sideways_steps_nothing
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: allowWheelScrub	scrubs on a vertical wheel event that carries horizontal noise	test base_ui_a_wheel_that_turns_sideways_steps_nothing
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: allowWheelScrub	uses largeStep when shift is held and the browser swaps the wheel axis	differs only the vertical wheel steps; Shift does not make the step large
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: allowWheelScrub	uses largeStep when shift is held during wheel	differs only the vertical wheel steps; Shift does not make the step large
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: allowWheelScrub	calls onValueChange and onValueCommitted on wheel	test the_wheel_steps_only_while_focused_and_ignores_zoom
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: allowWheelScrub	does not commit when a wheel step is a no-op at the boundary	test the_wheel_steps_only_while_focused_and_ignores_zoom
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: allowWheelScrub	syncs the visible input value when using the mouse wheel after pasting	test the_wheel_steps_only_while_focused_and_ignores_zoom
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > Form	should include the input value in the form submission	n/a no forms: the app checks and sends the value
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > Form	should not include formatting in the submitted value	n/a no forms: the app checks and sends the value
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > Form	submits to an external form when `form` is provided	n/a no forms: the app checks and sends the value
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > Form	only validates the form specified by `form`	n/a no forms: the app checks and sends the value
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > Form	updates both input form owners when `form` changes or is removed	n/a no forms: the app checks and sends the value
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > Form	triggers native HTML validation on submit	n/a the app says what is wrong, beside the field
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > Form	focuses the input when the field receives an error from Form	n/a the app says what is wrong, beside the field
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > Form	clears external errors on change	n/a the app says what is wrong, beside the field
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > Form	revalidates immediately after form submission errors using increment button	n/a the app says what is wrong, beside the field
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > Form	should handle browser autofill	n/a no forms: the app checks and sends the value
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > Form	validates the parsed number when handling browser autofill	n/a no forms: the app checks and sends the value
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > Form	(name built at run time)	n/a no forms: the app checks and sends the value
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > Form	(name built at run time)	n/a no forms: the app checks and sends the value
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > Field	[data-touched]	n/a the field keeps no touched, dirty or filled marks: the app sees the value
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > Field	[data-dirty]	n/a the field keeps no touched, dirty or filled marks: the app sees the value
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > Field > [data-filled]	adds [data-filled] attribute when filled	n/a the field keeps no touched, dirty or filled marks: the app sees the value
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > Field > [data-filled]	has [data-filled] attribute when already filled	n/a the field keeps no touched, dirty or filled marks: the app sees the value
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > Field	[data-filled]	n/a the field keeps no touched, dirty or filled marks: the app sees the value
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > Field	adds [data-focused] attribute on every focus	n/a the field keeps no touched, dirty or filled marks: the app sees the value
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > Field > [data-focused] without a blur event	is removed when the focused input becomes disabled	n/a the field keeps no touched, dirty or filled marks: the app sees the value
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > Field > [data-focused] without a blur event	is removed when the focused input unmounts	n/a the field keeps no touched, dirty or filled marks: the app sees the value
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > Field	prop: validate	n/a the app says what is wrong, beside the field
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > Field > prop: validationMode	onSubmit	n/a the app says what is wrong, beside the field
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > Field > prop: validationMode	onChange	n/a the app says what is wrong, beside the field
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > Field > prop: validationMode	revalidates when the controlled value changes externally	n/a the app says what is wrong, beside the field
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > Field > prop: validationMode	onBlur	n/a the app says what is wrong, beside the field
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > Field	prevents form submission when the value does not match the step	n/a the app says what is wrong, beside the field
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > Field	prevents Form/Field submission when the value does not match the step	n/a the app says what is wrong, beside the field
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > Field	disables the input when disabled=true	test disabled_is_inert_and_out_of_the_tab_order
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > Field	does not disable the input when disabled=false	test disabled_is_inert_and_out_of_the_tab_order
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > Field	is validated with latest value when validationMode=onBlur	n/a the app says what is wrong, beside the field
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > Field	is validated with clamped value when validationMode=onBlur	n/a the app says what is wrong, beside the field
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > Field	revalidates an external change after a blur that normalizes back to the current value	n/a the app says what is wrong, beside the field
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > Field	Field.Label	n/a the app says what is wrong, beside the field
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > Field	Field.Description	n/a the app says what is wrong, beside the field
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: inputMode	should set the inputMode to numeric	n/a on-screen keyboards: egui gives the platform no hint
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > hidden input	forwards focus to the visible input	n/a DOM or React: parts, refs, SSR, slots, attributes, events of the browser
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > hidden input	places the caret at the end of the visible input when forwarding focus	n/a DOM or React: parts, refs, SSR, slots, attributes, events of the browser
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > hidden input	keeps a selection the consumer sets in onFocus when forwarding focus	n/a DOM or React: parts, refs, SSR, slots, attributes, events of the browser
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > hidden input	clears the value when autofill empties the hidden input	n/a no forms: the app checks and sends the value
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > hidden input	applies an autofilled value to the visible input	n/a no forms: the app checks and sends the value
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > hidden input	validates the autofilled value even when the change is canceled	n/a no forms: the app checks and sends the value
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > integration: exotic inputs and IME	accepts Persian digit keyboard input	test base_ui_digits_of_other_scripts
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > integration: exotic inputs and IME	(name built at run time)	test base_ui_digits_of_other_scripts
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > integration: exotic inputs and IME	rejects invalid pasted characters without changing the value contract	test base_ui_pasting_goes_to_the_caret_or_over_the_selection
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > integration: exotic inputs and IME	parses Persian digits and separators via change events	test base_ui_digits_of_other_scripts
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > integration: exotic inputs and IME	parses Persian digits with Arabic group/decimal separators	test base_ui_digits_of_other_scripts
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > integration: exotic inputs and IME	parses fullwidth digits and punctuation	test base_ui_digits_of_other_scripts
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > integration: exotic inputs and IME	parses percent and permille signs in exotic forms when formatted as percent	differs per mille and signs in the middle or behind a minus are not read
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > integration: exotic inputs and IME	ignores percent and permille symbols when not formatted as percent	test spectrum_percents_are_shown_typed_and_stepped_as_percents
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > integration: exotic inputs and IME	parses trailing unicode minus	differs per mille and signs in the middle or behind a minus are not read
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > integration: exotic inputs and IME	treats parentheses negatives as invalid input	test base_ui_what_is_not_a_number
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > integration: exotic inputs and IME	collapses extra dots from mixed-locale inputs	differs a second decimal point is refused, not dropped
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > integration: exotic inputs and IME	allows composition key events (IME) without preventing default	n/a input methods insert whole text, which is checked as a paste is
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > pasting	should allow pasting a valid number	test base_ui_pasting_goes_to_the_caret_or_over_the_selection
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > pasting	should not allow pasting an invalid number	test base_ui_pasting_goes_to_the_caret_or_over_the_selection
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > pasting at the caret	ignores a paste that does not parse to a number	test base_ui_pasting_goes_to_the_caret_or_over_the_selection
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > pasting at the caret	(name built at run time)	test base_ui_of_two_kinds_of_separators_the_last_is_the_decimal_point
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > pasting at the caret	does not paste into a readOnly field	test base_ui_pasting_goes_to_the_caret_or_over_the_selection
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > pasting at the caret	inserts pasted text at the caret instead of replacing the whole value	test base_ui_pasting_goes_to_the_caret_or_over_the_selection
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > pasting at the caret	replaces the selected range when pasting over a selection	test base_ui_pasting_goes_to_the_caret_or_over_the_selection
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > pasting at the caret	keeps the caret just after the pasted text	test base_ui_pasting_goes_to_the_caret_or_over_the_selection
+base-ui	NumberFieldRoot.test.tsx	<NumberField />	should allow navigation keys and not prevent their default behavior	test modifier_arrows_do_nothing
+base-ui	NumberFieldRoot.test.tsx	<NumberField />	does not prevent native caret movement for Home/End without min/max	test home_and_end_go_to_the_limits_when_there_are_limits
+base-ui	NumberFieldRoot.test.tsx	<NumberField />	does not swallow non-printing keys it does not handle	test modifier_arrows_do_nothing
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: locale	should set the locale of the input	test locale_decimals_and_grouping
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: locale	should use the default locale if no locale is provided	test locale_decimals_and_grouping
+base-ui	NumberFieldRoot.test.tsx	<NumberField /> > prop: locale	should handle locales using space as the thousands separator	test locale_decimals_and_grouping
+base-ui	useNumberFieldStepperButton.test.tsx	useNumberFieldStepperButton > <$name /> > ARIA attributes	has the ${label} label	test semantics_spinbutton_and_steppers
+base-ui	useNumberFieldStepperButton.test.tsx	useNumberFieldStepperButton > <$name /> > ARIA attributes	exposes aria-controls on the stepper	n/a AccessKit has no such relation on Windows; the buttons are named after the field
+base-ui	useNumberFieldStepperButton.test.tsx	useNumberFieldStepperButton > <$name /> > click	seeds an empty field with 0	test stepping_from_empty_starts_at_the_min_or_max
+base-ui	useNumberFieldStepperButton.test.tsx	useNumberFieldStepperButton > <$name /> > click	steps once from defaultValue=0	test base_ui_a_value_the_app_sets_while_a_button_is_held_is_stepped_from
+base-ui	useNumberFieldStepperButton.test.tsx	useNumberFieldStepperButton > <$name /> > click	seeds an empty fully-negative range in range on the first step	test stepping_from_empty_starts_at_the_min_or_max
+base-ui	useNumberFieldStepperButton.test.tsx	useNumberFieldStepperButton > <$name /> > click	seeds an empty field in range without directional snapping	test stepping_from_empty_starts_at_the_min_or_max
+base-ui	useNumberFieldStepperButton.test.tsx	useNumberFieldStepperButton > <$name /> > click	only calls onValueChange once per step	test base_ui_a_value_the_app_sets_while_a_button_is_held_is_stepped_from
+base-ui	useNumberFieldStepperButton.test.tsx	useNumberFieldStepperButton > <$name /> > click	steps from the value set by an external controlled update	test a_value_from_outside_shows_even_while_focused_and_is_repaired_silently
+base-ui	useNumberFieldStepperButton.test.tsx	useNumberFieldStepperButton > <$name /> > click	steps uncontrolled defaultValue from numeric state, not rounded display text	test base_ui_a_value_finer_than_what_is_shown_survives_a_visit
+base-ui	useNumberFieldStepperButton.test.tsx	useNumberFieldStepperButton > <$name /> > click	steps from numeric state after typed precision is formatted on blur	test base_ui_a_value_finer_than_what_is_shown_survives_a_visit
+base-ui	useNumberFieldStepperButton.test.tsx	useNumberFieldStepperButton > <$name /> > click	does not commit a stale value when a synced step is canceled after an external change	n/a a change is seen after the fact: nothing cancels it
+base-ui	useNumberFieldStepperButton.test.tsx	useNumberFieldStepperButton > <$name /> > dirty input	steps when input is dirty but not blurred (click)	test typed_text_then_a_step_steps_from_the_typed_value
+base-ui	useNumberFieldStepperButton.test.tsx	useNumberFieldStepperButton > <$name /> > dirty input	steps when input is dirty but not blurred (pointerdown)	test typed_text_then_a_step_steps_from_the_typed_value
+base-ui	useNumberFieldStepperButton.test.tsx	useNumberFieldStepperButton > <$name /> > dirty input	ignores non-primary pointer buttons	test right_click_and_touch_on_the_buttons
+base-ui	useNumberFieldStepperButton.test.tsx	useNumberFieldStepperButton > <$name /> > dirty input	does not step or commit when the dirty-input sync is canceled	n/a a change is seen after the fact: nothing cancels it
+base-ui	useNumberFieldStepperButton.test.tsx	useNumberFieldStepperButton > <$name /> > dirty input	does not emit a snapped intermediate when committing dirty text before a step	test typed_text_then_a_step_steps_from_the_typed_value
+base-ui	useNumberFieldStepperButton.test.tsx	useNumberFieldStepperButton > <$name /> > touch	treats pen pointer as touch-like	test react_aria_a_finger_steps_when_it_is_lifted
+base-ui	useNumberFieldStepperButton.test.tsx	useNumberFieldStepperButton > <$name /> > touch	(name built at run time)	test react_aria_a_finger_steps_when_it_is_lifted
+base-ui	useNumberFieldStepperButton.test.tsx	useNumberFieldStepperButton > <$name /> > touch	fires onValueCommitted once on first soft tap (touch)	test react_aria_a_finger_steps_when_it_is_lifted
+base-ui	useNumberFieldStepperButton.test.tsx	useNumberFieldStepperButton > <$name /> > press and hold	steps continuously when holding pointerdown	test holding_a_button_repeats_after_400_ms_then_every_60
+base-ui	useNumberFieldStepperButton.test.tsx	useNumberFieldStepperButton > <$name /> > press and hold	does not step twice with pointerdown and click	test a_button_press_steps_once_on_press_and_focuses_the_input
+base-ui	useNumberFieldStepperButton.test.tsx	useNumberFieldStepperButton > <$name /> > press and hold	stops calling onValueChange once the boundary is reached	test holding_stops_at_the_limit
+base-ui	useNumberFieldStepperButton.test.tsx	useNumberFieldStepperButton > <$name /> > press and hold	commits on release after a hold reaches the boundary	test holding_stops_at_the_limit
+base-ui	useNumberFieldStepperButton.test.tsx	useNumberFieldStepperButton > <$name /> > press and hold	does not commit a stale value when the first hold tick is canceled after dirty input	n/a a change is seen after the fact: nothing cancels it
+base-ui	useNumberFieldStepperButton.test.tsx	useNumberFieldStepperButton > <$name /> > press and hold	stops stepping after mouseleave	test leaving_the_button_pauses_and_coming_back_steps_again
+base-ui	useNumberFieldStepperButton.test.tsx	useNumberFieldStepperButton > <$name /> > press and hold	starts stepping again after mouseleave then mouseenter	test leaving_the_button_pauses_and_coming_back_steps_again
+base-ui	useNumberFieldStepperButton.test.tsx	useNumberFieldStepperButton > <$name /> > press and hold	does not start stepping again after mouseleave then mouseenter after pointerup	test leaving_the_button_pauses_and_coming_back_steps_again
+base-ui	useNumberFieldStepperButton.test.tsx	useNumberFieldStepperButton > <$name /> > press and hold	cancels an active mouse press-and-hold interaction when disabled	test base_ui_a_field_disabled_while_a_button_is_held_stops_for_good
+base-ui	useNumberFieldStepperButton.test.tsx	useNumberFieldStepperButton > <$name /> > press and hold	cancels the compatibility click from a touch press when disabled	test base_ui_a_field_disabled_while_a_button_is_held_stops_for_good
+base-ui	useNumberFieldStepperButton.test.tsx	useNumberFieldStepperButton > <$name /> > press and hold	removes the global release listener when unmounted during a hold	test base_ui_a_field_disabled_while_a_button_is_held_stops_for_good
+base-ui	useNumberFieldStepperButton.test.tsx	useNumberFieldStepperButton > <$name /> > disabled and read-only states	does not step when readOnly	test read_only_is_focusable_but_unchangeable
+base-ui	useNumberFieldStepperButton.test.tsx	useNumberFieldStepperButton > <$name /> > disabled and read-only states	does not step when root is disabled	test disabled_is_inert_and_out_of_the_tab_order
+base-ui	useNumberFieldStepperButton.test.tsx	useNumberFieldStepperButton > <$name /> > disabled and read-only states	does not step when the button is disabled	test base_ui_a_field_disabled_while_a_button_is_held_stops_for_good
+base-ui	useNumberFieldStepperButton.test.tsx	useNumberFieldStepperButton > <$name /> > disabled and read-only states	(name built at run time)	test base_ui_a_field_disabled_while_a_button_is_held_stops_for_good
+base-ui	NumberFieldScrubAreaCursor.test.tsx	<NumberField.ScrubAreaCursor />	has presentation role	differs not built: changing the value by dragging
+base-ui	NumberFieldScrubAreaCursor.test.tsx	<NumberField.ScrubAreaCursor />	throws a descriptive error when rendered outside <NumberField.ScrubArea>	differs not built: changing the value by dragging
+base-ui	NumberFieldScrubAreaCursor.test.tsx	<NumberField.ScrubAreaCursor />	renders when using mouse input	differs not built: changing the value by dragging
+base-ui	NumberFieldScrubAreaCursor.test.tsx	<NumberField.ScrubAreaCursor />	only renders a cursor for the active scrub area	differs not built: changing the value by dragging
+base-ui	NumberFieldScrubAreaCursor.test.tsx	<NumberField.ScrubAreaCursor />	does not render when using touch input	differs not built: changing the value by dragging
+base-ui	NumberFieldScrubAreaCursor.test.tsx	<NumberField.ScrubAreaCursor />	handles pointer lock denial through requestPointerLock API	differs not built: changing the value by dragging
+base-ui	NumberFieldScrubAreaCursor.test.tsx	<NumberField.ScrubAreaCursor />	does not render after a quick tap when pointer lock resolves later	differs not built: changing the value by dragging
+base-ui	NumberFieldScrubArea.gecko.test.tsx	<NumberField.ScrubArea /> on Gecko	delays releasing the pointer lock so soft clicks are not swallowed	differs not built: changing the value by dragging
+base-ui	NumberFieldScrubArea.test.tsx	<NumberField.ScrubArea />	has presentation role	differs not built: changing the value by dragging
+base-ui	NumberFieldScrubArea.test.tsx	<NumberField.ScrubArea /> > touch input	blocks scrolling for a single-touch scrub	differs not built: changing the value by dragging
+base-ui	NumberFieldScrubArea.test.tsx	<NumberField.ScrubArea /> > touch input	leaves multi-touch gestures such as pinch-zoom to the browser	differs not built: changing the value by dragging
+base-ui	NumberFieldScrubArea.test.tsx	<NumberField.ScrubArea /> > pointerdown guards	ignores non-primary pointer buttons	differs not built: changing the value by dragging
+base-ui	NumberFieldScrubArea.test.tsx	<NumberField.ScrubArea /> > pointerdown guards	does not start scrubbing when the field is read-only	differs not built: changing the value by dragging
+base-ui	NumberFieldScrubArea.test.tsx	<NumberField.ScrubArea /> > pointerdown guards	keeps a selection the consumer sets in onFocus when a mouse press focuses the input	differs not built: changing the value by dragging
+base-ui	NumberFieldScrubArea.test.tsx	<NumberField.ScrubArea />	should increment or decrement the value when scrubbing with the pointer	differs not built: changing the value by dragging
+base-ui	NumberFieldScrubArea.test.tsx	<NumberField.ScrubArea />	(name built at run time)	differs not built: changing the value by dragging
+base-ui	NumberFieldScrubArea.test.tsx	<NumberField.ScrubArea />	tracks visual viewport scale and removes scrub listeners after pointer lock exits	differs not built: changing the value by dragging
+base-ui	NumberFieldScrubArea.test.tsx	<NumberField.ScrubArea />	clears the root scrubbing state when the scrub area unmounts mid-scrub	differs not built: changing the value by dragging
+base-ui	NumberFieldScrubArea.test.tsx	<NumberField.ScrubArea />	syncs the visible input value when scrubbing after pasting	differs not built: changing the value by dragging
+base-ui	NumberFieldScrubArea.test.tsx	<NumberField.ScrubArea />	calls onValueChange while scrubbing and onValueCommitted on pointerup	differs not built: changing the value by dragging
+base-ui	NumberFieldScrubArea.test.tsx	<NumberField.ScrubArea />	ignores pointer movement once the scrub has ended	differs not built: changing the value by dragging
+base-ui	NumberFieldScrubArea.test.tsx	<NumberField.ScrubArea /> > React.Activity	does not resume scrubbing when a hidden scrub area is revealed again	differs not built: changing the value by dragging
+base-ui	NumberFieldScrubArea.test.tsx	<NumberField.ScrubArea /> > prop: pixelSensitivity	does not change the value for a zero-distance move when sensitivity is 0	differs not built: changing the value by dragging
+base-ui	NumberFieldScrubArea.test.tsx	<NumberField.ScrubArea /> > prop: pixelSensitivity	should only increment if the pointer movement was greater than or equal to the value	differs not built: changing the value by dragging
+base-ui	NumberFieldScrubArea.test.tsx	<NumberField.ScrubArea /> > prop: teleportDistance	wraps the virtual cursor around the allowed bounds	differs not built: changing the value by dragging
+base-ui	NumberFieldScrubArea.test.tsx	<NumberField.ScrubArea /> > prop: direction	scrubs on vertical movement when direction is vertical	differs not built: changing the value by dragging
+base-ui	NumberFieldScrubArea.test.tsx	<NumberField.ScrubArea /> > prop: direction	should only scrub if the pointer moved in the given direction	differs not built: changing the value by dragging
+base-ui	NumberFieldScrubArea.test.tsx	<NumberField.ScrubArea />	should fire onClick once when clicked without scrubbing	differs not built: changing the value by dragging
+base-ui	NumberFieldScrubArea.test.tsx	<NumberField.ScrubArea />	should fire onClick on child elements	differs not built: changing the value by dragging
+base-ui	getViewportRect.test.ts	getViewportRect	pads the element rect by half the teleport distance	differs not built: changing the value by dragging
+base-ui	getViewportRect.test.ts	getViewportRect	collapses to the element rect for a zero teleport distance	differs not built: changing the value by dragging
+base-ui	getViewportRect.test.ts	getViewportRect	uses the visual viewport when no teleport distance is set	differs not built: changing the value by dragging
+base-ui	getViewportRect.test.ts	getViewportRect	falls back to the document element without a visual viewport	differs not built: changing the value by dragging
+base-ui	parse.test.ts	NumberField parse > getNumberLocaleDetails	returns the number locale details	test separators_by_locale
+base-ui	parse.test.ts	NumberField parse > parseNumber	parses a number	test parse_in_each_locale
+base-ui	parse.test.ts	NumberField parse > parseNumber	(name built at run time)	differs "1.234" is a thousand in a comma-decimal locale, also with grouping off
+base-ui	parse.test.ts	NumberField parse > parseNumber > (name built at run time)	(name built at run time)	test base_ui_a_lone_dot_in_a_comma_locale
+base-ui	parse.test.ts	NumberField parse > parseNumber	parses percentages by default	test base_ui_percents_are_hundredths_with_or_without_the_sign
+base-ui	parse.test.ts	NumberField parse > parseNumber	parses a number with Arabic numerals	test base_ui_digits_of_other_scripts
+base-ui	parse.test.ts	NumberField parse > parseNumber	parses a number with Han numerals	test base_ui_digits_of_other_scripts
+base-ui	parse.test.ts	NumberField parse > parseNumber	parses percentages with Arabic numerals	test base_ui_percents_are_hundredths_with_or_without_the_sign
+base-ui	parse.test.ts	NumberField parse > parseNumber	parses percentages with Han numerals	test base_ui_percents_are_hundredths_with_or_without_the_sign
+base-ui	parse.test.ts	NumberField parse > parseNumber	returns null for an invalid number	test base_ui_what_is_not_a_number
+base-ui	parse.test.ts	NumberField parse > parseNumber	handles percentages with style: "percent"	test spectrum_percents_are_shown_typed_and_stepped_as_percents
+base-ui	parse.test.ts	NumberField parse > parseNumber	parses prefix percentages	test base_ui_percents_are_hundredths_with_or_without_the_sign
+base-ui	parse.test.ts	NumberField parse > parseNumber	parses scientific notation percentages	differs decimals and percents only: no rounding modes, significant digits, compact or scientific forms
+base-ui	parse.test.ts	NumberField parse > parseNumber	handles percentages with style: "unit" and unit: "percent"	test spectrum_percents_are_shown_typed_and_stepped_as_percents
+base-ui	parse.test.ts	NumberField parse > parseNumber	strips an interleaved percent sign (1%2)	differs per mille and signs in the middle or behind a minus are not read
+base-ui	parse.test.ts	NumberField parse > parseNumber	parses fullwidth digits and punctuation	test base_ui_digits_of_other_scripts
+base-ui	parse.test.ts	NumberField parse > parseNumber	parses Persian digits	test base_ui_digits_of_other_scripts
+base-ui	parse.test.ts	NumberField parse > parseNumber	parses Persian digits with Arabic thousands and decimal characters	test base_ui_digits_of_other_scripts
+base-ui	parse.test.ts	NumberField parse > parseNumber	parses permille values	differs per mille and signs in the middle or behind a minus are not read
+base-ui	parse.test.ts	NumberField parse > parseNumber	strips bidi/control characters	test base_ui_digits_of_other_scripts
+base-ui	parse.test.ts	NumberField parse > parseNumber	handles unicode minus and plus signs	test base_ui_digits_of_other_scripts
+base-ui	parse.test.ts	NumberField parse > parseNumber	parses french formatted numbers with narrow no-break space grouping	test parse_in_each_locale
+base-ui	parse.test.ts	NumberField parse > parseNumber	parses currency when options specify currency style	differs not built: currencies and units; the app draws them beside the field
+base-ui	parse.test.ts	NumberField parse > parseNumber	parses scientific notation with currency codes	differs not built: currencies and units; the app draws them beside the field
+base-ui	parse.test.ts	NumberField parse > parseNumber	(name built at run time)	differs decimals and percents only: no rounding modes, significant digits, compact or scientific forms
+base-ui	parse.test.ts	NumberField parse > parseNumber	(name built at run time)	differs decimals and percents only: no rounding modes, significant digits, compact or scientific forms
+base-ui	parse.test.ts	NumberField parse > parseNumber	(name built at run time)	differs decimals and percents only: no rounding modes, significant digits, compact or scientific forms
+base-ui	parse.test.ts	NumberField parse > parseNumber	parses a localized exponent separator typed with ASCII digits	differs decimals and percents only: no rounding modes, significant digits, compact or scientific forms
+base-ui	parse.test.ts	NumberField parse > parseNumber	parses scientific notation permille values	differs decimals and percents only: no rounding modes, significant digits, compact or scientific forms
+base-ui	parse.test.ts	NumberField parse > parseNumber	parses units when options specify unit style	differs not built: currencies and units; the app draws them beside the field
+base-ui	parse.test.ts	NumberField parse > parseNumber	returns null for Infinity-like inputs	test base_ui_what_is_not_a_number
+base-ui	parse.test.ts	NumberField parse > parseNumber	returns null when parsing overflows to Infinity	test base_ui_what_is_not_a_number
+base-ui	parse.test.ts	NumberField parse > parseNumber	collapses extra dots from mixed-locale inputs	differs a second decimal point is refused, not dropped
+base-ui	parse.test.ts	NumberField parse > parseNumber	parses number with mixed separators (FR)	test base_ui_of_two_kinds_of_separators_the_last_is_the_decimal_point
+base-ui	parse.test.ts	NumberField parse > parseNumber	parses number with mixed separators (US)	test base_ui_of_two_kinds_of_separators_the_last_is_the_decimal_point
+base-ui	parse.test.ts	NumberField parse > parseNumber	returns null for empty and whitespace-only input	test base_ui_what_is_not_a_number
+base-ui	parse.test.ts	NumberField parse > parseNumber	returns null for just a sign	test base_ui_what_is_not_a_number
+base-ui	parse.test.ts	NumberField parse > parseNumber	handles ASCII leading and trailing signs	differs per mille and signs in the middle or behind a minus are not read
+base-ui	parse.test.ts	NumberField parse > parseNumber	supports multiple unicode minus variants	test base_ui_digits_of_other_scripts
+base-ui	parse.test.ts	NumberField parse > parseNumber	supports additional unicode plus variants	test base_ui_digits_of_other_scripts
+base-ui	parse.test.ts	NumberField parse > parseNumber	handles additional percent symbol variants	test base_ui_percents_are_hundredths_with_or_without_the_sign
+base-ui	parse.test.ts	NumberField parse > parseNumber	parses Arabic punctuation with ASCII digits	test base_ui_digits_of_other_scripts
+base-ui	parse.test.ts	NumberField parse > parseNumber	removes various Unicode space groupings (fr-FR)	test parse_in_each_locale
+base-ui	parse.test.ts	NumberField parse > parseNumber	reads a space between digits as grouping in a locale that does not group with spaces	test parse_in_each_locale
+base-ui	parse.test.ts	NumberField parse > parseNumber	handles Swiss grouping apostrophe	test parse_in_each_locale
+base-ui	parse.test.ts	NumberField parse > parseNumber	parses de-DE formatted numbers	test base_ui_a_lone_dot_in_a_comma_locale
+base-ui	parse.test.ts	NumberField parse > parseNumber	parses currency prefix/suffix across locales	differs not built: currencies and units; the app draws them beside the field
+base-ui	parse.test.ts	NumberField parse > parseNumber	(name built at run time)	differs not built: currencies and units; the app draws them beside the field
+base-ui	parse.test.ts	NumberField parse > parseNumber	parses typed negatives with a spaced prefix symbol	differs not built: currencies and units; the app draws them beside the field
+base-ui	parse.test.ts	NumberField parse > parseNumber	(name built at run time)	differs not built: currencies and units; the app draws them beside the field
+base-ui	parse.test.ts	NumberField parse > parseNumber	parses typed values with a period in the unit label	differs not built: currencies and units; the app draws them beside the field
+base-ui	parse.test.ts	NumberField parse > parseNumber	(name built at run time)	differs not built: currencies and units; the app draws them beside the field
+base-ui	parse.test.ts	NumberField parse > parseNumber	parses ASCII digits in a locale with non-Latin digits	test base_ui_digits_of_other_scripts
+base-ui	parse.test.ts	NumberField parse > parseNumber	parses digits from the numberingSystem option	test base_ui_digits_of_other_scripts
+base-ui	parse.test.ts	NumberField parse > parseNumber	(name built at run time)	differs not built: currencies and units; the app draws them beside the field
+base-ui	parse.test.ts	NumberField parse > parseNumber	parses typed accounting negatives	differs not built: currencies and units; the app draws them beside the field
+base-ui	parse.test.ts	NumberField parse > parseNumber	reads an accounting negative without its closing parenthesis as negative	differs not built: currencies and units; the app draws them beside the field
+base-ui	parse.test.ts	NumberField parse > parseNumber	does not read parentheses as a negative without the accounting format	test base_ui_what_is_not_a_number
+base-ui	parse.test.ts	NumberField parse > parseNumber	(name built at run time)	differs decimals and percents only: no rounding modes, significant digits, compact or scientific forms
+base-ui	parse.test.ts	NumberField parse > parseNumber	(name built at run time)	differs decimals and percents only: no rounding modes, significant digits, compact or scientific forms
+base-ui	parse.test.ts	NumberField parse > parseNumber	strips a label that contains a format control character	differs not built: currencies and units; the app draws them beside the field
+base-ui	parse.test.ts	NumberField parse > parseNumber	reads the group separator of locales that only group from six digits	test base_ui_of_two_kinds_of_separators_the_last_is_the_decimal_point
+base-ui	parse.test.ts	NumberField parse > parseNumber	reads the decimal separator of the numberingSystem option	test base_ui_digits_of_other_scripts
+base-ui	parse.test.ts	NumberField parse > parseNumber	(name built at run time)	test base_ui_the_digits_of_every_script_that_is_read
+base-ui	parse.test.ts	NumberField parse > parseNumber	reads a trailing minus after a complete label or Han numerals	differs not built: currencies and units; the app draws them beside the field
+base-ui	parse.test.ts	NumberField parse > parseNumber	does not read the hyphen of an unfinished exponent as a minus sign	differs not built: currencies and units; the app draws them beside the field
+base-ui	parse.test.ts	NumberField parse > parseNumber	does not read a hyphen left by a partly deleted label as a minus sign	differs not built: currencies and units; the app draws them beside the field
+base-ui	parse.test.ts	NumberField parse > parseNumber	keeps a dot typed before a separator or percent sign as the decimal	differs a second decimal point is refused, not dropped
+base-ui	parse.test.ts	NumberField parse > parseNumber	does not rescale a unit whose label contains a percent sign	differs not built: currencies and units; the app draws them beside the field
+base-ui	parse.test.ts	NumberField parse > parseNumber	scales percent style even when a unit option is also set	differs decimals and percents only: no rounding modes, significant digits, compact or scientific forms
+base-ui	parse.test.ts	NumberField parse > parseNumber	keeps only the last of many dots	differs a second decimal point is refused, not dropped
+base-ui	parse.test.ts	NumberField parse > parseNumber	parses units with different formats	differs not built: currencies and units; the app draws them beside the field
+base-ui	parse.test.ts	NumberField parse > parseNumber	treats bidi/format controls as ignorable in the middle of input	test base_ui_digits_of_other_scripts
+base-ui	parse.test.ts	NumberField parse > parseNumber	returns null for Infinity with explicit sign and surrounding spaces	test base_ui_what_is_not_a_number
+base-ui	parse.test.ts	NumberField parse > parseNumber	collapses multiple consecutive dots keeping only the last as decimal	differs a second decimal point is refused, not dropped
+base-ui	parse.test.ts	NumberField parse > parseNumber	maps the full Persian digit range	test base_ui_the_digits_of_every_script_that_is_read
+base-ui	parse.test.ts	NumberField parse > parseNumber	maps the full fullwidth digit range	test base_ui_the_digits_of_every_script_that_is_read
+base-ui	parse.test.ts	NumberField parse > parseNumber	maps the full Arabic-Indic digit range	test base_ui_the_digits_of_every_script_that_is_read
+base-ui	parse.test.ts	NumberField parse > parseNumber	maps the full Han digit range	test base_ui_the_digits_of_every_script_that_is_read
+base-ui	parse.test.ts	NumberField parse > parseNumber	maps both Han zero forms to 0	test base_ui_digits_of_other_scripts
+base-ui	parse.test.ts	NumberField parse > formatter round trip	reads plain and currency amounts in every supported locale ($name)	test committing_the_shown_text_gives_the_value_back
+base-ui	parse.test.ts	NumberField parse > formatter round trip	reads grouped clipboard amounts across display formats ($name)	test committing_the_shown_text_gives_the_value_back
+base-ui	parse.test.ts	NumberField parse > formatter round trip	reads back formatted values with and without a typed minus sign ($name)	test committing_the_shown_text_gives_the_value_back
+base-ui	parse.test.ts	NumberField parse > isNumeralChar	accepts a digit from every supported numeral system	test base_ui_the_digits_of_every_script_that_is_read
+base-ui	parse.test.ts	NumberField parse > isNumeralChar	rejects non-digit characters	test base_ui_digits_of_other_scripts
+base-ui	validate.test.ts	NumberField validate > removeFloatingPointErrors	returns 0.3 for 0.2 + 0.1	test base_ui_steps_of_cents_leave_no_float_noise
+base-ui	validate.test.ts	NumberField validate > removeFloatingPointErrors	cleans negative floating point noise without a format	test base_ui_steps_of_cents_leave_no_float_noise
+base-ui	validate.test.ts	NumberField validate > removeFloatingPointErrors	preserves precision finer than 3 fraction digits without a format	test base_ui_fine_steps_and_large_values_move_exactly_one_step
+base-ui	validate.test.ts	NumberField validate > removeFloatingPointErrors	preserves safe integers exactly without a format	test base_ui_fine_steps_and_large_values_move_exactly_one_step
+base-ui	validate.test.ts	NumberField validate > removeFloatingPointErrors	cleans 16-digit noise patterns from arithmetic	test base_ui_steps_of_cents_leave_no_float_noise
+base-ui	validate.test.ts	NumberField validate > removeFloatingPointErrors	leaves large-magnitude noise uncleaned once one ULP exceeds the absolute cap	test base_ui_fine_steps_and_large_values_move_exactly_one_step
+base-ui	validate.test.ts	NumberField validate > removeFloatingPointErrors	returns non-finite values untouched	test absurd_input_is_handled
+base-ui	validate.test.ts	NumberField validate > removeFloatingPointErrors	rounds compact notation against its standard equivalent	differs decimals and percents only: no rounding modes, significant digits, compact or scientific forms
+base-ui	validate.test.ts	NumberField validate > removeFloatingPointErrors	returns 0.3 for 0.2 + 0.1 with maximumFractionDigits	test base_ui_decimals_are_shown_and_what_is_typed_is_rounded_to_them
+base-ui	validate.test.ts	NumberField validate > removeFloatingPointErrors	respects roundingMode when maximumFractionDigits is provided	differs decimals and percents only: no rounding modes, significant digits, compact or scientific forms
+base-ui	validate.test.ts	NumberField validate > removeFloatingPointErrors	respects half-even rounding at ties	differs decimals and percents only: no rounding modes, significant digits, compact or scientific forms
+base-ui	validate.test.ts	NumberField validate > removeFloatingPointErrors	respects rounding mode differences for negative values	differs decimals and percents only: no rounding modes, significant digits, compact or scientific forms
+base-ui	validate.test.ts	NumberField validate > removeFloatingPointErrors	rounds percent values at display scale when maximumFractionDigits is provided	differs decimals and percents only: no rounding modes, significant digits, compact or scientific forms
+base-ui	validate.test.ts	NumberField validate > removeFloatingPointErrors	(name built at run time)	differs decimals and percents only: no rounding modes, significant digits, compact or scientific forms
+base-ui	validate.test.ts	NumberField validate > removeFloatingPointErrors	rounds percent values at display scale when only minimumFractionDigits is provided	differs decimals and percents only: no rounding modes, significant digits, compact or scientific forms
+base-ui	validate.test.ts	NumberField validate > removeFloatingPointErrors	rounds values with significant digit precision	differs decimals and percents only: no rounding modes, significant digits, compact or scientific forms
+base-ui	validate.test.ts	NumberField validate > removeFloatingPointErrors	rounds percent values at display scale when significant digits are provided	differs decimals and percents only: no rounding modes, significant digits, compact or scientific forms
+base-ui	validate.test.ts	NumberField validate > removeFloatingPointErrors	rounds percent significant digit values without reintroducing binary noise	differs decimals and percents only: no rounding modes, significant digits, compact or scientific forms
+base-ui	validate.test.ts	NumberField validate > removeFloatingPointErrors	preserves tiny percent significant digit values after scaling back	differs decimals and percents only: no rounding modes, significant digits, compact or scientific forms
+base-ui	validate.test.ts	NumberField validate > removeFloatingPointErrors	preserves meaningful percent precision above directional rounding boundaries	differs decimals and percents only: no rounding modes, significant digits, compact or scientific forms
+base-ui	validate.test.ts	NumberField validate > removeFloatingPointErrors	preserves high-precision percent fraction digits	differs decimals and percents only: no rounding modes, significant digits, compact or scientific forms
+base-ui	validate.test.ts	NumberField validate > removeFloatingPointErrors	preserves high-precision percent boundaries with directional rounding	differs decimals and percents only: no rounding modes, significant digits, compact or scientific forms
+base-ui	validate.test.ts	NumberField validate > removeFloatingPointErrors	preserves tiny values when Intl supports more than 20 fraction digits	differs decimals and percents only: no rounding modes, significant digits, compact or scientific forms
+base-ui	validate.test.ts	NumberField validate > removeFloatingPointErrors	uses percent fraction defaults when significant digits use roundingPriority	differs decimals and percents only: no rounding modes, significant digits, compact or scientific forms
+base-ui	validate.test.ts	NumberField validate > removeFloatingPointErrors	respects roundingPriority when fraction and significant digits are provided	differs decimals and percents only: no rounding modes, significant digits, compact or scientific forms
+base-ui	validate.test.ts	NumberField validate > removeFloatingPointErrors	does not scale unit percent values when maximumFractionDigits is provided	differs decimals and percents only: no rounding modes, significant digits, compact or scientific forms
+base-ui	validate.test.ts	NumberField validate > removeFloatingPointErrors	rounds currency values without percent scaling	differs not built: currencies and units; the app draws them beside the field
+base-ui	validate.test.ts	NumberField validate > removeFloatingPointErrors	rounds scientific currency code values	differs not built: currencies and units; the app draws them beside the field
+base-ui	validate.test.ts	NumberField validate > removeFloatingPointErrors	preserves negative values when signDisplay hides the sign	differs decimals and percents only: no rounding modes, significant digits, compact or scientific forms
+base-ui	validate.test.ts	NumberField validate > removeFloatingPointErrors	rounds negative accounting currency values	differs not built: currencies and units; the app draws them beside the field
+base-ui	validate.test.ts	NumberField validate > removeFloatingPointErrors	respects roundingMode when no precision is provided	differs decimals and percents only: no rounding modes, significant digits, compact or scientific forms
+base-ui	validate.test.ts	NumberField validate > removeFloatingPointErrors	respects roundingIncrement when maximumFractionDigits is provided	differs decimals and percents only: no rounding modes, significant digits, compact or scientific forms
+base-ui	validate.test.ts	NumberField validate > removeFloatingPointErrors	keeps the original finite value when percent scaling overflows before Intl rounding	differs decimals and percents only: no rounding modes, significant digits, compact or scientific forms
+base-ui	validate.test.ts	NumberField validate > removeFloatingPointErrors	rounds scientific notation values at their formatted scale	differs decimals and percents only: no rounding modes, significant digits, compact or scientific forms
+base-ui	validate.test.ts	NumberField validate > removeFloatingPointErrors	preserves non-invertible scientific rounded zero buckets	differs decimals and percents only: no rounding modes, significant digits, compact or scientific forms
+base-ui	validate.test.ts	NumberField validate > removeFloatingPointErrors	rounds invertible scientific zero buckets	differs decimals and percents only: no rounding modes, significant digits, compact or scientific forms
+base-ui	validate.test.ts	NumberField validate > removeFloatingPointErrors	returns 1000 for 1000, ignoring grouping	differs decimals and percents only: no rounding modes, significant digits, compact or scientific forms
+base-ui	validate.test.ts	NumberField validate > removeFloatingPointErrors	ignores formatting style	differs decimals and percents only: no rounding modes, significant digits, compact or scientific forms
+base-ui	validate.test.ts	NumberField validate > removeFloatingPointErrors	uses resolved maximumFractionDigits when only minimum is provided	differs decimals and percents only: no rounding modes, significant digits, compact or scientific forms
+base-ui	validate.test.ts	NumberField validate > toValidatedNumber	returns null when value is null	test base_ui_any_number_is_kept_and_the_step_is_for_stepping
+base-ui	validate.test.ts	NumberField validate > toValidatedNumber	skips clamping when clamp is false	differs values stay in the range
+base-ui	validate.test.ts	NumberField validate > toValidatedNumber	preserves parsed input beyond 15 significant digits when step is undefined	test base_ui_any_number_is_kept_and_the_step_is_for_stepping
+base-ui	validate.test.ts	NumberField validate > toValidatedNumber	cleans arithmetic noise when stepping	test base_ui_steps_of_cents_leave_no_float_noise
+base-ui	validate.test.ts	NumberField validate > toValidatedNumber	(name built at run time)	test base_ui_steps_of_cents_leave_no_float_noise
+base-ui	validate.test.ts	NumberField validate > toValidatedNumber	(name built at run time)	test base_ui_steps_of_cents_leave_no_float_noise
+base-ui	validate.test.ts	NumberField validate > toValidatedNumber	steps from calculated balances on an offset price grid	test base_ui_steps_of_cents_leave_no_float_noise
+base-ui	validate.test.ts	NumberField validate > toValidatedNumber	(name built at run time)	test base_ui_steps_of_cents_leave_no_float_noise
+base-ui	validate.test.ts	NumberField validate > toValidatedNumber	keeps a large fractional operand when a coarse step nearly cancels it	test base_ui_fine_steps_and_large_values_move_exactly_one_step
+base-ui	validate.test.ts	NumberField validate > toValidatedNumber	cleans cancellation noise when stepping to a much smaller value	test base_ui_steps_of_cents_leave_no_float_noise
+base-ui	validate.test.ts	NumberField validate > toValidatedNumber	cleans cancellation noise when the value moved by several steps	test base_ui_steps_of_cents_leave_no_float_noise
+base-ui	validate.test.ts	NumberField validate > toValidatedNumber	snaps to a grid whose base has more decimal places than the step	test base_ui_steps_of_cents_leave_no_float_noise
+base-ui	validate.test.ts	NumberField validate > toValidatedNumber	ignores the decimal places of `min` when not snapping	test base_ui_any_number_is_kept_and_the_step_is_for_stepping
+base-ui	validate.test.ts	NumberField validate > toValidatedNumber	(name built at run time)	test base_ui_steps_of_cents_leave_no_float_noise
+base-ui	validate.test.ts	NumberField validate > toValidatedNumber	leaves a step to floating point when the value is not a whole number of steps away	test base_ui_steps_of_cents_leave_no_float_noise
+base-ui	validate.test.ts	NumberField validate > toValidatedNumber	cleans cancellation noise before explicit rounding	test base_ui_steps_of_cents_leave_no_float_noise
+base-ui	validate.test.ts	NumberField validate > toValidatedNumber	(name built at run time)	test base_ui_steps_of_cents_leave_no_float_noise
+base-ui	validate.test.ts	NumberField validate > toValidatedNumber	(name built at run time)	test base_ui_steps_of_cents_leave_no_float_noise
+base-ui	validate.test.ts	NumberField validate > toValidatedNumber	cleans cancellation noise larger than the cleanup cap when snapping	test base_ui_steps_of_cents_leave_no_float_noise
+base-ui	validate.test.ts	NumberField validate > toValidatedNumber	cleans cancellation noise when snapping to a step grid based at `min`	test base_ui_steps_of_cents_leave_no_float_noise
+base-ui	validate.test.ts	NumberField validate > toValidatedNumber	advances when dividing by the step lands just short of a tick	test base_ui_steps_of_cents_leave_no_float_noise
+base-ui	validate.test.ts	NumberField validate > toValidatedNumber	advances to the next tick when the snap base is far from the value	test base_ui_fine_steps_and_large_values_move_exactly_one_step
+base-ui	validate.test.ts	NumberField validate > toValidatedNumber	preserves large fractional values when stepping cleanup would be too coarse	test base_ui_fine_steps_and_large_values_move_exactly_one_step
+base-ui	validate.test.ts	NumberField validate > toValidatedNumber	preserves high-significance step values	test base_ui_fine_steps_and_large_values_move_exactly_one_step
+base-ui	validate.test.ts	NumberField validate > toValidatedNumber > incrementing	snaps 5 to 5 when step is 1	test stepping_snaps_clamps_and_never_skips
+base-ui	validate.test.ts	NumberField validate > toValidatedNumber > incrementing	snaps 5.5 to 5 when step is 1	test stepping_snaps_clamps_and_never_skips
+base-ui	validate.test.ts	NumberField validate > toValidatedNumber > incrementing	snaps -0.3 to -1 when step is 1	test stepping_snaps_clamps_and_never_skips
+base-ui	validate.test.ts	NumberField validate > toValidatedNumber > incrementing	be same value when step is undefined and within bounds	test base_ui_any_number_is_kept_and_the_step_is_for_stepping
+base-ui	validate.test.ts	NumberField validate > toValidatedNumber > incrementing	snaps 9 to 5 when step is 5 and within bounds	test stepping_snaps_clamps_and_never_skips
+base-ui	validate.test.ts	NumberField validate > toValidatedNumber > incrementing	snaps 12 to 10 when step is 5 and within bounds	test stepping_snaps_clamps_and_never_skips
+base-ui	validate.test.ts	NumberField validate > toValidatedNumber > incrementing	preserves exact value when snapOnStep is false	test base_ui_any_number_is_kept_and_the_step_is_for_stepping
+base-ui	validate.test.ts	NumberField validate > toValidatedNumber > decrementing	snaps 5 to 5 when step is -1	test stepping_snaps_clamps_and_never_skips
+base-ui	validate.test.ts	NumberField validate > toValidatedNumber > decrementing	snaps 5.5 to 6 when step is -1	test stepping_snaps_clamps_and_never_skips
+base-ui	validate.test.ts	NumberField validate > toValidatedNumber > decrementing	snaps -0.3 to 0 when step is -1	test stepping_snaps_clamps_and_never_skips
+base-ui	validate.test.ts	NumberField validate > toValidatedNumber > decrementing	be same value when step is undefined and within bounds	test base_ui_any_number_is_kept_and_the_step_is_for_stepping
+base-ui	validate.test.ts	NumberField validate > toValidatedNumber > decrementing	snaps 9 to 10 when step is -5	test stepping_snaps_clamps_and_never_skips
+base-ui	validate.test.ts	NumberField validate > toValidatedNumber > decrementing	snaps 12 to 15 when step is -5	test stepping_snaps_clamps_and_never_skips
+base-ui	validate.test.ts	NumberField validate > toValidatedNumber > decrementing	preserves exact value when snapOnStep is false	test base_ui_any_number_is_kept_and_the_step_is_for_stepping
+base-ui	validate.test.ts	NumberField validate	applies roundingMode after step validation	differs decimals and percents only: no rounding modes, significant digits, compact or scientific forms
+base-ui	validate.test.ts	NumberField validate	clamps the final value after percent rounding crosses max	differs decimals and percents only: no rounding modes, significant digits, compact or scientific forms
+base-ui	validate.test.ts	NumberField validate	clamps the final value after directional percent rounding crosses min	differs decimals and percents only: no rounding modes, significant digits, compact or scientific forms
+base-ui	validate.test.ts	NumberField validate	removes floating point errors when stepping	test base_ui_steps_of_cents_leave_no_float_noise
+base-ui	validate.test.ts	NumberField validate	clamps before rounding for non-integer bounds	differs decimals and percents only: no rounding modes, significant digits, compact or scientific forms
+base-ui	validate.test.ts	NumberField validate > fractional step with snapOnStep	handles increment with step 0.1 without getting stuck	test base_ui_steps_of_cents_leave_no_float_noise
+base-ui	validate.test.ts	NumberField validate > fractional step with snapOnStep	handles decrement with step -0.1 without getting stuck	test base_ui_steps_of_cents_leave_no_float_noise
+base-ui	validate.test.ts	NumberField validate > fractional step with snapOnStep	handles multiple increments with step 0.01	test base_ui_steps_of_cents_leave_no_float_noise
+base-ui	validate.test.ts	NumberField validate > fractional step with snapOnStep	handles fractional step when a minimum is set	test base_ui_steps_of_cents_leave_no_float_noise
+base-ui	validate.test.ts	NumberField validate > fractional step with snapOnStep	rounds to the nearest value when using small step	test base_ui_steps_of_cents_leave_no_float_noise
+base-ui	validate.test.ts	NumberField validate > fractional step with snapOnStep	rounds negative small steps to the nearest value	test base_ui_steps_of_cents_leave_no_float_noise
+base-ui	validate.test.ts	NumberField validate	keeps rounded out-of-range values when clamping is disabled	differs decimals and percents only: no rounding modes, significant digits, compact or scientific forms
+base-ui	validate.test.ts	NumberField validate	clamps to a non-step-aligned max after snapping so the boundary is reachable	test stepping_snaps_clamps_and_never_skips
+base-ui	validate.test.ts	NumberField validate	clamps to a non-step-aligned min after snapping so the boundary is reachable	test stepping_snaps_clamps_and_never_skips

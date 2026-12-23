@@ -1568,3 +1568,21 @@ Planted bugs: group `menu-search` (22).
 | GC11 | How many rows are selected is said | React Spectrum | `spectrum_how_many_rows_are_selected_is_said_when_it_is_more_than_the_current_one`, `spectrum_going_from_many_rows_to_one_is_said` |
 
 Planted bugs: group `grid-cases` (16).
+
+## NumberField: the reference tests (0051)
+
+`tests/number_cases.rs` and unit tests of `number.rs` and `numberfield.rs`; ledger `spec/ported/numberfield.tsv`.
+
+| ID | Requirement | Source | Test |
+|---|---|---|---|
+| NN1 | A refused character or paste changes neither text, caret nor selection; a paste goes to the caret | Base UI, ours | `a_refused_character_leaves_the_caret_where_it_was`, `base_ui_pasting_goes_to_the_caret_or_over_the_selection`, `base_ui_a_second_minus_only_over_the_first`, `base_ui_a_wrong_number_of_minus_or_letters_never_changes_the_value`, `spectrum_the_first_digit_before_a_separator_can_be_deleted` |
+| NN2 | Digits, signs and separators of other scripts | Base UI, React Aria | `base_ui_digits_of_other_scripts`, `base_ui_the_digits_of_every_script_that_is_read` |
+| NN3 | Another locale's separators; a lone dot; what is no number | Base UI | `base_ui_of_two_kinds_of_separators_the_last_is_the_decimal_point`, `base_ui_a_lone_dot_in_a_comma_locale`, `base_ui_what_is_not_a_number` |
+| NN4 | Percents shown, typed and stepped as percents | React Spectrum, Base UI | `spectrum_percents_are_shown_typed_and_stepped_as_percents`, `base_ui_percents_are_hundredths_with_or_without_the_sign`, `percents_are_shown_as_they_are_typed` |
+| NN5 | Any number, decimals, grouping; a value finer than its text | React Spectrum, Base UI | `spectrum_any_number_in_the_range_is_kept_without_snapping`, `base_ui_any_number_is_kept_and_the_step_is_for_stepping`, `base_ui_decimals_are_shown_and_what_is_typed_is_rounded_to_them`, `spectrum_without_grouping_none_is_shown_but_it_is_read`, `base_ui_a_value_finer_than_what_is_shown_survives_a_visit` |
+| NN6 | Steps leave no float noise and never stall | Base UI | `base_ui_steps_of_cents_leave_no_float_noise`, `base_ui_fine_steps_and_large_values_move_exactly_one_step` |
+| NN7 | The buttons follow what is typed; the focus and caret after a press | React Spectrum, Base UI | `spectrum_the_buttons_follow_what_is_typed`, `base_ui_a_press_on_a_button_puts_the_caret_at_the_end` |
+| NN8 | A finger steps when lifted, not when it scrolls | React Aria, Base UI | `react_aria_a_finger_steps_when_it_is_lifted`, `react_aria_a_finger_that_scrolls_does_not_step` |
+| NN9 | Disabled, or changed by the app, while a button is held; a sideways wheel | Base UI | `base_ui_a_field_disabled_while_a_button_is_held_stops_for_good`, `base_ui_a_value_the_app_sets_while_a_button_is_held_is_stepped_from`, `base_ui_a_wheel_that_turns_sideways_steps_nothing` |
+
+Planted bugs: group `number-cases` (25).

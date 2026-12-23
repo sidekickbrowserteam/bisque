@@ -404,6 +404,14 @@ impl<'a, S> User<'a, S> {
         self.settle();
     }
 
+    /// The finger moves to `pos` without lifting.
+    #[track_caller]
+    pub fn touch_move(&mut self, pos: Pos2) {
+        self.touch(pos, egui::TouchPhase::Move);
+        self.h.event(Event::PointerMoved(pos));
+        self.settle();
+    }
+
     /// The finger lifts at `pos`.
     #[track_caller]
     pub fn touch_up(&mut self, pos: Pos2) {

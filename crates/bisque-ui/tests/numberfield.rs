@@ -471,15 +471,17 @@ fn right_click_and_touch_on_the_buttons() {
     assert_eq!(u.state().value, Some(0.0));
     let t0 = now(&mut u) + 0.02;
     u.touch_down(p);
-    assert_eq!(u.state().value, Some(1.0));
+    assert_eq!(u.state().value, Some(0.0), "it may be about to scroll");
     assert_ne!(u.focused().as_deref(), Some("Quantity"));
     while now(&mut u) - t0 < 0.55 {
         u.frames(1);
     }
-    assert_eq!(u.state().value, Some(1.0), "touch waits 600 ms");
+    assert_eq!(u.state().value, Some(0.0), "touch waits 600 ms");
     u.frames(10);
-    assert!(u.state().value.unwrap() > 1.0);
+    let held = u.state().value;
+    assert!(held.unwrap() > 0.0);
     u.touch_up(p);
+    assert_eq!(u.state().value, held, "lifting a finger that held it steps no more");
     assert!(u.state().changes.iter().all(|c| *c == PointerType::Touch));
 }
 
@@ -645,7 +647,7 @@ fn random_use_keeps_the_value_valid_and_the_text_in_sync() {
             }
             assert_eq!(u.find("Quantity").accesskit_node().data().numeric_value(), v, "node: {ctx}");
             if u.focused().as_deref() != Some("Quantity") {
-                assert_eq!(text(&u), shown(v, Separators::of("en-US"), &b, true), "text: {ctx}");
+                assert_eq!(text(&u), shown(v, Separators::of("en-US"), &b, true, false), "text: {ctx}");
             }
         }
     }

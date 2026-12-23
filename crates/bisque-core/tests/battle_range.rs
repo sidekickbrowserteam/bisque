@@ -197,13 +197,20 @@ mod numberfield {
         }
 
         #[test]
-        fn committing_the_shown_text_gives_the_value_back(min in opt(), max in opt(), step in step(), v in -2e5..2e5f64, grouping: bool,
-            tag in prop::sample::select(vec!["en", "de", "fr", "de-CH", "ru"])) {
-            let b = Bounds::new(min, max, step);
+        fn committing_the_shown_text_gives_the_value_back(min in opt(), max in opt(), step in step(), v in -2e5..2e5f64, grouping: bool, percent: bool,
+            any in prop::option::of(0..6u32),             tag in prop::sample::select(vec!["en", "de", "fr", "de-CH", "ru"])) {
+            // Any number, rounded to some decimals; or on the steps.
+            let b = Bounds { any: any.is_some(), digits: any.map(|d| d + 2), ..Bounds::new(min, max, step) };
             let s = Separators::of(tag);
             let value = b.snap(v).unwrap();
-            let shown = text(Some(value), s, &b, grouping);
-            prop_assert_eq!(commit(&shown, s, &b, false), Commit::Value(value), "{} shown as {:?}", value, shown);
+            let shown = text(Some(value), s, &b, grouping, percent);
+            let back = commit(&shown, s, &b, percent);
+            if any.is_none() {
+                prop_assert_eq!(back, Commit::Value(value), "{} shown as {:?}", value, shown);
+            }
+            // A limit may have more decimals than are shown.
+            let Commit::Value(back) = back else { panic!("{shown:?} is no number") };
+            prop_assert_eq!(text(Some(back), s, &b, grouping, percent), shown);
         }
 
         #[test]
