@@ -1586,3 +1586,18 @@ Planted bugs: group `grid-cases` (16).
 | NN9 | Disabled, or changed by the app, while a button is held; a sideways wheel | Base UI | `base_ui_a_field_disabled_while_a_button_is_held_stops_for_good`, `base_ui_a_value_the_app_sets_while_a_button_is_held_is_stepped_from`, `base_ui_a_wheel_that_turns_sideways_steps_nothing` |
 
 Planted bugs: group `number-cases` (25).
+
+## Tooltip: the reference tests (0052)
+
+`tests/tooltip_cases.rs`; ledger `spec/ported/tooltip.tsv`.
+
+| ID | Requirement | Source | Test |
+|---|---|---|---|
+| TT1 | A trigger that goes takes its tooltip along; the next waits its delay; coming back doesn't reopen it | Base UI | `base_ui_a_trigger_that_goes_takes_its_tooltip_and_the_next_waits`, `base_ui_a_trigger_that_comes_back_does_not_bring_its_tooltip`, `a_trigger_that_comes_back_under_the_pointer_waits_its_delay_anew`, `base_ui_one_open_by_focus_goes_with_its_trigger`, `base_ui_the_next_opens_at_once_also_when_the_last_trigger_went` |
+| TT2 | Of nested triggers the innermost opens, once; back and forth; the inner one disabled | Base UI | `base_ui_of_nested_triggers_only_the_inner_opens`, `base_ui_from_a_nested_trigger_to_its_parent_and_back`, `base_ui_a_nested_trigger_reached_before_the_delay_ends_cancels_the_outer`, `base_ui_a_nested_trigger_without_a_tooltip_leaves_it_to_the_parent` |
+| TT3 | A disabled trigger can say why, also to a screen reader without a pointer | Ariakit | `ariakit_a_disabled_button_says_why_if_asked_to`, `ariakit_an_enabled_button_is_described_only_while_the_tooltip_shows` |
+| TT4 | A key after a click, or coming back to the window, opens nothing | Ariakit, Base UI | `ariakit_a_key_after_a_click_does_not_open_it`, `after_a_click_the_keyboard_opens_it_again_once_the_focus_comes_back`, `base_ui_coming_back_to_the_window_does_not_reopen_it` |
+| TT5 | It follows its trigger while any of it is in view | Ariakit, Base UI | `base_ui_one_open_by_focus_follows_a_trigger_that_scrolls`, `ariakit_it_stays_while_its_trigger_is_partly_visible` |
+| TT6 | No delay; a delay cut short; a mouse after a finger; the pointer elsewhere; a disabled neighbour; hovering anew after a click | React Aria, React Spectrum, Ariakit, Base UI | `react_aria_without_a_delay_it_opens_at_once`, `spectrum_leaving_while_it_warms_up_starts_the_delay_anew`, `base_ui_a_mouse_opens_it_after_a_finger_was_there`, `ariakit_one_open_by_focus_stays_while_the_pointer_moves_elsewhere`, `base_ui_hovering_a_disabled_neighbour_closes_it`, `base_ui_once_a_click_closed_it_hovering_anew_opens_it` |
+
+Planted bugs: group `tooltip-cases` (12).

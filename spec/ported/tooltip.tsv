@@ -1,0 +1,348 @@
+library	file	group	test	verdict
+radix	tooltip.test.tsx	Tooltip rendering	renders tooltip trigger	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	tooltip.test.tsx	Tooltip rendering	renders tooltip content when trigger is hovered	test hover_opens_after_600_ms_not_before
+radix	tooltip.test.tsx	Tooltip rendering	appends the tooltip id to an existing aria-describedby	test it_is_a_tooltip_that_describes_its_trigger_only_while_shown
+radix	tooltip.test.tsx	Tooltip rendering	normalizes and deduplicates aria-describedby ids when the tooltip opens	test it_is_a_tooltip_that_describes_its_trigger_only_while_shown
+radix	tooltip.test.tsx	Tooltip rendering	appends the tooltip id to aria-describedby on an asChild trigger	test it_is_a_tooltip_that_describes_its_trigger_only_while_shown
+radix	tooltip.test.tsx	Tooltip rendering	does not duplicate content children	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	tooltip.test.tsx	Tooltip rendering	uses aria-label without duplicating content children	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	tooltip.test.tsx	Tooltip rendering	keeps aria-describedby in sync with a custom content id	test it_is_a_tooltip_that_describes_its_trigger_only_while_shown
+radix	tooltip.test.tsx	Tooltip rendering	keeps a custom id unique when combined with aria-label	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	tooltip.test.tsx	Tooltip rendering	renders tooltip content is dismissed when trigger is clicked	test a_click_focus_does_not_open_it_and_the_press_closes_it
+radix	tooltip.test.tsx	given a closed Tooltip	does not re-render the trigger while the content is closed	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	tooltip.test.tsx	given a closed Tooltip	mounts in a single commit while the content is closed	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	tooltip.test.tsx	given a closed Tooltip	positions the content against the trigger once it opens	n/a placement is tested with the positioner (`position` tests)
+radix	tooltip.test.tsx	Tooltip behavior	closes on window blur and allows hovering again without a pointerleave	test window_blur_closes_and_hover_works_again_without_leaving
+radix	tooltip.test.tsx	Tooltip behavior	cancels a pending hover when the window loses focus	test window_blur_closes_and_hover_works_again_without_leaving
+radix	tooltip.test.tsx	Tooltip behavior	requests closing only once when the trigger and window both blur	test window_blur_closes_and_hover_works_again_without_leaving
+radix	tooltip.test.tsx	Tooltip behavior	closes when the pointer leaves a trigger that was replaced while open	test base_ui_a_trigger_that_comes_back_does_not_bring_its_tooltip
+radix	tooltip.test.tsx	Tooltip behavior	hovering one tooltip does not re-render sibling tooltips	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	tooltip.test.tsx	Tooltip behavior	skips the delay when moving between triggers within skipDelayDuration	test moving_to_the_next_trigger_shows_it_at_once_one_at_a_time
+radix	tooltip.test.tsx	Tooltip behavior	does not skip the delay when skipDelayDuration is 0	differs one delay and one group timeout per tooltip; after another it opens at once
+radix	tooltip.test.tsx	Tooltip.Trigger	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	tooltip.test.tsx	Tooltip.Trigger	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	tooltip.test.tsx	Tooltip.Content	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	tooltip.test.tsx	Tooltip.Content	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	tooltip.test.tsx	Tooltip.Arrow	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+radix	tooltip.test.tsx	Tooltip.Arrow	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	TooltipArrow.test.tsx	<Tooltip.Arrow />	is hidden from assistive technology and mirrors the resolved side	n/a the arrow is drawn by the app; the paint closure gets the side and the trigger
+base-ui	TooltipArrow.test.tsx	<Tooltip.Arrow />	is marked uncentered when it cannot point at the anchor	n/a the arrow is drawn by the app; the paint closure gets the side and the trigger
+base-ui	TooltipArrow.test.tsx	<Tooltip.Arrow />	is not marked uncentered when it can point at the anchor	n/a the arrow is drawn by the app; the paint closure gets the side and the trigger
+base-ui	TooltipPopup.test.tsx	<Tooltip.Popup />	should render the children	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	TooltipPopup.test.tsx	<Tooltip.Popup />	throws a descriptive error when rendered outside <Tooltip.Positioner>	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	TooltipPortal.test.tsx	<Tooltip.Portal /> > prop: keepMounted	renders the closed popup as hidden instead of unmounting it	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	TooltipPortal.test.tsx	<Tooltip.Portal /> > prop: keepMounted	unmounts the closed popup by default	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	TooltipPositioner.test.tsx	<Tooltip.Positioner /> > prop: side	uses the side prop over the default	n/a placement is tested with the positioner (`position` tests)
+base-ui	TooltipPositioner.test.tsx	<Tooltip.Positioner />	throws a descriptive error when rendered outside <Tooltip.Root>	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	TooltipPositioner.test.tsx	<Tooltip.Positioner />	throws a descriptive error when rendered outside <Tooltip.Portal>	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	TooltipProvider.test.tsx	<Tooltip.Provider />	(name built at run time)	test the_group_keeps_one_open_and_stays_warm_briefly
+base-ui	TooltipProvider.test.tsx	<Tooltip.Provider />	does not re-render an unrelated trigger when another tooltip takes over the group	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	TooltipProvider.test.tsx	<Tooltip.Provider /> > prop: delay	waits for the delay before showing the tooltip	test hover_opens_after_600_ms_not_before
+base-ui	TooltipProvider.test.tsx	<Tooltip.Provider /> > prop: delay	respects delay=0	test react_aria_without_a_delay_it_opens_at_once
+base-ui	TooltipProvider.test.tsx	<Tooltip.Provider /> > prop: delay	respects trigger delay prop over provider delay prop	test hover_opens_after_600_ms_not_before
+base-ui	TooltipProvider.test.tsx	<Tooltip.Provider /> > prop: closeDelay	waits for the closeDelay before hiding the tooltip	differs no closing delay: the way to the tooltip is hoverable instead
+base-ui	TooltipProvider.test.tsx	<Tooltip.Provider /> > prop: closeDelay	uses the latest closeDelay after the prop updates	differs no closing delay: the way to the tooltip is hoverable instead
+base-ui	TooltipProvider.test.tsx	<Tooltip.Provider /> > prop: timeout	opens an adjacent tooltip instantly while the group is active	test moving_to_the_next_trigger_shows_it_at_once_one_at_a_time
+base-ui	TooltipProvider.test.tsx	<Tooltip.Provider /> > prop: timeout	respects a trigger delay over delay=0 outside the instant phase	differs one delay and one group timeout per tooltip; after another it opens at once
+base-ui	TooltipProvider.test.tsx	<Tooltip.Provider /> > prop: timeout	(name built at run time)	test the_group_keeps_one_open_and_stays_warm_briefly
+base-ui	TooltipProvider.test.tsx	<Tooltip.Provider /> > prop: timeout	keeps the group active for the updated timeout after it increases	test the_group_keeps_one_open_and_stays_warm_briefly
+base-ui	TooltipProvider.test.tsx	<Tooltip.Provider /> > prop: timeout	keeps the group active when a closed tooltip unmounts	test base_ui_the_next_opens_at_once_also_when_the_last_trigger_went
+base-ui	TooltipProvider.test.tsx	<Tooltip.Provider /> > prop: timeout	waits for the opening delay when the active trigger unmounts	test base_ui_a_trigger_that_goes_takes_its_tooltip_and_the_next_waits
+base-ui	TooltipProvider.test.tsx	<Tooltip.Provider /> > prop: timeout	(name built at run time)	n/a an app that stops showing a part drops its state
+base-ui	TooltipProvider.test.tsx	<Tooltip.Provider /> > prop: timeout	waits for the opening delay after an Activity hides the provider during its timeout	n/a an app that stops showing a part drops its state
+base-ui	TooltipProvider.test.tsx	<Tooltip.Provider /> > prop: timeout	marks a tooltip opened from an adjacent one as instant until the group resets in Strict Mode	test warm_opens_at_once
+base-ui	TooltipProvider.test.tsx	<Tooltip.Provider /> > prop: timeout	requires the full delay again once the timeout elapses	test the_group_keeps_one_open_and_stays_warm_briefly
+base-ui	TooltipRoot.detached-triggers.test.tsx	<Tooltip.Root />	keeps a default-open root open until its detached trigger hydrates	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	TooltipRoot.detached-triggers.test.tsx	<Tooltip.Root />	keeps an open root open when ownership moves to a trigger that has not hydrated	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	TooltipRoot.detached-triggers.test.tsx	<Tooltip.Root /> > does not re-render inactive triggers	when opened and closed imperatively	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	TooltipRoot.detached-triggers.test.tsx	<Tooltip.Root /> > does not re-render inactive triggers	when the popup moves to another trigger	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	TooltipRoot.detached-triggers.test.tsx	<Tooltip.Root /> > does not re-render inactive triggers	when focus opens and closes the popup	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	TooltipRoot.detached-triggers.test.tsx	<Tooltip.Root /> > does not re-render inactive triggers	when hover opens and closes the popup	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	TooltipRoot.detached-triggers.test.tsx	<Tooltip.Root />	closes a cursor-tracking tooltip when an inactive trigger is pressed	differs not built: a tooltip that follows the pointer
+base-ui	TooltipRoot.detached-triggers.test.tsx	<Tooltip.Root /> > handle-backed root ownership	keeps a default-open root open while a detached trigger migrates after the initial commit	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	TooltipRoot.detached-triggers.test.tsx	<Tooltip.Root /> > multiple triggers within Root	hands off open state and payload to a trigger with its own DOM id while open	n/a each trigger has its own tooltip; none is shared or moved
+base-ui	TooltipRoot.detached-triggers.test.tsx	<Tooltip.Root /> > multiple triggers within Root	should close when the active trigger unmounts	test base_ui_a_trigger_that_goes_takes_its_tooltip_and_the_next_waits
+base-ui	TooltipRoot.detached-triggers.test.tsx	<Tooltip.Root /> > multiple triggers within Root	should remain open when the active trigger unmount close is canceled	n/a each trigger has its own tooltip; none is shared or moved
+base-ui	TooltipRoot.detached-triggers.test.tsx	<Tooltip.Root /> > multiple detached triggers	should close when focusing a disabled trigger while another trigger is open	test base_ui_hovering_a_disabled_neighbour_closes_it
+base-ui	TooltipRoot.detached-triggers.test.tsx	<Tooltip.Root /> > multiple detached triggers	should close when the active detached trigger unmounts	test base_ui_a_trigger_that_goes_takes_its_tooltip_and_the_next_waits
+base-ui	TooltipRoot.detached-triggers.test.tsx	<Tooltip.Root /> > multiple detached triggers	should close when hovering a disabled trigger while another trigger is open	test base_ui_hovering_a_disabled_neighbour_closes_it
+base-ui	TooltipRoot.detached-triggers.test.tsx	<Tooltip.Root /> > multiple detached triggers	should switch to a rendered disabled button trigger when trigger hover is enabled	n/a each trigger has its own tooltip; none is shared or moved
+base-ui	TooltipRoot.test.tsx	<Tooltip.Root />	keeps the payload while a controlled reopen moves to another trigger	n/a each trigger has its own tooltip; none is shared or moved
+base-ui	TooltipRoot.test.tsx	<Tooltip.Root />	marks the popup data-instant dismiss when Escape closes it	test escape_closes_it_and_focus_stays
+base-ui	TooltipRoot.test.tsx	<Tooltip.Root /> > trigger unmount during the open delay	(name built at run time)	test base_ui_a_trigger_that_comes_back_does_not_bring_its_tooltip
+base-ui	TooltipRoot.test.tsx	<Tooltip.Root /> > (name built at run time) > uncontrolled open	should open when the trigger is hovered	test hover_opens_after_600_ms_not_before
+base-ui	TooltipRoot.test.tsx	<Tooltip.Root /> > (name built at run time) > uncontrolled open	does not open when a touch pointer hovers the trigger	test touch_never_opens_it
+base-ui	TooltipRoot.test.tsx	<Tooltip.Root /> > (name built at run time) > uncontrolled open	should close when the trigger is unhovered	test leaving_closes_but_moving_onto_the_tooltip_keeps_it
+base-ui	TooltipRoot.test.tsx	<Tooltip.Root /> > (name built at run time) > uncontrolled open	should open when the trigger is focused	test keyboard_focus_opens_at_once_and_blur_closes
+base-ui	TooltipRoot.test.tsx	<Tooltip.Root /> > (name built at run time) > uncontrolled open	should close when the trigger is blurred	test keyboard_focus_opens_at_once_and_blur_closes
+base-ui	TooltipRoot.test.tsx	<Tooltip.Root /> > (name built at run time) > controlled open	should call onOpenChange when the open state changes	differs not built: the app does not open or hold a tooltip; it can disable it
+base-ui	TooltipRoot.test.tsx	<Tooltip.Root /> > (name built at run time) > controlled open	does not call onOpenChange again when the trigger is re-hovered while open	differs not built: the app does not open or hold a tooltip; it can disable it
+base-ui	TooltipRoot.test.tsx	<Tooltip.Root /> > (name built at run time) > prop: defaultOpen	closes when the trigger is unhovered after opening by default	test leaving_closes_but_moving_onto_the_tooltip_keeps_it
+base-ui	TooltipRoot.test.tsx	<Tooltip.Root /> > (name built at run time) > prop: delay	should open after rest delay	test hover_opens_after_600_ms_not_before
+base-ui	TooltipRoot.test.tsx	<Tooltip.Root /> > (name built at run time) > prop: closeDelay	should close after delay	differs no closing delay: the way to the tooltip is hoverable instead
+base-ui	TooltipRoot.test.tsx	<Tooltip.Root /> > (name built at run time) > preventUnmountOnClose()	does not prevent unmounting on later closes	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	TooltipRoot.test.tsx	<Tooltip.Root /> > (name built at run time) > prop: actionsRef	unmounts the tooltip when the `unmount` method is called	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	TooltipRoot.test.tsx	<Tooltip.Root /> > (name built at run time) > prop: actionsRef	closes the tooltip when the `close` method is called	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	TooltipRoot.test.tsx	<Tooltip.Root /> > (name built at run time) > animations	toggles instant animations for adjacent tooltips only while opening	n/a the look and its motion are the app's; a tooltip closes at once
+base-ui	TooltipRoot.test.tsx	<Tooltip.Root /> > (name built at run time) > animations	unmounts an exiting tooltip when another tooltip opens	test leaving_closes_but_moving_onto_the_tooltip_keeps_it
+base-ui	TooltipRoot.test.tsx	<Tooltip.Root /> > (name built at run time) > animations	inline opacity: 0 is removed before user CSS transitions run	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	TooltipRoot.test.tsx	<Tooltip.Root /> > (name built at run time) > prop: disabled	should not open when disabled	test disabled_does_not_open_and_becoming_disabled_closes
+base-ui	TooltipRoot.test.tsx	<Tooltip.Root /> > (name built at run time) > prop: disabled	should not open on focus when the trigger is disabled	test disabled_does_not_open_and_becoming_disabled_closes
+base-ui	TooltipRoot.test.tsx	<Tooltip.Root /> > (name built at run time) > prop: disabled	should close if open when becoming disabled	test disabled_does_not_open_and_becoming_disabled_closes
+base-ui	TooltipRoot.test.tsx	<Tooltip.Root /> > (name built at run time) > prop: disabled	reopens when re-enabled if the disabled close was canceled	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	TooltipRoot.test.tsx	<Tooltip.Root /> > (name built at run time) > prop: disabled	does not report the open completion again when it toggles on a kept-mounted open tooltip	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	TooltipRoot.test.tsx	<Tooltip.Root /> > (name built at run time) > prop: disabled	does not throw error when combined with defaultOpen	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	TooltipRoot.test.tsx	<Tooltip.Root /> > (name built at run time) > prop: disabled	marks the trigger as disabled when the root is disabled	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	TooltipRoot.test.tsx	<Tooltip.Root /> > (name built at run time) > prop: disabled	keeps the tooltip disabled when the root is disabled and the trigger opts back in	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	TooltipRoot.test.tsx	<Tooltip.Root /> > (name built at run time) > prop: disableHoverablePopup	applies pointer-events: none to the positioner when `disableHoverablePopup = true`	differs always hoverable (WCAG 1.4.13)
+base-ui	TooltipRoot.test.tsx	<Tooltip.Root /> > (name built at run time) > prop: disableHoverablePopup	does not apply pointer-events: none to the positioner when `disableHoverablePopup = false`	test leaving_closes_but_moving_onto_the_tooltip_keeps_it
+base-ui	TooltipRoot.test.tsx	<Tooltip.Root /> > (name built at run time) > prop: trackCursorAxis	makes the positioner inert when tracking both axes	differs not built: a tooltip that follows the pointer
+base-ui	TooltipRoot.test.tsx	<Tooltip.Root /> > (name built at run time) > prop: trackCursorAxis	keeps the positioner hoverable when tracking a single axis	differs not built: a tooltip that follows the pointer
+base-ui	TooltipRoot.test.tsx	<Tooltip.Root /> > (name built at run time) > instant animations	marks the popup as instant when opened by focus, but not when opened by hover	test keyboard_focus_opens_at_once_and_blur_closes
+base-ui	TooltipRoot.test.tsx	<Tooltip.Root /> > (name built at run time) > BaseUIChangeEventDetails	allowPropagation() prevents stopPropagation on Escape while still closing	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	TooltipRoot.test.tsx	<Tooltip.Root /> > (name built at run time) > dismissal	should not open when the trigger was clicked before delay duration	test a_press_before_the_delay_cancels_it
+base-ui	TooltipRoot.test.tsx	<Tooltip.Root /> > (name built at run time) > dismissal	should not open when the trigger receives pointerdown before delay duration	test a_press_before_the_delay_cancels_it
+base-ui	TooltipRoot.test.tsx	<Tooltip.Root /> > (name built at run time) > dismissal	should open when the trigger was clicked before delay duration and closeOnClick is false	differs a press always closes it
+base-ui	TooltipRoot.test.tsx	<Tooltip.Root /> > (name built at run time) > dismissal	should close when the trigger is clicked after delay duration	test a_click_focus_does_not_open_it_and_the_press_closes_it
+base-ui	TooltipRoot.test.tsx	<Tooltip.Root /> > (name built at run time) > dismissal	closes on a pointerdown on the trigger, before its click	test a_click_focus_does_not_open_it_and_the_press_closes_it
+base-ui	TooltipRoot.test.tsx	<Tooltip.Root /> > (name built at run time) > dismissal	should not close when the trigger is clicked after delay duration and closeOnClick is false	differs a press always closes it
+base-ui	TooltipRoot.test.tsx	<Tooltip.Root /> > (name built at run time) > dismissal	reopens on hover after the trigger is clicked closed	test base_ui_once_a_click_closed_it_hovering_anew_opens_it
+base-ui	TooltipRoot.test.tsx	<Tooltip.Root /> > preventUnmountOnClose()	unmounts on a normal close after a prevented close and initially open remount	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	TooltipRoot.test.tsx	<Tooltip.Root />	tracks the cursor on the first delayed hover when trackCursorAxis is x	differs not built: a tooltip that follows the pointer
+base-ui	TooltipRoot.test.tsx	<Tooltip.Root />	stops tracking the cursor after trackCursorAxis is disabled while closed	differs not built: a tooltip that follows the pointer
+base-ui	TooltipRoot.test.tsx	<Tooltip.Root />	updates the tracked cursor position after closing and reopening	differs not built: a tooltip that follows the pointer
+base-ui	TooltipRoot.test.tsx	<Tooltip.Root /> > cursor anchor after a close	anchors a reopen without a pointer to the last cursor position	differs not built: a tooltip that follows the pointer
+base-ui	TooltipRoot.test.tsx	<Tooltip.Root /> > cursor anchor after a close	keeps following the cursor while a kept-mounted tooltip is closed	differs not built: a tooltip that follows the pointer
+base-ui	TooltipRoot.test.tsx	<Tooltip.Root /> > hoverable popup	survives the trip from the trigger to the popup, then closes after leaving it	test leaving_closes_but_moving_onto_the_tooltip_keeps_it
+base-ui	TooltipRoot.test.tsx	<Tooltip.Root /> > hoverable popup	closes on that same trip when `disableHoverablePopup` is set	differs always hoverable (WCAG 1.4.13)
+base-ui	TooltipRoot.test.tsx	<Tooltip.Root />	keeps the tooltip open when moving across spaced triggers without a closeDelay	differs no closing delay: the way to the tooltip is hoverable instead
+base-ui	TooltipRoot.test.tsx	<Tooltip.Root />	closes a tooltip that is still open when another tooltip in the group opens	test moving_to_the_next_trigger_shows_it_at_once_one_at_a_time
+base-ui	TooltipRoot.test.tsx	<Tooltip.Root /> > close requests	reports the active trigger for an Escape close	test escape_closes_it_and_focus_stays
+base-ui	TooltipRoot.test.tsx	<Tooltip.Root /> > hover changes	commits a hover open while the hover event is dispatched	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	TooltipRoot.test.tsx	<Tooltip.Root /> > hover changes	reopens immediately when re-hovering the trigger during its close transition	n/a the look and its motion are the app's; a tooltip closes at once
+base-ui	TooltipRoot.test.tsx	nested tooltips	should not open the outer tooltip when hovering over a nested tooltip trigger	test base_ui_of_nested_triggers_only_the_inner_opens
+base-ui	TooltipRoot.test.tsx	nested tooltips	should not open the outer tooltip when moving between sibling nested triggers	test base_ui_of_nested_triggers_only_the_inner_opens
+base-ui	TooltipRoot.test.tsx	nested tooltips	should not open ancestor tooltips when hovering over a third-level nested trigger	test base_ui_of_nested_triggers_only_the_inner_opens
+base-ui	TooltipRoot.test.tsx	nested tooltips	should open the outer tooltip when moving from a nested trigger to the parent area with zero delay	test base_ui_from_a_nested_trigger_to_its_parent_and_back
+base-ui	TooltipRoot.test.tsx	nested tooltips	should not open a disabled outer tooltip when moving from a nested trigger to the parent area with zero delay	test react_aria_without_a_delay_it_opens_at_once
+base-ui	TooltipRoot.test.tsx	nested tooltips	should reopen the delayed outer tooltip when moving from a nested trigger to the parent area	test base_ui_from_a_nested_trigger_to_its_parent_and_back
+base-ui	TooltipRoot.test.tsx	nested tooltips	should not re-announce an open outer tooltip when the pending reopen fires	test base_ui_from_a_nested_trigger_to_its_parent_and_back
+base-ui	TooltipRoot.test.tsx	nested tooltips	should support nested triggers inside a detached parent trigger	test base_ui_from_a_nested_trigger_to_its_parent_and_back
+base-ui	TooltipRoot.test.tsx	nested tooltips	should not reopen the outer tooltip when rapidly moving back to a nested trigger	test base_ui_from_a_nested_trigger_to_its_parent_and_back
+base-ui	TooltipRoot.test.tsx	nested tooltips	should not reopen the outer tooltip when hovering the nested tooltip popup	test base_ui_of_nested_triggers_only_the_inner_opens
+base-ui	TooltipRoot.test.tsx	nested tooltips	should cancel the pending parent reopen when the pointer leaves the parent trigger	test base_ui_a_nested_trigger_reached_before_the_delay_ends_cancels_the_outer
+base-ui	TooltipRoot.test.tsx	nested tooltips	should not open the outer tooltip when the pointer moves onto a nested trigger before the delay expires	test base_ui_a_nested_trigger_reached_before_the_delay_ends_cancels_the_outer
+base-ui	TooltipRoot.test.tsx	nested tooltips	should restart the parent delay when moving from a nested trigger to the parent area	test base_ui_a_nested_trigger_reached_before_the_delay_ends_cancels_the_outer
+base-ui	TooltipRoot.test.tsx	nested tooltips	should close the outer tooltip when the pointer moves from outer area onto a nested trigger	test base_ui_from_a_nested_trigger_to_its_parent_and_back
+base-ui	TooltipRoot.test.tsx	nested tooltips	should keep a focus-opened outer tooltip open when hovering over a nested trigger	differs one at a time: the nested one replaces it
+base-ui	TooltipRoot.test.tsx	nested tooltips	should keep a controlled-open outer tooltip open when hovering over a nested trigger	differs not built: the app does not open or hold a tooltip; it can disable it
+base-ui	TooltipRoot.test.tsx	nested tooltips	should not open the outer tooltip when focusing a nested tooltip trigger	test base_ui_of_nested_triggers_only_the_inner_opens
+base-ui	TooltipRoot.test.tsx	nested tooltips	should close a focus-opened inner tooltip when the inner trigger loses focus	test keyboard_focus_opens_at_once_and_blur_closes
+base-ui	TooltipRoot.test.tsx	nested tooltips	should allow the parent tooltip to open when a nested trigger is disabled	test base_ui_a_nested_trigger_without_a_tooltip_leaves_it_to_the_parent
+base-ui	TooltipRoot.test.tsx	nested tooltips	should not open the outer tooltip when hovering over a nested trigger inside a shadow root	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	TooltipRoot.test.tsx	nested tooltips	falls back to the event target when the composed path is empty	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	TooltipRoot.test.tsx	nested tooltips	should open the outer tooltip when hovering over the non-nested area	test base_ui_from_a_nested_trigger_to_its_parent_and_back
+base-ui	TooltipRoot.test.tsx	nested tooltips	should not reopen the outer tooltip via the local reopen path for touch pointers	test touch_never_opens_it
+base-ui	TooltipRoot.test.tsx	nested tooltips	should allow mouse hover after leaving a touch interaction	test base_ui_a_mouse_opens_it_after_a_finger_was_there
+base-ui	TooltipRoot.test.tsx	nested tooltips	should not open the outer tooltip when moving from the outer popup to a nested trigger	test base_ui_from_a_nested_trigger_to_its_parent_and_back
+base-ui	TooltipRoot.test.tsx	nested tooltips	should suppress the safePolygon-driven open while a nested trigger is hovered	test base_ui_of_nested_triggers_only_the_inner_opens
+base-ui	TooltipRoot.test.tsx	nested tooltips	should support nested triggers with a Provider delay={0}	test base_ui_from_a_nested_trigger_to_its_parent_and_back
+base-ui	TooltipTrigger.test.tsx	<Tooltip.Trigger />	throws a descriptive error when rendered without a root or a handle	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	TooltipTrigger.test.tsx	<Tooltip.Trigger />	removes `data-popup-open` as soon as `open` becomes false	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	TooltipTrigger.test.tsx	<Tooltip.Trigger />	opens when the rendered trigger element has its own id	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+base-ui	TooltipTrigger.test.tsx	<Tooltip.Trigger />	opens on delayed hover when rendered as a disabled toolbar button	test ariakit_a_disabled_button_says_why_if_asked_to
+base-ui	TooltipTrigger.test.tsx	<Tooltip.Trigger /> > once the tooltip has unmounted	stays closed when focus returns to the trigger after leaving the window	test base_ui_coming_back_to_the_window_does_not_reopen_it
+base-ui	TooltipTrigger.test.tsx	<Tooltip.Trigger /> > once the tooltip has unmounted	does not request an open when its previously active trigger is hovered while the tooltip is open without a trigger	differs not built: the app does not open or hold a tooltip; it can disable it
+base-ui	TooltipViewport.test.tsx	<Tooltip.Viewport />	anchors the positioner from the far edge while it transitions	n/a each trigger has its own tooltip; none is shared or moved
+base-ui	TooltipViewport.test.tsx	<Tooltip.Viewport />	should mirror the instant animation type of the tooltip	n/a each trigger has its own tooltip; none is shared or moved
+react-aria	Tooltip.browser.test.tsx		does not warn when a Focusable trigger mounts behind an open popover	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	Tooltip.test.js	Tooltip	shows on hover	test hover_opens_after_600_ms_not_before
+react-aria	Tooltip.test.js	Tooltip	shows on hover when button has isPending	n/a a pending button is the app's: the trigger stays enabled
+react-aria	Tooltip.test.js	Tooltip	shows on focus	test keyboard_focus_opens_at_once_and_blur_closes
+react-aria	Tooltip.test.js	Tooltip	should support render props	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	Tooltip.test.js	Tooltip	positions an arrow supplied by the custom render function	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	Tooltip.test.js	Tooltip	supports isEntering and isExiting props	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	Tooltip.test.js	Tooltip	supports overriding styles	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	Tooltip.test.js	Tooltip	should hide tooltip on scroll	differs it follows its trigger while in view, and hides once that is scrolled away
+react-aria	Tooltip.test.js	Tooltip > portalProvider	should render the tooltip in the portal container provided by the PortalProvider	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	Tooltip.test.js	Tooltip > portalContainer	should render the tooltip in the portal container	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	Tooltip.test.js	Tooltip	should support custom Focusable trigger on focus	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	Tooltip.test.js	Tooltip	should support custom Focusable trigger on hover	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	Tooltip.test.js	Tooltip	should support custom Pressable trigger	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	Tooltip.test.js	Tooltip	should not override child properties for excludeFromTabOrder	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	Tooltip.test.js	Tooltip	should not override child properties	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-aria	useTooltip.test.js	useTooltip	opens tooltip on hover after delay	test hover_opens_after_600_ms_not_before
+react-aria	useTooltip.test.js	useTooltip	opens tooltip immediately on hover with `delay: 0`	test react_aria_without_a_delay_it_opens_at_once
+react-aria	useTooltip.test.js	useTooltip	hides tooltip when hover leaves the trigger	test leaving_closes_but_moving_onto_the_tooltip_keeps_it
+react-aria	useTooltip.test.js	useTooltip	keeps tooltip open when it gets hovered	test leaving_closes_but_moving_onto_the_tooltip_keeps_it
+react-aria	useTooltip.test.js	useTooltip	hides tooltip when hover leaves	test leaving_closes_but_moving_onto_the_tooltip_keeps_it
+react-aria	useTooltip.test.js	useTooltip	keeps tooltip open when hover returns to trigger from the tooltip	test leaving_closes_but_moving_onto_the_tooltip_keeps_it
+react-spectrum	Tooltip.test.js	Tooltip	supports children	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-spectrum	Tooltip.test.js	Tooltip	supports aria-label	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-spectrum	Tooltip.test.js	Tooltip	supports aria-labelledby	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-spectrum	Tooltip.test.js	Tooltip	supports a ref	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-spectrum	TooltipTrigger.test.js	TooltipTrigger > immediate	opens for focus	test keyboard_focus_opens_at_once_and_blur_closes
+react-spectrum	TooltipTrigger.test.js	TooltipTrigger > immediate	opens for hover	test hover_opens_after_600_ms_not_before
+react-spectrum	TooltipTrigger.test.js	TooltipTrigger > immediate	if hovered and focused, will hide if hover leaves	test hovered_and_focused_whichever_ends_first_closes
+react-spectrum	TooltipTrigger.test.js	TooltipTrigger > immediate	if hovered and focused, will hide if focus leaves	test hovered_and_focused_whichever_ends_first_closes
+react-spectrum	TooltipTrigger.test.js	TooltipTrigger > immediate	can be keyboard force closed	test escape_closes_it_and_focus_stays
+react-spectrum	TooltipTrigger.test.js	TooltipTrigger > immediate	can be keyboard force closed from anywhere	test escape_closes_it_and_focus_stays
+react-spectrum	TooltipTrigger.test.js	TooltipTrigger > immediate	is closed if the trigger is clicked	test a_click_focus_does_not_open_it_and_the_press_closes_it
+react-spectrum	TooltipTrigger.test.js	TooltipTrigger	is closed if the trigger is clicked with the keyboard	test activating_by_key_closes_it
+react-spectrum	TooltipTrigger.test.js	TooltipTrigger	does not close if the trigger is clicked when shouldCloseOnPress is false	differs a press always closes it
+react-spectrum	TooltipTrigger.test.js	TooltipTrigger	does not close if the trigger is clicked with the keyboard when shouldCloseOnPress is false	differs a press always closes it
+react-spectrum	TooltipTrigger.test.js	TooltipTrigger > delay	opens immediately for focus	test keyboard_focus_opens_at_once_and_blur_closes
+react-spectrum	TooltipTrigger.test.js	TooltipTrigger > delay	opens for hover	test hover_opens_after_600_ms_not_before
+react-spectrum	TooltipTrigger.test.js	TooltipTrigger > delay	never opens if blurred before it opens	test spectrum_leaving_while_it_warms_up_starts_the_delay_anew
+react-spectrum	TooltipTrigger.test.js	TooltipTrigger > delay	opens for focus even if the delay was already in process	test spectrum_leaving_while_it_warms_up_starts_the_delay_anew
+react-spectrum	TooltipTrigger.test.js	TooltipTrigger > delay	once opened, it can be closed and opened instantly for a period of time	test warm_opens_at_once
+react-spectrum	TooltipTrigger.test.js	TooltipTrigger > custom delay	opens immediately for focus	test keyboard_focus_opens_at_once_and_blur_closes
+react-spectrum	TooltipTrigger.test.js	TooltipTrigger > custom delay	opens for hover	test hover_opens_after_600_ms_not_before
+react-spectrum	TooltipTrigger.test.js	TooltipTrigger > multiple tooltips	can only show one tooltip at a time	test moving_to_the_next_trigger_shows_it_at_once_one_at_a_time
+react-spectrum	TooltipTrigger.test.js	TooltipTrigger > multiple tooltips	will not show a tooltip if the trigger is left during warmup, nor will warmup complete	test spectrum_leaving_while_it_warms_up_starts_the_delay_anew
+react-spectrum	TooltipTrigger.test.js	TooltipTrigger > multiple tooltips	should hide tooltip on scroll	differs it follows its trigger while in view, and hides once that is scrolled away
+react-spectrum	TooltipTrigger.test.js	TooltipTrigger	supports a ref on the Tooltip	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-spectrum	TooltipTrigger.test.js	TooltipTrigger > overlay properties	can be controlled open	differs not built: the app does not open or hold a tooltip; it can disable it
+react-spectrum	TooltipTrigger.test.js	TooltipTrigger > overlay properties	can be controlled hidden	differs not built: the app does not open or hold a tooltip; it can disable it
+react-spectrum	TooltipTrigger.test.js	TooltipTrigger > overlay properties	can be uncontrolled open	differs not built: the app does not open or hold a tooltip; it can disable it
+react-spectrum	TooltipTrigger.test.js	TooltipTrigger > concurrently open tooltips	does not allow more than one tooltip open at a time	test moving_to_the_next_trigger_shows_it_at_once_one_at_a_time
+react-spectrum	TooltipTrigger.test.js	TooltipTrigger > concurrently open tooltips	two can be open at once if in controlled open state	differs not built: the app does not open or hold a tooltip; it can disable it
+react-spectrum	TooltipTrigger.test.js	TooltipTrigger > disabled	can be disabled from the TooltipTrigger	test disabled_does_not_open_and_becoming_disabled_closes
+react-spectrum	TooltipTrigger.test.js	TooltipTrigger > disabled	can be disabled from the trigger	test disabled_does_not_open_and_becoming_disabled_closes
+react-spectrum	TooltipTrigger.test.js	TooltipTrigger > accessibility	has a trigger described by the tooltip when open	test it_is_a_tooltip_that_describes_its_trigger_only_while_shown
+react-spectrum	TooltipTrigger.test.js	TooltipTrigger > trigger = focus	will open for focus	test keyboard_focus_opens_at_once_and_blur_closes
+react-spectrum	TooltipTrigger.test.js	TooltipTrigger > trigger = focus	will not open for hover	differs focus and hover both open it: no setting for one alone
+react-spectrum	TooltipTrigger.test.js	TooltipTrigger > portalContainer	should render the tooltip in the portal container	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+react-spectrum	TooltipTrigger.test.js	TooltipTrigger > portalContainer overwrite	should no longer render the tooltip in the portal container	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+ariakit	browser.test.ts		slides the shared popup to the next anchor	n/a each trigger has its own tooltip; none is shared or moved
+ariakit	browser.test.ts		opens in place again at another anchor	n/a each trigger has its own tooltip; none is shared or moved
+ariakit	browser.test.ts		opens in place again after the popup unmounts	n/a each trigger has its own tooltip; none is shared or moved
+ariakit	browser.test.ts		opens in place without the popup motion	n/a each trigger has its own tooltip; none is shared or moved
+ariakit	browser.test.ts		keeps the popup next to its anchor while a container scrolls	n/a each trigger has its own tooltip; none is shared or moved
+ariakit	test.ts		doesn't slide without $slide	n/a the look and its motion are the app's; a tooltip closes at once
+ariakit	test.ts		doesn't slide with reduced motion	n/a the look and its motion are the app's; a tooltip closes at once
+ariakit	test.ts		moves the shared tooltip with Tab and hides it on Escape	n/a each trigger has its own tooltip; none is shared or moved
+ariakit	test.ts		shows a store's open tooltip when its text arrives	n/a each trigger has its own tooltip; none is shared or moved
+ariakit	test.ts		opens the dialog of a disclosure anchor: ${name}	n/a a dialog opens by its own trigger
+ariakit	test-browser.ts		page @visual	n/a the look and its motion are the app's; a tooltip closes at once
+ariakit	test.ts		closes the live tooltip on Escape while others are held open	test escape_closes_it_and_focus_stays
+ariakit	browser.test.ts		hide a tooltip opened by focus when an outer container hides its anchor	test react_aria_a_popup_closes_when_its_trigger_is_scrolled_away
+ariakit	browser.test.ts		hide a tooltip when a sideways scroll hides its anchor	test react_aria_a_popup_closes_when_its_trigger_is_scrolled_away
+ariakit	browser.test.ts		keep a tooltip open while its anchor is partly visible	test ariakit_it_stays_while_its_trigger_is_partly_visible
+ariakit	browser.test.ts		keep a tooltip open when a page scroll moves its anchor out of the window	differs it follows its trigger while in view, and hides once that is scrolled away
+ariakit	browser.test.ts		keep a tooltip open with hideWhenAnchorHidden set to false	differs it follows its trigger while in view, and hides once that is scrolled away
+ariakit	browser.test.ts		keep a hovercard open while focus is inside it	n/a a card with controls in it is a popover
+ariakit	browser.test.ts		keep a hovercard open while focus is in a web component in a nested popover in a shadow root	n/a a card with controls in it is a popover
+ariakit	browser.test.ts		keep a hovercard open while focus is in a menu inside it	n/a a card with controls in it is a popover
+ariakit	browser.test.ts		keep a hovercard in a shadow root open while focus is inside it	n/a a card with controls in it is a popover
+ariakit	browser.test.ts		keep a popover open by default when its anchor scrolls away	n/a a card with controls in it is a popover
+ariakit	browser.test.ts		hide a popover with hideWhenAnchorHidden when its anchor scrolls away	n/a a card with controls in it is a popover
+ariakit	browser.test.ts		keep a menu open by default when its anchor scrolls away	n/a a card with controls in it is a popover
+ariakit	browser.test.ts		hide a tooltip in a native modal dialog only when its anchor scrolls out	n/a a tooltip in a dialog scrolls with it as anywhere
+ariakit	chrome-firefox.test.ts		hides the tooltip when its anchor scrolls out of the panel	test react_aria_a_popup_closes_when_its_trigger_is_scrolled_away
+ariakit	chrome-firefox.test.ts		hides a hovercard when its anchor scrolls out of the panel	test react_aria_a_popup_closes_when_its_trigger_is_scrolled_away
+ariakit	chrome-firefox.test.ts		keep a tooltip open when its anchor leaves the DOM	differs it goes with its trigger
+ariakit	test.ts		does not loop when multiple tooltips are forced open	differs not built: the app does not open or hold a tooltip; it can disable it
+ariakit	test.ts		hides controlled tooltips that accept setOpen updates	differs not built: the app does not open or hold a tooltip; it can disable it
+ariakit	test.ts		keeps managed tooltips active after forced tooltips reopen	differs not built: the app does not open or hold a tooltip; it can disable it
+ariakit	test.ts		shows the tooltip on hover when the anchor renders the disabled button	test ariakit_a_disabled_button_says_why_if_asked_to
+ariakit	test.ts		shows the tooltip on hover when the disabled button renders the anchor	test ariakit_a_disabled_button_says_why_if_asked_to
+ariakit	test.ts		shows the tooltip on hover when the anchor itself is the disabled one	test ariakit_a_disabled_button_says_why_if_asked_to
+ariakit	test.ts		shows the tooltip on keyboard focus in both composition orders	differs a disabled trigger takes no focus; its reason is its description
+ariakit	test.ts		does not show the tooltip on hover when the consumer opts out for disabled anchors	test disabled_does_not_open_and_becoming_disabled_closes
+ariakit	test.ts		still shows the tooltip on keyboard focus when hover is opted out	differs a disabled trigger takes no focus; its reason is its description
+ariakit	test.ts		lets a callback decide whether a disabled anchor shows on hover	test ariakit_a_disabled_button_says_why_if_asked_to
+ariakit	test.ts		still shows the tooltip on keyboard focus when a callback declines hover	differs a disabled trigger takes no focus; its reason is its description
+ariakit	test.ts		shows the tooltip on hover when the rendered element declares itself disabled	test ariakit_a_disabled_button_says_why_if_asked_to
+ariakit	test.ts		shows the tooltip on keyboard focus when the rendered element declares itself disabled	differs a disabled trigger takes no focus; its reason is its description
+ariakit	test.ts		keeps truly disabled anchors out of pointer reach	test disabled_does_not_open_and_becoming_disabled_closes
+ariakit	test.ts		does not show the tooltip on hover for a truly disabled anchor that keeps pointer events	test disabled_does_not_open_and_becoming_disabled_closes
+ariakit	test.ts		does not show the tooltip on hover when the truly disabled state is below the anchor	test disabled_does_not_open_and_becoming_disabled_closes
+ariakit	test.ts		opens a delayed tooltip on hover	test hover_opens_after_600_ms_not_before
+ariakit	test.ts		does not open a delayed tooltip when the anchor turns truly disabled while it is pending	test disabled_does_not_open_and_becoming_disabled_closes
+ariakit	test.ts		shows the tooltip on hover when the rendered button is disabled with focusable false	test ariakit_a_disabled_button_says_why_if_asked_to
+ariakit	test.ts		shows the tooltip on keyboard focus when the rendered button is disabled with focusable false	differs a disabled trigger takes no focus; its reason is its description
+ariakit	test.ts		does not show the tooltip on hover when the anchor is disabled with focusable false	test disabled_does_not_open_and_becoming_disabled_closes
+ariakit	test.ts		does not open a delayed tooltip when the anchor loses focusable while it is pending	test disabled_does_not_open_and_becoming_disabled_closes
+ariakit	test.ts		shows the tooltip on hover when the rendered element carries the attribute with a false value	test ariakit_a_disabled_button_says_why_if_asked_to
+ariakit	test.ts		keeps the disabled semantics on accessible disabled anchors	test ariakit_a_disabled_button_says_why_if_asked_to
+ariakit	test.ts		does not put accessible disabled anchors in the pressed state	test ariakit_a_disabled_button_says_why_if_asked_to
+ariakit	test.ts		does not activate accessible disabled anchors	test ariakit_a_disabled_button_says_why_if_asked_to
+ariakit	browser.test.ts		moves a shared tooltip to the next anchor while it is active	n/a each trigger has its own tooltip; none is shared or moved
+ariakit	browser.test.ts		marks tooltips that show or hide at once because of the skip window	n/a the look and its motion are the app's; a tooltip closes at once
+ariakit	browser.test.ts		marks a leaving tooltip when another tooltip replaces it	n/a the look and its motion are the app's; a tooltip closes at once
+ariakit	test.ts		unmarks a leaving tooltip that reopens on keyboard focus	n/a the look and its motion are the app's; a tooltip closes at once
+ariakit	test.ts		shows another tooltip immediately while one is active	test moving_to_the_next_trigger_shows_it_at_once_one_at_a_time
+ariakit	test.ts		marks the replaced tooltip when a leaving tooltip reopens	n/a the look and its motion are the app's; a tooltip closes at once
+ariakit	test.ts		unmarks a leaving tooltip that reopens after the normal delay	n/a the look and its motion are the app's; a tooltip closes at once
+ariakit	test.ts		marks a tooltip that reopens at once on its own anchor	n/a the look and its motion are the app's; a tooltip closes at once
+ariakit	test.ts		replaces the active tooltip when a leaving tooltip reopens on focus	test one_open_by_focus_closes_when_another_opens_by_hover
+ariakit	test.ts		keeps a delayed tooltip unmarked when another tooltip shows during the delay	n/a the look and its motion are the app's; a tooltip closes at once
+ariakit	test.ts		keeps the mark on a replaced tooltip when its anchor unmounts	n/a the look and its motion are the app's; a tooltip closes at once
+ariakit	test.ts		unmarks a tooltip that hides on its own after its anchor unmounts	n/a the look and its motion are the app's; a tooltip closes at once
+ariakit	test-browser.ts		keeps one portal container while moving in and out of fullscreen	n/a no full-screen elements or portals
+ariakit	test-browser.ts		(name built at run time)	n/a no full-screen elements or portals
+ariakit	test-browser.ts		moves the portal to body when the fullscreen host is removed	n/a no full-screen elements or portals
+ariakit	test-browser.ts		tooltip renders inside fullscreen element and moves back to body after exiting	n/a no full-screen elements or portals
+ariakit	test-browser.ts		(name built at run time)	n/a no full-screen elements or portals
+ariakit	test-browser.ts		(name built at run time)	n/a no full-screen elements or portals
+ariakit	test-browser.ts		keeps a portal element of the app and its nested portal in place across fullscreen changes	n/a no full-screen elements or portals
+ariakit	test-browser.ts		does not throw when an element inside a dialog enters fullscreen	n/a no full-screen elements or portals
+ariakit	test-browser.ts		(name built at run time)	n/a no full-screen elements or portals
+ariakit	test-browser.ts		keeps the portal in body while the page is in fullscreen	n/a no full-screen elements or portals
+ariakit	test-browser.ts		(name built at run time)	n/a no full-screen elements or portals
+ariakit	test-browser.ts		(name built at run time)	n/a no full-screen elements or portals
+ariakit	test-browser.ts		keeps a portal that mounts in page fullscreen in body	n/a no full-screen elements or portals
+ariakit	test-browser.ts		(name built at run time)	n/a no full-screen elements or portals
+ariakit	test-browser.ts		(name built at run time)	n/a no full-screen elements or portals
+ariakit	test-browser.ts		keeps a popup of a fullscreen player inside a dialog reachable	n/a no full-screen elements or portals
+ariakit	test-browser.ts		keeps a popup that mounts in a fullscreen player inside a dialog reachable	n/a no full-screen elements or portals
+ariakit	test-browser.ts		moves the portal of a popup back to the dialog when the player exits fullscreen	n/a no full-screen elements or portals
+ariakit	test-browser.ts		keeps the portal of a nested dialog in place when an element inside it enters fullscreen	n/a no full-screen elements or portals
+ariakit	test-browser.ts		(name built at run time)	n/a no full-screen elements or portals
+ariakit	test.ts		does not leak duplicate tooltip portal containers in StrictMode	n/a DOM or React: parts, refs, slots, portals, hydration, renders, attributes
+ariakit	test.ts		shows on hover, hides outside, and immediately reopens	test leaving_closes_but_moving_onto_the_tooltip_keeps_it
+ariakit	test.ts		stays open when hover is followed by keyboard focus	differs hovered and focused: whichever ends first closes it (React Spectrum)
+ariakit	test.ts		shows on focus and hides after focus moves	test keyboard_focus_opens_at_once_and_blur_closes
+ariakit	test.ts		stays open after focus-visible and pointer movement	test ariakit_one_open_by_focus_stays_while_the_pointer_moves_elsewhere
+ariakit	test.ts		waits again after keyboard focus is lost	test spectrum_leaving_while_it_warms_up_starts_the_delay_anew
+ariakit	test.ts		Escape from tooltip content restores its anchor	test it_takes_no_focus_and_no_presses
+ariakit	test.ts		Escape keeps the tooltip closed when the anchor has pointer focus	test ariakit_a_key_after_a_click_does_not_open_it
+ariakit	test.ts		shows when the mouse moves over the anchor without entering it	test hover_opens_after_600_ms_not_before
+ariakit	test.ts		Escape from tooltip content keeps the tooltip closed	test it_takes_no_focus_and_no_presses
+ariakit	test.ts		stays open when keyboard focus reopens it while a hide is pending	test ariakit_one_open_by_focus_stays_while_the_pointer_moves_elsewhere
+ariakit	test.ts		hide the tooltip after hovering the anchor's label	test leaving_closes_but_moving_onto_the_tooltip_keeps_it
+ariakit	test-mobile.ts		does not show the label tooltip on tap	test touch_never_opens_it
+ariakit	test.ts		shows the instant tooltip on hover and focus	test react_aria_without_a_delay_it_opens_at_once
+ariakit	test.ts		keeps the label tooltip open when its anchor is clicked	differs a press always closes it
+ariakit	test.ts		keeps the hover-triggered tooltip mounted during leave	n/a the look and its motion are the app's; a tooltip closes at once
+ariakit	test.ts		keeps the focus-triggered tooltip mounted during leave	n/a the look and its motion are the app's; a tooltip closes at once
+ariakit	test.ts		Escape from animated tooltip content restores the anchor	test it_takes_no_focus_and_no_presses
+ariakit	test.ts		hideOnClick hides the tooltip until the pointer leaves the anchor	test base_ui_once_a_click_closed_it_hovering_anew_opens_it
+ariakit	test.ts		shows a tooltip for each button	test hover_opens_after_600_ms_not_before
+ariakit	test.ts		shows a tooltip for each button on keyboard focus	test keyboard_focus_opens_at_once_and_blur_closes
+ariakit	test.ts		moves the shared tooltip from name to name	n/a each trigger has its own tooltip; none is shared or moved
+ariakit	test.ts		names each member on keyboard focus	test keyboard_focus_opens_at_once_and_blur_closes
+ariakit	test.ts		explains why Publish is disabled on hover	test ariakit_a_disabled_button_says_why_if_asked_to
+ariakit	test.ts		keeps focus on the disabled button and shows the reason	differs a disabled trigger takes no focus; its reason is its description
+ariakit	test.ts		turns the tooltip off and publishes once there is a title	test disabled_does_not_open_and_becoming_disabled_closes
+ariakit	test.ts		shows the exact time of a relative time	n/a the app's own page: what its buttons and links do
+ariakit	test.ts		shows the tooltip on the ${side}	n/a placement is tested with the positioner (`position` tests)
+ariakit	test.ts		flips the tooltip when its side has no room	n/a placement is tested with the positioner (`position` tests)
+ariakit	test.ts		keeps focus on a button when its label hides or shows	n/a the app's own page: what its buttons and links do
+ariakit	test.ts		has no tooltip while the label shows	test disabled_does_not_open_and_becoming_disabled_closes
+ariakit	test.ts		shows the label in the tooltip while it is hidden	test keyboard_focus_opens_at_once_and_blur_closes
+ariakit	test.ts		names the icon buttons and shows their shortcuts	test it_is_a_tooltip_that_describes_its_trigger_only_while_shown
+ariakit	test.ts		shows the next tooltip at once while the pointer moves along the toolbar	test moving_to_the_next_trigger_shows_it_at_once_one_at_a_time
+ariakit	test.ts		shows the tooltip on keyboard focus and hides it on Escape	test escape_closes_it_and_focus_stays
+ariakit	test.ts		moves the shared tooltip to the next link on hover	n/a each trigger has its own tooltip; none is shared or moved
+ariakit	test.ts		follows keyboard focus and hides on Escape	test escape_closes_it_and_focus_stays
+ariakit	test.ts		marks the clicked section as the current page	n/a the app's own page: what its buttons and links do
+ariakit	test.ts		names the icon button on hover and hides when the pointer leaves	test hover_opens_after_600_ms_not_before
+ariakit	test.ts		keeps the tooltip open while the pointer moves over it	test leaving_closes_but_moving_onto_the_tooltip_keeps_it
+ariakit	test.ts		shows the tooltip on keyboard focus and hides it on Escape	test escape_closes_it_and_focus_stays
+ariakit	test.ts		names the action in the tooltip and keeps the button name	test hover_opens_after_600_ms_not_before
+ariakit	test.ts		keeps focus on a link when a resize changes if it cuts its text off	n/a the app's own page: what its buttons and links do
+ariakit	test.ts		shows the full text of a link that cuts it off	n/a the app's own page: what its buttons and links do
+ariakit	test.ts		has no tooltip for a link that shows all of its text	test disabled_does_not_open_and_becoming_disabled_closes
+ariakit	test.ts		keeps the show delay after a link without a tooltip	test leaving_before_the_delay_restarts_it

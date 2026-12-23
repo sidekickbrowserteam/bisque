@@ -1532,22 +1532,23 @@ file: crates/bisque-ui/src/tooltip.rs
 ### tooltip: a click focus opens it
 file: crates/bisque-ui/src/tooltip.rs
 --- old
-            focus_visible: trigger.has_focus() && crate::modality::focus_visible(ctx),
+            focus_visible: focused && !mem.quiet,
 --- new
-            focus_visible: trigger.has_focus(),
+            focus_visible: focused,
 
 ### tooltip: the trigger isn't described by it
 file: crates/bisque-ui/src/tooltip.rs
 --- old
-                    n.push_described_by(node.accesskit_id());
+                crate::a11y(ctx, trigger.id, |n| n.push_described_by(node.accesskit_id()));
 --- new
 
 ### tooltip: touch opens it
 file: crates/bisque-ui/src/tooltip.rs
 --- old
-        let hovered = !touch && pointer
+        let hovered = !touch
+            && !nested
 --- new
-        let hovered = pointer
+        let hovered = !nested
 
 ### tooltip: two can be open
 file: crates/bisque-ui/src/tooltip.rs
@@ -7311,3 +7312,90 @@ file: crates/bisque-core/src/number.rs
 (1..=3).contains(&digits(before))
 --- new
 digits(before) > 0
+
+## group: tooltip-cases
+## tests: -p bisque-ui --test tooltip_cases --test tooltip
+
+### tooltip: the group stays open without its trigger
+file: crates/bisque-ui/src/tooltip.rs
+--- old
+if group.open().is_some() && group_seen + 1 < frame_nr {
+--- new
+if false {
+
+### tooltip: any trigger that goes cools the group
+file: crates/bisque-ui/src/tooltip.rs
+--- old
+if group.open().is_some() && group_seen + 1 < frame_nr {
+--- new
+if group_seen + 1 < frame_nr {
+
+### tooltip: nested triggers all count
+file: crates/bisque-ui/src/tooltip.rs
+--- old
+            && !nested
+--- new
+            && true
+
+### tooltip: a disabled nested one still hides its parent's
+file: crates/bisque-ui/src/tooltip.rs
+--- old
+if on_trigger && !off {
+--- new
+if on_trigger {
+
+### tooltip: a trigger counts as nested in a neighbour
+file: crates/bisque-ui/src/tooltip.rs
+--- old
+trigger.interact_rect.contains_rect(u.1) && trigger.interact_rect != u.1
+--- new
+trigger.interact_rect != u.1
+
+### tooltip: the inner of two is held back too
+file: crates/bisque-ui/src/tooltip.rs
+--- old
+trigger.interact_rect.contains_rect(u.1) &&
+--- new
+u.1.contains_rect(trigger.interact_rect) &&
+
+### tooltip: a disabled trigger always says why
+file: crates/bisque-ui/src/tooltip.rs
+--- old
+(trigger.enabled() || on_disabled)
+--- new
+(trigger.enabled() || true)
+
+### tooltip: a disabled trigger never says why
+file: crates/bisque-ui/src/tooltip.rs
+--- old
+(trigger.enabled() || on_disabled)
+--- new
+trigger.enabled()
+
+### tooltip: the reason is described only while shown
+file: crates/bisque-ui/src/tooltip.rs
+--- old
+if on_disabled && !off && !trigger.enabled() {
+--- new
+if false {
+
+### tooltip: an enabled trigger is described at all times
+file: crates/bisque-ui/src/tooltip.rs
+--- old
+if on_disabled && !off && !trigger.enabled() {
+--- new
+if on_disabled && !off {
+
+### tooltip: a key after a click opens it
+file: crates/bisque-ui/src/tooltip.rs
+--- old
+mem.quiet = focused && (mem.quiet || !crate::modality::focus_visible(ctx));
+--- new
+mem.quiet = focused && !crate::modality::focus_visible(ctx);
+
+### tooltip: once clicked, focus never opens it again
+file: crates/bisque-ui/src/tooltip.rs
+--- old
+mem.quiet = focused && (mem.quiet ||
+--- new
+mem.quiet = (mem.quiet ||
