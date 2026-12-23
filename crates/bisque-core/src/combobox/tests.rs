@@ -66,7 +66,7 @@ impl H {
                     self.selected = c.value;
                     self.changes.push(c);
                 }
-                Effect::Toggle(c) => panic!("single selection toggled {c:?}"),
+                Effect::Toggle(_) | Effect::Clear => panic!("single selection: {e:?}"),
                 Effect::FocusInput => self.focus_requests += 1,
                 Effect::ScrollIntoView(k) => self.scrolled.push(k),
                 Effect::Announce(m) => self.announced.push(m.text(&crate::locale::English)),
@@ -566,6 +566,7 @@ impl Multi {
                     self.toggles.push(c);
                 }
                 Effect::Select(c) => panic!("multiple selection selected {c:?}"),
+                Effect::Clear => self.chosen.clear(),
                 Effect::ScrollIntoView(k) => self.scrolled.push(k),
                 Effect::FocusInput | Effect::Announce(_) => {}
             }

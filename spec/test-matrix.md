@@ -1397,3 +1397,19 @@ Planted bugs: group `ledger-combobox` (7).
 | CL21 | Typing over 10,000 accented options stays fast; plain text is found the same way | ours | `typing_into_ten_thousand_accented_options_stays_fast`, `the_filter_finds_the_same_with_and_without_other_letters` |
 
 Planted bugs: 3 more in `ledger-combobox`.
+
+## Combobox and Autocomplete: states and extra buttons (0043)
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| CX1 | Read-only: opens and can be looked through; typing, pasting, keys, clicks and a screen reader change nothing | BU | `base_ui_read_only_opens_and_changes_nothing` |
+| CX2 | Read-only chips stay, with their buttons; the text can be copied | BU, ours | `base_ui_read_only_chips_stay`, `read_only_text_can_be_copied` |
+| CX3 | Read-only, required, invalid and the description are said | BU, RAC | `base_ui_states_are_said` |
+| CX4 | Clear button: empties it, focuses the input, reported once, keeps an open list | BU, Zag, AK | `base_ui_the_clear_button_empties_it_and_focuses_the_input`, `base_ui_clearing_keeps_an_open_list_and_shows_all_of_it` |
+| CX5 | Not when read-only or disabled | BU | `base_ui_a_locked_combobox_is_not_cleared` |
+| CX6 | It moves nothing, is no Tab stop, is on the other side in RTL | ours | `the_clear_button_moves_nothing_and_is_no_tab_stop` |
+| CX7 | A click or tap in the input opens it, when asked; a second one doesn't close it | BU, AK | `base_ui_a_click_in_the_input_opens_it_when_asked` |
+| CX8 | Loading is said and shown, once; the count only when it is final | RAC, BU | `react_aria_loading_is_said_and_shown_until_the_options_are_there` |
+| CX9 | Whatever the user does, read-only chooses nothing and loading says no count | ours | `combobox_invariants` |
+
+On the bench as `combobox clearable`. Planted bugs: group `combobox-states` (20).

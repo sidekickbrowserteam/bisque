@@ -148,6 +148,12 @@ With **chips** (Base UI). They are no Tab stop:
 | On a chip: Down / Up | Back to the input, and open the list. |
 | A press on a chip or its button | Focus the input; an open list stays open. |
 
+With these set (Combobox and Autocomplete):
+
+- **`read_only`** (Base UI): the list opens and the arrows look through it. Enter, Tab, clicks and typing change nothing; Backspace and Left don't reach the chips.
+- **`clearable`**: the button is no Tab stop; a press empties the value and focuses the input. Deleting the text does the same by keyboard.
+- **`open_on_click`**: a press in the input opens the list; another one leaves it open.
+
 ## Autocomplete
 
 A Combobox whose text is the value (Base UI, React Aria `SearchAutocomplete`). Only the differences:

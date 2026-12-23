@@ -5,16 +5,16 @@ BU	store.test.tsx	combobox store synchronization	exposes real commands to a desc
 BU	store.test.tsx	combobox store synchronization	gives form value ownership to the hidden input when the input is inside the popup	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
 BU	store.test.tsx	combobox store synchronization	keeps form value ownership across hydration	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
 BU	store.test.tsx	combobox store synchronization > interaction anchor	follows the input, and returns to it after a trigger press or a change of open state	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
-BU	ComboboxChip.test.tsx	<Combobox.Chip />	has data-readonly only while the combobox is readOnly	open feature: read-only
+BU	ComboboxChip.test.tsx	<Combobox.Chip />	has data-readonly only while the combobox is readOnly	test base_ui_read_only_chips_stay
 BU	ComboboxChip.test.tsx	<Combobox.Chip /> > prop: disabled	should render aria-disabled attribute when disabled	test base_ui_a_disabled_combobox_has_disabled_chips
 BU	ComboboxChip.test.tsx	<Combobox.Chip /> > prop: disabled	should prevent keyboard navigation when disabled	test base_ui_a_disabled_combobox_has_disabled_chips
 BU	ComboboxChip.test.tsx	<Combobox.Chip /> > prop: disabled	should prevent deletion when disabled	test base_ui_a_disabled_combobox_has_disabled_chips
 BU	ComboboxChip.test.tsx	<Combobox.Chip /> > prop: disabled	should prevent mouse interactions when disabled	test base_ui_a_disabled_combobox_has_disabled_chips
 BU	ComboboxChip.test.tsx	<Combobox.Chip /> > prop: disabled	should prevent focus when disabled	test base_ui_a_disabled_combobox_has_disabled_chips
-BU	ComboboxChip.test.tsx	<Combobox.Chip /> > prop: readOnly	does not set aria-readonly on the chip when readOnly	open feature: read-only
-BU	ComboboxChip.test.tsx	<Combobox.Chip /> > prop: readOnly	should prevent deletion when readOnly	open feature: read-only
-BU	ComboboxChip.test.tsx	<Combobox.Chip /> > prop: readOnly	should prevent navigation when readOnly and also prevent deletion	open feature: read-only
-BU	ComboboxChip.test.tsx	<Combobox.Chip /> > prop: readOnly	moves focus to the input when a chip is pressed while readOnly	open feature: read-only
+BU	ComboboxChip.test.tsx	<Combobox.Chip /> > prop: readOnly	does not set aria-readonly on the chip when readOnly	test base_ui_read_only_chips_stay
+BU	ComboboxChip.test.tsx	<Combobox.Chip /> > prop: readOnly	should prevent deletion when readOnly	test base_ui_read_only_chips_stay
+BU	ComboboxChip.test.tsx	<Combobox.Chip /> > prop: readOnly	should prevent navigation when readOnly and also prevent deletion	test base_ui_read_only_chips_stay
+BU	ComboboxChip.test.tsx	<Combobox.Chip /> > prop: readOnly	moves focus to the input when a chip is pressed while readOnly	test base_ui_read_only_chips_stay
 BU	ComboboxChip.test.tsx	<Combobox.Chip /> > interaction behavior	does not dismiss the popup when clicking a chip (outsidePress is blocked)	test base_ui_a_press_on_the_chips_focuses_the_input_and_keeps_the_list
 BU	ComboboxChip.test.tsx	<Combobox.Chip /> > interaction behavior	closes the popup when a chip receives focus	test base_ui_going_to_a_chip_closes_the_list
 BU	ComboboxChip.test.tsx	<Combobox.Chip /> > interaction behavior	should handle keyboard navigation when enabled	test base_ui_arrows_go_to_the_chips_through_them_and_back
@@ -30,8 +30,8 @@ BU	ComboboxChip.test.tsx	<Combobox.Chip /> > interaction behavior	should focus i
 BU	ComboboxChipRemove.test.tsx	<Combobox.ChipRemove />	throws a descriptive error when rendered outside <Combobox.Chip>	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
 BU	ComboboxChipRemove.test.tsx	<Combobox.ChipRemove /> > prop: disabled	should render disabled attribute when disabled	test base_ui_a_disabled_combobox_has_disabled_chips
 BU	ComboboxChipRemove.test.tsx	<Combobox.ChipRemove /> > prop: disabled	should not remove chip when disabled	test base_ui_a_disabled_combobox_has_disabled_chips
-BU	ComboboxChipRemove.test.tsx	<Combobox.ChipRemove /> > prop: readOnly	should not remove chip when readOnly	open feature: read-only
-BU	ComboboxChipRemove.test.tsx	<Combobox.ChipRemove /> > prop: readOnly	should be focusable but not functional when readOnly	open feature: read-only
+BU	ComboboxChipRemove.test.tsx	<Combobox.ChipRemove /> > prop: readOnly	should not remove chip when readOnly	test base_ui_read_only_chips_stay
+BU	ComboboxChipRemove.test.tsx	<Combobox.ChipRemove /> > prop: readOnly	should be focusable but not functional when readOnly	test base_ui_read_only_chips_stay
 BU	ComboboxChipRemove.test.tsx	<Combobox.ChipRemove /> > interaction behavior	should remove chip on click when enabled	test base_ui_delete_and_backspace_remove_a_chip_and_go_to_the_next
 BU	ComboboxChipRemove.test.tsx	<Combobox.ChipRemove /> > interaction behavior	should focus input after removing chip	test base_ui_delete_and_backspace_remove_a_chip_and_go_to_the_next
 BU	ComboboxChipRemove.test.tsx	<Combobox.ChipRemove /> > interaction behavior	should keep the popup open while removing a chip	test base_ui_a_press_on_the_chips_focuses_the_input_and_keeps_the_list
@@ -54,22 +54,22 @@ BU	ComboboxChips.test.tsx	<Combobox.Chips />	lets nested chip onMouseDown preven
 BU	ComboboxChips.test.tsx	<Combobox.Chips />	lets nested chip onContextMenu call preventBaseUIHandler	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
 BU	ComboboxChips.test.tsx	<Combobox.Chips />	does not treat chip remove presses as chips-area presses	test base_ui_a_press_on_the_chips_focuses_the_input_and_keeps_the_list
 BU	ComboboxChips.test.tsx	<Combobox.Chips />	does not focus or open when disabled by Field.Root	test base_ui_a_disabled_combobox_has_disabled_chips
-BU	ComboboxChips.test.tsx	<Combobox.Chips />	focuses the input and opens when readOnly	open feature: read-only
+BU	ComboboxChips.test.tsx	<Combobox.Chips />	focuses the input and opens when readOnly	test base_ui_read_only_chips_stay
 BU	ComboboxChips.test.tsx	<Combobox.Chips />	opens and focuses an input rendered inside the popup when the chips area is pressed	open feature: the input inside the popup (a Select with search)
 BU	ComboboxChips.test.tsx	<Combobox.Chips />	clears the highlighted chip when the popup opens	test base_ui_going_to_a_chip_closes_the_list
-BU	ComboboxClear.test.tsx	<Combobox.Clear />	renders in single mode when a value is selected	open feature: a clear button
-BU	ComboboxClear.test.tsx	<Combobox.Clear />	does not render without a value by default	open feature: a clear button
-BU	ComboboxClear.test.tsx	<Combobox.Clear />	renders and clears the typed value in no-selection mode	open feature: a clear button
-BU	ComboboxClear.test.tsx	<Combobox.Clear />	renders and clears chips in multiple mode	open feature: a clear button
-BU	ComboboxClear.test.tsx	<Combobox.Clear />	click clears selected value and focuses input	open feature: a clear button
-BU	ComboboxClear.test.tsx	<Combobox.Clear />	clears after pointer interaction marks keyboard navigation inactive	open feature: a clear button
-BU	ComboboxClear.test.tsx	<Combobox.Clear />	does not dismiss the popup on click (outsidePress is blocked)	open feature: a clear button
+BU	ComboboxClear.test.tsx	<Combobox.Clear />	renders in single mode when a value is selected	test base_ui_the_clear_button_empties_it_and_focuses_the_input
+BU	ComboboxClear.test.tsx	<Combobox.Clear />	does not render without a value by default	test base_ui_the_clear_button_empties_it_and_focuses_the_input
+BU	ComboboxClear.test.tsx	<Combobox.Clear />	renders and clears the typed value in no-selection mode	test base_ui_the_clear_button_empties_it_and_focuses_the_input
+BU	ComboboxClear.test.tsx	<Combobox.Clear />	renders and clears chips in multiple mode	test base_ui_the_clear_button_empties_it_and_focuses_the_input
+BU	ComboboxClear.test.tsx	<Combobox.Clear />	click clears selected value and focuses input	test base_ui_the_clear_button_empties_it_and_focuses_the_input
+BU	ComboboxClear.test.tsx	<Combobox.Clear />	clears after pointer interaction marks keyboard navigation inactive	test base_ui_clearing_keeps_an_open_list_and_shows_all_of_it
+BU	ComboboxClear.test.tsx	<Combobox.Clear />	does not dismiss the popup on click (outsidePress is blocked)	test base_ui_clearing_keeps_an_open_list_and_shows_all_of_it
 BU	ComboboxClear.test.tsx	<Combobox.Clear />	does not dismiss a popup input when the clear button is rendered outside it	open feature: the input inside the popup (a Select with search)
-BU	ComboboxClear.test.tsx	<Combobox.Clear />	is disabled when root disabled and does nothing on click	open feature: a clear button
-BU	ComboboxClear.test.tsx	<Combobox.Clear />	when root is readOnly it does nothing on click	open feature: read-only
+BU	ComboboxClear.test.tsx	<Combobox.Clear />	is disabled when root disabled and does nothing on click	test base_ui_a_locked_combobox_is_not_cleared
+BU	ComboboxClear.test.tsx	<Combobox.Clear />	when root is readOnly it does nothing on click	test base_ui_a_locked_combobox_is_not_cleared
 BU	ComboboxClear.test.tsx	<Combobox.Clear />	clears selection without closing and restores popup input focus	open feature: the input inside the popup (a Select with search)
-BU	ComboboxClear.test.tsx	<Combobox.Clear /> > animations	triggers enter animation via data-starting-style when becoming visible	open feature: a clear button
-BU	ComboboxClear.test.tsx	<Combobox.Clear /> > animations	triggers exit animation via data-ending-style before unmount	open feature: a clear button
+BU	ComboboxClear.test.tsx	<Combobox.Clear /> > animations	triggers enter animation via data-starting-style when becoming visible	n/a animated by the app
+BU	ComboboxClear.test.tsx	<Combobox.Clear /> > animations	triggers exit animation via data-ending-style before unmount	n/a animated by the app
 BU	ComboboxCollection.test.tsx	<Combobox.Collection />	renders filtered items	test typing_opens_a_filtered_listbox
 BU	ComboboxCollection.test.tsx	<Combobox.Collection />	renders nothing when a nested group does not provide items	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
 BU	ComboboxEmpty.test.tsx	<Combobox.Empty />	renders when there are no filtered items	test base_ui_the_text_for_no_match_shows_only_without_one
@@ -99,17 +99,17 @@ BU	ComboboxInput.test.tsx	<Combobox.Input /> > prop: disabled	should prioritize 
 BU	ComboboxInput.test.tsx	<Combobox.Input /> > rendering as a different element	renders as a <textarea> without an invalid `type` attribute and stays editable	n/a no text area
 BU	ComboboxInput.test.tsx	<Combobox.Input /> > rendering as a different element	applies combobox aria attributes to a <textarea> only while the popup is open	n/a no text area
 BU	ComboboxInput.test.tsx	<Combobox.Input /> > rendering as a different element	applies combobox aria attributes to an inline <textarea> before it is interacted with	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
-BU	ComboboxInput.test.tsx	<Combobox.Input /> > prop: readOnly	should render aria-readonly and readonly attributes when readOnly	open feature: read-only
-BU	ComboboxInput.test.tsx	<Combobox.Input /> > prop: readOnly	should open popup when readOnly	open feature: read-only
-BU	ComboboxInput.test.tsx	<Combobox.Input /> > prop: readOnly	should not change the input value when typing while readOnly	open feature: read-only
-BU	ComboboxInput.test.tsx	<Combobox.Input /> > prop: readOnly	allows interactions when readOnly={false}	open feature: read-only
-BU	ComboboxInput.test.tsx	<Combobox.Input /> > prop: required	sets aria-required attribute when required	open feature: required and invalid
-BU	ComboboxInput.test.tsx	<Combobox.Input /> > onOpenChange reason	fires with reason input-press when Input is clicked	open feature: open on a click in the input
+BU	ComboboxInput.test.tsx	<Combobox.Input /> > prop: readOnly	should render aria-readonly and readonly attributes when readOnly	test base_ui_read_only_opens_and_changes_nothing
+BU	ComboboxInput.test.tsx	<Combobox.Input /> > prop: readOnly	should open popup when readOnly	test base_ui_read_only_opens_and_changes_nothing
+BU	ComboboxInput.test.tsx	<Combobox.Input /> > prop: readOnly	should not change the input value when typing while readOnly	test base_ui_read_only_opens_and_changes_nothing
+BU	ComboboxInput.test.tsx	<Combobox.Input /> > prop: readOnly	allows interactions when readOnly={false}	test base_ui_read_only_opens_and_changes_nothing
+BU	ComboboxInput.test.tsx	<Combobox.Input /> > prop: required	sets aria-required attribute when required	test base_ui_states_are_said
+BU	ComboboxInput.test.tsx	<Combobox.Input /> > onOpenChange reason	fires with reason input-press when Input is clicked	test base_ui_a_click_in_the_input_opens_it_when_asked
 BU	ComboboxInput.test.tsx	<Combobox.Input /> > interaction behavior	clears selected value when input text is cleared (single selection)	test emptying_the_input_clears_the_selection
 BU	ComboboxInput.test.tsx	<Combobox.Input /> > interaction behavior	should open popup on typing when enabled	test typing_opens_a_filtered_listbox
 BU	ComboboxInput.test.tsx	<Combobox.Input /> > interaction behavior	should handle multiple selection with chips when disabled	test base_ui_a_disabled_combobox_has_disabled_chips
-BU	ComboboxInput.test.tsx	<Combobox.Input /> > interaction behavior	should handle multiple selection with chips when readOnly	open feature: read-only
-BU	ComboboxInput.test.tsx	<Combobox.Input /> > interaction behavior	should move focus to clear button when pressing Escape and popup is closed	open feature: a clear button
+BU	ComboboxInput.test.tsx	<Combobox.Input /> > interaction behavior	should handle multiple selection with chips when readOnly	test base_ui_read_only_chips_stay
+BU	ComboboxInput.test.tsx	<Combobox.Input /> > interaction behavior	should move focus to clear button when pressing Escape and popup is closed	n/a no Tab stop, so no way to it by keyboard; deleting the text does the same
 BU	ComboboxInput.test.tsx	<Combobox.Input /> > interaction behavior	pressing Home moves caret to start	test home_moves_the_caret_not_the_highlight
 BU	ComboboxInput.test.tsx	<Combobox.Input /> > interaction behavior	pressing End moves caret to end	test home_moves_the_caret_not_the_highlight
 BU	ComboboxInput.test.tsx	<Combobox.Input /> > interaction behavior	scrolls to the start and end when pressing Home/End on overflowing input	test home_moves_the_caret_not_the_highlight
@@ -125,10 +125,10 @@ BU	ComboboxInput.test.tsx	<Combobox.Input /> > interaction behavior	ignores Spac
 BU	ComboboxInput.test.tsx	<Combobox.Input /> > interaction behavior	types Space into a non-empty input with a highlighted item	test base_ui_space_is_typed_with_and_without_a_highlight
 BU	ComboboxInput.test.tsx	<Combobox.Input /> > interaction behavior	does not select an item for an IME keydown without a highlight	test enter_that_confirms_an_ime_composition_does_not_choose_an_option
 BU	ComboboxInput.test.tsx	<Combobox.Input /> > interaction behavior	does not restore an inline highlight after the highlighted slot is removed	n/a no list without its popup here (inline list)
-BU	ComboboxInput.test.tsx	<Combobox.Input /> > interaction behavior	clears a closed multiple value on Escape and stops propagation	open feature: a clear button
+BU	ComboboxInput.test.tsx	<Combobox.Input /> > interaction behavior	clears a closed multiple value on Escape and stops propagation	differs Escape on a closed list is the app's
 BU	ComboboxInput.test.tsx	<Combobox.Input /> > interaction behavior	lets Escape propagate when a closed multiple value is already empty	open Escape on a closed multiple combobox
 BU	ComboboxInput.test.tsx	<Combobox.Input /> > interaction behavior	lets Escape propagate from a closed inline combobox	n/a no list without its popup here (inline list)
-BU	ComboboxInput.test.tsx	<Combobox.Input /> > interaction behavior	closes on an empty composition update when input clicks do not open the popup	open feature: open on a click in the input
+BU	ComboboxInput.test.tsx	<Combobox.Input /> > interaction behavior	closes on an empty composition update when input clicks do not open the popup	open an empty IME update
 BU	ComboboxInput.test.tsx	<Combobox.Input /> > interaction behavior	clears the highlight on an empty composition update while staying open	open an empty IME update
 BU	ComboboxInput.test.tsx	<Combobox.Input /> > interaction behavior	removes the last rendered chip when pressing Backspace in an empty input	test base_ui_backspace_in_the_empty_input_removes_the_last_chip
 BU	ComboboxInput.test.tsx	<Combobox.Input /> > interaction behavior	removes the last chip after tabbing from a chip back to the input	test base_ui_backspace_in_the_empty_input_removes_the_last_chip
@@ -142,9 +142,9 @@ BU	ComboboxInputGroup.test.tsx	<Combobox.InputGroup />	focuses the input and ope
 BU	ComboboxInputGroup.test.tsx	<Combobox.InputGroup />	focuses the input and opens when pressing a non-interactive child inside a tabbable ancestor	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
 BU	ComboboxInputGroup.test.tsx	<Combobox.InputGroup />	does not focus the input when pressing content in a nested React portal	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
 BU	ComboboxInputGroup.test.tsx	<Combobox.InputGroup />	does not handle chip presses a second time when chips are nested inside the input group	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
-BU	ComboboxInputGroup.test.tsx	<Combobox.InputGroup />	focuses the input without opening when openOnInputClick is false	open feature: open on a click in the input
+BU	ComboboxInputGroup.test.tsx	<Combobox.InputGroup />	focuses the input without opening when openOnInputClick is false	test base_ui_a_click_in_the_input_opens_it_when_asked
 BU	ComboboxInputGroup.test.tsx	<Combobox.InputGroup />	does not focus or open when disabled by Field.Root	test base_ui_a_disabled_combobox_has_disabled_chips
-BU	ComboboxInputGroup.test.tsx	<Combobox.InputGroup />	focuses the input and opens when readOnly	open feature: read-only
+BU	ComboboxInputGroup.test.tsx	<Combobox.InputGroup />	focuses the input and opens when readOnly	test base_ui_read_only_opens_and_changes_nothing
 BU	ComboboxInputGroup.test.tsx	<Combobox.InputGroup />	has role prop	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
 BU	ComboboxItem.test.tsx	<Combobox.Item />	selects item and closes in single mode	test enter_chooses_the_highlighted_option
 BU	ComboboxItem.test.tsx	<Combobox.Item /> > prop: onClick	calls onClick when clicked with a pointer	n/a no click handler per option: the output says what was chosen
@@ -248,10 +248,10 @@ BU	ComboboxLabel.test.tsx	<Combobox.Label />	does not run the development warnin
 BU	ComboboxLabel.test.tsx	<Combobox.Label /> > prop: render	labels the trigger with the id of the render element	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
 BU	ComboboxLabel.test.tsx	<Combobox.Label /> > prop: render	does not reference a missing id when the render element removes it	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
 BU	ComboboxList.test.tsx	<Combobox.List />	sets role=listbox and aria-multiselectable in multiple mode	test react_aria_the_list_says_that_several_can_be_chosen
-BU	ComboboxList.test.tsx	<Combobox.List />	sets aria-readonly on the listbox when the root is readOnly	open feature: read-only
+BU	ComboboxList.test.tsx	<Combobox.List />	sets aria-readonly on the listbox when the root is readOnly	test base_ui_read_only_opens_and_changes_nothing
 BU	ComboboxList.test.tsx	<Combobox.List />	does not set aria-readonly on the grid when the root is readOnly	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
-BU	ComboboxList.test.tsx	<Combobox.List />	does not set aria-readonly on the listbox by default	open feature: read-only
-BU	ComboboxList.test.tsx	<Combobox.List />	sets aria-readonly on the Autocomplete listbox when the root is readOnly	open feature: read-only
+BU	ComboboxList.test.tsx	<Combobox.List />	does not set aria-readonly on the listbox by default	test base_ui_read_only_opens_and_changes_nothing
+BU	ComboboxList.test.tsx	<Combobox.List />	sets aria-readonly on the Autocomplete listbox when the root is readOnly	test base_ui_read_only_opens_and_changes_nothing
 BU	ComboboxList.test.tsx	<Combobox.List />	does not prevent Enter when no item is highlighted	test ariakit_enter_without_a_highlight_closes_and_chooses_nothing
 BU	ComboboxList.test.tsx	<Combobox.List />	selects the highlighted item with Enter	test enter_chooses_the_highlighted_option
 BU	ComboboxList.test.tsx	<Combobox.List />	ignores Enter when interaction is disabled: %o	test disabled_combobox_is_skipped_and_ignores_assistive_actions
@@ -378,7 +378,7 @@ BU	ComboboxRoot.test.tsx	<Combobox.Root /> > selection behavior > multiple	clear
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > selection behavior > multiple	should create multiple hidden inputs for form submission	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > selection behavior > multiple	does not submit multiple values when disabled	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > selection behavior > multiple	should handle disabled state with chips	test base_ui_a_disabled_combobox_has_disabled_chips
-BU	ComboboxRoot.test.tsx	<Combobox.Root /> > selection behavior > multiple	should handle readOnly state with chips	open feature: read-only
+BU	ComboboxRoot.test.tsx	<Combobox.Root /> > selection behavior > multiple	should handle readOnly state with chips	test base_ui_read_only_chips_stay
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > keyboard interaction	focuses first item on ArrowDown and last item on ArrowUp	test arrow_down_opens_full_list_and_highlights_first
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > keyboard interaction	opens, navigates with ArrowDown, and Enter selects	test arrow_down_opens_full_list_and_highlights_first
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > keyboard interaction	Enter selects with manual indices provided to items	n/a items are keys with labels: no object values, comparers or label callbacks
@@ -426,18 +426,18 @@ BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: disabled	should not open popu
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: disabled	should prevent keyboard interactions when disabled	test disabled_combobox_is_skipped_and_ignores_assistive_actions
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: disabled	should set disabled attribute on hidden input	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: disabled	enables the input and trigger before a parent $name runs	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
-BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: required	does not mark the hidden input as required when selection exists in multiple mode	open feature: required and invalid
-BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: required	keeps the hidden input required when no selection exists in multiple mode	open feature: required and invalid
-BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: readOnly	should render readOnly state on the input	open feature: read-only
-BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: readOnly	should expose aria-autocomplete="none" when readOnly	open feature: read-only
-BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: readOnly	should open the popup from the input and the trigger when readOnly	open feature: read-only
-BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: readOnly	should browse the items with the arrow keys when readOnly	open feature: read-only
-BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: readOnly	should not change the input value when typing while readOnly	open feature: read-only
+BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: required	does not mark the hidden input as required when selection exists in multiple mode	n/a HTML forms: the app checks the value and passes `invalid`
+BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: required	keeps the hidden input required when no selection exists in multiple mode	n/a HTML forms: the app checks the value and passes `invalid`
+BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: readOnly	should render readOnly state on the input	test base_ui_read_only_opens_and_changes_nothing
+BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: readOnly	should expose aria-autocomplete="none" when readOnly	test base_ui_read_only_opens_and_changes_nothing
+BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: readOnly	should open the popup from the input and the trigger when readOnly	test base_ui_read_only_opens_and_changes_nothing
+BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: readOnly	should browse the items with the arrow keys when readOnly	test base_ui_read_only_opens_and_changes_nothing
+BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: readOnly	should not change the input value when typing while readOnly	test base_ui_read_only_opens_and_changes_nothing
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: readOnly	should set readOnly attribute on hidden input	n/a browser autofill
-BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: readOnly	should prevent value changes when readOnly with items	open feature: read-only
+BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: readOnly	should prevent value changes when readOnly with items	test base_ui_read_only_opens_and_changes_nothing
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: readOnly	should not submit the form with Enter on a highlighted item when readOnly	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
-BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: readOnly	should report arrow-key highlights as keyboard-driven when readOnly	open feature: read-only
-BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: readOnly	should not commit a value with Enter on a highlighted item when readOnly	open feature: read-only
+BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: readOnly	should report arrow-key highlights as keyboard-driven when readOnly	test base_ui_read_only_opens_and_changes_nothing
+BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: readOnly	should not commit a value with Enter on a highlighted item when readOnly	test base_ui_read_only_opens_and_changes_nothing
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: itemToStringLabel	uses itemToStringLabel for input value synchronization	n/a items are keys with labels: no object values, comparers or label callbacks
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: itemToStringLabel	shows the label for a controlled object value not in items	n/a items are keys with labels: no object values, comparers or label callbacks
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: itemToStringValue	uses itemToStringValue for form submission	n/a items are keys with labels: no object values, comparers or label callbacks
@@ -516,8 +516,8 @@ BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: filteredItems	keeps the navig
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: filteredItems	opens a reordered external list at the selected value in rendered-list coordinates	open results filtered by the app
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: filteredItems	resets an initially empty external result when opening a grouped selection	open results filtered by the app
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: filteredItems	does not re-render the list while typing when the external result is unchanged	open results filtered by the app
-BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: openOnInputClick	keeps the popup open on a second input click by default	open feature: open on a click in the input
-BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: openOnInputClick	does not open on input click when false, but opens on typing	open feature: open on a click in the input
+BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: openOnInputClick	keeps the popup open on a second input click by default	test base_ui_a_click_in_the_input_opens_it_when_asked
+BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: openOnInputClick	does not open on input click when false, but opens on typing	test base_ui_a_click_in_the_input_opens_it_when_asked
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > scroll reset on input value change	resets the list scroll position to the top when the query changes	test zag_typing_scrolls_the_list_back_to_the_top
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > scroll reset on input value change	resets manually filtered children without deferring the reset until hover	test zag_typing_scrolls_the_list_back_to_the_top
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > scroll reset on input value change	resets the scroll position of a scrollable wrapper around the list	test zag_typing_scrolls_the_list_back_to_the_top
@@ -561,7 +561,7 @@ BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: onItemHighlighted	fires on ke
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: onItemHighlighted	passes native mouse and pointer events for pointer highlights	open the app is not told which option is highlighted
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: onItemHighlighted	reports a pointer highlight after keyboard navigation	open the app is not told which option is highlighted
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: onItemHighlighted	reports no keyboard reason when typing clears the highlight	open the app is not told which option is highlighted
-BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: onItemHighlighted	reports no keyboard reason when the clear button clears the highlight	open feature: a clear button
+BU	ComboboxRoot.test.tsx	<Combobox.Root /> > prop: onItemHighlighted	reports no keyboard reason when the clear button clears the highlight	test base_ui_clearing_keeps_an_open_list_and_shows_all_of_it
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > highlight restoration when clearing the query	returns the highlight to the selected item when the input is cleared	differs after emptying a multiple search nothing is highlighted, so that Enter does not drop a choice
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > highlight restoration when clearing the query	returns the highlight to the selected item without the items prop	differs after emptying a multiple search nothing is highlighted, so that Enter does not drop a choice
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > highlight restoration when clearing the query	restores an array-valued single selection when the query is cleared	n/a items are keys with labels: no object values, comparers or label callbacks
@@ -602,13 +602,13 @@ BU	ComboboxRoot.test.tsx	<Combobox.Root /> > Form	triggers native HTML validatio
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > Form	focuses trigger and surfaces errors when input is inside popup	open feature: the input inside the popup (a Select with search)
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > Form	submits when input renders a field-aware input	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > Form	submits when input inside popup renders a field-aware input	open feature: the input inside the popup (a Select with search)
-BU	ComboboxRoot.test.tsx	<Combobox.Root /> > Form	clears external errors on change	open feature: required and invalid
+BU	ComboboxRoot.test.tsx	<Combobox.Root /> > Form	clears external errors on change	n/a HTML forms: the app checks the value and passes `invalid`
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > Form	submits on Enter when no item is highlighted (does not prevent)	test ariakit_enter_without_a_highlight_closes_and_chooses_nothing
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > Form	prevents submit on Enter when an item is highlighted	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > Field	should receive disabled prop from Field.Root	n/a one combobox has one disabled state
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > Field	should receive name prop from Field.Root	n/a HTML forms and Field: submission, hidden inputs, dirty and touched
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > Field	Field.Label links to Combobox.Trigger when input is inside popup and trigger has an explicit id	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
-BU	ComboboxRoot.test.tsx	<Combobox.Root /> > Field	does not apply validation ARIA attributes to input inside popup	open feature: required and invalid
+BU	ComboboxRoot.test.tsx	<Combobox.Root /> > Field	does not apply validation ARIA attributes to input inside popup	n/a HTML forms: the app checks the value and passes `invalid`
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > Field	Combobox.Label links to Combobox.Trigger when input is inside popup and trigger has an explicit id	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > Field	Combobox.Label focuses trigger without opening when input is inside popup	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > Field	[data-touched]	n/a items are keys with labels: no object values, comparers or label callbacks
@@ -624,14 +624,14 @@ BU	ComboboxRoot.test.tsx	<Combobox.Root /> > Field > [data-focused] without a bl
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > Field > [data-focused] without a blur event	is removed when the focused trigger becomes disabled	n/a items are keys with labels: no object values, comparers or label callbacks
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > Field > [data-focused] without a blur event	is removed when the focused trigger unmounts	n/a items are keys with labels: no object values, comparers or label callbacks
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > Field	does not mark as touched when focus moves into the popup	n/a items are keys with labels: no object values, comparers or label callbacks
-BU	ComboboxRoot.test.tsx	<Combobox.Root /> > Field	validates when the popup is blurred	open feature: required and invalid
-BU	ComboboxRoot.test.tsx	<Combobox.Root /> > Field	[data-invalid]	open feature: required and invalid
+BU	ComboboxRoot.test.tsx	<Combobox.Root /> > Field	validates when the popup is blurred	n/a HTML forms: the app checks the value and passes `invalid`
+BU	ComboboxRoot.test.tsx	<Combobox.Root /> > Field	[data-invalid]	n/a HTML forms: the app checks the value and passes `invalid`
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > Field	[data-valid]	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
-BU	ComboboxRoot.test.tsx	<Combobox.Root /> > Field	prop: validate	open feature: required and invalid
+BU	ComboboxRoot.test.tsx	<Combobox.Root /> > Field	prop: validate	n/a HTML forms: the app checks the value and passes `invalid`
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > Field	passes raw value to validate when itemToStringValue is provided	n/a items are keys with labels: no object values, comparers or label callbacks
-BU	ComboboxRoot.test.tsx	<Combobox.Root /> > Field	prop: validationMode=onSubmit	open feature: required and invalid
-BU	ComboboxRoot.test.tsx	<Combobox.Root /> > Field	prop: validationMode=onChange	open feature: required and invalid
-BU	ComboboxRoot.test.tsx	<Combobox.Root /> > Field	prop: validationMode=onBlur	open feature: required and invalid
+BU	ComboboxRoot.test.tsx	<Combobox.Root /> > Field	prop: validationMode=onSubmit	n/a HTML forms: the app checks the value and passes `invalid`
+BU	ComboboxRoot.test.tsx	<Combobox.Root /> > Field	prop: validationMode=onChange	n/a HTML forms: the app checks the value and passes `invalid`
+BU	ComboboxRoot.test.tsx	<Combobox.Root /> > Field	prop: validationMode=onBlur	n/a HTML forms: the app checks the value and passes `invalid`
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > Field	Field.Label	test exposes_a_named_collapsed_editable_combobox
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > Field	Combobox.Label does not label Combobox.Input and warns when input is the form control	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > Field	does not set fallback aria-labelledby when no label is rendered	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
@@ -669,7 +669,7 @@ BU	ComboboxRoot.test.tsx	<Combobox.Root /> > coverage edge cases	ignores scalar 
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > coverage edge cases	ignores unmatched browser autofill in single mode	n/a browser autofill
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > coverage edge cases	does not request form submission when no form owns the autocomplete	n/a browser autofill
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > coverage edge cases	does not request form submission when requestSubmit is unavailable	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
-BU	ComboboxRoot.test.tsx	<Combobox.Root /> > coverage edge cases	validates the autocomplete input when focus leaves its popup	open feature: required and invalid
+BU	ComboboxRoot.test.tsx	<Combobox.Root /> > coverage edge cases	validates the autocomplete input when focus leaves its popup	n/a HTML forms: the app checks the value and passes `invalid`
 BU	ComboboxRoot.test.tsx	<Combobox.Root /> > within Composite	should navigate between combobox and composite items	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
 BU	ComboboxRootContext.test.tsx	ComboboxRootContext	$name throws when its provider is missing	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
 BU	index.test.ts	Combobox root utilities > getComboboxPopupId	derives an id only when the root has an id	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
@@ -694,14 +694,14 @@ BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > prop: disabled	should inherit
 BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > prop: disabled	should not open popup when disabled	test disabled_combobox_is_skipped_and_ignores_assistive_actions
 BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > prop: disabled	ignores native keydown events on a disabled non-native trigger	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
 BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > prop: disabled	should prioritize local disabled over root disabled	n/a one combobox has one disabled state
-BU	ComboboxTrigger.test.tsx	<Combobox.Trigger />	validates the $name value when blurred	open feature: required and invalid
+BU	ComboboxTrigger.test.tsx	<Combobox.Trigger />	validates the $name value when blurred	n/a HTML forms: the app checks the value and passes `invalid`
 BU	ComboboxTrigger.test.tsx	<Combobox.Trigger />	ignores a pending mouseup after the trigger unmounts	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
 BU	ComboboxTrigger.test.tsx	<Combobox.Trigger />	does not select when closed typeahead matches a sparse label without a value	open feature: the input inside the popup (a Select with search)
-BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > prop: readOnly	applies the data-readonly style hook only when readOnly	open feature: read-only
-BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > prop: readOnly	opens the popup when readOnly	open feature: read-only
-BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > prop: readOnly	opens on $name when readOnly	open feature: read-only
-BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > prop: readOnly	does not commit a value with typeahead on a closed trigger	open feature: read-only
-BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > prop: readOnly	should not toggle when readOnly=false (control)	open feature: read-only
+BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > prop: readOnly	applies the data-readonly style hook only when readOnly	test base_ui_read_only_opens_and_changes_nothing
+BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > prop: readOnly	opens the popup when readOnly	test base_ui_read_only_opens_and_changes_nothing
+BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > prop: readOnly	opens on $name when readOnly	test base_ui_read_only_opens_and_changes_nothing
+BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > prop: readOnly	does not commit a value with typeahead on a closed trigger	test base_ui_read_only_opens_and_changes_nothing
+BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > prop: readOnly	should not toggle when readOnly=false (control)	test base_ui_read_only_opens_and_changes_nothing
 BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > interaction behavior	should toggle popup when enabled	test trigger_opens_the_full_list_and_focuses_the_input
 BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > interaction behavior	closes a popup opened with an arrow key	test react_aria_the_button_closes_and_opens_again
 BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > interaction behavior	should call onOpenChange when toggling	test react_aria_the_button_closes_and_opens_again
@@ -718,9 +718,9 @@ BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > cancel-open	closes the popup 
 BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > cancel-open	keeps the popup open when mouseup remains near the trigger bounds	open press on the button, drag to an option and release
 BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > cancel-open	closes the popup when the release is more than 5px outside the trigger bounds	open press on the button, drag to an option and release
 BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > aria attributes	sets aria-required attribute when required (input inside popup)	open feature: the input inside the popup (a Select with search)
-BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > aria attributes	does not set aria-required attribute when the input is outside the popup	open feature: required and invalid
-BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > aria attributes	sets aria-readonly attribute when readOnly (input inside popup)	open feature: read-only
-BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > aria attributes	does not set aria-readonly attribute when the input is outside the popup	open feature: read-only
+BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > aria attributes	does not set aria-required attribute when the input is outside the popup	test base_ui_states_are_said
+BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > aria attributes	sets aria-readonly attribute when readOnly (input inside popup)	test base_ui_read_only_opens_and_changes_nothing
+BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > aria attributes	does not set aria-readonly attribute when the input is outside the popup	test base_ui_read_only_opens_and_changes_nothing
 BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > aria attributes	sets all aria attributes on the input when closed	test exposes_a_named_collapsed_editable_combobox
 BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > aria attributes	sets all aria attributes on the trigger when open	test trigger_opens_the_full_list_and_focuses_the_input
 BU	ComboboxTrigger.test.tsx	<Combobox.Trigger /> > typeahead	selects item when typing on focused trigger (input inside popup)	open feature: the input inside the popup (a Select with search)
@@ -788,16 +788,16 @@ RAC	ComboBox.test.js	ComboBox	should support selecting an option via keyboard	te
 RAC	ComboBox.test.js	ComboBox	should not fire extra onSelectionChange calls after focus moves away in fully controlled mode via %s	open changes reported while the app owns the value
 RAC	ComboBox.test.js	ComboBox	should support form reset	n/a DOM or React: slots, refs, SSR, contexts, forms, data attributes
 RAC	ComboBox.test.js	ComboBox	should render data- attributes on outer element	n/a DOM or React: slots, refs, SSR, contexts, forms, data attributes
-RAC	ComboBox.test.js	ComboBox	should support validation errors	open feature: required and invalid
+RAC	ComboBox.test.js	ComboBox	should support validation errors	n/a HTML forms: the app checks the value and passes `invalid`
 RAC	ComboBox.test.js	ComboBox	should close on scroll	differs follows its field, closes when that is out of view: react_aria_it_does_not_stay_without_its_field
 RAC	ComboBox.test.js	ComboBox	should not close on input scrolling for cursor placement	open long text in the input scrolls without closing the list
-RAC	ComboBox.test.js	ComboBox	should not open the menu when isReadOnly	open feature: read-only
+RAC	ComboBox.test.js	ComboBox	should not open the menu when isReadOnly	differs a read-only list still opens (Base UI): base_ui_read_only_opens_and_changes_nothing
 RAC	ComboBox.test.js	ComboBox	should scroll the first enabled option into view when opened with the keyboard	test opening_highlights_the_selected_option
-RAC	ComboBox.test.js	ComboBox	should not fire change events on blur when isReadOnly	open feature: read-only
+RAC	ComboBox.test.js	ComboBox	should not fire change events on blur when isReadOnly	test base_ui_read_only_opens_and_changes_nothing
 RAC	ComboBox.test.js	ComboBox	should support virtualizer	test base_ui_keys_and_clicks_choose_the_right_option_of_a_filtered_long_list
 RAC	ComboBox.test.js	ComboBox	should clear contexts inside popover	n/a DOM or React: slots, refs, SSR, contexts, forms, data attributes
 RAC	ComboBox.test.js	ComboBox	should support form prop	n/a DOM or React: slots, refs, SSR, contexts, forms, data attributes
-RAC	ComboBox.test.js	ComboBox	should render empty state even when there is a loader provided and allowsEmptyCollection is true	open feature: a loading state
+RAC	ComboBox.test.js	ComboBox	should render empty state even when there is a loader provided and allowsEmptyCollection is true	test react_aria_loading_is_said_and_shown_until_the_options_are_there
 RAC	ComboBox.test.js	ComboBox	should support onAction with %s	open an option that acts instead of being chosen
 RAC	ComboBox.test.js	ComboBox	should not close the combobox when clicking on a section header	test react_aria_a_press_on_a_heading_keeps_it_open_and_chooses_nothing
 RAC	ComboBox.test.js	ComboBox	should support multiple selection	test react_aria_multiple_selection_toggles_and_stays_open
@@ -812,10 +812,10 @@ RAC	ComboBox.test.js	ComboBox	should not select a focused option when Tab closes
 RAC	ComboBox.test.js	ComboBox	should preserve multi-select value and custom input when Tab closes on a focused option	test react_aria_custom_text_stays_beside_the_choice
 RAC	ComboBox.test.js	ComboBox	should allow the user to deselect items with keyboard when multiselect (uncontrolled)	test react_aria_multiple_selection_toggles_and_stays_open
 RAC	ComboBox.test.js	ComboBox	should allow the user to deselect items with keyboard when multiselect (controlled)	test react_aria_multiple_selection_toggles_and_stays_open
-RAC	ComboBox.test.js	ComboBox	should support isRequired with multiple selection	open feature: required and invalid
+RAC	ComboBox.test.js	ComboBox	should support isRequired with multiple selection	n/a HTML forms: the app checks the value and passes `invalid`
 RAC	ComboBox.test.js	ComboBox	should not close the combobox when clicking on the input	test react_aria_a_press_on_the_input_keeps_it_open
 RAC	ComboBox.test.js	ComboBox	should close the combobox when clicking on the button, and it should reopen if clicked again	test react_aria_the_button_closes_and_opens_again
-RAC	ComboBox.test.js	ComboBox	should support read-only state	open feature: read-only
+RAC	ComboBox.test.js	ComboBox	should support read-only state	differs a read-only list still opens (Base UI): base_ui_read_only_opens_and_changes_nothing
 RAC	ComboBox.test.js	ComboBox	should re-open the menu when controlled items go from empty to non-empty controlled items	test react_aria_results_that_arrive_later_open_the_list
 RAC	ComboBox.test.js	ComboBox	should re-open the menu with useAsyncList after an empty async result then backspace	test react_aria_results_that_arrive_later_open_the_list
 RAC	ComboBox.test.js	ComboBox	should re-open the menu when using Collection pattern (items on ListBox, not ComboBox)	test react_aria_results_that_arrive_later_open_the_list
@@ -855,13 +855,13 @@ RSt	useComboBoxState.test.js	useComboBoxState tests > controlled items (async lo
 RSt	useComboBoxState.test.js	useComboBoxState tests > controlled items (async loading)	should open the menu when initially-empty controlled items load after typing	test react_aria_results_that_arrive_later_open_the_list
 RSt	useComboBoxState.test.js	useComboBoxState tests > controlled items (async loading)	should not open the menu if blurred before initially-empty async items load	test react_aria_results_after_escape_or_leaving_do_not_open_it
 S	Combobox.browser.test.tsx		selects an option via $interactionType	test clicking_an_option_chooses_it_and_keeps_focus_in_the_input
-S	Combobox.test.tsx	Combobox	should render the sentinel when the combobox is empty	open feature: a loading state
+S	Combobox.test.tsx	Combobox	should render the sentinel when the combobox is empty	open loading more at the end of the list
 S	Combobox.test.tsx	Combobox	should only call loadMore whenever intersection is detected	n/a DOM or React: slots, refs, SSR, contexts, forms, data attributes
 S	Combobox.test.tsx	Combobox	should omit the loader from the count of items	n/a DOM or React: slots, refs, SSR, contexts, forms, data attributes
-S	Combobox.test.tsx	Combobox	should properly calculate the expected row index values even when the content changes	open feature: a loading state
-S	Combobox.test.tsx	Combobox	should support contextual help	open help text or a prefix with the field
+S	Combobox.test.tsx	Combobox	should properly calculate the expected row index values even when the content changes	open row numbers while more options are loaded
+S	Combobox.test.tsx	Combobox	should support contextual help	test base_ui_states_are_said
 S	Combobox.test.tsx	Combobox	should close the combobox when clicking outside the combobox on a dialog backdrop	test clicking_outside_closes_and_restores_the_text
-S	Combobox.test.tsx	Combobox	should label the input with the prefix	open help text or a prefix with the field
+S	Combobox.test.tsx	Combobox	should label the input with the prefix	open a prefix with the field
 AK	combobox-store.test.ts		throws on cross-alias defaults with connected stores	n/a Ariakit stores, props and React identity
 AK	combobox-store.test.ts		supports input value aliases	n/a Ariakit stores, props and React identity
 AK	combobox-store.test.ts		syncs input value aliases with connected stores	n/a Ariakit stores, props and React identity
@@ -939,10 +939,10 @@ AKapp	test.ts		keeps a decorative default check when the custom icon is false	n/
 AKapp	test.ts		marks the select error with an icon that the description leaves out	n/a how it is painted: styled layer or app
 AKapp	test.ts		removes the select error icon with icon false	n/a how it is painted: styled layer or app
 AKapp	test.ts		removes the select error icon when the error text clears	n/a how it is painted: styled layer or app
-AKapp	test-mobile.ts		show/hide on tap	open feature: open on a click in the input
+AKapp	test-mobile.ts		show/hide on tap	test base_ui_a_click_in_the_input_opens_it_when_asked
 AKapp	test-mobile.ts		hide when tapping on item	test a_click_a_tap_and_a_screen_reader_toggle_and_focus_stays_in_the_input
 AKapp	test-mobile.ts		hide when tapping on item after clicking outside	test a_click_a_tap_and_a_screen_reader_toggle_and_focus_stays_in_the_input
-AKapp	test.ts		show on click	open feature: open on a click in the input
+AKapp	test.ts		show on click	test base_ui_a_click_in_the_input_opens_it_when_asked
 AKapp	test.ts		label click	n/a labels are drawn by the app; the name is on the input
 AKapp	test.ts		show on arrow down key	test arrow_down_opens_full_list_and_highlights_first
 AKapp	test.ts		show on arrow up key	test arrow_up_opens_and_highlights_last
@@ -975,21 +975,21 @@ AKapp	test.ts		never paints the filtered list with the previously active item	te
 AKapp	test.ts		never paints the filtered virtualized list with the previously active item	test base_ui_the_highlight_follows_its_option_when_the_matches_are_reordered
 AKapp	test.ts		combobox show/hide animation	n/a the list is not drawn while it closes
 AKapp	test.ts		not call the onFocus callback on every key pressed	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
-AKapp	test.ts		clear input with mouse	open feature: a clear button
-AKapp	test.ts		clear input with mouse after typing	open feature: a clear button
-AKapp	test.ts		clear input with keyboard (tab + enter)	open feature: a clear button
-AKapp	test.ts		clear input with keyboard (tab + space)	open feature: a clear button
-AKapp	test.ts		clear input with keyboard after typing	open feature: a clear button
-AKapp	test.ts		clear the active option when the input is cleared	open feature: a clear button
+AKapp	test.ts		clear input with mouse	test base_ui_the_clear_button_empties_it_and_focuses_the_input
+AKapp	test.ts		clear input with mouse after typing	test base_ui_the_clear_button_empties_it_and_focuses_the_input
+AKapp	test.ts		clear input with keyboard (tab + enter)	n/a no Tab stop, so no way to it by keyboard; deleting the text does the same
+AKapp	test.ts		clear input with keyboard (tab + space)	n/a no Tab stop, so no way to it by keyboard; deleting the text does the same
+AKapp	test.ts		clear input with keyboard after typing	n/a no Tab stop, so no way to it by keyboard; deleting the text does the same
+AKapp	test.ts		clear the active option when the input is cleared	test base_ui_clearing_keeps_an_open_list_and_shows_all_of_it
 AKapp	test.ts		composition text	test enter_that_confirms_an_ime_composition_does_not_choose_an_option
 AKapp	test.ts		show and hide popup with disclosure button	test trigger_opens_the_full_list_and_focuses_the_input
-AKapp	test.ts		show and hide popup with combobox	open feature: open on a click in the input
+AKapp	test.ts		show and hide popup with combobox	test base_ui_a_click_in_the_input_opens_it_when_asked
 AKapp	test.ts		keep focus on combobox if disclosure button pressed	test trigger_opens_the_full_list_and_focuses_the_input
 AKapp	browser.test.ts		honors prevented mousedown on disclosure	n/a Ariakit stores, props and React identity
 AKapp	test.ts		show entire list	test trigger_opens_the_full_list_and_focuses_the_input
 AKapp	test.ts		filter list	test typing_opens_a_filtered_listbox
 AKapp	test.ts		no result	test base_ui_the_text_for_no_match_shows_only_without_one
-AKapp	test.ts		show/hide popover with click	open feature: open on a click in the input
+AKapp	test.ts		show/hide popover with click	test base_ui_a_click_in_the_input_opens_it_when_asked
 AKapp	test.ts		show/hide popover with keyboard	test arrow_down_opens_full_list_and_highlights_first
 AKapp	test.ts		hover over items	test ariakit_hovering_highlights_without_scrolling_and_the_highlight_stays_when_the_pointer_leaves
 AKapp	test.ts		filter items	test typing_opens_a_filtered_listbox
@@ -1057,10 +1057,10 @@ AKapp	test.ts		popover sharing an element with a list keeps the popup role	n/a A
 AKapp	test.ts		nested list owns the popup role on a shared element	n/a Ariakit stores, props and React identity
 AKapp	test.ts		portaled list for the same store does not take the popup role	n/a Ariakit stores, props and React identity
 AKapp	browser.test.ts		moves focus from the list to the combobox past a named activeElement form	n/a Ariakit stores, props and React identity
-AKapp	test.ts		popover is not shown on click when combobox is pristine	open feature: open on a click in the input
+AKapp	test.ts		popover is not shown on click when combobox is pristine	n/a the app decides with `open_on_click`
 AKapp	test.ts		popover is not shown on arrow down key when combobox is pristine	test arrow_down_opens_full_list_and_highlights_first
 AKapp	test.ts		show popover after typing	test typing_opens_a_filtered_listbox
-AKapp	test.ts		popover is shown on click when combobox is dirty	open feature: open on a click in the input
+AKapp	test.ts		popover is shown on click when combobox is dirty	n/a the app decides with `open_on_click`
 AKapp	test.ts		popover is shown on arrow down key when combobox is dirty	test arrow_down_opens_full_list_and_highlights_first
 AKapp	browser.test.ts		scroll offscreen item into view after selecting it	test keyboard_highlight_is_scrolled_into_view
 AKapp	browser.test.ts		scroll after hovering over an item	test ariakit_hovering_highlights_without_scrolling_and_the_highlight_stays_when_the_pointer_leaves
@@ -1483,13 +1483,13 @@ ZagE	combobox.e2e.ts		[keyboard / arrowdown / loop]	test arrows_wrap_when_asked
 ZagE	combobox.e2e.ts		[keyboard / arrowdown / no-loop]	test arrows_stop_at_the_ends_by_default
 ZagE	combobox.e2e.ts		[keyboard / arrowup / loop]	test arrows_wrap_when_asked
 ZagE	combobox.e2e.ts		[keyboard / arrowup / no-loop]	test arrows_stop_at_the_ends_by_default
-ZagE	combobox.e2e.ts		[pointer / open-on-click]	open feature: open on a click in the input
+ZagE	combobox.e2e.ts		[pointer / open-on-click]	test base_ui_a_click_in_the_input_opens_it_when_asked
 ZagE	combobox.e2e.ts		selects value on click	test clicking_an_option_chooses_it_and_keeps_focus_in_the_input
-ZagE	combobox.e2e.ts		can clear value	open feature: a clear button
+ZagE	combobox.e2e.ts		can clear value	test base_ui_the_clear_button_empties_it_and_focuses_the_input
 ZagE	combobox.e2e.ts		should scroll selected option into view	test react_aria_it_opens_on_the_first_chosen_option
 ZagE	combobox.e2e.ts		[selection=clear] should clear input value	open the input empties after a choice (single)
 ZagE	combobox.e2e.ts		[callback] onValueChange should include selected item in items	n/a zag callback detail: whole items instead of keys
-ZagE	combobox.e2e.ts		[callback] onValueChange items should be empty after clearing	open feature: a clear button
+ZagE	combobox.e2e.ts		[callback] onValueChange items should be empty after clearing	test base_ui_the_clear_button_empties_it_and_focuses_the_input
 ZagE	combobox.e2e.ts		[callback] onValueChange items should track latest selected item	n/a zag callback detail: whole items instead of keys
 ZagE	combobox.e2e.ts		[no value] enter behavior for custom values	test custom_values_survive_blur_when_allowed
 ZagE	combobox.e2e.ts		[value] enter reverts the value	test ariakit_enter_without_a_highlight_closes_and_chooses_nothing
@@ -1498,7 +1498,7 @@ ZagE	combobox.e2e.ts		[composition] external value change should keep item selec
 ZagE	combobox.e2e.ts		[composition] async list should filter server results as user types	test react_aria_results_that_arrive_later_open_the_list
 ZagE	combobox.e2e.ts		[composition] async list should select fetched item	test react_aria_results_that_arrive_later_open_the_list
 ZagE	combobox.e2e.ts		[a11y] should announce the result count after typing	test option_count_is_announced_on_open_and_when_it_changes
-ZagE	combobox.e2e.ts		[a11y] should mark the listbox busy and not announce no results while loading	open feature: a loading state
+ZagE	combobox.e2e.ts		[a11y] should mark the listbox busy and not announce no results while loading	test react_aria_loading_is_said_and_shown_until_the_options_are_there
 ZagE	combobox.e2e.ts		combobox / autocomplete	n/a DOM or React: slots, refs, SSR, contexts, forms, data attributes
 ZagE	combobox.e2e.ts		[keyboard] should autocomplete	test base_ui_inline_the_text_follows_the_keyboard_and_filtering_the_typed_text
 ZagE	combobox.e2e.ts		[keyboard / loop] should loop through the options and previous input value	open arrows loop through the typed text (inline)

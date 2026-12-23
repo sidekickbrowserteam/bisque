@@ -1739,6 +1739,19 @@ impl Gallery {
                     log.push(format!("Note: {note}"));
                 }
             });
+            card(ui, "Clear button, opens on a click", "The cross empties it. A value is required: empty, it is marked invalid.", |ui| {
+                let missing = self.city.is_none();
+                let combo = Combobox::new("Home city", &cities, &mut self.city).placeholder("Pick a city").clearable(true).open_on_click(true);
+                let about = if missing { "Pick a city" } else { "" };
+                combo.required(true).invalid(missing).description(about).show(ui, &mut Wireframe);
+            });
+            card(ui, "Read-only", "Opens, but nothing can be chosen.", |ui| {
+                Combobox::new("Read-only city", &cities, &mut self.fixed).read_only(true).show(ui, &mut Wireframe);
+            });
+            card(ui, "Loading", "", |ui| {
+                let none: [Item<u32>; 0] = [];
+                Combobox::new("Loading", &none, &mut None).loading(true).show(ui, &mut Wireframe);
+            });
             card(ui, "Disabled", "", |ui| {
                 Combobox::new("Locked", &cities, &mut self.fixed).disabled(true).show(ui, &mut Wireframe);
             });

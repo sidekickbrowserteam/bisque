@@ -50,6 +50,8 @@ pub enum OpenReason {
     Arrow,
     /// The trigger button.
     Trigger,
+    /// A press on the input.
+    Input,
     /// An assistive technology's Expand action.
     Assistive,
 }
@@ -63,7 +65,7 @@ pub enum SelectReason {
     Option(PointerType),
     /// Tab on the highlighted option.
     Tab,
-    /// The input was emptied.
+    /// The input was emptied, or its clear button was pressed.
     Cleared,
     /// Its chip was removed, or Backspace in the empty input took the last one.
     Removed,
@@ -103,6 +105,10 @@ pub enum Event<K> {
     Key(Key),
     /// The trigger (the button next to the input) was pressed.
     TriggerPressed,
+    /// The input was pressed, and presses open the list.
+    InputPressed,
+    /// The button that empties the combobox was pressed.
+    ClearPressed,
     /// An option was pressed.
     OptionPressed(K, PointerType),
     /// The pointer moved onto an option.
@@ -124,6 +130,8 @@ pub enum Effect<K> {
     Select(Change<Option<K>, SelectReason>),
     /// Multiple selection: ask the caller to choose this option, or to drop it if it is chosen.
     Toggle(Change<K, SelectReason>),
+    /// Multiple selection: ask the caller to choose nothing.
+    Clear,
     /// Put keyboard focus (back) in the input.
     FocusInput,
     /// Scroll the list so this option is visible.
@@ -147,6 +155,10 @@ pub struct Props<'a, K> {
     /// The text is the value and the options only suggest one. `selected` and `multiple` must be
     /// `None`; read the value with [`Combobox::value`].
     pub free_text: bool,
+    /// The list can be opened and looked through, but nothing can be chosen or typed.
+    pub read_only: bool,
+    /// More options are on their way.
+    pub loading: bool,
     /// Free text: moving the highlight by keyboard shows its label in the input.
     pub inline: bool,
     /// Highlight the first match while typing, so Enter picks it.
@@ -170,6 +182,8 @@ impl<'a, K> Props<'a, K> {
             multiple: None,
             allow_custom_value: false,
             free_text: false,
+            read_only: false,
+            loading: false,
             inline: false,
             auto_highlight: false,
             wrap: Wrap::Stop,
@@ -189,14 +203,15 @@ pub struct Combobox<K> {
     filtering: bool,
     /// A caret key dropped the highlight: no automatic one until the text changes.
     caret_moved: bool,
-    /// Free text (from the props): an empty list doesn't show.
+    /// Free text (from the props): an empty list doesn't show, unless it is being loaded.
     free_text: bool,
+    loading: bool,
     /// What the user typed, while `text` shows a completion.
     typed: Option<String>,
     visible: Vec<usize>,
     /// The selection seen last frame; `None` until the first sync.
     last_selected: Option<Option<K>>,
-    announced_count: Option<usize>,
+    announced: Option<Message>,
 }
 
 impl<K> Default for Combobox<K> {
@@ -208,10 +223,11 @@ impl<K> Default for Combobox<K> {
             filtering: false,
             caret_moved: false,
             free_text: false,
+            loading: false,
             typed: None,
             visible: Vec::new(),
             last_selected: None,
-            announced_count: None,
+            announced: None,
         }
     }
 }
@@ -224,7 +240,7 @@ impl<K: Clone + PartialEq> Combobox<K> {
 
     /// Why the list is open.
     pub fn open_reason(&self) -> Option<OpenReason> {
-        self.open.filter(|_| !self.free_text || !self.visible.is_empty())
+        self.open.filter(|_| !self.free_text || self.loading || !self.visible.is_empty())
     }
 
     /// Free text: the value, which is the text without a completion that isn't accepted yet.
@@ -277,6 +293,7 @@ impl<K: Clone + PartialEq> Combobox<K> {
     /// events, and again after the caller has applied [`Effect::Select`].
     pub fn sync(&mut self, props: &Props<'_, K>, out: &mut Vec<Effect<K>>) {
         self.free_text = props.free_text;
+        self.loading = props.loading;
         let selected = props.selected.cloned();
         if !props.free_text && self.last_selected.as_ref() != Some(&selected) {
             // The selection changed (by us or by the caller): show its text.
@@ -306,13 +323,18 @@ impl<K: Clone + PartialEq> Combobox<K> {
         }
 
         if self.is_open() {
-            let n = self.visible.len();
-            if self.announced_count != Some(n) {
-                self.announced_count = Some(n);
-                out.push(Effect::Announce(Message::OptionCount(n)));
+            // While loading, the count isn't the answer yet.
+            let say = match self.visible.len() {
+                0 if props.loading => Some(Message::Loading),
+                _ if props.loading => None,
+                n => Some(Message::OptionCount(n)),
+            };
+            if say.is_some() && self.announced != say {
+                self.announced.clone_from(&say);
+                out.extend(say.map(Effect::Announce));
             }
         } else {
-            self.announced_count = None;
+            self.announced = None;
         }
     }
 
@@ -389,7 +411,7 @@ impl<K: Clone + PartialEq> Combobox<K> {
                 self.revert(props);
             }
             Event::Key(Key::Tab) => {
-                let chooses = self.is_open() && props.multiple.is_none() && !props.free_text;
+                let chooses = self.is_open() && props.multiple.is_none() && !props.free_text && !props.read_only;
                 if let Some(key) = self.highlighted.clone().filter(|_| chooses) {
                     self.choose(props, key, SelectReason::Tab, out);
                 } else if self.open.is_some() {
@@ -408,6 +430,30 @@ impl<K: Clone + PartialEq> Combobox<K> {
                     self.open_list(props, OpenReason::Trigger);
                     let at_selected = self.chosen_position(props);
                     self.highlight(props, at_selected, out);
+                }
+                out.push(Effect::FocusInput);
+            }
+            Event::InputPressed => {
+                if !self.is_open() {
+                    self.open_list(props, OpenReason::Input);
+                    let at_selected = self.chosen_position(props);
+                    self.highlight(props, at_selected, out);
+                }
+            }
+            Event::ClearPressed => {
+                if !props.read_only {
+                    self.typed = None;
+                    self.text.clear();
+                    self.filtering = false;
+                    self.highlighted = None;
+                    if props.multiple.is_some() {
+                        out.push(Effect::Clear);
+                    } else if props.selected.is_some() {
+                        out.push(Effect::Select(Change::new(None, SelectReason::Cleared)));
+                    } else if props.free_text {
+                        // As when the text is deleted.
+                        self.close();
+                    }
                 }
                 out.push(Effect::FocusInput);
             }
@@ -433,7 +479,7 @@ impl<K: Clone + PartialEq> Combobox<K> {
                 self.commit(props);
             }
         }
-        if moves && props.inline {
+        if moves && props.inline && !props.read_only {
             self.complete(props);
         }
         self.refilter(props);
@@ -525,6 +571,9 @@ impl<K: Clone + PartialEq> Combobox<K> {
     }
 
     fn choose(&mut self, props: &Props<'_, K>, key: K, reason: SelectReason, out: &mut Vec<Effect<K>>) {
+        if props.read_only {
+            return;
+        }
         if props.multiple.is_some() {
             out.push(Effect::Toggle(Change::new(key.clone(), reason)));
             self.highlighted = Some(key.clone());

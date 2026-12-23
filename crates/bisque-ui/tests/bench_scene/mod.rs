@@ -63,7 +63,7 @@ pub enum Room {
     Cell,
 }
 
-pub const ALL: [&str; 31] = [
+pub const ALL: [&str; 32] = [
     "button",
     "toggle",
     "link",
@@ -89,6 +89,7 @@ pub const ALL: [&str; 31] = [
     "select",
     "combobox",
     "combobox several",
+    "combobox clearable",
     "chips",
     "autocomplete",
     "tags",
@@ -201,6 +202,10 @@ pub fn draw(ui: &mut egui::Ui, v: &mut V) {
         )),
         "combobox" => drop(Combobox::new("Combo", lots.items(), &mut v.one).show(ui, &mut Wireframe)),
         "combobox several" => drop(Combobox::multiple("Combo", &lots, &mut v.many).show(ui, &mut Wireframe)),
+        "combobox clearable" => {
+            let combo = Combobox::new("Combo", lots.items(), &mut v.one).clearable(true).invalid(v.on).required(true).open_on_click(true);
+            drop(combo.show(ui, &mut Wireframe));
+        }
         "chips" => drop(Combobox::multiple("Combo", &lots, &mut v.many).chips(|ui, i, _| f(ui, &i.label)).show(ui, &mut Wireframe)),
         "autocomplete" => drop(Autocomplete::new("Auto", lots.items(), &mut v.text).show(ui, &mut Wireframe)),
         "tags" | "tags selectable" => {

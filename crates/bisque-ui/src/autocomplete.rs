@@ -90,6 +90,50 @@ where
         self
     }
 
+    /// The value can't be changed. The list still opens, to look through it (Base UI).
+    pub fn read_only(mut self, read_only: bool) -> Self {
+        self.combobox.read_only = read_only;
+        self
+    }
+
+    /// A value is required (announced).
+    pub fn required(mut self, required: bool) -> Self {
+        self.combobox.required = required;
+        self
+    }
+
+    /// The current value is invalid (announced). Say what is wrong in the description.
+    pub fn invalid(mut self, invalid: bool) -> Self {
+        self.combobox.invalid = invalid;
+        self
+    }
+
+    /// Help or an error text for screen readers. Show it near the input yourself.
+    pub fn description(mut self, text: impl Into<String>) -> Self {
+        self.combobox.description = text.into();
+        self
+    }
+
+    /// The options are still being loaded: an empty list says so instead of "No results.".
+    pub fn loading(mut self, loading: bool) -> Self {
+        self.combobox.loading = loading;
+        self
+    }
+
+    /// Show a button that empties it, while there is something to empty. Its room is kept free
+    /// when there isn't.
+    pub fn clearable(mut self, clearable: bool) -> Self {
+        self.combobox.clearable = clearable;
+        self
+    }
+
+    /// Open the list with a click in the input too, as Base UI does (default: only by typing, the
+    /// arrow keys and the button, as React Aria does).
+    pub fn open_on_click(mut self, open: bool) -> Self {
+        self.combobox.open_on_click = open;
+        self
+    }
+
     /// A stable identity; see [`Combobox::id_salt`].
     pub fn id_salt(mut self, salt: impl Hash + std::fmt::Debug) -> Self {
         self.combobox = self.combobox.id_salt(salt);

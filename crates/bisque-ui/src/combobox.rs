@@ -45,6 +45,21 @@ pub struct InputState {
     pub hovered: bool,
     /// It can't be used.
     pub disabled: bool,
+    /// Its value can't be changed.
+    pub read_only: bool,
+    /// Its value is invalid.
+    pub invalid: bool,
+}
+
+/// The button that empties the combobox, for painting.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct ClearState {
+    /// The pointer is over it.
+    pub hovered: bool,
+    /// It is being pressed.
+    pub pressed: bool,
+    /// It can't be used.
+    pub disabled: bool,
 }
 
 /// The trigger (the button that opens the list), for painting.
@@ -85,6 +100,10 @@ pub trait ComboboxLook<K> {
     fn trigger_width(&self, ui: &Ui) -> f32 {
         ui.spacing().interact_size.y + 6.0
     }
+    /// Width of the button that empties it, next to the trigger ([`Combobox::clearable`]).
+    fn clear_width(&self, ui: &Ui) -> f32 {
+        ui.spacing().interact_size.y + 2.0
+    }
     /// Space between the input's edge and its text.
     fn text_margin(&self) -> Vec2 {
         Vec2::new(6.0, 3.0)
@@ -101,6 +120,14 @@ pub trait ComboboxLook<K> {
     fn input(&mut self, ui: &Ui, rect: Rect, state: &InputState);
     /// Paint the trigger.
     fn trigger(&mut self, ui: &Ui, rect: Rect, state: &TriggerState);
+    /// Paint the button that empties it (default: a cross).
+    fn clear(&mut self, ui: &Ui, rect: Rect, state: &ClearState) {
+        let v = ui.visuals();
+        let color = if state.hovered && !state.disabled { v.strong_text_color() } else { v.weak_text_color() };
+        let cross = Rect::from_center_size(rect.center(), Vec2::splat(7.0));
+        ui.painter().line_segment([cross.left_top(), cross.right_bottom()], (1.5, color));
+        ui.painter().line_segment([cross.right_top(), cross.left_bottom()], (1.5, color));
+    }
     /// Paint the popup's background.
     fn popup(&mut self, ui: &Ui, rect: Rect);
     /// Paint one option.
@@ -115,7 +142,8 @@ pub trait ComboboxLook<K> {
         };
         ui.painter().text(egui::pos2(x, rect.bottom() - 3.0), align, title, egui::TextStyle::Small.resolve(ui.style()), ui.visuals().weak_text_color());
     }
-    /// Paint what shows when nothing matches; `text` is the locale's "No results." string.
+    /// Paint what shows when nothing matches; `text` is the locale's "No results." string, or
+    /// "Loading…" while the options are being loaded.
     fn empty(&mut self, ui: &Ui, rect: Rect, text: &str);
 }
 
@@ -128,6 +156,8 @@ pub struct ComboboxOutput<K> {
     /// Multiple selection: the option that was chosen or dropped this frame (your selection already
     /// says which), and why.
     pub toggled: Option<Change<K, SelectReason>>,
+    /// Multiple selection: the clear button dropped every option this frame.
+    pub cleared: bool,
     /// The list is open.
     pub open: bool,
 }
@@ -219,6 +249,13 @@ pub struct Combobox<'a, K: Eq + Hash> {
     auto_highlight: bool,
     wrap: Wrap,
     disabled: bool,
+    pub(crate) read_only: bool,
+    pub(crate) required: bool,
+    pub(crate) invalid: bool,
+    pub(crate) loading: bool,
+    pub(crate) clearable: bool,
+    pub(crate) open_on_click: bool,
+    pub(crate) description: String,
     filter: Option<Filter<'a>>,
     id_salt: Option<Id>,
     chips: Option<Chips<'a, K>>,
@@ -257,6 +294,13 @@ where
             auto_highlight: false,
             wrap: Wrap::Stop,
             disabled: false,
+            read_only: false,
+            required: false,
+            invalid: false,
+            loading: false,
+            clearable: false,
+            open_on_click: false,
+            description: String::new(),
             filter: None,
             id_salt: None,
             chips: None,
@@ -290,6 +334,50 @@ where
     /// Disable it.
     pub fn disabled(mut self, disabled: bool) -> Self {
         self.disabled = disabled;
+        self
+    }
+
+    /// The value can't be changed. The list still opens, to look through it (Base UI).
+    pub fn read_only(mut self, read_only: bool) -> Self {
+        self.read_only = read_only;
+        self
+    }
+
+    /// A value is required (announced).
+    pub fn required(mut self, required: bool) -> Self {
+        self.required = required;
+        self
+    }
+
+    /// The current value is invalid (announced). Say what is wrong in the description.
+    pub fn invalid(mut self, invalid: bool) -> Self {
+        self.invalid = invalid;
+        self
+    }
+
+    /// Help or an error text for screen readers. Show it near the input yourself.
+    pub fn description(mut self, text: impl Into<String>) -> Self {
+        self.description = text.into();
+        self
+    }
+
+    /// The options are still being loaded: an empty list says so instead of "No results.".
+    pub fn loading(mut self, loading: bool) -> Self {
+        self.loading = loading;
+        self
+    }
+
+    /// Show a button that empties it, while there is something to empty. Its room is kept free
+    /// when there isn't.
+    pub fn clearable(mut self, clearable: bool) -> Self {
+        self.clearable = clearable;
+        self
+    }
+
+    /// Open the list with a click in the input too, as Base UI does (default: only by typing, the
+    /// arrow keys and the button, as React Aria does).
+    pub fn open_on_click(mut self, open: bool) -> Self {
+        self.open_on_click = open;
         self
     }
 
@@ -341,6 +429,7 @@ where
         let trigger_id = id.with("trigger");
         let memory_id = id.with("memory");
         let disabled = self.disabled || !ui.is_enabled();
+        let read_only = self.read_only;
 
         let mut m: machine::Combobox<K> = ctx.data(|d| d.get_temp(id)).unwrap_or_default();
         let mut mem: Memory = ctx.data(|d| d.get_temp(memory_id)).unwrap_or_default();
@@ -357,7 +446,7 @@ where
             let tags = Collection::new(chosen.keys_in_order(all, &MULTIPLE).filter_map(|k| all.item(k)).cloned().collect());
             if !tags.is_empty() {
                 let name = locale.text().chosen(&self.label).into_owned();
-                let group = TagGroup::new(name, &tags).removable(true).disabled(disabled).chips();
+                let group = TagGroup::new(name, &tags).removable(true).locked(read_only).disabled(disabled).chips();
                 // Its own id: the input's doesn't depend on whether there are chips.
                 let out = ui.scope_builder(UiBuilder::new().scope_id(id.with("chips")), |ui| group.run(ui, chip)).inner;
                 unchosen = out.0.removed;
@@ -390,6 +479,8 @@ where
             multiple: multiple.then_some(&is_chosen as &dyn Fn(&K) -> bool),
             allow_custom_value: self.allow_custom_value,
             free_text,
+            read_only,
+            loading: self.loading,
             inline: self.inline,
             auto_highlight: self.auto_highlight,
             wrap: self.wrap,
@@ -443,7 +534,7 @@ where
             // app's filter may use the context.
             let mut events = ui.input_mut(|i| std::mem::take(&mut i.events));
             // From the input to the chips: only from the start of its text, and before typing.
-            let mut at_start = !chips.keys.is_empty() && caret_at_start(&ctx, input_id);
+            let mut at_start = !read_only && !chips.keys.is_empty() && caret_at_start(&ctx, input_id);
             let mut empty = m.text.is_empty();
             let back = [Key::ArrowLeft, Key::ArrowRight][usize::from(locale.is_rtl())];
             let mut to_chips = false;
@@ -457,7 +548,7 @@ where
                         to_chips = true;
                         return false;
                     }
-                    if empty && *key == Key::Backspace && !modifiers.any() {
+                    if empty && !read_only && *key == Key::Backspace && !modifiers.any() {
                         if let Some(last) = chips.keys.pop() {
                             fx.push(Effect::Toggle(Change::new(last, SelectReason::Removed)));
                             return false;
@@ -521,12 +612,28 @@ where
             let (text, trigger) = rect.split_left_right_at_x(rect.max.x - trigger_width);
             (trigger, text)
         };
+        // Its room is there without the button too, so that the text doesn't move.
+        let clear_width = if self.clearable { look.clear_width(ui) } else { 0.0 };
+        let (clear_rect, text_rect) = if rtl {
+            text_rect.split_left_right_at_x(text_rect.min.x + clear_width)
+        } else {
+            let (text, clear) = text_rect.split_left_right_at_x(text_rect.max.x - clear_width);
+            (clear, text)
+        };
         let text_rect = text_rect.shrink2(look.text_margin());
 
         look.input(
             ui,
             rect,
-            &InputState { focused: had_focus, focus_visible: had_focus && crate::modality::focus_visible(&ctx), open: m.is_open(), hovered, disabled },
+            &InputState {
+                focused: had_focus,
+                focus_visible: had_focus && crate::modality::focus_visible(&ctx),
+                open: m.is_open(),
+                hovered,
+                disabled,
+                read_only,
+                invalid: self.invalid,
+            },
         );
 
         // The text field. When its text was replaced, the caret goes to the end, as in a browser;
@@ -539,7 +646,15 @@ where
             }
             mem.shown.clone_from(&m.text);
         }
-        let mut edit = TextEdit::singleline(&mut m.text)
+        // Text that can be selected and copied but not edited.
+        let mut fixed;
+        let edit = if read_only {
+            fixed = m.text.as_str();
+            TextEdit::singleline(&mut fixed)
+        } else {
+            TextEdit::singleline(&mut m.text)
+        };
+        let mut edit = edit
             .id(input_id)
             .frame(Frame::NONE)
             .return_key(None::<KeyboardShortcut>)
@@ -586,6 +701,42 @@ where
             } else if !ours {
                 m.send(&props, Event::Blur, &mut fx);
             }
+        }
+
+        if self.open_on_click {
+            // Not `clicked()`, which a slow click isn't for egui. Keys are for the text.
+            let press = crate::press::drive(&input, PressConfig { enter: false, space: false, disabled });
+            if press.activated.is_some() {
+                m.send(&props, Event::InputPressed, &mut fx);
+            }
+        }
+
+        // The clear button, not focusable either (Base UI), while there is something to clear.
+        let has_value = match &value {
+            Value::Single(v) => v.is_some(),
+            Value::Multiple(_, chosen) => !chosen.is_empty(),
+            Value::Text(text) => !text.is_empty(),
+        };
+        let clear_id = id.with("clear");
+        let mut clear_pressed = false;
+        if self.clearable && has_value {
+            let button = ui.interact(clear_rect, clear_id, Sense::CLICK);
+            let off = disabled || read_only;
+            let press = crate::press::drive(&button, PressConfig::BUTTON.disabled(off));
+            clear_pressed = press.activated.is_some();
+            if clear_pressed {
+                m.send(&props, Event::ClearPressed, &mut fx);
+            }
+            look.clear(ui, clear_rect, &ClearState { hovered: crate::press::is_over(&button), pressed: press.is_pressed, disabled: off });
+            crate::a11y(&ctx, clear_id, |n| {
+                n.set_role(Role::Button);
+                n.set_label(locale.text().clear().into_owned());
+                n.set_bounds(crate::bounds(clear_rect));
+                n.add_action(accesskit::Action::Click);
+                if off {
+                    n.set_disabled();
+                }
+            });
         }
 
         // The trigger: pressable, not focusable (APG: the button is outside the tab order).
@@ -639,6 +790,7 @@ where
             let label = &self.label;
             let scroll_offset = mem.scroll_offset;
             let mut new_offset = None;
+            let nothing = if self.loading { locale.text().loading() } else { locale.text().no_results() };
 
             // A layer opened from the enclosing overlay (if any): a press in the list isn't
             // outside a dialog it sits in, and egui keeps the list above that dialog.
@@ -657,6 +809,12 @@ where
                     if multiple {
                         n.set_multiselectable();
                     }
+                    if read_only {
+                        n.set_read_only();
+                    }
+                    if self.loading {
+                        n.set_busy();
+                    }
                     n.set_bounds(crate::bounds(listbox.rect));
                 });
                 // Options wider than the popup are cut off at its edge.
@@ -664,7 +822,7 @@ where
                 ui.spacing_mut().item_spacing.y = 0.0;
                 if visible.is_empty() {
                     let (erect, _) = ui.allocate_exact_size(Vec2::new(popup_rect.width(), option_height), Sense::hover());
-                    look.empty(ui, erect, &locale.text().no_results());
+                    look.empty(ui, erect, &nothing);
                     return;
                 }
                 // Virtualized: only the rows in view are laid out and exposed (as React Aria's
@@ -792,7 +950,7 @@ where
         mem.reveal = fx[before..].iter().any(|e| matches!(e, Effect::ScrollIntoView(_)));
 
         // Carry out the effects.
-        let (mut changed, mut toggled) = (None, None);
+        let (mut changed, mut toggled, mut cleared) = (None, None, false);
         for effect in fx.drain(..) {
             match effect {
                 Effect::Select(change) => {
@@ -806,6 +964,11 @@ where
                         chosen.toggle(all, &MULTIPLE, &change.value);
                     }
                     toggled = Some(change);
+                }
+                Effect::Clear => {
+                    if let Value::Multiple(_, chosen) = &mut value {
+                        cleared = chosen.clear(&MULTIPLE);
+                    }
                 }
                 Effect::FocusInput => ctx.memory_mut(|mem| mem.request_focus(input_id)),
                 Effect::ScrollIntoView(_) => {} // done while laying out the options
@@ -826,6 +989,8 @@ where
             multiple: multiple.then_some(&is_chosen as &dyn Fn(&K) -> bool),
             allow_custom_value: self.allow_custom_value,
             free_text,
+            read_only,
+            loading: self.loading,
             inline: self.inline,
             auto_highlight: self.auto_highlight,
             wrap: self.wrap,
@@ -859,15 +1024,32 @@ where
             n.set_label(self.label.as_str());
             n.set_expanded(open);
             n.set_has_popup(accesskit::HasPopup::Listbox);
-            if let Some(completes) = self.completes {
+            if let Some(completes) = self.completes.filter(|_| !read_only) {
                 n.set_auto_complete(completes);
             }
             // The text is only a search: what is chosen is the input's description (React Aria).
+            let mut about = String::new();
             if let Value::Multiple(all, chosen) = &value {
                 let labels: Vec<&str> = chosen.keys_in_order(all, &MULTIPLE).filter_map(|k| all.item(k)).map(|i| i.label.as_str()).collect();
-                if !labels.is_empty() {
-                    n.set_description(labels.join(", "));
+                about = labels.join(", ");
+            }
+            if !self.description.is_empty() {
+                if !about.is_empty() {
+                    about.push_str(". ");
                 }
+                about.push_str(&self.description);
+            }
+            if !about.is_empty() {
+                n.set_description(about);
+            }
+            if read_only {
+                n.set_read_only();
+            }
+            if self.required {
+                n.set_required();
+            }
+            if self.invalid {
+                n.set_invalid(accesskit::Invalid::True);
             }
             if disabled {
                 n.set_disabled();
@@ -899,7 +1081,7 @@ where
         }
 
         // A choice made by a press shows in the text field next frame; make sure there is one.
-        let repaint = changed.is_some() || toggled.is_some();
+        let repaint = changed.is_some() || toggled.is_some() || clear_pressed;
         ctx.data_mut(|d| {
             d.insert_temp(id, m);
             d.insert_temp(memory_id, mem);
@@ -907,7 +1089,7 @@ where
         if repaint {
             ctx.request_repaint();
         }
-        (ComboboxOutput { response: input, changed, toggled, open }, text_output)
+        (ComboboxOutput { response: input, changed, toggled, cleared, open }, text_output)
     }
 }
 

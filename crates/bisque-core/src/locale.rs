@@ -320,6 +320,11 @@ pub trait Strings: Send + Sync + 'static {
         Cow::Borrowed("No results.")
     }
 
+    /// The options are still being loaded.
+    fn loading(&self) -> Cow<'_, str> {
+        Cow::Borrowed("Loading…")
+    }
+
     /// How many options a filtered list shows (`count > 0`).
     fn options_available(&self, count: usize) -> Cow<'_, str> {
         if count == 1 {
@@ -332,6 +337,11 @@ pub trait Strings: Send + Sync + 'static {
     /// The accessible name of a combobox's button that opens the list.
     fn show_suggestions(&self) -> Cow<'_, str> {
         Cow::Borrowed("Show suggestions")
+    }
+
+    /// The accessible name of the button that empties a combobox.
+    fn clear(&self) -> Cow<'_, str> {
+        Cow::Borrowed("Clear")
     }
 
     /// The accessible name of the toast region (Base UI, React Aria).
@@ -377,12 +387,15 @@ impl Strings for English {}
 pub enum Message {
     /// A filtered list shows this many options (0: "No results.").
     OptionCount(usize),
+    /// The options are being loaded.
+    Loading,
 }
 
 impl Message {
     /// In words.
     pub fn text(&self, strings: &dyn Strings) -> String {
         match *self {
+            Message::Loading => strings.loading().into_owned(),
             Message::OptionCount(0) => strings.no_results().into_owned(),
             Message::OptionCount(n) => strings.options_available(n).into_owned(),
         }

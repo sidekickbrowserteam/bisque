@@ -2867,7 +2867,7 @@ file: crates/bisque-core/src/combobox.rs
 ### autocomplete: an empty list shows
 file: crates/bisque-core/src/combobox.rs
 --- old
-self.open.filter(|_| !self.free_text || !self.visible.is_empty())
+self.open.filter(|_| !self.free_text || self.loading || !self.visible.is_empty())
 --- new
 self.open
 
@@ -2881,9 +2881,9 @@ if false {
 ### autocomplete: Tab chooses the highlighted suggestion
 file: crates/bisque-core/src/combobox.rs
 --- old
-props.multiple.is_none() && !props.free_text;
+props.multiple.is_none() && !props.free_text && !props.read_only;
 --- new
-props.multiple.is_none();
+props.multiple.is_none() && !props.read_only;
 
 ### autocomplete: Enter without a highlight is taken
 file: crates/bisque-core/src/combobox.rs
@@ -2929,7 +2929,7 @@ self.typed = Some(typed);
 ### autocomplete: completes without inline
 file: crates/bisque-core/src/combobox.rs
 --- old
-if moves && props.inline {
+if moves && props.inline && !props.read_only {
 --- new
 if moves && props.free_text {
 
@@ -3189,7 +3189,7 @@ selected_before.as_ref() == Some(k)
 ### combobox multiple: the input isn't described by the choice
 file: crates/bisque-ui/src/combobox.rs
 --- old
-n.set_description(labels.join(", "));
+about = labels.join(", ");
 --- new
 
 
@@ -5180,9 +5180,9 @@ file: crates/bisque-ui/src/combobox.rs
 ### tags: a disabled combobox has live chips
 file: crates/bisque-ui/src/combobox.rs
 --- old
-TagGroup::new(name, &tags).removable(true).disabled(disabled).chips()
+TagGroup::new(name, &tags).removable(true).locked(read_only).disabled(disabled).chips()
 --- new
-TagGroup::new(name, &tags).removable(true).chips()
+TagGroup::new(name, &tags).removable(true).locked(read_only).chips()
 
 ### tags: an arrow on a chip doesn't open the list
 file: crates/bisque-ui/src/combobox.rs
@@ -5208,9 +5208,9 @@ let back = Key::ArrowLeft;
 ### tags: Backspace in text removes a chip
 file: crates/bisque-ui/src/combobox.rs
 --- old
-if empty && *key == Key::Backspace
+if empty && !read_only && *key == Key::Backspace
 --- new
-if *key == Key::Backspace
+if !read_only && *key == Key::Backspace
 
 ### tags: Backspace takes the first chip
 file: crates/bisque-ui/src/combobox.rs
@@ -5553,3 +5553,161 @@ file: crates/bisque-core/src/collection.rs
 at.eq_ignore_ascii_case(word.as_bytes())
 --- new
 at == word.as_bytes()
+
+## group: combobox-states
+## about: read-only, required, invalid, loading, clear button, open on click (docs/changes/0043)
+## tests: -p bisque-core -p bisque-ui --lib --test combobox_states --test fuzz
+
+### states: read-only: an option can be chosen
+file: crates/bisque-core/src/combobox.rs
+--- old
+if props.read_only {
+return;
+}
+--- new
+
+
+### states: read-only: the arrows complete the text
+file: crates/bisque-core/src/combobox.rs
+--- old
+if moves && props.inline && !props.read_only {
+--- new
+if moves && props.inline {
+
+### states: read-only: the text can be edited
+file: crates/bisque-ui/src/combobox.rs
+--- old
+let edit = if read_only {
+--- new
+let edit = if false && read_only {
+
+### states: read-only: Backspace removes a chip
+file: crates/bisque-ui/src/combobox.rs
+--- old
+if empty && !read_only && *key == Key::Backspace
+--- new
+if empty && *key == Key::Backspace
+
+### states: read-only: the arrow goes to the chips
+file: crates/bisque-ui/src/combobox.rs
+--- old
+let mut at_start = !read_only &&
+--- new
+let mut at_start =
+
+### states: read-only: a chip's button works
+file: crates/bisque-ui/src/tag_group.rs
+--- old
+.disabled(self.disabled || self.locked)
+--- new
+.disabled(self.disabled)
+
+### states: read-only: completion is still promised
+file: crates/bisque-ui/src/combobox.rs
+--- old
+self.completes.filter(|_| !read_only)
+--- new
+self.completes
+
+### states: clear: read-only is cleared
+file: crates/bisque-ui/src/combobox.rs
+--- old
+let off = disabled || read_only;
+--- new
+let off = disabled;
+
+### states: clear: the text stays
+file: crates/bisque-core/src/combobox.rs
+--- old
+Event::ClearPressed => {
+if !props.read_only {
+self.typed = None;
+self.text.clear();
+--- new
+Event::ClearPressed => {
+if !props.read_only {
+self.typed = None;
+
+### states: clear: the list stays filtered
+file: crates/bisque-core/src/combobox.rs
+--- old
+self.filtering = false;
+self.highlighted = None;
+if props.multiple
+--- new
+self.highlighted = None;
+if props.multiple
+
+### states: clear: the choices stay
+file: crates/bisque-ui/src/combobox.rs
+--- old
+cleared = chosen.clear(&MULTIPLE);
+--- new
+cleared = true;
+
+### states: clear: the text moves when the button comes
+file: crates/bisque-ui/src/combobox.rs
+--- old
+if self.clearable { look.clear_width(ui) }
+--- new
+if self.clearable && selected_before.is_some() { look.clear_width(ui) }
+
+### states: clear: shown with nothing to clear
+file: crates/bisque-ui/src/combobox.rs
+--- old
+if self.clearable && has_value {
+--- new
+if self.clearable {
+
+### states: open on click: a second click closes it
+file: crates/bisque-core/src/combobox.rs
+--- old
+Event::InputPressed => {
+if !self.is_open() {
+--- new
+Event::InputPressed => {
+if self.is_open() {
+self.dismiss(props);
+} else {
+
+### states: open on click: without being asked
+file: crates/bisque-ui/src/combobox.rs
+--- old
+if self.open_on_click {
+--- new
+if true {
+
+### states: loading: no results is said
+file: crates/bisque-core/src/combobox.rs
+--- old
+0 if props.loading => Some(Message::Loading),
+--- new
+
+
+### states: loading: a count that isn't final is said
+file: crates/bisque-core/src/combobox.rs
+--- old
+_ if props.loading => None,
+--- new
+
+
+### states: loading: free text shows nothing
+file: crates/bisque-core/src/combobox.rs
+--- old
+!self.free_text || self.loading ||
+--- new
+!self.free_text ||
+
+### states: states: required isn't said
+file: crates/bisque-ui/src/combobox.rs
+--- old
+n.set_required();
+--- new
+
+
+### states: states: invalid isn't said
+file: crates/bisque-ui/src/combobox.rs
+--- old
+n.set_invalid(accesskit::Invalid::True);
+--- new
+

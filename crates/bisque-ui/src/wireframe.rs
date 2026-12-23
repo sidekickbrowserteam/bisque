@@ -72,7 +72,11 @@ impl<K> ComboboxLook<K> for Wireframe {
     fn input(&mut self, ui: &Ui, rect: Rect, s: &InputState) {
         let painter = ui.painter();
         painter.rect_filled(rect, RADIUS, ui.visuals().extreme_bg_color);
-        painter.rect_stroke(rect, RADIUS, stroke(ui, s.hovered, s.focused, s.focus_visible, s.disabled), StrokeKind::Inside);
+        let mut line = stroke(ui, s.hovered, s.focused, s.focus_visible, s.disabled);
+        if s.invalid {
+            line.color = ui.visuals().error_fg_color;
+        }
+        painter.rect_stroke(rect, RADIUS, line, StrokeKind::Inside);
     }
 
     fn trigger(&mut self, ui: &Ui, rect: Rect, s: &TriggerState) {

@@ -42,6 +42,8 @@ pub struct Tag {
     pub disabled: bool,
     /// It can be removed: draw a button with [`Tag::remove`].
     pub removable: bool,
+    /// Its button shows and does nothing.
+    locked: bool,
     button: String,
     removed: Option<PointerType>,
     description: String,
@@ -52,7 +54,7 @@ impl Tag {
     /// group whose tags can't be removed.
     pub fn remove(&mut self, ui: &mut Ui, content: impl FnOnce(&mut Ui, &ButtonState)) {
         if self.removable {
-            let out = crate::Button::new(self.button.as_str()).disabled(self.disabled).show(ui, content);
+            let out = crate::Button::new(self.button.as_str()).disabled(self.disabled || self.locked).show(ui, content);
             self.removed = self.removed.or(out.pressed);
         }
     }
@@ -96,6 +98,7 @@ pub struct TagGroup<'a, K: Eq + Hash> {
     disallow_empty: bool,
     actions: bool,
     removable: bool,
+    locked: bool,
     disabled: bool,
     description: String,
     gap: Option<Vec2>,
@@ -134,6 +137,7 @@ struct Env<K> {
     ring: bool,
     disabled: bool,
     removable: bool,
+    locked: bool,
     interactive: bool,
     on_button: bool,
     chips: bool,
@@ -160,6 +164,7 @@ where
             disallow_empty: false,
             actions: false,
             removable: false,
+            locked: false,
             disabled: false,
             description: String::new(),
             gap: None,
@@ -226,6 +231,12 @@ where
         self
     }
 
+    /// The remove buttons show, but nothing can be removed.
+    pub(crate) fn locked(mut self, locked: bool) -> Self {
+        self.locked = locked;
+        self
+    }
+
     /// The chips of a combobox: no Tab stop, and the arrow past the last one goes to the input.
     pub(crate) fn chips(mut self) -> Self {
         self.chips = true;
@@ -238,7 +249,7 @@ where
     }
 
     pub(crate) fn run(self, ui: &mut Ui, mut content: impl FnMut(&mut Ui, &Item<K>, &mut Tag)) -> (TagGroupOutput<K>, Option<Leave>) {
-        let TagGroup { label, tags, mut value, behavior, disallow_empty, actions, removable, disabled, description, gap, chips } = self;
+        let TagGroup { label, tags, mut value, behavior, disallow_empty, actions, removable, locked, disabled, description, gap, chips } = self;
         let ctx = ui.ctx().clone();
         let id = crate::control::stable_id(ui, ("bisque::tags", &label));
         let mem_id = id.with("memory");
@@ -253,7 +264,7 @@ where
         });
         let config = SelectionConfig { mode: value.mode(), behavior, disallow_empty };
         let mut selection = value.take();
-        let props = Props { tags, selection: config, actions, removable, wrap: if chips { Wrap::Stop } else { Wrap::Wrap } };
+        let props = Props { tags, selection: config, actions, removable: removable && !locked, wrap: if chips { Wrap::Stop } else { Wrap::Wrap } };
         let locale = crate::locale(&ctx);
         let rtl = locale.is_rtl();
 
@@ -337,10 +348,11 @@ where
                 ring: focused && crate::modality::focus_visible(&ctx),
                 disabled,
                 removable,
+                locked,
                 interactive: props.interactive(),
                 on_button,
                 chips,
-                hint: if removable { locale.text().remove_hint().into_owned() } else { String::new() },
+                hint: if removable && !locked { locale.text().remove_hint().into_owned() } else { String::new() },
                 rtl,
             };
             let mut pass = Pass { pressed: None, removed: None, at_focus: None, entered: None, buttons: Vec::new(), active_exposed: false };
@@ -580,6 +592,7 @@ where
             pressed: env.interactive && press.is_pressed,
             disabled,
             removable: env.removable,
+            locked: env.locked,
             button: crate::locale(ctx).text().remove(&item.label).into_owned(),
             removed: None,
             description: String::new(),

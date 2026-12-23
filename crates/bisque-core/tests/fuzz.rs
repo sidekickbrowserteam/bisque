@@ -3,6 +3,7 @@
 //! does, in any order (see `spec/test-matrix.md`).
 
 use bisque_core::combobox::{Combobox, Effect, Event, Key, Props, SelectReason};
+use bisque_core::locale::Message;
 use bisque_core::navigation::Wrap;
 use bisque_core::position::{self, Config, Placement};
 use bisque_core::press::{Press, PressConfig, PressEvent, PressInput, PressKey};
@@ -119,6 +120,8 @@ enum Step {
     Expand,
     Collapse,
     Blur,
+    Input,
+    ClearButton,
 }
 
 fn step() -> impl Strategy<Value = Step> {
@@ -134,6 +137,8 @@ fn step() -> impl Strategy<Value = Step> {
         1 => Just(Step::Expand),
         1 => Just(Step::Collapse),
         1 => Just(Step::Blur),
+        1 => Just(Step::Input),
+        1 => Just(Step::ClearButton),
     ]
 }
 
@@ -144,28 +149,35 @@ proptest! {
     /// - the highlight is a visible, enabled option, and only while the list is open;
     /// - a selection is only ever an enabled option (or none);
     /// - scrolling targets a visible option;
-    /// - after Blur (without custom values) the text is the selected option's label or empty.
+    /// - after Blur (without custom values) the text is the selected option's label or empty;
+    /// - read-only, nothing is ever chosen; while loading, no count is said.
     #[test]
     fn combobox_invariants(
         disabled in prop::collection::vec(any::<bool>(), 10),
         allow_custom_value: bool,
         auto_highlight: bool,
         wrap: bool,
+        read_only: bool,
+        loading: bool,
         steps in prop::collection::vec(step(), 0..60),
     ) {
         let items: Vec<Item<usize>> = LABELS.iter().enumerate().map(|(i, l)| Item::new(i, *l).disabled(disabled[i])).collect();
         let mut m: Combobox<usize> = Combobox::default();
-        let mut selected: Option<usize> = None;
+        let mut selected: Option<usize> = read_only.then_some(3);
         let mut fx = Vec::new();
         for s in steps {
             let props = Props {
                 allow_custom_value,
                 auto_highlight,
+                read_only,
+                loading,
                 wrap: if wrap { Wrap::Wrap } else { Wrap::Stop },
                 ..Props::new(&items, selected.as_ref())
             };
             m.sync(&props, &mut fx);
             let event = match s {
+                // The field takes no text then.
+                Step::Type(_) | Step::Backspace | Step::Clear if read_only => None,
                 Step::Type(c) => { m.text.push(c); Some(Event::TextEdited) }
                 Step::Backspace => { m.text.pop(); Some(Event::TextEdited) }
                 Step::Clear => { m.text.clear(); Some(Event::TextEdited) }
@@ -178,6 +190,8 @@ proptest! {
                 Step::Expand => Some(Event::Expand),
                 Step::Collapse => Some(Event::Collapse),
                 Step::Blur => Some(Event::Blur),
+                Step::Input => Some(Event::InputPressed),
+                Step::ClearButton => Some(Event::ClearPressed),
             };
             if let Some(e) = event {
                 m.send(&props, e, &mut fx);
@@ -185,6 +199,7 @@ proptest! {
             for effect in fx.drain(..) {
                 match effect {
                     Effect::Select(change) => {
+                        prop_assert!(!read_only, "read-only: {:?}", change);
                         if let Some(k) = change.value {
                             prop_assert!(!items[k].disabled, "selected disabled {}", k);
                         } else {
@@ -192,6 +207,7 @@ proptest! {
                         }
                         selected = change.value;
                     }
+                    Effect::Announce(said) => prop_assert!(!loading || said == Message::Loading, "{:?}", said),
                     Effect::ScrollIntoView(k) => prop_assert!(m.visible().contains(&k), "scroll to hidden {}", k),
                     _ => {}
                 }
@@ -256,6 +272,8 @@ proptest! {
                 Step::Expand => Some(Event::Expand),
                 Step::Collapse => Some(Event::Collapse),
                 Step::Blur => Some(Event::Blur),
+                Step::Input => Some(Event::InputPressed),
+                Step::ClearButton => Some(Event::ClearPressed),
             };
             let may_toggle = matches!(event, Some(Event::Key(Key::Enter) | Event::OptionPressed(..)));
             if let Some(e) = event {
@@ -274,6 +292,10 @@ proptest! {
                 match effect {
                     Effect::Select(c) => prop_assert!(false, "selected {:?}", c),
                     Effect::Toggle(c) => toggles.push(c.value),
+                    Effect::Clear => {
+                        prop_assert!(matches!(s, Step::ClearButton));
+                        chosen.clear();
+                    }
                     Effect::ScrollIntoView(k) => prop_assert!(m.visible().contains(&k)),
                     _ => {}
                 }
@@ -299,7 +321,7 @@ proptest! {
     #![proptest_config(ProptestConfig::with_cases(1000))]
 
     /// Free text, whatever the user does and whatever suggestions come and go:
-    /// - the value changes only by editing, choosing, or accepting a completion; never by moving,
+    /// - the value changes only by editing, clearing, choosing, or accepting a completion; never by moving,
     ///   hovering, opening or Escape;
     /// - the input shows the value, except for a completion, which needs `inline` and an open list;
     /// - the list never shows empty;
@@ -333,9 +355,12 @@ proptest! {
                 Step::Expand => Some(Event::Expand),
                 Step::Collapse => Some(Event::Collapse),
                 Step::Blur => Some(Event::Blur),
+                Step::Input => Some(Event::InputPressed),
+                Step::ClearButton => Some(Event::ClearPressed),
             };
             let edited = matches!(event, Some(Event::TextEdited));
             let pressed = matches!(event, Some(Event::OptionPressed(..)));
+            let cleared = matches!(event, Some(Event::ClearPressed));
             let accepts = matches!(event, Some(Event::Key(Key::Tab | Key::Caret | Key::AltUp | Key::Enter) | Event::Collapse | Event::Blur));
             let (field, typed) = (m.text.clone(), value.clone());
             if let Some(e) = event {
@@ -348,6 +373,8 @@ proptest! {
             if let Some(&k) = chosen.first() {
                 prop_assert!((accepts || pressed) && !all[k].disabled && k < items);
                 prop_assert_eq!(value.as_str(), LABELS[k]);
+            } else if cleared {
+                prop_assert_eq!((value.as_str(), m.is_open()), ("", false));
             } else if edited || accepts {
                 prop_assert_eq!(&value, &field, "what the field showed");
             } else {
