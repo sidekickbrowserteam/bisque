@@ -1360,3 +1360,22 @@ Planted bugs: group `layout` (11).
 | BN17 | A plain egui control in our ScrollArea is brought into view | browsers | `a_scroll_area_shows_any_focused_control` |
 
 Planted bugs: group `bench` (15).
+
+## Combobox: cases from the ledger (0041)
+
+`spec/ported/combobox.tsv` lists every Combobox test of the reference libraries with a verdict.
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| CL1 | A press on a section's heading keeps the list open and chooses nothing | RAC | `react_aria_a_press_on_a_heading_keeps_it_open_and_chooses_nothing` |
+| CL2 | A press on the input keeps it open; the button closes and opens it again | RAC | `react_aria_a_press_on_the_input_keeps_it_open`, `react_aria_the_button_closes_and_opens_again` |
+| CL3 | Typing scrolls the list back to the top | Zag, BU | `zag_typing_scrolls_the_list_back_to_the_top` |
+| CL4 | Rows that move under a resting pointer keep the keyboard's highlight | Zag | `zag_a_resting_pointer_does_not_take_the_highlight` |
+| CL5 | Keys in the same slow frame as the opening count | Zag | `zag_keys_in_the_frame_it_opens_count` |
+| CL6 | Results that arrive later open it, not after Escape or leaving | RAC, RSt | `react_aria_results_that_arrive_later_open_the_list`, `react_aria_results_after_escape_or_leaving_do_not_open_it` |
+| CL7 | The highlight goes to the first option when its own is removed | Zag | `zag_the_highlight_goes_to_the_first_when_its_option_is_removed` |
+| CL8 | The list closes when its field is scrolled away; typing brings both back | RAC | `react_aria_it_does_not_stay_without_its_field`, `typing_brings_a_field_back_into_view` |
+| CL9 | A menu, popover or tooltip closes when its trigger is scrolled away; the page stays | RA `useCloseOnScroll` | `react_aria_a_popup_closes_when_its_trigger_is_scrolled_away` |
+| CL10 | A modal dialog stays | ours | `a_dialog_stays_when_its_trigger_is_scrolled_away` |
+
+Planted bugs: group `ledger-combobox` (7).

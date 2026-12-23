@@ -64,6 +64,8 @@ pub enum DismissReason {
     OutsidePress,
     /// Focus moved outside it.
     FocusOutside,
+    /// What it is anchored to was scrolled out of view.
+    TriggerHidden,
 }
 
 /// The result of a press, for the caller to act on.

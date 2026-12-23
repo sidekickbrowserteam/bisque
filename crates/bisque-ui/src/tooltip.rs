@@ -116,7 +116,8 @@ impl Tooltip {
             focus_visible: trigger.has_focus() && crate::modality::focus_visible(ctx),
             pressed,
             escape,
-            disabled: disabled || !trigger.enabled() || text.trim().is_empty(),
+            // (Also when its trigger is scrolled out of view.)
+            disabled: disabled || !trigger.interact_rect.is_positive() || !trigger.enabled() || text.trim().is_empty(),
             window_focused,
             warm: group.is_warm(now, &config),
         };

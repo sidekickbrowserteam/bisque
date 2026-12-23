@@ -141,6 +141,8 @@ struct Memory {
     scroll_offset: f32,
     /// See [`crate::hold_scroll`].
     hold: bool,
+    /// The field was in view last frame.
+    in_view: bool,
     /// Bring the highlight into view: it moved after the list was laid out.
     reveal: bool,
     /// The text the field had last frame. Another one was put there by us or by the app.
@@ -561,6 +563,15 @@ where
         if edited {
             mem.shown.clone_from(&m.text);
         }
+        // The list doesn't stay without its field when that is scrolled away; typing brings it back.
+        let in_view = ui.clip_rect().intersect(ctx.content_rect()).intersects(rect);
+        if m.is_open() && mem.in_view && !in_view && !edited {
+            m.send(&props, Event::Collapse, &mut fx);
+        }
+        if edited && !in_view {
+            crate::show_rect(ui, rect);
+        }
+        mem.in_view = in_view;
         // egui also says "changed" for Backspace in an empty field.
         input.flags.set(egui::response::Flags::CHANGED, edited);
         if edited {
@@ -605,7 +616,7 @@ where
                 _ => None,
             });
             let scroll_to = scroll_to.or(reveal);
-            crate::hold_scroll(&ctx, &mut mem.hold, scroll_to.is_some());
+            crate::hold_scroll(&ctx, &mut mem.hold, scroll_to.is_some() || edited);
             let option_height = look.option_height(ui);
             let visible = m.visible().to_vec();
             let shown_sections = m.visible_sections(&props);
@@ -675,6 +686,9 @@ where
                     if target != current {
                         area = area.vertical_scroll_offset(target);
                     }
+                } else if edited {
+                    // New matches: the best are first.
+                    area = area.vertical_scroll_offset(0.0);
                 }
                 let highlighted_at = highlighted.as_ref().and_then(|k| visible.iter().position(|&i| &items[i].key == k));
                 let output = area.show_rows(ui, option_height, rows.count, |ui, range| {

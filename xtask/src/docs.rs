@@ -2,6 +2,7 @@
 //!
 //! - Every test that `spec/test-matrix.md` and `spec/standards.md` name exists. A name ending
 //!   in `…` is a prefix; `module::tests::name` is checked by its last part.
+//! - Every reference test in `spec/ported/*.tsv` has a verdict, and the tests it names exist.
 //! - Every change record in `docs/changes/` has What, Why, How and Follow-ups, plus Tested
 //!   from 0004 on (0001–0003 predate it), and the numbers have no gaps or duplicates.
 
@@ -73,6 +74,28 @@ pub fn record_problems(number: u32, text: &str) -> Vec<String> {
     required.into_iter().filter(|r| !headings.iter().any(|h| h.starts_with(r))).map(|r| format!("missing `## {r}`")).collect()
 }
 
+/// What is wrong with a ledger of reference tests (tab-separated: library, file, group, test,
+/// verdict), and how many of its tests are open. A verdict is `test <name>`, `n/a <why>`,
+/// `differs <why>` or `open <why>`.
+fn ledger(text: &str, fns: &BTreeSet<String>) -> (Vec<String>, usize) {
+    let (mut problems, mut open) = (Vec::new(), 0);
+    for (i, line) in text.lines().enumerate().skip(1) {
+        let cells: Vec<&str> = line.split('\t').collect();
+        let (kind, about) = cells.get(4).and_then(|v| v.split_once(' ')).unwrap_or_default();
+        let fine = cells.len() == 5
+            && match kind {
+                "test" => resolves(about, fns),
+                "n/a" | "differs" | "open" => !about.trim().is_empty(),
+                _ => false,
+            };
+        if !fine {
+            problems.push(format!("line {}: no such verdict or test: {:?}", i + 1, cells.last().unwrap_or(&"")));
+        }
+        open += usize::from(kind == "open");
+    }
+    (problems, open)
+}
+
 pub fn check(root: &Path) -> Vec<String> {
     let mut problems = Vec::new();
     let fns = functions(root);
@@ -82,6 +105,15 @@ pub fn check(root: &Path) -> Vec<String> {
             if !resolves(&r, &fns) {
                 problems.push(format!("{doc}: names a test that doesn't exist: `{r}`"));
             }
+        }
+    }
+    if let Ok(entries) = fs::read_dir(root.join("spec/ported")) {
+        for e in entries.flatten() {
+            let name = e.file_name().to_string_lossy().into_owned();
+            let text = fs::read_to_string(e.path()).unwrap_or_default();
+            let (wrong, open) = ledger(&text, &fns);
+            problems.extend(wrong.into_iter().map(|p| format!("spec/ported/{name}, {p}")));
+            println!("spec/ported/{name}: {open} of {} reference tests open", text.lines().count().saturating_sub(1));
         }
     }
     let mut numbers = Vec::new();
@@ -109,6 +141,20 @@ pub fn check(root: &Path) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_ledger_names_real_tests_and_gives_reasons() {
+        let fns = BTreeSet::from(["it_opens".to_owned()]);
+        let row = |v: &str| format!("head\nBU\tf.tsx\tgroup\tname\t{v}\n");
+        for good in ["test it_opens", "n/a a React ref", "differs APG says so", "open to do"] {
+            let (problems, open) = ledger(&row(good), &fns);
+            assert!(problems.is_empty(), "{good}: {problems:?}");
+            assert_eq!(open, usize::from(good.starts_with("open")));
+        }
+        for bad in ["test it_closes", "n/a ", "open", "", "done it"] {
+            assert_eq!(ledger(&row(bad), &fns).0.len(), 1, "{bad}");
+        }
+    }
 
     #[test]
     fn test_names_are_picked_out_of_markdown() {

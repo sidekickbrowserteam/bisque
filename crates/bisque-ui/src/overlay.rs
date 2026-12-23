@@ -73,6 +73,8 @@ pub struct Overlay<'a> {
     label: Option<String>,
     place: Place,
     trigger: Option<(Id, Rect)>,
+    /// The trigger is scrolled out of view.
+    trigger_hidden: bool,
     animation: f32,
     initial_focus: Option<Id>,
     final_focus: Option<Id>,
@@ -93,6 +95,7 @@ impl<'a> Overlay<'a> {
             label: None,
             place: Place::Centered,
             trigger: None,
+            trigger_hidden: false,
             animation: 0.0,
             initial_focus: None,
             final_focus: None,
@@ -149,9 +152,12 @@ impl<'a> Overlay<'a> {
     }
 
     /// The trigger that opens it: anchors to it (unless anchored otherwise), and a press on it
-    /// or focus on it doesn't count as outside.
+    /// or focus on it doesn't count as outside. An anchored one that isn't modal closes when its
+    /// trigger is scrolled out of view.
     pub fn trigger(mut self, trigger: &Response) -> Self {
         self.trigger = Some((trigger.id, trigger.rect));
+        // (egui cuts it to the part in view.)
+        self.trigger_hidden = !trigger.interact_rect.is_positive();
         if matches!(self.place, Place::Centered) && !self.layer.modal {
             self.place = Place::Anchored { anchor: trigger.rect, placement: Placement::BOTTOM_START, gap: 4.0 };
         }
@@ -193,7 +199,8 @@ impl<'a> Overlay<'a> {
 
     /// Show it (call every frame, open or not, so it can animate out and give focus back).
     pub fn show<R>(self, ctx: &Context, content: impl FnOnce(&mut Ui, &OverlayState) -> R) -> OverlayOutput<R> {
-        let Self { id, open, layer: config, focus, role, label, place, trigger, animation, initial_focus, final_focus, description, prevent } = self;
+        let Self { id, open, layer: config, focus, role, label, place, trigger, trigger_hidden, animation, initial_focus, final_focus, description, prevent } =
+            self;
         let vetoed = |reason| prevent.as_ref().is_some_and(|p| p(reason));
         let host = host::host(ctx);
         let layer = LayerId::new(Order::Foreground, id);
@@ -208,6 +215,13 @@ impl<'a> Overlay<'a> {
             if let Some(reason) = h.dismissed.remove(&id).filter(|r| *open && !vetoed(*r)) {
                 *open = false;
                 dismissed = Some(reason);
+            }
+            // It would hang in the air (React Aria closes on any scrolling, Base UI follows).
+            let anchored = matches!(place, Place::Anchored { .. }) && !config.modal;
+            let was_seen = h.recs.get(&id).is_some_and(|r| r.trigger_seen);
+            if *open && anchored && trigger_hidden && was_seen && !vetoed(DismissReason::TriggerHidden) {
+                *open = false;
+                dismissed = Some(DismissReason::TriggerHidden);
             }
             let in_stack = h.stack.contains(id);
             if *open && !in_stack {
@@ -225,6 +239,7 @@ impl<'a> Overlay<'a> {
                         config,
                         rect: Rect::NOTHING,
                         trigger,
+                        trigger_seen: false,
                         seen: frame,
                         scope: Some(scope),
                         contain: focus.contain,
@@ -246,6 +261,10 @@ impl<'a> Overlay<'a> {
                 }
                 drop(h);
                 if let Some(target) = restore {
+                    if dismissed == Some(DismissReason::TriggerHidden) {
+                        // The user scrolled away: the focus goes back, the page stays.
+                        crate::already_revealed(ctx, target);
+                    }
                     restore_focus(ctx, &host, target);
                 }
                 h = lock(&host);
@@ -253,6 +272,7 @@ impl<'a> Overlay<'a> {
             if let Some(r) = h.recs.get_mut(&id) {
                 r.seen = frame;
                 r.trigger = trigger;
+                r.trigger_seen |= !trigger_hidden;
                 r.config = config;
                 r.initial_focus = initial_focus;
                 r.final_focus = final_focus;
@@ -522,6 +542,7 @@ pub(crate) fn passive_layer(ctx: &Context, id: Id, layer: LayerId, rect: Rect) {
             config: LayerConfig { modal: false, escape: false, outside_press: false, focus_outside: false },
             rect,
             trigger: None,
+            trigger_seen: false,
             seen: frame,
             scope: None,
             contain: false,

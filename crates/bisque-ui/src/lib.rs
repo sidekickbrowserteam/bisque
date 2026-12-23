@@ -137,6 +137,11 @@ pub(crate) fn reveal_item(ui: &egui::Ui, focus: egui::Id, item: egui::Id, rect: 
     }
 }
 
+/// `id` is about to get the focus, and isn't to be brought into view for it.
+pub(crate) fn already_revealed(ctx: &egui::Context, id: egui::Id) {
+    ctx.data_mut(|d| d.insert_temp(revealed_id(), (id, id)));
+}
+
 /// Ask the scroll area around `ui` to show `rect`.
 pub(crate) fn show_rect(ui: &egui::Ui, rect: egui::Rect) {
     // egui gives the request to the scroll area that ends next. In a popup without one, that is the

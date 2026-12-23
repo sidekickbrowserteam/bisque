@@ -28,6 +28,8 @@ pub(crate) struct Rec {
     pub rect: Rect,
     /// The trigger: a press on it isn't "outside", focus on it isn't "leaving".
     pub trigger: Option<(Id, Rect)>,
+    /// The trigger has been in view since it opened.
+    pub trigger_seen: bool,
     pub seen: u64,
     pub scope: Option<FocusScope<Id>>,
     pub contain: bool,

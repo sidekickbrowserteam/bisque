@@ -153,3 +153,99 @@ fn a_scroll_area_shows_any_focused_control() {
         assert!(at.top() >= 0.0 && at.bottom() <= 109.0, "{name}: {at:?}");
     }
 }
+
+#[derive(Default)]
+struct Long {
+    offset: f32,
+    open: bool,
+    /// The app scrolls here, once.
+    go: Option<f32>,
+}
+
+/// A page with one popup's trigger at its top, opened by keyboard. `what`: which popup.
+fn long_page(what: &'static str) -> User<'static, Long> {
+    let h = Harness::builder().with_size(egui::vec2(300.0, 300.0)).build_ui_state(
+        move |ui, Long { offset, open, go }: &mut Long| {
+            let mut area = egui::ScrollArea::vertical().auto_shrink(false);
+            if let Some(y) = go.take() {
+                area = area.vertical_scroll_offset(y);
+            }
+            let out = area.show(ui, |ui| {
+                let trigger = match what {
+                    "menu" => {
+                        let label = |ui: &mut egui::Ui, s: &str| drop(ui.label(s));
+                        let menu = |ui: &mut egui::Ui, m: &mut bisque_ui::MenuParts| drop(m.item(ui, "Inside", false, |ui, _| ui.label("Inside")));
+                        MenuButton::new("Trigger").show(ui, |ui, _| label(ui, "Trigger"), menu);
+                        None
+                    }
+                    _ => Some(Button::new("Trigger").show(ui, |ui, _| ui.label("Trigger"))),
+                };
+                if let Some(t) = &trigger {
+                    if what == "tooltip" {
+                        bisque_ui::Tooltip::new("Inside").show(ui.ctx(), &t.response, |ui, _| drop(ui.label("Inside")));
+                    } else {
+                        *open |= t.pressed.is_some();
+                        let mut popup = if what == "dialog" { Overlay::dialog("p", open) } else { Overlay::popover("p", open) };
+                        popup = popup.label("P").trigger(&t.response);
+                        popup.show(ui.ctx(), |ui, _| drop(Button::new("Inside").show(ui, |ui, _| ui.label("Inside"))));
+                    }
+                }
+                ui.add_space(2000.0);
+            });
+            *offset = out.state.clamped_offset().y;
+        },
+        Long::default(),
+    );
+    bisque_ui::install(&h.ctx);
+    let mut u = User::new(h).unchecked();
+    u.settle();
+    u.tab_to("Trigger");
+    if what != "tooltip" {
+        u.key(Key::Enter);
+    }
+    u
+}
+
+fn shown(u: &User<'static, Long>, what: &str) -> bool {
+    let role = match what {
+        "menu" => egui::accesskit::Role::MenuItem,
+        "tooltip" => egui::accesskit::Role::Tooltip,
+        _ => egui::accesskit::Role::Button,
+    };
+    egui_kittest::kittest::Queryable::query_by_role_and_label(&**u, role, "Inside").is_some()
+}
+
+#[test]
+fn react_aria_a_popup_closes_when_its_trigger_is_scrolled_away() {
+    for what in ["menu", "popover", "tooltip"] {
+        for by_wheel in [true, false] {
+            let mut u = long_page(what);
+            assert!(shown(&u, what), "{what}: opens");
+            // A little: it follows.
+            u.wheel_at(egui::pos2(200.0, 250.0), egui::vec2(0.0, -5.0));
+            assert!(shown(&u, what), "{what}: stays while its trigger shows");
+            if by_wheel {
+                u.wheel_at(egui::pos2(200.0, 250.0), egui::vec2(0.0, -400.0));
+            } else {
+                // The keyboard was the last thing used.
+                u.key(Key::ArrowDown);
+                u.state_mut().go = Some(400.0);
+                u.settle();
+            }
+            assert!(!shown(&u, what), "{what}: closes");
+            // The focus is back on the trigger, and the page stays where it was scrolled.
+            assert_eq!(u.focused().as_deref(), Some("Trigger"), "{what}");
+            assert!(u.state().offset > 300.0, "{what}, by wheel {by_wheel}: at {}", u.state().offset);
+        }
+    }
+}
+
+/// A modal dialog has no place to lose.
+#[test]
+fn a_dialog_stays_when_its_trigger_is_scrolled_away() {
+    let mut u = long_page("dialog");
+    u.state_mut().go = Some(400.0);
+    u.settle();
+    assert!(u.state().offset > 300.0);
+    assert!(shown(&u, "dialog"));
+}

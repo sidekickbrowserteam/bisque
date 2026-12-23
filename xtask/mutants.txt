@@ -3488,7 +3488,7 @@ if false {
 ### combobox: the wheel scrolls the highlighted option away
 file: crates/bisque-ui/src/combobox.rs
 --- old
-crate::hold_scroll(&ctx, &mut mem.hold, scroll_to.is_some());
+crate::hold_scroll(&ctx, &mut mem.hold, scroll_to.is_some() || edited);
 --- new
 
 ## group: phase2-scroll-area
@@ -5479,3 +5479,57 @@ file: crates/bisque-ui/src/combobox.rs
 size.y = size.y.max(ui.text_style_height(&egui::TextStyle::Body) + 2.0 * look.text_margin().y);
 --- new
 
+## group: ledger-combobox
+## about: cases found with the ledger of reference tests (docs/changes/0041)
+## tests: -p bisque-ui --test combobox_ported --test reveal
+
+### ledger: a popup hangs on without its trigger
+file: crates/bisque-ui/src/overlay.rs
+--- old
+if *open && anchored && trigger_hidden && was_seen &&
+--- new
+if false && *open && anchored && trigger_hidden && was_seen &&
+
+### ledger: a dialog closes when its trigger is scrolled away
+file: crates/bisque-ui/src/overlay.rs
+--- old
+let anchored = matches!(place, Place::Anchored { .. }) && !config.modal;
+--- new
+let anchored = true;
+
+### ledger: closing pulls the page back to the trigger
+file: crates/bisque-ui/src/overlay.rs
+--- old
+crate::already_revealed(ctx, target);
+--- new
+
+
+### ledger: a tooltip hangs on without its trigger
+file: crates/bisque-ui/src/tooltip.rs
+--- old
+disabled || !trigger.interact_rect.is_positive() ||
+--- new
+disabled ||
+
+### ledger: a combobox's list hangs on without its field
+file: crates/bisque-ui/src/combobox.rs
+--- old
+if m.is_open() && mem.in_view && !in_view && !edited {
+--- new
+if false && m.is_open() {
+
+### ledger: typing leaves the list scrolled down
+file: crates/bisque-ui/src/combobox.rs
+--- old
+} else if edited {
+// New matches
+--- new
+} else if false && edited {
+// New matches
+
+### ledger: typing leaves a field out of view
+file: crates/bisque-ui/src/combobox.rs
+--- old
+if edited && !in_view {
+--- new
+if false && edited && !in_view {
