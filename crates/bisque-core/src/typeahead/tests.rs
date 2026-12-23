@@ -168,3 +168,9 @@ mod props {
         }
     }
 }
+
+#[test]
+fn the_quick_fold_is_the_same_for_every_character() {
+    let all: String = (0..=char::MAX as u32).filter_map(char::from_u32).collect();
+    assert!(folded(&all).chars().eq(fold(&all)));
+}

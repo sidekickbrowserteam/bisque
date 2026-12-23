@@ -538,3 +538,23 @@ fn an_idle_frame_is_cheap() {
     eprintln!("idle frame: {per_frame:?}");
     assert!(per_frame < Duration::from_millis(5), "{per_frame:?} per frame");
 }
+
+/// The filter copies a label with accents, so it is slower than a plain one.
+#[test]
+fn typing_into_ten_thousand_accented_options_stays_fast() {
+    let items: Vec<Item<usize>> = (0..10_000).map(|i| Item::new(i, format!("Crème brûlée à la carte {i}"))).collect();
+    let mut h = Harness::new_ui_state(
+        |ui, (items, one): &mut (Vec<Item<usize>>, Option<usize>)| drop(Combobox::new("Combo", &*items, one).show(ui, &mut Wireframe)),
+        (items, None),
+    );
+    h.key_press(Key::Tab);
+    h.run();
+    let start = Instant::now();
+    for _ in 0..30 {
+        h.event(Event::Text("e".into()));
+        h.step();
+    }
+    let per_frame = start.elapsed() / 30;
+    eprintln!("typing over 10k accented items: {per_frame:?} per frame");
+    assert!(per_frame < Duration::from_millis(40), "{per_frame:?} per frame");
+}

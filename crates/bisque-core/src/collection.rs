@@ -4,6 +4,7 @@
 //! index so "where is this key" is O(1). Focus, selection and typeahead work on positions inside
 //! one frame and store keys across frames, so reordering or filtering never moves them.
 
+use crate::typeahead::folded;
 use std::collections::HashMap;
 use std::hash::Hash;
 use std::ops::Range;
@@ -148,11 +149,17 @@ impl<K: Clone + Eq + Hash> Collection<K> {
 /// Decides whether an item's label (first argument) matches the typed text (second).
 pub type Filter<'a> = &'a dyn Fn(&str, &str) -> bool;
 
-/// Default filter: every whitespace-separated word of `query` appears in `label`, ignoring case.
+/// Default filter: every whitespace-separated word of `query` appears in `label`, ignoring case
+/// and accents.
 /// An empty query matches everything.
 pub fn contains_words(label: &str, query: &str) -> bool {
-    let label = label.to_lowercase();
-    query.split_whitespace().all(|word| label.contains(&word.to_lowercase()))
+    if label.is_ascii() && query.is_ascii() {
+        // Without a copy: this runs for every option of a long list while typing.
+        let label = label.as_bytes();
+        return query.split_ascii_whitespace().all(|word| label.windows(word.len()).any(|at| at.eq_ignore_ascii_case(word.as_bytes())));
+    }
+    let label = folded(label);
+    query.split_whitespace().all(|word| label.contains(&folded(word)))
 }
 
 #[cfg(test)]
@@ -186,5 +193,10 @@ mod tests {
         assert!(contains_words("Red Apple", "app"));
         assert!(contains_words("Red Apple", "APPLE red"));
         assert!(!contains_words("Red Apple", "green"));
+        // Accents don't matter, on either side and however they are written.
+        assert!(contains_words("Crème brûlée", "brulee creme"));
+        assert!(contains_words("Creme", "crème"));
+        assert!(contains_words("Cre\u{300}me", "crème"));
+        assert!(!contains_words("Creme", "crimé"));
     }
 }

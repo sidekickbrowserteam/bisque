@@ -13,6 +13,8 @@
 //!
 //! No clocks: the caller passes the current time in seconds (egui's `input.time`).
 
+use std::sync::LazyLock;
+
 /// Seconds after the last character before a new search starts (React Aria: 1000 ms).
 pub const TIMEOUT: f64 = 1.0;
 
@@ -98,37 +100,52 @@ fn starts_with_folded(label: &str, needle: &[char]) -> bool {
 }
 
 /// Lowercase and drop accents from common Latin letters: a small stand-in for a collator with
-/// base sensitivity. Characters it doesn't know are compared lowercased.
+/// base sensitivity. Accents written as marks of their own go too. Characters it doesn't know are
+/// compared lowercased.
 pub fn fold(s: &str) -> impl Iterator<Item = char> + '_ {
-    s.chars().flat_map(char::to_lowercase).map(strip_accent)
+    s.chars().flat_map(char::to_lowercase).filter(|c| !('\u{300}'..='\u{36f}').contains(c)).map(strip_accent)
+}
+
+/// [`fold`] into a string, quickly: a filter does this for every option of a long list.
+pub(crate) fn folded(s: &str) -> String {
+    /// The Latin letters with accents (U+00C0 to U+017F), folded: each is one letter.
+    static LATIN: LazyLock<[char; 192]> =
+        LazyLock::new(|| std::array::from_fn(|i| char::from_u32(0xc0 + i as u32).and_then(|c| fold(c.encode_utf8(&mut [0; 4])).next()).unwrap_or_default()));
+    let latin = &*LATIN;
+    let mut out = String::with_capacity(s.len());
+    for c in s.chars() {
+        match c {
+            _ if c.is_ascii() => out.push(c.to_ascii_lowercase()),
+            '\u{c0}'..='\u{17f}' => out.push(latin[c as usize - 0xc0]),
+            _ => out.extend(fold(c.encode_utf8(&mut [0; 4]))),
+        }
+    }
+    out
 }
 
 fn strip_accent(c: char) -> char {
-    const TABLE: &[(&str, char)] = &[
-        ("àáâãäåāăą", 'a'),
-        ("çćĉċč", 'c'),
-        ("ďđ", 'd'),
-        ("èéêëēĕėęě", 'e'),
-        ("ĝğġģ", 'g'),
-        ("ĥħ", 'h'),
-        ("ìíîïĩīĭįı", 'i'),
-        ("ĵ", 'j'),
-        ("ķ", 'k'),
-        ("ĺļľŀł", 'l'),
-        ("ñńņňŉ", 'n'),
-        ("òóôõöøōŏő", 'o'),
-        ("ŕŗř", 'r'),
-        ("śŝşšș", 's'),
-        ("ţťŧț", 't'),
-        ("ùúûüũūŭůűų", 'u'),
-        ("ŵ", 'w'),
-        ("ýÿŷ", 'y'),
-        ("źżž", 'z'),
-    ];
-    if c.is_ascii() {
-        return c;
+    match c {
+        'à' | 'á' | 'â' | 'ã' | 'ä' | 'å' | 'ā' | 'ă' | 'ą' => 'a',
+        'ç' | 'ć' | 'ĉ' | 'ċ' | 'č' => 'c',
+        'ď' | 'đ' => 'd',
+        'è' | 'é' | 'ê' | 'ë' | 'ē' | 'ĕ' | 'ė' | 'ę' | 'ě' => 'e',
+        'ĝ' | 'ğ' | 'ġ' | 'ģ' => 'g',
+        'ĥ' | 'ħ' => 'h',
+        'ì' | 'í' | 'î' | 'ï' | 'ĩ' | 'ī' | 'ĭ' | 'į' | 'ı' => 'i',
+        'ĵ' => 'j',
+        'ķ' => 'k',
+        'ĺ' | 'ļ' | 'ľ' | 'ŀ' | 'ł' => 'l',
+        'ñ' | 'ń' | 'ņ' | 'ň' | 'ŉ' => 'n',
+        'ò' | 'ó' | 'ô' | 'õ' | 'ö' | 'ø' | 'ō' | 'ŏ' | 'ő' => 'o',
+        'ŕ' | 'ŗ' | 'ř' => 'r',
+        'ś' | 'ŝ' | 'ş' | 'š' | 'ș' => 's',
+        'ţ' | 'ť' | 'ŧ' | 'ț' => 't',
+        'ù' | 'ú' | 'û' | 'ü' | 'ũ' | 'ū' | 'ŭ' | 'ů' | 'ű' | 'ų' => 'u',
+        'ŵ' => 'w',
+        'ý' | 'ÿ' | 'ŷ' => 'y',
+        'ź' | 'ż' | 'ž' => 'z',
+        _ => c,
     }
-    TABLE.iter().find(|(set, _)| set.contains(c)).map_or(c, |&(_, base)| base)
 }
 
 #[cfg(test)]

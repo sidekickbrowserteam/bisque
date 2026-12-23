@@ -2,7 +2,7 @@
 
 - **Date:** 2026-12-23
 - **Phase:** 2, coverage plan step 2
-- **Status:** in progress
+- **Status:** done
 - **Commits:** see `git log -- docs/changes/0041-*`
 
 ## What

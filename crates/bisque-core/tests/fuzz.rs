@@ -418,3 +418,17 @@ proptest! {
         prop_assert!((a.y - b.y).abs() < 0.05);
     }
 }
+
+proptest! {
+    /// Plain text takes a shorter way through the filter: with the same answer.
+    #[test]
+    fn the_filter_finds_the_same_with_and_without_other_letters(label in "[abAB ]{0,12}", query in "[abAB ]{0,5}", mixed in "[aBéÅ\u{301}漢İ ]{0,8}") {
+        let find = bisque_core::collection::contains_words;
+        prop_assert_eq!(find(&label, &query), find(&format!("{label}漢"), &query));
+        // What contains a text finds it, whatever letters it has.
+        let around = format!("x{mixed}y");
+        prop_assert!(find(&around, &mixed), "{:?}", mixed);
+        let words: Vec<String> = query.split(' ').map(str::to_lowercase).collect();
+        prop_assert_eq!(find(&label, &query), words.iter().all(|w| label.to_lowercase().contains(w.as_str())));
+    }
+}

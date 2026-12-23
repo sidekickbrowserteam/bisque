@@ -1379,3 +1379,21 @@ Planted bugs: group `bench` (15).
 | CL10 | A modal dialog stays | ours | `a_dialog_stays_when_its_trigger_is_scrolled_away` |
 
 Planted bugs: group `ledger-combobox` (7).
+
+### Second round: Base UI and Ariakit (0042)
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| CL11 | Typing without accents finds accented options, however they are written | AK, RAC, BU | `ariakit_typing_without_accents_finds_accented_options` |
+| CL12 | Results that change while open: none left, more, another order, chosen by the app | BU, AK, RSt | `base_ui_the_text_for_no_match_shows_only_without_one`, `base_ui_results_that_arrive_leave_a_moved_highlight_and_the_place`, `base_ui_the_highlight_follows_its_option_when_the_matches_are_reordered`, `react_stately_a_choice_by_the_app_while_open_shows_and_keeps_it_open` |
+| CL13 | Typing: paste, Space, the caret in the middle, deleting, an IME | BU, AK | `base_ui_paste_opens_it_and_filters`, `base_ui_space_is_typed_with_and_without_a_highlight`, `base_ui_the_caret_stays_while_typing_in_the_middle`, `ariakit_deleting_text_opens_it_again`, `base_ui_arrows_during_a_composition_are_the_input_methods` |
+| CL14 | The automatic highlight waits for typing, is in view, works after an IME | BU | `base_ui_an_automatic_highlight_waits_for_typing_and_is_in_view`, `base_ui_an_automatic_highlight_after_an_ime_commit` |
+| CL15 | Several: the highlight stays on what was toggled, the search is emptied, the list says so | BU, RAC | `base_ui_the_highlight_stays_on_what_was_toggled_and_goes_on_from_there`, `base_ui_a_multiple_search_is_emptied_on_closing`, `react_aria_the_list_says_that_several_can_be_chosen` |
+| CL16 | Chips: removing one keeps the list and the highlight, going to one closes the list | BU | `base_ui_removing_a_chip_keeps_the_list_and_the_highlight`, `base_ui_going_to_a_chip_closes_the_list` |
+| CL17 | Long and grouped lists: the right option by key and click | BU, RAC | `base_ui_keys_and_clicks_choose_the_right_option_of_a_filtered_long_list`, `react_aria_arrows_go_over_the_sections_of_a_filtered_list` |
+| CL18 | Enter without a highlight closes; arrows with modifiers don't | AK, BU | `ariakit_enter_without_a_highlight_closes_and_chooses_nothing`, `base_ui_arrows_with_modifiers_leave_it_open` |
+| CL19 | Hovering doesn't scroll, opening doesn't scroll the page | AK | `ariakit_hovering_highlights_without_scrolling_and_the_highlight_stays_when_the_pointer_leaves`, `ariakit_opening_does_not_scroll_the_page` |
+| CL20 | Focus moved by the app, a press beside the text, the list's width | AK, BU | `ariakit_focus_moved_by_the_app_closes_it_and_focus_alone_does_not_open_it`, `base_ui_a_press_beside_the_text_focuses_the_input`, `base_ui_the_list_is_as_wide_as_the_field` |
+| CL21 | Typing over 10,000 accented options stays fast; plain text is found the same way | ours | `typing_into_ten_thousand_accented_options_stays_fast`, `the_filter_finds_the_same_with_and_without_other_letters` |
+
+Planted bugs: 3 more in `ledger-combobox`.

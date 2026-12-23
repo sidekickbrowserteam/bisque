@@ -5481,7 +5481,7 @@ size.y = size.y.max(ui.text_style_height(&egui::TextStyle::Body) + 2.0 * look.te
 
 ## group: ledger-combobox
 ## about: cases found with the ledger of reference tests (docs/changes/0041)
-## tests: -p bisque-ui --test combobox_ported --test reveal
+## tests: -p bisque-core -p bisque-ui --lib --test combobox_ported --test reveal
 
 ### ledger: a popup hangs on without its trigger
 file: crates/bisque-ui/src/overlay.rs
@@ -5533,3 +5533,23 @@ file: crates/bisque-ui/src/combobox.rs
 if edited && !in_view {
 --- new
 if false && edited && !in_view {
+
+### ledger: accents hide an option
+file: crates/bisque-core/src/collection.rs
+--- old
+let label = folded(label);
+--- new
+let label = label.to_lowercase();
+
+### ledger: accents written as marks of their own hide an option
+file: crates/bisque-core/src/typeahead.rs
+--- old
+.filter(|c| !('\u{300}'..='\u{36f}').contains(c))
+--- new
+
+### ledger: plain text must match in case
+file: crates/bisque-core/src/collection.rs
+--- old
+at.eq_ignore_ascii_case(word.as_bytes())
+--- new
+at == word.as_bytes()
