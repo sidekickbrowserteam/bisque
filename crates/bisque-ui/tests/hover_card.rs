@@ -202,6 +202,28 @@ fn base_ui_going_on_to_another_trigger_opens_its_card_at_once() {
     assert!(u.state().open.is_empty());
 }
 
+/// Every frame counts: looking only once a card has settled doesn't show two that met for a frame.
+#[test]
+fn never_two_in_a_frame_going_to_and_fro() {
+    let mut u = user(|_| {});
+    let above = u.rect("Bob").center_top() + vec2(20.0, -30.0);
+    for round in 0..3 {
+        for name in ["Ada", "Bob"] {
+            let mut shown = false;
+            to(&mut u, above);
+            u.frames(2);
+            over(&mut u, name);
+            for frame in 0..14 {
+                let (open, cards) = (u.state().open.clone(), u.state().cards.len());
+                assert!(open.len() <= 1 && cards <= 1, "round {round}, to {name}, frame {frame}: {open:?}, {cards} drawn");
+                shown |= open == [name];
+                u.frames(1);
+            }
+            assert!(shown, "round {round}: {name} opens");
+        }
+    }
+}
+
 #[test]
 fn base_ui_focus_opens_it_after_the_delay_and_leaving_closes_it() {
     let mut u = user(|_| {});

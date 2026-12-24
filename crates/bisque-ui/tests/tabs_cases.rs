@@ -270,11 +270,24 @@ fn react_aria_tabs_within_tabs_each_have_their_own_keys_and_names_may_repeat() {
 
 #[test]
 fn base_ui_tabs_in_a_dialog() {
+    tabs_in_a_dialog(false);
+}
+
+/// One whose size changes as it opens is laid out again, which would hide a wrong first choice.
+#[test]
+fn tabs_in_a_dialog_that_keeps_its_size() {
+    tabs_in_a_dialog(true);
+}
+
+fn tabs_in_a_dialog(keeps_size: bool) {
     let h = Harness::builder().with_size(vec2(500.0, 400.0)).build_ui_state(
-        |ui, s: &mut (bool, Option<&'static str>)| {
+        move |ui, s: &mut (bool, Option<&'static str>)| {
             let mut open = s.0;
             let value = &mut s.1;
             Dialog::new("settings", &mut open).label("Settings").show(ui.ctx(), |ui, _| {
+                if keeps_size {
+                    ui.set_min_size(vec2(300.0, 150.0));
+                }
                 let out = Tabs::new("Pages", value).show(ui, |list, ui| {
                     ui.horizontal(|ui| {
                         for k in ["A", "B"] {
