@@ -369,3 +369,22 @@ fn base_ui_a_wheel_that_turns_sideways_steps_nothing() {
     u.wheel_at(at, egui::vec2(3.0, 40.0));
     assert_eq!(u.state().value, Some(6.0), "up, with a little noise to the side");
 }
+
+/// egui lays selectable text over what is below it: a drag marked the sign, and Ctrl+C copied it.
+#[test]
+fn a_drag_on_a_stepper_marks_no_text() {
+    let mut u = user(|s| s.value = Some(5.0));
+    for (name, by) in [("Increase Amount", 1.0), ("Decrease Amount", -1.0)] {
+        let (before, r) = (u.state().value.unwrap(), u.rect(name));
+        u.press_at(r.left_center() + egui::vec2(1.0, 0.0), PointerButton::Primary);
+        u.hover_at(r.right_center() - egui::vec2(1.0, 0.0));
+        u.input_mut().events.push(Event::Copy);
+        u.step();
+        let copied: Vec<_> = u.output().platform_output.commands.iter().filter(|c| matches!(c, egui::OutputCommand::CopyText(_))).cloned().collect();
+        assert!(copied.is_empty(), "{name}: {copied:?}");
+        u.release_at(r.right_center(), PointerButton::Primary);
+        assert_eq!(u.state().value, Some(before + by), "{name}: the press counts once");
+    }
+    u.frames(10);
+    assert!(u.output().viewport_output.get(&egui::ViewportId::ROOT).is_some_and(|v| !v.repaint_delay.is_zero()));
+}

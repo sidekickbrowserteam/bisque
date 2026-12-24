@@ -448,6 +448,8 @@ impl Parts<'_> {
         let sense = if enabled { Sense::CLICK } else { Sense::hover() };
         let pressed_before = self.mem.hold.is_some_and(|h| h.up == up && h.inside);
         let inner = ui.scope_builder(UiBuilder::new().scope_id(sid).sense(sense), |ui| {
+            // The whole button is the target: a label in it would take the drag.
+            ui.style_mut().interaction.selectable_labels = false;
             let r = ui.response();
             let state = StepperState { increment: up, hovered: enabled && crate::press::is_over(&r), pressed: enabled && pressed_before, disabled: !enabled };
             (content(ui, &state), r)

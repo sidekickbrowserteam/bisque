@@ -4907,16 +4907,16 @@ is_active && !env.chips);
 ### tags: tags don't wrap
 file: crates/bisque-ui/src/tag_group.rs
 --- old
-if at.x > 0.0 && at.x + guess.x > width + 0.5 {
+if self.at.x > 0.0 && self.at.x + wide > self.width + 0.5 {
 --- new
-if false && at.x > 0.0 && at.x + guess.x > width + 0.5 {
+if false && self.at.x > 0.0 && self.at.x + wide > self.width + 0.5 {
 
 ### tags: lines overlap when tags differ in height
 file: crates/bisque-ui/src/tag_group.rs
 --- old
-line = line.max(size.y);
+self.high = self.high.max(size.y);
 --- new
-line = size.y.min(4.0);
+self.high = size.y.min(4.0);
 
 ### tags: right to left starts on the left
 file: crates/bisque-ui/src/tag_group.rs
@@ -5210,6 +5210,20 @@ file: crates/bisque-ui/src/combobox.rs
 Change::new(k, SelectReason::Removed)
 --- new
 Change::new(k, SelectReason::Enter)
+
+### tags: the group is as large as where its tags are drawn, not as they will be
+file: crates/bisque-ui/src/tag_group.rs
+--- old
+let mut size = tag(&mut lines, &env,
+--- new
+let mut size = tag(ui, &env,
+
+### tags: they are lower while an overlay is measured
+file: crates/bisque-ui/src/tag_group.rs
+--- old
+size.y = size.y.max(ui.spacing().interact_size.y);
+--- new
+size.y = size.y.max(0.0);
 
 ## group: list-heights
 ## about: Grid, ListBox and Tree keep their height wherever they are (docs/changes/0037)
@@ -7343,6 +7357,13 @@ file: crates/bisque-core/src/number.rs
 --- new
 digits(before) > 0
 
+### number: a drag on a stepper marks its sign
+file: crates/bisque-ui/src/numberfield.rs
+--- old
+ui.style_mut().interaction.selectable_labels = false;
+--- new
+
+
 ## group: tooltip-cases
 ## tests: -p bisque-ui --test tooltip_cases --test tooltip
 
@@ -7706,6 +7727,20 @@ file: crates/bisque-ui/src/dialog.rs
 n.set_description(parts.descriptions.iter().map(|(_, t)| t.as_str()).collect::<Vec<_>>().join(" "));
 --- new
 let _ = &parts.descriptions;
+
+### host: a dialog takes the focus back only with the next input
+file: crates/bisque-ui/src/host.rs
+--- old
+if h.recs.values().any(|r| r.contain && r.last_focus.is_some_and(|f| lost(&ctx, f))) {
+--- new
+if false {
+
+### host: a focus on nothing asks for frames for ever
+file: crates/bisque-ui/src/host.rs
+--- old
+widget_exists(ctx, id) && ctx.memory(
+--- new
+ctx.memory(
 
 ## group: toast-cases
 ## tests: -p bisque-ui --test toast_cases --test toast --test dialog_cases
@@ -8509,6 +8544,27 @@ file: crates/bisque-ui/src/control.rs
         }
 --- new
         let _ = disabled;
+
+### toolbar: the menu of a control that goes loses the focus
+file: crates/bisque-ui/src/toolbar.rs
+--- old
+crate::rove::leave_heirs(&ctx, &before, &entries);
+--- new
+
+
+### host: a neighbour that goes too leaves the focus to nobody
+file: crates/bisque-ui/src/host.rs
+--- old
+gone = *heir;
+--- new
+break;
+
+### host: only the first neighbour is remembered
+file: crates/bisque-ui/src/host.rs
+--- old
+from.extend(h.heirs.iter().map(|(_, heir)| *heir));
+--- new
+
 
 ## group: disclosure-cases
 ## about: Disclosure and Accordion: the reference tests (0062)

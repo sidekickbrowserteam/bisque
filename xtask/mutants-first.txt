@@ -1131,3 +1131,11 @@ overlay: it is seen while it is measured	-p bisque-ui --test overlay_layout
 targets: only the mark of a tag's cross takes the press	-p bisque-gallery --test gallery
 targets: a field pushes its button out of a narrow card	-p bisque-gallery --test gallery
 targets: a select's clear button is too small	-p bisque-gallery --test gallery
+tags: the group is as large as where its tags are drawn, not as they will be	-p bisque-ui --test combobox_chips
+tags: they are lower while an overlay is measured	-p bisque-ui --test combobox_chips
+number: a drag on a stepper marks its sign	-p bisque-ui --test number_cases
+host: a dialog takes the focus back only with the next input	-p bisque-ui --test dialog_cases
+host: a focus on nothing asks for frames for ever	-p bisque-ui --test dialog_cases
+toolbar: the menu of a control that goes loses the focus	-p bisque-ui --test toolbar_cases
+host: a neighbour that goes too leaves the focus to nobody	-p bisque-ui --test toolbar_cases
+host: only the first neighbour is remembered	-p bisque-ui --test toolbar_cases

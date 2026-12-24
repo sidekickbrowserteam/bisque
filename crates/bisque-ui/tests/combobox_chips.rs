@@ -350,3 +350,48 @@ fn several_keys_in_one_slow_frame_all_count() {
     u.settle();
     assert_eq!((many(&u).len(), u.focused().as_deref()), (0, Some("Fruit")));
 }
+
+/// Chips are placed by their sizes, which are known only once they were drawn: what is around them must
+/// not be seen where it was without them, nor as if each were on a line of its own.
+#[test]
+fn what_is_around_the_chips_is_in_its_place_on_the_first_frame() {
+    struct P {
+        items: Collection<usize>,
+        many: Selection<usize>,
+        shown: bool,
+        /// Where the text below is, each time it is laid out.
+        below: Vec<f32>,
+    }
+    fn page(ui: &mut egui::Ui, p: &mut P) {
+        if p.shown {
+            Combobox::multiple("Fruit", &p.items, &mut p.many).chips(|ui, item, _| drop(ui.label(&item.label))).show(ui, &mut Wireframe);
+        }
+        p.below.push(ui.label("below").rect.top());
+    }
+    fn dialog(ui: &mut egui::Ui, p: &mut P) {
+        let mut open = p.shown;
+        bisque_ui::Dialog::new("d", &mut open).label("D").show(&ui.ctx().clone(), |ui, _| page(ui, p));
+    }
+    type Show = fn(&mut egui::Ui, &mut P);
+    for (place, show) in [("page", page as Show), ("dialog", dialog)] {
+        let p = P { items: fruit(), many: Selection::from_keys([0, 1, 2]), shown: false, below: vec![] };
+        let mut h = Harness::builder().with_size(egui::vec2(400.0, 420.0)).build_ui_state(show, p);
+        bisque_ui::install(&h.ctx);
+        h.run_steps(4);
+        for change in ["shown", "one more", "two fewer"] {
+            match change {
+                "shown" => h.state_mut().shown = true,
+                "one more" => h.state_mut().many = Selection::from_keys([0, 1, 2, 3]),
+                _ => h.state_mut().many = Selection::from_keys([1, 3]),
+            }
+            h.step();
+            let first = *h.state().below.last().unwrap();
+            h.run_steps(6);
+            let stays = *h.state().below.last().unwrap();
+            assert!((first - stays).abs() < 0.6, "{place}, {change}: {first}, then {stays}");
+            let out = h.output();
+            assert_eq!(out.platform_output.num_completed_passes, 1, "{place}, {change}: laid out twice for ever");
+            assert!(!out.viewport_output[&egui::ViewportId::ROOT].repaint_delay.is_zero(), "{place}, {change}: asks for frames for ever");
+        }
+    }
+}

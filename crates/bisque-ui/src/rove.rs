@@ -193,8 +193,27 @@ pub(crate) fn heir(ctx: &Context, before: &[Entry], now: &[Entry]) -> Option<usi
     if focused_in(ctx, now).is_some() {
         return None;
     }
+    neighbour(before, gone, now)
+}
+
+/// Which of `now` stands in for the item `gone` of `before`.
+fn neighbour(before: &[Entry], gone: usize, now: &[Entry]) -> Option<usize> {
     let near = before[gone + 1..].iter().chain(before[..gone].iter().rev());
     near.filter_map(|e| now.iter().position(|n| n.focus == e.focus && !n.disabled)).next()
+}
+
+/// The items that went while a popup opened from them has the focus: it gives it back to the item that
+/// [`heir`] would have chosen.
+pub(crate) fn leave_heirs(ctx: &Context, before: &[Entry], now: &[Entry]) {
+    if before == now {
+        return;
+    }
+    for (at, entry) in before.iter().enumerate() {
+        let gone = entry.ids.iter().copied().filter(|id| !now.iter().any(|n| n.ids.contains(id)));
+        if let Some(heir) = neighbour(before, at, now) {
+            crate::host::inherit_focus(ctx, gone, now[heir].focus);
+        }
+    }
 }
 
 /// Navigation keys pressed this frame, without Ctrl, Alt or Cmd (those are shortcuts). Shift

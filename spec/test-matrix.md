@@ -758,6 +758,7 @@ Sources: APG (dialog-modal, alertdialog), Radix (RX), Base UI (BU), React Aria /
 | DG6 | Nothing focusable: the dialog focuses itself and keeps it on Tab | BU, S1 | `a_dialog_with_nothing_focusable_focuses_itself` |
 | DG7 | Close, cancel, `request_close` and actions close it; not a dismissal; focus back | BU, S1, AK | `close_and_cancel_parts_close_it_and_focus_goes_back` |
 | DG8 | Escape closes a dialog and an alert dialog; focus back | APG, RX, BU, AK | `escape_closes_a_dialog_and_an_alert_dialog` |
+| DG9 | The focused control goes or is disabled and the dialog keeps its size: the focus is back without input (O35), and nothing asks for frames for ever | Radix, Base UI | `radix_the_focus_of_a_control_that_goes_is_back_without_input`, `a_focus_that_goes_nowhere_asks_for_no_frames` |
 | DG9 | A press outside closes a dialog, not an alert dialog; the page below is inert | BU, S1 | `a_press_outside_closes_a_dialog_but_not_an_alert_dialog` |
 | DG10 | A right click outside closes nothing modal | BU, RX | `right_click_outside_does_nothing` |
 | DG11 | Tab and Shift+Tab cycle inside | APG | `tab_and_shift_tab_stay_inside_a_modal_dialog` |
@@ -1300,8 +1301,9 @@ Planted bugs: group `phase2-grid` (63).
 | CH11 | Screen readers | AccessKit | `a_screen_reader_can_remove_a_chip_and_hears_them` (snapshot), `a_screen_reader_that_removes_a_chip_from_elsewhere_lands_in_the_input` |
 | CH12 | Other widgets keep their state when chips come and go | egui | `chips_that_come_and_go_change_no_other_state` |
 | CH13 | Several keys in one slow frame | browsers | `several_keys_in_one_slow_frame_all_count` |
+| CH14 | What is around the chips is in its place on the first frame, on a page and in a dialog: when they appear, with one more, with fewer | ours | `what_is_around_the_chips_is_in_its_place_on_the_first_frame` |
 
-Planted bugs: group `phase2-tags` (65).
+Planted bugs: group `phase2-tags` (66).
 
 ## Heights of lists (0037)
 
@@ -1369,7 +1371,7 @@ Planted bugs: group `layout` (11).
 | BN22 | P2: in a dialog, with every text, large text, disabled and with popups open | egui | BN2 to BN5 and BN9 |
 | BN23 | P11: while a dialog, popover or hover card animates in, out or turns around, what is in it is where it is without an animation | Base UI | `nothing_moves_while_an_overlay_animates` |
 | BN24 | A list or menu open in a dialog that animates out stays at its field or goes, and is gone with the dialog | Base UI | `a_popup_goes_with_the_dialog_it_is_in` |
-| BN25 | A dialog, popover or hover card is where it stays from its first frame, opened for the first time or again (but chips, which know their height a frame later) | ours | `an_overlay_opens_where_it_stays`, `an_overlay_opens_again_where_it_stays` |
+| BN25 | A dialog, popover or hover card is where it stays from its first frame, opened for the first time or again, and the same both times | ours | `an_overlay_opens_where_it_stays`, `an_overlay_opens_again_where_it_stays` |
 
 Planted bugs: group `bench` (19).
 
@@ -1596,8 +1598,9 @@ Planted bugs: group `grid-cases` (16).
 | NN7 | The buttons follow what is typed; the focus and caret after a press | React Spectrum, Base UI | `spectrum_the_buttons_follow_what_is_typed`, `base_ui_a_press_on_a_button_puts_the_caret_at_the_end` |
 | NN8 | A finger steps when lifted, not when it scrolls | React Aria, Base UI | `react_aria_a_finger_steps_when_it_is_lifted`, `react_aria_a_finger_that_scrolls_does_not_step` |
 | NN9 | Disabled, or changed by the app, while a button is held; a sideways wheel | Base UI | `base_ui_a_field_disabled_while_a_button_is_held_stops_for_good`, `base_ui_a_value_the_app_sets_while_a_button_is_held_is_stepped_from`, `base_ui_a_wheel_that_turns_sideways_steps_nothing` |
+| NN10 | A drag on a stepper marks no text; the press counts once | ours | `a_drag_on_a_stepper_marks_no_text` |
 
-Planted bugs: group `number-cases` (25).
+Planted bugs: group `number-cases` (26).
 
 ## Tooltip: the reference tests (0052)
 
@@ -1648,7 +1651,7 @@ Planted bugs: group `popover-cases` (28).
 | DG7 | Input around opening and closing: the opening press, what follows the opening key, clicks while it fades | Base UI, Ariakit | `base_ui_opened_by_the_press_the_release_does_not_close_it`, `ariakit_keys_and_clicks_right_behind_the_key_that_opens_it_miss_the_page`, `ariakit_while_it_fades_out_the_page_takes_clicks` |
 | DG8 | Not modal; turning modal moves nothing | Base UI, ours | `base_ui_a_dialog_that_is_not_modal_leaves_the_page_usable`, `it_stays_where_it_is_when_it_turns_modal_or_back`, `it_stays_at_its_trigger_when_it_turns_modal` |
 
-Planted bugs: group `dialog-cases` (10).
+Planted bugs: group `dialog-cases` (12).
 
 ## Toasts: the reference tests (0055)
 
@@ -1754,11 +1757,12 @@ Ledgers: `spec/ported/toolbar.tsv` (159 reference tests), `link.tsv` (45), `sepa
 |---|---|---|---|
 | BR1 | A switch, a menu, a select, a dialog's button and a link in a toolbar: arrows cross them, their own keys stay theirs | APG, Base UI | `base_ui_the_arrows_cross_every_kind_of_control`, `apg_the_menu_in_it_has_its_own_arrows_and_gives_the_focus_back`, `base_ui_the_select_in_it_opens_chooses_and_gives_the_focus_back`, `base_ui_the_arrows_of_a_dialog_it_opened_stay_in_there` |
 | BR2 | All of it disabled, and said so; one of it goes | Base UI, Ariakit | `base_ui_all_of_it_can_be_disabled_and_comes_back`, `ariakit_the_focused_one_goes_and_the_arrows_still_work`, bench `what_is_disabled_from_outside_says_so_on_the_same_frame` |
+| BR3 | A control goes while its menu or list is open, or a dialog opened from it: the next one has the focus, else the one before, also when that goes too; nowhere if none is left | ours, after Ariakit (BR2) and React Aria `react-aria-focus-scope-restore` | `a_control_that_goes_while_its_popup_is_open_leaves_the_focus_to_the_next_one`, `a_dialog_gives_the_focus_to_the_neighbour_of_the_button_that_is_gone`, `the_last_control_leaves_the_focus_to_the_one_before_and_the_only_one_to_nobody` |
 | LK1 | A link in the background: middle click, Ctrl with a click or Enter; not when disabled | Ariakit | `ariakit_a_middle_click_or_ctrl_asks_for_the_background`, `ariakit_ctrl_held_with_a_click_asks_for_the_background`, `ariakit_a_disabled_link_ignores_all_of_it`, `ariakit_a_middle_button_let_go_elsewhere_follows_nothing` |
 | LK2 | A link described, and to the current page | React Aria | `react_aria_a_link_says_where_it_goes_and_whether_you_are_there` |
 | SR1 | A separator with a name; decoration is silent | React Spectrum, Radix | `react_spectrum_a_separator_can_have_a_name_and_decoration_is_silent` |
 
-Planted bugs: group `toolbar-cases` (11).
+Planted bugs: group `toolbar-cases` (14).
 
 ## Coverage plan step 2: Disclosure, Accordion (0062)
 
