@@ -381,8 +381,12 @@ impl<'a> Overlay<'a> {
             return OverlayOutput { inner: None, dismissed, rect: None, node_id: None, layer };
         }
 
-        // Focus: auto focus, keep it inside a trap, close when it leaves a popup.
-        if *open {
+        // Focus: auto focus, keep it inside a trap, close when it leaves a popup. Once a frame: when
+        // a frame is laid out again, what was drawn before counts as invisible, so nothing in here
+        // would seem to take the focus.
+        if *open && ctx.current_pass_index() > 0 {
+            ctx.request_repaint();
+        } else if *open {
             let mut request = None;
             {
                 let mut h = lock(&host);
@@ -528,7 +532,8 @@ impl<'a> Overlay<'a> {
         let mut visible = false;
         // Text wraps before the overlay is wider than the window.
         let response = Area::new(id).order(Order::Foreground).fixed_pos(pos).constrain(false).interactable(*open).show(ctx, |ui| {
-            let again = wrap_in_window(ui, id);
+            // (Menus follow their items by themselves.)
+            let again = wrap_in_window(ui, id, scrolls);
             let scrolled = scrolls && high > limit + 0.5;
             // (An id of its own: the same with and without a scroll area around it.)
             let mut builder = UiBuilder::new().scope_id(id.with("bisque::overlay::content")).accessibility_role(role);
@@ -569,6 +574,7 @@ impl<'a> Overlay<'a> {
         });
         if scrolls {
             ctx.data_mut(|d| d.insert_temp(high_id, high));
+            follow_content(ctx, id, high);
         }
         crate::rove::resume(ctx);
         {
@@ -623,17 +629,51 @@ impl<'a> Overlay<'a> {
 /// Below this many points beside its anchor, a scrolling overlay goes over the anchor instead.
 const LEAST_HEIGHT: f32 = 120.0;
 
+/// When an area was measured last (see [`wrap_in_window`]).
+#[derive(Clone, Copy, Default)]
+struct Measured {
+    room: f32,
+    /// Its height when it was last shown; none since it was measured.
+    high: Option<f32>,
+    /// Measure it on the next frame.
+    again: bool,
+    /// It is being measured: its height now is not the one it is shown with.
+    now: bool,
+}
+
 /// Text in the area `id` wraps before it is wider than the window. egui offers an area only the width
-/// it had, so what once wrapped would stay narrow: true when the window got wider or narrower, and the
-/// content is to be measured again (a sizing pass; not the whole area's, which hides it for a frame and
-/// so takes the focus).
-pub(crate) fn wrap_in_window(ui: &mut Ui, id: Id) -> bool {
+/// it had, so what once wrapped would stay narrow, and text that gets longer would wrap in the width of
+/// the shorter one. True when the window got wider or narrower or the content changed
+/// ([`follow_content`]): it is to be measured again, in a sizing pass that isn't shown. (Not the whole
+/// area's: that hides it, and so takes the focus.)
+pub(crate) fn wrap_in_window(ui: &mut Ui, id: Id, measures: bool) -> bool {
     let room = crate::position::room(ui.ctx()).x;
-    let before = ui.data_mut(|d| std::mem::replace(d.get_temp_mut_or(id.with("bisque::room"), room), room));
-    let again = (before - room).abs() > 0.5;
+    let id = id.with("bisque::measured");
+    let mut m = ui.data(|d| d.get_temp(id)).unwrap_or(Measured { room, ..Measured::default() });
+    let again = measures && (m.again || (m.room - room).abs() > 0.5);
+    (m.room, m.again, m.now) = (room, false, again);
+    if again {
+        m.high = None;
+        ui.ctx().request_discard("the content of an overlay changed");
+    }
+    ui.data_mut(|d| d.insert_temp(id, m));
     let width = if again { ui.spacing().default_area_size.x } else { ui.max_rect().width() };
     ui.set_max_width(width.min(room));
     again
+}
+
+/// The content of the area `id` is `high` now: another height is another content.
+pub(crate) fn follow_content(ctx: &egui::Context, id: Id, high: f32) {
+    let id = id.with("bisque::measured");
+    let Some(mut m) = ctx.data(|d| d.get_temp::<Measured>(id)) else { return };
+    if m.now {
+        return;
+    }
+    if m.high.replace(high).is_some_and(|h| (h - high).abs() > 0.5) {
+        m.again = true;
+        ctx.request_repaint();
+    }
+    ctx.data_mut(|d| d.insert_temp(id, m));
 }
 
 /// Content that scrolls when it is higher than `limit`, and is left alone otherwise (a scroll area

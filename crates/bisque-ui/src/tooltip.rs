@@ -188,7 +188,7 @@ impl Tooltip {
             let mut node = None;
             let shown = Area::new(id).order(Order::Tooltip).fixed_pos(pos).constrain(false).interactable(false).show(ctx, |ui| {
                 let mut builder = UiBuilder::new().accessibility_role(Role::Tooltip).accessibility_label(text.clone());
-                builder.sizing_pass = crate::overlay::wrap_in_window(ui, id).then_some(true);
+                builder.sizing_pass = crate::overlay::wrap_in_window(ui, id, true).then_some(true);
                 ui.scope_builder(builder, |ui| {
                     if ui.is_visible() {
                         node = Some(ui.unique_id());
@@ -199,6 +199,7 @@ impl Tooltip {
                 });
             });
             mem.rect = Some(shown.response.rect);
+            crate::overlay::follow_content(ctx, id, shown.response.rect.height());
             mem.side = Some(state.side);
             out.rect = mem.rect;
             if let Some(node) = node {

@@ -406,3 +406,161 @@ fn a_dialog_with_a_line_across_keeps_its_width_when_the_window_changes() {
         }
     }
 }
+
+/// "Saving" becomes a sentence, and back: it is as large, and in the same place, as one opened with
+/// that text, and then nothing changes any more.
+#[test]
+fn an_overlay_is_as_large_as_its_text_is_now() {
+    let mut problems = vec![];
+    let size = vec2(500.0, 400.0);
+    for what in ["dialog", "popover", "tooltip", "toast"] {
+        for (old, new) in [(0, 1), (1, 0), (0, 2), (2, 1), (0, 3), (3, 0)] {
+            let start = |text: &str| {
+                let mut h = harness(what, size, Align2::CENTER_CENTER, text, 1);
+                if what == "toast" {
+                    let ctx = h.ctx.clone();
+                    let options = ToastOptions { timeout: None, priority: Priority::Normal };
+                    let key = h.state_mut().toasts.add(&ctx, "old", text.to_owned(), options);
+                    h.run_steps(10);
+                    return (h, key);
+                }
+                (h, 0)
+            };
+            let (old, new) = (TEXTS[old], TEXTS[new]);
+            let want = start(new.1).0.state().seen[0];
+            let (mut h, key) = start(old.1);
+            let focus = h.ctx.memory(|m| m.focused());
+            h.state_mut().text = new.1.to_owned();
+            let ctx = h.ctx.clone();
+            h.state_mut().toasts.update(&ctx, key, "new", new.1.to_owned(), ToastOptions { timeout: None, priority: Priority::Normal });
+            h.run_steps(4);
+            let is = h.state().seen[0];
+            h.run_steps(4);
+            let case = format!("{what}, {} to {}", old.0, new.0);
+            if (is.min - want.min).length() > 1.0 || (is.max - want.max).length() > 1.0 {
+                problems.push(format!("{case}: {is:?}, not {want:?}"));
+            }
+            if h.state().seen[0] != is {
+                problems.push(format!("{case}: it goes on changing: {is:?}, then {:?}", h.state().seen[0]));
+            }
+            if h.ctx.memory(|m| m.focused()) != focus {
+                problems.push(format!("{case}: the focus moved"));
+            }
+        }
+    }
+    report(&problems);
+}
+
+/// It is laid out twice in a frame when its content changes: what is typed and pressed counts once,
+/// and nobody sees a frame of another size.
+#[test]
+fn typing_and_pressing_in_a_dialog_that_grows_counts_once() {
+    struct S {
+        text: String,
+        rows: usize,
+        widths: Vec<f32>,
+    }
+    let scene = |ui: &mut egui::Ui, s: &mut S| {
+        let ctx = ui.ctx().clone();
+        let S { text, rows, widths } = s;
+        let mut width = 0.0;
+        Dialog::new("d", &mut true).label("Question").show(&ctx, |ui, _| {
+            // It fills the width, but not while that is measured.
+            width = ui.separator().rect.width();
+            let name = ui.label("Notes").id;
+            ui.add(egui::TextEdit::multiline(text).desired_rows(1).desired_width(150.0)).labelled_by(name);
+            *rows += Button::new("More").show(ui, |ui, _| ui.label("More")).presses;
+            for _ in 0..*rows {
+                ui.label("A row");
+            }
+        });
+        if !ctx.will_discard() {
+            widths.push(width);
+        }
+    };
+    let s = S { text: String::new(), rows: 0, widths: vec![] };
+    let mut h = Harness::builder().with_size(vec2(500.0, 400.0)).with_step_dt(1.0 / 60.0).build_ui_state(scene, s);
+    bisque_ui::install(&h.ctx);
+    h.run_steps(5);
+    h.get_by_role(Role::MultilineTextInput).focus();
+    h.run_steps(3);
+    h.state_mut().widths.clear();
+    let mut want = String::new();
+    for i in 0..8 {
+        let word = format!("w{i}");
+        h.event(egui::Event::Text(word.clone()));
+        h.key_press(Key::Enter);
+        h.step();
+        want += &format!("{word}\n");
+    }
+    h.run_steps(5);
+    assert_eq!(h.state().text, want);
+    for n in 1..=5 {
+        let at = h.get_by_label("More").rect().center();
+        h.hover_at(at);
+        for pressed in [true, false] {
+            h.event(egui::Event::PointerButton { pos: at, button: egui::PointerButton::Primary, pressed, modifiers: egui::Modifiers::NONE });
+            h.step();
+        }
+        h.run_steps(5);
+        assert_eq!(h.state().rows, n);
+    }
+    let widths = &h.state().widths;
+    assert!(widths.iter().all(|w| (w - widths[0]).abs() < 0.5), "{widths:?}");
+}
+
+/// Content that is higher while it is measured than when it is shown: it is measured once for a
+/// change, not for ever.
+#[test]
+fn an_overlay_is_measured_once_for_a_change() {
+    let scene = |ui: &mut egui::Ui, s: &mut (f32, usize)| {
+        let ctx = ui.ctx().clone();
+        Dialog::new("d", &mut true).label("Question").show(&ctx, |ui, _| {
+            s.1 += usize::from(ui.is_sizing_pass());
+            ui.add_space(if ui.is_sizing_pass() { s.0 + 20.0 } else { s.0 });
+            Button::new("Yes").show(ui, |ui, _| ui.label("Yes"));
+        });
+    };
+    let mut h = Harness::builder().with_size(vec2(500.0, 400.0)).with_step_dt(1.0 / 60.0).build_ui_state(scene, (10.0, 0));
+    bisque_ui::install(&h.ctx);
+    h.run_steps(10);
+    for high in [40.0, 10.0] {
+        *h.state_mut() = (high, 0);
+        h.run_steps(20);
+        assert_eq!(h.state().1, 1, "{high} points");
+    }
+}
+
+/// Closed while its content changed, it is measured again in the frame it opens in: its first control
+/// gets the focus all the same.
+#[test]
+fn a_dialog_that_changed_while_closing_gets_the_focus_when_it_opens_again() {
+    struct S {
+        open: bool,
+        rows: usize,
+    }
+    let scene = |ui: &mut egui::Ui, s: &mut S| {
+        let ctx = ui.ctx().clone();
+        Button::new("Edit").show(ui, |ui, _| ui.label("Edit"));
+        let S { open, rows } = s;
+        Dialog::new("d", open).label("Question").show(&ctx, |ui, _| {
+            for _ in 0..*rows {
+                ui.label("A row");
+            }
+            Button::new("Yes").show(ui, |ui, _| ui.label("Yes"));
+        });
+    };
+    let mut h = Harness::builder().with_size(vec2(500.0, 400.0)).with_step_dt(1.0 / 60.0).build_ui_state(scene, S { open: false, rows: 1 });
+    bisque_ui::install(&h.ctx);
+    for rows in [1, 3, 2, 5] {
+        h.state_mut().open = true;
+        h.run_steps(5);
+        let named = |h: &Harness<'_, S>| h.query_all_by(|n| n.is_focused()).next().and_then(|n| n.accesskit_node().label());
+        assert_eq!(named(&h).as_deref(), Some("Yes"), "{rows} rows");
+        // One frame with other content, and closed.
+        h.state_mut().rows = rows;
+        h.step();
+        h.state_mut().open = false;
+        h.run_steps(3);
+    }
+}

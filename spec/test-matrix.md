@@ -1861,6 +1861,7 @@ Tests: `tests/overlay_layout.rs`. Dialogs, popovers, tooltips, hover cards and t
 | OL5 | Page Up and Down | WCAG 2.1.1 | `page_keys_scroll_a_tall_dialog_and_are_left_alone_in_a_short_one` |
 | OL6 | A tooltip with no room on any side: over its button, whole, and the button still works | WCAG 1.4.10, 1.4.13 | `a_tooltip_over_its_button_lets_the_pointer_through`, `overlays_stay_in_the_window_with_every_text_at_every_corner` |
 | OL7 | The scale changes while one is open, by another screen or a zoom, and back: in the window, the focus kept, as large as at first | WCAG 1.4.4, 1.4.10, plan P7 | `the_screen_scale_changes_while_one_is_open`, `a_dialog_with_a_line_across_keeps_its_width_when_the_window_changes` |
+| OL8 | Its text gets longer or shorter while it is open: as large as one opened with it, measured once, no frame of another size seen, typing and presses count once | WCAG 1.4.10, plan P12 | `an_overlay_is_as_large_as_its_text_is_now`, `an_overlay_is_measured_once_for_a_change`, `typing_and_pressing_in_a_dialog_that_grows_counts_once`, `a_dialog_that_changed_while_closing_gets_the_focus_when_it_opens_again` |
 
 Planted bugs: group `overlay-layout` (6).
 

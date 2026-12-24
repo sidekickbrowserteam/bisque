@@ -306,7 +306,7 @@ impl<T> Toasts<T> {
         let room = (ctx.content_rect().height() - 2.0 * offset.y.abs()).max(1.0);
         let mut high = mem.high;
         let shown = Area::new(self.id).order(layer.order).anchor(anchor, offset).show(ctx, |ui| {
-            let again = crate::overlay::wrap_in_window(ui, self.id);
+            let again = crate::overlay::wrap_in_window(ui, self.id, true);
             let mut builder = UiBuilder::new()
                 .scope_id(region_id)
                 .sense(Sense::focusable_noninteractive())
@@ -354,6 +354,7 @@ impl<T> Toasts<T> {
             });
         });
         mem.high = high;
+        crate::overlay::follow_content(ctx, self.id, high);
         mem.rect = Some(shown.response.rect);
         let focused_now = ctx.memory(|m| m.focused());
         for key in requests {

@@ -8785,7 +8785,7 @@ if false {
 ### tooltip: a long line is wider than the window
 file: crates/bisque-ui/src/tooltip.rs
 --- old
-builder.sizing_pass = crate::overlay::wrap_in_window(ui, id).then_some(true);
+builder.sizing_pass = crate::overlay::wrap_in_window(ui, id, true).then_some(true);
 --- new
 ui.set_max_width(ui.max_rect().width());
 
@@ -8814,6 +8814,34 @@ file: crates/bisque-ui/src/overlay.rs
 builder.sizing_pass = again.then_some(true);
 --- new
 let _ = again;
+
+### overlay: longer text wraps in the width of the old one
+file: crates/bisque-ui/src/overlay.rs
+--- old
+let again = measures && (m.again || (m.room - room).abs() > 0.5);
+--- new
+let again = measures && (m.room - room).abs() > 0.5;
+
+### overlay: the frame it is measured in is shown
+file: crates/bisque-ui/src/overlay.rs
+--- old
+ui.ctx().request_discard("the content of an overlay changed");
+--- new
+
+
+### overlay: it is measured for ever
+file: crates/bisque-ui/src/overlay.rs
+--- old
+if m.now {
+--- new
+if false {
+
+### overlay: the focus is decided again in a second pass
+file: crates/bisque-ui/src/overlay.rs
+--- old
+if *open && ctx.current_pass_index() > 0 {
+--- new
+if false {
 
 ## group: own-cases
 ## about: Layout cases of single components (0070)
