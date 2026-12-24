@@ -1,5 +1,6 @@
 //! Anchored positioning in egui terms: a thin wrapper over [`bisque_core::position`].
 
+use bisque_core::geometry::Side;
 use bisque_core::position::{self, Config, Position};
 use egui::{Pos2, Rect, Vec2};
 
@@ -27,6 +28,15 @@ pub fn place_rect(anchor: Rect, size: Vec2, config: &Config) -> Rect {
 /// The largest a popup can be: the window without the space kept free at its edges.
 pub(crate) fn room(ctx: &egui::Context) -> Vec2 {
     (ctx.content_rect().size() - Vec2::splat(2.0 * position::POPUP_PADDING)).max(Vec2::splat(1.0))
+}
+
+/// It is beside its anchor, left or right, and there is too little room there for its width.
+pub(crate) fn too_wide(placed: &Position, inner: Rect) -> bool {
+    match placed.placement.side {
+        Side::Left => placed.x < inner.left() - 0.5,
+        Side::Right => placed.x + placed.width > inner.right() + 0.5,
+        Side::Top | Side::Bottom => false,
+    }
 }
 
 /// The boundary popups must stay in: the window's content rect.

@@ -183,7 +183,7 @@ impl Tooltip {
             let mut pos: Pos2 = crate::position::from_core(placed.rect()).min;
             // No side has room for it: over its trigger rather than cut off. Clicks go through it.
             let window = ctx.content_rect();
-            pos.y = pos.y.min(window.bottom() - size.y).max(window.top());
+            pos = pos.min(window.max - size).max(window.min);
             let state = TooltipState { side: placed.placement.side, anchor: trigger.rect };
             let mut node = None;
             let shown = Area::new(id).order(Order::Tooltip).fixed_pos(pos).constrain(false).interactable(false).show(ctx, |ui| {
@@ -198,6 +198,10 @@ impl Tooltip {
                     crate::a11y(ui.ctx(), ui.unique_id(), |n| n.set_bounds(crate::bounds(rect)));
                 });
             });
+            // Placed for another size (its first frame): place it again before it is seen, as overlays are.
+            if node.is_some() && ctx.current_pass_index() == 0 && (shown.response.rect.size() - size).abs().max_elem() > 0.01 {
+                ctx.request_discard("a tooltip has another size than it was placed with");
+            }
             mem.rect = Some(shown.response.rect);
             crate::overlay::follow_content(ctx, id, shown.response.rect.height());
             mem.side = Some(state.side);

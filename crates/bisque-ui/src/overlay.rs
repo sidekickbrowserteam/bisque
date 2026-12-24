@@ -502,16 +502,16 @@ impl<'a> Overlay<'a> {
                 let mut pos = crate::position::from_core(p.rect()).min;
                 let inner = screen.shrink(POPUP_PADDING);
                 let outside = |pos: Pos2| pos.y < inner.top() - 0.5 || pos.y + size.y > inner.bottom() + 0.5;
-                if scrolls && outside(pos) {
-                    // No side has room for all of it: scroll beside the anchor, or if there is
-                    // hardly any room there either, over it.
+                if scrolls && (outside(pos) || crate::position::too_wide(&p, inner)) {
+                    // No side has room for all of it: scroll above or below the anchor, or if there
+                    // is hardly any room there either, over it.
                     let beside = (anchor.top() - inner.top()).max(inner.bottom() - anchor.bottom()) - gap;
                     if beside >= LEAST_HEIGHT {
                         limit = beside;
                         p = crate::position::place(anchor, Vec2::new(size.x, limit), &config);
                         pos = crate::position::from_core(p.rect()).min;
                     } else {
-                        pos.y = pos.y.min(inner.bottom() - size.y).max(inner.top());
+                        pos = pos.min(inner.max - size).max(inner.min);
                     }
                 }
                 (pos, Some(p.placement.side))

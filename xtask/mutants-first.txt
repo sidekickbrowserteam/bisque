@@ -1139,3 +1139,11 @@ host: a focus on nothing asks for frames for ever	-p bisque-ui --test dialog_cas
 toolbar: the menu of a control that goes loses the focus	-p bisque-ui --test toolbar_cases
 host: a neighbour that goes too leaves the focus to nobody	-p bisque-ui --test toolbar_cases
 host: only the first neighbour is remembered	-p bisque-ui --test toolbar_cases
+overlay: too wide for either side, it hangs out of the window	-p bisque-ui --test placement
+overlay: over its trigger it is moved up and down only	-p bisque-ui --test placement
+menu: too wide for either side, it hangs out of the window	-p bisque-ui --test placement
+tooltip: over its trigger it is moved up and down only	-p bisque-ui --test placement
+tooltip: seen for a frame where it was measured	-p bisque-ui --test placement
+combobox: a list opens where it was scrolled to when it closed	-p bisque-ui --test placement
+combobox: a list lower than 64 points cuts its end off	-p bisque-ui --test placement
+hover card: it is always below	-p bisque-ui --test placement

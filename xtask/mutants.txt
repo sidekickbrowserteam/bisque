@@ -5564,10 +5564,10 @@ if false && m.is_open() {
 ### ledger: typing leaves the list scrolled down
 file: crates/bisque-ui/src/combobox.rs
 --- old
-} else if edited {
+} else if edited || opening {
 // New matches
 --- new
-} else if false && edited {
+} else if opening {
 // New matches
 
 ### ledger: typing leaves a field out of view
@@ -8884,7 +8884,7 @@ file: crates/bisque-ui/src/overlay.rs
 ### overlay: with hardly any room it hangs out of the window
 file: crates/bisque-ui/src/overlay.rs
 --- old
-pos.y = pos.y.min(inner.bottom() - size.y).max(inner.top());
+pos = pos.min(inner.max - size).max(inner.min);
 --- new
 {}
 
@@ -8911,7 +8911,7 @@ file: crates/bisque-ui/src/toast.rs
 ### tooltip: with no room on any side it is cut off
 file: crates/bisque-ui/src/tooltip.rs
 --- old
-pos.y = pos.y.min(window.bottom() - size.y).max(window.top());
+pos = pos.min(window.max - size).max(window.min);
 --- new
 
 ### overlay: once narrow, it stays narrow in a wide window
@@ -9065,3 +9065,65 @@ file: crates/bisque-gallery/src/lib.rs
 Vec2::new(40.0, 0.0), Vec2::splat(24.0))
 --- new
 Vec2::new(40.0, 0.0), Vec2::splat(20.0))
+
+## group: placement
+## about: Every side and alignment of every popup, with room and without (0088)
+## tests: -p bisque-ui --test placement
+
+### overlay: too wide for either side, it hangs out of the window
+file: crates/bisque-ui/src/overlay.rs
+--- old
+if scrolls && (outside(pos) || crate::position::too_wide(&p, inner)) {
+--- new
+if scrolls && outside(pos) {
+
+### overlay: over its trigger it is moved up and down only
+file: crates/bisque-ui/src/overlay.rs
+--- old
+pos = pos.min(inner.max - size).max(inner.min);
+                    }
+--- new
+pos.y = pos.y.min(inner.bottom() - size.y).max(inner.top());
+                    }
+
+### menu: too wide for either side, it hangs out of the window
+file: crates/bisque-ui/src/menu.rs
+--- old
+if crate::position::too_wide(&placed, ctx.content_rect().shrink(POPUP_PADDING)) {
+--- new
+if false {
+
+### tooltip: over its trigger it is moved up and down only
+file: crates/bisque-ui/src/tooltip.rs
+--- old
+pos = pos.min(window.max - size).max(window.min);
+--- new
+pos.y = pos.y.min(window.bottom() - size.y).max(window.top());
+
+### tooltip: seen for a frame where it was measured
+file: crates/bisque-ui/src/tooltip.rs
+--- old
+ctx.request_discard("a tooltip has another size than it was placed with");
+--- new
+
+
+### combobox: a list opens where it was scrolled to when it closed
+file: crates/bisque-ui/src/combobox.rs
+--- old
+if opening || target != current {
+--- new
+if target != current {
+
+### combobox: a list lower than 64 points cuts its end off
+file: crates/bisque-ui/src/combobox.rs
+--- old
+.max_height(content_height).min_scrolled_height(content_height)
+--- new
+.max_height(content_height)
+
+### hover card: it is always below
+file: crates/bisque-ui/src/hover_card.rs
+--- old
+.anchor(trigger.rect, placement, gap)
+--- new
+.anchor(trigger.rect, Placement::BOTTOM, gap)
