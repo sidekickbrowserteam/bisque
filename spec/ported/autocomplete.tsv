@@ -1,23 +1,23 @@
 library	file	group	test	verdict
-React Aria	Autocomplete.test.tsx	Autocomplete	should prevent key presses from leaking out of the Autocomplete	n/a a field over a list that always shows (a command palette) is not built
+React Aria	Autocomplete.test.tsx	Autocomplete	should prevent key presses from leaking out of the Autocomplete	n/a a field over a list that always shows is a SearchList: searchlist.tsv
 React Aria	Autocomplete.test.tsx	Autocomplete	should clear the input field when clicking on the clear button	test base_ui_the_clear_button_clears_the_text
-React Aria	Autocomplete.test.tsx	Autocomplete	should apply focusVisible/focused to virtually focused menu items when keyboard navigating	n/a a field over a list that always shows (a command palette) is not built
-React Aria	Autocomplete.test.tsx	Autocomplete	should restore focused styles to the input when clicking it after hovering an option	n/a a field over a list that always shows (a command palette) is not built
-React Aria	Autocomplete.test.tsx	Autocomplete	should restore the input state after clicking outside the autocomplete and then back into the input	n/a a field over a list that always shows (a command palette) is not built
-React Aria	Autocomplete.test.tsx	Autocomplete	should restore focused styles to the input when clicking it after keyboard focusing an option	n/a a field over a list that always shows (a command palette) is not built
-React Aria	Autocomplete.test.tsx	Autocomplete	should not display focus in the virtually focused menu if focus isn't in the autocomplete input	n/a a field over a list that always shows (a command palette) is not built
+React Aria	Autocomplete.test.tsx	Autocomplete	should apply focusVisible/focused to virtually focused menu items when keyboard navigating	n/a a field over a list that always shows is a SearchList: searchlist.tsv
+React Aria	Autocomplete.test.tsx	Autocomplete	should restore focused styles to the input when clicking it after hovering an option	n/a a field over a list that always shows is a SearchList: searchlist.tsv
+React Aria	Autocomplete.test.tsx	Autocomplete	should restore the input state after clicking outside the autocomplete and then back into the input	n/a a field over a list that always shows is a SearchList: searchlist.tsv
+React Aria	Autocomplete.test.tsx	Autocomplete	should restore focused styles to the input when clicking it after keyboard focusing an option	n/a a field over a list that always shows is a SearchList: searchlist.tsv
+React Aria	Autocomplete.test.tsx	Autocomplete	should not display focus in the virtually focused menu if focus isn't in the autocomplete input	n/a a field over a list that always shows is a SearchList: searchlist.tsv
 React Aria	Autocomplete.test.tsx	Autocomplete	should restore focus visible styles back to the input when typing forward results in only disabled items	test react_aria_only_disabled_matches_highlight_nothing
 React Aria	Autocomplete.test.tsx	Autocomplete	should maintain focus styles on the input if typing forward results in an completely empty collection	test react_aria_only_disabled_matches_highlight_nothing
 React Aria	Autocomplete.test.tsx	Autocomplete	should restore focus visible styles back to the input if the user types forward and backspaces in quick succession	test react_aria_only_disabled_matches_highlight_nothing
 React Aria	Autocomplete.test.tsx	Autocomplete	should not move focus to the input field if tapping on a menu item via touch	test react_aria_a_press_a_tap_and_a_screen_reader_choose
 React Aria	Autocomplete.test.tsx	Autocomplete	should move focus to the input field if clicking on a menu item via mouse	test react_aria_a_press_a_tap_and_a_screen_reader_choose
-React Aria	Autocomplete.test.tsx	Autocomplete	should work inside a Select	n/a a field over a list that always shows (a command palette) is not built
-React Aria	Autocomplete.test.tsx	Autocomplete	should be able to tab inside a focus scope that contains	n/a a field over a list that always shows (a command palette) is not built
-React Aria	Autocomplete.test.tsx	Autocomplete	should be able to tab inside a focus scope that contains with buttons after the autocomplete	n/a a field over a list that always shows (a command palette) is not built
-React Aria	Autocomplete.test.tsx	Autocomplete	should not auto focus first item when disableAutoFocusFirst is true	n/a a field over a list that always shows (a command palette) is not built
-React Aria	Autocomplete.test.tsx	Autocomplete	should close the Dialog on the second press of Escape if the inner ListBox has escapeKeyBehavior: "none" 	n/a a field over a list that always shows (a command palette) is not built
-React Aria	Autocomplete.test.tsx	Autocomplete	should allow user to filter by node information	n/a a field over a list that always shows (a command palette) is not built
-React Aria	Autocomplete.test.tsx	Autocomplete	shouldnt prevent default on keyboard interactions if somehow the active descendant doesnt exist in the DOM	n/a a field over a list that always shows (a command palette) is not built
+React Aria	Autocomplete.test.tsx	Autocomplete	should work inside a Select	n/a a field over a list that always shows is a SearchList: searchlist.tsv
+React Aria	Autocomplete.test.tsx	Autocomplete	should be able to tab inside a focus scope that contains	n/a a field over a list that always shows is a SearchList: searchlist.tsv
+React Aria	Autocomplete.test.tsx	Autocomplete	should be able to tab inside a focus scope that contains with buttons after the autocomplete	n/a a field over a list that always shows is a SearchList: searchlist.tsv
+React Aria	Autocomplete.test.tsx	Autocomplete	should not auto focus first item when disableAutoFocusFirst is true	n/a a field over a list that always shows is a SearchList: searchlist.tsv
+React Aria	Autocomplete.test.tsx	Autocomplete	should close the Dialog on the second press of Escape if the inner ListBox has escapeKeyBehavior: "none" 	n/a a field over a list that always shows is a SearchList: searchlist.tsv
+React Aria	Autocomplete.test.tsx	Autocomplete	should allow user to filter by node information	n/a a field over a list that always shows is a SearchList: searchlist.tsv
+React Aria	Autocomplete.test.tsx	Autocomplete	shouldnt prevent default on keyboard interactions if somehow the active descendant doesnt exist in the DOM	n/a a field over a list that always shows is a SearchList: searchlist.tsv
 React Aria	Autocomplete.test.tsx	Autocomplete	should preserve select all selection when toggling an item in a filtered collection	n/a several values: Combobox
 React Aria	Autocomplete.test.tsx	Autocomplete	should keep filtered-out items selected when all are selected and filter is applied	n/a several values: Combobox
 React Aria	Autocomplete.test.tsx	Autocomplete	should deselect the only visible item during filter and preserve other selections	n/a several values: Combobox
@@ -36,13 +36,13 @@ React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > standard in
 React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > standard interactions	should not move the text input cursor when using Home/End/ArrowUp/ArrowDown	test react_aria_arrows_open_the_whole_list
 React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > standard interactions	should focus the input when clicking on an item	test react_aria_a_press_a_tap_and_a_screen_reader_choose
 React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > standard interactions	should update the aria-activedescendant when hovering over an item	test base_ui_the_highlight_stays_when_the_pointer_leaves
-React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > no virtual focus	should not support virtual focus navigation from the input	n/a a field over a list that always shows (a command palette) is not built
-React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > no virtual focus	should properly filter the wrapper collection component when typing in the autocomplete	n/a a field over a list that always shows (a command palette) is not built
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > no virtual focus	should not support virtual focus navigation from the input	n/a a field over a list that always shows is a SearchList: searchlist.tsv
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > no virtual focus	should properly filter the wrapper collection component when typing in the autocomplete	n/a a field over a list that always shows is a SearchList: searchlist.tsv
 React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > default text value	should support default value	test base_ui_a_value_set_by_the_app_replaces_the_suggestion
 React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > item actions	should trigger the wrapped element's actionListener when hitting Enter	test react_aria_typing_opens_the_matches_and_choosing_fills_the_input
-React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > item actions	should not trigger the wrapped element's actionListener when hitting Space	n/a a field over a list that always shows (a command palette) is not built
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > item actions	should not trigger the wrapped element's actionListener when hitting Space	n/a a field over a list that always shows is a SearchList: searchlist.tsv
 React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > supports multiple selection	should trigger the wrapped element's onSelectionChange when hitting Enter	n/a several values: Combobox
-React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > supports multiple selection	should clear the wrapped element's selection when hitting Escape	n/a a field over a list that always shows (a command palette) is not built
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > supports multiple selection	should clear the wrapped element's selection when hitting Escape	n/a a field over a list that always shows is a SearchList: searchlist.tsv
 React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > disabled items	should properly skip over disabled items	test react_aria_only_disabled_matches_highlight_nothing
 React Aria	AriaAutocomplete.test-util.tsx	(name built at run time)	should not autofocus the first item if backspacing from a list state where there are only disabled items	test react_aria_only_disabled_matches_highlight_nothing
 React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > async filtering performed outside the autocomplete	should properly filter and autofocus the first item when typing forward	test react_aria_typing_opens_the_matches_and_choosing_fills_the_input

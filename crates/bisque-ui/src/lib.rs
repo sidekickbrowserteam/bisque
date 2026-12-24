@@ -34,6 +34,7 @@ pub mod press;
 pub mod radio;
 pub(crate) mod rove;
 pub mod scroll_area;
+pub mod search_list;
 pub mod select;
 pub mod separator;
 pub mod slider;
@@ -77,6 +78,7 @@ pub use numberfield::{NumberField, NumberFieldOutput, NumberFieldState, Parts as
 pub use overlay::{Overlay, OverlayOutput, OverlayState};
 pub use radio::{Orientation, RadioGroup, RadioGroupOutput, RadioState};
 pub use scroll_area::{Hidden, ScrollArea, ScrollAreaOutput, ScrollBar};
+pub use search_list::{SearchList, SearchListOutput};
 pub use select::{Select, SelectOutput, SelectState};
 pub use separator::Separator;
 pub use slider::{Slider, SliderOutput, SliderState, ThumbState};

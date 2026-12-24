@@ -78,7 +78,7 @@ pub enum Room {
     Card,
 }
 
-pub const ALL: [&str; 35] = [
+pub const ALL: [&str; 36] = [
     "button",
     "toggle",
     "toggle group",
@@ -114,6 +114,7 @@ pub const ALL: [&str; 35] = [
     "menu",
     "menubar",
     "tags selectable",
+    "search list",
 ];
 
 pub const SPACING: Vec2 = Vec2::new(9.0, 5.0);
@@ -250,6 +251,10 @@ pub fn draw(ui: &mut egui::Ui, v: &mut V) {
                 f(ui, &i.label);
                 tag.remove(ui, |ui, _| f(ui, "x"));
             });
+        }
+        "search list" => {
+            let list = SearchList::new("Search", &lots, &mut v.text).rows(24.0, 120.0).loading(busy);
+            list.show(ui, |ui, edit| ui.add(edit), |ui, i, _| f(ui, &i.label));
         }
         "menu" => drop(MenuButton::new("Menu").show(
             ui,

@@ -1,0 +1,128 @@
+library	file	group	test	verdict
+React Aria	Autocomplete.test.tsx	Autocomplete	should prevent key presses from leaking out of the Autocomplete	differs keys with modifiers and what the list has no use for are left for the app on purpose: keys_with_modifiers_are_the_texts_or_the_apps (skipped in React Aria)
+React Aria	Autocomplete.test.tsx	Autocomplete	should clear the input field when clicking on the clear button	n/a the text is the app's: a clear button is a button that clears it
+React Aria	Autocomplete.test.tsx	Autocomplete	should apply focusVisible/focused to virtually focused menu items when keyboard navigating	test react_aria_no_option_looks_current_without_the_focus_and_it_is_back_with_it
+React Aria	Autocomplete.test.tsx	Autocomplete	should restore focused styles to the input when clicking it after hovering an option	differs the field always has the focus and the current option stays current, as in cmdk and Ariakit
+React Aria	Autocomplete.test.tsx	Autocomplete	should restore the input state after clicking outside the autocomplete and then back into the input	test react_aria_no_option_looks_current_without_the_focus_and_it_is_back_with_it
+React Aria	Autocomplete.test.tsx	Autocomplete	should restore focused styles to the input when clicking it after keyboard focusing an option	differs the field always has the focus and the current option stays current, as in cmdk and Ariakit
+React Aria	Autocomplete.test.tsx	Autocomplete	should not display focus in the virtually focused menu if focus isn't in the autocomplete input	test react_aria_no_option_looks_current_without_the_focus_and_it_is_back_with_it
+React Aria	Autocomplete.test.tsx	Autocomplete	should restore focus visible styles back to the input when typing forward results in only disabled items	test react_aria_only_disabled_matches_leave_none_current
+React Aria	Autocomplete.test.tsx	Autocomplete	should maintain focus styles on the input if typing forward results in an completely empty collection	test cmdk_without_a_match_it_says_so_and_enter_is_the_apps
+React Aria	Autocomplete.test.tsx	Autocomplete	should restore focus visible styles back to the input if the user types forward and backspaces in quick succession	differs after Backspace the first match is current, as in cmdk
+React Aria	Autocomplete.test.tsx	Autocomplete	should not move focus to the input field if tapping on a menu item via touch	test react_aria_a_click_runs_the_action_with_the_focus_in_the_field_a_tap_without
+React Aria	Autocomplete.test.tsx	Autocomplete	should move focus to the input field if clicking on a menu item via mouse	test react_aria_a_click_runs_the_action_with_the_focus_in_the_field_a_tap_without
+React Aria	Autocomplete.test.tsx	Autocomplete	should work inside a Select	n/a that is Select::search: select-search tests
+React Aria	Autocomplete.test.tsx	Autocomplete	should be able to tab inside a focus scope that contains	test react_aria_no_option_looks_current_without_the_focus_and_it_is_back_with_it
+React Aria	Autocomplete.test.tsx	Autocomplete	should be able to tab inside a focus scope that contains with buttons after the autocomplete	test react_aria_no_option_looks_current_without_the_focus_and_it_is_back_with_it
+React Aria	Autocomplete.test.tsx	Autocomplete	should not auto focus first item when disableAutoFocusFirst is true	n/a there is no such option: the first match is always current, as in cmdk
+React Aria	Autocomplete.test.tsx	Autocomplete	should close the Dialog on the second press of Escape if the inner ListBox has escapeKeyBehavior: "none" 	test react_aria_the_second_escape_closes_the_dialog_it_is_in
+React Aria	Autocomplete.test.tsx	Autocomplete	should allow user to filter by node information	test react_aria_the_filter_can_look_at_the_whole_item_and_is_asked_only_when_something_changed
+React Aria	Autocomplete.test.tsx	Autocomplete	shouldnt prevent default on keyboard interactions if somehow the active descendant doesnt exist in the DOM	test cmdk_without_a_match_it_says_so_and_enter_is_the_apps
+React Aria	Autocomplete.test.tsx	Autocomplete	should preserve select all selection when toggling an item in a filtered collection	n/a an option of a SearchList is run, not selected
+React Aria	Autocomplete.test.tsx	Autocomplete	should keep filtered-out items selected when all are selected and filter is applied	n/a an option of a SearchList is run, not selected
+React Aria	Autocomplete.test.tsx	Autocomplete	should deselect the only visible item during filter and preserve other selections	n/a an option of a SearchList is run, not selected
+React Aria	Autocomplete.test.tsx	Autocomplete	should preserve select all selection with sections when toggling an item in a filtered collection	n/a an option of a SearchList is run, not selected
+React Aria	Autocomplete.test.tsx	Autocomplete	should handle multiple filter-toggle-clear cycles correctly	n/a an option of a SearchList is run, not selected
+React Aria	Autocomplete.test.tsx	Autocomplete	should lose track of filtered-out items when filtering is handled externally via controlled items	n/a an option of a SearchList is run, not selected
+React Aria	Autocomplete.test.tsx	Autocomplete	should handle select all with disabled keys in filtered collection	n/a an option of a SearchList is run, not selected
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > default text filtering	should support filtering	test cmdk_typing_filters_and_the_first_match_is_current
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > standard interactions	has default behavior (input field renders with expected attributes)	test react_aria_the_field_controls_the_list_and_names_the_current_option
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > standard interactions	should support keyboard navigation	test react_aria_up_down_home_end_and_pages_move_in_the_list_not_in_the_text
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > standard interactions	should clear the focused key when using ArrowLeft and ArrowRight but preserves it internally for future keyboard operations	differs the option stays current: react_aria_up_down_home_end_and_pages_move_in_the_list_not_in_the_text
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > standard interactions	should completely clear the focused key when Backspacing	differs a changed text makes its first match current, as in cmdk
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > standard interactions	should completely clear the focused key when pasting	differs a changed text makes its first match current, as in cmdk
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > standard interactions	should delay the aria-activedescendant being set when autofocusing the first option	differs it is set at once; what a real screen reader makes of that is not tried yet
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > standard interactions	should maintain the newest focused item as the activescendant if set after autofocusing the first option	n/a the active descendant has no delay
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > standard interactions	should not move the text input cursor when using Home/End/ArrowUp/ArrowDown	test react_aria_up_down_home_end_and_pages_move_in_the_list_not_in_the_text
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > standard interactions	should focus the input when clicking on an item	test react_aria_a_click_runs_the_action_with_the_focus_in_the_field_a_tap_without
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > standard interactions	should update the aria-activedescendant when hovering over an item	test ariakit_hovering_makes_an_option_current_and_it_stays_so
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > no virtual focus	should not support virtual focus navigation from the input	n/a the list is always one that the field moves in
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > no virtual focus	should properly filter the wrapper collection component when typing in the autocomplete	test cmdk_typing_filters_and_the_first_match_is_current
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > default text value	should support default value	test react_aria_a_text_there_from_the_start_filters
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > item actions	should trigger the wrapped element's actionListener when hitting Enter	test react_aria_enter_runs_the_action_and_a_space_is_text
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > item actions	should not trigger the wrapped element's actionListener when hitting Space	test react_aria_enter_runs_the_action_and_a_space_is_text
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > supports multiple selection	should trigger the wrapped element's onSelectionChange when hitting Enter	n/a an option of a SearchList is run, not selected
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > supports multiple selection	should clear the wrapped element's selection when hitting Escape	n/a an option of a SearchList is run, not selected
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > disabled items	should properly skip over disabled items	test react_aria_disabled_options_are_skipped_and_the_ends_are_ends
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time)	should not autofocus the first item if backspacing from a list state where there are only disabled items	differs the first enabled match is current also after Backspace, as in cmdk
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > async filtering performed outside the autocomplete	should properly filter and autofocus the first item when typing forward	test cmdk_results_of_the_app_are_shown_as_they_are
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > with sections	should properly skip over sections when keyboard navigating	test react_aria_sections_without_a_match_go
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > with sections	should omit section titles and dividers when filtering	test react_aria_sections_without_a_match_go
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > with links	should trigger the link option when hitting Enter	n/a options are no links: `chosen` tells the app
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > with submenus	should open a submenu when pressing the autocomplete wrapped submenu trigger	n/a options with submenus or dialogs are not built
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > with submenus > pointer events	should close the menu when hovering an adjacent menu item in the virtual focus list	n/a options with submenus or dialogs are not built
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > with submenus	should not clear the focused key when using arrowRight to open a submenu	n/a options with submenus or dialogs are not built
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > with submenus	should only close a single level when hitting Escape and focus should be moved back to the input	n/a options with submenus or dialogs are not built
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > with submenus	should close all menus when clicking on the body	n/a options with submenus or dialogs are not built
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > with submenus	should close the current submenu when clicking the dismiss button	n/a options with submenus or dialogs are not built
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > with subdialogs	should open a subdialog when pressing the autocomplete wrapped subdialog triggers	n/a options with submenus or dialogs are not built
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > with subdialogs	should close the subdialog when hovering an adjacent menu item in the virtual focus list	n/a options with submenus or dialogs are not built
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > with subdialogs	should contain focus even for virtual focus	n/a options with submenus or dialogs are not built
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > with subdialogs	should only close a single level when hitting Escape and focus should be moved back to the input	n/a options with submenus or dialogs are not built
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > with subdialogs	should close the current subdialog when clicking the dismiss button	n/a options with submenus or dialogs are not built
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > with subdialogs and menus mixed	should allow opening a subdialog from menu and vice versa	n/a options with submenus or dialogs are not built
+cmdk	test/basic.test.ts	basic behavior	input props are forwarded	n/a the app draws the field
+cmdk	test/basic.test.ts	basic behavior	item value is derived from textContent	n/a how its React parts are put together
+cmdk	test/basic.test.ts	basic behavior	item value prop is preferred over textContent	n/a how its React parts are put together
+cmdk	test/basic.test.ts	basic behavior	item onSelect is called on click	test react_aria_a_click_runs_the_action_with_the_focus_in_the_field_a_tap_without
+cmdk	test/basic.test.ts	basic behavior	first item is selected by default	test cmdk_the_first_option_is_current_from_the_start
+cmdk	test/basic.test.ts	basic behavior	first item is selected when search changes	test cmdk_typing_filters_and_the_first_match_is_current
+cmdk	test/basic.test.ts	basic behavior	items filter when searching	test cmdk_typing_filters_and_the_first_match_is_current
+cmdk	test/basic.test.ts	basic behavior	items filter when searching by keywords	test react_aria_the_filter_can_look_at_the_whole_item_and_is_asked_only_when_something_changed
+cmdk	test/basic.test.ts	basic behavior	empty component renders when there are no results	test cmdk_without_a_match_it_says_so_and_enter_is_the_apps
+cmdk	test/basic.test.ts	basic behavior	className is applied to each part	n/a how its React parts are put together
+cmdk	test/dialog.test.ts	dialog	dialog renders in portal	test react_aria_the_second_escape_closes_the_dialog_it_is_in
+cmdk	test/group.test.ts	group	groups are shown/hidden based on item matches	test react_aria_sections_without_a_match_go
+cmdk	test/group.test.ts	group	group can be progressively rendered	test react_aria_sections_without_a_match_go
+cmdk	test/group.test.ts	group	mounted group still rendered with filter using forceMount	n/a the filter is the app's and can keep an option
+cmdk	test/item.test.ts	item	mounted item matches search	test cmdk_the_users_option_stays_current_wherever_it_goes
+cmdk	test/item.test.ts	item	mounted item does not match search	test cmdk_without_a_match_it_says_so_and_enter_is_the_apps
+cmdk	test/item.test.ts	item	unmount item that is selected	test cmdk_the_users_option_stays_current_wherever_it_goes
+cmdk	test/item.test.ts	item	unmount item that is the only result	test an_empty_or_loading_list_says_so_to_who_comes
+cmdk	test/item.test.ts	item	mount item that is the only result	test the_best_match_stays_current_until_the_user_moves
+cmdk	test/item.test.ts	item	selected does not change when mounting new items	test cmdk_the_users_option_stays_current_wherever_it_goes
+cmdk	test/item.test.ts	item	mounted item still rendered with filter usingForceMount	n/a the filter is the app's and can keep an option
+cmdk	test/item.test.ts	item advanced	re-rendering re-matches implicit textContent value	test react_aria_the_filter_can_look_at_the_whole_item_and_is_asked_only_when_something_changed
+cmdk	test/keybind.test.ts	arrow keybinds	arrow up/down changes selected item	test react_aria_up_down_home_end_and_pages_move_in_the_list_not_in_the_text
+cmdk	test/keybind.test.ts	arrow keybinds	meta arrow up/down goes to first and last item	differs Home and End do that: react_aria_up_down_home_end_and_pages_move_in_the_list_not_in_the_text
+cmdk	test/keybind.test.ts	arrow keybinds	alt arrow up/down goes to next and prev item	n/a no key goes from section to section
+cmdk	test/keybind.test.ts	vim jk keybinds	ctrl j/k changes selected item	n/a these keys are the text's or the app's
+cmdk	test/keybind.test.ts	vim jk keybinds	meta ctrl j/k goes to first and last item	n/a these keys are the text's or the app's
+cmdk	test/keybind.test.ts	vim jk keybinds	alt ctrl j/k goes to next and prev item	n/a these keys are the text's or the app's
+cmdk	test/keybind.test.ts	vim np keybinds	ctrl n/p changes selected item	n/a these keys are the text's or the app's
+cmdk	test/keybind.test.ts	vim np keybinds	meta ctrl n/p goes to first and last item	n/a these keys are the text's or the app's
+cmdk	test/keybind.test.ts	vim np keybinds	alt ctrl n/p goes to next and prev item	n/a these keys are the text's or the app's
+cmdk	test/keybind.test.ts	no-vim keybinds	ctrl j/k does nothing	test keys_with_modifiers_are_the_texts_or_the_apps
+cmdk	test/keybind.test.ts	no-vim keybinds	ctrl n/p does nothing	test keys_with_modifiers_are_the_texts_or_the_apps
+cmdk	test/numeric.test.ts	behavior for numeric values	items filter correctly on numeric inputs	test cmdk_typing_filters_and_the_first_match_is_current
+cmdk	test/numeric.test.ts	behavior for numeric values	items filter correctly on non-numeric inputs	test cmdk_typing_filters_and_the_first_match_is_current
+cmdk	test/props.test.ts	props	results do not change when filtering is disabled	test cmdk_results_of_the_app_are_shown_as_they_are
+cmdk	test/props.test.ts	props	results match against custom filter	test react_aria_the_filter_can_look_at_the_whole_item_and_is_asked_only_when_something_changed
+cmdk	test/props.test.ts	props	controlled value	n/a the current option can be read (`active`), not set
+cmdk	test/props.test.ts	props	keep controlled value if empty results	n/a the current option can be read (`active`), not set
+cmdk	test/props.test.ts	props	controlled search	test the_app_keeps_or_clears_the_text_after_a_choice
+cmdk	test/props.test.ts	props	keep focus on the provided initial value	n/a the current option can be read (`active`), not set
+Ariakit	dialog-combobox-command-menu/test.ts	dialog-combobox-command-menu	open dialog with click and hide with esc	test the_command_palette_runs_pins_and_closes
+Ariakit	dialog-combobox-command-menu/test.ts	dialog-combobox-command-menu	open dialog with click and hide by clicking outside	n/a the dialog's: dialog tests
+Ariakit	dialog-combobox-command-menu/test.ts	dialog-combobox-command-menu	open dialog with enter and hide by pressing enter on esc button	n/a the dialog's: dialog tests
+Ariakit	dialog-combobox-command-menu/test.ts	dialog-combobox-command-menu	navigate through items with keyboard	test react_aria_up_down_home_end_and_pages_move_in_the_list_not_in_the_text
+Ariakit	dialog-combobox-command-menu/test.ts	dialog-combobox-command-menu	navigate through items with mouse	test ariakit_hovering_makes_an_option_current_and_it_stays_so
+Ariakit	dialog-combobox-command-menu/test.ts	dialog-combobox-command-menu	search	test cmdk_typing_filters_and_the_first_match_is_current
+Ariakit	dialog-combobox-tab-command-menu/test.ts	dialog-combobox-tab-command-menu	open command menu when button is clicked and focus on the first option	test the_command_palette_runs_pins_and_closes
+Ariakit	dialog-combobox-tab-command-menu/test.ts	dialog-combobox-tab-command-menu	close command menu when Escape key is pressed	test react_aria_the_second_escape_closes_the_dialog_it_is_in
+Ariakit	dialog-combobox-tab-command-menu/test.ts	dialog-combobox-tab-command-menu	close command menu when clicking outside	n/a the dialog's: dialog tests
+Ariakit	dialog-combobox-tab-command-menu/test.ts	dialog-combobox-tab-command-menu	close command menu when clicking on the esc button	n/a the dialog's: dialog tests
+Ariakit	dialog-combobox-tab-command-menu/test.ts	dialog-combobox-tab-command-menu	filter options when typing	test cmdk_typing_filters_and_the_first_match_is_current
+Ariakit	dialog-combobox-tab-command-menu/test.ts	dialog-combobox-tab-command-menu	closing and reopening the command menu should reset filter	test the_command_palette_runs_pins_and_closes
+Ariakit	dialog-combobox-tab-command-menu/test.ts	dialog-combobox-tab-command-menu	the first tab is selected by default	n/a tabs over the list are not built
+Ariakit	dialog-combobox-tab-command-menu/test.ts	dialog-combobox-tab-command-menu	pressing Tab key should select tabs	n/a tabs over the list are not built
+Ariakit	dialog-combobox-tab-command-menu/test.ts	dialog-combobox-tab-command-menu	pressing Tab key past the last tab should move focus to the Esc button	n/a tabs over the list are not built
+Ariakit	dialog-combobox-tab-command-menu/test.ts	dialog-combobox-tab-command-menu	change tabs with arrow keys after pressing Tab key	n/a tabs over the list are not built
+Ariakit	dialog-combobox-tab-command-menu/test.ts	dialog-combobox-tab-command-menu	pressing arrow keys moves focus between grid items and tabs	n/a a list, no grid
+Ariakit	dialog-combobox-tab-command-menu/test.ts	dialog-combobox-tab-command-menu	move horizontally to wrap lines	n/a a list, no grid
+Ariakit	dialog-combobox-tab-command-menu/test.ts	dialog-combobox-tab-command-menu	focusShift	n/a a list, no grid
+Ariakit	dialog-combobox-4825/browser.test.ts	dialog-combobox-4825	combobox input preserves scroll position when results change	test field_and_list_keep_their_place_whatever_is_found
+Ariakit	combobox-active-id-3914/test.ts	combobox-active-id-3914	never paints the filtered list with the previously active item	test ariakit_no_frame_shows_new_results_with_the_old_current_option
+Ariakit	combobox-active-id-3914/test.ts	combobox-active-id-3914	never paints the filtered virtualized list with the previously active item	test ariakit_no_frame_shows_new_results_with_the_old_current_option
+Ariakit	combobox-list-form-named-active-element/browser.test.ts	combobox-list-form-named-active-element	moves focus from the list to the combobox past a named activeElement form	test a_press_beside_the_options_leaves_the_focus_in_the_field
+Ariakit	combobox-auto-select-focus/test.ts	combobox-auto-select-focus	not call the onFocus callback on every key pressed	n/a the focus never leaves the field

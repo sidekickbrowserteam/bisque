@@ -1,0 +1,24 @@
+Button "Before"
+  Label value="Before"
+SearchInput "Fruit" active="Apple"
+  TextRun
+ListBox "Fruit"
+  ListBoxOption "Apple" [focused] (1 of 6)
+    Label value="Apple"
+  ListBoxOption "Banana" (2 of 6)
+    Label value="Banana"
+  ListBoxOption "Blueberry" [disabled] (3 of 6)
+    Label value="Blueberry" [disabled]
+  ListBoxOption "Cherry" (4 of 6)
+    Label value="Cherry"
+  ListBoxOption "Crème" (5 of 6)
+    Label value="Crème"
+  ListBoxOption "Kiwi" (6 of 6)
+    Label value="Kiwi"
+  ScrollBar
+Label value="under it"
+  TextRun value="under it"
+Button "After"
+  Label value="After"
+Status [live]
+Alert [live]

@@ -574,7 +574,8 @@ where
         let room = if beside { most } else { room };
         // Focus "home": on the trigger, or nowhere (a click on the trigger drops it).
         let home = ctx.memory(|mm| mm.focused()).is_none_or(|f| f == id);
-        let mut in_popup = InPopup { entry: m.entry, home: home && !searches, armed: m.armed, field: searches.then_some(field_id), reveal: false, read_only };
+        let mut in_popup =
+            InPopup { entry: m.entry, home: home && !searches, armed: m.armed, field: searches.then_some(field_id), reveal: false, read_only, in_page: false };
         let first = || items.items().iter().find(|i| !i.disabled).map(|i| i.key.clone());
         let current = m.active.clone();
         let find = &mut m.find;
@@ -895,23 +896,10 @@ fn search_field<K>(ui: &mut Ui, id: Id, find: &mut Find<K>, home: bool, field: S
         });
     }
     let before = query.clone();
-    let edit = TextEdit::singleline(query).id(id).return_key(None::<egui::KeyboardShortcut>).desired_width(f32::INFINITY).event_filter(EventFilter {
-        horizontal_arrows: true,
-        vertical_arrows: true,
-        escape: true,
-        ..Default::default()
-    });
-    let response = field(ui, edit);
+    search_edit(ui, id, crate::locale(&ctx).text().search().into_owned(), query, field);
     if home && !focused && ui.is_visible() && (!*touch || !later.is_empty()) {
         ctx.memory_mut(|m| m.request_focus(id));
     }
-    let name = crate::locale(&ctx).text().search().into_owned();
-    crate::a11y(&ctx, id, |n| {
-        n.set_role(Role::SearchInput);
-        n.set_label(name);
-        n.set_auto_complete(accesskit::AutoComplete::List);
-        n.set_bounds(crate::bounds(response.rect));
-    });
     // What the field used isn't the list's too.
     if focused {
         ctx.input_mut(|i| {
@@ -926,6 +914,25 @@ fn search_field<K>(ui: &mut Ui, id: Id, find: &mut Find<K>, home: bool, field: S
         ctx.request_repaint();
     }
     *query != before
+}
+
+/// A field that searches a list, named `name`, laid out with `field`. Enter, the arrows and Escape
+/// leave the focus in it.
+pub(crate) fn search_edit(ui: &mut Ui, id: Id, name: String, text: &mut String, field: impl FnOnce(&mut Ui, TextEdit<'_>) -> Response) -> Response {
+    let edit = TextEdit::singleline(text).id(id).return_key(None::<egui::KeyboardShortcut>).desired_width(f32::INFINITY).event_filter(EventFilter {
+        horizontal_arrows: true,
+        vertical_arrows: true,
+        escape: true,
+        ..Default::default()
+    });
+    let response = field(ui, edit);
+    crate::a11y(ui.ctx(), id, |n| {
+        n.set_role(Role::SearchInput);
+        n.set_label(name);
+        n.set_auto_complete(accesskit::AutoComplete::List);
+        n.set_bounds(crate::bounds(response.rect));
+    });
+    response
 }
 
 /// Keys the list acts on when it has the focus itself.

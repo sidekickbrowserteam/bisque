@@ -240,7 +240,7 @@ Each phase has an **exit check**. We don't move on until it passes.
 3. Slider (multi-thumb), NumberField / SpinButton, Meter, ProgressBar
 4. Dialog, AlertDialog, Popover, Tooltip, Toast (+ announcer)
 5. Menu, MenuButton, ContextMenu, Submenus (hover intent), Menubar
-6. ListBox, Select, Combobox (full), Autocomplete
+6. ListBox, Select, Combobox (full), Autocomplete, SearchList (a command palette)
 7. ScrollArea, Tree, Grid/Table (virtualized), TagGroup
 8. Later: Calendar, DatePicker, ColorPicker, drag and drop
 

@@ -8,6 +8,7 @@ use crate::typeahead::folded;
 use std::collections::HashMap;
 use std::hash::Hash;
 use std::ops::Range;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 
 /// One item of a collection: a stable key, the text that names it, and whether it can be chosen.
@@ -58,6 +59,7 @@ pub struct Collection<K> {
     items: Vec<Item<K>>,
     sections: Vec<Section>,
     index: HashMap<K, usize>,
+    version: u64,
 }
 
 impl<K: PartialEq> PartialEq for Collection<K> {
@@ -97,7 +99,8 @@ impl<K: Clone + Eq + Hash> Collection<K> {
         for (i, item) in items.iter().enumerate() {
             assert!(index.insert(item.key.clone(), i).is_none(), "duplicate key in collection at position {i}");
         }
-        Self { items, sections, index }
+        static LAST: AtomicU64 = AtomicU64::new(0);
+        Self { items, sections, index, version: LAST.fetch_add(1, Ordering::Relaxed) }
     }
 
     /// The items `keep` keeps, in their sections; a section without any goes. `last`, the answer
@@ -114,6 +117,12 @@ impl<K: Clone + Eq + Hash> Collection<K> {
             Some(last) => last,
             None => Arc::new(Self::build(kept.iter().map(|&i| self.items[i].clone()).collect(), sections)),
         }
+    }
+
+    /// Two collections with the same number hold the same items: what was worked out from one holds
+    /// for the other. A clone keeps it; one built anew has another, even from equal items.
+    pub fn version(&self) -> u64 {
+        self.version
     }
 
     /// Number of items.
@@ -222,6 +231,18 @@ mod tests {
         items[1].disabled = true;
         assert!(Collection::new(items).filter(|i| i.key < 2 || i.key == 6, Some(some)).is_disabled(1));
         assert!(all.filter(|_| false, None).is_empty());
+    }
+
+    #[test]
+    fn a_version_stands_for_the_items_it_was_built_with() {
+        let of = || Collection::new(vec![Item::new(1, "Apple"), Item::new(2, "Pear")]);
+        let (a, b) = (of(), of());
+        assert_eq!(a.version(), a.clone().version());
+        assert_ne!(a.version(), b.version());
+        assert!(a == b, "equality is about the items");
+        let some = a.filter(|i| i.key == 1, None);
+        assert_ne!(some.version(), a.version());
+        assert_eq!(some.version(), a.filter(|i| i.key == 1, Some(some.clone())).version());
     }
 
     #[test]

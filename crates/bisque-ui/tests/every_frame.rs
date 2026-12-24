@@ -831,6 +831,46 @@ fn a_select_is_valid_on_every_frame() {
 }
 
 #[test]
+fn a_search_list_is_valid_on_every_frame() {
+    struct L(bisque_ui::Collection<u32>, String, bool);
+    let items = |n: u32| {
+        let of = |r: std::ops::Range<u32>| r.map(|i| Item::new(i, format!("Row {i}"))).collect::<Vec<_>>();
+        bisque_ui::Collection::with_sections([("First".to_owned(), of(0..n / 2)), ("Second".to_owned(), of(n / 2..n))])
+    };
+    let mut h = Harness::builder().with_size(egui::vec2(300.0, 260.0)).build_ui_state(
+        |ui, l: &mut L| {
+            let list = bisque_ui::SearchList::new("Rows", &l.0, &mut l.1).rows(20.0, 100.0).loading(l.2);
+            list.show(ui, |ui, edit| ui.add(edit), |ui, i, _| drop(ui.label(&i.label)));
+        },
+        L(items(50), String::new(), false),
+    );
+    bisque_ui::install(&h.ctx);
+    let frames = |h: &mut Harness<'_, L>, what: &str| {
+        for f in 0..4 {
+            h.step();
+            let problems = bisque_test::Lint::default().check(&h.root().accesskit_node());
+            assert!(problems.is_empty(), "{what}, frame {f}: {:?}", problems.iter().map(ToString::to_string).collect::<Vec<_>>());
+        }
+    };
+    frames(&mut h, "start");
+    for key in [Key::Tab, Key::ArrowDown, Key::End, Key::Enter, Key::Home] {
+        h.key_press(key);
+        frames(&mut h, &format!("{key:?}"));
+    }
+    for text in ["4", "9", "9"] {
+        h.event(Event::Text(text.into()));
+        frames(&mut h, text);
+    }
+    h.key_press(Key::Escape);
+    frames(&mut h, "Escape");
+    h.key_press(Key::End);
+    for (n, loading) in [(20, false), (20, true), (0, true), (0, false), (3, false)] {
+        (h.state_mut().0, h.state_mut().2) = (items(n), loading);
+        frames(&mut h, &format!("{n} options, loading {loading}"));
+    }
+}
+
+#[test]
 fn a_multiple_combobox_with_sections_is_valid_on_every_frame() {
     struct L(bisque_ui::Collection<u32>, bisque_ui::core::Selection<u32>);
     let items = |n: u32| {

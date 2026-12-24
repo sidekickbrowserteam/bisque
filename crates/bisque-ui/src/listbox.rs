@@ -56,9 +56,12 @@ pub struct ListBoxOutput<K> {
     pub active: Option<K>,
     /// This option was pressed or chosen by key, also when that changed nothing.
     pub pressed: Option<(K, PointerType)>,
+    /// The current option can be seen in the list.
+    pub(crate) in_view: bool,
 }
 
-/// How a list behaves in a popup that opens for it ([`crate::Select`]).
+/// How a list behaves in a popup that opens for it ([`crate::Select`]), or under a field that is always
+/// there ([`crate::SearchList`]).
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct InPopup {
     /// It opened just now: start here.
@@ -73,6 +76,8 @@ pub(crate) struct InPopup {
     pub reveal: bool,
     /// The choice can be looked at, not changed.
     pub read_only: bool,
+    /// It is part of the page, which scrolls to it only when it has the focus.
+    pub in_page: bool,
 }
 
 pub(crate) enum Value<'a, K: Eq + Hash> {
@@ -167,6 +172,7 @@ struct Pass<K> {
     hovered: Option<K>,
     /// The current option's rectangle, if it was laid out.
     active_rect: Option<Rect>,
+    active_in_view: bool,
     /// How many options are in view.
     in_view: usize,
 }
@@ -192,6 +198,8 @@ struct Env<'e, K: Eq + Hash> {
     follow_pointer: bool,
     /// Left and Right are free to scroll it sideways.
     sideways: bool,
+    /// See [`InPopup::in_page`].
+    in_page: bool,
 }
 
 impl<'a, K> ListBox<'a, K>
@@ -292,7 +300,7 @@ where
     /// Lay out every option with `content`, in the current layout.
     pub fn show(self, ui: &mut Ui, mut content: impl FnMut(&mut Ui, &Item<K>, &ListOptionState)) -> ListBoxOutput<K> {
         self.run(ui, false, |ui, env, mem, reveal, heading| {
-            let mut pass = Pass { pressed: None, at_focus: None, hovered: None, active_rect: None, in_view: 0 };
+            let mut pass = Pass { pressed: None, at_focus: None, hovered: None, active_rect: None, active_in_view: false, in_view: 0 };
             let items = env.items;
             if items.sections().is_empty() {
                 for at in 0..items.len() {
@@ -324,7 +332,7 @@ where
     /// it is ("5 of 10000").
     pub fn show_rows(self, ui: &mut Ui, row_height: f32, max_height: f32, mut content: impl FnMut(&mut Ui, &Item<K>, &ListOptionState)) -> ListBoxOutput<K> {
         self.run(ui, true, |ui, env, mem, reveal, heading| {
-            let mut pass = Pass { pressed: None, at_focus: None, hovered: None, active_rect: None, in_view: 0 };
+            let mut pass = Pass { pressed: None, at_focus: None, hovered: None, active_rect: None, active_in_view: false, in_view: 0 };
             let items = env.items;
             let rows = Rows::new(items.sections(), items.len());
             let row_height = row_height.max(1.0);
@@ -457,7 +465,7 @@ where
                     env.ctx.request_repaint();
                 }
             }
-            if let Some(at) = active_at.filter(|_| reveal) {
+            if let Some(at) = active_at.filter(|_| reveal && (env.focused || !env.in_page)) {
                 let top = out.inner_rect.top() + rows.row_of(at) as f32 * row_height - mem.scroll;
                 let row = Rect::from_min_size(egui::pos2(out.inner_rect.left(), top), Vec2::new(width, row_height));
                 crate::reveal_outside(ui, row, out.inner_rect);
@@ -507,6 +515,7 @@ where
         let mut action = None;
         let mut chosen = None;
         let mut keep_focus = false;
+        let mut in_view = false;
         let mut builder = UiBuilder::new().scope_id(id).sense(sense);
         if stacked {
             builder = builder.layout(crate::column(&ctx));
@@ -594,6 +603,7 @@ where
                 opening: popup.is_some_and(|p| p.entry.is_some()),
                 armed: popup.is_some_and(|p| p.armed) && ctx.input(|i| i.pointer.primary_released()),
                 sideways: focused && field.is_none() && slot.is_none() && orientation == Orientation::Vertical,
+                in_page: popup.is_some_and(|p| p.in_page),
                 follow_pointer: popup.is_some() && ctx.input(|i| i.pointer.delta() != Vec2::ZERO),
             };
             crate::hold_scroll(&ctx, &mut mem.hold, reveal);
@@ -601,6 +611,7 @@ where
             let shown_active = env.active;
 
             note_drag(&ctx, &mut mem.dragged);
+            in_view = pass.active_in_view;
             let active_exposed = pass.active_rect.is_some() && ui.is_visible() && !ui.is_sizing_pass();
             let mut to_list = false;
             if let Some(key) = pass.hovered {
@@ -656,7 +667,7 @@ where
         }
         let active = mem.list.active().cloned();
         ctx.data_mut(|d| d.insert_temp(mem_id, mem));
-        ListBoxOutput { response, changed, action, active, pressed: chosen }
+        ListBoxOutput { response, changed, action, active, pressed: chosen, in_view }
     }
 }
 
@@ -881,6 +892,7 @@ where
     crate::a11y(&env.ctx, id, |n| n.set_bounds(crate::bounds(drawn)));
     if is_active {
         pass.active_rect = Some(drawn);
+        pass.active_in_view = ui.clip_rect().y_range().contains(drawn.center().y);
     }
     if ui.clip_rect().intersects(drawn) {
         pass.in_view += 1;
