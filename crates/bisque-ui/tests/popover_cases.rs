@@ -645,9 +645,6 @@ fn focus_that_was_moved_or_given_up_is_not_taken_back() {
         u.state_mut().gone = vec!["One"];
         u.settle();
         assert_eq!(u.focused().as_deref(), Some("Two"), "{kind}");
-        if kind == "card" {
-            continue;
-        }
         // Nothing went: a press on text leaves the focus nowhere, as ever.
         let p = u.query_all_by_label("Text").next().unwrap().rect().center();
         u.click_at(p);

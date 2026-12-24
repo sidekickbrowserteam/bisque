@@ -1638,8 +1638,9 @@ Planted bugs: group `tooltip-cases` (12).
 | PP6 | Focus that the app moved, or that a press on text gave up, is not taken back | Base UI | `focus_that_was_moved_or_given_up_is_not_taken_back` |
 | PP7 | It closes in the frame its control goes, or the next: the trigger has the focus | ours | `a_popover_that_closes_as_its_control_goes_gives_the_focus_to_its_trigger` |
 | PP8 | A popover or dialog in a popover: the innermost takes the focus; when it closes and what opened it is gone, the one around it does | ours | `of_popovers_in_popovers_the_one_that_lost_the_control_has_the_focus` |
+| HC7 | A press on text in a card that the focus opened, or that has the focus in it, by mouse or finger: it stays; leaving with the pointer, a press outside, Escape and disabling close it, and it stays closed | Radix, Ariakit, Base UI | `radix_a_press_on_text_in_a_card_the_focus_opened_keeps_it_until_the_pointer_leaves`, `a_finger_on_text_in_a_card_keeps_it_until_a_press_outside` |
 
-Planted bugs: group `popover-cases` (38).
+Planted bugs: group `popover-cases` (44).
 
 ## Dialog and AlertDialog: the reference tests (0054)
 
@@ -1941,5 +1942,9 @@ Tests: `tests/placement.rs`: popover, menu, Select, tooltip and hover card on al
 | PL7 | A menu or Select with a search field: the field counts, also after typing | ours | `a_popup_with_a_search_field_finds_its_place` |
 | PL8 | At a scale of 1.25 and 1.5: on whole pixels, as near as they allow, every row in view | Floating UI `decimal-size`, `scale` | `at_another_scale_it_is_as_near_as_the_pixels_allow` |
 | PL9 | Content with a width of its own, wider than the window: as wide as the window, off its trigger, and what is cut off comes into view with Tab, the arrow keys or the wheel; text still wraps; a bar that takes room isn't over the trigger; what fits isn't cut off at its edges | WCAG 1.4.10, 2.1.1 | `what_is_wider_than_the_window_can_be_reached`, `a_solid_bar_at_the_bottom_leaves_the_trigger_free`, `a_dialog_with_a_wide_picture_scrolls_sideways_by_key` |
+| PL10 | An option wider than its ListBox or Select list, in 4 and in 10 000 rows, both directions: it starts where the others do, the wheel and Left and Right show the rest, all of it can be pressed, it opens at its start again; when it fits again nothing scrolls; only rows in view are laid out, and nothing is laid out for ever | WCAG 1.4.10, 2.1.1 | `an_option_wider_than_its_list_can_be_reached`, `a_wide_option_is_in_place_on_the_first_frame` |
+| PL11 | A bar of its own under such a list hides no row, not the current one either, makes the list no higher than it may be, and stays when the wide row is out of view | ours | `a_solid_bar_under_a_wide_option_hides_no_row` |
+| PL12 | In a toolbar Left and Right stay the toolbar's | APG | `left_and_right_stay_the_toolbars_beside_a_wide_option` |
+| PL13 | A menu wider than the window opens where its items start, also right-to-left and after it was scrolled; the arrow keys leave it there | WCAG 1.4.10 | `a_menu_wider_than_the_window_opens_where_its_items_start` |
 
-Planted bugs: group `placement` (20).
+Planted bugs: group `placement` (34).

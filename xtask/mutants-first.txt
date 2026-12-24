@@ -1190,3 +1190,23 @@ checkbox: one that goes from its group loses the focus	-p bisque-ui --test ancho
 checkbox: in a toolbar the group decides who has the focus next	-p bisque-ui --test anchor_cases
 tags: one with less in it, but as wide, keeps its height	-p bisque-ui --test tag_cases
 xtask: two rows with one ID pass	-p xtask --bin xtask
+hover card: a press on text in it closes it	-p bisque-ui --test hover_card
+hover card: after a press on text in it the pointer can't leave it	-p bisque-ui --test hover_card
+hover card: one disabled after a press comes back	-p bisque-ui --test hover_card
+hover card: Escape after a press opens it again	-p bisque-ui --test hover_card
+listbox: a row wider than the list is cut off	-p bisque-ui --test placement
+listbox: right-to-left the rows start at the left of a wide one	-p bisque-ui --test placement
+listbox: right-to-left it jumps when a wide row comes	-p bisque-ui --test placement
+listbox: the bar for a wide row makes the list higher	-p bisque-ui --test placement
+listbox: the bar comes and goes with the wide row	-p bisque-ui --test placement
+listbox: no key scrolls a wide row	-p bisque-ui --test placement
+listbox: a wide row takes Left and Right from its toolbar	-p bisque-ui --test placement
+listbox: the end of a wide row can't be pressed	-p bisque-ui --test placement
+listbox: the end of a wide row isn't drawn	-p bisque-ui --test placement
+select: it opens scrolled sideways, as it closed	-p bisque-ui --test placement
+menu: it opens scrolled sideways, as it closed	-p bisque-ui --test placement
+menu: right-to-left a wide one starts at the left	-p bisque-ui --test placement
+hover card: a finger that is lifted closes it	-p bisque-ui --test hover_card
+listbox: the bar for a wide row covers the current one	-p bisque-ui --test placement
+hover card: it closes as the finger comes down	-p bisque-ui --test hover_card
+listbox: a wide row is complete a frame late	-p bisque-ui --test placement

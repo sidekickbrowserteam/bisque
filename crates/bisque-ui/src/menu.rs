@@ -148,6 +148,8 @@ struct Mem {
     traversing: bool,
     /// Its text is wider than the window: it wraps, until the menu closes.
     wraps: bool,
+    /// It scrolls sideways since it opened.
+    sideways: bool,
     /// Its items were held last frame: when the hold ends, the item under a resting pointer
     /// takes focus (the pointer paused on the way, or turned away).
     held: bool,
@@ -388,7 +390,14 @@ fn run_menu<R>(ctx: &Context, id: Id, m: &mut Mem, open: &mut bool, spec: Spec<'
         let mut area = egui::ScrollArea::new([wide, true]).id_salt("bisque::menu-rows").max_height(limit).min_scrolled_height(limit);
         if wide {
             area = area.max_width(room).min_scrolled_width(room);
+            if !m.sideways {
+                // It starts where the text of its items does, not where it was when it closed.
+                let wide = m.natural.map_or(0.0, |n| n.x);
+                area = area.horizontal_scroll_offset(if rtl { wide - room } else { 0.0 });
+                crate::no_bounce(ui);
+            }
         }
+        m.sideways = wide;
         let shown = area.show(ui, |ui| menu(ui, &mut parts));
         m.find = parts.find;
         m.row = parts.row;
@@ -465,6 +474,7 @@ fn run_menu<R>(ctx: &Context, id: Id, m: &mut Mem, open: &mut bool, spec: Spec<'
         r
     });
     m.side = side;
+    m.sideways &= out.inner.is_some();
     m.held = hold;
     m.traversing = traversing;
     m.child_open = child_open;

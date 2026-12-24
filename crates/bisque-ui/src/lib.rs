@@ -213,9 +213,14 @@ pub(crate) fn bounds(rect: egui::Rect) -> egui::accesskit::Rect {
 /// The app's content in a row or cell of a given size: what doesn't fit is cut off, and never makes
 /// the row larger, which would put it over the next one (React Aria's virtualizer does the same).
 pub(crate) fn in_place<R>(ui: &mut egui::Ui, rect: egui::Rect, content: impl FnOnce(&mut egui::Ui) -> R) -> R {
+    in_place_to(ui, rect, rect.x_range(), content)
+}
+
+/// [`in_place`], but it is cut off outside `across`.
+pub(crate) fn in_place_to<R>(ui: &mut egui::Ui, rect: egui::Rect, across: egui::Rangef, content: impl FnOnce(&mut egui::Ui) -> R) -> R {
     let mut inner = ui.new_child(egui::UiBuilder::new().max_rect(rect).layout(*ui.layout()));
     inner.set_min_size(rect.size());
-    inner.set_clip_rect(ui.clip_rect().intersect(rect));
+    inner.set_clip_rect(ui.clip_rect().intersect(egui::Rect::from_x_y_ranges(across, rect.y_range())));
     content(&mut inner)
 }
 
