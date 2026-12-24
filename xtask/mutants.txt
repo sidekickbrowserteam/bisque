@@ -5464,6 +5464,50 @@ file: crates/bisque-ui/src/combobox.rs
 size.y = size.y.max(ui.text_style_height(&egui::TextStyle::Body) + 2.0 * look.text_margin().y);
 --- new
 
+
+### bench: an invalid field is higher
+file: crates/bisque-ui/src/combobox.rs
+--- old
+let (rect, _) = ui.allocate_exact_size(size, Sense::hover());
+--- new
+size.y += if self.invalid { 2.0 } else { 0.0 };
+let (rect, _) = ui.allocate_exact_size(size, Sense::hover());
+
+### bench: a busy button loses the focus
+file: crates/bisque-ui/src/button.rs
+--- old
+let off = unavailable || busy;
+--- new
+let (off, disabled) = (unavailable || busy, disabled || busy);
+
+### bench: a list that is loading is lower than an option
+file: crates/bisque-ui/src/select.rs
+--- old
+ui.set_min_height(row_height);
+--- new
+
+
+### bench: a dialog slides while it animates
+file: crates/bisque-ui/src/overlay.rs
+--- old
+Place::Centered => (screen.center() - size / 2.0, None),
+--- new
+Place::Centered => (screen.center() - size / 2.0 * presence, None),
+
+### bench: an overlay opens away from where it stays
+file: crates/bisque-ui/src/overlay.rs
+--- old
+(response.response.rect.size() - was).abs().max_elem() > 0.01
+--- new
+false
+
+### bench: an overlay opens a point away from where it stays
+file: crates/bisque-ui/src/overlay.rs
+--- old
+(response.response.rect.size() - was).abs().max_elem() > 0.01
+--- new
+(response.response.rect.size() - was).abs().max_elem() > 0.5
+
 ## group: ledger-combobox
 ## about: cases found with the ledger of reference tests (docs/changes/0041)
 ## tests: -p bisque-core -p bisque-ui --lib --test combobox_ported --test reveal
@@ -8831,9 +8875,9 @@ let _ = again;
 ### overlay: longer text wraps in the width of the old one
 file: crates/bisque-ui/src/overlay.rs
 --- old
-let again = measures && (m.again || (m.room - room).abs() > 0.5);
+&& (m.again || (m.room - room).abs() > 0.5);
 --- new
-let again = measures && (m.room - room).abs() > 0.5;
+&& (m.room - room).abs() > 0.5;
 
 ### overlay: the frame it is measured in is shown
 file: crates/bisque-ui/src/overlay.rs
@@ -8855,6 +8899,13 @@ file: crates/bisque-ui/src/overlay.rs
 if *open && ctx.current_pass_index() > 0 {
 --- new
 if false {
+
+### overlay: it is seen while it is measured
+file: crates/bisque-ui/src/overlay.rs
+--- old
+ui.ctx().current_pass_index() == 0 && (m.again
+--- new
+(m.again
 
 ## group: own-cases
 ## about: Layout cases of single components (0070)
@@ -8926,3 +8977,10 @@ file: crates/bisque-ui/src/host.rs
 if h.recs.values().any(|r| r.seen < h.frame) {
 --- new
 if false {
+
+### overlay: one that scrolls is laid out twice for ever
+file: crates/bisque-ui/src/overlay.rs
+--- old
+(response.response.rect.size() - was).abs().max_elem() > 0.01
+--- new
+(response.response.rect.size() - size).abs().max_elem() > 0.01

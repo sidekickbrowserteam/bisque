@@ -9,7 +9,7 @@ use egui::{Key, Rect, Vec2};
 use egui_kittest::kittest::{AccessKitNode, NodeT, Queryable};
 use egui_kittest::Harness;
 
-const PLACES: [Room; 12] = [
+const PLACES: [Room; 13] = [
     Room::Plain,
     Room::Narrow,
     Room::Rtl,
@@ -22,6 +22,7 @@ const PLACES: [Room; 12] = [
     Room::Endless,
     Room::Nothing,
     Room::Cell,
+    Room::Dialog,
 ];
 
 const TEXTS: [(&str, &str); 11] = [
@@ -137,7 +138,7 @@ fn sound_in_every_place() {
 fn sound_with_every_text() {
     let mut problems = vec![];
     for (kind, text) in TEXTS {
-        for place in [Room::Plain, Room::Narrow, Room::Rtl, Room::Line] {
+        for place in [Room::Plain, Room::Narrow, Room::Rtl, Room::Line, Room::Dialog] {
             for what in ALL {
                 let case = format!("{what} with {kind} in {place:?}");
                 let h = settled(harness_with(what, place, |v| v.say = Some(text.to_owned())));
@@ -153,7 +154,7 @@ fn sound_with_every_text() {
 #[test]
 fn disabled_is_the_same_size() {
     let mut problems = vec![];
-    for place in [Room::Plain, Room::Narrow, Room::Rtl] {
+    for place in [Room::Plain, Room::Narrow, Room::Rtl, Room::Dialog] {
         for what in ALL {
             let (a, b) = (settled(harness(what, place)), settled(harness_with(what, place, |v| v.disabled = true)));
             if !same(places(&a), places(&b), 0.6) {
@@ -169,7 +170,7 @@ fn disabled_is_the_same_size() {
 fn sound_with_large_text() {
     let mut problems = vec![];
     for size in [1.5, 2.0] {
-        for place in [Room::Plain, Room::Narrow] {
+        for place in [Room::Plain, Room::Narrow, Room::Dialog] {
             for what in ALL {
                 let case = format!("{what} with text x{size} in {place:?}");
                 let h = settled(harness_with(what, place, |v| v.text_size = size));
@@ -337,7 +338,7 @@ fn popups_hold_every_text() {
     for (what, role) in POPUPS {
         // (With no text at all a menu here has no size.)
         for (kind, text) in TEXTS.into_iter().filter(|t| !t.1.is_empty() || !what.starts_with("menu")) {
-            for place in [Room::Plain, Room::Narrow, Room::Rtl] {
+            for place in [Room::Plain, Room::Narrow, Room::Rtl, Room::Dialog] {
                 let mut h = settled(harness_with(what, place, |v| v.say = Some(text.to_owned())));
                 open(&mut h);
                 popup_sound(&h, role, WINDOW, &format!("{what} with {kind} in {place:?}"), &mut problems);
@@ -454,4 +455,324 @@ fn text_stays_in_its_row() {
         assert!(seen > 1, "{what}: {seen} texts");
     }
     report("rows", &problems);
+}
+
+/// Everything in the tree, and every popup: what, and where.
+fn parts(h: &Harness<'_, V>) -> Vec<(String, Rect)> {
+    let mut all: Vec<_> = h
+        .root()
+        .children_recursive()
+        .filter_map(|n| {
+            let n = n.accesskit_node();
+            Some((format!("{:?} {:?}", n.role(), n.label().unwrap_or_default()), bounds(&n)?))
+        })
+        .collect();
+    let popups = h.ctx.memory(|m| {
+        let layers = m.layer_ids().filter(|l| l.order == egui::Order::Foreground && m.areas().is_visible(l));
+        layers.filter_map(|l| m.area_rect(l.id)).collect::<Vec<_>>()
+    });
+    all.extend(popups.into_iter().map(|r| ("popup".to_owned(), r)));
+    all.extend(["before", "part", "after"].into_iter().map(str::to_owned).zip(places(h)));
+    all
+}
+
+/// The first part that isn't where it was.
+fn moved(old: &[(String, Rect)], new: &[(String, Rect)]) -> Option<String> {
+    if let Some(((what, a), (_, b))) = old.iter().zip(new).find(|(a, b)| a.0 != b.0 || far(a.1, b.1)) {
+        return Some(format!("{what}: {a:?} -> {b:?}"));
+    }
+    (old.len() != new.len()).then(|| format!("{} parts, then {}", old.len(), new.len()))
+}
+
+const CAN_BE_INVALID: [&str; 10] =
+    ["checkbox", "checkbox group", "radio", "select", "select search", "combobox", "combobox several", "combobox clearable", "chips", "autocomplete"];
+const CAN_WAIT: [&str; 8] = ["button", "select", "select search", "combobox", "combobox several", "combobox clearable", "chips", "autocomplete"];
+
+const INVALID: (&str, &[&str], fn(&mut V, bool)) = ("invalid", &CAN_BE_INVALID, |v, on| v.invalid = on);
+const WAITING: (&str, &[&str], fn(&mut V, bool)) = ("busy", &CAN_WAIT, |v, on| v.busy = on);
+
+/// Another component that can be invalid or busy has to join the lists above.
+#[test]
+fn every_component_with_a_state_is_tried_in_it() {
+    let mut found = vec![];
+    for file in std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/src")).unwrap() {
+        let path = file.unwrap().path();
+        let text = std::fs::read_to_string(&path).unwrap();
+        for state in ["invalid", "busy", "loading"] {
+            for _ in text.matches(&format!("pub fn {state}(mut self")) {
+                found.push(format!("{} {state}", path.file_stem().unwrap().to_string_lossy()));
+            }
+        }
+    }
+    found.sort();
+    let known = [
+        "autocomplete invalid",
+        "autocomplete loading",
+        "button busy",
+        "checkbox invalid", // a checkbox
+        "checkbox invalid", // a group of them
+        "combobox invalid",
+        "combobox loading",
+        "radio invalid",
+        "select invalid",
+        "select loading",
+    ];
+    assert_eq!(found, known);
+}
+
+/// Invalid or busy, and not any more, moves no part of it on any frame: alone, and while it is
+/// focused, hovered, pressed or disabled. The focus stays.
+#[test]
+fn invalid_and_busy_move_nothing() {
+    type Do = fn(&mut Harness<'static, V>, egui::Pos2);
+    let with: [(&str, Do); 6] = [
+        ("alone", |_, _| {}),
+        ("focused", |h, _| h.key_press(Key::Tab)),
+        ("hovered", |h, at| h.hover_at(at)),
+        ("focused and hovered", |h, at| {
+            h.key_press(Key::Tab);
+            h.hover_at(at);
+        }),
+        ("pressed", |h, at| {
+            h.hover_at(at);
+            h.step();
+            h.drag_at(at);
+        }),
+        ("disabled", |h, _| h.state_mut().disabled = true),
+    ];
+    let mut problems = vec![];
+    for (state, able, set) in [INVALID, WAITING] {
+        for &what in able {
+            for place in [Room::Plain, Room::Narrow, Room::Rtl, Room::Line, Room::Dialog] {
+                for (name, go) in with {
+                    let case = format!("{what} in {place:?}, {name}");
+                    let mut h = settled(harness(what, place));
+                    let at = bounds(
+                        &h.query_all_by(|n| n.data().supports_action(Action::Click) && n.label().as_deref() != Some("About")).next().unwrap().accesskit_node(),
+                    );
+                    go(&mut h, at.unwrap().center());
+                    let mut h = settled(h);
+                    let (start, focus) = (parts(&h), h.ctx.memory(|m| m.focused()));
+                    for on in [true, false] {
+                        set(h.state_mut(), on);
+                        for frame in 0..4 {
+                            h.step();
+                            if let Some(m) = moved(&start, &parts(&h)) {
+                                problems.push(format!("{case}, {state} {on}, frame {frame}: {m}"));
+                                break;
+                            }
+                        }
+                        if h.ctx.memory(|m| m.focused()) != focus {
+                            problems.push(format!("{case}, {state} {on}: the focus went"));
+                        }
+                    }
+                }
+            }
+        }
+    }
+    report("invalid and busy", &problems);
+}
+
+/// The fields with a list of options.
+const LISTS: [&str; 7] = ["select", "select search", "combobox", "combobox several", "combobox clearable", "chips", "autocomplete"];
+
+/// The same with the list of options open.
+#[test]
+fn invalid_and_busy_leave_an_open_list_where_it_is() {
+    let mut problems = vec![];
+    for (state, _, set) in [INVALID, WAITING] {
+        for what in LISTS {
+            for place in [Room::Plain, Room::Narrow, Room::Rtl, Room::Dialog] {
+                let case = format!("{what} in {place:?}, {state}");
+                let mut h = settled(harness(what, place));
+                open(&mut h);
+                let start = parts(&h);
+                assert!(start.iter().any(|p| p.0.starts_with("ListBoxOption")), "{case}: no options");
+                for on in [true, false] {
+                    set(h.state_mut(), on);
+                    for frame in 0..4 {
+                        h.step();
+                        if let Some(m) = moved(&start, &parts(&h)) {
+                            problems.push(format!("{case} {on}, frame {frame}: {m}"));
+                            break;
+                        }
+                    }
+                    let says = h.root().children_recursive().any(|n| {
+                        let n = n.accesskit_node();
+                        n.data().is_busy() || n.data().invalid().is_some()
+                    });
+                    assert_eq!(says, on, "{case} {on}: the tree says otherwise");
+                }
+            }
+        }
+    }
+    report("open lists", &problems);
+}
+
+/// A list that says it is loading is as large as one with a single option. When the options arrive
+/// the field stays, and the list is where one opened with them would be.
+#[test]
+fn a_list_that_was_loading_is_as_one_opened_with_its_options() {
+    // A Select wide enough for "Loading" on one line.
+    let wide = || Some("Quite long".to_owned());
+    let mut problems = vec![];
+    for what in LISTS {
+        for place in [Room::Plain, Room::Narrow, Room::Rtl, Room::Dialog] {
+            for push in [0.0, 330.0] {
+                // (A dialog that high has another place.)
+                if push > 0.0 && place == Room::Dialog {
+                    continue;
+                }
+                let case = format!("{what} in {place:?}, {push} down");
+                let popup = |h: &Harness<'_, V>| parts(h).into_iter().filter(|p| p.0 == "popup").map(|p| p.1).min_by(|a, b| a.area().total_cmp(&b.area()));
+                let with = |options| {
+                    let mut h = settled(harness_with(what, place, |v| {
+                        (v.push, v.options, v.say) = (push, options, wide());
+                        v.many = bisque_ui::Selection::new();
+                    }));
+                    open(&mut h);
+                    popup(&h).expect("open")
+                };
+                let (one, want) = (with(1), with(40));
+                let mut h = settled(harness_with(what, place, |v| {
+                    (v.push, v.say) = (push, wide());
+                    // (Chips have no names without options.)
+                    v.many = bisque_ui::Selection::new();
+                    (v.busy, v.options) = (true, 0);
+                }));
+                let field = places(&h);
+                open(&mut h);
+                let loading = h.output().shapes.iter().any(|s| matches!(&s.shape, egui::Shape::Text(t) if t.galley.text().starts_with("Loading")));
+                assert!(loading, "{case}: doesn't say it is loading");
+                let waiting = popup(&h).expect("open");
+                if far(waiting, one) {
+                    problems.push(format!("{case}: loading {waiting:?}, with one option {one:?}"));
+                }
+                (h.state_mut().busy, h.state_mut().options) = (false, 40);
+                for frame in 0..8 {
+                    h.step();
+                    if !same(field, places(&h), 0.6) {
+                        problems.push(format!("{case}, frame {frame}: the field moves: {field:?} -> {:?}", places(&h)));
+                        break;
+                    }
+                }
+                let is = popup(&h).expect("open");
+                if far(is, want) {
+                    problems.push(format!("{case}: {is:?}, opened with them {want:?}"));
+                }
+            }
+        }
+    }
+    report("loaded", &problems);
+}
+
+/// Opens or closes what the component is in.
+fn show(h: &mut Harness<'static, V>, on: bool) {
+    if h.state().room == Room::Card {
+        h.hover_at(if on { ABOUT.center() } else { egui::pos2(395.0, 455.0) });
+    } else {
+        h.state_mut().shown = on;
+    }
+}
+
+/// While a dialog, popover or hover card animates in or out, what is in it is where it is without
+/// an animation; also when it turns around half way.
+#[test]
+fn nothing_moves_while_an_overlay_animates() {
+    let mut problems = vec![];
+    for place in [Room::Dialog, Room::Popover, Room::Card] {
+        for what in ALL {
+            let case = format!("{what} in {place:?}");
+            let closed = |seconds| settled(harness_with(what, place, |v| (v.shown, v.animation) = (false, seconds)));
+            let (mut h, mut still) = (closed(0.2), closed(0.0));
+            assert!(h.state().places.is_empty(), "{case}: shown while closed");
+            // In, half way out, in again, out: 12 frames each way.
+            for (on, frames) in [(true, 20), (false, 6), (true, 20), (false, 20)] {
+                let rest = still.state().places.last().map(|p| p.1);
+                for h in [&mut h, &mut still] {
+                    h.state_mut().places.clear();
+                    show(h, on);
+                    h.run_steps(frames);
+                }
+                let (seen, want) = (&h.state().places, &still.state().places);
+                // It is there all the while, and gone in the end.
+                let there = if on { frames - 2..=frames } else { frames.min(10)..=frames.min(15) };
+                if !there.contains(&seen.len()) {
+                    problems.push(format!("{case}, open {on}: seen on {} of {frames} frames", seen.len()));
+                }
+                // Opening, frame by frame; closing, where it was, as without an animation it is gone.
+                for (n, p) in seen.iter().enumerate() {
+                    let want = if on { want.get(n).or(want.last()).map(|p| p.1) } else { rest };
+                    if !same(p.1, want.unwrap(), 0.6) {
+                        problems.push(format!("{case}, open {on}, frame {n}: {:?}, without an animation {want:?}", p.1));
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    report("animation", &problems);
+}
+
+/// Opened `times` times: the last time it is where it stays from the first frame it shows.
+fn no_jump_when_opened(times: usize) {
+    let mut problems = vec![];
+    for place in [Room::Dialog, Room::Popover, Room::Card] {
+        for what in ALL {
+            let mut h = settled(harness_with(what, place, |v| v.shown = false));
+            for time in 1..=times {
+                h.state_mut().places.clear();
+                show(&mut h, true);
+                h.run_steps(10);
+                if time < times {
+                    show(&mut h, false);
+                    h.run_steps(10);
+                }
+            }
+            let (first, last) = (h.state().places[0].1, places(&h));
+            // (Chips know their height only on the second frame, and with it the dialog.)
+            if !same(first, last, 0.6) && (what, place, times) != ("chips", Room::Dialog, 1) {
+                problems.push(format!("{what} in {place:?}: {first:?}, then {last:?}"));
+            }
+        }
+    }
+    report("opening", &problems);
+}
+
+#[test]
+fn an_overlay_opens_where_it_stays() {
+    no_jump_when_opened(1);
+}
+
+#[test]
+fn an_overlay_opens_again_where_it_stays() {
+    no_jump_when_opened(2);
+}
+
+/// A list or menu that is open in a dialog that animates out: beside its field or gone, and gone
+/// with the dialog.
+#[test]
+fn a_popup_goes_with_the_dialog_it_is_in() {
+    let mut problems = vec![];
+    for (what, role) in POPUPS {
+        let mut h = settled(harness_with(what, Room::Dialog, |v| v.shown = false));
+        h.state_mut().animation = 0.2;
+        show(&mut h, true);
+        h.run_steps(20);
+        open(&mut h);
+        popup_sound(&h, role, WINDOW, what, &mut problems);
+        let find = |h: &Harness<'_, V>| h.query_all_by_role(role).next().and_then(|n| bounds(&n.accesskit_node()));
+        let at = find(&h).expect("open");
+        show(&mut h, false);
+        for frame in 0..20 {
+            h.step();
+            if let Some(r) = find(&h).filter(|r| far(*r, at)) {
+                problems.push(format!("{what}, frame {frame}: {at:?} -> {r:?}"));
+            }
+        }
+        if let Some(r) = find(&h) {
+            problems.push(format!("{what}: still there: {r:?}"));
+        }
+    }
+    report("popups in a dialog that closes", &problems);
 }

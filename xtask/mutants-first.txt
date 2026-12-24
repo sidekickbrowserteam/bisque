@@ -681,6 +681,10 @@ bench: a menu keeps the width of its old text	-p bisque-ui --test bench
 bench: a menu is wider than the window	-p bisque-ui --test bench
 bench: options show past the popup's edge	-p bisque-ui --test bench
 bench: a field is lower than its text	-p bisque-ui --test bench
+bench: an invalid field is higher	-p bisque-ui --test bench
+bench: a busy button loses the focus	-p bisque-ui --test bench
+bench: a list that is loading is lower than an option	-p bisque-ui --test bench
+bench: a dialog slides while it animates	-p bisque-ui --test bench
 ledger: a popup hangs on without its trigger	-p bisque-ui --test reveal
 ledger: a dialog closes when its trigger is scrolled away	-p bisque-ui --test reveal
 ledger: closing pulls the page back to the trigger	-p bisque-ui --test reveal
@@ -1120,3 +1124,7 @@ overlay: one that fades out jumps back over the page	-p bisque-ui --test anchor_
 grid: the menu of a removed row loses the focus	-p bisque-ui --test anchor_cases
 tree: the menu of a removed node loses the focus	-p bisque-ui --test anchor_cases
 host: the focus of one that is gone waits for the next input	-p bisque-ui --test anchor_cases
+bench: an overlay opens away from where it stays	-p bisque-ui --test bench
+bench: an overlay opens a point away from where it stays	-p bisque-ui --test bench
+overlay: one that scrolls is laid out twice for ever	-p bisque-ui --test anchor_cases
+overlay: it is seen while it is measured	-p bisque-ui --test overlay_layout
