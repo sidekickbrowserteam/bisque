@@ -96,7 +96,9 @@ impl<'a, K: Clone + PartialEq + std::hash::Hash + std::fmt::Debug> RadioGroup<'a
         let mut changed = None;
         let mut radios = Vec::with_capacity(items.len());
 
-        let inner = ui.scope_builder(UiBuilder::new().id_salt(("bisque::radiogroup", &label)).sense(egui::Sense::hover()), |ui| {
+        // By name, not by place: what appears above must not take the focus from a radio.
+        let id = control::stable_id(ui, ("bisque::radiogroup", &label));
+        let inner = ui.scope_builder(UiBuilder::new().scope_id(id).sense(egui::Sense::hover()), |ui| {
             // The group's node first: AccessKit parents the radios to it only if it exists.
             let group_id = ui.response().id;
             crate::a11y(&ctx, group_id, |n| {

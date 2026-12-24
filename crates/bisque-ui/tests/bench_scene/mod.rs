@@ -28,6 +28,7 @@ pub struct V {
     /// Item content that got another spacing than the app's.
     pub spacing: Vec<(&'static str, Vec2)>,
     pub on: bool,
+    pub several: [bool; 2],
     pub open: bool,
     pub one: Option<usize>,
     pub many: Selection<usize>,
@@ -63,11 +64,12 @@ pub enum Room {
     Cell,
 }
 
-pub const ALL: [&str; 33] = [
+pub const ALL: [&str; 34] = [
     "button",
     "toggle",
     "link",
     "checkbox",
+    "checkbox group",
     "switch",
     "radio",
     "tabs",
@@ -141,6 +143,12 @@ pub fn draw(ui: &mut egui::Ui, v: &mut V) {
         "toggle" => drop(ToggleButton::new(&mut v.on, "T").show(ui, |ui, _| f(ui, "T"))),
         "link" => drop(Link::new("L").show(ui, |ui, _| f(ui, "L"))),
         "checkbox" => drop(Checkbox::new(&mut v.on, "C").show(ui, |ui, _| f(ui, "C"))),
+        "checkbox group" => drop(CheckboxGroup::new("G").show(ui, |ui| {
+            CheckAll::new(&mut v.several, "All").show(ui, |ui, _| f(ui, "All"));
+            for i in few.items().iter().take(2) {
+                Checkbox::new(&mut v.several[i.key], &i.label).show(ui, |ui, _| f(ui, &i.label));
+            }
+        })),
         "switch" => drop(Switch::new(&mut v.on, "S").show(ui, |ui, _| f(ui, "S"))),
         "radio" => drop(RadioGroup::new("R", few.items(), &mut v.one).show(ui, |ui, i, _| f(ui, &i.label))),
         "tabs" => {
@@ -322,6 +330,7 @@ pub fn harness_with(what: &'static str, room: Room, set: impl FnOnce(&mut V)) ->
         places: vec![],
         room_for: Rect::NOTHING,
         spacing: vec![],
+        several: [true, false],
         on: false,
         open: false,
         one: None,

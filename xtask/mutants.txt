@@ -3811,9 +3811,11 @@ times: usize::from(out.iter().any(|e| matches!(e, PressEvent::Press(_)))),
 ### slow frame: checkbox: two clicks in one frame are one
 file: crates/bisque-ui/src/checkbox.rs
 --- old
-for _ in 0..press.times {
+for _ in 0..times {
+                state = state.toggled();
 --- new
-for _ in 0..press.times.min(1) {
+for _ in 0..times.min(1) {
+                state = state.toggled();
 
 
 ### slow frame: toggle: two clicks in one frame are one
@@ -8023,3 +8025,144 @@ file: crates/bisque-ui/src/tabs.rs
         let id = control::stable_id(ui, ("bisque::tabs", &label));
 --- new
         let id = control::stable_id(ui, ("bisque::tabs", &label)).with(ui.next_auto_id());
+
+## group: checkbox-cases
+## about: Checkbox, its group, "select all", Switch: the reference tests (0058)
+## tests: -p bisque-core -p bisque-ui --lib --test checkbox --test toggle_link
+
+### all: none is followed by all, not by the mix
+file: crates/bisque-core/src/toggle.rs
+--- old
+        let back = none && mixed(
+--- new
+        let back = false && none && mixed(
+
+### all: a mix with nothing checked is one to come back to
+file: crates/bisque-core/src/toggle.rs
+--- old
+let mixed = |on: usize| on > 0 && on < open.len();
+--- new
+let mixed = |on: usize| on < open.len();
+
+### all: locked ones change
+file: crates/bisque-core/src/toggle.rs
+--- old
+.filter(|i| !locked.get(*i).copied().unwrap_or(false)).collect();
+--- new
+.filter(|_| locked.len() < 99).collect();
+
+### all: another change keeps the old mix
+file: crates/bisque-core/src/toggle.rs
+--- old
+            self.last = values.to_vec();
+            self.mix = values.to_vec();
+--- new
+            self.last = values.to_vec();
+            self.mix.resize(values.len(), false);
+
+### all: a press that changes nothing says it did
+file: crates/bisque-core/src/toggle.rs
+--- old
+        let changed = self.last != values;
+--- new
+        let changed = true;
+
+### all: shows checked when some are
+file: crates/bisque-core/src/toggle.rs
+--- old
+            n if n == values.len() => Checked::True,
+--- new
+            _ if values[0] => Checked::True,
+
+### checkbox: read-only changes
+file: crates/bisque-ui/src/checkbox.rs
+--- old
+if pressed.times > 0 && !read_only {
+--- new
+if pressed.times > 0 {
+
+### checkbox: a read-only group leaves its checkboxes alone
+file: crates/bisque-ui/src/checkbox.rs
+--- old
+(about.read_only || group.read_only, about.invalid || group.invalid)
+--- new
+(about.read_only, about.invalid || group.invalid)
+
+### checkbox: an invalid group says nothing
+file: crates/bisque-ui/src/checkbox.rs
+--- old
+(about.read_only || group.read_only, about.invalid || group.invalid)
+--- new
+(about.read_only || group.read_only, about.invalid)
+
+### checkbox: required is not said
+file: crates/bisque-ui/src/checkbox.rs
+--- old
+        if about.required {
+            n.set_required();
+        }
+--- new
+        let _ = about.required;
+
+### checkbox: the group stays after it is laid out
+file: crates/bisque-ui/src/checkbox.rs
+--- old
+(around()).pop()).unwrap_or_default();
+--- new
+(around()).last().cloned()).unwrap_or_default();
+
+### checkbox: "all" says nothing about its parts
+file: crates/bisque-ui/src/checkbox.rs
+--- old
+            for all in group.all {
+--- new
+            for all in group.all.into_iter().take(0) {
+
+### checkbox: "all" changed when nothing could
+file: crates/bisque-ui/src/checkbox.rs
+--- old
+toggled = pressed.activated.filter(|_| after != before);
+--- new
+toggled = pressed.activated;
+
+### checkbox: what is required of the group is not said
+file: crates/bisque-ui/src/checkbox.rs
+--- old
+            let required = if about.required {
+--- new
+            let required = if about.required && false {
+
+### checkbox: a disabled group can be used
+file: crates/bisque-ui/src/checkbox.rs
+--- old
+            builder = builder.disabled();
+--- new
+            builder = builder.sense(Sense::hover());
+
+### switch: required is not said
+file: crates/bisque-ui/src/toggle.rs
+--- old
+            if required {
+--- new
+            if required && false {
+
+### radio: its id depends on what is above
+file: crates/bisque-ui/src/radio.rs
+--- old
+("bisque::radiogroup", &label));
+--- new
+("bisque::radiogroup", &label)).with(ui.next_auto_id());
+
+### toolbar: its id depends on what is above
+file: crates/bisque-ui/src/toolbar.rs
+--- old
+("bisque::toolbar", &label));
+--- new
+("bisque::toolbar", &label)).with(ui.next_auto_id());
+
+### menubar: its id depends on what is above
+file: crates/bisque-ui/src/menu.rs
+--- old
+("bisque::menubar", &label));
+--- new
+("bisque::menubar", &label)).with(ui.next_auto_id());

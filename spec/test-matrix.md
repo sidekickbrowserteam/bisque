@@ -1686,3 +1686,19 @@ Ledger: `spec/ported/tabs.tsv` (418 reference tests, none open). Tests: `tests/t
 | TC8 | Tabs opened and closed in any order | ours | `a_storm_of_closing_and_opening_never_loses_the_focus` |
 
 Planted bugs: group `tabs-cases` (16).
+
+## Coverage plan step 2: Checkbox and Switch (0058)
+
+Ledger: `spec/ported/checkbox.tsv` (588 reference tests, none open). Tests: `tests/checkbox.rs`, core `toggle`.
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| CB1 | Group, checkbox, mixed, which ones "all" stands for | APG | `apg_semantics_of_the_group_and_its_checkboxes` |
+| CB2 | Tab, Space, not Enter, not with Ctrl; mouse, finger, screen reader | APG, Radix | `apg_tab_goes_from_one_to_the_next_and_space_toggles_enter_does_not`, `radix_mouse_finger_and_screen_reader_toggle_it` |
+| CB3 | Mixed is the app's | Base UI | `base_ui_a_mixed_one_stays_mixed_until_the_app_says_otherwise` |
+| CB4 | A group that is disabled, read-only, required, invalid, with help | React Aria | `react_aria_a_disabled_group_is_out_of_reach_the_rest_is_not`, `react_aria_read_only_ones_take_the_focus_and_never_change`, `react_aria_required_invalid_and_help_are_said` |
+| CB5 | "All": all, none, the mix before; around locked ones; anew after another change; any order | Base UI | `base_ui_all_goes_round_all_none_and_the_mix_before`, `base_ui_all_leaves_disabled_ones_as_they_are`, `a_storm_of_clicks_keeps_all_and_its_parts_in_agreement`, core `all_goes_from_a_mix_to_all_none_and_back`, `all_leaves_locked_ones_and_goes_on_around_them`, `all_starts_anew_after_any_other_change`, `all_may_be_locked_and_unlocked_between_presses` |
+| CB6 | Something appears above: the focus stays, also in radios, toolbars and menu bars | ours | `what_appears_above_takes_no_focus_from_a_group`, `what_appears_above_takes_no_focus_from_radios_toolbars_and_menu_bars` |
+| CB7 | A switch that is required, with help | React Aria | `react_aria_a_switch_says_that_it_is_required_and_what_it_is_for` |
+
+Planted bugs: group `checkbox-cases` (19).

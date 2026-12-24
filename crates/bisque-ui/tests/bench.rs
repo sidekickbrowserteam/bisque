@@ -366,6 +366,24 @@ fn popups_follow_changes() {
     report("popup changes", &problems);
 }
 
+/// A menu whose items change while it is open is as large as one opened with them.
+#[test]
+fn a_menu_is_as_large_as_its_items_are_now() {
+    let size = |h: &Harness<'_, V>| h.query_all_by_role(Role::Menu).next().and_then(|n| bounds(&n.accesskit_node())).expect("open").size();
+    for what in ["menu", "menubar"] {
+        for (old, new) in [("Short", "Quite a bit longer than that"), ("Quite a bit longer than that", "Short")] {
+            let mut fresh = settled(harness_with(what, Room::Plain, |v| v.say = Some(new.to_owned())));
+            open(&mut fresh);
+            let mut h = settled(harness_with(what, Room::Plain, |v| v.say = Some(old.to_owned())));
+            open(&mut h);
+            h.state_mut().say = Some(new.to_owned());
+            h.run_steps(8);
+            let (is, want) = (size(&h), size(&fresh));
+            assert!((is - want).length() < 1.0, "{what}, {old:?} to {new:?}: {is:?}, not {want:?}");
+        }
+    }
+}
+
 /// What Tab or an arrow goes to is scrolled into view (WCAG 2.4.11).
 #[test]
 fn focus_is_in_view() {

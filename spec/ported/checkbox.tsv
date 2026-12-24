@@ -1,0 +1,589 @@
+library	file	group	test	verdict
+aria-practices	checkbox_checkbox-mixed.js		role="checkbox" element exists	test apg_semantics_of_the_group_and_its_checkboxes
+aria-practices	checkbox_checkbox-mixed.js		"tabindex" on checkbox element	test apg_semantics_of_the_group_and_its_checkboxes
+aria-practices	checkbox_checkbox-mixed.js		"aria-controls" 	test apg_semantics_of_the_group_and_its_checkboxes
+aria-practices	checkbox_checkbox-mixed.js		"aria-checked" on checkbox element	test apg_semantics_of_the_group_and_its_checkboxes
+aria-practices	checkbox_checkbox-mixed.js		"aria-checked" on checkbox element	test apg_semantics_of_the_group_and_its_checkboxes
+aria-practices	checkbox_checkbox-mixed.js		"aria-checked" on checkbox element	test apg_semantics_of_the_group_and_its_checkboxes
+aria-practices	checkbox_checkbox-mixed.js		key TAB moves focus between checkboxes	test apg_tab_goes_from_one_to_the_next_and_space_toggles_enter_does_not
+aria-practices	checkbox_checkbox-mixed.js		key SPACE selects or unselects checkbox	test apg_tab_goes_from_one_to_the_next_and_space_toggles_enter_does_not
+aria-practices	checkbox_checkbox.js		element h3 exists	test apg_semantics_of_the_group_and_its_checkboxes
+aria-practices	checkbox_checkbox.js		role="group" element exists	test apg_semantics_of_the_group_and_its_checkboxes
+aria-practices	checkbox_checkbox.js		"aria-labelledby" on group element	test apg_semantics_of_the_group_and_its_checkboxes
+aria-practices	checkbox_checkbox.js		role="checkbox" elements exist	test apg_semantics_of_the_group_and_its_checkboxes
+aria-practices	checkbox_checkbox.js		tabindex="0" for checkbox elements	test apg_semantics_of_the_group_and_its_checkboxes
+aria-practices	checkbox_checkbox.js		"aria-checked" on checkbox element	test apg_semantics_of_the_group_and_its_checkboxes
+aria-practices	checkbox_checkbox.js		key TAB moves focus between checkboxes	test apg_tab_goes_from_one_to_the_next_and_space_toggles_enter_does_not
+aria-practices	checkbox_checkbox.js		key SPACE selects or unselects checkbox	test apg_tab_goes_from_one_to_the_next_and_space_toggles_enter_does_not
+aria-practices	switch_switch-button.js		element h3 exists	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+aria-practices	switch_switch-button.js		"aria-hidden" set to "true" on SPAN elements containing "on" and "off" 	n/a the look is the app's
+aria-practices	switch_switch-button.js		role="group" element exists	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+aria-practices	switch_switch-button.js		"aria-labelledby" on group element	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+aria-practices	switch_switch-button.js		role="switch" elements exist	test switch_semantics
+aria-practices	switch_switch-button.js		"aria-checked" on switch element	test switch_semantics
+aria-practices	switch_switch-button.js		key TAB moves focus between switches	test switch_space_and_enter_turn_it_on_and_off
+aria-practices	switch_switch-button.js		key SPACE turns switch on and off	test switch_space_and_enter_turn_it_on_and_off
+aria-practices	switch_switch-button.js		key Enter turns switch on and off	test switch_space_and_enter_turn_it_on_and_off
+aria-practices	switch_switch-checkbox.js		role="switch" elements exist	test switch_semantics
+aria-practices	switch_switch-checkbox.js		"aria-hidden" set to "true" on SPAN elements containing "on" and "off" 	n/a the look is the app's
+aria-practices	switch_switch-checkbox.js		key TAB moves focus between switches	test switch_space_and_enter_turn_it_on_and_off
+aria-practices	switch_switch-checkbox.js		key SPACE turns switch on and off	test switch_space_and_enter_turn_it_on_and_off
+aria-practices	switch_switch.js		role="switch" elements exist	test switch_semantics
+aria-practices	switch_switch.js		"aria-hidden" set to "true" on SPAN elements containing "on" and "off" 	n/a the look is the app's
+aria-practices	switch_switch.js		tabindex="0" for switch elements	test switch_semantics
+aria-practices	switch_switch.js		"aria-checked" on switch element	test switch_semantics
+aria-practices	switch_switch.js		key SPACE turns switch on and off	test switch_space_and_enter_turn_it_on_and_off
+aria-practices	switch_switch.js		key Enter turns switch on and off	test switch_space_and_enter_turn_it_on_and_off
+radix	checkbox.test.tsx	Checkbox > given a default Checkbox	should have no accessibility violations	test apg_semantics_of_the_group_and_its_checkboxes
+radix	checkbox.test.tsx	Checkbox > given a default Checkbox	should toggle the indicator when clicked	test radix_mouse_finger_and_screen_reader_toggle_it
+radix	checkbox.test.tsx	Checkbox > given a disabled Checkbox	should have no accessibility violations	test apg_semantics_of_the_group_and_its_checkboxes
+radix	checkbox.test.tsx	Checkbox > given a disabled Checkbox	should not toggle the indicator when clicked	test react_aria_a_disabled_group_is_out_of_reach_the_rest_is_not
+radix	checkbox.test.tsx	Checkbox > given an uncontrolled `checked` Checkbox	should have no accessibility violations	test apg_semantics_of_the_group_and_its_checkboxes
+radix	checkbox.test.tsx	Checkbox > given an uncontrolled `checked` Checkbox	should render a visible indicator	test radix_mouse_finger_and_screen_reader_toggle_it
+radix	checkbox.test.tsx	Checkbox > given an uncontrolled `checked` Checkbox	should toggle the indicator when clicked	test radix_mouse_finger_and_screen_reader_toggle_it
+radix	checkbox.test.tsx	Checkbox > given an uncontrolled `checked` Checkbox	should call `onCheckedChange` prop	test radix_mouse_finger_and_screen_reader_toggle_it
+radix	checkbox.test.tsx	Checkbox > given a controlled Checkbox	should have no accessibility violations	test apg_semantics_of_the_group_and_its_checkboxes
+radix	checkbox.test.tsx	Checkbox > given a controlled Checkbox	should toggle the indicator	test radix_mouse_finger_and_screen_reader_toggle_it
+radix	checkbox.test.tsx	Checkbox > given a controlled Checkbox	should call `onCheckedChange` prop	test radix_mouse_finger_and_screen_reader_toggle_it
+radix	checkbox.test.tsx	Checkbox > given a controlled Checkbox	should not toggle unless state is updated	n/a the value is the app's: it sets it back if it wants
+radix	checkbox.test.tsx	Checkbox > given an uncontrolled Checkbox in form with bubble input	should receive change event with next state	n/a forms: the values are the app's, which sends and resets them
+radix	checkbox.test.tsx	Checkbox > given an uncontrolled Checkbox in form with bubble input > when `defaultChecked` is true	should receive change event with next state	n/a forms: the values are the app's, which sends and resets them
+radix	checkbox.test.tsx	Checkbox > given a controlled Checkbox in form with bubble input	should receive change event with controlled state when clicked	n/a forms: the values are the app's, which sends and resets them
+radix	checkbox.test.tsx	Checkbox > given a controlled Checkbox in form with bubble input	should receive change event with controlled state when set externally	n/a forms: the values are the app's, which sends and resets them
+radix	checkbox.test.tsx	Checkbox > given a Checkbox with a clickable ancestor inside a form	should not trigger the ancestor `onClick` when `checked` is updated programmatically	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	checkbox.test.tsx	Checkbox > given a Checkbox with a clickable ancestor inside a form	should trigger the ancestor `onClick` on a real user click	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	checkbox.test.tsx	Checkbox > given a Checkbox with a clickable ancestor inside a form	should not trigger the ancestor `onClick` on a programmatic update after a click that did not change `checked`	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	checkbox.test.tsx	Checkbox > given a Checkbox with a clickable ancestor inside a form	should trigger the ancestor `onClick` for a user click that the controlled parent ignores	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	checkbox.test.tsx	Checkbox > given a Checkbox with a clickable ancestor inside a form	should trigger the ancestor `onClick` once and notify the form when the controlled parent applies `checked` after a timeout	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	checkbox.test.tsx	Checkbox > given a Checkbox with a clickable ancestor inside a form	should trigger the ancestor `onClick` once and notify the form when the controlled parent applies `checked` in a transition	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	checkbox.test.tsx	Checkbox > given a Checkbox with a clickable ancestor inside a form	should trigger the ancestor `onClick` once and notify the form when the controlled parent applies a different `checked` state than requested	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	checkbox.test.tsx	Checkbox > given a Checkbox with a clickable ancestor inside a form	should not notify the form when propagation is stopped on the trigger and the controlled parent applies `checked` later	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	checkbox.test.tsx	Checkbox > given a Checkbox with a clickable ancestor inside a form	should not notify the form when propagation is stopped on the trigger	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	checkbox.test.tsx	Legacy Checkbox > given a default Checkbox	should have no accessibility violations	test apg_semantics_of_the_group_and_its_checkboxes
+radix	checkbox.test.tsx	Legacy Checkbox > given a default Checkbox > when clicking the checkbox	should render a visible indicator	test radix_mouse_finger_and_screen_reader_toggle_it
+radix	checkbox.test.tsx	Legacy Checkbox > given a default Checkbox > when clicking the checkbox > and clicking the checkbox again	should remove the indicator	test radix_mouse_finger_and_screen_reader_toggle_it
+radix	checkbox.test.tsx	Legacy Checkbox > given a disabled Checkbox	should have no accessibility violations	test apg_semantics_of_the_group_and_its_checkboxes
+radix	checkbox.test.tsx	Legacy Checkbox > given an uncontrolled `checked` Checkbox	should have no accessibility violations	test apg_semantics_of_the_group_and_its_checkboxes
+radix	checkbox.test.tsx	Legacy Checkbox > given an uncontrolled `checked` Checkbox > when clicking the checkbox	should remove the indicator	test radix_mouse_finger_and_screen_reader_toggle_it
+radix	checkbox.test.tsx	Legacy Checkbox > given an uncontrolled `checked` Checkbox > when clicking the checkbox	should call `onCheckedChange` prop	test radix_mouse_finger_and_screen_reader_toggle_it
+radix	checkbox.test.tsx	Legacy Checkbox > given a controlled `checked` Checkbox > when clicking the checkbox	should call `onCheckedChange` prop	test radix_mouse_finger_and_screen_reader_toggle_it
+radix	checkbox.test.tsx	Legacy Checkbox > given an uncontrolled Checkbox in form > when clicking the checkbox	should receive change event with target `defaultChecked` same as the `defaultChecked` prop of Checkbox	n/a forms: the values are the app's, which sends and resets them
+radix	checkbox.test.tsx	Legacy Checkbox > given a controlled Checkbox in a form > when clicking the checkbox	should receive change event with target `defaultChecked` same as initial value of `checked` of Checkbox	n/a forms: the values are the app's, which sends and resets them
+radix	checkbox.test.tsx	Checkbox.Root	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	checkbox.test.tsx	Checkbox.Root	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	checkbox.test.tsx	Checkbox.unstable_Trigger	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	checkbox.test.tsx	Checkbox.unstable_Trigger	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	checkbox.test.tsx	Checkbox.Indicator	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	checkbox.test.tsx	Checkbox.Indicator	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	checkbox.test.tsx	Checkbox.unstable_BubbleInput	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	checkbox.test.tsx	Checkbox.unstable_BubbleInput	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	switch.test.tsx	given a default Switch	should correctly invoke the cleanup function of a ref callback	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	switch.test.tsx	given a Switch in a form > uncontrolled	should restore its `defaultChecked` value when the form is reset	n/a forms: the values are the app's, which sends and resets them
+radix	switch.test.tsx	given a Switch in a form > controlled	should restore its initial `checked` value when the form is reset	n/a forms: the values are the app's, which sends and resets them
+radix	switch.test.tsx	given a Switch with external form association > uncontrolled	should restore its `defaultChecked` value when the external form is reset	n/a forms: the values are the app's, which sends and resets them
+radix	switch.test.tsx	given a Switch with external form association > controlled	should restore its initial `checked` value when the external form is reset	n/a forms: the values are the app's, which sends and resets them
+radix	switch.test.tsx	given a Switch with a clickable ancestor inside a form	should not trigger the ancestor `onClick` when `checked` is updated programmatically	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	switch.test.tsx	given a Switch with a clickable ancestor inside a form	should trigger the ancestor `onClick` on a real user click	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	switch.test.tsx	given a Switch with a clickable ancestor inside a form	should not trigger the ancestor `onClick` on a programmatic update after a click that did not change `checked`	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	switch.test.tsx	given a Switch with a clickable ancestor inside a form	should trigger the ancestor `onClick` for a user click that the controlled parent ignores	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	switch.test.tsx	given a Switch with a clickable ancestor inside a form	should trigger the ancestor `onClick` once and notify the form when the controlled parent applies `checked` after a timeout	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	switch.test.tsx	given a Switch with a clickable ancestor inside a form	should trigger the ancestor `onClick` once and notify the form when the controlled parent applies `checked` in a transition	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	switch.test.tsx	given a Switch with a clickable ancestor inside a form	should not notify the form when propagation is stopped on the trigger and the controlled parent applies `checked` later	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	switch.test.tsx	given a Switch with a clickable ancestor inside a form	should not notify the form when propagation is stopped on the trigger	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	switch.test.tsx	Switch.Root	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	switch.test.tsx	Switch.Root	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	switch.test.tsx	Switch.unstable_Trigger	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	switch.test.tsx	Switch.unstable_Trigger	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	switch.test.tsx	Switch.Thumb	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	switch.test.tsx	Switch.Thumb	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	switch.test.tsx	Switch.unstable_BubbleInput	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	switch.test.tsx	Switch.unstable_BubbleInput	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > prop: id	is forwarded to the root element	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > prop: value	should control the value	test apg_semantics_of_the_group_and_its_checkboxes
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > prop: value	supports an empty string item value	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > prop: value	treats a controlled value that becomes undefined as an empty array	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > prop: onValueChange	should be called when the value changes	test radix_mouse_finger_and_screen_reader_toggle_it
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > prop: onValueChange	should treat an omitted defaultValue as an empty array	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > prop: onValueChange	does not update the group when onValueChange cancels the event	n/a the value is the app's: it sets it back if it wants
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > prop: defaultValue	treats null as an empty array	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > prop: defaultValue	should set the initial value	test apg_semantics_of_the_group_and_its_checkboxes
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > prop: defaultValue	keeps omitted defaults isolated between groups in Strict Mode	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > prop: disabled	disables all checkboxes when `true`	test react_aria_a_disabled_group_is_out_of_reach_the_rest_is_not
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > prop: disabled	does not disable all checkboxes when `false`	test react_aria_a_disabled_group_is_out_of_reach_the_rest_is_not
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > prop: disabled	takes precedence over individual checkboxes	test react_aria_a_disabled_group_is_out_of_reach_the_rest_is_not
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > Field	[data-dirty]	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > Field	[data-dirty] is removed when the parent checkbox returns to the initial value	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > Field	[data-filled] follows the group value even without a matching rendered checkbox	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > Field	keeps a required error while another required checkbox in the group is unchecked	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > Field	ignores a disabled required checkbox when validating the group	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > Field	keeps validating the remaining required checkbox after a checked sibling unmounts	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > Field	validationMode=onChange keeps the error until every required checkbox is ticked	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > Field	validationMode=onBlur keeps the error until every required checkbox is ticked	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > Field	does not leave a stale custom error when toggling checkboxes in a group	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > Field	clears custom validity from disabled registered inputs when the group becomes valid	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > Field	prop: validationMode=onSubmit	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > Field	prop: validationMode=onChange	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > Field	validates with the group value when toggling the parent checkbox	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > Field	revalidates when the controlled value changes externally	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > Field	prop: validationMode=onBlur	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > Field.Label	keeps checkbox ids unique when the group shares one Field.Root (nativeButton=%s)	n/a box and label are one control, named by the label
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > Field.Label	keeps checkbox ids unique in a shared Field.Root during SSR (nativeButton=%s)	n/a box and label are one control, named by the label
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > Field.Label	keeps ids unique without allValues in a shared Field.Root (nativeButton=%s)	n/a box and label are one control, named by the label
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > Field.Label	labels the group rather than pointing Field.Label at one checkbox inside it	n/a box and label are one control, named by the label
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > Field.Label	gives each checkbox in a shared Field.Root its own accessible name	n/a box and label are one control, named by the label
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > Field.Label	(name built at run time)	n/a box and label are one control, named by the label
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > Field.Label	points parent aria-controls at the children once they register (nativeButton=%s)	n/a box and label are one control, named by the label
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > Field.Label	implicit association	n/a box and label are one control, named by the label
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > Field.Label	explicit association	n/a box and label are one control, named by the label
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > Field.Description	links the group and individual checkboxes	test react_aria_required_invalid_and_help_are_said
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > Form values	projects selected enabled checkboxes while preserving the logical validation value	n/a forms: the values are the app's, which sends and resets them
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > Form values	omits selected unmounted checkboxes while retaining group state across remounts	n/a forms: the values are the app's, which sends and resets them
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > Form values	preserves the logical field-name value when Checkbox.Root has no value prop	n/a forms: the values are the app's, which sends and resets them
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > Form values	updates duplicate-value registrations before a parent layout effect submits	n/a forms: the values are the app's, which sends and resets them
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > Form values	omits selected checkboxes associated with another form	n/a forms: the values are the app's, which sends and resets them
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > Form values	includes a context-portaled checkbox without native form association	n/a forms: the values are the app's, which sends and resets them
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > Form values	includes a group fully portaled outside the form element	n/a forms: the values are the app's, which sends and resets them
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > Form values	includes a portaled checkbox explicitly associated with the Form	n/a forms: the values are the app's, which sends and resets them
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > Form values	omits checkboxes disabled by a fieldset	n/a forms: the values are the app's, which sends and resets them
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > Form	includes the checkbox group value in form submission	n/a forms: the values are the app's, which sends and resets them
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > Form	is validated as a group upon form submission	n/a forms: the values are the app's, which sends and resets them
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > Form	focuses the first checkbox when the field receives an error from Form	n/a forms: the values are the app's, which sends and resets them
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > Form	focuses the invalid checkbox when a later checkbox in the group fails validation	n/a forms: the values are the app's, which sends and resets them
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > Form	ignores required checkboxes associated with a different form	n/a forms: the values are the app's, which sends and resets them
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > Form	stops validating a checkbox after it changes form owner	n/a forms: the values are the app's, which sends and resets them
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > Form	validates and focuses required portaled checkboxes within the form	n/a forms: the values are the app's, which sends and resets them
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > Form	ignores a checkbox portaled into another form without a form attribute	n/a forms: the values are the app's, which sends and resets them
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > Form	skips a checkbox disabled by a fieldset when focusing Form errors	n/a forms: the values are the app's, which sends and resets them
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > Form	focuses a remaining checkbox when Form errors unmount the first checkbox	n/a forms: the values are the app's, which sends and resets them
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > Form	unblocks submission after every checkbox in the group unmounts	n/a forms: the values are the app's, which sends and resets them
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > Form	still runs custom validation after every checkbox in the group unmounts	n/a forms: the values are the app's, which sends and resets them
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > Form	clears a custom error when an inputless group becomes valid after submission	n/a forms: the values are the app's, which sends and resets them
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > Form	(name built at run time)	n/a forms: the values are the app's, which sends and resets them
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > Form	(name built at run time)	n/a forms: the values are the app's, which sends and resets them
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > Form	validates an inputless controlled group on change with validationMode=onChange	n/a forms: the values are the app's, which sends and resets them
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > Form	validates an initially empty group through the imperative action	n/a forms: the values are the app's, which sends and resets them
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > Form	skips a disabled representative checkbox on a later focus attempt	n/a forms: the values are the app's, which sends and resets them
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > Form	focuses the first child checkbox instead of a parent checkbox for Form errors	n/a forms: the values are the app's, which sends and resets them
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > Form	focuses a later invalid field when an inputless group is invalid without a control	n/a forms: the values are the app's, which sends and resets them
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > Form	focuses a later invalid field when every checkbox in an invalid group is disabled	n/a forms: the values are the app's, which sends and resets them
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > Form	excludes parent checkboxes from form submission	n/a forms: the values are the app's, which sends and resets them
+base-ui	CheckboxGroup.test.tsx	<CheckboxGroup /> > Form	appends the id attribute of the error to aria-describedby of individual checkboxes	n/a forms: the values are the app's, which sends and resets them
+base-ui	useCheckboxGroupParent.test.tsx	useCheckboxGroupParent	should control child checkboxes	test base_ui_all_goes_round_all_none_and_the_mix_before
+base-ui	useCheckboxGroupParent.test.tsx	useCheckboxGroupParent	parent should be marked as mixed if some children are checked	test apg_semantics_of_the_group_and_its_checkboxes
+base-ui	useCheckboxGroupParent.test.tsx	useCheckboxGroupParent	updates uncontrolled parent-enabled groups from child clicks without duplicate callbacks	test base_ui_all_goes_round_all_none_and_the_mix_before
+base-ui	useCheckboxGroupParent.test.tsx	useCheckboxGroupParent	should correctly initialize the values array	test base_ui_all_goes_round_all_none_and_the_mix_before
+base-ui	useCheckboxGroupParent.test.tsx	useCheckboxGroupParent	should update the values array when a child checkbox is clicked	test base_ui_all_goes_round_all_none_and_the_mix_before
+base-ui	useCheckboxGroupParent.test.tsx	useCheckboxGroupParent	should apply space-separated aria-controls attribute with child names	test apg_semantics_of_the_group_and_its_checkboxes
+base-ui	useCheckboxGroupParent.test.tsx	useCheckboxGroupParent	keeps a custom child id in aria-controls	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	useCheckboxGroupParent.test.tsx	useCheckboxGroupParent	keeps a rendered child id in aria-controls (nativeButton=%s)	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	useCheckboxGroupParent.test.tsx	useCheckboxGroupParent	references the exposed child rather than its custom-id input without nativeButton	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	useCheckboxGroupParent.test.tsx	useCheckboxGroupParent	does not read aria-controls ids off Object.prototype	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	useCheckboxGroupParent.test.tsx	useCheckboxGroupParent	drops an unmounted child from aria-controls	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	useCheckboxGroupParent.test.tsx	useCheckboxGroupParent	keeps both ids for checkboxes sharing a value and retains the survivor	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	useCheckboxGroupParent.test.tsx	useCheckboxGroupParent	does not select a child without an identifying value	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	useCheckboxGroupParent.test.tsx	useCheckboxGroupParent	preserves initial state if mixed when parent is clicked	test base_ui_all_goes_round_all_none_and_the_mix_before
+base-ui	useCheckboxGroupParent.test.tsx	useCheckboxGroupParent	returns to the mixed value in its original order	test base_ui_all_goes_round_all_none_and_the_mix_before
+base-ui	useCheckboxGroupParent.test.tsx	useCheckboxGroupParent	lets a parent checkbox cancel a parent-enabled group change	n/a the value is the app's: it sets it back if it wants
+base-ui	useCheckboxGroupParent.test.tsx	useCheckboxGroupParent	lets a child checkbox cancel a parent-enabled group change	n/a the value is the app's: it sets it back if it wants
+base-ui	useCheckboxGroupParent.test.tsx	useCheckboxGroupParent	does not advance the parent toggle cycle when the group cancels a parent change	n/a the value is the app's: it sets it back if it wants
+base-ui	useCheckboxGroupParent.test.tsx	useCheckboxGroupParent	does not remember a child change the group cancels	n/a the value is the app's: it sets it back if it wants
+base-ui	useCheckboxGroupParent.test.tsx	useCheckboxGroupParent	handles unchecked disabled checkboxes	test base_ui_all_leaves_disabled_ones_as_they_are
+base-ui	useCheckboxGroupParent.test.tsx	useCheckboxGroupParent	handles checked disabled checkboxes	test base_ui_all_leaves_disabled_ones_as_they_are
+base-ui	useCheckboxGroupParent.test.tsx	useCheckboxGroupParent > child disabled after the parent was clicked	keeps it checked when it was disabled after checking all	test base_ui_all_leaves_disabled_ones_as_they_are
+base-ui	useCheckboxGroupParent.test.tsx	useCheckboxGroupParent > child disabled after the parent was clicked	keeps it unchecked when it was disabled after unchecking all	test base_ui_all_leaves_disabled_ones_as_they_are
+base-ui	useCheckboxGroupParent.test.tsx	useCheckboxGroupParent > child disabled after the parent was clicked	returns to the mixed value around it	test base_ui_all_leaves_disabled_ones_as_they_are
+base-ui	useCheckboxGroupParent.test.tsx	useCheckboxGroupParent	checks every child once a child is enabled after checking all from an empty group	test all_may_be_locked_and_unlocked_between_presses
+base-ui	useCheckboxGroupParent.test.tsx	useCheckboxGroupParent	checks every remaining child after unchecking all and the list shrinks	test all_starts_anew_after_any_other_change
+base-ui	useCheckboxGroupParent.test.tsx	useCheckboxGroupParent	checks every child after unchecking all and the list grows	test all_starts_anew_after_any_other_change
+base-ui	useCheckboxGroupParent.test.tsx	useCheckboxGroupParent	unchecks every child once a disabled checked child is enabled after checking all	test all_may_be_locked_and_unlocked_between_presses
+base-ui	useCheckboxGroupParent.test.tsx	useCheckboxGroupParent	cycles an uncontrolled group through all, none and the mixed value	test base_ui_all_goes_round_all_none_and_the_mix_before
+base-ui	useCheckboxGroupParent.test.tsx	useCheckboxGroupParent	checks every child after a child is checked and unchecked following a full cycle	test all_starts_anew_after_any_other_change
+base-ui	useCheckboxGroupParent.test.tsx	useCheckboxGroupParent	returns to the mixed value after a child change is canceled	n/a the value is the app's: it sets it back if it wants
+base-ui	useCheckboxGroupParent.test.tsx	useCheckboxGroupParent > value changed from outside	(name built at run time)	test all_starts_anew_after_any_other_change
+base-ui	useCheckboxGroupParent.test.tsx	useCheckboxGroupParent > value changed from outside	unchecks every child after all of them were checked from outside	test all_starts_anew_after_any_other_change
+base-ui	useCheckboxGroupParent.test.tsx	useCheckboxGroupParent > value changed from outside	keeps the cycle when the same values are set from outside in another order	test all_starts_anew_after_any_other_change
+base-ui	useCheckboxGroupParent.test.tsx	useCheckboxGroupParent > value changed from outside	returns to the second of two mixed values set from outside	test all_starts_anew_after_any_other_change
+base-ui	useCheckboxGroupParent.test.tsx	useCheckboxGroupParent > value changed from outside	keeps a disabled child checked from outside while toggling the others	test base_ui_all_leaves_disabled_ones_as_they_are
+base-ui	useCheckboxGroupParent.test.tsx	useCheckboxGroupParent > value changed from outside	checks every child once a child is enabled after checking all around a disabled checked one	test all_may_be_locked_and_unlocked_between_presses
+base-ui	useCheckboxGroupParent.test.tsx	useCheckboxGroupParent > value changed from outside	does not return to a mixed value that was cleared from outside	test all_starts_anew_after_any_other_change
+base-ui	useCheckboxGroupParent.test.tsx	useCheckboxGroupParent > value changed from outside	treats an outside value after a canceled change as a new mixed value	n/a the value is the app's: it sets it back if it wants
+base-ui	useCheckboxGroupParent.test.tsx	useCheckboxGroupParent > value changed from outside	treats an outside value after an ignored change as a new mixed value	n/a the value is the app's: it sets it back if it wants
+base-ui	useCheckboxGroupParent.test.tsx	useCheckboxGroupParent > value changed from outside	keeps the mixed value when a forced indeterminate change is canceled	n/a the value is the app's: it sets it back if it wants
+base-ui	useCheckboxGroupParent.test.tsx	useCheckboxGroupParent > value stored by onValueChange	keeps the cycle when a change is landed synchronously	n/a the value is the app's: it sets it back if it wants
+base-ui	useCheckboxGroupParent.test.tsx	useCheckboxGroupParent > value stored by onValueChange	keeps the cycle when the handler filters the value	n/a the value is the app's: it sets it back if it wants
+base-ui	useCheckboxGroupParent.test.tsx	useCheckboxGroupParent > value stored by onValueChange	(name built at run time)	n/a the value is the app's: it sets it back if it wants
+base-ui	useCheckboxGroupParent.test.tsx	useCheckboxGroupParent > value stored by onValueChange	keeps a child change that lands after the parent was clicked	n/a the value is the app's: it sets it back if it wants
+base-ui	useCheckboxGroupParent.test.tsx	useCheckboxGroupParent > value stored by onValueChange	returns to a mixed value set from outside while changes are deferred	n/a the value is the app's: it sets it back if it wants
+base-ui	useCheckboxGroupParent.test.tsx	useCheckboxGroupParent > value stored by onValueChange	keeps the cycle when a derived value rerenders before a deferred change lands	n/a the value is the app's: it sets it back if it wants
+base-ui	useCheckboxGroupParent.test.tsx	useCheckboxGroupParent > nested group	(name built at run time)	n/a a group in a group: the app gives `CheckAll` the values of both
+base-ui	CheckboxIndicator.test.tsx	<Checkbox.Indicator />	throws a descriptive error when rendered outside <Checkbox.Root>	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	CheckboxIndicator.test.tsx	<Checkbox.Indicator />	should not render indicator by default	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	CheckboxIndicator.test.tsx	<Checkbox.Indicator />	should render indicator when checked	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	CheckboxIndicator.test.tsx	<Checkbox.Indicator /> > prop: keepMounted	should keep indicator mounted when unchecked	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	CheckboxIndicator.test.tsx	<Checkbox.Indicator /> > prop: keepMounted	should keep indicator mounted when checked	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	CheckboxIndicator.test.tsx	<Checkbox.Indicator /> > prop: keepMounted	should keep indicator mounted when indeterminate	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	CheckboxIndicator.test.tsx	<Checkbox.Indicator />	should remove the indicator when there is no exit animation defined	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	CheckboxIndicator.test.tsx	<Checkbox.Indicator />	should remove the indicator when the animation finishes	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	CheckboxIndicator.test.tsx	<Checkbox.Indicator /> > animations	triggers enter animation via data-starting-style when mounting	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	CheckboxIndicator.test.tsx	<Checkbox.Indicator /> > animations	applies data-ending-style before unmount	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	CheckboxIndicator.test.tsx	<Checkbox.Indicator /> > animations	removes all indicators in a single commit when multiple checkboxes are unchecked	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	CheckboxRoot.react17.test.tsx	<Checkbox.Root /> with the React 17 id fallback	drops an explicit id when the prop is removed (nativeButton=%s)	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	CheckboxRoot.react17.test.tsx	<Checkbox.Root /> with the React 17 id fallback	does not reuse an unmounted Checkbox id for a keyed id-less Checkbox (nativeButton=%s)	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	CheckboxRoot.react17.test.tsx	<Checkbox.Root /> with the React 17 id fallback	assigns the label association once the fallback ids arrive (nativeButton=%s)	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	CheckboxRoot.react17.test.tsx	<Checkbox.Root /> with the React 17 id fallback	wires parent aria-controls once the fallback ids are assigned (nativeButton=%s)	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > ARIA attributes	sets the correct aria attributes	test apg_semantics_of_the_group_and_its_checkboxes
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > extra props	can override the built-in attributes	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > id	drops an explicit id when the prop is removed (nativeButton=%s)	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > id	does not reuse an unmounted Checkbox id for a keyed id-less Checkbox (nativeButton=%s)	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > id	defers an explicit id until hydration but keeps Field.Label associated during SSR (nativeButton=%s)	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > prop: onClick	propagates a single click event to ancestors per user click (nativeButton=%s)	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > prop: onClick	does not propagate to ancestors when stopPropagation() is called (nativeButton=%s)	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > interactions	tolerates imperative interaction in its ref callback before the hidden input mounts	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > interactions	should change its state when clicked	test radix_mouse_finger_and_screen_reader_toggle_it
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > interactions	should update its state when changed from outside	test radix_mouse_finger_and_screen_reader_toggle_it
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > interactions	should call onCheckedChange when clicked	test radix_mouse_finger_and_screen_reader_toggle_it
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > interactions	does not update its state when onCheckedChange cancels the event	n/a the value is the app's: it sets it back if it wants
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > interactions	should report keyboard modifier event properties when calling onCheckedChange	n/a the output says how it was pressed, not which keys were held
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > interactions	should update its state if the underlying input is toggled	test radix_mouse_finger_and_screen_reader_toggle_it
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > interactions	ignores a hidden input click canceled before React handles it	n/a the value is the app's: it sets it back if it wants
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > interactions	can be activated with Space key	test apg_tab_goes_from_one_to_the_next_and_space_toggles_enter_does_not
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > interactions	does not activate with Enter key	test apg_tab_goes_from_one_to_the_next_and_space_toggles_enter_does_not
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > prop: disabled	uses aria-disabled instead of HTML disabled	test react_aria_a_disabled_group_is_out_of_reach_the_rest_is_not
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > prop: disabled	should not change its state when clicked	test react_aria_a_disabled_group_is_out_of_reach_the_rest_is_not
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > prop: readOnly	should have the `aria-readonly` attribute	test react_aria_read_only_ones_take_the_focus_and_never_change
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > prop: readOnly	should not have the aria attribute when `readOnly` is not set	test apg_semantics_of_the_group_and_its_checkboxes
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > prop: readOnly	should not change its state when clicked	test react_aria_read_only_ones_take_the_focus_and_never_change
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > prop: readOnly	should not change its state when its label is clicked	test react_aria_read_only_ones_take_the_focus_and_never_change
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > prop: indeterminate	should set the `aria-checked` attribute as "mixed"	test base_ui_a_mixed_one_stays_mixed_until_the_app_says_otherwise
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > prop: indeterminate	should not change its state when clicked	test base_ui_a_mixed_one_stays_mixed_until_the_app_says_otherwise
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > prop: indeterminate	should not have the aria attribute when `indeterminate` is not set	test apg_semantics_of_the_group_and_its_checkboxes
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > prop: indeterminate	should not be overridden by `checked` prop	test base_ui_a_mixed_one_stays_mixed_until_the_app_says_otherwise
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > prop: indeterminate	sets the native input state when indeterminate	test base_ui_a_mixed_one_stays_mixed_until_the_app_says_otherwise
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > prop: indeterminate	keeps the native input state when checked changes while indeterminate remains	test base_ui_a_mixed_one_stays_mixed_until_the_app_says_otherwise
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > prop: indeterminate	sets indeterminate style hooks on the root and indicator	test base_ui_a_mixed_one_stays_mixed_until_the_app_says_otherwise
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > prop: indeterminate	sets grouped parent aria when manually indeterminate	n/a `CheckAll` shows what its values are
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > prop: indeterminate	sets grouped parent native input state when manually indeterminate	n/a `CheckAll` shows what its values are
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > prop: indeterminate > grouped parent	returns to the mixed value once no longer forced after a full cycle	n/a `CheckAll` shows what its values are
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > prop: indeterminate > grouped parent	checks every child while forced indeterminate after a full cycle	n/a `CheckAll` shows what its values are
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > prop: indeterminate > grouped parent	keeps the cycle when forced indeterminate while already mixed	n/a `CheckAll` shows what its values are
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root />	should update its state if the underlying input is toggled	test radix_mouse_finger_and_screen_reader_toggle_it
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root />	should place the style hooks on the root and the indicator	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root />	should set the name attribute only on the input	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > with native <label>	should toggle the checkbox when a wrapping <label> is clicked	n/a box and label are one control, named by the label
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > with native <label>	should toggle the checkbox when a explicitly linked <label> is clicked	n/a box and label are one control, named by the label
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > with native <label>	should associate `id` with the native button when `nativeButton=true`	n/a box and label are one control, named by the label
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > with native <label>	falls back to the Field control id when id is empty	n/a box and label are one control, named by the label
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > with native <label>	assigns an input id to a valueless child in a parent checkbox group	n/a box and label are one control, named by the label
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > with native <label>	assigns a root id to a valueless native button in a parent checkbox group	n/a box and label are one control, named by the label
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > Form	triggers native HTML validation on submit	n/a forms: the values are the app's, which sends and resets them
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > Form	clears external errors on change	n/a forms: the values are the app's, which sends and resets them
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > Form	should include the checkbox value in form submission, matching native checkbox behavior	n/a forms: the values are the app's, which sends and resets them
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > Form	submits the form when Enter is pressed while focused	n/a forms: the values are the app's, which sends and resets them
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > Form	does not submit the form with Enter when the consumer prevents default	n/a forms: the values are the app's, which sends and resets them
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > Form	does not submit the form with Enter when an ancestor prevents default	n/a forms: the values are the app's, which sends and resets them
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > Form	submits the form with Enter when readOnly	n/a forms: the values are the app's, which sends and resets them
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > Form	submits the form once with Enter when rendered as a native button	n/a forms: the values are the app's, which sends and resets them
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > Form	does not submit the form with Enter when there is no submit button	n/a forms: the values are the app's, which sends and resets them
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > Form	does not submit the form with Enter when the default button is disabled	n/a forms: the values are the app's, which sends and resets them
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > Form	submits to an external form when `form` is provided	n/a forms: the values are the app's, which sends and resets them
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > Form	submits to an external form with Enter when `form` is provided	n/a forms: the values are the app's, which sends and resets them
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > Form	submits uncheckedValue to an external form when unchecked	n/a forms: the values are the app's, which sends and resets them
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > Form	should include the custom checkbox value in form submission, matching native checkbox behavior	n/a forms: the values are the app's, which sends and resets them
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > Form	matches native checkbox form submission behavior	n/a forms: the values are the app's, which sends and resets them
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > Form	should submit uncheckedValue when checkbox is unchecked and uncheckedValue is specified	n/a forms: the values are the app's, which sends and resets them
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > Form	does not submit uncheckedValue when disabled	n/a forms: the values are the app's, which sends and resets them
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > Form	should submit custom uncheckedValue when checkbox is unchecked	n/a forms: the values are the app's, which sends and resets them
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > Field	should receive disabled prop from Field.Root	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > Field	should receive name prop from Field.Root	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > Field	[data-touched]	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > Field	[data-dirty]	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > Field > [data-filled]	adds [data-filled] attribute when checked after being initially unchecked	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > Field > [data-filled]	removes [data-filled] attribute when unchecked after being initially checked	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > Field > [data-filled]	clears [data-filled] when a controlled checkbox remounts unchecked	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > Field > [data-filled]	adds [data-filled] attribute when any checkbox is filled when inside a group	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > Field	[data-focused]	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > Field	does not set [data-focused] when disabled	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > Field > [data-focused] without a blur event	is removed when the focused checkbox becomes disabled	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > Field > [data-focused] without a blur event	is removed when the focused checkbox unmounts	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > Field > [data-focused] without a blur event	is kept when the checkbox is focused during mount in StrictMode	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > Field	[data-invalid]	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > Field	[data-valid]	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > Field	prop: validationMode=onSubmit	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > Field	props: validationMode=onChange	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > Field	validates once when changed by the user	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > Field	revalidates when a controlled value changes externally	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > Field	prop: validationMode=onBlur	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > Field > Field.Label > explicit association	when label and checkbox are siblings	n/a box and label are one control, named by the label
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > Field > Field.Label > implicit association	sets `for` on the label	n/a box and label are one control, named by the label
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > Field	Field.Description	test react_aria_required_invalid_and_help_are_said
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root />	should change state when clicking the checkbox if it has a wrapping label	n/a box and label are one control, named by the label
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root />	sets `aria-labelledby` from a sibling label associated with the hidden input	n/a box and label are one control, named by the label
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root />	updates fallback `aria-labelledby` when the hidden input id changes	n/a box and label are one control, named by the label
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root />	prefers `aria-label` over an associated label	n/a box and label are one control, named by the label
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root />	prefers a render element's `aria-label` over an associated label	n/a box and label are one control, named by the label
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root />	(name built at run time)	n/a box and label are one control, named by the label
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > (name built at run time)	updates the accessible name when `aria-label` is added, cleared, or removed	n/a box and label are one control, named by the label
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root /> > (name built at run time)	updates the accessible name when the associated label mounts and unmounts	n/a box and label are one control, named by the label
+base-ui	CheckboxRoot.test.tsx	<Checkbox.Root />	can render a native button	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	SwitchRoot.test.tsx	<Switch.Root /> > interactions	tolerates imperative interaction in its ref callback before the hidden input mounts	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	SwitchRoot.test.tsx	<Switch.Root /> > interactions	should change its state when clicked	test switch_click_and_tap_toggle
+base-ui	SwitchRoot.test.tsx	<Switch.Root /> > interactions	should update its state when changed from outside	test switch_click_and_tap_toggle
+base-ui	SwitchRoot.test.tsx	<Switch.Root /> > interactions	should update its state if the underlying input is toggled	test switch_click_and_tap_toggle
+base-ui	SwitchRoot.test.tsx	<Switch.Root /> > interactions	ignores a hidden input click canceled before React handles it	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	SwitchRoot.test.tsx	<Switch.Root /> > interactions	(name built at run time)	test switch_space_and_enter_turn_it_on_and_off
+base-ui	SwitchRoot.test.tsx	<Switch.Root /> > extra props	should override the built-in attributes	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	SwitchRoot.test.tsx	<Switch.Root /> > extra props	sets `aria-labelledby` from a sibling label associated with the hidden input	n/a box and label are one control, named by the label
+base-ui	SwitchRoot.test.tsx	<Switch.Root /> > extra props	updates fallback `aria-labelledby` when the hidden input id changes	n/a box and label are one control, named by the label
+base-ui	SwitchRoot.test.tsx	<Switch.Root /> > extra props	prefers `aria-label` over an associated label	n/a box and label are one control, named by the label
+base-ui	SwitchRoot.test.tsx	<Switch.Root /> > extra props	prefers a render element's `aria-label` over an associated label	n/a box and label are one control, named by the label
+base-ui	SwitchRoot.test.tsx	<Switch.Root /> > prop: onCheckedChange	should call onCheckedChange when clicked	test switch_click_and_tap_toggle
+base-ui	SwitchRoot.test.tsx	<Switch.Root /> > prop: onCheckedChange	should report keyboard modifier event properties when calling onCheckedChange	n/a the output says how it was pressed, not which keys were held
+base-ui	SwitchRoot.test.tsx	<Switch.Root /> > prop: onCheckedChange	does not change state when canceled via a root click	n/a the value is the app's: it sets it back if it wants
+base-ui	SwitchRoot.test.tsx	<Switch.Root /> > prop: onCheckedChange	does not change state when canceled via a hidden input click	n/a the value is the app's: it sets it back if it wants
+base-ui	SwitchRoot.test.tsx	<Switch.Root /> > prop: onClick	should call onClick when clicked	test switch_click_and_tap_toggle
+base-ui	SwitchRoot.test.tsx	<Switch.Root /> > prop: onClick	propagates a single click event to ancestors per user click (nativeButton=%s)	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	SwitchRoot.test.tsx	<Switch.Root /> > prop: onClick	does not propagate to ancestors when stopPropagation() is called (nativeButton=%s)	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	SwitchRoot.test.tsx	<Switch.Root /> > prop: disabled	uses aria-disabled instead of HTML disabled	test disabled_is_skipped_and_inert
+base-ui	SwitchRoot.test.tsx	<Switch.Root /> > prop: disabled	should not have the `disabled` attribute when `disabled` is not set	test disabled_is_skipped_and_inert
+base-ui	SwitchRoot.test.tsx	<Switch.Root /> > prop: disabled	should not change its state when clicked	test disabled_is_skipped_and_inert
+base-ui	SwitchRoot.test.tsx	<Switch.Root /> > prop: readOnly	should have the `aria-readonly` attribute	test read_only_is_focusable_announced_and_never_changes
+base-ui	SwitchRoot.test.tsx	<Switch.Root /> > prop: readOnly	should not have the aria attribute when `readOnly` is not set	test read_only_is_focusable_announced_and_never_changes
+base-ui	SwitchRoot.test.tsx	<Switch.Root /> > prop: readOnly	should not change its state when clicked	test read_only_is_focusable_announced_and_never_changes
+base-ui	SwitchRoot.test.tsx	<Switch.Root /> > prop: readOnly	should not change its state when its label is clicked	n/a box and label are one control, named by the label
+base-ui	SwitchRoot.test.tsx	<Switch.Root /> > prop: required	should have the `aria-required` attribute	test react_aria_a_switch_says_that_it_is_required_and_what_it_is_for
+base-ui	SwitchRoot.test.tsx	<Switch.Root /> > prop: required	should not have the aria attribute when `required` is not set	test react_aria_a_switch_says_that_it_is_required_and_what_it_is_for
+base-ui	SwitchRoot.test.tsx	<Switch.Root /> > prop: inputRef	should be able to access the native input	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	SwitchRoot.test.tsx	<Switch.Root />	should place the style hooks on the root and the thumb	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	SwitchRoot.test.tsx	<Switch.Root />	should set the name attribute only on the input	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	SwitchRoot.test.tsx	<Switch.Root />	should not set the value attribute by default	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	SwitchRoot.test.tsx	<Switch.Root />	should set the value attribute only on the input	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	SwitchRoot.test.tsx	<Switch.Root /> > with native <label>	should toggle the switch when a wrapping <label> is clicked	n/a box and label are one control, named by the label
+base-ui	SwitchRoot.test.tsx	<Switch.Root /> > with native <label>	should toggle the switch when a explicitly linked <label> is clicked	n/a box and label are one control, named by the label
+base-ui	SwitchRoot.test.tsx	<Switch.Root /> > with native <label>	should associate `id` with the native button when `nativeButton=true`	n/a box and label are one control, named by the label
+base-ui	SwitchRoot.test.tsx	<Switch.Root /> > Form	preserves Field validation props through canceled changes, submit, and reset	n/a forms: the values are the app's, which sends and resets them
+base-ui	SwitchRoot.test.tsx	<Switch.Root /> > Form	should include the switch value in form submission, matching native checkbox behavior	n/a forms: the values are the app's, which sends and resets them
+base-ui	SwitchRoot.test.tsx	<Switch.Root /> > Form	submits to an external form when `form` is provided	n/a forms: the values are the app's, which sends and resets them
+base-ui	SwitchRoot.test.tsx	<Switch.Root /> > Form	submits uncheckedValue to an external form when off	n/a forms: the values are the app's, which sends and resets them
+base-ui	SwitchRoot.test.tsx	<Switch.Root /> > Form	does not submit uncheckedValue when disabled	n/a forms: the values are the app's, which sends and resets them
+base-ui	SwitchRoot.test.tsx	<Switch.Root /> > Form	matches native checkbox form submission behavior	n/a forms: the values are the app's, which sends and resets them
+base-ui	SwitchRoot.test.tsx	<Switch.Root /> > Form	should submit uncheckedValue when switch is off and uncheckedValue is specified	n/a forms: the values are the app's, which sends and resets them
+base-ui	SwitchRoot.test.tsx	<Switch.Root /> > Form	should submit custom uncheckedValue when switch is off	n/a forms: the values are the app's, which sends and resets them
+base-ui	SwitchRoot.test.tsx	<Switch.Root /> > Form	submits custom value and uncheckedValue across an off/on/off cycle	n/a forms: the values are the app's, which sends and resets them
+base-ui	SwitchRoot.test.tsx	<Switch.Root /> > Form	triggers native HTML validation on submit	n/a forms: the values are the app's, which sends and resets them
+base-ui	SwitchRoot.test.tsx	<Switch.Root /> > Form	clears external errors on change	n/a forms: the values are the app's, which sends and resets them
+base-ui	SwitchRoot.test.tsx	<Switch.Root /> > Field	should receive disabled prop from Field.Root	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+base-ui	SwitchRoot.test.tsx	<Switch.Root /> > Field	should receive name prop from Field.Root	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+base-ui	SwitchRoot.test.tsx	<Switch.Root /> > Field	[data-touched]	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+base-ui	SwitchRoot.test.tsx	<Switch.Root /> > Field	[data-dirty]	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+base-ui	SwitchRoot.test.tsx	<Switch.Root /> > Field > [data-filled]	adds [data-filled] attribute when checked after being initially unchecked	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+base-ui	SwitchRoot.test.tsx	<Switch.Root /> > Field > [data-filled]	clears [data-filled] when a controlled switch remounts unchecked	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+base-ui	SwitchRoot.test.tsx	<Switch.Root /> > Field > [data-filled]	removes [data-filled] attribute when unchecked after being initially checked	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+base-ui	SwitchRoot.test.tsx	<Switch.Root /> > Field	[data-focused]	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+base-ui	SwitchRoot.test.tsx	<Switch.Root /> > Field	does not set [data-focused] when disabled	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+base-ui	SwitchRoot.test.tsx	<Switch.Root /> > Field > [data-focused] without a blur event	is removed when the focused switch becomes disabled	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+base-ui	SwitchRoot.test.tsx	<Switch.Root /> > Field > [data-focused] without a blur event	is removed when the focused switch unmounts	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+base-ui	SwitchRoot.test.tsx	<Switch.Root /> > Field	prop: validationMode=onSubmit	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+base-ui	SwitchRoot.test.tsx	<Switch.Root /> > Field	prop: validationMode=onChange	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+base-ui	SwitchRoot.test.tsx	<Switch.Root /> > Field	validates once when changed by the user	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+base-ui	SwitchRoot.test.tsx	<Switch.Root /> > Field	revalidates when a controlled value changes externally	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+base-ui	SwitchRoot.test.tsx	<Switch.Root /> > Field	prop: validationMode=onBlur	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+base-ui	SwitchRoot.test.tsx	<Switch.Root /> > Field > Field.Label > implicit	sets `for` on the label	n/a box and label are one control, named by the label
+base-ui	SwitchRoot.test.tsx	<Switch.Root /> > Field > Field.Label > explicit association	when the label is sibling to the switch	n/a box and label are one control, named by the label
+base-ui	SwitchRoot.test.tsx	<Switch.Root /> > Field > Field.Label > explicit association	when rendering a non-native button	n/a box and label are one control, named by the label
+base-ui	SwitchRoot.test.tsx	<Switch.Root /> > Field > Field.Label > explicit association	when rendering a non-native label	n/a box and label are one control, named by the label
+base-ui	SwitchRoot.test.tsx	<Switch.Root /> > Field	Field.Description	test react_aria_a_switch_says_that_it_is_required_and_what_it_is_for
+base-ui	SwitchRoot.test.tsx	<Switch.Root />	can render a native button	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	SwitchThumb.test.tsx	<Switch.Thumb />	throws a descriptive error when rendered outside <Switch.Root>	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+react-aria	Checkbox.sr-focus.browser.test.tsx		Checkbox: the hidden input covers the component via anchor positioning	n/a the native input laid over the box: a screen reader gets the rectangle of the control
+react-aria	Checkbox.sr-focus.browser.test.tsx		Radio: the hidden input covers the component via anchor positioning	n/a the native input laid over the box: a screen reader gets the rectangle of the control
+react-aria	Checkbox.sr-focus.browser.test.tsx		each component anchors to itself, not to a sibling	n/a the native input laid over the box: a screen reader gets the rectangle of the control
+react-aria	Checkbox.sr-focus.browser.test.tsx		the hidden input covers the component in RTL	n/a the native input laid over the box: a screen reader gets the rectangle of the control
+react-aria	Checkbox.sr-focus.browser.test.tsx		the hidden input respects an anchor name provided via the custom property	n/a the native input laid over the box: a screen reader gets the rectangle of the control
+react-aria	Checkbox.sr-focus.browser.test.tsx		the hidden input respects an anchor name provided via inline style	n/a the native input laid over the box: a screen reader gets the rectangle of the control
+react-aria	Checkbox.test.js	(name built at run time)	should render a checkbox with default class	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+react-aria	Checkbox.test.js	(name built at run time)	should render a checkbox with custom class	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+react-aria	Checkbox.test.js	(name built at run time)	should support DOM props	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+react-aria	Checkbox.test.js	(name built at run time)	should support custom render function	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+react-aria	Checkbox.test.js	(name built at run time)	should support slot	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+react-aria	Checkbox.test.js	(name built at run time)	should support hover	n/a hover, focus and press are in `CheckboxState` and `ToggleState`; tested for all controls
+react-aria	Checkbox.test.js	(name built at run time)	should support focus ring	n/a hover, focus and press are in `CheckboxState` and `ToggleState`; tested for all controls
+react-aria	Checkbox.test.js	(name built at run time)	should support focus events	n/a hover, focus and press are in `CheckboxState` and `ToggleState`; tested for all controls
+react-aria	Checkbox.test.js	(name built at run time)	should support press state	n/a hover, focus and press are in `CheckboxState` and `ToggleState`; tested for all controls
+react-aria	Checkbox.test.js	(name built at run time)	should support press state with keyboard	n/a hover, focus and press are in `CheckboxState` and `ToggleState`; tested for all controls
+react-aria	Checkbox.test.js	(name built at run time)	should support disabled state	test react_aria_a_disabled_group_is_out_of_reach_the_rest_is_not
+react-aria	Checkbox.test.js	(name built at run time)	should support selected state	test radix_mouse_finger_and_screen_reader_toggle_it
+react-aria	Checkbox.test.js	(name built at run time)	should support indeterminate state	test base_ui_a_mixed_one_stays_mixed_until_the_app_says_otherwise
+react-aria	Checkbox.test.js	(name built at run time)	should support read only state	test react_aria_read_only_ones_take_the_focus_and_never_change
+react-aria	Checkbox.test.js	(name built at run time)	should support invalid state	test react_aria_required_invalid_and_help_are_said
+react-aria	Checkbox.test.js	(name built at run time)	should support description	test react_aria_required_invalid_and_help_are_said
+react-aria	Checkbox.test.js	(name built at run time)	should update aria-describedby when changing description prop	test react_aria_required_invalid_and_help_are_said
+react-aria	Checkbox.test.js	(name built at run time)	should support required state	test react_aria_required_invalid_and_help_are_said
+react-aria	Checkbox.test.js	(name built at run time)	(name built at run time)	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+react-aria	Checkbox.test.js	(name built at run time)	should support render props	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+react-aria	Checkbox.test.js	(name built at run time)	should support refs	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+react-aria	Checkbox.test.js	(name built at run time)	should support input ref	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+react-aria	Checkbox.test.js	(name built at run time)	should support callback ref	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+react-aria	Checkbox.test.js	(name built at run time)	should support and merge input ref on context	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+react-aria	Checkbox.test.js	(name built at run time)	should support form prop	n/a forms: the values are the app's, which sends and resets them
+react-aria	Checkbox.test.js	(name built at run time)	should not trigger onBlur/onFocus on sequential presses	n/a hover, focus and press are in `CheckboxState` and `ToggleState`; tested for all controls
+react-aria	Checkbox.test.js	(name built at run time)	should support implicit form submission from a focused checkbox on Enter	n/a forms: the values are the app's, which sends and resets them
+react-aria	CheckboxGroup.test.js	(name built at run time)	clears all selected checkboxes when the form resets	n/a forms: the values are the app's, which sends and resets them
+react-aria	CheckboxGroup.test.js	(name built at run time)	should render a checkbox group with default classes	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+react-aria	CheckboxGroup.test.js	(name built at run time)	should render a checkbox group with custom classes	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+react-aria	CheckboxGroup.test.js	(name built at run time)	should support DOM props	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+react-aria	CheckboxGroup.test.js	(name built at run time)	should support custom render function	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+react-aria	CheckboxGroup.test.js	(name built at run time)	should support slot	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+react-aria	CheckboxGroup.test.js	(name built at run time)	should support disabled state on checkbox	test react_aria_a_disabled_group_is_out_of_reach_the_rest_is_not
+react-aria	CheckboxGroup.test.js	(name built at run time)	should support disabled state on group	test react_aria_a_disabled_group_is_out_of_reach_the_rest_is_not
+react-aria	CheckboxGroup.test.js	(name built at run time)	should support selected state	test apg_semantics_of_the_group_and_its_checkboxes
+react-aria	CheckboxGroup.test.js	(name built at run time)	should support read only state	test react_aria_read_only_ones_take_the_focus_and_never_change
+react-aria	CheckboxGroup.test.js	(name built at run time)	should support validation state	test react_aria_required_invalid_and_help_are_said
+react-aria	CheckboxGroup.test.js	(name built at run time)	should support required state	test react_aria_required_invalid_and_help_are_said
+react-aria	CheckboxGroup.test.js	(name built at run time)	supports help text	test react_aria_required_invalid_and_help_are_said
+react-aria	CheckboxGroup.test.js	(name built at run time)	should support render props	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+react-aria	CheckboxGroup.test.js	(name built at run time)	should support aria-describedby on a checkbox	test react_aria_required_invalid_and_help_are_said
+react-aria	CheckboxGroup.test.js	(name built at run time)	should support validation errors	test react_aria_required_invalid_and_help_are_said
+react-aria	CheckboxGroup.test.js	(name built at run time)	(name built at run time)	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+react-aria	CheckboxGroup.test.js	(name built at run time)	(name built at run time)	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+react-aria	CheckboxGroup.test.js	(name built at run time)	should support focus events	n/a hover, focus and press are in `CheckboxState` and `ToggleState`; tested for all controls
+react-aria	CheckboxGroup.test.js	(name built at run time)	should support form prop	n/a forms: the values are the app's, which sends and resets them
+react-aria	Switch.test.js	(name built at run time)	should render a s with default class	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+react-aria	Switch.test.js	(name built at run time)	should render a s with custom class	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+react-aria	Switch.test.js	(name built at run time)	should support data- props on label element	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+react-aria	Switch.test.js	(name built at run time)	should support custom render function	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+react-aria	Switch.test.js	(name built at run time)	should support render props	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+react-aria	Switch.test.js	(name built at run time)	should support slot	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+react-aria	Switch.test.js	(name built at run time)	should support hover	n/a hover, focus and press are in `CheckboxState` and `ToggleState`; tested for all controls
+react-aria	Switch.test.js	(name built at run time)	should support focus ring	n/a hover, focus and press are in `CheckboxState` and `ToggleState`; tested for all controls
+react-aria	Switch.test.js	(name built at run time)	should support focus events	n/a hover, focus and press are in `CheckboxState` and `ToggleState`; tested for all controls
+react-aria	Switch.test.js	(name built at run time)	should support press state	n/a hover, focus and press are in `CheckboxState` and `ToggleState`; tested for all controls
+react-aria	Switch.test.js	(name built at run time)	should support press state with keyboard	n/a hover, focus and press are in `CheckboxState` and `ToggleState`; tested for all controls
+react-aria	Switch.test.js	(name built at run time)	should support disabled state	test disabled_is_skipped_and_inert
+react-aria	Switch.test.js	(name built at run time)	should support selected state	test switch_click_and_tap_toggle
+react-aria	Switch.test.js	(name built at run time)	should support read only state	test read_only_is_focusable_announced_and_never_changes
+react-aria	Switch.test.js	(name built at run time)	should render data- attributes only on the outer element	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+react-aria	Switch.test.js	(name built at run time)	should support refs	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+react-aria	Switch.test.js	(name built at run time)	should support input ref	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+react-aria	Switch.test.js	(name built at run time)	should support callback ref	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+react-aria	Switch.test.js	(name built at run time)	should support and merge input ref on context	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+react-aria	Switch.test.js	(name built at run time)	should support form prop	n/a forms: the values are the app's, which sends and resets them
+react-aria	Switch.test.js	(name built at run time)	should support description	test react_aria_a_switch_says_that_it_is_required_and_what_it_is_for
+react-aria	Switch.test.js	(name built at run time)	should update aria-describedby when changing description prop	test react_aria_a_switch_says_that_it_is_required_and_what_it_is_for
+react-aria	Switch.test.js	(name built at run time)	should support required state	test react_aria_a_switch_says_that_it_is_required_and_what_it_is_for
+react-aria	Switch.test.js	(name built at run time)	should support implicit form submission from a focused switch on Enter	n/a forms: the values are the app's, which sends and resets them
+react-aria	useCheckboxGroup.test.tsx	useCheckboxGroup	handles defaults	test apg_semantics_of_the_group_and_its_checkboxes
+react-aria	useCheckboxGroup.test.tsx	useCheckboxGroup	can have a default value	test apg_semantics_of_the_group_and_its_checkboxes
+react-aria	useCheckboxGroup.test.tsx	useCheckboxGroup	name can be controlled	n/a forms: the values are the app's, which sends and resets them
+react-aria	useCheckboxGroup.test.tsx	useCheckboxGroup	supports labeling	test apg_semantics_of_the_group_and_its_checkboxes
+react-aria	useCheckboxGroup.test.tsx	useCheckboxGroup	supports aria-label	test apg_semantics_of_the_group_and_its_checkboxes
+react-aria	useCheckboxGroup.test.tsx	useCheckboxGroup	supports custom props	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+react-aria	useCheckboxGroup.test.tsx	useCheckboxGroup	sets aria-disabled and makes checkboxes disabled when isDisabled is true	test react_aria_a_disabled_group_is_out_of_reach_the_rest_is_not
+react-aria	useCheckboxGroup.test.tsx	useCheckboxGroup	doesn't set aria-disabled or make checkboxes disabled by default	test react_aria_a_disabled_group_is_out_of_reach_the_rest_is_not
+react-aria	useCheckboxGroup.test.tsx	useCheckboxGroup	doesn't set aria-disabled or make checkboxes disabled when isDisabled is false	test react_aria_a_disabled_group_is_out_of_reach_the_rest_is_not
+react-aria	useCheckboxGroup.test.tsx	useCheckboxGroup	sets aria-readonly="true" on each checkbox	test react_aria_read_only_ones_take_the_focus_and_never_change
+react-aria	useCheckboxGroup.test.tsx	useCheckboxGroup	should not update state for readonly checkbox	test react_aria_read_only_ones_take_the_focus_and_never_change
+react-aria	useCheckboxGroup.test.tsx	useCheckboxGroup	should re-validate in realtime	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+react-spectrum	Checkbox.ssr.test.js	Checkbox SSR	should render without errors	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+react-spectrum	Checkbox.test.js	Checkbox	$Name default unchecked can be checked	test radix_mouse_finger_and_screen_reader_toggle_it
+react-spectrum	Checkbox.test.js	Checkbox	$Name can be default checked	test radix_mouse_finger_and_screen_reader_toggle_it
+react-spectrum	Checkbox.test.js	Checkbox	$Name can be controlled checked	test radix_mouse_finger_and_screen_reader_toggle_it
+react-spectrum	Checkbox.test.js	Checkbox	$Name can be controlled unchecked	test radix_mouse_finger_and_screen_reader_toggle_it
+react-spectrum	Checkbox.test.js	Checkbox	$Name can be disabled	test react_aria_a_disabled_group_is_out_of_reach_the_rest_is_not
+react-spectrum	Checkbox.test.js	Checkbox	$Name can be invalid	test react_aria_required_invalid_and_help_are_said
+react-spectrum	Checkbox.test.js	Checkbox	$Name passes through aria-errormessage	test react_aria_required_invalid_and_help_are_said
+react-spectrum	Checkbox.test.js	Checkbox	$Name can be indeterminate	test base_ui_a_mixed_one_stays_mixed_until_the_app_says_otherwise
+react-spectrum	Checkbox.test.js	Checkbox	$Name can have a non-visible label	n/a box and label are one control, named by the label
+react-spectrum	Checkbox.test.js	Checkbox	$Name supports aria-labelledby	n/a box and label are one control, named by the label
+react-spectrum	Checkbox.test.js	Checkbox	$Name supports aria-describedby	test react_aria_required_invalid_and_help_are_said
+react-spectrum	Checkbox.test.js	Checkbox	$Name supports additional props	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+react-spectrum	Checkbox.test.js	Checkbox	$Name supports excludeFromTabOrder	differs a control out of the Tab order is not built: everything usable is reachable
+react-spectrum	Checkbox.test.js	Checkbox	$Name supports readOnly	test react_aria_read_only_ones_take_the_focus_and_never_change
+react-spectrum	Checkbox.test.js	Checkbox	$Name supports uncontrolled readOnly	test react_aria_read_only_ones_take_the_focus_and_never_change
+react-spectrum	Checkbox.test.js	Checkbox	supports form reset	n/a forms: the values are the app's, which sends and resets them
+react-spectrum	Checkbox.test.js	Checkbox	resets to defaultSelected when submitting form action	n/a forms: the values are the app's, which sends and resets them
+react-spectrum	Checkbox.test.js	Checkbox > validation > validationBehavior=native	supports isRequired	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+react-spectrum	Checkbox.test.js	Checkbox > validation > validationBehavior=native	supports validate function	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+react-spectrum	Checkbox.test.js	Checkbox > validation > validationBehavior=native	supports server validation	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+react-spectrum	Checkbox.test.js	Checkbox > validation > validationBehavior=aria	supports validate function	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+react-spectrum	Checkbox.test.js	Checkbox > validation > validationBehavior=aria	supports server validation	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+react-spectrum	CheckboxGroup.test.js	CheckboxGroup	handles defaults	test apg_semantics_of_the_group_and_its_checkboxes
+react-spectrum	CheckboxGroup.test.js	CheckboxGroup	can have a default value	test apg_semantics_of_the_group_and_its_checkboxes
+react-spectrum	CheckboxGroup.test.js	CheckboxGroup	name can be controlled	n/a forms: the values are the app's, which sends and resets them
+react-spectrum	CheckboxGroup.test.js	CheckboxGroup	supports labeling	test apg_semantics_of_the_group_and_its_checkboxes
+react-spectrum	CheckboxGroup.test.js	CheckboxGroup	supports aria-label	test apg_semantics_of_the_group_and_its_checkboxes
+react-spectrum	CheckboxGroup.test.js	CheckboxGroup	supports custom props	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+react-spectrum	CheckboxGroup.test.js	CheckboxGroup	sets aria-disabled when isDisabled is true	test react_aria_a_disabled_group_is_out_of_reach_the_rest_is_not
+react-spectrum	CheckboxGroup.test.js	CheckboxGroup	doesn't set aria-disabled by default	test react_aria_a_disabled_group_is_out_of_reach_the_rest_is_not
+react-spectrum	CheckboxGroup.test.js	CheckboxGroup	doesn't set aria-disabled when isDisabled is false	test react_aria_a_disabled_group_is_out_of_reach_the_rest_is_not
+react-spectrum	CheckboxGroup.test.js	CheckboxGroup	sets aria-readonly="true" on each checkbox	test react_aria_read_only_ones_take_the_focus_and_never_change
+react-spectrum	CheckboxGroup.test.js	CheckboxGroup	should not update state for readonly checkbox	test react_aria_read_only_ones_take_the_focus_and_never_change
+react-spectrum	CheckboxGroup.test.js	CheckboxGroup	adds required to group label	test react_aria_required_invalid_and_help_are_said
+react-spectrum	CheckboxGroup.test.js	CheckboxGroup	supports isRequired on individual checkboxes	test react_aria_required_invalid_and_help_are_said
+react-spectrum	CheckboxGroup.test.js	CheckboxGroup	adds aria-invalid to all checkboxes when the group is invalid	test react_aria_required_invalid_and_help_are_said
+react-spectrum	CheckboxGroup.test.js	CheckboxGroup	supports invalid state on individual checkboxes	test react_aria_required_invalid_and_help_are_said
+react-spectrum	CheckboxGroup.test.js	CheckboxGroup	(name built at run time)	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+react-spectrum	CheckboxGroup.test.js	CheckboxGroup	should support help text description	test react_aria_required_invalid_and_help_are_said
+react-spectrum	CheckboxGroup.test.js	CheckboxGroup	should support error message	test react_aria_required_invalid_and_help_are_said
+react-spectrum	CheckboxGroup.test.js	CheckboxGroup	supports form reset	n/a forms: the values are the app's, which sends and resets them
+react-spectrum	CheckboxGroup.test.js	CheckboxGroup	resets to defaultValue when submitting form action	n/a forms: the values are the app's, which sends and resets them
+react-spectrum	CheckboxGroup.test.js	CheckboxGroup > validation > validationBehavior=native	supports group level isRequired	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+react-spectrum	CheckboxGroup.test.js	CheckboxGroup > validation > validationBehavior=native	supports checkbox level isRequired	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+react-spectrum	CheckboxGroup.test.js	CheckboxGroup > validation > validationBehavior=native	supports group level validate function	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+react-spectrum	CheckboxGroup.test.js	CheckboxGroup > validation > validationBehavior=native	supports checkbox level validate function	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+react-spectrum	CheckboxGroup.test.js	CheckboxGroup > validation > validationBehavior=native	supports server validation	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+react-spectrum	CheckboxGroup.test.js	CheckboxGroup > validation > validationBehavior=native	supports customizing native error messages	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+react-spectrum	CheckboxGroup.test.js	CheckboxGroup > validation > validationBehavior=aria	supports group level validate function	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+react-spectrum	CheckboxGroup.test.js	CheckboxGroup > validation > validationBehavior=aria	supports checkbox level validate function	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+react-spectrum	CheckboxGroup.test.js	CheckboxGroup > validation > validationBehavior=aria	supports server validation	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+react-spectrum	CheckboxGroup.test.js	CheckboxGroup > keyboard	$Name should select the correct checkbox regardless of orientation and disabled checkboxes	test apg_tab_goes_from_one_to_the_next_and_space_toggles_enter_does_not
+react-spectrum	Switch.ssr.test.js	Switch SSR	should render without errors	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+react-spectrum	Switch.test.js	Switch	$Name default unchecked can be checked	test switch_click_and_tap_toggle
+react-spectrum	Switch.test.js	Switch	$Name can be default checked	test switch_click_and_tap_toggle
+react-spectrum	Switch.test.js	Switch	$Name can be controlled checked	test switch_click_and_tap_toggle
+react-spectrum	Switch.test.js	Switch	$Name can be controlled unchecked	test switch_click_and_tap_toggle
+react-spectrum	Switch.test.js	Switch	$Name can be disabled	test disabled_is_skipped_and_inert
+react-spectrum	Switch.test.js	Switch	$Name can have a non-visible label	n/a box and label are one control, named by the label
+react-spectrum	Switch.test.js	Switch	$Name supports aria-labelledby	n/a box and label are one control, named by the label
+react-spectrum	Switch.test.js	Switch	$Name supports aria-describedby	test react_aria_a_switch_says_that_it_is_required_and_what_it_is_for
+react-spectrum	Switch.test.js	Switch	$Name supports additional props	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+react-spectrum	Switch.test.js	Switch	$Name supports excludeFromTabOrder	differs a control out of the Tab order is not built: everything usable is reachable
+react-spectrum	Switch.test.js	Switch	$Name supports readOnly	test read_only_is_focusable_announced_and_never_changes
+react-spectrum	Switch.test.js	Switch	supports form reset	n/a forms: the values are the app's, which sends and resets them
+react-spectrum	Switch.test.js	Switch	resets to defaultSelected when submitting form action	n/a forms: the values are the app's, which sends and resets them
+ariakit	test.ts		reads the badge after the add-on name and the price last	n/a the look or the logic of an example page
+ariakit	test.ts		names each amenity with its word, not its icon, and toggles it	test apg_semantics_of_the_group_and_its_checkboxes
+ariakit	test.ts		shows the field after the checkbox only while it is checked	n/a the look or the logic of an example page
+ariakit	test.ts		keeps the typed message when the box is checked again	n/a the look or the logic of an example page
+ariakit	test.ts		names each setting with its label and describes it with its description	test react_aria_required_invalid_and_help_are_said
+ariakit	test.ts		tells why the necessary cookies stay on	test react_aria_required_invalid_and_help_are_said
+ariakit	test.ts		toggles the other categories	test radix_mouse_finger_and_screen_reader_toggle_it
+ariakit	test.ts		marks the checkbox as invalid and describes it with the error	test react_aria_required_invalid_and_help_are_said
+ariakit	test.ts		shows the roles of the checked teams	n/a the look or the logic of an example page
+ariakit	test.ts		shows all roles without a filter	n/a the look or the logic of an example page
+ariakit	test.ts		names each photo with its label, not its picture	n/a the look or the logic of an example page
+ariakit	test.ts		starts in the mixed state and checks all items from it	test base_ui_all_goes_round_all_none_and_the_mix_before
+ariakit	test.ts		follows the state of the items	test a_storm_of_clicks_keeps_all_and_its_parts_in_agreement
+ariakit	test.ts		lists the items in aria-controls	test apg_semantics_of_the_group_and_its_checkboxes
+ariakit	test.ts		disables the other topics at the limit and tells why	test react_aria_required_invalid_and_help_are_said
+ariakit	test.ts		enables the other topics again when a topic is cleared	test react_aria_a_disabled_group_is_out_of_reach_the_rest_is_not
+ariakit	test.ts		exposes each card as a named and described switch	test react_aria_a_switch_says_that_it_is_required_and_what_it_is_for
+ariakit	test.ts		turns a card's switch on and off with a click on the card	test switch_click_and_tap_toggle
+ariakit	test.ts		tabs to each switch and toggles it with Space	test switch_space_and_enter_turn_it_on_and_off
+ariakit	test.ts		exposes each setting as a named and described switch	test react_aria_a_switch_says_that_it_is_required_and_what_it_is_for
+ariakit	test.ts		turns a switch on and off with a click on its label	test switch_click_and_tap_toggle
+ariakit	test.ts		tabs to each checkbox and toggles it with Space	test apg_tab_goes_from_one_to_the_next_and_space_toggles_enter_does_not
+ariakit	test.ts		names the group with its legend and checks the default options	test apg_semantics_of_the_group_and_its_checkboxes
+ariakit	test.ts		toggles each checkbox on its own	test radix_mouse_finger_and_screen_reader_toggle_it
+ariakit	test.ts		renders native checkbox semantics and supports Tab and Space	test apg_tab_goes_from_one_to_the_next_and_space_toggles_enter_does_not
+ariakit	test.ts		keeps each checkbox implementation in the tab order	test apg_tab_goes_from_one_to_the_next_and_space_toggles_enter_does_not
+ariakit	test.ts		supports uncontrolled, controlled, store, and valued checkboxes	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+ariakit	test.ts		updates dynamically linked checkbox stores	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+ariakit	test.ts		supports a checkbox rendered as a button	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+ariakit	test.ts		preserves checkbox semantics when an optional render prop is undefined	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+ariakit	test.ts		supports a custom visually hidden checkbox	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+ariakit	test.ts		updates independent values in a checkbox group	test radix_mouse_finger_and_screen_reader_toggle_it
+ariakit	test.ts		exposes each card as a named and described switch	test react_aria_a_switch_says_that_it_is_required_and_what_it_is_for
+ariakit	test.ts		turns a card's switch on and off with a click on the card	test switch_click_and_tap_toggle
+ariakit	test.ts		tabs to each switch and toggles it with Space	test switch_space_and_enter_turn_it_on_and_off
+ariakit	test.ts		exposes each setting as a named and described switch	test react_aria_a_switch_says_that_it_is_required_and_what_it_is_for
+ariakit	test.ts		turns a switch on and off with a click on its label	test switch_click_and_tap_toggle

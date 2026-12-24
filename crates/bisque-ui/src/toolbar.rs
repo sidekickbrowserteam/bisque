@@ -47,7 +47,9 @@ impl Toolbar {
     pub fn show<R>(self, ui: &mut Ui, content: impl FnOnce(&mut Ui) -> R) -> ToolbarOutput<R> {
         let Toolbar { label, orientation, wrap } = self;
         let ctx = ui.ctx().clone();
-        let inner = ui.scope_builder(UiBuilder::new().id_salt(("bisque::toolbar", &label)).sense(Sense::hover()), |ui| {
+        // By name, not by place: what appears above must not take the focus from its controls.
+        let id = crate::control::stable_id(ui, ("bisque::toolbar", &label));
+        let inner = ui.scope_builder(UiBuilder::new().scope_id(id).sense(Sense::hover()), |ui| {
             let id = ui.response().id;
             crate::a11y(&ctx, id, |n| {
                 n.set_role(accesskit::Role::Toolbar);

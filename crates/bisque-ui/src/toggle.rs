@@ -44,12 +44,14 @@ struct Toggle<'a> {
     label: String,
     disabled: bool,
     read_only: bool,
+    required: bool,
+    description: String,
     kind: Kind,
 }
 
 impl Toggle<'_> {
     fn show<R>(self, ui: &mut Ui, content: impl FnOnce(&mut Ui, &ToggleState) -> R) -> ToggleOutput<R> {
-        let Toggle { on, label, disabled, read_only, kind } = self;
+        let Toggle { on, label, disabled, read_only, required, description, kind } = self;
         let salt = (if kind == Kind::Switch { "bisque::switch" } else { "bisque::toggle" }, label.clone());
         let mut toggled = None;
         let shown = control::show(
@@ -80,6 +82,12 @@ impl Toggle<'_> {
             if read_only {
                 n.set_read_only();
             }
+            if required {
+                n.set_required();
+            }
+            if !description.is_empty() {
+                n.set_description(description.as_str());
+            }
             n.add_action(accesskit::Action::Click);
             n.add_action(accesskit::Action::Focus);
         });
@@ -93,7 +101,7 @@ pub struct ToggleButton<'a>(Toggle<'a>);
 impl<'a> ToggleButton<'a> {
     /// A toggle button named `label`, reading and writing `pressed`.
     pub fn new(pressed: &'a mut bool, label: impl Into<String>) -> Self {
-        Self(Toggle { on: pressed, label: label.into(), disabled: false, read_only: false, kind: Kind::Button })
+        Self(Toggle { on: pressed, label: label.into(), disabled: false, read_only: false, required: false, description: String::new(), kind: Kind::Button })
     }
     pub fn disabled(mut self, disabled: bool) -> Self {
         self.0.disabled = disabled;
@@ -116,7 +124,7 @@ pub struct Switch<'a>(Toggle<'a>);
 impl<'a> Switch<'a> {
     /// A switch named `label`, reading and writing `on`.
     pub fn new(on: &'a mut bool, label: impl Into<String>) -> Self {
-        Self(Toggle { on, label: label.into(), disabled: false, read_only: false, kind: Kind::Switch })
+        Self(Toggle { on, label: label.into(), disabled: false, read_only: false, required: false, description: String::new(), kind: Kind::Switch })
     }
     pub fn disabled(mut self, disabled: bool) -> Self {
         self.0.disabled = disabled;
@@ -125,6 +133,16 @@ impl<'a> Switch<'a> {
     /// Focusable and announced, but pressing it changes nothing.
     pub fn read_only(mut self, read_only: bool) -> Self {
         self.0.read_only = read_only;
+        self
+    }
+    /// It must be on (announced; validation is yours).
+    pub fn required(mut self, required: bool) -> Self {
+        self.0.required = required;
+        self
+    }
+    /// Help or an error text for screen readers. Show it near the switch yourself.
+    pub fn description(mut self, text: impl Into<String>) -> Self {
+        self.0.description = text.into();
         self
     }
     /// Lay out `content` (track, thumb, label) as the switch.

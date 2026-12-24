@@ -15,11 +15,11 @@ use bisque_ui::core::position::Placement;
 use bisque_ui::core::toggle::Checked;
 use bisque_ui::wireframe::{self, Wireframe};
 use bisque_ui::{
-    Accordion, Autocomplete, Button, ButtonState, Checkbox, ClearState, Collection, Column, Combobox, ContextMenu, Dialog, Disclosure, Expanded, Grid,
-    GridCell, GridHeader, HoverCard, Item, Link, ListBox, ListOptionState, Locale, MenuButton, MenuButtonState, MenuItemState, Menubar, Meter, MeterState,
-    NumberField, Orientation, Priority, ProgressBar, RadioGroup, ScrollArea, ScrollBar, Select, SelectState, Selection, Separator, ShowBars, Slider,
-    SliderState, Sort, StepperState, Switch, TabState, Tabs, Tag, TagGroup, ToastOptions, Toasts, ToggleButton, Toolbar, Tooltip, Tree, TreeData, TreeNode,
-    TreeRow,
+    Accordion, Autocomplete, Button, ButtonState, CheckAll, Checkbox, CheckboxGroup, ClearState, Collection, Column, Combobox, ContextMenu, Dialog, Disclosure,
+    Expanded, Grid, GridCell, GridHeader, HoverCard, Item, Link, ListBox, ListOptionState, Locale, MenuButton, MenuButtonState, MenuItemState, Menubar, Meter,
+    MeterState, NumberField, Orientation, Priority, ProgressBar, RadioGroup, ScrollArea, ScrollBar, Select, SelectState, Selection, Separator, ShowBars,
+    Slider, SliderState, Sort, StepperState, Switch, TabState, Tabs, Tag, TagGroup, ToastOptions, Toasts, ToggleButton, Toolbar, Tooltip, Tree, TreeData,
+    TreeNode, TreeRow,
 };
 use egui::{Color32, CornerRadius, Margin, Pos2, RichText, Sense, Stroke, Ui, Vec2};
 
@@ -653,27 +653,24 @@ impl Gallery {
                     .disabled(true)
                     .show(ui, |ui, st| checkbox_look(ui, st.checked, st.focus_visible, st.hovered, st.disabled, "Disabled"));
             });
-            card(ui, "Indeterminate (select all)", "The parent is mixed while some are checked.", |ui| {
-                let all = self.toppings.iter().all(|t| *t);
-                let some = self.toppings.iter().any(|t| *t);
-                let mut parent = all;
-                let out = Checkbox::new(&mut parent, "All toppings")
-                    .mixed(some && !all)
-                    .show(ui, |ui, st| checkbox_look(ui, st.checked, st.focus_visible, st.hovered, st.disabled, "All toppings"));
-                if out.toggled.is_some() {
-                    self.toppings = [!all; 3];
-                    log.push(format!("All toppings: {}", !all));
-                }
-                ui.indent("toppings", |ui| {
-                    for (i, name) in ["Cheese", "Olives", "Basil"].into_iter().enumerate() {
-                        if Checkbox::new(&mut self.toppings[i], name)
-                            .show(ui, |ui, st| checkbox_look(ui, st.checked, st.focus_visible, st.hovered, st.disabled, name))
-                            .toggled
-                            .is_some()
-                        {
-                            log.push(format!("{name}: {}", self.toppings[i]));
-                        }
+            card(ui, "Indeterminate (select all)", "The parent is mixed while some are checked. It goes round: all, none, the mix before.", |ui| {
+                CheckboxGroup::new("Toppings").show(ui, |ui| {
+                    let out = CheckAll::new(&mut self.toppings, "All toppings")
+                        .show(ui, |ui, st| checkbox_look(ui, st.checked, st.focus_visible, st.hovered, st.disabled, "All toppings"));
+                    if out.toggled.is_some() {
+                        log.push(format!("Toppings: {:?}", self.toppings));
                     }
+                    ui.indent("toppings", |ui| {
+                        for (i, name) in ["Cheese", "Olives", "Basil"].into_iter().enumerate() {
+                            if Checkbox::new(&mut self.toppings[i], name)
+                                .show(ui, |ui, st| checkbox_look(ui, st.checked, st.focus_visible, st.hovered, st.disabled, name))
+                                .toggled
+                                .is_some()
+                            {
+                                log.push(format!("{name}: {}", self.toppings[i]));
+                            }
+                        }
+                    });
                 });
             });
             card(ui, "Switch", "Space and Enter toggle; role switch.", |ui| {

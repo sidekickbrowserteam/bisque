@@ -947,7 +947,9 @@ impl Menubar {
         let Menubar { label, wrap, vertical, disabled } = self;
         let orientation = if vertical { Orientation::Vertical } else { Orientation::Horizontal };
         let ctx = ui.ctx().clone();
-        let builder = UiBuilder::new().id_salt(("bisque::menubar", &label)).sense(egui::Sense::hover());
+        // By name, not by place: what appears above must not take the focus from it.
+        let id = crate::control::stable_id(ui, ("bisque::menubar", &label));
+        let builder = UiBuilder::new().scope_id(id).sense(egui::Sense::hover());
         let inner = ui.scope_builder(builder, |ui| {
             let id = ui.response().id;
             let mem_id = id.with("bisque::menubar");

@@ -55,7 +55,7 @@ pub use bisque_core::scroll::ShowBars;
 pub use bisque_core::tree::{Expanded, TreeData, TreeNode};
 pub use bisque_core::{Change, Collection, Item, PointerType, Selection};
 pub use button::{Button, ButtonState};
-pub use checkbox::{Checkbox, CheckboxState};
+pub use checkbox::{CheckAll, Checkbox, CheckboxGroup, CheckboxState};
 pub use combobox::{ClearState, Combobox, ComboboxItems, ComboboxLook, ComboboxOutput};
 pub use control::ControlState;
 pub use dialog::{Dialog, DialogOutput, DialogParts};

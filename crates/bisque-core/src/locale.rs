@@ -364,6 +364,11 @@ pub trait Strings: Send + Sync + 'static {
         Cow::Owned(format!("Remove {tag}"))
     }
 
+    /// Said of a group of checkboxes of which one must be checked.
+    fn required(&self) -> Cow<'_, str> {
+        Cow::Borrowed("required")
+    }
+
     /// How a tag is removed with the keyboard (React Aria).
     fn remove_hint(&self) -> Cow<'_, str> {
         Cow::Borrowed("Press Delete to remove tag.")

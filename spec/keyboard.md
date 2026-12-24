@@ -32,7 +32,7 @@ Enter, Space: toggle `pressed`.
 Enter only (not Space). A disabled link is not focusable.
 
 ### Checkbox ✅
-Space: toggle (mixed → checked). Enter: does nothing (left for form submission).
+Space: toggle (mixed → checked). Enter: does nothing (left for form submission). Read-only: focusable, never changes. "Select all" goes round: all, none, the mix before; disabled ones stay as they are.
 
 ### Switch ✅
 Space and Enter: toggle on/off (APG, Radix, Base UI; React Aria leaves Enter to forms). Read-only: focusable, never changes.
