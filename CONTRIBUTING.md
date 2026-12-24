@@ -19,12 +19,14 @@ On Linux: `sudo apt install libwayland-dev libxkbcommon-dev`, then the same.
 | `cargo t -p bisque-ui --test menu` | The tests of one component: the file in `crates/bisque-ui/tests` |
 | `cargo xtask check` | Everything a pull request must pass: format, lints, all tests, docs |
 | `cargo xtask mutants --changed origin/main` | Plants the known bugs your change can affect. A test must catch each |
-| `gallery` | Every component, to try by hand |
+| `gallery` | Every component, to try by hand: the newest from `main`, downloaded, nothing to compile |
+| `gallery --build` | The same, built from what you have checked out |
 
 ## A change
 
 1. **Issue first**, for a bug or a wish. One thing per issue.
-2. **Branch:** `fix/select-clear`, `feat/tree-drag`. Small ones are reviewed sooner.
+2. **Branch** from `main`, named after what it does: `feat/tree-drag`, `fix/select-clear`, `test/...`, `build/...`,
+   `docs/...`. Small ones are reviewed sooner. It is deleted after the merge.
 3. **Pull request.** The form asks what, why and how it was tested. A change of behaviour also needs a record in
    `docs/changes` (copy the newest), a test, and a bug planted in `xtask/mutants.txt` that the test catches.
 4. **Checks** start by themselves. If a planted bug is "NOT CAUGHT", a test is missing or no longer tests anything.
@@ -32,12 +34,19 @@ On Linux: `sudo apt install libwayland-dev libxkbcommon-dev`, then the same.
 
 A check that fails belongs in a comment on its pull request. A bug you find while using Bisque is a new issue.
 
+## Branches and releases
+
+- `main` is the only branch that stays, and always passes every check. Nobody pushes to it directly.
+- A release is a tag on `main`: `v0.1.0`, then `v0.1.1` for fixes and `v0.2.0` when the API changes. The tag builds the
+  gallery for Windows, Linux and macOS and makes a draft release, which a person reads and publishes.
+- Before a tag: every planted bug caught (`gh workflow run check.yml -f shards=16`) and the screen reader issue closed.
+
 ## Reviewing
 
 You needn't understand every line. Useful, in this order:
 
 1. Read the description and the record. Does it make sense? What does it say is *not* tested?
-2. Check out the branch (`gh pr checkout 19`), start `gallery` and try the component: mouse, keyboard, a small window.
+2. Check out the branch (`gh pr checkout 19`), start `gallery --build` and try the component: mouse, keyboard, a small window.
 3. Look at the tests: do they check what the description promises?
 
 ## Please
