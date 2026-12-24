@@ -1,0 +1,1104 @@
+trigger not inside	-p bisque-ui --test battle_overlay
+modal layer set before Escape (moved)	-p bisque-ui --test battle_overlay
+no modal layer	-p bisque-ui --test battle_overlay
+no sublayer	-p bisque-ui --test battle_overlay
+stale never pruned	-p bisque-ui --test battle_overlay
+trap forgets last focus	-p bisque-ui --test battle_overlay
+Escape not top-only	-p bisque-ui --test battle_overlay
+combobox list not a child layer	-p bisque-ui --test battle_overlay
+no re-restore after modal drop	-p bisque-ui --test battle_overlay
+exiting dialog still modal	-p bisque-ui --test battle_overlay
+tab-out not handled	-p bisque-ui --test battle_overlay
+no deadline repaint (hover)	-p bisque-ui --test battle_overlay
+NaN set_value accepted	-p bisque-ui --test battle_overlay
+ku treated as RTL	-p bisque-core --lib
+English at the first announce site	-p bisque-ui --test battle_locale
+English at the sync announce site	-p bisque-ui --test battle_locale
+AT click not gated	-p bisque-ui --test battle_overlay
+AtActions not gated	-p bisque-ui --test battle_overlay
+empty dialog never self-focuses	-p bisque-ui --test battle_overlay
+self focus on the sizing pass	-p bisque-ui --test at_expand
+touch not deferred	-p bisque-ui --test battle_overlay
+modal backdrop on press	-p bisque-ui --test battle_overlay
+release not re-checked	-p bisque-ui --test battle_overlay
+IME Escape closes	-p bisque-ui --test battle_overlay
+exempt presses ignored	-p bisque-ui --test battle_overlay
+exempt focus ignored	-p bisque-ui --test battle_overlay
+no restore chain	-p bisque-ui --test battle_overlay
+recovery to a gone widget	-p bisque-ui --test battle_overlay
+final focus ignored	-p bisque-ui --test battle_overlay
+veto ignored on Escape	-p bisque-ui --test battle_overlay
+veto ignored on outside	-p bisque-ui --test battle_overlay
+description not written	-p bisque-ui --test battle_overlay
+combobox button controls nothing	-p bisque-ui --test battle_overlay
+lint: unnamed dialogs pass	-p bisque-test --test lint
+NaN numeric written	-p bisque-ui --lib
+sr: entered dialogs not read	-p bisque-test --test sr
+sr: active descendant silent	-p bisque-test --test sr
+sr: born-with-text regions read	-p bisque-test --test sr
+sr: repeats compared cleaned	-p bisque-test --test sr
+sr: assertive not first	-p bisque-test --test sr
+sr: hidden subtrees exposed	-p bisque-test --test sr
+sr: states before the role	-p bisque-test --test sr
+sr: state changes silent	-p bisque-test --test sr
+sr: read_all reads button text	-p bisque-ui --test meter
+sr: position not read	-p bisque-test --test sr
+snapshot: mismatch passes	-p bisque-test --test snapshot
+snapshot: CRLF not normalised	-p bisque-test --test snapshot
+snapshot: names unchecked	-p bisque-test --test snapshot
+diff: removals and additions swapped	-p bisque-test --test snapshot
+lint: spacing exception ignored	-p bisque-test --test lint
+lint: allow ignored	-p bisque-test --test lint
+driver: no lint	-p bisque-ui --test driver
+driver: first match wins	-p bisque-ui --test slider
+driver: a group swallows the slider inside it	-p bisque-ui --test slider
+driver: a disabled control ties with its container	-p bisque-ui --test slider
+driver: a control's own text counts as a second match	-p bisque-ui --test driver
+driver: a trigger is hidden behind the panel it labels	-p bisque-ui --test disclosure
+driver: a focusable panel ties with its tab	-p bisque-ui --test tabs
+driver: touch end not sent	-p bisque-ui --test driver
+driver: repeats not sent	-p bisque-ui --test driver
+xtask: prefixes never resolve	-p xtask --bin xtask
+xtask: Tested not required	-p xtask --bin xtask
+xtask: whitespace matters when matching	-p xtask --bin xtask
+xtask: ambiguous mutants accepted	-p xtask --bin xtask
+xtask: a misspelt group runs nothing and passes	-p xtask --bin xtask
+xtask: a run cut short counts as missed	-p xtask --bin xtask
+a11y: position 1 is written as 1	-p bisque-ui --lib
+a11y: the set size isn't written	-p bisque-ui --lib
+combobox: positions count from one	-p bisque-ui --test combobox
+listbox: positions count from one	-p bisque-ui --test listbox
+menu: positions count from one	-p bisque-ui --test menu
+radio: positions count from one	-p bisque-ui --test radio
+tabs: positions count from one	-p bisque-ui --test tabs
+combobox: the container has no set size	-p bisque-ui --test combobox
+listbox: the container has no set size	-p bisque-ui --test listbox
+radio: the container has no set size	-p bisque-ui --test radio
+menu: the container has no set size	-p bisque-ui --test menu
+tabs: the container has no set size	-p bisque-ui --test tabs
+test kit: an item's own set size is read	-p bisque-test --test lint
+test kit: positions are read as counted from one	-p bisque-test --test lint
+lint: a position past the end is fine	-p bisque-test --test lint
+lint: a position without a set size is fine	-p bisque-test --test lint
+input controls a list that isn't there yet	-p bisque-ui --test driver
+button controls a list that isn't there yet	-p bisque-ui --test driver
+the list counts as exposed during its sizing pass	-p bisque-ui --test driver
+lint: dangling controls not reported	-p bisque-test --test lint
+driver lints only the settled frame	-p bisque-ui --test driver
+radio: the checked radio beats the focused one as Tab stop	-p bisque-core --lib
+radio: a disabled checked radio stays the Tab stop	-p bisque-core --lib
+radio: arrows stop at the ends	-p bisque-ui --test radio
+radio: read-only arrows check	-p bisque-core --lib
+radio: every radio is a Tab stop	-p bisque-ui --test radio
+radio: Enter checks	-p bisque-ui --test radio
+radio: Ctrl+arrow moves	-p bisque-ui --test radio
+radio: left and right never swap in RTL	-p bisque-ui --test radio
+radio: a click checks but doesn't focus	-p bisque-ui --test radio
+radio: clicking the checked radio reports a change	-p bisque-ui --test radio
+toggle: read-only still toggles	-p bisque-ui --test toggle_link
+switch: role is a button	-p bisque-ui --test toggle_link
+link: Space follows	-p bisque-ui --test toggle_link
+controls: no bounds	-p bisque-ui --test radio
+control: arrows move focus off a lone control	-p bisque-ui --test battle_press
+control: a disabled control is still a Tab stop	-p bisque-ui --test battle_overlay
+control: text inside is selectable and steals the press	-p bisque-ui --test battle_overlay
+control: activation doesn't mark the response changed	-p bisque-ui --test toggle_link
+rove: restoring focus steals it back from a click	-p bisque-ui --test tabs
+rove: focus dropped by egui is never restored	-p bisque-ui --test tabs
+rove: a key that doesn't move focus counts as not handled	-p bisque-ui --test tabs
+control: a pointer press doesn't focus a roving item	-p bisque-ui --test tabs
+control: ids depend on position again	-p bisque-ui --test stable_ids
+control: twins share an id	-p bisque-ui --test stable_ids
+control: a screen reader can't focus a roving item	-p bisque-ui --test radio
+tabs: the default selection is reported as a user change	-p bisque-ui --test tabs
+tabs: manual mode selects on arrows	-p bisque-ui --test tabs
+tabs: ctrl+click selects	-p bisque-ui --test tabs
+tabs: the panel isn't labelled by its tab	-p bisque-ui --test every_frame
+tabs: the selected disabled tab is still the stop	-p bisque-core --lib
+roving: vertical also takes Left/Right	-p bisque-core --lib
+toolbar: re-entry forgets the last focused item	-p bisque-ui --test toolbar
+toolbar: a radio group inside takes the toolbar's arrows too	-p bisque-ui --test toolbar
+disclosure: a closed panel is drawn	-p bisque-ui --test disclosure
+accordion: the open header of a non-collapsible accordion isn't marked disabled	-p bisque-ui --test disclosure
+accordion: single mode keeps the other item open	-p bisque-ui --test disclosure
+separator: a static separator needs a name	-p bisque-ui --test disclosure
+separator: vertical isn't announced	-p bisque-ui --test toolbar
+disclosure: a screen reader's Expand is ignored	-p bisque-ui --test disclosure
+accordion: Collapse closes a non-collapsible open item	-p bisque-ui --test disclosure
+thumbs: the gap isn't kept from the lower neighbour	-p bisque-core --lib
+range: an off-grid value skips a grid point going up	-p bisque-core --lib
+range: on-grid test ignores float noise	-p bisque-core --test battle_range
+range: page is a raw tenth, off the step grid	-p bisque-core --lib
+range: stacked thumbs always give the first	-p bisque-core --lib
+range: a value a hair above max is let through (tolerance, then rounding)	-p bisque-core --lib
+slider keys: RTL doesn't swap	-p bisque-core --lib
+slider keys: Shift+arrow is a single step	-p bisque-core --lib
+slider keys: a move ignores the thumb's neighbours	-p bisque-core --lib
+slider: values from outside aren't repaired	-p bisque-ui --test slider
+slider: grabbing a thumb jumps its centre to the pointer	-p bisque-ui --test slider
+slider: a press on the track doesn't focus the thumb	-p bisque-ui --test slider
+slider: a drag commits even when back at the start	-p bisque-ui --test slider
+slider: keys commit when nothing changed	-p bisque-ui --test slider
+slider: arrows move focus away from the thumb	-p bisque-ui --test slider
+slider: each thumb announces the whole range, not its own	-p bisque-ui --test slider
+slider: RTL track not mirrored for the pointer	-p bisque-ui --test slider
+slider: vertical track upside down	-p bisque-ui --test slider
+slider: ctrl+arrow moves it	-p bisque-ui --test slider
+slider: a screen reader's text value is ignored	-p bisque-ui --test slider
+numberfield core: the top isn't snapped back into range	-p bisque-core --lib
+numberfield core: stepping from empty starts at 0, not the min/max	-p bisque-core --lib
+numberfield core: a blank field reverts instead of emptying	-p bisque-core --lib
+numberfield: hold repeats without the first-delay slack	-p bisque-core --lib
+numberfield: a value from outside doesn't show while focused	-p bisque-ui --test numberfield
+numberfield: invalid text is kept, not reverted	-p bisque-ui --test numberfield
+numberfield: a step ignores typed text	-p bisque-ui --test numberfield
+numberfield: Home always goes to the minimum, also without one	-p bisque-ui --test numberfield
+numberfield: the wheel works without focus	-p bisque-ui --test numberfield
+numberfield: ctrl+wheel (zoom) steps	-p bisque-ui --test numberfield
+numberfield: bad keystrokes are accepted	-p bisque-ui --test numberfield
+numberfield: a minus is allowed whatever the minimum	-p bisque-ui --test numberfield
+numberfield: leaving the field doesn't commit	-p bisque-ui --test numberfield
+numberfield: keyboard focus doesn't select the text	-p bisque-ui --test numberfield
+numberfield: not announced as a spin button	-p bisque-ui --test every_frame
+numberfield: buttons stay enabled at the limits	-p bisque-ui --test numberfield
+numberfield: a button press doesn't focus the input	-p bisque-ui --test numberfield
+numberfield: holding never stops	-p bisque-ui --test numberfield
+numberfield: coming back over the button doesn't step	-p bisque-ui --test numberfield
+numberfield: a screen reader can't press the buttons	-p bisque-ui --test numberfield
+meter: NaN is passed through	-p bisque-ui --test meter
+progress: infinity is a value, not indeterminate	-p bisque-ui --test meter
+meter: values aren't clamped	-p bisque-ui --test meter
+meter: the fraction of an empty range is NaN	-p bisque-ui --test meter
+progress: complete one step early	-p bisque-ui --test meter
+meter: a meter can be complete	-p bisque-ui --test meter
+meter: percent text truncates instead of rounding	-p bisque-ui --test meter
+meter: not read-only to assistive technology	-p bisque-ui --test meter
+progress: indeterminate exposes a value of 0	-p bisque-ui --test meter
+sr: a meter has no role word	-p bisque-ui --test meter
+dialog: the trigger doesn't say it opens a dialog	-p bisque-ui --test dialog
+dialog: the title isn't linked	-p bisque-ui --test dialog
+dialog: an untitled dialog isn't named by its trigger	-p bisque-ui --test dialog
+dialog: descriptions aren't linked	-p bisque-ui --test dialog
+dialog: the cancel part isn't the initial focus	-p bisque-ui --test dialog
+dialog: close parts don't close	-p bisque-ui --test dialog
+dialog: closing by a part isn't reported	-p bisque-ui --test dialog
+overlay: the first, invisible frame's node is referenced	-p bisque-ui --test dialog
+overlay: focus doesn't go back to the trigger when nothing was focused	-p bisque-ui --test dialog
+host: a right click outside closes a modal dialog	-p bisque-ui --test dialog
+tooltip: warm doesn't skip the delay	-p bisque-core --lib
+tooltip: opens 100 ms early	-p bisque-core --lib
+tooltip: a press doesn't hold it closed	-p bisque-core --lib
+tooltip: hover and focus must both end	-p bisque-core --lib
+tooltip: the warm window is three times longer	-p bisque-core --lib
+tooltip: Escape is passed on	-p bisque-ui --test tooltip
+tooltip: a click focus opens it	-p bisque-ui --test tooltip
+tooltip: the trigger isn't described by it	-p bisque-ui --test tooltip
+tooltip: touch opens it	-p bisque-ui --test tooltip
+tooltip: two can be open	-p bisque-ui --test tooltip
+tooltip: the gap isn't hoverable	-p bisque-ui --test tooltip
+tooltip: window focus only from the integration	-p bisque-ui --test tooltip
+toast: no minimum time	-p bisque-core --lib
+toast: a toast pushed back keeps running	-p bisque-core --lib
+toast: newest last	-p bisque-core --lib
+toast: hovering doesn't pause	-p bisque-ui --test toast
+toast: focus inside doesn't pause	-p bisque-ui --test toast
+toast: Escape loses track of the focused toast	-p bisque-ui --test toast
+toast: focus isn't moved on when a focused toast closes	-p bisque-ui --test toast
+toast: urgent toasts are polite	-p bisque-ui --test toast
+toast: a press on a toast closes popovers	-p bisque-ui --test toast
+toast: F6 doesn't go back	-p bisque-ui --test toast
+tooltip: focus that stays reopens it	-p bisque-core --lib
+menu core: a screen reader's click opens with no item focused	-p bisque-core --lib
+menu core: Space on a checkbox item closes the menu	-p bisque-core --lib
+menu core: keep_open is ignored	-p bisque-core --lib
+menu: the trigger doesn't say it opens a menu	-p bisque-ui --test menu
+menu: the trigger never says it is expanded	-p bisque-ui --test menu
+menu: the trigger doesn't control the menu	-p bisque-ui --test menu
+menu: the menu has no name	-p bisque-ui --test menu
+menu: a mouse press focuses the first item	-p bisque-ui --test battle_menu
+menu: the release of the opening click closes it again	-p bisque-ui --test battle_menu
+menu: Up on the trigger opens on the first item	-p bisque-ui --test battle_menu
+menu: Down on the trigger doesn't open it	-p bisque-ui --test battle_menu
+menu: wrap(false) still wraps	-p bisque-ui --test battle_menu
+menu: arrows don't move in the menu	-p bisque-ui --test battle_menu
+menu: the opening focus strategy is never applied	-p bisque-ui --test battle_menu
+menu: the opening strategy may land on a disabled item	-p bisque-ui --test battle_menu
+menu: a release never disarms the drag	-p bisque-ui --test menu
+menu: choosing an item doesn't close the menu	-p bisque-ui --test battle_menu
+menu: typeahead from the trigger is ignored	-p bisque-ui --test menu
+menu: Space in a search chooses the item	-p bisque-ui --test menu
+menu: typeahead lands on disabled items	-p bisque-ui --test menu_changes
+menu: the first item is a Tab stop while the trigger has focus	-p bisque-ui --test menu
+menu: a release over an item chooses it without a press	-p bisque-ui --test menu
+menu: press-drag-release doesn't choose	-p bisque-ui --test every_frame
+menu: the pointer resting where the menu opens focuses an item	-p bisque-ui --test menu
+menu: the pointer moving onto an item doesn't focus it	-p bisque-ui --test battle_menu
+menu: Space isn't told apart from Enter	-p bisque-ui --test menu
+menu: a checkbox item has the plain item role	-p bisque-ui --test menu
+menu: checkable items don't say whether they are checked	-p bisque-ui --test menu
+menu: a group isn't a group	-p bisque-ui --test menu
+menu: a checkbox item doesn't toggle its value	-p bisque-ui --test menu
+menu: a radio item doesn't set its value	-p bisque-ui --test menu
+submenu: Right doesn't open it	-p bisque-ui --test every_frame
+submenu: RTL isn't mirrored for opening	-p bisque-ui --test submenu
+submenu: Left doesn't close it	-p bisque-ui --test submenu
+submenu: Left in the top menu is "back" too (closes nothing, but eats the key of a sibling)	-p bisque-ui --test submenu
+submenu: Enter chooses nothing and opens nothing	-p bisque-ui --test submenu
+submenu: opens with nothing focused from the keyboard	-p bisque-ui --test every_frame
+submenu: a choice inside doesn't close the parent	-p bisque-ui --test every_frame
+submenu: hover never opens it	-p bisque-ui --test every_frame
+submenu: hover never closes it	-p bisque-ui --test submenu
+submenu: items crossed on the way take focus (no traversing this frame)	-p bisque-ui --test submenu
+submenu: no haspopup on its item	-p bisque-ui --test submenu
+submenu: expanded never set on its item	-p bisque-ui --test submenu
+submenu: placement isn't mirrored in RTL	-p bisque-ui --test submenu
+submenu: stays open after its parent closes (no reset when not shown)	-p bisque-ui --test submenu
+submenu: the drag gesture isn't passed down	-p bisque-ui --test submenu
+submenu: its item isn't highlighted while open	-p bisque-ui --test submenu
+hover: a shared edge counts as still over the trigger	-p bisque-ui --test submenu
+hover: a held button hides the trigger (press-drag-release through a submenu breaks)	-p bisque-ui --test submenu
+context: opens on the right press instead of its release	-p bisque-ui --test submenu
+context: a right-click anywhere opens it	-p bisque-ui --test submenu
+context: Shift+F10 doesn't open it	-p bisque-ui --test submenu
+context: the Menu key doesn't open it	-p bisque-ui --test submenu
+context: no ShowContextMenu action for screen readers	-p bisque-ui --test submenu
+context: opens at the target, not the pointer	-p bisque-ui --test submenu
+context: keys open it with nothing focused	-p bisque-ui --test submenu
+context: disabled is ignored	-p bisque-ui --test menu_cases
+context: a choice doesn't close it	-p bisque-ui --test submenu
+menubar: not a menubar	-p bisque-ui --test menubar
+menubar: no name	-p bisque-ui --test menubar
+menubar: the Tab stop forgets the last item	-p bisque-ui --test menubar
+menubar: wrap(false) still wraps on the bar	-p bisque-ui --test menubar
+menubar: arrows on the bar don't switch the open menu	-p bisque-ui --test menubar
+menubar: Left/Right inside a menu go nowhere	-p bisque-ui --test menubar
+menubar: moving between open menus lands on a disabled one	-p bisque-ui --test menubar
+menubar: moving between open menus always wraps	-p bisque-ui --test menubar
+menubar: the neighbouring menu opens with nothing focused	-p bisque-ui --test menubar
+menubar: the output says nothing is open while switching	-p bisque-ui --test menubar
+menubar: a hidden bar keeps its menu open	-p bisque-ui --test menubar
+menubar: the bar's items aren't menuitems	-p bisque-ui --test menubar
+menubar: a bar item never says it is expanded	-p bisque-ui --test menubar
+menubar: a click doesn't open a menu	-p bisque-ui --test every_frame
+menubar: the drag gesture isn't armed	-p bisque-ui --test menubar
+menubar: Enter on a bar item opens with nothing focused	-p bisque-ui --test menubar
+menubar: the pointer moving along the bar doesn't switch	-p bisque-ui --test every_frame
+menubar: hovering alone opens a menu	-p bisque-ui --test menubar
+menubar: Down on a bar item opens nothing	-p bisque-ui --test menubar
+menubar: a disabled bar item opens	-p bisque-ui --test menubar
+menubar: Left inside a top menu goes nowhere	-p bisque-ui --test menubar
+menubar: Right isn't mirrored in RTL	-p bisque-ui --test menubar
+menubar: Right on the bar is taken by the open menu (skips a menu)	-p bisque-ui --test menubar
+menubar: Escape or a choice returns focus to where the menu opened from	-p bisque-ui --test menubar
+menubar: a choice doesn't close the menu	-p bisque-ui --test every_frame
+safe triangle: landing (or pausing) doesn't focus the item under a resting pointer	-p bisque-ui --test safe_triangle
+safe triangle: items drawn after the submenu item ignore this frame's traversing	-p bisque-ui --test safe_triangle
+safe triangle: last frame's traversing doesn't hold (items above the submenu item)	-p bisque-ui --test safe_triangle
+safe triangle: the flipped side isn't used (always the placement's side)	-p bisque-ui --test safe_triangle
+safe triangle: hover never learns where the submenu is	-p bisque-ui --test safe_triangle
+safe triangle: an open deeper submenu doesn't keep its parent open	-p bisque-ui --test safe_triangle
+expand: requests are ignored everywhere	-p bisque-ui --test at_expand
+expand: Collapse is ignored	-p bisque-ui --test at_expand
+expand: the action isn't offered	-p bisque-ui --test at_expand
+expand: Expand on an open thing toggles it	-p bisque-ui --test at_expand
+expand: a submenu can't be collapsed	-p bisque-ui --test at_expand
+expand: a disabled dialog trigger expands	-p bisque-ui --test at_expand
+expand: the combobox button ignores Expand	-p bisque-ui --test at_expand
+expand: a combobox under a modal still opens	-p bisque-ui --test at_expand
+expand: a context menu under a modal still opens	-p bisque-ui --test at_expand
+long press: doesn't open a context menu	-p bisque-ui --test submenu
+listbox: entering a single list ignores the selection	-p bisque-core --lib
+listbox: a multiple list forgets the current option	-p bisque-core --lib
+listbox: a removed current option goes to the first one	-p bisque-core --lib
+listbox: Escape is used even with nothing to clear	-p bisque-core --lib
+listbox: Enter ignores actions	-p bisque-core --lib
+listbox: an arrow with nowhere to go changes the selection	-p bisque-core --lib
+listbox: Shift+Home extends without Ctrl	-p bisque-core --lib
+listbox: a move leaves the search running	-p bisque-core --lib
+listbox: typing never selects	-p bisque-core --lib
+listbox: a press on a disabled option counts	-p bisque-core --lib
+listbox: selection: a range with a removed anchor selects nothing	-p bisque-core --lib
+listbox: selection: a move onto a selected item keeps the others	-p bisque-core --lib
+listbox: selection: select all in an empty list	-p bisque-core --lib
+listbox: focus is lost when an option is clicked	-p bisque-ui --test listbox
+listbox: a press doesn't focus the list	-p bisque-ui --test listbox
+listbox: a scrolling finger selects	-p bisque-ui --test listbox
+listbox: no scrolling to the current row	-p bisque-ui --test listbox
+listbox: the wheel scrolls the revealed row away	-p bisque-ui --test listbox
+listbox: the current row leaves the tree out of view	-p bisque-ui --test listbox
+listbox: headings are not brought along	-p bisque-ui --test listbox
+listbox: active descendant without focus	-p bisque-ui --test listbox
+listbox: not multiselectable	-p bisque-ui --test listbox
+listbox: selected not exposed	-p bisque-ui --test listbox
+listbox: groups have no name	-p bisque-ui --test listbox
+listbox: a heading is read as well	-p bisque-ui --test listbox
+listbox: AT focus ignored	-p bisque-ui --test listbox
+listbox: AT focus and clicks leave focus where it was	-p bisque-ui --test listbox
+listbox: RTL not mirrored	-p bisque-ui --test listbox
+listbox: a held Space toggles on	-p bisque-ui --test listbox
+listbox: Space selects in the middle of a search	-p bisque-ui --test listbox
+listbox: used keys reach the app	-p bisque-ui --test listbox
+listbox: Alt combinations are taken	-p bisque-ui --test listbox
+listbox: the anchor is forgotten	-p bisque-ui --test listbox
+listbox: a toolbar takes the list's options for items	-p bisque-ui --test listbox
+listbox: the ring is late after a click	-p bisque-ui --test listbox
+listbox: test kit: hidden subtrees are printed	-p bisque-ui --test listbox
+listbox: test kit: groups are not said	-p bisque-ui --test listbox
+listbox: test kit: selecting the current option is not said	-p bisque-ui --test listbox
+driver: a disabled control's text is a second control	-p bisque-ui --test listbox
+lint: a group between options and list is an error	-p bisque-test --test lint
+autocomplete: typing after a caret key never highlights	-p bisque-core --lib
+autocomplete: an empty list shows	-p bisque-core --lib
+autocomplete: emptying the text leaves the list open	-p bisque-core --lib
+autocomplete: Tab chooses the highlighted suggestion	-p bisque-core --lib
+autocomplete: Enter without a highlight is taken	-p bisque-core --lib
+autocomplete: Tab doesn't call off a waiting list	-p bisque-core --lib
+autocomplete: Escape keeps the completion	-p bisque-core --lib
+autocomplete: the completion filters the list	-p bisque-core --lib
+autocomplete: the second completion counts as typed	-p bisque-core --lib
+autocomplete: completes without inline	-p bisque-core --lib
+autocomplete: hovering completes	-p bisque-core --lib
+autocomplete: page keys don't complete	-p bisque-core --lib
+autocomplete: a caret key doesn't accept	-p bisque-core --lib
+autocomplete: leaving doesn't accept	-p bisque-core --lib
+autocomplete: leaving empties the field	-p bisque-core --lib
+autocomplete: a completion outlives its option	-p bisque-core --lib
+autocomplete: the app's value doesn't replace a completion	-p bisque-core --lib
+autocomplete: doesn't open on the suggestion the text names	-p bisque-core --lib
+autocomplete: the caret stays put when the text is replaced	-p bisque-ui --test autocomplete
+autocomplete: Backspace in an empty field counts as typing	-p bisque-ui --test combobox_multiple
+autocomplete: the app's value is ignored	-p bisque-ui --test autocomplete
+autocomplete: the list doesn't hear of an Enter it doesn't take	-p bisque-ui --test autocomplete
+autocomplete: a held Enter submits again	-p bisque-ui --test autocomplete
+autocomplete: Ctrl+Enter submits	-p bisque-ui --test autocomplete
+autocomplete: Escape submits	-p bisque-ui --test autocomplete
+autocomplete: a completion is reported as a change	-p bisque-ui --test autocomplete
+autocomplete: a choice isn't reported as a change	-p bisque-ui --test autocomplete
+autocomplete: suggestions say they aren't selected	-p bisque-ui --test autocomplete
+autocomplete: inline isn't told to screen readers	-p bisque-ui --test autocomplete
+autocomplete: filtered(false) still filters	-p bisque-ui --test autocomplete
+combobox multiple: choosing closes a multiple list	-p bisque-core --lib
+combobox multiple: choosing keeps the search text	-p bisque-core --lib
+combobox multiple: the chosen option isn't brought into view	-p bisque-core --lib
+combobox multiple: Tab toggles	-p bisque-core --lib
+combobox multiple: emptying the text clears the choice	-p bisque-core --lib
+combobox multiple: closing keeps the search text	-p bisque-core --lib
+combobox multiple: opens on the first option, not the chosen one	-p bisque-core --lib
+combobox multiple: a disabled chosen option hides the next chosen one	-p bisque-core --lib
+combobox multiple: sections without a match stay	-p bisque-core --lib
+combobox multiple: section ranges are off by one	-p bisque-core --lib
+combobox multiple: an automatic highlight comes back after a caret key	-p bisque-core --lib
+combobox multiple: not multiselectable	-p bisque-ui --test combobox_multiple
+combobox multiple: options don't say they are chosen	-p bisque-ui --test combobox_multiple
+combobox multiple: the input isn't described by the choice	-p bisque-ui --test combobox_multiple
+combobox multiple: the toggle isn't written	-p bisque-ui --test combobox_multiple
+combobox multiple: the toggle isn't reported	-p bisque-ui --test combobox_multiple
+combobox multiple: the highlight is left out of view after choosing	-p bisque-ui --test combobox_multiple
+combobox multiple: the heading stays above the view	-p bisque-ui --test combobox_multiple
+combobox multiple: a section is no group	-p bisque-ui --test combobox_multiple
+combobox multiple: a group's id changes while filtering	-p bisque-ui --test combobox_multiple
+combobox multiple: the group doesn't surround its options	-p bisque-ui --test combobox_multiple
+combobox multiple: headings have no room in the popup	-p bisque-ui --test combobox_multiple
+select: Up opens on the first option	-p bisque-ui --test select
+select: Home opens on the chosen option	-p bisque-ui --test select
+select: opening forgets the chosen option	-p bisque-core --lib
+select: the opening key also chooses	-p bisque-ui --test select
+select: a key that opens is also the list's	-p bisque-ui --test select
+select: Tab chooses nothing	-p bisque-ui --test select
+select: multiple selection closes	-p bisque-ui --test select
+select: choosing the chosen option leaves it open	-p bisque-ui --test select
+select: choosing again deselects	-p bisque-ui --test select
+select: Alt+Up ignored	-p bisque-ui --test select
+select: Escape clears instead of closing	-p bisque-ui --test select
+select: typing on the closed trigger does nothing	-p bisque-ui --test select
+select: a shortcut's text is typing	-p bisque-ui --test select
+select: Space inside a search opens	-p bisque-ui --test select
+select: typing replaces a multiple choice	-p bisque-ui --test select
+select: hovering doesn't move the current option	-p bisque-ui --test select
+select: a resting pointer steals the current option	-p bisque-ui --test select
+select: releasing a drag chooses nothing	-p bisque-ui --test select
+select: a drag let go outside stays open	-p bisque-ui --test select
+select: the opening click closes it again	-p bisque-ui --test select
+select: opens empty	-p bisque-ui --test select
+select: stays open when disabled	-p bisque-ui --test select
+select: comes back open after it was hidden	-p bisque-ui --test select
+select: Expand and Collapse ignored	-p bisque-ui --test select
+select: no value exposed	-p bisque-ui --test select
+select: no placeholder exposed	-p bisque-ui --test select
+select: the popup ignores the room there is	-p bisque-ui --test select
+select: the popup is as wide as its text	-p bisque-ui --test select
+select: in a toolbar its list is an item	-p bisque-ui --test select
+select: keys before the list has focus are lost	-p bisque-ui --test select
+select: the list never takes focus	-p bisque-ui --test select
+select: keys after a choice reach the closing list	-p bisque-ui --test select
+combobox: the wheel scrolls the highlighted option away	-p bisque-ui --test combobox
+scroll area: a hair of overflow scrolls	-p bisque-core --lib
+scroll area: the thumb has no least length	-p bisque-core --lib
+scroll area: a press on the thumb centres it	-p bisque-core --lib
+scroll area: a press on the track holds the thumb's start	-p bisque-core --lib
+scroll area: a drag forgets where the thumb is held	-p bisque-core --lib
+scroll area: a page is the whole view	-p bisque-core --lib
+scroll area: a sliver counts as hidden	-p bisque-core --lib
+scroll area: a hidden bar can be hovered	-p bisque-core --lib
+scroll area: bars leave at once	-p bisque-core --lib
+scroll area: scrolling never ends	-p bisque-core --lib
+scroll area: nothing wakes it to hide the bars	-p bisque-core --lib
+scroll area: the bars take no room	-p bisque-ui --test scroll_area
+scroll area: it collapses below the fold	-p bisque-ui --test scroll_area
+scroll area: a quick click on a bar is lost	-p bisque-ui --test scroll_area
+scroll area: a thumb is held for ever	-p bisque-ui --test scroll_area
+scroll area: keys work without focus	-p bisque-ui --test scroll_area
+scroll area: page keys aren't mirrored	-p bisque-ui --test scroll_area
+scroll area: the wheel does nothing over the bar	-p bisque-ui --test scroll_area
+scroll area: the wheel over the bar never goes on to the area around	-p bisque-ui --test scroll_area
+scroll area: a key doesn't stop the wheel	-p bisque-ui --test scroll_area
+scroll area: a screen reader's request scrolls another area too	-p bisque-ui --test scroll_area
+scroll area: a screen reader scrolls it under a modal dialog	-p bisque-ui --test scroll_area
+scroll area: a line is a page to a screen reader	-p bisque-ui --test scroll_area
+scroll area: right-to-left starts at the left	-p bisque-ui --test scroll_area
+scroll area: right-to-left it can't leave the right	-p bisque-ui --test scroll_area
+scroll area: a mouse press doesn't focus it	-p bisque-ui --test scroll_area
+scroll area: a focused control stays out of view	-p bisque-ui --test reveal
+scroll area: a focused control is pulled back every frame	-p bisque-ui --test scroll_area
+scroll area: focus outside scrolls it	-p bisque-ui --test scroll_area
+scroll area: the app's scrolling counts as the user's	-p bisque-ui --test scroll_area
+scroll area: two bars overlap in the corner	-p bisque-ui --test scroll_area
+scroll area: it offers a click	-p bisque-ui --test scroll_area
+scroll area: items offer no scrolling into view	-p bisque-ui --test scroll_area
+scroll area: it offers to scroll past the end	-p bisque-ui --test scroll_area
+scroll area: a key at an end is taken from the app	-p bisque-ui --test scroll_area
+scroll area: several keys in one frame each start over	-p bisque-ui --test scroll_area
+scroll area: a click on a bar takes focus away	-p bisque-ui --test scroll_area
+scroll area: a click on a bar takes focus from what is drawn after it	-p bisque-ui --test scroll_area
+slow frame: combobox: a key counts once a frame	-p bisque-ui --test stress
+slow frame: a press is counted once a frame	-p bisque-ui --test stress
+slow frame: checkbox: two clicks in one frame are one	-p bisque-ui --test stress
+slow frame: toggle: two clicks in one frame are one	-p bisque-ui --test stress
+slow frame: disclosure: two clicks in one frame are one	-p bisque-ui --test stress
+slow frame: disclosure: a panel that must stay open closes	-p bisque-ui --test disclosure
+tree: closed nodes show their children	-p bisque-core --lib
+tree: opening a node isn't noticed	-p bisque-core --lib
+tree: new nodes aren't noticed	-p bisque-core --lib
+tree: closing around the current node loses it	-p bisque-core --lib
+tree: a hidden selection enters on the outermost node	-p bisque-core --lib
+tree: entering ignores a selection that doesn't show	-p bisque-core --lib
+tree: Right enters a disabled child	-p bisque-core --lib
+tree: Left goes to a disabled parent	-p bisque-core --lib
+tree: a disabled node opens	-p bisque-core --lib
+tree: * opens the whole subtree	-p bisque-core --lib
+tree: * at the top opens everything	-p bisque-core --lib
+tree: a key with nothing to do is used	-p bisque-core --lib
+tree: deselecting one of all drops the closed ones	-p bisque-core --lib
+tree: moving spells out select all	-p bisque-core --lib
+tree: a press opens although there is an action	-p bisque-core --lib
+tree: a press opens although it selects	-p bisque-core --lib
+tree: every node is the first of its set	-p bisque-core --lib
+tree: a subtree ends too early	-p bisque-core --lib
+tree: a node that isn't open yet can't have a place for children	-p bisque-core --lib
+tree: a click on the toggle's end selects as well	-p bisque-ui --test tree
+tree: two clicks on a toggle in one frame open it	-p bisque-ui --test tree
+tree: RTL: Right still opens	-p bisque-ui --test tree
+tree: a held Space toggles on	-p bisque-ui --test tree
+tree: Alt combinations are taken	-p bisque-ui --test tree
+tree: * is typed instead	-p bisque-ui --test tree
+tree: AT can't collapse	-p bisque-ui --test tree
+tree: AT collapse opens a closed node	-p bisque-ui --test tree
+tree: AT focus ignored	-p bisque-ui --test tree
+tree: AT clicks leave focus where it was	-p bisque-ui --test tree
+tree: levels count from one	-p bisque-ui --test tree
+tree: end nodes say they are collapsed	-p bisque-ui --test tree
+tree: selected not exposed	-p bisque-ui --test tree
+tree: a group has no size	-p bisque-ui --test tree
+tree: a group is as large as its first node	-p bisque-ui --test tree
+tree: a parent out of view doesn't answer	-p bisque-ui --test tree
+tree: a scrolling finger opens	-p bisque-ui --test tree
+tree: a scrolling finger selects	-p bisque-ui --test tree
+tree: the current node leaves the tree out of view	-p bisque-ui --test tree
+tree: no scrolling to the current node	-p bisque-ui --test tree
+tree: active descendant without focus	-p bisque-ui --test tree
+tree: the toggle is in the accessibility tree	-p bisque-ui --test tree
+tree: used keys reach the app	-p bisque-ui --test tree
+tree: test kit: opening the current node is not said	-p bisque-ui --test tree
+tree: test kit: the level is not said	-p bisque-ui --test tree
+tree: disclosure: heading levels count from one	-p bisque-ui --test disclosure
+grid: Right goes past the last column	-p bisque-core --lib
+grid: Right wraps to the first column	-p bisque-core --lib
+grid: Home goes to the last column	-p bisque-core --lib
+grid: Ctrl+Home stays in the row	-p bisque-core --lib
+grid: Ctrl+End goes to the first row	-p bisque-core --lib
+grid: Up from the first row stays	-p bisque-core --lib
+grid: Up always goes to the header	-p bisque-core --lib
+grid: a header without sorting can be entered	-p bisque-core --lib
+grid: Shift+Up leaves the range for the header	-p bisque-core --lib
+grid: Space in the header selects the row below	-p bisque-core --lib
+grid: a header that doesn't sort sorts	-p bisque-core --lib
+grid: the column isn't clamped when columns go	-p bisque-core --lib
+grid: no columns: a cell stays current	-p bisque-core --lib
+grid: no rows: nothing is current	-p bisque-core --lib
+grid: the header goes: it stays current	-p bisque-core --lib
+grid: typing in the header stays there	-p bisque-core --lib
+grid: typing without columns picks a row	-p bisque-ui --test grid
+grid: focus always enters on a row	-p bisque-core --lib
+grid: a second press doesn't turn the sort around	-p bisque-core --lib
+grid: no active descendant	-p bisque-ui --test grid
+grid: the header isn't counted as a row	-p bisque-ui --test grid
+grid: not announced as multiselectable	-p bisque-ui --test grid
+grid: cells count from one	-p bisque-ui --test grid
+grid: the sort direction is swapped	-p bisque-ui --test grid
+grid: a sort is not announced	-p bisque-ui --test grid
+grid: the row is never described	-p bisque-ui --test grid
+grid: the row is described twice	-p bisque-ui --test grid
+grid: the column is described on every move	-p bisque-ui --test grid
+grid: the column is never described	-p bisque-ui --test grid
+grid: an edited cell has no name	-p bisque-ui --test grid
+grid: Right and Left don't swap in RTL	-p bisque-ui --test grid
+grid: columns aren't mirrored in RTL	-p bisque-ui --test grid
+grid: RTL starts at the wrong end	-p bisque-ui --test grid
+grid: Alt+arrows are taken	-p bisque-ui --test grid
+grid: F2 is swallowed where there is nothing to enter	-p bisque-ui --test grid
+grid: holding a key selects again and again	-p bisque-ui --test grid
+grid: holding Enter goes into the cell	-p bisque-ui --test grid
+grid: used keys reach the app	-p bisque-ui --test grid
+grid: keys after Enter in one frame move the grid	-p bisque-ui --test grid
+grid: Escape doesn't leave a cell	-p bisque-ui --test grid
+grid: F2 doesn't leave a cell	-p bisque-ui --test grid
+grid: Escape keeps an edit	-p bisque-ui --test grid
+grid: leaving loses an edit	-p bisque-ui --test grid
+grid: a control that goes away takes the focus along	-p bisque-ui --test grid
+grid: a disabled cell can be edited	-p bisque-ui --test grid
+grid: a click on a control selects its row	-p bisque-ui --test grid
+press: a part that only takes drags is not seen	-p bisque-ui --test grid
+grid: a field isn't one of the cell's controls	-p bisque-ui --test grid
+grid: an out-of-view current row leaves the tree	-p bisque-ui --test grid
+grid: every row is laid out	-p bisque-ui --test grid
+grid: the keyboard doesn't scroll down	-p bisque-ui --test grid
+grid: the keyboard doesn't scroll sideways	-p bisque-ui --test grid
+grid: the header doesn't scroll sideways	-p bisque-ui --test grid
+grid: into view: the far edge is ignored	-p bisque-ui --test grid
+grid: a column's width is ignored	-p bisque-ui --test grid
+grid: a scrolling finger presses	-p bisque-ui --test grid
+grid: two clicks on a header count once	-p bisque-ui --test grid
+grid: a reader's focus on a cell is ignored	-p bisque-ui --test grid
+grid: a reader's focus on a header is ignored	-p bisque-ui --test grid
+grid: a reader's click leaves focus where it was	-p bisque-ui --test grid
+grid: in a toolbar every grid is a Tab stop	-p bisque-ui --test grid
+grid: controls are Tab stops before the cell is entered	-p bisque-ui --test grid
+grid: only the first control of an entered cell is a Tab stop	-p bisque-ui --test grid
+grid: test kit: the sort direction is not said	-p bisque-ui --test grid
+tags: no selection: Space is still taken	-p bisque-core --lib
+tags: Delete works when tags can't be removed	-p bisque-core --lib
+tags: Delete on a selected tag removes only that one	-p bisque-core --lib
+tags: Delete always removes the selected ones	-p bisque-core --lib
+tags: a second Delete in a frame removes the same tag	-p bisque-core --lib
+tags: the button removes when tags can't be removed or twice	-p bisque-core --lib
+tags: after a removal the previous tag comes first	-p bisque-core --lib
+tags: after the last tag none is current	-p bisque-ui --test combobox_chips
+tags: a press without selection doesn't move	-p bisque-core --lib
+tags: arrows stop at the ends	-p bisque-ui --test tag_group
+tags: an empty group is a grid	-p bisque-ui --test tag_group
+tags: an empty group is a Tab stop	-p bisque-ui --test tag_group
+tags: the group loses focus with its last tag	-p bisque-ui --test combobox_chips
+tags: chips are a Tab stop	-p bisque-ui --test combobox_chips
+tags: a removed button takes the focus along	-p bisque-ui --test tag_group
+tags: no description	-p bisque-ui --test tag_group
+tags: multiple selection isn't said	-p bisque-ui --test tag_group
+tags: no number of rows	-p bisque-ui --test tag_group
+tags: chips are entered at the first	-p bisque-ui --test combobox_chips
+tags: every tag's button is a Tab stop	-p bisque-ui --test tag_group
+tags: no button is a Tab stop	-p bisque-ui --test tag_group
+tags: a chip's button is a Tab stop	-p bisque-ui --test combobox_chips
+tags: the button is a Tab stop when focus is elsewhere	-p bisque-ui --test tag_group
+tags: tags don't wrap	-p bisque-ui --test tag_group
+tags: lines overlap when tags differ in height	-p bisque-ui --test tag_group
+tags: right to left starts on the left	-p bisque-ui --test tag_group
+tags: a frame with tags in the wrong place is shown	-p bisque-ui --test tag_group
+tags: a finger that scrolls presses	-p bisque-ui --test tag_group
+tags: a reader's click leaves focus where it was	-p bisque-ui --test tag_group
+tags: a reader's Focus does nothing	-p bisque-ui --test tag_group
+tags: removing by button doesn't tell the app	-p bisque-ui --test combobox_chips
+tags: a removed chip's button keeps the focus	-p bisque-ui --test combobox_chips
+tags: the last chip leaves focus nowhere	-p bisque-ui --test combobox_chips
+tags: in a toolbar the group is no item	-p bisque-ui --test tag_group
+tags: Alt combinations are taken	-p bisque-ui --test tag_group
+tags: Space on a button is the tag's	-p bisque-ui --test tag_group
+tags: Down on a chip doesn't open	-p bisque-ui --test combobox_chips
+tags: Enter on a chip does nothing	-p bisque-ui --test combobox_chips
+tags: right to left: arrows aren't mirrored	-p bisque-ui --test combobox_chips
+tags: Ctrl+Backspace removes	-p bisque-ui --test tag_group
+tags: Backspace doesn't remove	-p bisque-ui --test combobox_chips
+tags: the arrow past the last chip stays	-p bisque-ui --test combobox_chips
+tags: holding Enter goes on	-p bisque-ui --test tag_group
+tags: holding Delete removes one	-p bisque-ui --test tag_group
+tags: typing on a chip stays there	-p bisque-ui --test combobox_chips
+tags: a click on the button presses the tag	-p bisque-ui --test tag_group
+tags: tags without use look hovered	-p bisque-ui --test tag_group
+tags: tags without use look pressed	-p bisque-ui --test tag_group
+tags: every tag has the ring	-p bisque-ui --test tag_group
+tags: a tag's description isn't joined	-p bisque-ui --test tag_group
+tags: no hint to remove	-p bisque-ui --test combobox_chips
+tags: tags without use offer Click	-p bisque-ui --test tag_group
+tags: selected isn't said	-p bisque-ui --test tag_group
+tags: a disabled tag isn't said	-p bisque-ui --test tag_group
+tags: a press on the chips takes the focus away	-p bisque-ui --test combobox_chips
+tags: leaving the chips goes nowhere	-p bisque-ui --test combobox_chips
+tags: a press through a popup is the chips'	-p bisque-ui --test combobox_chips
+tags: a press on the chips closes the list	-p bisque-ui --test combobox_chips
+tags: a disabled combobox has live chips	-p bisque-ui --test combobox_chips
+tags: an arrow on a chip doesn't open the list	-p bisque-ui --test combobox_chips
+tags: Left goes to the chips from anywhere	-p bisque-ui --test combobox_chips
+tags: right to left: Left goes to the chips	-p bisque-ui --test combobox_chips
+tags: Backspace in text removes a chip	-p bisque-ui --test combobox_chips
+tags: Backspace takes the first chip	-p bisque-ui --test combobox_chips
+tags: a removed chip has the wrong reason	-p bisque-ui --test combobox_chips
+heights: a grid shrinks to what is left of the window	-p bisque-gallery --test gallery
+heights: a list box shrinks to what is left of the window	-p bisque-gallery --test gallery
+heights: a tree shrinks to what is left of the window	-p bisque-gallery --test gallery
+look: a default heading stands at the start of its row	-p bisque-ui --test listbox
+look: a combobox's heading stands in the middle of its row	-p bisque-gallery --test gallery
+look: a border on focus moves what comes after	-p bisque-gallery --test gallery
+look: the cards' spacing comes through in lists	-p bisque-gallery --test gallery
+layout: options lose the app's spacing	-p bisque-ui --test layout
+layout: nodes lose the app's spacing	-p bisque-ui --test layout
+layout: cells lose the app's spacing	-p bisque-ui --test layout
+layout: menu items lose the app's spacing	-p bisque-ui --test layout
+layout: list rows follow the line they are in	-p bisque-ui --test layout
+layout: a grid's header stands beside its rows in a line	-p bisque-ui --test layout
+layout: a grid forgets the room of its scroll bar	-p bisque-ui --test layout
+layout: chips stand beside the input in a line	-p bisque-ui --test layout
+layout: an input sticks out of a narrow place	-p bisque-ui --test layout
+layout: the trigger is at the right in right-to-left	-p bisque-ui --test layout
+layout: the text starts at the left in right-to-left	-p bisque-ui --test layout
+bench: a tall option grows over the next one	-p bisque-ui --test bench
+bench: a tall node grows over the next one	-p bisque-ui --test bench
+bench: text in a row isn't cut off	-p bisque-ui --test bench
+bench: wide content shows beside its scroll area	-p bisque-ui --test bench
+bench: focus isn't brought into view	-p bisque-ui --test bench
+bench: focus is brought into view only once	-p bisque-ui --test reveal
+bench: focus in a popup scrolls the page	-p bisque-ui --test reveal
+bench: a click scrolls the page	-p bisque-ui --test reveal
+bench: a list's current row stays below the fold	-p bisque-ui --test bench
+bench: a tree's current row stays below the fold	-p bisque-ui --test bench
+bench: a grid's current cell stays below the fold	-p bisque-ui --test bench
+bench: a menu keeps the width of its old text	-p bisque-ui --test bench
+bench: a menu is wider than the window	-p bisque-ui --test bench
+bench: options show past the popup's edge	-p bisque-ui --test bench
+bench: a field is lower than its text	-p bisque-ui --test bench
+ledger: a popup hangs on without its trigger	-p bisque-ui --test reveal
+ledger: a dialog closes when its trigger is scrolled away	-p bisque-ui --test reveal
+ledger: closing pulls the page back to the trigger	-p bisque-ui --test reveal
+ledger: a tooltip hangs on without its trigger	-p bisque-ui --test reveal
+ledger: a combobox's list hangs on without its field	-p bisque-ui --test combobox_ported
+ledger: typing leaves the list scrolled down	-p bisque-ui --test combobox_ported
+ledger: typing leaves a field out of view	-p bisque-ui --test combobox_ported
+ledger: accents hide an option	-p bisque-core --lib
+ledger: accents written as marks of their own hide an option	-p bisque-core --lib
+ledger: plain text must match in case	-p bisque-core --lib
+states: read-only: an option can be chosen	-p bisque-core --test fuzz
+states: read-only: the arrows complete the text	-p bisque-ui --test combobox_states
+states: read-only: the text can be edited	-p bisque-ui --test combobox_states
+states: read-only: Backspace removes a chip	-p bisque-ui --test combobox_states
+states: read-only: the arrow goes to the chips	-p bisque-ui --test combobox_states
+states: read-only: a chip's button works	-p bisque-ui --test combobox_states
+states: read-only: completion is still promised	-p bisque-ui --test combobox_states
+states: clear: read-only is cleared	-p bisque-ui --test combobox_states
+states: clear: the text stays	-p bisque-core --test fuzz
+states: clear: the list stays filtered	-p bisque-core --test fuzz
+states: clear: the choices stay	-p bisque-ui --test combobox_states
+states: clear: the text moves when the button comes	-p bisque-ui --test combobox_states
+states: clear: shown with nothing to clear	-p bisque-ui --test combobox_states
+states: open on click: a second click closes it	-p bisque-ui --test combobox_states
+states: open on click: without being asked	-p bisque-ui --test combobox_states
+states: loading: no results is said	-p bisque-ui --test combobox_states
+states: loading: a count that isn't final is said	-p bisque-core --test fuzz
+states: loading: free text shows nothing	-p bisque-ui --test combobox_states
+states: states: required isn't said	-p bisque-ui --test combobox_states
+states: states: invalid isn't said	-p bisque-ui --test combobox_states
+select search: the search is kept for the next time	-p bisque-ui --test select_search
+select search: choosing one of several keeps the search	-p bisque-ui --test select_search
+select search: the chosen option isn't brought back into view	-p bisque-ui --test select_search
+select search: the current option stays when the text changes	-p bisque-ui --test select_search
+select search: deleting the search goes to the first option	-p bisque-ui --test select_search
+select search: the number of matches isn't said	-p bisque-ui --test select_search
+select search: select all forgets hidden options	-p bisque-ui --test select_search
+select search: a finger brings up the keyboard	-p bisque-ui --test select_search
+select search: a tapped option brings up the keyboard	-p bisque-ui --test select_search
+select search: keys after a choice in the same frame are lost	-p bisque-ui --test select_search
+select search: the input method's keys move the caret	-p bisque-ui --test select_search
+select search: the field moves with a list above the trigger	-p bisque-ui --test select_search
+select search: the popup is higher than the window	-p bisque-ui --test select_search
+select search: the trigger controls the list, not the dialog	-p bisque-ui --test select_search
+select search: the trigger says it opens a list	-p bisque-ui --test select_search
+select search: the field doesn't say its list	-p bisque-ui --test select_search
+select search: sections without a match stay	-p bisque-core --lib
+select search: the last answer is kept for other options	-p bisque-core --lib
+select search: the margin at the window's edge isn't counted	-p bisque-ui --test select
+select search: a list that grew springs back	-p bisque-ui --test grow
+combobox app: custom text keeps the old choice	-p bisque-ui --test combobox_results
+combobox app: the choice's own text counts as custom	-p bisque-ui --test combobox_results
+combobox app: Enter with custom text is taken	-p bisque-ui --test combobox_results
+combobox app: the machine doesn't hear Enter with custom text	-p bisque-ui --test combobox_results
+combobox app: results are filtered again	-p bisque-ui --test autocomplete
+combobox app: the filter of whole items is ignored	-p bisque-ui --test combobox_results
+combobox app: a finished search still has a query	-p bisque-core --lib
+combobox app: names of chosen options are forgotten	-p bisque-ui --test combobox_results
+combobox app: dropped options are remembered	-p bisque-core --lib
+combobox app: a newer name is not taken	-p bisque-ui --test combobox_results
+combobox app: the older name wins	-p bisque-ui --test combobox_results
+combobox app: a name that arrives late is not shown	-p bisque-ui --test combobox_results
+combobox app: a new name overwrites the typing	-p bisque-ui --test combobox_results
+combobox app: chips of known items come a frame late	-p bisque-ui --test combobox_results
+combobox app: old results are highlighted while new ones load	-p bisque-ui --test combobox_results
+combobox app: loading takes the user's highlight	-p bisque-ui --test combobox_results
+combobox app: the automatic highlight stays on the old first result	-p bisque-ui --test autocomplete
+combobox app: the user's highlight jumps to the first result	-p bisque-core --test fuzz
+combobox app: a highlight that moved is not scrolled to	-p bisque-ui --test combobox_results
+combobox app: hovering scrolls	-p bisque-ui --test combobox_results
+combobox app: the highlight does not wait for results	-p bisque-ui --test combobox_results
+combobox app: typing does not end the wait	-p bisque-ui --test combobox_results
+combobox app: the app's text is ignored	-p bisque-ui --test combobox_results
+combobox app: the app's empty text hides the choice	-p bisque-ui --test combobox_results
+combobox app: the app does not get the text	-p bisque-ui --test combobox_results
+combobox app: a press on the text keeps the highlight	-p bisque-ui --test autocomplete
+combobox app: the look is not told the side	-p bisque-ui --test combobox_results
+combobox app: the side stays after closing	-p bisque-ui --test combobox_results
+combobox app: the look is not told there is nothing	-p bisque-ui --test combobox_results
+combobox app: a mouse opens on release	-p bisque-ui --test combobox
+combobox app: a finger opens at once	-p bisque-ui --test combobox_results
+combobox app: a drag does not highlight	-p bisque-ui --test combobox_results
+combobox app: a drag chooses nothing	-p bisque-ui --test combobox_results
+combobox app: a drag away leaves the list open	-p bisque-ui --test combobox_results
+combobox app: a shaky click closes the list	-p bisque-ui --test combobox_results
+combobox app: a click on the button leaves the focus nowhere	-p bisque-ui --test combobox
+combobox app: typing is not completed	-p bisque-ui --test autocomplete
+combobox app: deleting completes	-p bisque-ui --test autocomplete
+combobox app: text is completed in its middle	-p bisque-ui --test autocomplete
+combobox app: the completion is not selected	-p bisque-ui --test autocomplete
+combobox app: the last letter of a completion is lost	-p bisque-ui --test autocomplete
+combobox app: a composition is never completed	-p bisque-ui --test autocomplete
+combobox app: a completion stays when another option is hovered	-p bisque-ui --test autocomplete
+combobox app: hovering drops what the arrow keys brought	-p bisque-core --lib
+combobox app: completing minds the accents	-p bisque-ui --test autocomplete
+combobox app: a completion stays without its suggestion	-p bisque-ui --test autocomplete
+select states: left goes on	-p bisque-ui --test select_states
+select states: right does nothing without a choice	-p bisque-ui --test select_states
+select states: the arrows are taken from a toolbar	-p bisque-ui --test select
+select states: the end of the list counts as a change	-p bisque-ui --test select_states
+select states: a search goes on after leaving	-p bisque-ui --test select_states
+select states: read-only types a choice	-p bisque-ui --test select_states
+select states: read-only: Tab chooses	-p bisque-ui --test select_states
+select states: read-only is cleared by key	-p bisque-ui --test select_states
+select states: read-only is cleared by the button	-p bisque-ui --test select_states
+select states: a disabled one is cleared	-p bisque-ui --test select_states
+select states: the list may change a read-only choice	-p bisque-ui --test select_states
+select states: read-only shows another choice for a frame	-p bisque-ui --test select_states
+select states: read-only: a press chooses	-p bisque-ui --test select_states
+select states: Delete is taken without a clear button	-p bisque-ui --test select_states
+select states: Delete is taken with nothing to clear	-p bisque-ui --test select_states
+select states: clearing by key is not told	-p bisque-ui --test select_states
+select states: a mouse on the clear button opens the list	-p bisque-ui --test select_states
+select states: clearing drops the focus	-p bisque-ui --test select_states
+select states: the clear button stays with nothing to clear	-p bisque-ui --test select_states
+select states: loading does not open	-p bisque-ui --test select_states
+select states: an empty answer closes it	-p bisque-ui --test select_states
+select states: loading says there are no results	-p bisque-ui --test select_states
+select states: loading is not announced	-p bisque-ui --test select_states
+select states: how many arrived is not said	-p bisque-ui --test select_states
+select states: the list is not busy	-p bisque-ui --test select_states
+select states: it filters the answer of the app	-p bisque-ui --test select_states
+select states: Enter takes an old answer	-p bisque-ui --test select_states
+select states: Enter chooses while loading	-p bisque-ui --test select_states
+select states: Tab chooses while loading	-p bisque-ui --test select_states
+select states: a new answer keeps the old current option	-p bisque-ui --test select_states
+select states: after a choice it jumps to the first	-p bisque-ui --test select_states
+select states: the option chosen is not brought back into view	-p bisque-ui --test select_states
+select states: known items are not asked	-p bisque-ui --test select_states
+select states: the app can not open it	-p bisque-ui --test select_states
+select states: the app can not close it	-p bisque-ui --test select_states
+select states: opened by the app it has no focus	-p bisque-ui --test select_states
+select states: the app is not told that it closed	-p bisque-ui --test select_states
+select states: above is told as below	-p bisque-ui --test select_states
+select states: the side stays after closing	-p bisque-ui --test select_states
+select states: it opens with the option at the edge	-p bisque-ui --test select_states
+select states: a combobox opens with the option at the edge	-p bisque-ui --test combobox_results
+select states: required is not exposed	-p bisque-ui --test select_states
+select states: invalid is not exposed	-p bisque-ui --test select_states
+select states: read-only is not exposed on the list	-p bisque-ui --test select_states
+menu changes: the first item takes over instead of the neighbour	-p bisque-core --lib
+menu changes: the one before is not tried	-p bisque-core --lib
+menu changes: a disabled item takes over	-p bisque-core --lib
+menu changes: focus is lost when the current item goes	-p bisque-ui --test menu_changes
+menu changes: an item that had the focus for one frame is not known	-p bisque-ui --test menu_changes
+menu changes: focus that went elsewhere is pulled back	-p bisque-ui --test menu_changes
+menu changes: an emptied menu leaves the focus nowhere	-p bisque-ui --test menu_changes
+menu changes: what comes after it was emptied gets no focus	-p bisque-ui --test menu_changes
+menu changes: opened while loading it forgets to focus what arrives	-p bisque-ui --test menu_changes
+menu changes: a long menu runs out of the window	-p bisque-ui --test menu_changes
+menu changes: a long menu covers its button	-p bisque-ui --test menu_changes
+menu changes: a menu that grows is cut for a frame, which closes its submenu	-p bisque-ui --test menu_changes
+menu changes: controls of a popup shown from a menu are its items	-p bisque-ui --test menu_changes
+menu changes: an arrow right after the current item moved leaves the menu	-p bisque-ui --test menu_changes
+menu changes: an arrow right after another item took over leaves the menu	-p bisque-ui --test menu_changes
+menu cases: the app can't open it	-p bisque-ui --test menu_cases
+menu cases: opened by the app it has no focus	-p bisque-ui --test menu_cases
+menu cases: the app isn't told that it closed	-p bisque-ui --test menu_cases
+menu cases: an impatient click closes what hovering opened	-p bisque-ui --test menu_cases
+menu cases: a patient click keeps it open too	-p bisque-ui --test menu_cases
+menu cases: leaving closes one that was clicked	-p bisque-ui --test menu_cases
+menu cases: leaving closes one opened by key or by the app	-p bisque-ui --test menu_cases
+menu cases: leaving closes one in use by the keys	-p bisque-ui --test menu_cases
+menu cases: the button takes the focus when the pointer left	-p bisque-ui --test menu_cases
+menu cases: what had the focus does not get it back when the pointer left	-p bisque-ui --test menu_cases
+menu cases: a finger opens it by resting	-p bisque-ui --test menu_cases
+menu cases: it stays open when the window loses focus	-p bisque-ui --test menu_cases
+menu cases: both of two context menus open	-p bisque-ui --test menu_cases
+menu cases: a long press inside a context menu's area does nothing	-p bisque-ui --test menu_cases
+menu cases: a context menu opened by the app has no focus	-p bisque-ui --test menu_cases
+menu cases: a vertical menubar says it is horizontal	-p bisque-ui --test menu_cases
+menu cases: the menus of a vertical menubar open below	-p bisque-ui --test menu_cases
+menu cases: they open on the same side in right-to-left layouts	-p bisque-ui --test menu_cases
+menu cases: Down opens a menu of a vertical menubar	-p bisque-ui --test menu_cases
+menu cases: Left goes to another menu in a vertical menubar	-p bisque-ui --test menu_cases
+menu cases: Right goes to another menu in a vertical menubar	-p bisque-ui --test menu_cases
+menu cases: a disabled menubar opens	-p bisque-ui --test menu_cases
+menu cases: a press on a disabled item ends the keys	-p bisque-ui --test menu_cases
+menu cases: a second finger does not end a long press	-p bisque-ui --test menu_cases
+menu cases: a submenu keeps a hovered menu open when the pointer left	-p bisque-ui --test menu_cases
+menu search: the query is kept when it closes	-p bisque-ui --test menu_search
+menu search: typing makes nothing current	-p bisque-ui --test menu_search
+menu search: clearing the query makes the first item current	-p bisque-ui --test menu_search
+menu search: a space counts as another query	-p bisque-ui --test menu_search
+menu search: keys with Shift are taken	-p bisque-ui --test menu_search
+menu search: Home and End leave the text	-p bisque-ui --test menu_search
+menu search: Right opens a submenu from the middle of the text	-p bisque-ui --test menu_search
+menu search: Left closes a submenu from the middle of the text	-p bisque-ui --test menu_search
+menu search: the keys across aren't mirrored	-p bisque-ui --test menu_search
+menu search: Enter while composing chooses	-p bisque-ui --test menu_search
+menu search: the arrows stop on a disabled item	-p bisque-ui --test menu_search
+menu search: an item stays current when the pointer left it	-p bisque-ui --test menu_search
+menu search: leaving an item typing had made current keeps it	-p bisque-ui --test menu_search
+menu search: a click on a submenu's item loses the submenu	-p bisque-ui --test menu_search
+menu search: a submenu opened by hovering takes the focus	-p bisque-ui --test menu_search
+menu search: Shift+Tab passes the button	-p bisque-ui --test menu_search
+menu search: Enter closes a menu the pointer opened	-p bisque-ui --test menu_search
+menu search: typing on the button is lost	-p bisque-ui --test menu_search
+menu search: a frame around it scrolls too	-p bisque-ui --test menu_search
+menu search: the current item isn't brought into view	-p bisque-ui --test menu_search
+menu search: Right acts for an item that isn't current any more	-p bisque-ui --test menu_search
+menu search: Right in the text also goes to the next menu of the bar	-p bisque-ui --test menu_search
+grid cases: a column ignores its least width	-p bisque-core --lib
+grid cases: a column ignores its most width	-p bisque-core --lib
+grid cases: the most width wins over the least	-p bisque-core --lib
+grid cases: a given width keeps to no limits	-p bisque-core --lib
+grid cases: columns at their least are settled when others are off by more	-p bisque-core --lib
+grid cases: columns at their most are settled when others are off by more	-p bisque-core --lib
+grid cases: a small given width is widened	-p bisque-ui --test grid_cases
+grid cases: a most width below 80 is ignored	-p bisque-ui --test grid_cases
+grid cases: columns have no least width	-p bisque-ui --test grid_cases
+grid cases: how many rows are selected is not said for a range	-p bisque-ui --test grid_cases
+grid cases: how many rows are selected is not said going back to one	-p bisque-ui --test grid_cases
+grid cases: clearing from another row is not said	-p bisque-ui --test grid_cases
+grid cases: how many rows are selected is said for the current row alone	-p bisque-ui --test grid_cases
+grid cases: disabled rows hide that all are selected	-p bisque-ui --test grid_cases
+grid cases: one row is said as rows	-p bisque-ui --test grid_cases
+grid cases: several is one	-p bisque-ui --test grid_cases
+number cases: a refused character moves the caret	-p bisque-ui --test number_cases
+number cases: the buttons ignore what is typed	-p bisque-ui --test number_cases
+number cases: letting go of a button loses the focus	-p bisque-ui --test number_cases
+number cases: a finger that scrolls steps	-p bisque-ui --test number_cases
+number cases: a tap does not step	-p bisque-ui --test number_cases
+number cases: lifting a finger that held steps once more	-p bisque-ui --test numberfield
+number cases: a hold goes on after the field was disabled	-p bisque-ui --test number_cases
+number cases: leaving an untouched field changes a finer value	-p bisque-ui --test number_cases
+number cases: percents are shown with the decimals of the value	-p bisque-ui --test number_cases
+number cases: any number is snapped	-p bisque-core --lib
+number cases: what is typed is not rounded to the decimals	-p bisque-core --lib
+number cases: any number leaves the range	-p bisque-core --lib
+number cases: stepping any number leaves noise	-p bisque-core --lib
+number cases: a percent is shown as a fraction	-p bisque-core --lib
+number cases: Persian digits are refused	-p bisque-core --lib
+number cases: Han digits are refused	-p bisque-core --lib
+number cases: marks of direction are refused	-p bisque-core --lib
+number cases: the Arabic decimal point groups	-p bisque-core --lib
+number cases: of two separators the locale decides	-p bisque-core --lib
+number cases: another locale's separators need no thousands	-p bisque-core --lib
+number cases: digits are grouped after the decimal point	-p bisque-core --lib
+number cases: a percent sign before the number is refused	-p bisque-core --lib
+number cases: a percent needs its sign	-p bisque-core --lib
+number cases: a zero before a dot is thousands	-p bisque-core --lib
+number cases: four digits before a dot are thousands	-p bisque-core --lib
+tooltip: the group stays open without its trigger	-p bisque-ui --test tooltip_cases
+tooltip: any trigger that goes cools the group	-p bisque-ui --test tooltip
+tooltip: nested triggers all count	-p bisque-ui --test tooltip_cases
+tooltip: a disabled nested one still hides its parent's	-p bisque-ui --test tooltip_cases
+tooltip: a trigger counts as nested in a neighbour	-p bisque-ui --test tooltip_cases
+tooltip: the inner of two is held back too	-p bisque-ui --test tooltip_cases
+tooltip: a disabled trigger always says why	-p bisque-ui --test tooltip
+tooltip: a disabled trigger never says why	-p bisque-ui --test tooltip_cases
+tooltip: the reason is described only while shown	-p bisque-ui --test tooltip_cases
+tooltip: an enabled trigger is described at all times	-p bisque-ui --test tooltip_cases
+tooltip: a key after a click opens it	-p bisque-ui --test tooltip_cases
+tooltip: once clicked, focus never opens it again	-p bisque-ui --test tooltip_cases
+popover: a trap turned on while open is ignored	-p bisque-ui --test popover_cases
+popover: the focus may still leave once it is modal	-p bisque-ui --test popover_cases
+popover: the stack keeps its first settings	-p bisque-ui --test popover_cases
+overlay: Escape gives the focus back to one that took none	-p bisque-ui --test hover_card
+hover card: Tab passes it	-p bisque-ui --test hover_card
+hover card: Shift+Tab goes into it	-p bisque-ui --test hover_card
+hover card: Tab out of it goes back to where the focus was before	-p bisque-ui --test hover_card
+hover card: Tab at the end of a card passes the card in it	-p bisque-ui --test hover_card
+hover card: a trigger that was gone keeps it	-p bisque-ui --test hover_card
+hover card: two are open	-p bisque-ui --test hover_card
+hover card: the next one waits its delay	-p bisque-ui --test hover_card
+hover card: a trigger on the way takes over	-p bisque-ui --test hover_card
+hover card: a click opens it by focus	-p bisque-ui --test hover_card
+hover card: a key after a click opens it	-p bisque-ui --test hover_card
+hover card: focus back from it opens it again	-p bisque-ui --test hover_card
+hover card: from the card once, focus never opens it	-p bisque-ui --test hover_card
+hover card: focus opens it at once	-p bisque-ui --test hover_card
+hover card: leaving the trigger with the focus keeps it	-p bisque-ui --test hover_card
+hover card: it closes over the focus	-p bisque-ui --test hover_card
+hover card: a card in it does not keep it	-p bisque-ui --test hover_card
+hover card: a drag out of it closes it	-p bisque-ui --test hover_card
+hover card: any held button keeps it	-p bisque-ui --test hover_card
+hover card: Escape is forgotten while the pointer rests	-p bisque-ui --test hover_card
+hover card: it gives the focus to its trigger	-p bisque-ui --test hover_card
+hover card: it keeps the focus to itself	-p bisque-ui --test hover_card
+hover card: leaving with the focus dismisses it like a popover	-p bisque-ui --test hover_card
+hover card: disabled is ignored	-p bisque-ui --test hover_card
+hover card: its trigger does not control it	-p bisque-ui --test hover_card
+dialog: Tab moves the focus while an input method composes	-p bisque-ui --test dialog_cases
+dialog: a composition that never ended keeps the keys	-p bisque-ui --test dialog_cases
+dialog: closing it takes the focus from where the user went	-p bisque-ui --test dialog_cases
+dialog: its code gone, it takes the focus from where the user went	-p bisque-ui --test dialog_cases
+dialog: the chosen place is ignored when nothing had the focus	-p bisque-ui --test dialog_cases
+dialog: its trap takes the focus from a popover opened in it	-p bisque-ui --test dialog_cases
+dialog: one that is not modal goes to its trigger	-p bisque-ui --test dialog_cases
+popover: a modal one goes to the middle of the window	-p bisque-ui --test popover_cases
+dialog: the trigger names it although it has a title	-p bisque-ui --test dialog
+dialog: its description stays after it is gone	-p bisque-ui --test dialog
+toast: updating one does not start its time again	-p bisque-ui --test toast_cases
+toast: a new limit starts no timers	-p bisque-ui --test toast_cases
+toast: an update is not announced	-p bisque-ui --test toast_cases
+toast: a dialog covers them	-p bisque-ui --test toast_cases
+toast: a press on one forgets where the focus was	-p bisque-ui --test toast_cases
+toast: one closed by the app loses the focus	-p bisque-ui --test toast_cases
+toast: closing all loses the focus	-p bisque-ui --test toast_cases
+toast: with the focus on the region Escape closes the one in the middle	-p bisque-ui --test toast_cases
+toast: Escape on the region loses the focus	-p bisque-ui --test toast_cases
+toast: closing one with the mouse stops the others	-p bisque-ui --test toast_cases
+toast: a modal dialog takes the focus back from F6	-p bisque-ui --test toast_cases
+toast: its name is ignored	-p bisque-ui --test toast_cases
+toast: Tab in a modal dialog goes into them	-p bisque-ui --test toast_cases
+toast: the visit never ends	-p bisque-ui --test toast_cases
+toast: Shift+Tab goes to what is before them	-p bisque-ui --test toast_cases
+toast: Escape in one closes the dialog	-p bisque-ui --test toast_cases
+slider: thumbs on one spot can't be pulled apart	-p bisque-ui --test slider_cases
+slider: only thumbs on exactly one spot are pulled apart, not those a gap holds	-p bisque-ui --test slider_cases
+slider: a thumb pulled along jumps to the pointer	-p bisque-ui --test slider_cases
+slider: the focus stays on the thumb that couldn't move	-p bisque-ui --test slider_cases
+slider: the drag may change thumbs after one has moved	-p bisque-ui --test slider
+slider: a drag goes on with other values	-p bisque-ui --test slider_cases
+slider: disabling it doesn't end the drag	-p bisque-ui --test slider_cases
+slider: thumbs inside the track aren't	-p bisque-ui --test slider_cases
+slider: the pointer is read over the whole track, not the travel	-p bisque-ui --test slider_cases
+slider: a fill ends beside the thumb	-p bisque-ui --test slider_cases
+thumbs: a gap of fractional steps leaves float noise	-p bisque-ui --test slider_cases
+thumbs: a pull goes the wrong way	-p bisque-core --lib
+tabs: a closed tab takes the focus with it	-p bisque-ui --test tabs_cases
+tabs: closing the focused tab selects the first one	-p bisque-ui --test tabs_cases
+tabs: closing a focused tab that isn't selected changes the selection	-p bisque-ui --test tabs_cases
+rove: the one before the closed one takes the focus, not the next	-p bisque-ui --test tabs_cases
+rove: a disabled one may take the focus of the closed one	-p bisque-ui --test tabs_cases
+rove: what is inside an item is an item	-p bisque-ui --test tabs_cases
+press: a press on a part of it is a press on it	-p bisque-ui --test tabs_cases
+tabs: a press on a close mark selects the tab	-p bisque-ui --test tabs_cases
+control: a press on a close mark focuses the tab	-p bisque-ui --test tabs_cases
+tabs: a dialog opens on the first tab, not the selected one	-p bisque-ui --test tabs_cases
+tabs: a press on a tab loses what is being typed in the panel	-p bisque-ui --test tabs_cases
+tabs: the panel is always a Tab stop	-p bisque-ui --test tabs_cases
+tabs: the panel is never a Tab stop by itself	-p bisque-ui --test tabs_cases
+tabs: a disabled control in the panel counts as a Tab stop	-p bisque-ui --test tabs_cases
+tabs: the panel loses the focus when a control comes	-p bisque-ui --test tabs_cases
+tabs: their id depends on what is above	-p bisque-ui --test tabs_cases
+all: none is followed by all, not by the mix	-p bisque-core --lib
+all: a mix with nothing checked is one to come back to	-p bisque-core --lib
+all: locked ones change	-p bisque-core --lib
+all: another change keeps the old mix	-p bisque-core --lib
+all: a press that changes nothing says it did	-p bisque-core --lib
+all: shows checked when some are	-p bisque-core --lib
+checkbox: read-only changes	-p bisque-ui --test checkbox
+checkbox: a read-only group leaves its checkboxes alone	-p bisque-ui --test checkbox
+checkbox: an invalid group says nothing	-p bisque-ui --test checkbox
+checkbox: required is not said	-p bisque-ui --test checkbox
+checkbox: the group stays after it is laid out	-p bisque-ui --test checkbox
+checkbox: "all" says nothing about its parts	-p bisque-ui --test checkbox
+checkbox: "all" changed when nothing could	-p bisque-ui --test checkbox
+checkbox: what is required of the group is not said	-p bisque-ui --test checkbox
+checkbox: a disabled group can be used	-p bisque-ui --test checkbox
+switch: required is not said	-p bisque-ui --test checkbox
+radio: its id depends on what is above	-p bisque-ui --test checkbox
+toolbar: its id depends on what is above	-p bisque-ui --test checkbox
+menubar: its id depends on what is above	-p bisque-ui --test checkbox
+radio: the group is not described	-p bisque-ui --test radio_cases
+radio: what is said about a radio is empty	-p bisque-ui --test radio_cases
+radio: two groups of one name are one	-p bisque-ui --test radio_cases
+radio: a press on a field in it chooses it	-p bisque-ui --test radio_cases
+radio: the first is the Tab stop, not the chosen one	-p bisque-ui --test radio_cases
+button: an unavailable one can be pressed	-p bisque-ui --test button_cases
+button: a busy one can be pressed again	-p bisque-ui --test button_cases
+button: a press does not focus an unavailable one	-p bisque-ui --test button_cases
+button: an unavailable one looks usable	-p bisque-ui --test button_cases
+button: an unavailable one is not said to be disabled	-p bisque-ui --test button_cases
+button: a screen reader is not told that it is busy	-p bisque-ui --test button_cases
+button: becoming busy is not said	-p bisque-ui --test button_cases
+button: becoming busy is said to everyone	-p bisque-ui --test button_cases
+button: busy is said again and again	-p bisque-ui --test button_cases
+press: one disabled while it is held stays pressed	-p bisque-ui --test button_cases
+group: the pressed one can not be turned off	-p bisque-ui --test button_cases
+group: the last one can be turned off	-p bisque-ui --test button_cases
+group: with one it can be turned off though one must stay	-p bisque-ui --test button_cases
+group: Tab enters on the last one focused, not the pressed one	-p bisque-ui --test button_cases
+group: with several Tab enters on the pressed one, not the last	-p bisque-ui --test button_cases
+group: a dialog opens on the first one	-p bisque-ui --test button_cases
+group: in a toolbar it is a row of its own	-p bisque-ui --test button_cases
+group: one that goes takes the focus with it	-p bisque-ui --test button_cases
+group: its id depends on what is above	-p bisque-ui --test button_cases
+group: disabling it does nothing	-p bisque-ui --test button_cases
+group: it is not described	-p bisque-ui --test button_cases
+link: a middle click does nothing	-p bisque-ui --test toolbar_cases
+link: a middle button let go anywhere follows it	-p bisque-ui --test toolbar_cases
+link: a middle button pressed elsewhere and let go on it follows it	-p bisque-ui --test toolbar_cases
+link: Ctrl+Enter does nothing	-p bisque-ui --test toolbar_cases
+link: Ctrl held with a click is not told	-p bisque-ui --test toolbar_cases
+link: every click asks for the background	-p bisque-ui --test toolbar_cases
+link: the current page is not said	-p bisque-ui --test toolbar_cases
+link: it is not described	-p bisque-ui --test toolbar_cases
+separator: its name is not said	-p bisque-ui --test toolbar_cases
+toolbar: a control that goes takes the focus with it	-p bisque-ui --test toolbar_cases
+control: a disabled one in a toolbar is said to be usable	-p bisque-ui --test toolbar_cases
+disclosure: what is typed in a panel is lost as it closes	-p bisque-ui --test disclosure_cases
+disclosure: the closing that waited is forgotten	-p bisque-ui --test disclosure_cases
+disclosure: a screen reader closes it and the focus is lost	-p bisque-ui --test disclosure_cases
+disclosure: closed by the app, the focus is lost	-p bisque-ui --test disclosure_cases
+disclosure: the header takes a focus that is elsewhere	-p bisque-ui --test disclosure_cases
+disclosure: a focus outside the panel counts as in it	-p bisque-ui --test disclosure_cases
+disclosure: it is not described	-p bisque-ui --test disclosure_cases
+disclosure: two of the same name are one	-p bisque-ui --test disclosure_cases
+percent: every locale writes it like English	-p bisque-core --lib
+percent: the sign comes after the percent sign	-p bisque-core --lib
+percent: a negative one in front is not read	-p bisque-core --lib
+percent: Latin America is Spain	-p bisque-core --lib
+percent: a region in digits is not seen	-p bisque-core --lib
+meter: the app gets no text to show	-p bisque-ui --test meter
+meter: the text is of the value as given	-p bisque-ui --test meter
+meter: the locale is not asked	-p bisque-ui --test meter
+scroll area: right-to-left content that grows moves away	-p bisque-ui --test scroll_cases
+scroll area: right-to-left it goes to the start whenever it grows	-p bisque-ui --test scroll_cases
+scroll area: another direction shows the end	-p bisque-ui --test scroll_cases
+scroll area: the direction is not remembered	-p bisque-ui --test scroll_cases
+scroll area: a lost release drags on when the window is back	-p bisque-ui --test scroll_cases
+drag: a slider or a bar follows after the window lost the focus	-p bisque-ui --test scroll_cases
+slider: a drag goes on after the window lost the focus	-p bisque-ui --test slider_cases
+listbox: an option is not described	-p bisque-ui --test listbox_cases
+listbox: Escape clears what was to be kept	-p bisque-ui --test listbox_cases
+listbox: Escape never clears	-p bisque-ui --test listbox_cases

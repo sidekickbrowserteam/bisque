@@ -1,0 +1,11 @@
+name: Something is missing
+description: A component or a behaviour you need
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes: { label: What do you want to build with it }
+    validations: { required: true }
+  - type: input
+    id: like
+    attributes: { label: A library that does it, placeholder: "React Aria, Base UI, Radix... with a link" }
