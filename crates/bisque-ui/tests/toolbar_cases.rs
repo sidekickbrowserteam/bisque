@@ -19,6 +19,8 @@ struct S {
     followed: Vec<(PointerType, bool)>,
     off: bool,
     gone: bool,
+    /// These are no longer in the toolbar.
+    without: Vec<&'static str>,
     link_off: bool,
 }
 
@@ -44,24 +46,28 @@ fn bar(ui: &mut egui::Ui, s: &mut S) {
         ui.horizontal(|ui| {
             Toolbar::new("Format").show(ui, |ui| {
                 Switch::new(&mut s.wifi, "Wi-Fi").show(ui, |ui, _| ui.label("Wi-Fi"));
-                MenuButton::new("Edit").show(
-                    ui,
-                    |ui, _| drop(ui.label("Edit")),
-                    |ui, m| {
-                        for name in ["Cut", "Copy"] {
-                            if m.item(ui, name, false, |ui, _| ui.label(name)).chosen.is_some() {
-                                s.chosen.push(name);
+                if !s.without.contains(&"Edit") {
+                    MenuButton::new("Edit").show(
+                        ui,
+                        |ui, _| drop(ui.label("Edit")),
+                        |ui, m| {
+                            for name in ["Cut", "Copy"] {
+                                if m.item(ui, name, false, |ui, _| ui.label(name)).chosen.is_some() {
+                                    s.chosen.push(name);
+                                }
                             }
-                        }
-                    },
-                );
-                Select::single("Font", &fonts, &mut s.font).rows(20.0, 90.0).show(
-                    ui,
-                    |ui, _| drop(ui.label("Font")),
-                    |ui, i, _| {
-                        ui.label(i.label.as_str());
-                    },
-                );
+                        },
+                    );
+                }
+                if !s.without.contains(&"Font") {
+                    Select::single("Font", &fonts, &mut s.font).rows(20.0, 90.0).show(
+                        ui,
+                        |ui, _| drop(ui.label("Font")),
+                        |ui, i, _| {
+                            ui.label(i.label.as_str());
+                        },
+                    );
+                }
                 if !s.gone && Button::new("Print").show(ui, |ui, _| ui.label("Print")).pressed.is_some() {
                     s.dialog = true;
                 }
@@ -206,6 +212,92 @@ fn ariakit_the_focused_one_goes_and_the_arrows_still_work() {
     assert_eq!(at(&u), "Help", "the next one takes the focus");
     u.key(Key::ArrowLeft);
     assert_eq!(at(&u), "Font");
+}
+
+/// It has settled: nothing keeps asking for frames.
+fn idle(u: &mut U) -> bool {
+    u.frames(10);
+    u.output().viewport_output.get(&egui::ViewportId::ROOT).is_some_and(|v| !v.repaint_delay.is_zero())
+}
+
+fn open(u: &mut U, name: &str) {
+    u.tab_to("Wi-Fi");
+    while at(u) != name {
+        u.key(Key::ArrowRight);
+    }
+    u.key(Key::Enter);
+    u.settle();
+    assert!(u.query_by_role(Role::Menu).is_some() || u.query_by_role(Role::ListBox).is_some(), "{name} opens");
+}
+
+/// As when the control itself had the focus. (Base UI goes to what had the focus before it, React Aria
+/// leaves it to what is around.)
+#[test]
+fn a_control_that_goes_while_its_popup_is_open_leaves_the_focus_to_the_next_one() {
+    for (name, without, want) in [("Edit", &["Edit"][..], "Font"), ("Font", &["Font"], "Print"), ("Edit", &["Edit", "Font"], "Print")] {
+        let mut u = start(bar);
+        open(&mut u, name);
+        u.state_mut().without = without.to_vec();
+        u.settle();
+        assert!(u.query_by_role(Role::Menu).is_none() && u.query_by_role(Role::ListBox).is_none(), "{name}");
+        assert_eq!(at(&u), want, "{name} without {without:?}");
+        assert!(idle(&mut u), "{name}");
+        u.key(Key::ArrowLeft);
+        assert_eq!(at(&u), if without == ["Font"] { "Edit" } else { "Wi-Fi" }, "the arrows go on from there");
+    }
+}
+
+/// A dialog stays open without the button that opened it: its neighbours may go too before it closes.
+#[test]
+fn a_dialog_gives_the_focus_to_the_neighbour_of_the_button_that_is_gone() {
+    let mut u = start(bar);
+    u.tab_to("Wi-Fi");
+    u.key(Key::Enter);
+    open(&mut u, "Edit");
+    // From the menu, whose button then goes, and the one after it.
+    u.state_mut().dialog = true;
+    u.settle();
+    assert_eq!(at(&u), "Yes");
+    for gone in ["Edit", "Font"] {
+        u.state_mut().without.push(gone);
+        u.settle();
+        assert_eq!(at(&u), "Yes");
+    }
+    u.key(Key::Escape);
+    u.settle();
+    assert_eq!(at(&u), "Print");
+    assert!(idle(&mut u));
+}
+
+/// The last one goes: the one before it. Nothing is left that could take the focus: nowhere, and nothing
+/// goes on for ever.
+#[test]
+fn the_last_control_leaves_the_focus_to_the_one_before_and_the_only_one_to_nobody() {
+    fn only(ui: &mut egui::Ui, s: &mut S) {
+        Toolbar::new("Bar").show(ui, |ui| {
+            if s.wifi {
+                Button::new("First").show(ui, |ui, _| ui.label("First"));
+            }
+            if !s.gone {
+                MenuButton::new("Edit").show(ui, |ui, _| drop(ui.label("Edit")), |ui, m| drop(m.item(ui, "Cut", false, |ui, _| ui.label("Cut"))));
+            }
+        });
+        Button::new("After").show(ui, |ui, _| ui.label("After"));
+    }
+    for first in [true, false] {
+        let mut u = start(only);
+        u.state_mut().wifi = first;
+        u.settle();
+        u.click("Edit");
+        u.key(Key::ArrowDown);
+        assert_eq!(at(&u), "Cut");
+        u.state_mut().gone = true;
+        u.settle();
+        assert_eq!(u.focused().as_deref(), first.then_some("First"));
+        assert!(idle(&mut u));
+        u.tab();
+        assert_eq!(at(&u), "After");
+    }
 }
 
 // --- Link --------------------------------------------------------------------------------------

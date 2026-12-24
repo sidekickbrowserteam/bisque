@@ -646,3 +646,62 @@ fn it_stays_where_it_is_when_it_turns_modal_or_back() {
     u.settle();
     assert_eq!(place(&u), at);
 }
+
+/// It has settled: nothing keeps asking for frames.
+fn idle<T>(u: &mut User<'static, T>) -> bool {
+    u.frames(10);
+    u.output().viewport_output.get(&egui::ViewportId::ROOT).is_some_and(|v| !v.repaint_delay.is_zero())
+}
+
+/// O35, but without a key or a move of the pointer after it: the size of the dialog stays the same, so
+/// nothing else asks for the frame that brings the focus back.
+#[test]
+fn radix_the_focus_of_a_control_that_goes_is_back_without_input() {
+    #[derive(Default)]
+    struct P {
+        gone: Vec<&'static str>,
+        off: bool,
+    }
+    let show = |ui: &mut egui::Ui, p: &mut P| {
+        Dialog::new("d", &mut true).label("D").show(ui.ctx(), |ui, _| {
+            ui.set_min_size(vec2(200.0, 100.0));
+            for name in ["One", "Two", "Three"] {
+                if !p.gone.contains(&name) {
+                    Button::new(name).disabled(p.off && name == "Two").show(ui, |ui, _| look(ui, name));
+                }
+            }
+        });
+    };
+    type Change = fn(&mut P);
+    let changes: [(&str, Change, &str); 3] =
+        [("gone", |p| p.gone = vec!["Two"], "One"), ("disabled", |p| p.off = true, "One"), ("all gone", |p| p.gone = vec!["One", "Two", "Three"], "D")];
+    for (case, change, want) in changes {
+        let h = Harness::builder().with_size(vec2(400.0, 300.0)).build_ui_state(show, P::default());
+        bisque_ui::install(&h.ctx);
+        let mut u = User::new(h);
+        u.tab_to("Two");
+        assert!(idle(&mut u), "{case}");
+        change(u.state_mut());
+        // Only the frames that are asked for.
+        u.settle();
+        assert_eq!(u.focused().as_deref(), Some(want), "{case}");
+        assert!(idle(&mut u), "{case}: asks for frames for ever");
+        assert_eq!(u.focused().as_deref(), Some(want), "{case}");
+    }
+}
+
+/// An app that keeps asking for the focus of something that isn't there doesn't keep the page busy.
+#[test]
+fn a_focus_that_goes_nowhere_asks_for_no_frames() {
+    let show = |ui: &mut egui::Ui, lost: &mut bool| {
+        Dialog::new("d", &mut true).label("D").show(ui.ctx(), |ui, _| drop(Button::new("One").show(ui, |ui, _| look(ui, "One"))));
+        if *lost {
+            ui.ctx().memory_mut(|m| m.request_focus(Id::unique("nobody")));
+        }
+    };
+    let h = Harness::builder().with_size(vec2(400.0, 300.0)).build_ui_state(show, false);
+    bisque_ui::install(&h.ctx);
+    let mut u = User::new_unchecked(h);
+    *u.state_mut() = true;
+    assert!(idle(&mut u));
+}

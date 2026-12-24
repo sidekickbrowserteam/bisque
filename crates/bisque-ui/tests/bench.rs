@@ -714,25 +714,30 @@ fn nothing_moves_while_an_overlay_animates() {
     report("animation", &problems);
 }
 
-/// Opened `times` times: the last time it is where it stays from the first frame it shows.
+/// Opened `times` times: the last time it is where it stays from the first frame it shows, which is
+/// where it was the first time.
 fn no_jump_when_opened(times: usize) {
     let mut problems = vec![];
     for place in [Room::Dialog, Room::Popover, Room::Card] {
         for what in ALL {
             let mut h = settled(harness_with(what, place, |v| v.shown = false));
+            let mut stayed = None;
             for time in 1..=times {
                 h.state_mut().places.clear();
                 show(&mut h, true);
                 h.run_steps(10);
+                stayed = stayed.or(Some(places(&h)));
                 if time < times {
                     show(&mut h, false);
                     h.run_steps(10);
                 }
             }
             let (first, last) = (h.state().places[0].1, places(&h));
-            // (Chips know their height only on the second frame, and with it the dialog.)
-            if !same(first, last, 0.6) && (what, place, times) != ("chips", Room::Dialog, 1) {
+            if !same(first, last, 0.6) {
                 problems.push(format!("{what} in {place:?}: {first:?}, then {last:?}"));
+            }
+            if !same(stayed.unwrap(), last, 0.6) {
+                problems.push(format!("{what} in {place:?}: {stayed:?} the first time, later {last:?}"));
             }
         }
     }

@@ -65,6 +65,7 @@ impl Toolbar {
             crate::rove::push(&ctx, id, orientation, |prev| last.filter(|&i| i < prev.len()));
             let r = content(ui);
             let entries = crate::rove::pop(&ctx);
+            crate::rove::leave_heirs(&ctx, &before, &entries);
             let rover = Roving { orientation, wrap: if wrap { Wrap::Wrap } else { Wrap::Stop }, direction: crate::locale(&ctx).dir() };
             // The focused one is gone: the next one takes the focus.
             let heir = crate::rove::heir(&ctx, &before, &entries);

@@ -365,24 +365,29 @@ where
             // Lines, from the sizes the tags had last frame.
             let gap = gap.unwrap_or(ui.spacing().item_spacing);
             let (origin, width) = (ui.max_rect().min, ui.available_width());
-            let (mut at, mut line) = (Vec2::ZERO, 0.0_f32);
+            let (mut drawn, mut settled) = (Lines::new(width, gap), Lines::new(width, gap));
             let mut sizes = HashMap::with_capacity(tags.len());
             let mut moved = false;
+            // The group is as large as these sizes make it, not as where the tags are drawn now: what is
+            // around it, such as a dialog that opens, is placed by that before the frame is seen.
+            let mut lines = ui.new_child(UiBuilder::new());
             for (index, item) in tags.items().iter().enumerate() {
                 let known = mem.sizes.get(&item.key).copied();
                 let guess = known.unwrap_or(Vec2::new(width, ui.spacing().interact_size.y));
-                if at.x > 0.0 && at.x + guess.x > width + 0.5 {
-                    at = Vec2::new(0.0, at.y + line + gap.y);
-                    line = 0.0;
-                }
+                let at = drawn.next(guess.x);
                 let left = if rtl { -at.x } else { at.x };
                 let place = Rect::from_min_size(origin + Vec2::new(left, at.y), Vec2::new(width, guess.y));
                 let selected = selection.is_selected(tags, &config, &item.key);
-                let size = tag(ui, &env, &mut pass, index, item, selected, place, &mut content);
+                let mut size = tag(&mut lines, &env, &mut pass, index, item, selected, place, &mut content);
+                // As high as a line of controls. An overlay that is measured (a sizing pass) says less.
+                size.y = size.y.max(ui.spacing().interact_size.y);
                 moved |= known.is_none_or(|k| (k - size).abs().max_elem() > 0.5);
                 sizes.insert(item.key.clone(), size);
-                line = line.max(size.y);
-                at.x += size.x + gap.x;
+                drawn.add(size);
+                let at = settled.next(size.x);
+                settled.add(size);
+                let left = if rtl { width - at.x - size.x } else { at.x };
+                ui.expand_to_include_rect(Rect::from_min_size(origin + Vec2::new(left, at.y), size));
             }
             mem.sizes = sizes;
             if moved {
@@ -451,6 +456,36 @@ where
         ctx.data_mut(|d| d.insert_temp(mem_id, mem));
         let out = TagGroupOutput { response, removed: sum.removed, changed: sum.changed.then_some(how), action: sum.action.map(|k| (k, how)), active };
         (out, leave)
+    }
+}
+
+/// Tags one after the other in lines.
+struct Lines {
+    width: f32,
+    gap: Vec2,
+    at: Vec2,
+    /// Height of the line so far.
+    high: f32,
+}
+
+impl Lines {
+    fn new(width: f32, gap: Vec2) -> Self {
+        Self { width, gap, at: Vec2::ZERO, high: 0.0 }
+    }
+
+    /// Where a tag this wide goes: on a new line if this one has no room for it.
+    fn next(&mut self, wide: f32) -> Vec2 {
+        if self.at.x > 0.0 && self.at.x + wide > self.width + 0.5 {
+            self.at = Vec2::new(0.0, self.at.y + self.high + self.gap.y);
+            self.high = 0.0;
+        }
+        self.at
+    }
+
+    /// It is there, and this large.
+    fn add(&mut self, size: Vec2) {
+        self.high = self.high.max(size.y);
+        self.at.x += size.x + self.gap.x;
     }
 }
 

@@ -70,7 +70,8 @@ pub(crate) struct Host {
     /// widget's own layer). Lets a dialog opened from a menu item that is now gone give focus to
     /// the menu's trigger instead (React Aria FocusScope "node to restore was removed").
     pub closed: Vec<(LayerId, Option<Id>, Option<LayerId>)>,
-    /// Controls that went with their row, and the grid or tree that takes the focus meant for them.
+    /// Controls that went, and what takes the focus meant for them: the grid or tree that had their
+    /// row, or their neighbour in a toolbar.
     pub heirs: Vec<(Id, Id)>,
     /// Outside presses waiting for their release: touch (Radix: dismiss on the tap, not the touch
     /// down) and presses outside a modal layer (Radix/Base UI: the backdrop closes on click).
@@ -113,8 +114,14 @@ impl Host {
             if widget_exists(ctx, t) {
                 return Some(t);
             }
-            if let Some((_, heir)) = self.heirs.iter().rev().find(|(gone, heir)| *gone == t && widget_exists(ctx, *heir)) {
-                return Some(*heir);
+            // (An heir may have gone too, and left one of its own.)
+            let mut gone = t;
+            for _ in 0..8 {
+                let Some((_, heir)) = self.heirs.iter().rev().find(|(g, _)| *g == gone) else { break };
+                if widget_exists(ctx, *heir) {
+                    return Some(*heir);
+                }
+                gone = *heir;
             }
             let (_, next, next_layer) = self.closed.iter().rev().find(|(l, _, _)| Some(*l) == layer)?;
             target = *next;
@@ -175,8 +182,9 @@ pub fn install(ctx: &Context) {
     host(ctx);
 }
 
-/// `gone` was a control in the grid or tree `heir`: a popup opened from it gives the focus back to that
-/// (React Aria `useSelectableCollection`, on `react-aria-focus-scope-restore`).
+/// `gone` was a control in the grid or tree `heir`, or next to `heir` in a toolbar: a popup opened from
+/// it gives the focus back to that (React Aria `useSelectableCollection`, on
+/// `react-aria-focus-scope-restore`).
 pub(crate) fn inherit_focus(ctx: &Context, gone: impl Iterator<Item = Id>, heir: Id) {
     let mut gone = gone.peekable();
     if gone.peek().is_none() {
@@ -187,6 +195,7 @@ pub(crate) fn inherit_focus(ctx: &Context, gone: impl Iterator<Item = Id>, heir:
     // Only what an open popup, or one that just closed, came from.
     let mut from: Vec<Id> = h.recs.values().filter_map(|r| r.scope.as_ref()?.restore_to().copied()).collect();
     from.extend(h.closed.iter().filter_map(|(_, to, _)| *to));
+    from.extend(h.heirs.iter().map(|(_, heir)| *heir));
     h.heirs.extend(gone.filter(|g| from.contains(g)).map(|g| (g, heir)));
     let extra = h.heirs.len().saturating_sub(32);
     h.heirs.drain(..extra);
@@ -238,6 +247,13 @@ pub fn keep_overlays_open_on(ctx: &Context, layer: LayerId) {
 
 pub(crate) fn widget_exists(ctx: &Context, id: Id) -> bool {
     ctx.viewport(|v| v.prev_pass.widgets.contains(id))
+}
+
+/// `id` had the focus when this pass began, and it goes nowhere: `id` isn't drawn any more, or is
+/// disabled. Only once, as it has to have been there in the pass before.
+fn lost(ctx: &Context, id: Id) -> bool {
+    let there = ctx.viewport(|v| v.this_pass.widgets.contains(id));
+    widget_exists(ctx, id) && ctx.memory(|m| m.focused()).is_none_or(|f| f == id && !there)
 }
 
 pub(crate) fn polite_id() -> Id {
@@ -438,6 +454,10 @@ impl egui::Plugin for BisquePlugin {
             h.announcer.tick(now);
             if h.recs.values().any(|r| r.seen < h.frame) {
                 // One that wasn't shown is gone: the next pass gives its focus back, also without input.
+                ctx.request_repaint();
+            }
+            if h.recs.values().any(|r| r.contain && r.last_focus.is_some_and(|f| lost(&ctx, f))) {
+                // The dialog takes the focus back in the next pass, also without input.
                 ctx.request_repaint();
             }
             if h.regions_ready {
