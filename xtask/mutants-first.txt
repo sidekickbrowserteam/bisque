@@ -1176,3 +1176,16 @@ overlay: a solid bar is over the trigger	-p bisque-ui --test placement
 menu: items wider than the window are cut off	-p bisque-ui --test placement
 menu: with other items it is seen where it was	-p bisque-ui --test placement
 combobox: its list is between two pixels	-p bisque-ui --test placement
+host: the focused control that goes from a popover takes the focus with it	-p bisque-ui --test popover_cases
+host: a control that is disabled in a popover takes the focus with it	-p bisque-ui --test popover_cases
+host: a press on text in a popover counts as a control that went	-p bisque-ui --test popover_cases
+host: a popover takes back the focus that the app moved	-p bisque-ui --test popover_cases
+host: a popover that had the focus stays a Tab stop	-p bisque-ui --test popover_cases
+host: a Tab right after the loss doesn't know where the focus is	-p bisque-ui --test popover_cases
+host: an empty popover sends Tab to the top of the page	-p bisque-ui --test popover_cases
+host: a dialog opened from what went from a popover leaves the focus to nobody	-p bisque-ui --test popover_cases
+host: a control that goes just as it gets the focus takes it with it	-p bisque-ui --test popover_cases
+overlay: arrow keys and Escape move the focus out of a popover that has it	-p bisque-ui --test popover_cases
+checkbox: one that goes from its group loses the focus	-p bisque-ui --test anchor_cases
+checkbox: in a toolbar the group decides who has the focus next	-p bisque-ui --test anchor_cases
+tags: one with less in it, but as wide, keeps its height	-p bisque-ui --test tag_cases

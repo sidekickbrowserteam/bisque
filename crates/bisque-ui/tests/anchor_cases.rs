@@ -4,9 +4,10 @@
 
 use bisque_test::User;
 use bisque_ui::core::layer::DismissReason;
+use bisque_ui::wireframe::Wireframe;
 use bisque_ui::{
-    Accordion, Button, Collection, Column, Combobox, ContextMenu, Dialog, Expanded, Grid, HoverCard, Item, MenuButton, MenuParts, Menubar, RadioGroup, Select,
-    Tabs, TagGroup, ToggleGroup, Toolbar, Tooltip, Tree, TreeData, TreeNode,
+    Accordion, Autocomplete, Button, Checkbox, CheckboxGroup, Collection, Column, Combobox, ContextMenu, Dialog, Expanded, Grid, HoverCard, Item, ListBox,
+    MenuButton, MenuParts, Menubar, NumberField, RadioGroup, Select, Tabs, TagGroup, ToggleGroup, Toolbar, Tooltip, Tree, TreeData, TreeNode,
 };
 use egui::accesskit::{Action, Role};
 use egui::{pos2, vec2, Key, Modifiers, Rect, Response, Ui, Vec2};
@@ -567,6 +568,13 @@ fn list(ui: &mut Ui, n: &mut N) {
             let out = RadioGroup::new("Group", &items, &mut n.one).show(ui, |ui, i, _| text(ui, &i.label));
             items.iter().zip(&out.radios).for_each(|(i, r)| keep(i.key, r));
         }
+        "checkbox group" => {
+            CheckboxGroup::new("Group").show(ui, |ui| {
+                for i in &items {
+                    keep(i.key, &Checkbox::new(&mut false, &i.label).show(ui, |ui, _| text(ui, &i.label)).response);
+                }
+            });
+        }
         "tabs" => {
             Tabs::new("Tabs", &mut n.tab).show(ui, |list, ui| {
                 for i in &items {
@@ -635,12 +643,14 @@ fn on_b(kind: &'static str, bar: bool) -> User<'static, N> {
     u
 }
 
-const LISTS: [(&str, bool); 8] = [
+const LISTS: [(&str, bool); 10] = [
     ("toolbar", false),
     ("toggle group", false),
     ("toggle group", true),
     ("radio group", false),
     ("radio group", true),
+    ("checkbox group", false),
+    ("checkbox group", true),
     ("tabs", false),
     ("accordion", false),
     ("menubar", false),
@@ -658,8 +668,8 @@ fn an_item_that_goes_leaves_the_focus_to_its_neighbour_also_from_its_popup() {
                 continue;
             }
             for (left, want) in [(&["A", "C", "D"][..], "C"), (&["A", "D"], "D"), (&["A"], "A")] {
-                // Toggles in a toolbar are its items, as "Last" is.
-                let want = if (kind, bar, left) == ("toggle group", true, &["A"][..]) { "Last" } else { want };
+                // Toggles and checkboxes in a toolbar are its items, as "Last" is.
+                let want = if bar && kind != "radio group" && left == ["A"] { "Last" } else { want };
                 let case = format!("{kind}, in a toolbar: {bar}, {popup:?}, {left:?} left");
                 let mut u = on_b(kind, bar);
                 if popup == Some("menu") {
@@ -758,4 +768,56 @@ fn titles_that_come_and_go_before_an_open_menu_leave_it_open() {
     assert_eq!((u.focused().as_deref(), popups(&u).len()), (Some("B"), 0));
     u.key(Key::ArrowLeft);
     assert_eq!(u.focused().as_deref(), Some("A"));
+}
+
+/// The parts of these take no focus: what is open from them is open from the field or the list, and what
+/// goes in them leaves the focus where it is.
+#[test]
+fn a_popup_of_a_list_or_field_gives_the_focus_back_whatever_goes_in_it() {
+    struct P {
+        kind: &'static str,
+        items: Collection<usize>,
+        one: Option<usize>,
+        text: String,
+        number: Option<f64>,
+        open: bool,
+    }
+    let show = |ui: &mut Ui, p: &mut P| {
+        Button::new("Before").show(ui, |ui, _| text(ui, "Before"));
+        let r = match p.kind {
+            "listbox" => ListBox::single("Field", &p.items, &mut p.one).show(ui, |ui, i, _| text(ui, &i.label)).response,
+            "select" => Select::single("Field", &p.items, &mut p.one).show(ui, |ui, s| text(ui, &s.text), |ui, i, _| text(ui, &i.label)).response,
+            "combobox" => Combobox::new("Field", p.items.items(), &mut p.one).clearable(true).show(ui, &mut Wireframe).response,
+            "autocomplete" => Autocomplete::new("Field", p.items.items(), &mut p.text).show(ui, &mut Wireframe).response,
+            _ => NumberField::new("Field", &mut p.number).show(ui, |ui, parts| drop(parts.input(ui, 80.0))).response.unwrap(),
+        };
+        Dialog::popover("p", &mut p.open).label("P").trigger(&r).show(ui.ctx(), |ui, _| drop(Button::new("Inside").show(ui, |ui, _| text(ui, "Inside"))));
+    };
+    let fruit = |names: &[&str]| Collection::new(names.iter().enumerate().map(|(i, n)| Item::new(i, *n)).collect());
+    for kind in ["listbox", "select", "combobox", "autocomplete", "number"] {
+        let p = P { kind, items: fruit(&["Apple", "Pear"]), one: Some(0), text: "Apple".into(), number: Some(1.0), open: false };
+        let h = Harness::builder().with_size(WINDOW).build_ui_state(show, p);
+        bisque_ui::install(&h.ctx);
+        let mut u = User::new_unchecked(h);
+        u.tab_to("Field");
+        let empty = |s: &mut P| (s.items, s.one, s.number, s.text) = (Collection::new(vec![]), None, None, String::new());
+        for all in [false, true] {
+            u.state_mut().open = true;
+            u.settle();
+            assert_eq!(u.focused().as_deref(), Some("Inside"), "{kind}");
+            u.state_mut().items = fruit(&["Pear"]);
+            if all {
+                empty(u.state_mut());
+            }
+            u.settle();
+            u.key(Key::Escape);
+            assert_eq!(u.focused().as_deref(), Some("Field"), "{kind}, {all}");
+        }
+        u.state_mut().items = fruit(&["Apple", "Pear"]);
+        u.settle();
+        empty(u.state_mut());
+        u.settle();
+        assert_eq!(u.focused().as_deref(), Some("Field"), "{kind}");
+        assert!(idle(&mut u), "{kind}");
+    }
 }

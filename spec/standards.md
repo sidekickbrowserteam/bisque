@@ -56,8 +56,8 @@ it. Test IDs are rows in `spec/test-matrix.md`.
 | Tab / Shift+Tab cycle inside and wrap; disabled widgets are skipped | ✅ | O2, O31 |
 | Escape closes | ✅ | O3, O9 |
 | On close, focus returns to the invoking element (Escape, close button, app close, outside press) | ✅ | O3, O13, O32 |
-| If the invoking element is gone, focus goes to a logical place (the chain of overlays, the grid or tree whose row it was in, its neighbour in a toolbar, menubar, tab list, toggle group, radio group or accordion, the tag group it was in, or nowhere, without breaking anything) | ✅ | O33, O34, AN8, AN10 to AN13, BR3 |
-| Focus doesn't fall onto the page when the focused element inside goes away | ✅ | O35, DG9 |
+| If the invoking element is gone, focus goes to a logical place (the chain of overlays, the grid or tree whose row it was in, its neighbour in a toolbar, menubar, tab list, toggle group, radio group, checkbox group or accordion, the tag group or popover it was in, or nowhere, without breaking anything) | ✅ | O33, O34, AN8, AN10 to AN13, BR3, PP8 |
+| Focus doesn't fall onto the page when the focused element inside goes away; a popover that isn't modal takes it itself | ✅ | O35, DG9, PP5 to PP7 |
 | `role=dialog`, name, `aria-modal` | ✅ | O7 |
 | Optional `aria-describedby` (`Overlay::description`) | ✅ | O27 |
 | The page below is inert to pointer, keyboard, wheel and assistive technology | ✅ | O5, O26, O38, O39 |

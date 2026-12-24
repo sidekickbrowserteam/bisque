@@ -234,21 +234,22 @@ fn a_tag_is_as_high_as_one_that_was_always_so() {
     };
     let small = P { label: "Cat", size: 13.0, ..P::default() };
     let high = [
-        ("the name", P { label: "Cat\nand\nkittens", ..small.clone() }, 0),
-        ("larger text", P { size: 40.0, ..small.clone() }, 0),
+        ("the name", P { label: "Cat\nand\nkittens", ..small.clone() }, small.clone(), 0),
+        ("larger text", P { size: 40.0, ..small.clone() }, small.clone(), 0),
         // (Seen by the width, which is known when the frame is drawn: one frame later.)
-        ("other text", P { extra: "two\nlines\nmore", ..small.clone() }, 1),
+        ("other text", P { extra: "two\nlines\nmore", ..small.clone() }, small.clone(), 1),
+        ("as wide", P { extra: "same\nsame\nsame", ..small.clone() }, P { extra: "same", ..small.clone() }, 1),
     ];
     let mut problems = vec![];
     for (framed, dialog) in [(false, false), (true, false), (false, true), (true, true)] {
-        for (case, from, late) in &high {
+        for (case, from, small, late) in &high {
             let case = format!("{case}, framed {framed}, in a dialog {dialog}");
             let set = |p: &P| P { framed, dialog, ..p.clone() };
-            let (want, tall) = (start(set(&small)).state().1.last().copied().unwrap(), start(set(from)).state().1.last().copied().unwrap());
+            let (want, tall) = (start(set(small)).state().1.last().copied().unwrap(), start(set(from)).state().1.last().copied().unwrap());
             assert!(tall.height() > want.height() + 10.0, "{case}: {tall:?}, {want:?}");
             let mut h = start(set(from));
             // Down, up and down again.
-            for (to, want) in [(&small, want), (from, tall), (&small, want)] {
+            for (to, want) in [(small, want), (from, tall), (small, want)] {
                 h.state_mut().0 = set(to);
                 let mut settled = None;
                 for frame in 0..6 {

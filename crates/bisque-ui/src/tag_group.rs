@@ -13,7 +13,7 @@
 //!   (`Context::request_discard`) rather than show it in the wrong place.
 
 use std::collections::{BTreeMap, HashMap};
-use std::hash::Hash;
+use std::hash::{Hash, Hasher};
 
 use bisque_core::listbox::Key as LKey;
 use bisque_core::navigation::Wrap;
@@ -127,6 +127,8 @@ struct Known {
     size: Vec2,
     /// Its name.
     label: Id,
+    /// The sizes of what is in it, if it is high and was not just measured.
+    inside: Option<u64>,
 }
 
 struct Pass<K> {
@@ -385,8 +387,8 @@ where
             // around it, such as a dialog that opens, is placed by that before the frame is seen.
             let mut lines = ui.new_child(UiBuilder::new());
             // What is in a tag is centered in the height it had, so it would never get lower. With another
-            // name or text size it is measured anew, in a pass that isn't shown; if only its width says that
-            // something changed, on the next frame.
+            // name or text size it is measured anew, in a pass that isn't shown; if only its width or the
+            // sizes of what is in it say that something changed, on the next frame.
             let least = ui.spacing().interact_size.y;
             let first_pass = ctx.current_pass_index() == 0;
             let restyled = mem.styles.as_ref().is_some_and(|s| *s != ui.style().text_styles);
@@ -407,12 +409,15 @@ where
                 let left = if rtl { -at.x } else { at.x };
                 let place = Rect::from_min_size(origin + Vec2::new(left, at.y), Vec2::new(width, guess.y));
                 let selected = selection.is_selected(tags, &config, &item.key);
+                let from = if high { count(&lines) } else { 0 };
                 let mut size = tag(&mut lines, &env, &mut pass, index, item, selected, place, &mut content);
                 // As high as a line of controls. An overlay that is measured (a sizing pass) says less.
                 size.y = size.y.max(least);
                 moved |= anew || known.is_none_or(|k| (k.size - size).abs().max_elem() > 0.5);
-                mem.anew |= first_pass && high && !anew && known.is_some_and(|k| (k.size.x - size.x).abs() > 0.5);
-                sizes.insert(item.key.clone(), Known { size, label });
+                let inside = (high && !anew).then(|| sizes_from(&lines, from));
+                let other = known.and_then(|k| k.inside).zip(inside).is_some_and(|(was, is)| was != is);
+                mem.anew |= first_pass && high && !anew && (other || known.is_some_and(|k| (k.size.x - size.x).abs() > 0.5));
+                sizes.insert(item.key.clone(), Known { size, label, inside });
                 drawn.add(size);
                 let at = settled.next(size.x);
                 settled.add(size);
@@ -522,6 +527,23 @@ impl Lines {
         self.high = self.high.max(size.y);
         self.at.x += size.x + self.gap.x;
     }
+}
+
+/// How many widgets are in the layer of `ui` so far.
+fn count(ui: &Ui) -> usize {
+    ui.ctx().viewport(|v| v.this_pass.widgets.get_layer(ui.layer_id()).count())
+}
+
+/// The sizes of the widgets that came after the first `from`, as one number.
+fn sizes_from(ui: &Ui, from: usize) -> u64 {
+    let mut hasher = std::collections::hash_map::DefaultHasher::new();
+    ui.ctx().viewport(|v| {
+        for w in v.this_pass.widgets.get_layer(ui.layer_id()).skip(from) {
+            // (Rounded: where it is changes the last digits.)
+            ((w.rect.width() * 4.0).round() as i32, (w.rect.height() * 4.0).round() as i32).hash(&mut hasher);
+        }
+    });
+    hasher.finish()
 }
 
 /// The node of a tag's cell, which stands for the tag.

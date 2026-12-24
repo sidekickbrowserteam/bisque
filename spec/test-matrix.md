@@ -1633,8 +1633,12 @@ Planted bugs: group `tooltip-cases` (12).
 | HC4 | Escape and presses; the focus or a drag inside keeps it; it moves no focus | Ariakit, WCAG 1.4.13 | `ariakit_escape_closes_it_until_the_pointer_has_left`, `ariakit_a_press_on_the_trigger_leaves_it_open_and_one_outside_closes_it`, `ariakit_a_click_in_the_card_keeps_it_while_the_focus_is_there`, `ariakit_a_drag_that_starts_in_it_keeps_it_until_it_ends` |
 | HC5 | A card in a card; a trigger that goes, is disabled, scrolls away; the window left | Base UI, Ariakit | `base_ui_a_card_in_a_card_keeps_the_outer_one`, `base_ui_the_focus_in_a_card_in_a_card_keeps_both`, `tab_from_the_end_of_a_card_in_a_card_goes_on_from_the_outer_trigger`, `base_ui_a_trigger_that_goes_or_is_disabled_takes_it_along`, `ariakit_it_goes_when_its_trigger_is_scrolled_away`, `base_ui_leaving_the_window_and_coming_back_opens_nothing` |
 | HC6 | Named, controlled by its trigger, animated | ours | `it_is_a_named_dialog_that_its_trigger_controls`, `it_animates_out_and_comes_back_meanwhile` |
+| PP5 | The focused control goes or is disabled, by the app or by its own press: the popover (also a dialog that isn't modal, a hover card) has the focus without input and stays open; Tab, Shift+Tab, Escape and arrows go on from there; it is no Tab stop afterwards; nothing goes on repainting | Base UI `restoreFocus="popup"` | `base_ui_the_focused_control_goes_and_the_popover_has_the_focus_without_input`, `a_tab_right_after_the_focused_control_went_goes_on_from_the_popover`, `base_ui_a_control_that_goes_when_it_is_pressed_leaves_the_popover_open_with_the_focus` |
+| PP6 | Focus that the app moved, or that a press on text gave up, is not taken back | Base UI | `focus_that_was_moved_or_given_up_is_not_taken_back` |
+| PP7 | It closes in the frame its control goes, or the next: the trigger has the focus | ours | `a_popover_that_closes_as_its_control_goes_gives_the_focus_to_its_trigger` |
+| PP8 | A popover or dialog in a popover: the innermost takes the focus; when it closes and what opened it is gone, the one around it does | ours | `of_popovers_in_popovers_the_one_that_lost_the_control_has_the_focus` |
 
-Planted bugs: group `popover-cases` (28).
+Planted bugs: group `popover-cases` (38).
 
 ## Dialog and AlertDialog: the reference tests (0054)
 
@@ -1847,9 +1851,9 @@ Ledger: `spec/ported/taggroup.tsv` (75 reference tests, none open). Tests: `test
 | TG3 | Space removes nothing; the last tag gone | React Spectrum, React Aria | `spectrum_space_removes_nothing_and_selects`, `react_aria_the_last_tag_gone_the_one_before_it_is_current` |
 | TG4 | Escape kept from clearing, also in a grid | React Aria | `react_aria_escape_can_be_kept_from_clearing_in_tags_and_in_a_grid` |
 | TG5 | Descriptions; what is typed elsewhere; a banner | ours | `a_tag_and_a_row_are_described`, `what_is_typed_elsewhere_counts_before_a_press_on_a_tag_and_nothing_takes_the_focus` |
-| TG6 | A tag whose name, text size or other text gets lower is as high as one that was always so, on a page and in a dialog, and nothing is laid out again for ever | ours | `a_tag_is_as_high_as_one_that_was_always_so` |
+| TG6 | A tag whose name, text size or other text (also when it stays as wide) gets lower is as high as one that was always so, on a page and in a dialog, and nothing is laid out again for ever | ours | `a_tag_is_as_high_as_one_that_was_always_so` |
 
-Planted bugs: group `tag-cases` (6).
+Planted bugs: group `tag-cases` (7).
 
 ## Coverage plan step 2: Autocomplete (0068)
 
@@ -1913,12 +1917,13 @@ Tests: `tests/anchor_cases.rs`: popover, menu, submenu, Select, Combobox, toolti
 | AN7 | One that fades out goes on beside its anchor | ours | `one_that_fades_out_leaves_with_its_anchor` |
 | AN8 | The row of an open menu is removed, by its item, after a question or by the app: the grid or tree has the focus | React Aria `useSelectableCollection` | `react_aria_a_menu_whose_row_is_removed_gives_the_focus_to_the_grid_or_tree` |
 | AN9 | The app stops showing a popover, also one with another in it: the focus is back without a key | React Aria FocusScope | `popovers_the_app_stops_showing_give_the_focus_back_at_once` |
-| AN10 | An item with the focus, or whose popover, menu or dialog has it, goes: the next one has the focus, else the one before, nothing else opens, and nothing goes on repainting; for a toolbar, toggle group, radio group (both also in a toolbar), tabs, accordion and menubar | Ariakit, React Aria `react-aria-focus-scope-restore` | `an_item_that_goes_leaves_the_focus_to_its_neighbour_also_from_its_popup` |
+| AN10 | An item with the focus, or whose popover, menu or dialog has it, goes: the next one has the focus, else the one before, nothing else opens, and nothing goes on repainting; for a toolbar, toggle group, radio group, checkbox group (these three also in a toolbar), tabs, accordion and menubar | Ariakit, React Aria `react-aria-focus-scope-restore` | `an_item_that_goes_leaves_the_focus_to_its_neighbour_also_from_its_popup` |
 | AN11 | The selected tab goes while its popover, or a dialog opened from that, is open: its neighbour is selected too; not when the popup closed before | ours | `a_selected_tab_that_goes_while_its_popup_is_open_leaves_the_selection_to_its_neighbour_too` |
 | AN12 | A tag goes while a menu opened in it is open: the group has the focus | React Aria `useSelectableCollection` | `a_menu_in_a_tag_that_goes_leaves_the_focus_to_the_group` |
 | AN13 | Titles come and go before the title of an open menu: it stays open, under its title | ours | `titles_that_come_and_go_before_an_open_menu_leave_it_open` |
+| AN14 | What goes in a listbox, Select, Combobox, Autocomplete or number field, all of it too, leaves the focus where it is, also with a popover open from the field | ours | `a_popup_of_a_list_or_field_gives_the_focus_back_whatever_goes_in_it` |
 
-Planted bugs: group `anchor-cases` (19).
+Planted bugs: group `anchor-cases` (21).
 
 ## Coverage plan P14: room for popups (0088, 0090)
 
