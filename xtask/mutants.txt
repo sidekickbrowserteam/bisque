@@ -516,6 +516,13 @@ Some(prefix) => fns.range(prefix.to_owned()..).next().is_some_and(|f| f.starts_w
 --- new
 Some(_) => false,
 
+### xtask: two rows with one ID pass
+file: xtask/src/docs.rs
+--- old
+.filter(|i| !seen.insert(i.clone())).collect()
+--- new
+.filter(|i| !seen.insert(i.clone()) && false).collect()
+
 ### xtask: Tested not required
 file: xtask/src/docs.rs
 --- old

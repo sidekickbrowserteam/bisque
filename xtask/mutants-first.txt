@@ -1189,3 +1189,4 @@ overlay: arrow keys and Escape move the focus out of a popover that has it	-p bi
 checkbox: one that goes from its group loses the focus	-p bisque-ui --test anchor_cases
 checkbox: in a toolbar the group decides who has the focus next	-p bisque-ui --test anchor_cases
 tags: one with less in it, but as wide, keeps its height	-p bisque-ui --test tag_cases
+xtask: two rows with one ID pass	-p xtask --bin xtask

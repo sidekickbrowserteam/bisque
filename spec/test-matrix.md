@@ -18,32 +18,32 @@ Files: `bp` = `bisque-ui/tests/battle_press.rs`, `bc` = `bisque-ui/tests/battle_
 
 | ID | Requirement | Source | Test |
 |---|---|---|---|
-| P1 | Activation is on release; releasing outside cancels | WCAG 2.5.2 | bp `wcag_2_5_2_releasing_outside_cancels` |
-| P2 | Leaving and coming back while held still activates | RA usePress | bp `usepress_leaving_and_coming_back_still_activates` |
-| P3 | Down outside, up inside does nothing | WCAG 2.5.2 | bp `wcag_2_5_2_down_outside_then_release_inside_does_nothing` |
-| P4 | Only the primary button activates | Plat | bp `only_the_primary_button_activates` |
-| P5 | Double click = two presses; N fast clicks = N presses, also several per frame | Plat, egui | bp `a_double_click_is_two_presses`, st `two_hundred_fast_clicks…`, `ten_clicks_inside_one_slow_frame…` |
-| P6 | Pointer leaving the window cancels | RA | bp `pointer_leaving_the_window_cancels` |
-| P7 | Held Space/Enter activates once, on release, whatever the auto-repeat | APG, RA | bp `holding_space_activates_once_on_release`, st `holding_space…`, `holding_enter…` |
-| P8 | A modifier pressed mid-press doesn't leave it stuck | egui | bp `a_modifier_pressed_during_a_key_press…` |
-| P9 | Ctrl/Cmd/Alt+Space/Enter are shortcuts, not presses | Plat | bp `command_shortcuts_do_not_activate` |
-| P10 | Focus moving mid-press cancels; the next control ignores the stray release | RA | bp `moving_focus_mid_press…` |
-| P11 | The window losing focus cancels key and pointer presses | Plat | bp `losing_window_focus_mid_key_press…`, `…mid_pointer_press…` |
-| P12 | Keys a control doesn't use reach the app | egui | bp `keys_a_button_does_not_use_still_reach_the_app` |
-| P13 | Disabled: no input, not in Tab order, reported disabled | WCAG 4.1.2 | bp `disabled_button_ignores_every_input…` |
-| P14 | Multi-pass frames never double activate | egui | bp `multi_pass_frames_do_not_double_activate` |
-| P15 | Same-label controls have separate identity and Tab stops | egui | bp `buttons_with_the_same_label_are_independent` |
-| P16 | A popup on top takes the press | egui | bp `a_popup_on_top_takes_the_press` |
-| P17 | Hit testing holds at 2× scale | Plat | bp `hit_testing_holds_at_2x_scale` |
-| P18 | Focus ring only for keyboard focus; a click focuses without a ring | WCAG 2.4.7, RA | bp `wcag_2_4_7_focus_ring_follows_the_input_modality` |
-| P19 | Accessible name matches the visible label | WCAG 2.5.3 | bp `wcag_2_5_3_accessible_names…` |
-| P20 | Checkbox: Space toggles once, Enter goes to the app | APG | bp `checkbox_space_toggles_once…` |
-| P21 | AT click toggles once per action, state reported | WCAG 4.1.2 | bp `checkbox_assistive_click…` |
-| P22 | Hover doesn't flicker over the label text | egui | pr (record 0002) |
-| P23 | Look on/off alternates, matches `is_pressed`, Start/End paired, for any input sequence | own | fz `press_events_stay_consistent` |
-| P24 | At most one activation per gesture (AT click during a press replaces it) | own | fz `at_most_one_activation_per_gesture`, unit `virtual_click_during_a_pointer_press_replaces_it` |
-| P25 | Blur + cancel release everything; nothing fires late | own | fz `blur_and_cancel_release_everything` |
-| P26 | Random input storms: no panic, nothing stuck, tree stays valid | own | st `random_input_storm…` |
+| PR1 | Activation is on release; releasing outside cancels | WCAG 2.5.2 | bp `wcag_2_5_2_releasing_outside_cancels` |
+| PR2 | Leaving and coming back while held still activates | RA usePress | bp `usepress_leaving_and_coming_back_still_activates` |
+| PR3 | Down outside, up inside does nothing | WCAG 2.5.2 | bp `wcag_2_5_2_down_outside_then_release_inside_does_nothing` |
+| PR4 | Only the primary button activates | Plat | bp `only_the_primary_button_activates` |
+| PR5 | Double click = two presses; N fast clicks = N presses, also several per frame | Plat, egui | bp `a_double_click_is_two_presses`, st `two_hundred_fast_clicks…`, `ten_clicks_inside_one_slow_frame…` |
+| PR6 | Pointer leaving the window cancels | RA | bp `pointer_leaving_the_window_cancels` |
+| PR7 | Held Space/Enter activates once, on release, whatever the auto-repeat | APG, RA | bp `holding_space_activates_once_on_release`, st `holding_space…`, `holding_enter…` |
+| PR8 | A modifier pressed mid-press doesn't leave it stuck | egui | bp `a_modifier_pressed_during_a_key_press…` |
+| PR9 | Ctrl/Cmd/Alt+Space/Enter are shortcuts, not presses | Plat | bp `command_shortcuts_do_not_activate` |
+| PR10 | Focus moving mid-press cancels; the next control ignores the stray release | RA | bp `moving_focus_mid_press…` |
+| PR11 | The window losing focus cancels key and pointer presses | Plat | bp `losing_window_focus_mid_key_press…`, `…mid_pointer_press…` |
+| PR12 | Keys a control doesn't use reach the app | egui | bp `keys_a_button_does_not_use_still_reach_the_app` |
+| PR13 | Disabled: no input, not in Tab order, reported disabled | WCAG 4.1.2 | bp `disabled_button_ignores_every_input…` |
+| PR14 | Multi-pass frames never double activate | egui | bp `multi_pass_frames_do_not_double_activate` |
+| PR15 | Same-label controls have separate identity and Tab stops | egui | bp `buttons_with_the_same_label_are_independent` |
+| PR16 | A popup on top takes the press | egui | bp `a_popup_on_top_takes_the_press` |
+| PR17 | Hit testing holds at 2× scale | Plat | bp `hit_testing_holds_at_2x_scale` |
+| PR18 | Focus ring only for keyboard focus; a click focuses without a ring | WCAG 2.4.7, RA | bp `wcag_2_4_7_focus_ring_follows_the_input_modality` |
+| PR19 | Accessible name matches the visible label | WCAG 2.5.3 | bp `wcag_2_5_3_accessible_names…` |
+| PR20 | Checkbox: Space toggles once, Enter goes to the app | APG | bp `checkbox_space_toggles_once…` |
+| PR21 | AT click toggles once per action, state reported | WCAG 4.1.2 | bp `checkbox_assistive_click…` |
+| PR22 | Hover doesn't flicker over the label text | egui | pr (record 0002) |
+| PR23 | Look on/off alternates, matches `is_pressed`, Start/End paired, for any input sequence | own | fz `press_events_stay_consistent` |
+| PR24 | At most one activation per gesture (AT click during a press replaces it) | own | fz `at_most_one_activation_per_gesture`, unit `virtual_click_during_a_pointer_press_replaces_it` |
+| PR25 | Blur + cancel release everything; nothing fires late | own | fz `blur_and_cancel_release_everything` |
+| PR26 | Random input storms: no panic, nothing stuck, tree stays valid | own | st `random_input_storm…` |
 
 ## Combobox
 
@@ -283,7 +283,7 @@ Each session has a speech snapshot in `bisque-ui/tests/snapshots/`, and its key 
 | DR3 | Held keys with repeats; taps (and a mouse is a mouse again after a tap); drags; AT actions | `a_held_arrow…`, `a_tap_outside…`, `after_a_tap_the_mouse…`, `a_drag_out_of_a_dialog…`, `screen_reader_actions…` |
 | DR4 | Every step is linted; `new_unchecked` skips the lint | `the_driver_lints_every_step`, `unchecked_skips_the_lint` |
 | DR5 | Every frame in between is linted too, not only the settled one | `the_driver_lints_frames_in_between_too` |
-| LT12 | Dangling `controls`, `labelled_by` and `described_by` are reported without calling AccessKit's panicking accessor | `dangling_relations_are_reported_without_panicking` |
+| DV12 | Dangling `controls`, `labelled_by` and `described_by` are reported without calling AccessKit's panicking accessor | `dangling_relations_are_reported_without_panicking` |
 
 ### Every frame is a valid tree (0014)
 
@@ -310,6 +310,7 @@ Each session has a speech snapshot in `bisque-ui/tests/snapshots/`, and its key 
 | XT10 | A mutant copy follows edits, new files and removals, leaves equal files alone (warm builds) | `a_mirror_follows_edits_new_files_and_removals_and_leaves_equal_files_alone` |
 | XT8 | The gate's own mutants are caught (group `xtask`) | `cargo xtask mutants --group xtask` |
 | XT11 | A mutant run that was cut short says so and stops: never "not caught" | `a_run_cut_short_is_not_a_missed_mutant` |
+| XT12 | An ID in this matrix is one row only | `an_id_is_one_row` |
 
 ### L2 probe: Windows UI Automation (`bisque-probe`)
 
@@ -410,23 +411,23 @@ Base UI. See the record for where they disagree and which way we went.
 
 | ID | Case | Source | Test |
 |---|---|---|---|
-| TG1 | A toggle button is a button with a pressed state, exposed even when not pressed | APG | `toggle_button_semantics` |
-| TG2 | A click toggles both ways | RAC, RSP | `toggle_button_click_toggles_both_ways` |
-| TG3 | Enter and Space toggle | APG | `toggle_button_enter_and_space_toggle` |
-| TG4 | A held Space toggles once | RAC | `toggle_button_held_space_toggles_once` |
-| TG5 | Controlled: the change is reported, but the state follows the app | RSP | `controlled_toggle_reports_but_does_not_change` |
-| TG6 | A switch has role switch and on/off | APG | `switch_semantics` |
-| TG7 | Space and Enter turn a switch on and off (RA leaves Enter to forms) | APG, Base UI | `switch_space_and_enter_turn_it_on_and_off` |
-| TG8 | A click and a tap toggle a switch | ariakit | `switch_click_and_tap_toggle` |
-| TG9 | Ctrl+Space / Ctrl+Enter don't toggle | ours | `shortcuts_with_ctrl_do_not_toggle` |
-| TG10 | Read-only: focusable, announced, never changes by click, keys or AT | RAC, RSP, Base UI | `read_only_is_focusable_announced_and_never_changes` |
-| TG11 | Disabled toggle, switch and link: skipped by Tab, inert to clicks and AT | RAC, Radix, useLink | `disabled_is_skipped_and_inert` |
-| TG12 | Screen reader activation toggles | ours | `screen_reader_activation_toggles` |
-| TG13 | The screen reader says "toggle button, not pressed" and "switch, on" | NVDA | `screen_reader_hears_the_states` |
-| TG14 | Fast clicking toggles exactly once per click | ours | `fast_clicking_toggles_exactly_once_per_click` |
-| TG15 | Dragging off before release cancels | React Aria usePress | `drag_off_cancels_the_toggle` |
-| TG16 | Disabling during a press cancels it | ours | `toggling_disabled_while_pressed_cancels` |
-| TG17 | Each control has one node with its own role | ours | `each_control_has_one_node_with_its_own_role` |
+| TGL1 | A toggle button is a button with a pressed state, exposed even when not pressed | APG | `toggle_button_semantics` |
+| TGL2 | A click toggles both ways | RAC, RSP | `toggle_button_click_toggles_both_ways` |
+| TGL3 | Enter and Space toggle | APG | `toggle_button_enter_and_space_toggle` |
+| TGL4 | A held Space toggles once | RAC | `toggle_button_held_space_toggles_once` |
+| TGL5 | Controlled: the change is reported, but the state follows the app | RSP | `controlled_toggle_reports_but_does_not_change` |
+| TGL6 | A switch has role switch and on/off | APG | `switch_semantics` |
+| TGL7 | Space and Enter turn a switch on and off (RA leaves Enter to forms) | APG, Base UI | `switch_space_and_enter_turn_it_on_and_off` |
+| TGL8 | A click and a tap toggle a switch | ariakit | `switch_click_and_tap_toggle` |
+| TGL9 | Ctrl+Space / Ctrl+Enter don't toggle | ours | `shortcuts_with_ctrl_do_not_toggle` |
+| TGL10 | Read-only: focusable, announced, never changes by click, keys or AT | RAC, RSP, Base UI | `read_only_is_focusable_announced_and_never_changes` |
+| TGL11 | Disabled toggle, switch and link: skipped by Tab, inert to clicks and AT | RAC, Radix, useLink | `disabled_is_skipped_and_inert` |
+| TGL12 | Screen reader activation toggles | ours | `screen_reader_activation_toggles` |
+| TGL13 | The screen reader says "toggle button, not pressed" and "switch, on" | NVDA | `screen_reader_hears_the_states` |
+| TGL14 | Fast clicking toggles exactly once per click | ours | `fast_clicking_toggles_exactly_once_per_click` |
+| TGL15 | Dragging off before release cancels | React Aria usePress | `drag_off_cancels_the_toggle` |
+| TGL16 | Disabling during a press cancels it | ours | `toggling_disabled_while_pressed_cancels` |
+| TGL17 | Each control has one node with its own role | ours | `each_control_has_one_node_with_its_own_role` |
 | LK1 | A link has role link and its URL | APG, useLink | `link_semantics` |
 | LK2 | Enter follows a link; Space doesn't | usePress | `link_enter_follows_space_does_not` |
 | LK3 | A click, a tap and AT activation each follow once | RAC | `link_click_tap_and_screen_reader_follow` |
@@ -527,15 +528,15 @@ ariakit. The record lists where they disagree.
 | DC9 | The screen reader hears "collapsed", then "expanded" | NVDA | `screen_reader_hears_heading_and_state` |
 | DC10 | A screen reader's Expand/Collapse toggle; a locked header offers no Collapse | UIA, AT-SPI | `screen_reader_expand_and_collapse` |
 | DC11 | Expand on a disabled disclosure does nothing | ours | `screen_reader_expand_on_a_disabled_disclosure_does_nothing` |
-| AC1 | Headers in h3; expanded; `controls`; region labelled by its header | APG | `accordion_semantics` |
-| AC2 | Single mode: opening one closes the other | Radix, RAC, Base UI | `single_mode_opens_one_and_closes_the_other` |
-| AC3 | Single collapsible closes on a second press | Radix, RAC | `single_collapsible_closes_on_a_second_press` |
-| AC4 | Not collapsible: the open item stays, announced disabled, still focusable | Radix, APG | `single_not_collapsible_keeps_the_open_item_and_marks_it_disabled` |
-| AC5 | Multiple mode keeps others open | Radix, RAC, Base UI | `multiple_mode_keeps_others_open` |
-| AC6 | Single mode trims an over-full value | ours | `single_mode_trims_an_over_full_value` |
-| AC7 | Tab through headers and open panels; arrows do nothing | APG, S1 | `tab_moves_through_headers_and_open_panels_and_arrows_do_nothing` |
-| AC8 | A disabled item, and a disabled accordion | Base UI, S1 | `disabled_item_and_disabled_accordion` |
-| AC9 | Fast clicking | ours | `fast_clicking_an_accordion` |
+| ACC1 | Headers in h3; expanded; `controls`; region labelled by its header | APG | `accordion_semantics` |
+| ACC2 | Single mode: opening one closes the other | Radix, RAC, Base UI | `single_mode_opens_one_and_closes_the_other` |
+| ACC3 | Single collapsible closes on a second press | Radix, RAC | `single_collapsible_closes_on_a_second_press` |
+| ACC4 | Not collapsible: the open item stays, announced disabled, still focusable | Radix, APG | `single_not_collapsible_keeps_the_open_item_and_marks_it_disabled` |
+| ACC5 | Multiple mode keeps others open | Radix, RAC, Base UI | `multiple_mode_keeps_others_open` |
+| ACC6 | Single mode trims an over-full value | ours | `single_mode_trims_an_over_full_value` |
+| ACC7 | Tab through headers and open panels; arrows do nothing | APG, S1 | `tab_moves_through_headers_and_open_panels_and_arrows_do_nothing` |
+| ACC8 | A disabled item, and a disabled accordion | Base UI, S1 | `disabled_item_and_disabled_accordion` |
+| ACC9 | Fast clicking | ours | `fast_clicking_an_accordion` |
 | SP1 | Separator: role, not focusable, orientation only when vertical; decorative is hidden | RAC, Radix, Base UI | `separator_is_exposed_or_decorative` |
 
 ### Stable ids, test-kit queries, every frame
@@ -545,7 +546,7 @@ ariakit. The record lists where they disagree.
 | ID1 | Adding or removing controls above a focused one keeps focus (Button, Checkbox, Switch, Link) | `adding_and_removing_controls_above_keeps_focus` |
 | ID2 | A press in progress survives a control appearing above | `a_press_in_progress_survives_a_control_appearing_above` |
 | ID3 | Twins with the same label stay distinct | `twins_with_the_same_label_stay_distinct` |
-| TG18 | A toggle marks `response.changed()`; hover and focus don't | `a_toggle_marks_the_response_changed_as_egui_widgets_do` |
+| TGL18 | A toggle marks `response.changed()`; hover and focus don't | `a_toggle_marks_the_response_changed_as_egui_widgets_do` |
 | EF4 | Tabs, Disclosure, Accordion and Toolbar are valid on every frame, also with an invalid value set from outside | `group_2_widgets_are_valid_on_every_frame` |
 
 Planted bugs: group `phase2-structure` (22) and `control` (4) in `xtask/mutants.txt`; the
@@ -758,7 +759,7 @@ Sources: APG (dialog-modal, alertdialog), Radix (RX), Base UI (BU), React Aria /
 | DG6 | Nothing focusable: the dialog focuses itself and keeps it on Tab | BU, S1 | `a_dialog_with_nothing_focusable_focuses_itself` |
 | DG7 | Close, cancel, `request_close` and actions close it; not a dismissal; focus back | BU, S1, AK | `close_and_cancel_parts_close_it_and_focus_goes_back` |
 | DG8 | Escape closes a dialog and an alert dialog; focus back | APG, RX, BU, AK | `escape_closes_a_dialog_and_an_alert_dialog` |
-| DG9 | The focused control goes or is disabled and the dialog keeps its size: the focus is back without input (O35), and nothing asks for frames for ever | Radix, Base UI | `radix_the_focus_of_a_control_that_goes_is_back_without_input`, `a_focus_that_goes_nowhere_asks_for_no_frames` |
+| DG20 | The focused control goes or is disabled and the dialog keeps its size: the focus is back without input (O35), and nothing asks for frames for ever | Radix, Base UI | `radix_the_focus_of_a_control_that_goes_is_back_without_input`, `a_focus_that_goes_nowhere_asks_for_no_frames` |
 | DG9 | A press outside closes a dialog, not an alert dialog; the page below is inert | BU, S1 | `a_press_outside_closes_a_dialog_but_not_an_alert_dialog` |
 | DG10 | A right click outside closes nothing modal | BU, RX | `right_click_outside_does_nothing` |
 | DG11 | Tab and Shift+Tab cycle inside | APG | `tab_and_shift_tab_stay_inside_a_modal_dialog` |
@@ -1106,8 +1107,8 @@ Planted bugs: group `phase2-select` (33).
 
 | ID | Case | Source | Test |
 |---|---|---|---|
-| SP1 | Read as AccessKit's adapters do: from 0 on the item, the size on an ancestor, never the item's own | AccessKit | `accesskit_positions_count_from_zero_and_the_container_has_the_size` |
-| SP2 | Combobox, ListBox, menus, radios and tabs say "N of M" that way | Core-AAM | `options_carry_position_selection_and_disabled_state`, `items_have_roles_positions_states_and_groups`, probe P3, P11, P13, P22, P27 |
+| SPS1 | Read as AccessKit's adapters do: from 0 on the item, the size on an ancestor, never the item's own | AccessKit | `accesskit_positions_count_from_zero_and_the_container_has_the_size` |
+| SPS2 | Combobox, ListBox, menus, radios and tabs say "N of M" that way | Core-AAM | `options_carry_position_selection_and_disabled_state`, `items_have_roles_positions_states_and_groups`, probe P3, P11, P13, P22, P27 |
 
 Planted bugs: group `set-position` in `xtask/mutants.txt` (16).
 
@@ -1317,8 +1318,8 @@ Planted bugs: group `list-heights` (3).
 
 | ID | Case | Source | Test |
 |---|---|---|---|
-| SL1 | Hovering or focusing a control moves nothing, on every gallery page | user report | `nothing_moves_when_a_control_is_hovered_or_focused` |
-| SL2 | A section's heading is nearer to its own options, in ListBox, Select and Combobox | user report | `a_heading_is_nearer_to_its_own_options`, `a_default_heading_stands_next_to_its_own_options` |
+| STL1 | Hovering or focusing a control moves nothing, on every gallery page | user report | `nothing_moves_when_a_control_is_hovered_or_focused` |
+| STL2 | A section's heading is nearer to its own options, in ListBox, Select and Combobox | user report | `a_heading_is_nearer_to_its_own_options`, `a_default_heading_stands_next_to_its_own_options` |
 
 Planted bugs: group `steady-look` (4).
 
@@ -1416,15 +1417,15 @@ Planted bugs: 3 more in `ledger-combobox`.
 
 | ID | Case | Source | Test |
 |---|---|---|---|
-| CX1 | Read-only: opens and can be looked through; typing, pasting, keys, clicks and a screen reader change nothing | BU | `base_ui_read_only_opens_and_changes_nothing` |
-| CX2 | Read-only chips stay, with their buttons; the text can be copied | BU, ours | `base_ui_read_only_chips_stay`, `read_only_text_can_be_copied` |
-| CX3 | Read-only, required, invalid and the description are said | BU, RAC | `base_ui_states_are_said` |
-| CX4 | Clear button: empties it, focuses the input, reported once, keeps an open list | BU, Zag, AK | `base_ui_the_clear_button_empties_it_and_focuses_the_input`, `base_ui_clearing_keeps_an_open_list_and_shows_all_of_it` |
-| CX5 | Not when read-only or disabled | BU | `base_ui_a_locked_combobox_is_not_cleared` |
-| CX6 | It moves nothing, is no Tab stop, is on the other side in RTL | ours | `the_clear_button_moves_nothing_and_is_no_tab_stop` |
-| CX7 | A click or tap in the input opens it, when asked; a second one doesn't close it | BU, AK | `base_ui_a_click_in_the_input_opens_it_when_asked` |
-| CX8 | Loading is said and shown, once; the count only when it is final | RAC, BU | `react_aria_loading_is_said_and_shown_until_the_options_are_there` |
-| CX9 | Whatever the user does, read-only chooses nothing and loading says no count | ours | `combobox_invariants` |
+| CBS1 | Read-only: opens and can be looked through; typing, pasting, keys, clicks and a screen reader change nothing | BU | `base_ui_read_only_opens_and_changes_nothing` |
+| CBS2 | Read-only chips stay, with their buttons; the text can be copied | BU, ours | `base_ui_read_only_chips_stay`, `read_only_text_can_be_copied` |
+| CBS3 | Read-only, required, invalid and the description are said | BU, RAC | `base_ui_states_are_said` |
+| CBS4 | Clear button: empties it, focuses the input, reported once, keeps an open list | BU, Zag, AK | `base_ui_the_clear_button_empties_it_and_focuses_the_input`, `base_ui_clearing_keeps_an_open_list_and_shows_all_of_it` |
+| CBS5 | Not when read-only or disabled | BU | `base_ui_a_locked_combobox_is_not_cleared` |
+| CBS6 | It moves nothing, is no Tab stop, is on the other side in RTL | ours | `the_clear_button_moves_nothing_and_is_no_tab_stop` |
+| CBS7 | A click or tap in the input opens it, when asked; a second one doesn't close it | BU, AK | `base_ui_a_click_in_the_input_opens_it_when_asked` |
+| CBS8 | Loading is said and shown, once; the count only when it is final | RAC, BU | `react_aria_loading_is_said_and_shown_until_the_options_are_there` |
+| CBS9 | Whatever the user does, read-only chooses nothing and loading says no count | ours | `combobox_invariants` |
 
 On the bench as `combobox clearable`. Planted bugs: group `combobox-states` (20).
 
@@ -1432,20 +1433,20 @@ On the bench as `combobox clearable`. Planted bugs: group `combobox-states` (20)
 
 | ID | Case | Source | Test |
 |---|---|---|---|
-| SS1 | The popup is a dialog the trigger controls; the field is named and controls the list | BU | `base_ui_the_popup_is_a_dialog_the_trigger_controls` |
-| SS2 | Opens with an empty field, focused, on the chosen option; the mouse opens and closes it | BU | `base_ui_it_opens_with_an_empty_field_on_the_first_chosen_option`, `base_ui_a_mouse_opens_it_with_the_field_focused_and_closes_it_onto_the_trigger` |
-| SS3 | A finger brings up no on-screen keyboard, until the field is tapped or a key is pressed | BU | `base_ui_a_finger_opens_it_without_the_on_screen_keyboard` |
-| SS4 | Typing filters, the first match is current; the app's own filter; sections without a match go | BU, ours | `typing_leaves_the_matching_options_the_first_of_them_current`, `the_app_can_replace_the_filter`, `sections_without_a_match_go` |
-| SS5 | Choosing closes and empties the search; Escape drops it and keeps the choice | BU | `base_ui_choosing_closes_and_the_next_search_starts_empty`, `base_ui_escape_drops_the_search_and_keeps_the_choice` |
-| SS6 | Several: choosing empties the search and stays, on the option chosen, in view; hidden choices stay, also after Ctrl+A | BU, ours | `base_ui_several_choosing_empties_the_search_and_stays`, `select_all_is_kept_apart_from_the_options_the_search_hides`, `the_chosen_option_is_brought_into_view_when_the_whole_list_is_back` |
-| SS7 | No match: said and shown, nothing to choose; the number of matches is said | ours | `no_match_says_so_and_nothing_can_be_chosen`, `the_number_of_matches_is_said` |
-| SS8 | Which keys are the field's and which the list's; many keys in one frame; an IME | ours | `the_field_keeps_the_keys_of_text_and_the_list_the_others`, `tab_chooses_the_current_option_and_moves_on`, `keys_that_come_faster_than_frames_all_count_and_in_order`, `an_input_method_keeps_its_keys` |
-| SS9 | Closed: typing chooses. Press, drag and release chooses | BU | `base_ui_typing_on_the_closed_trigger_chooses`, `base_ui_press_drag_and_release_on_an_option_chooses_it` |
-| SS10 | A screen reader opens, moves, chooses and closes it | ours | `an_assistive_technology_can_do_all_of_it` |
-| SS11 | The field stays where it is while the list gets shorter, below and above the trigger; both fit in a low window, under the trigger (a plain Select too) | ours | `the_field_does_not_move_while_the_list_gets_shorter`, `the_field_and_the_list_both_fit_in_a_low_window`, `the_popup_is_as_wide_as_the_trigger_and_fits_the_window` |
-| SS12 | 10,000 options within a frame; random input | ours | `speed_ten_thousand_options_are_searched_within_a_frame`, `a_storm_of_input_keeps_what_is_shown_and_chosen_right` |
-| SS13 | A list, tree, grid or combobox that grows and is scrolled in one frame stays there | egui hazard | `it_stays_at_the_end_it_was_sent_to_while_growing` |
-| SS14 | Tab brings what it focuses into view: every gallery page, both ways, in three window sizes | user report | `tab_brings_what_it_focuses_into_view` |
+| SSF1 | The popup is a dialog the trigger controls; the field is named and controls the list | BU | `base_ui_the_popup_is_a_dialog_the_trigger_controls` |
+| SSF2 | Opens with an empty field, focused, on the chosen option; the mouse opens and closes it | BU | `base_ui_it_opens_with_an_empty_field_on_the_first_chosen_option`, `base_ui_a_mouse_opens_it_with_the_field_focused_and_closes_it_onto_the_trigger` |
+| SSF3 | A finger brings up no on-screen keyboard, until the field is tapped or a key is pressed | BU | `base_ui_a_finger_opens_it_without_the_on_screen_keyboard` |
+| SSF4 | Typing filters, the first match is current; the app's own filter; sections without a match go | BU, ours | `typing_leaves_the_matching_options_the_first_of_them_current`, `the_app_can_replace_the_filter`, `sections_without_a_match_go` |
+| SSF5 | Choosing closes and empties the search; Escape drops it and keeps the choice | BU | `base_ui_choosing_closes_and_the_next_search_starts_empty`, `base_ui_escape_drops_the_search_and_keeps_the_choice` |
+| SSF6 | Several: choosing empties the search and stays, on the option chosen, in view; hidden choices stay, also after Ctrl+A | BU, ours | `base_ui_several_choosing_empties_the_search_and_stays`, `select_all_is_kept_apart_from_the_options_the_search_hides`, `the_chosen_option_is_brought_into_view_when_the_whole_list_is_back` |
+| SSF7 | No match: said and shown, nothing to choose; the number of matches is said | ours | `no_match_says_so_and_nothing_can_be_chosen`, `the_number_of_matches_is_said` |
+| SSF8 | Which keys are the field's and which the list's; many keys in one frame; an IME | ours | `the_field_keeps_the_keys_of_text_and_the_list_the_others`, `tab_chooses_the_current_option_and_moves_on`, `keys_that_come_faster_than_frames_all_count_and_in_order`, `an_input_method_keeps_its_keys` |
+| SSF9 | Closed: typing chooses. Press, drag and release chooses | BU | `base_ui_typing_on_the_closed_trigger_chooses`, `base_ui_press_drag_and_release_on_an_option_chooses_it` |
+| SSF10 | A screen reader opens, moves, chooses and closes it | ours | `an_assistive_technology_can_do_all_of_it` |
+| SSF11 | The field stays where it is while the list gets shorter, below and above the trigger; both fit in a low window, under the trigger (a plain Select too) | ours | `the_field_does_not_move_while_the_list_gets_shorter`, `the_field_and_the_list_both_fit_in_a_low_window`, `the_popup_is_as_wide_as_the_trigger_and_fits_the_window` |
+| SSF12 | 10,000 options within a frame; random input | ours | `speed_ten_thousand_options_are_searched_within_a_frame`, `a_storm_of_input_keeps_what_is_shown_and_chosen_right` |
+| SSF13 | A list, tree, grid or combobox that grows and is scrolled in one frame stays there | egui hazard | `it_stays_at_the_end_it_was_sent_to_while_growing` |
+| SSF14 | Tab brings what it focuses into view: every gallery page, both ways, in three window sizes | user report | `tab_brings_what_it_focuses_into_view` |
 
 On the bench as `select search`. Planted bugs: group `select-search` (20).
 
@@ -1548,18 +1549,18 @@ Planted bugs: group `menu-cases` (25).
 
 | ID | Requirement | Source | Test |
 |---|---|---|---|
-| MS1 | Opened by key: in the field, first item current; by mouse: nothing current | Base UI | `a_key_opens_it_in_the_field_with_the_first_item_current`, `the_mouse_opens_it_in_the_field_with_nothing_current`, `what_opens_it_says_it_is_a_dialog` |
-| MS2 | Typing filters and makes the first match current; clearing it none; case and accents; a space changes nothing | Base UI | `typing_filters_and_makes_the_first_match_current`, `clearing_the_query_makes_nothing_current`, `accents_and_case_do_not_matter`, `a_space_after_the_query_changes_nothing`, `nothing_matches_and_enter_does_nothing`, `the_app_can_match_in_its_own_way` |
-| MS3 | The arrows go through the items and the field; Home, End and keys with modifiers are the text's | Base UI | `the_arrows_walk_the_list_and_stop_at_the_field_between_its_ends`, `home_and_end_are_the_texts_while_there_is_some`, `keys_with_modifiers_are_the_fields` |
-| MS4 | Right and Left open and close submenus only at the ends of the text; mirrored | Base UI | `right_opens_a_submenu_from_the_end_of_the_text_only_and_left_closes_it_from_the_start`, `right_opens_nothing_once_another_item_is_current`, `the_keys_across_are_mirrored_from_right_to_left`, `in_a_menubar_the_keys_across_change_menus_only_at_the_ends_of_the_text`, `in_a_menubar_right_opens_a_submenu_and_goes_on_from_any_other_item` |
-| MS5 | Submenus with and without a field of their own | Base UI | `a_submenu_without_a_field_is_an_ordinary_menu`, `a_field_in_a_submenu_of_an_ordinary_menu`, `a_click_on_a_submenus_item_goes_to_its_field`, `a_submenu_whose_item_no_longer_matches_closes` |
-| MS6 | Escape, Tab and Shift+Tab | Base UI | `escape_closes_a_submenu_then_the_menu_and_its_query_is_gone`, `tab_leaves_the_menu_and_closes_it`, `shift_tab_closes_it_and_goes_to_its_button` |
-| MS7 | The pointer makes an item current, the field keeps the focus; hovering in and out of submenus | Base UI | `the_pointer_makes_an_item_current_and_the_field_keeps_the_focus`, `a_submenu_opened_by_hovering_gets_the_focus_when_the_pointer_enters_it`, `leaving_a_submenu_that_was_typed_into_closes_it_and_forgets_the_query`, `a_key_goes_into_a_submenu_the_pointer_opened`, `opened_by_hovering_it_leaves_the_focus_alone_until_a_key` |
-| MS8 | Items that go, come or are disabled | Base UI | `a_current_item_that_goes_passes_it_to_its_neighbour`, `an_item_that_comes_leaves_the_current_one`, `a_press_on_a_disabled_item_leaves_the_field_the_focus` |
-| MS9 | Input methods and touch | Base UI | `enter_that_ends_a_composition_chooses_nothing`, `a_tap_opens_it_without_the_field_and_a_key_goes_to_it`, `a_tap_on_an_item_chooses_it_without_the_field` |
-| MS10 | Checkboxes, radio groups, dragging from the button, a press on it, a dialog around it | Base UI | `a_checkbox_is_changed_by_enter_and_by_a_click`, `a_group_and_its_radio_items_are_filtered`, `dragging_from_the_button_onto_an_item_chooses_it`, `a_press_on_its_button_closes_it`, `it_works_in_a_dialog` |
-| MS11 | A long list scrolls under the field | ours | `a_long_list_scrolls_under_the_field_to_the_current_item` |
-| MS12 | Random use matches a model | ours | `random_use_matches_the_model` |
+| MSF1 | Opened by key: in the field, first item current; by mouse: nothing current | Base UI | `a_key_opens_it_in_the_field_with_the_first_item_current`, `the_mouse_opens_it_in_the_field_with_nothing_current`, `what_opens_it_says_it_is_a_dialog` |
+| MSF2 | Typing filters and makes the first match current; clearing it none; case and accents; a space changes nothing | Base UI | `typing_filters_and_makes_the_first_match_current`, `clearing_the_query_makes_nothing_current`, `accents_and_case_do_not_matter`, `a_space_after_the_query_changes_nothing`, `nothing_matches_and_enter_does_nothing`, `the_app_can_match_in_its_own_way` |
+| MSF3 | The arrows go through the items and the field; Home, End and keys with modifiers are the text's | Base UI | `the_arrows_walk_the_list_and_stop_at_the_field_between_its_ends`, `home_and_end_are_the_texts_while_there_is_some`, `keys_with_modifiers_are_the_fields` |
+| MSF4 | Right and Left open and close submenus only at the ends of the text; mirrored | Base UI | `right_opens_a_submenu_from_the_end_of_the_text_only_and_left_closes_it_from_the_start`, `right_opens_nothing_once_another_item_is_current`, `the_keys_across_are_mirrored_from_right_to_left`, `in_a_menubar_the_keys_across_change_menus_only_at_the_ends_of_the_text`, `in_a_menubar_right_opens_a_submenu_and_goes_on_from_any_other_item` |
+| MSF5 | Submenus with and without a field of their own | Base UI | `a_submenu_without_a_field_is_an_ordinary_menu`, `a_field_in_a_submenu_of_an_ordinary_menu`, `a_click_on_a_submenus_item_goes_to_its_field`, `a_submenu_whose_item_no_longer_matches_closes` |
+| MSF6 | Escape, Tab and Shift+Tab | Base UI | `escape_closes_a_submenu_then_the_menu_and_its_query_is_gone`, `tab_leaves_the_menu_and_closes_it`, `shift_tab_closes_it_and_goes_to_its_button` |
+| MSF7 | The pointer makes an item current, the field keeps the focus; hovering in and out of submenus | Base UI | `the_pointer_makes_an_item_current_and_the_field_keeps_the_focus`, `a_submenu_opened_by_hovering_gets_the_focus_when_the_pointer_enters_it`, `leaving_a_submenu_that_was_typed_into_closes_it_and_forgets_the_query`, `a_key_goes_into_a_submenu_the_pointer_opened`, `opened_by_hovering_it_leaves_the_focus_alone_until_a_key` |
+| MSF8 | Items that go, come or are disabled | Base UI | `a_current_item_that_goes_passes_it_to_its_neighbour`, `an_item_that_comes_leaves_the_current_one`, `a_press_on_a_disabled_item_leaves_the_field_the_focus` |
+| MSF9 | Input methods and touch | Base UI | `enter_that_ends_a_composition_chooses_nothing`, `a_tap_opens_it_without_the_field_and_a_key_goes_to_it`, `a_tap_on_an_item_chooses_it_without_the_field` |
+| MSF10 | Checkboxes, radio groups, dragging from the button, a press on it, a dialog around it | Base UI | `a_checkbox_is_changed_by_enter_and_by_a_click`, `a_group_and_its_radio_items_are_filtered`, `dragging_from_the_button_onto_an_item_chooses_it`, `a_press_on_its_button_closes_it`, `it_works_in_a_dialog` |
+| MSF11 | A long list scrolls under the field | ours | `a_long_list_scrolls_under_the_field_to_the_current_item` |
+| MSF12 | Random use matches a model | ours | `random_use_matches_the_model` |
 
 Planted bugs: group `menu-search` (22).
 
@@ -1608,12 +1609,12 @@ Planted bugs: group `number-cases` (26).
 
 | ID | Requirement | Source | Test |
 |---|---|---|---|
-| TT1 | A trigger that goes takes its tooltip along; the next waits its delay; coming back doesn't reopen it | Base UI | `base_ui_a_trigger_that_goes_takes_its_tooltip_and_the_next_waits`, `base_ui_a_trigger_that_comes_back_does_not_bring_its_tooltip`, `a_trigger_that_comes_back_under_the_pointer_waits_its_delay_anew`, `base_ui_one_open_by_focus_goes_with_its_trigger`, `base_ui_the_next_opens_at_once_also_when_the_last_trigger_went` |
-| TT2 | Of nested triggers the innermost opens, once; back and forth; the inner one disabled | Base UI | `base_ui_of_nested_triggers_only_the_inner_opens`, `base_ui_from_a_nested_trigger_to_its_parent_and_back`, `base_ui_a_nested_trigger_reached_before_the_delay_ends_cancels_the_outer`, `base_ui_a_nested_trigger_without_a_tooltip_leaves_it_to_the_parent` |
-| TT3 | A disabled trigger can say why, also to a screen reader without a pointer | Ariakit | `ariakit_a_disabled_button_says_why_if_asked_to`, `ariakit_an_enabled_button_is_described_only_while_the_tooltip_shows` |
-| TT4 | A key after a click, or coming back to the window, opens nothing | Ariakit, Base UI | `ariakit_a_key_after_a_click_does_not_open_it`, `after_a_click_the_keyboard_opens_it_again_once_the_focus_comes_back`, `base_ui_coming_back_to_the_window_does_not_reopen_it` |
-| TT5 | It follows its trigger while any of it is in view | Ariakit, Base UI | `base_ui_one_open_by_focus_follows_a_trigger_that_scrolls`, `ariakit_it_stays_while_its_trigger_is_partly_visible` |
-| TT6 | No delay; a delay cut short; a mouse after a finger; the pointer elsewhere; a disabled neighbour; hovering anew after a click | React Aria, React Spectrum, Ariakit, Base UI | `react_aria_without_a_delay_it_opens_at_once`, `spectrum_leaving_while_it_warms_up_starts_the_delay_anew`, `base_ui_a_mouse_opens_it_after_a_finger_was_there`, `ariakit_one_open_by_focus_stays_while_the_pointer_moves_elsewhere`, `base_ui_hovering_a_disabled_neighbour_closes_it`, `base_ui_once_a_click_closed_it_hovering_anew_opens_it` |
+| TTR1 | A trigger that goes takes its tooltip along; the next waits its delay; coming back doesn't reopen it | Base UI | `base_ui_a_trigger_that_goes_takes_its_tooltip_and_the_next_waits`, `base_ui_a_trigger_that_comes_back_does_not_bring_its_tooltip`, `a_trigger_that_comes_back_under_the_pointer_waits_its_delay_anew`, `base_ui_one_open_by_focus_goes_with_its_trigger`, `base_ui_the_next_opens_at_once_also_when_the_last_trigger_went` |
+| TTR2 | Of nested triggers the innermost opens, once; back and forth; the inner one disabled | Base UI | `base_ui_of_nested_triggers_only_the_inner_opens`, `base_ui_from_a_nested_trigger_to_its_parent_and_back`, `base_ui_a_nested_trigger_reached_before_the_delay_ends_cancels_the_outer`, `base_ui_a_nested_trigger_without_a_tooltip_leaves_it_to_the_parent` |
+| TTR3 | A disabled trigger can say why, also to a screen reader without a pointer | Ariakit | `ariakit_a_disabled_button_says_why_if_asked_to`, `ariakit_an_enabled_button_is_described_only_while_the_tooltip_shows` |
+| TTR4 | A key after a click, or coming back to the window, opens nothing | Ariakit, Base UI | `ariakit_a_key_after_a_click_does_not_open_it`, `after_a_click_the_keyboard_opens_it_again_once_the_focus_comes_back`, `base_ui_coming_back_to_the_window_does_not_reopen_it` |
+| TTR5 | It follows its trigger while any of it is in view | Ariakit, Base UI | `base_ui_one_open_by_focus_follows_a_trigger_that_scrolls`, `ariakit_it_stays_while_its_trigger_is_partly_visible` |
+| TTR6 | No delay; a delay cut short; a mouse after a finger; the pointer elsewhere; a disabled neighbour; hovering anew after a click | React Aria, React Spectrum, Ariakit, Base UI | `react_aria_without_a_delay_it_opens_at_once`, `spectrum_leaving_while_it_warms_up_starts_the_delay_anew`, `base_ui_a_mouse_opens_it_after_a_finger_was_there`, `ariakit_one_open_by_focus_stays_while_the_pointer_moves_elsewhere`, `base_ui_hovering_a_disabled_neighbour_closes_it`, `base_ui_once_a_click_closed_it_hovering_anew_opens_it` |
 
 Planted bugs: group `tooltip-cases` (12).
 
@@ -1646,14 +1647,14 @@ Planted bugs: group `popover-cases` (38).
 
 | ID | Requirement | Source | Test |
 |---|---|---|---|
-| DG1 | Name and description follow what it shows | Radix, Base UI | `radix_its_name_and_description_follow_what_it_shows` |
-| DG2 | One after the other, from a menu, side by side: the focus and Escape | React Spectrum, Base UI | `react_spectrum_a_dialog_that_opens_the_next_one_gives_the_focus_back_to_the_first_trigger`, `base_ui_opened_from_a_menu_it_focuses_a_field_and_returns_to_the_menu_button`, `base_ui_two_that_are_side_by_side_close_one_per_escape` |
-| DG3 | "Discard changes?" on Escape and on a press outside | Ariakit, Base UI | `ariakit_it_asks_before_changes_are_lost` |
-| DG4 | Popovers, menus, comboboxes, tooltips and fields in it use Escape and presses first | React Spectrum, Ariakit | `react_spectrum_a_field_in_a_popover_in_it_can_be_clicked_and_typed_in`, `ariakit_a_menu_in_it_closes_first`, `ariakit_a_combobox_in_it_closes_before_its_tooltip_and_the_dialog`, `ariakit_escape_goes_to_a_field_that_uses_it_first` |
-| DG5 | The Tab loop: one stop per radio group, scrolling content, input methods | React Aria, Base UI, Radix | `react_aria_tab_goes_round_with_one_stop_for_a_radio_group`, `base_ui_what_scrolls_in_it_does_not_let_the_focus_out`, `radix_tab_belongs_to_the_input_method_while_it_composes`, `a_composition_that_never_ended_does_not_hold_the_keys` |
-| DG6 | Where the focus goes after closing, unless the user went elsewhere | React Aria | `react_aria_the_focus_goes_to_the_chosen_place_unless_the_user_went_elsewhere`, `react_aria_the_chosen_place_is_used_when_nothing_had_the_focus` |
-| DG7 | Input around opening and closing: the opening press, what follows the opening key, clicks while it fades | Base UI, Ariakit | `base_ui_opened_by_the_press_the_release_does_not_close_it`, `ariakit_keys_and_clicks_right_behind_the_key_that_opens_it_miss_the_page`, `ariakit_while_it_fades_out_the_page_takes_clicks` |
-| DG8 | Not modal; turning modal moves nothing | Base UI, ours | `base_ui_a_dialog_that_is_not_modal_leaves_the_page_usable`, `it_stays_where_it_is_when_it_turns_modal_or_back`, `it_stays_at_its_trigger_when_it_turns_modal` |
+| DGR1 | Name and description follow what it shows | Radix, Base UI | `radix_its_name_and_description_follow_what_it_shows` |
+| DGR2 | One after the other, from a menu, side by side: the focus and Escape | React Spectrum, Base UI | `react_spectrum_a_dialog_that_opens_the_next_one_gives_the_focus_back_to_the_first_trigger`, `base_ui_opened_from_a_menu_it_focuses_a_field_and_returns_to_the_menu_button`, `base_ui_two_that_are_side_by_side_close_one_per_escape` |
+| DGR3 | "Discard changes?" on Escape and on a press outside | Ariakit, Base UI | `ariakit_it_asks_before_changes_are_lost` |
+| DGR4 | Popovers, menus, comboboxes, tooltips and fields in it use Escape and presses first | React Spectrum, Ariakit | `react_spectrum_a_field_in_a_popover_in_it_can_be_clicked_and_typed_in`, `ariakit_a_menu_in_it_closes_first`, `ariakit_a_combobox_in_it_closes_before_its_tooltip_and_the_dialog`, `ariakit_escape_goes_to_a_field_that_uses_it_first` |
+| DGR5 | The Tab loop: one stop per radio group, scrolling content, input methods | React Aria, Base UI, Radix | `react_aria_tab_goes_round_with_one_stop_for_a_radio_group`, `base_ui_what_scrolls_in_it_does_not_let_the_focus_out`, `radix_tab_belongs_to_the_input_method_while_it_composes`, `a_composition_that_never_ended_does_not_hold_the_keys` |
+| DGR6 | Where the focus goes after closing, unless the user went elsewhere | React Aria | `react_aria_the_focus_goes_to_the_chosen_place_unless_the_user_went_elsewhere`, `react_aria_the_chosen_place_is_used_when_nothing_had_the_focus` |
+| DGR7 | Input around opening and closing: the opening press, what follows the opening key, clicks while it fades | Base UI, Ariakit | `base_ui_opened_by_the_press_the_release_does_not_close_it`, `ariakit_keys_and_clicks_right_behind_the_key_that_opens_it_miss_the_page`, `ariakit_while_it_fades_out_the_page_takes_clicks` |
+| DGR8 | Not modal; turning modal moves nothing | Base UI, ours | `base_ui_a_dialog_that_is_not_modal_leaves_the_page_usable`, `it_stays_where_it_is_when_it_turns_modal_or_back`, `it_stays_at_its_trigger_when_it_turns_modal` |
 
 Planted bugs: group `dialog-cases` (12).
 
@@ -1663,13 +1664,13 @@ Planted bugs: group `dialog-cases` (12).
 
 | ID | Requirement | Source | Test |
 |---|---|---|---|
-| TS1 | Updating one: said, its time again, not after it closed; a time given while paused | Base UI, Radix | `base_ui_updating_one_says_it_and_starts_its_time_again`, `radix_a_time_given_while_the_pointer_is_on_it_counts_after_it_leaves` |
-| TS2 | Closing all, the limit changing, one adding another, one at a time | Base UI, React Aria | `base_ui_closing_all_gives_the_focus_back`, `base_ui_the_limit_can_change_while_they_show`, `base_ui_closing_one_may_add_another`, `react_aria_one_at_a_time_the_focus_goes_to_the_next` |
-| TS3 | Beside a modal dialog: mouse, F6, Escape; Tab in the dialog passes them | Radix, Base UI, React Aria | `radix_they_work_while_a_modal_dialog_is_open`, `react_aria_tab_goes_round_in_a_modal_dialog_and_passes_them` |
-| TS4 | The focus after closing with the mouse or from code; F6, Tab and Shift+Tab out | Base UI, React Aria | `base_ui_closing_one_with_the_mouse_gives_the_focus_back_and_the_others_go_on`, `react_aria_closing_the_focused_one_from_code_moves_the_focus_on`, `base_ui_shift_tab_goes_back_to_where_f6_came_from_and_tab_goes_on_from_there`, `base_ui_the_focus_stays_in_one_while_another_closes_and_never_goes_to_a_disabled_button` |
-| TS5 | What holds the time: pointer, focus, the window in the background | Base UI, WCAG 2.2.1 | `base_ui_the_pointer_and_the_focus_each_hold_the_time`, `base_ui_one_added_in_the_background_waits_for_the_window` |
-| TS6 | Anything in any order | ours | `a_storm_keeps_the_focus_and_the_limit_in_order` |
-| TS7 | Several groups: F6 goes through them and back, Shift+F6 the other way round, beside a modal dialog too, past an empty one | React Aria `useLandmark` | `react_aria_f6_goes_through_every_group_of_toasts_and_back`, `f6_to_a_group_that_empties_in_the_same_frame_gives_the_focus_back`, `react_aria_shift_f6_goes_through_the_groups_backwards` |
+| TSR1 | Updating one: said, its time again, not after it closed; a time given while paused | Base UI, Radix | `base_ui_updating_one_says_it_and_starts_its_time_again`, `radix_a_time_given_while_the_pointer_is_on_it_counts_after_it_leaves` |
+| TSR2 | Closing all, the limit changing, one adding another, one at a time | Base UI, React Aria | `base_ui_closing_all_gives_the_focus_back`, `base_ui_the_limit_can_change_while_they_show`, `base_ui_closing_one_may_add_another`, `react_aria_one_at_a_time_the_focus_goes_to_the_next` |
+| TSR3 | Beside a modal dialog: mouse, F6, Escape; Tab in the dialog passes them | Radix, Base UI, React Aria | `radix_they_work_while_a_modal_dialog_is_open`, `react_aria_tab_goes_round_in_a_modal_dialog_and_passes_them` |
+| TSR4 | The focus after closing with the mouse or from code; F6, Tab and Shift+Tab out | Base UI, React Aria | `base_ui_closing_one_with_the_mouse_gives_the_focus_back_and_the_others_go_on`, `react_aria_closing_the_focused_one_from_code_moves_the_focus_on`, `base_ui_shift_tab_goes_back_to_where_f6_came_from_and_tab_goes_on_from_there`, `base_ui_the_focus_stays_in_one_while_another_closes_and_never_goes_to_a_disabled_button` |
+| TSR5 | What holds the time: pointer, focus, the window in the background | Base UI, WCAG 2.2.1 | `base_ui_the_pointer_and_the_focus_each_hold_the_time`, `base_ui_one_added_in_the_background_waits_for_the_window` |
+| TSR6 | Anything in any order | ours | `a_storm_keeps_the_focus_and_the_limit_in_order` |
+| TSR7 | Several groups: F6 goes through them and back, Shift+F6 the other way round, beside a modal dialog too, past an empty one | React Aria `useLandmark` | `react_aria_f6_goes_through_every_group_of_toasts_and_back`, `f6_to_a_group_that_empties_in_the_same_frame_gives_the_focus_back`, `react_aria_shift_f6_goes_through_the_groups_backwards` |
 
 Planted bugs: group `toast-cases` (16).
 
@@ -1696,14 +1697,14 @@ Ledger: `spec/ported/tabs.tsv` (418 reference tests, none open). Tests: `tests/t
 
 | ID | Case | Source | Test |
 |---|---|---|---|
-| TC1 | The focused tab is closed: the next takes focus and selection, from the last the one before; not a disabled one; in manual mode the selection stays; none left, new ones | Ariakit, Base UI | `ariakit_closing_the_focused_tab_goes_to_the_next_one_or_from_the_last_to_the_one_before`, `closing_the_focused_tab_passes_over_disabled_ones`, `base_ui_in_manual_mode_closing_a_focused_tab_keeps_the_selection` |
-| TC2 | A close mark or a button inside a tab is pressed for itself | Ariakit, Radix | `ariakit_a_close_mark_closes_and_leaves_focus_and_selection`, `radix_a_button_inside_a_tab_is_its_own` |
-| TC3 | The panel is a Tab stop only without one inside, also when that changes | React Aria, Ariakit | `react_aria_the_panel_is_a_tab_stop_only_without_one_inside` |
-| TC4 | What is being typed in the panel counts when another tab is pressed | Radix | `radix_what_is_being_typed_in_a_panel_counts_when_another_tab_is_pressed` |
-| TC5 | Something appears above: the focus stays | ours | `what_appears_above_the_tabs_takes_no_focus_from_them` |
-| TC6 | Tabs within tabs, with the same name; in a dialog, which opens on the selected tab | React Aria, Base UI | `react_aria_tabs_within_tabs_each_have_their_own_keys_and_names_may_repeat`, `base_ui_tabs_in_a_dialog`, `tabs_in_a_dialog_that_keeps_its_size` |
-| TC7 | A row that scrolls shows the focused tab | Ariakit | `ariakit_a_row_that_scrolls_brings_the_focused_tab_into_view` |
-| TC8 | Tabs opened and closed in any order | ours | `a_storm_of_closing_and_opening_never_loses_the_focus` |
+| TBR1 | The focused tab is closed: the next takes focus and selection, from the last the one before; not a disabled one; in manual mode the selection stays; none left, new ones | Ariakit, Base UI | `ariakit_closing_the_focused_tab_goes_to_the_next_one_or_from_the_last_to_the_one_before`, `closing_the_focused_tab_passes_over_disabled_ones`, `base_ui_in_manual_mode_closing_a_focused_tab_keeps_the_selection` |
+| TBR2 | A close mark or a button inside a tab is pressed for itself | Ariakit, Radix | `ariakit_a_close_mark_closes_and_leaves_focus_and_selection`, `radix_a_button_inside_a_tab_is_its_own` |
+| TBR3 | The panel is a Tab stop only without one inside, also when that changes | React Aria, Ariakit | `react_aria_the_panel_is_a_tab_stop_only_without_one_inside` |
+| TBR4 | What is being typed in the panel counts when another tab is pressed | Radix | `radix_what_is_being_typed_in_a_panel_counts_when_another_tab_is_pressed` |
+| TBR5 | Something appears above: the focus stays | ours | `what_appears_above_the_tabs_takes_no_focus_from_them` |
+| TBR6 | Tabs within tabs, with the same name; in a dialog, which opens on the selected tab | React Aria, Base UI | `react_aria_tabs_within_tabs_each_have_their_own_keys_and_names_may_repeat`, `base_ui_tabs_in_a_dialog`, `tabs_in_a_dialog_that_keeps_its_size` |
+| TBR7 | A row that scrolls shows the focused tab | Ariakit | `ariakit_a_row_that_scrolls_brings_the_focused_tab_into_view` |
+| TBR8 | Tabs opened and closed in any order | ours | `a_storm_of_closing_and_opening_never_loses_the_focus` |
 
 Planted bugs: group `tabs-cases` (16).
 
@@ -1729,11 +1730,11 @@ Ledger: `spec/ported/radio.tsv` (363 reference tests, none open). Tests: `tests/
 
 | ID | Case | Source | Test |
 |---|---|---|---|
-| RC1 | The group and each radio are described | React Aria, Base UI, Ariakit | `base_ui_the_group_and_each_radio_are_described` |
-| RC2 | A value taken away, a change the app takes back | Radix, Base UI | `radix_a_value_taken_away_unchecks_all_and_another_can_be_chosen`, `base_ui_the_app_may_refuse_a_change` |
-| RC3 | Radios disabled and enabled, also the focused one | Base UI | `base_ui_the_tab_stop_follows_what_can_be_used`, `base_ui_a_focused_one_that_is_disabled_leaves_the_keys_working` |
-| RC4 | Two groups of one name; a field in a radio | Ariakit | `ariakit_two_groups_of_the_same_name_are_kept_apart`, `ariakit_typing_into_a_field_beside_a_radio_changes_no_choice` |
-| RC5 | In a dialog | React Aria | `react_aria_in_a_dialog_the_focus_starts_on_the_chosen_one_and_tab_goes_round` |
+| RCR1 | The group and each radio are described | React Aria, Base UI, Ariakit | `base_ui_the_group_and_each_radio_are_described` |
+| RCR2 | A value taken away, a change the app takes back | Radix, Base UI | `radix_a_value_taken_away_unchecks_all_and_another_can_be_chosen`, `base_ui_the_app_may_refuse_a_change` |
+| RCR3 | Radios disabled and enabled, also the focused one | Base UI | `base_ui_the_tab_stop_follows_what_can_be_used`, `base_ui_a_focused_one_that_is_disabled_leaves_the_keys_working` |
+| RCR4 | Two groups of one name; a field in a radio | Ariakit | `ariakit_two_groups_of_the_same_name_are_kept_apart`, `ariakit_typing_into_a_field_beside_a_radio_changes_no_choice` |
+| RCR5 | In a dialog | React Aria | `react_aria_in_a_dialog_the_focus_starts_on_the_chosen_one_and_tab_goes_round` |
 
 Planted bugs: group `radio-cases` (5).
 
@@ -1762,9 +1763,9 @@ Ledgers: `spec/ported/toolbar.tsv` (159 reference tests), `link.tsv` (45), `sepa
 | BR1 | A switch, a menu, a select, a dialog's button and a link in a toolbar: arrows cross them, their own keys stay theirs | APG, Base UI | `base_ui_the_arrows_cross_every_kind_of_control`, `apg_the_menu_in_it_has_its_own_arrows_and_gives_the_focus_back`, `base_ui_the_select_in_it_opens_chooses_and_gives_the_focus_back`, `base_ui_the_arrows_of_a_dialog_it_opened_stay_in_there` |
 | BR2 | All of it disabled, and said so; one of it goes | Base UI, Ariakit | `base_ui_all_of_it_can_be_disabled_and_comes_back`, `ariakit_the_focused_one_goes_and_the_arrows_still_work`, bench `what_is_disabled_from_outside_says_so_on_the_same_frame` |
 | BR3 | A control goes while its menu or list is open, or a dialog opened from it: the next one has the focus, else the one before, also when that goes too; nowhere if none is left | ours, after Ariakit (BR2) and React Aria `react-aria-focus-scope-restore` | `a_control_that_goes_while_its_popup_is_open_leaves_the_focus_to_the_next_one`, `a_dialog_gives_the_focus_to_the_neighbour_of_the_button_that_is_gone`, `the_last_control_leaves_the_focus_to_the_one_before_and_the_only_one_to_nobody` |
-| LK1 | A link in the background: middle click, Ctrl with a click or Enter; not when disabled | Ariakit | `ariakit_a_middle_click_or_ctrl_asks_for_the_background`, `ariakit_ctrl_held_with_a_click_asks_for_the_background`, `ariakit_a_disabled_link_ignores_all_of_it`, `ariakit_a_middle_button_let_go_elsewhere_follows_nothing` |
-| LK2 | A link described, and to the current page | React Aria | `react_aria_a_link_says_where_it_goes_and_whether_you_are_there` |
-| SR1 | A separator with a name; decoration is silent | React Spectrum, Radix | `react_spectrum_a_separator_can_have_a_name_and_decoration_is_silent` |
+| LKR1 | A link in the background: middle click, Ctrl with a click or Enter; not when disabled | Ariakit | `ariakit_a_middle_click_or_ctrl_asks_for_the_background`, `ariakit_ctrl_held_with_a_click_asks_for_the_background`, `ariakit_a_disabled_link_ignores_all_of_it`, `ariakit_a_middle_button_let_go_elsewhere_follows_nothing` |
+| LKR2 | A link described, and to the current page | React Aria | `react_aria_a_link_says_where_it_goes_and_whether_you_are_there` |
+| SEP1 | A separator with a name; decoration is silent | React Spectrum, Radix | `react_spectrum_a_separator_can_have_a_name_and_decoration_is_silent` |
 
 Planted bugs: group `toolbar-cases` (14).
 
@@ -1802,11 +1803,11 @@ Ledger: `spec/ported/scroll-area.tsv` (304 reference tests, none open; 167 of th
 
 | ID | Case | Source | Test |
 |---|---|---|---|
-| SC1 | The direction changes; right-to-left content grows, shrinks, fits: it stays as far from its start | Base UI | `base_ui_the_direction_changes_and_the_start_stays_the_start`, `base_ui_right_to_left_content_grows_away_from_its_start` |
-| SC2 | Track and wheel at the bar below, both directions | Base UI | `base_ui_the_track_below_right_to_left`, `base_ui_the_wheel_over_the_bar_below_scrolls_sideways` |
-| SC3 | A thumb as long as its track | Base UI | `base_ui_a_thumb_as_long_as_its_track_jumps_nowhere` |
-| SC4 | The content changes while the thumb is held; a release that never came | Base UI | `base_ui_the_content_may_change_while_the_thumb_is_held`, `base_ui_a_release_that_never_came_ends_with_the_window`, slider `base_ui_a_release_that_never_came_ends_the_drag_with_the_window` |
-| SC5 | Zooming with the wheel; the pointer already there | Base UI | `base_ui_zooming_with_the_wheel_scrolls_nothing`, `base_ui_the_pointer_is_already_there_when_it_appears` |
+| SCA1 | The direction changes; right-to-left content grows, shrinks, fits: it stays as far from its start | Base UI | `base_ui_the_direction_changes_and_the_start_stays_the_start`, `base_ui_right_to_left_content_grows_away_from_its_start` |
+| SCA2 | Track and wheel at the bar below, both directions | Base UI | `base_ui_the_track_below_right_to_left`, `base_ui_the_wheel_over_the_bar_below_scrolls_sideways` |
+| SCA3 | A thumb as long as its track | Base UI | `base_ui_a_thumb_as_long_as_its_track_jumps_nowhere` |
+| SCA4 | The content changes while the thumb is held; a release that never came | Base UI | `base_ui_the_content_may_change_while_the_thumb_is_held`, `base_ui_a_release_that_never_came_ends_with_the_window`, slider `base_ui_a_release_that_never_came_ends_the_drag_with_the_window` |
+| SCA5 | Zooming with the wheel; the pointer already there | Base UI | `base_ui_zooming_with_the_wheel_scrolls_nothing`, `base_ui_the_pointer_is_already_there_when_it_appears` |
 
 Planted bugs: group `scroll-cases` (7).
 
@@ -1831,12 +1832,12 @@ Ledger: `spec/ported/tree.tsv` (230 reference tests, none open). Tests: `tests/t
 
 | ID | Case | Source | Test |
 |---|---|---|---|
-| TC1 | Tab goes through the current node's controls only, and back | React Aria | `react_aria_tab_goes_through_the_current_nodes_controls_only`, `react_aria_the_focus_comes_back_to_the_node_not_to_the_selected_one` |
-| TC2 | A press on a control, also a disabled one, isn't the node's | React Aria | `react_aria_a_press_on_a_control_neither_selects_nor_opens` |
-| TC3 | A field in a node: its keys, Enter, Escape | React Aria, ours | `react_aria_keys_in_a_field_in_a_node_are_the_fields`, `escape_in_a_field_in_a_node_closes_no_dialog` |
-| TC4 | The focused control goes | ours | `a_control_that_goes_gives_the_focus_to_the_tree` |
-| TC5 | Escape kept from clearing; an empty tree; a description | React Aria | `react_aria_escape_can_be_kept_from_clearing`, `react_aria_an_empty_tree_is_a_tab_stop_and_takes_nodes_that_arrive`, `react_aria_a_node_is_described_and_what_appears_above_takes_no_focus` |
-| TC6 | The current node is disabled; hovering and pressing | React Spectrum, React Aria | `react_aria_a_current_node_that_is_disabled_hands_over`, `hovering_and_pressing_say_what_the_node_does` |
+| TRR1 | Tab goes through the current node's controls only, and back | React Aria | `react_aria_tab_goes_through_the_current_nodes_controls_only`, `react_aria_the_focus_comes_back_to_the_node_not_to_the_selected_one` |
+| TRR2 | A press on a control, also a disabled one, isn't the node's | React Aria | `react_aria_a_press_on_a_control_neither_selects_nor_opens` |
+| TRR3 | A field in a node: its keys, Enter, Escape | React Aria, ours | `react_aria_keys_in_a_field_in_a_node_are_the_fields`, `escape_in_a_field_in_a_node_closes_no_dialog` |
+| TRR4 | The focused control goes | ours | `a_control_that_goes_gives_the_focus_to_the_tree` |
+| TRR5 | Escape kept from clearing; an empty tree; a description | React Aria | `react_aria_escape_can_be_kept_from_clearing`, `react_aria_an_empty_tree_is_a_tab_stop_and_takes_nodes_that_arrive`, `react_aria_a_node_is_described_and_what_appears_above_takes_no_focus` |
+| TRR6 | The current node is disabled; hovering and pressing | React Spectrum, React Aria | `react_aria_a_current_node_that_is_disabled_hands_over`, `hovering_and_pressing_say_what_the_node_does` |
 
 Planted bugs: group `tree-cases` (7).
 
@@ -1846,12 +1847,12 @@ Ledger: `spec/ported/taggroup.tsv` (75 reference tests, none open). Tests: `test
 
 | ID | Case | Source | Test |
 |---|---|---|---|
-| TG1 | New tags come in order; the current one stays | React Aria | `react_aria_new_tags_come_in_order_and_the_current_one_stays` |
-| TG2 | The group remembers its tag and is reached both ways | React Spectrum | `spectrum_the_group_remembers_its_tag_and_is_reached_both_ways` |
-| TG3 | Space removes nothing; the last tag gone | React Spectrum, React Aria | `spectrum_space_removes_nothing_and_selects`, `react_aria_the_last_tag_gone_the_one_before_it_is_current` |
-| TG4 | Escape kept from clearing, also in a grid | React Aria | `react_aria_escape_can_be_kept_from_clearing_in_tags_and_in_a_grid` |
-| TG5 | Descriptions; what is typed elsewhere; a banner | ours | `a_tag_and_a_row_are_described`, `what_is_typed_elsewhere_counts_before_a_press_on_a_tag_and_nothing_takes_the_focus` |
-| TG6 | A tag whose name, text size or other text (also when it stays as wide) gets lower is as high as one that was always so, on a page and in a dialog, and nothing is laid out again for ever | ours | `a_tag_is_as_high_as_one_that_was_always_so` |
+| TGR1 | New tags come in order; the current one stays | React Aria | `react_aria_new_tags_come_in_order_and_the_current_one_stays` |
+| TGR2 | The group remembers its tag and is reached both ways | React Spectrum | `spectrum_the_group_remembers_its_tag_and_is_reached_both_ways` |
+| TGR3 | Space removes nothing; the last tag gone | React Spectrum, React Aria | `spectrum_space_removes_nothing_and_selects`, `react_aria_the_last_tag_gone_the_one_before_it_is_current` |
+| TGR4 | Escape kept from clearing, also in a grid | React Aria | `react_aria_escape_can_be_kept_from_clearing_in_tags_and_in_a_grid` |
+| TGR5 | Descriptions; what is typed elsewhere; a banner | ours | `a_tag_and_a_row_are_described`, `what_is_typed_elsewhere_counts_before_a_press_on_a_tag_and_nothing_takes_the_focus` |
+| TGR6 | A tag whose name, text size or other text (also when it stays as wide) gets lower is as high as one that was always so, on a page and in a dialog, and nothing is laid out again for ever | ours | `a_tag_is_as_high_as_one_that_was_always_so` |
 
 Planted bugs: group `tag-cases` (7).
 
@@ -1861,11 +1862,11 @@ Ledger: `spec/ported/autocomplete.tsv` (177 reference tests, none open). Tests: 
 
 | ID | Case | Source | Test |
 |---|---|---|---|
-| AC1 | Read-only, also turned on while a completion shows | Base UI | `base_ui_read_only_takes_nothing` |
-| AC2 | A highlight goes with its item; the pointer leaves | Base UI | `base_ui_a_highlight_goes_with_its_item`, `base_ui_the_highlight_stays_when_the_pointer_leaves` |
-| AC3 | Editing starts afresh; only disabled matches | React Aria | `react_aria_a_caret_key_leaves_the_list_and_editing_starts_it_afresh`, `react_aria_only_disabled_matches_highlight_nothing` |
-| AC4 | Typing scrolls the list to its top | Base UI | `base_ui_typing_scrolls_the_list_to_its_top` |
-| AC5 | The clear button; choosing and typing again; nothing typed | Base UI | `base_ui_the_clear_button_clears_the_text`, `base_ui_choosing_and_typing_again`, `base_ui_auto_highlight_with_nothing_typed` |
+| ACR1 | Read-only, also turned on while a completion shows | Base UI | `base_ui_read_only_takes_nothing` |
+| ACR2 | A highlight goes with its item; the pointer leaves | Base UI | `base_ui_a_highlight_goes_with_its_item`, `base_ui_the_highlight_stays_when_the_pointer_leaves` |
+| ACR3 | Editing starts afresh; only disabled matches | React Aria | `react_aria_a_caret_key_leaves_the_list_and_editing_starts_it_afresh`, `react_aria_only_disabled_matches_highlight_nothing` |
+| ACR4 | Typing scrolls the list to its top | Base UI | `base_ui_typing_scrolls_the_list_to_its_top` |
+| ACR5 | The clear button; choosing and typing again; nothing typed | Base UI | `base_ui_the_clear_button_clears_the_text`, `base_ui_choosing_and_typing_again`, `base_ui_auto_highlight_with_nothing_typed` |
 
 Planted bugs: group `autocomplete-cases` (2). The ids in this file are unique within a section only.
 
