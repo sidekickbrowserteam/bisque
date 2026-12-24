@@ -1,0 +1,76 @@
+library	file	group	test	verdict
+React Aria	TagGroup.test.js	TagGroup	should render with default classes	n/a DOM or React: slots, refs, classes, attributes, elements, server rendering
+React Aria	TagGroup.test.js	TagGroup	should render with custom classes	n/a DOM or React: slots, refs, classes, attributes, elements, server rendering
+React Aria	TagGroup.test.js	TagGroup	should support DOM props	n/a DOM or React: slots, refs, classes, attributes, elements, server rendering
+React Aria	TagGroup.test.js	TagGroup	should support custom render function	n/a DOM or React: slots, refs, classes, attributes, elements, server rendering
+React Aria	TagGroup.test.js	TagGroup	should support refs	n/a DOM or React: slots, refs, classes, attributes, elements, server rendering
+React Aria	TagGroup.test.js	TagGroup	provides slots for description and error message	test react_aria_a_description_is_joined_with_the_hint_to_remove
+React Aria	TagGroup.test.js	TagGroup	keeps a tag description and merges it with the remove hint	test react_aria_a_description_is_joined_with_the_hint_to_remove
+React Aria	TagGroup.test.js	TagGroup	links a description slot inside a tag to the row	test react_aria_a_description_is_joined_with_the_hint_to_remove
+React Aria	TagGroup.test.js	TagGroup	preserves a custom label alongside the description slot without exposing description props	test react_aria_a_description_is_joined_with_the_hint_to_remove
+React Aria	TagGroup.test.js	TagGroup	should support hover	test react_aria_only_tags_that_do_something_look_hovered_and_pressed
+React Aria	TagGroup.test.js	TagGroup	should not show hover state when item is not interactive	test react_aria_only_tags_that_do_something_look_hovered_and_pressed
+React Aria	TagGroup.test.js	TagGroup	should show hover state when tag has an href even without selectionMode	n/a tags are no links: `actions` tells which was pressed, the app opens it
+React Aria	TagGroup.test.js	TagGroup	should support focus ring	test react_aria_tag_group_session
+React Aria	TagGroup.test.js	TagGroup	should support press state	test react_aria_only_tags_that_do_something_look_hovered_and_pressed
+React Aria	TagGroup.test.js	TagGroup	should not show press state when not interactive	test react_aria_only_tags_that_do_something_look_hovered_and_pressed
+React Aria	TagGroup.test.js	TagGroup	should support selection state	test react_aria_tags_can_be_selected
+React Aria	TagGroup.test.js	TagGroup	should support disabled state	test a_disabled_tag_looks_neither_hovered_nor_pressed_and_does_nothing
+React Aria	TagGroup.test.js	TagGroup	should support isDisabled prop on items	test a_disabled_tag_looks_neither_hovered_nor_pressed_and_does_nothing
+React Aria	TagGroup.test.js	TagGroup	should support removing items	test react_aria_the_button_removes_and_the_next_tag_becomes_current
+React Aria	TagGroup.test.js	TagGroup	should support repeat keydown events when holding the remove key	test react_aria_holding_the_key_goes_on_removing
+React Aria	TagGroup.test.js	TagGroup	should disable the remove button if the tag is disabled	test react_aria_disabled_tags_cannot_be_removed
+React Aria	TagGroup.test.js	TagGroup	should support empty state	n/a the app says that there are none
+React Aria	TagGroup.test.js	TagGroup	supports tooltips	n/a a tag takes no focus of its own: `Tag::describe` says more about it
+React Aria	TagGroup.test.js	TagGroup	preserves the tag description when a tooltip opens	n/a a tag takes no focus of its own: `Tag::describe` says more about it
+React Aria	TagGroup.test.js	TagGroup > supports links > (name built at run time)	(name built at run time)	n/a tags are no links: `actions` tells which was pressed, the app opens it
+React Aria	TagGroup.test.js	TagGroup > supports links > (name built at run time)	should work with RouterProvider	n/a DOM or React: slots, refs, classes, attributes, elements, server rendering
+React Aria	TagGroup.test.js	TagGroup	if we cannot restore focus to next, then restore to previous but do not try focusing next again	test react_aria_the_last_tag_gone_the_one_before_it_is_current
+React Aria	TagGroup.test.js	TagGroup	disabled tags should not be deletable	test react_aria_disabled_tags_cannot_be_removed
+React Aria	TagGroup.test.js	TagGroup	should support tabbing to remove buttons	test react_aria_one_tab_stop_then_the_current_tags_button
+React Aria	TagGroup.test.js	TagGroup	should maintain item order when adding new items	test react_aria_new_tags_come_in_order_and_the_current_one_stays
+React Aria	TagGroup.test.js	TagGroup	should support onAction	test react_aria_actions_run_on_a_press_or_on_enter_and_a_double_click
+React Aria	TagGroup.test.js	TagGroup	should support onAction on the items	test react_aria_actions_run_on_a_press_or_on_enter_and_a_double_click
+React Aria	TagGroup.test.js	TagGroup	should support onAction with selectionMode = single, behaviour = replace	test react_aria_actions_run_on_a_press_or_on_enter_and_a_double_click
+React Aria	TagGroup.test.js	TagGroup	should support onAction with selectionMode = multiple, behaviour = replace	test react_aria_actions_run_on_a_press_or_on_enter_and_a_double_click
+React Aria	TagGroup.test.js	TagGroup > shouldSelectOnPressUp	should select an item on pressing down when shouldSelectOnPressUp is not provided	differs a press chooses on release, so that it can still be taken back (WCAG 2.5.2)
+React Aria	TagGroup.test.js	TagGroup > shouldSelectOnPressUp	should select an item on pressing down when shouldSelectOnPressUp is false	differs a press chooses on release, so that it can still be taken back (WCAG 2.5.2)
+React Aria	TagGroup.test.js	TagGroup > shouldSelectOnPressUp	should select an item on pressing up when shouldSelectOnPressUp is true	test react_aria_tags_can_be_selected
+React Aria	TagGroup.test.js	TagGroup > press events	should support press events on items when using $interactionType	test react_aria_actions_run_on_a_press_or_on_enter_and_a_double_click
+React Aria	useTagGroup.test.js	useTagGroup	should support selection	test react_aria_tags_can_be_selected
+React Aria	useTagGroup.test.js	useTagGroup	should support tabbing to tags and arrow navigation between tags	test react_aria_arrows_go_round_and_up_and_down_work_too
+React Aria	useTagGroup.test.js	useTagGroup	should support tabbing to remove buttons	test react_aria_one_tab_stop_then_the_current_tags_button
+React Aria	useTagGroup.test.js	useTagGroup	should support keyboard selection while navigating between tags	test react_aria_tags_can_be_selected
+Spectrum	TagGroup.browser.test.tsx	TagGroup	does not cause horizontal overflow in its container when a tag has long truncated text and maxRows is set	n/a a limit on the rows with "Show all" is not built
+Spectrum	TagGroup.browser.test.tsx	TagGroup	collapses and expands tags when maxRows is exceeded	n/a a limit on the rows with "Show all" is not built
+Spectrum	TagGroup.browser.test.tsx	TagGroup	does not show the collapse button when all tags fit within maxRows	n/a a limit on the rows with "Show all" is not built
+Spectrum	TagGroup.browser.test.tsx	TagGroup	recalculates visible tags when the container resizes	n/a a limit on the rows with "Show all" is not built
+Spectrum	TagGroup.browser.test.tsx	TagGroup	recalculates collapse state when tags are removed	n/a a limit on the rows with "Show all" is not built
+Spectrum	TagGroup.browser.test.tsx	TagGroup	renders group action button alongside collapse button when maxRows is set	n/a a limit on the rows with "Show all" is not built
+Spectrum	TagGroup.browser.test.tsx	TagGroup	collapses tags properly in RTL	n/a a limit on the rows with "Show all" is not built
+Spectrum	TagGroup.test.tsx	TagGroup	remove button should work	test react_aria_the_button_removes_and_the_next_tag_becomes_current
+Spectrum	TagGroup.test.tsx	TagGroup	should aria label on tags	test react_aria_the_group_and_its_tags_say_what_they_are
+Spectrum	TagGroup.ssr.test.js	TagGroup SSR	should render without errors	n/a DOM or React: slots, refs, classes, attributes, elements, server rendering
+Spectrum	TagGroup.test.js	TagGroup	provides context for Tag component	n/a DOM or React: slots, refs, classes, attributes, elements, server rendering
+Spectrum	TagGroup.test.js	TagGroup	has correct accessibility roles	test react_aria_the_group_and_its_tags_say_what_they_are
+Spectrum	TagGroup.test.js	TagGroup	has correct tab index	test react_aria_the_group_and_its_tags_say_what_they_are
+Spectrum	TagGroup.test.js	TagGroup	$Name shifts button focus in the correct direction on key press	test react_aria_arrows_go_round_and_up_and_down_work_too
+Spectrum	TagGroup.test.js	TagGroup	TagGroup allows aria-label	test react_aria_the_group_and_its_tags_say_what_they_are
+Spectrum	TagGroup.test.js	TagGroup	TagGroup allows aria-labelledby	test react_aria_the_group_and_its_tags_say_what_they_are
+Spectrum	TagGroup.test.js	TagGroup	TagGroup allows aria-label on Item	test react_aria_the_group_and_its_tags_say_what_they_are
+Spectrum	TagGroup.test.js	TagGroup	should remember last focused item	test spectrum_the_group_remembers_its_tag_and_is_reached_both_ways
+Spectrum	TagGroup.test.js	TagGroup	should be focusable from Tab	test spectrum_the_group_remembers_its_tag_and_is_reached_both_ways
+Spectrum	TagGroup.test.js	TagGroup	should be focusable from Shift + Tab	test spectrum_the_group_remembers_its_tag_and_is_reached_both_ways
+Spectrum	TagGroup.test.js	TagGroup	TagGroup should pass className, role and tabIndex	n/a DOM or React: slots, refs, classes, attributes, elements, server rendering
+Spectrum	TagGroup.test.js	TagGroup	handles keyboard focus management properly	test spectrum_the_group_remembers_its_tag_and_is_reached_both_ways
+Spectrum	TagGroup.test.js	TagGroup	Space does not trigger removal	test spectrum_space_removes_nothing_and_selects
+Spectrum	TagGroup.test.js	TagGroup	should remove tag when remove button is clicked	test react_aria_the_button_removes_and_the_next_tag_becomes_current
+Spectrum	TagGroup.test.js	TagGroup	maxRows should limit the number of tags shown	n/a a limit on the rows with "Show all" is not built
+Spectrum	TagGroup.test.js	TagGroup	maxRows should not show button if there is enough room to show all tags	n/a a limit on the rows with "Show all" is not built
+Spectrum	TagGroup.test.js	TagGroup	can keyboard navigate to a custom action	n/a a limit on the rows with "Show all" is not built
+Spectrum	TagGroup.test.js	TagGroup	can keyboard navigate to show all button and custom action	n/a a limit on the rows with "Show all" is not built
+Spectrum	TagGroup.test.js	TagGroup	action group is labelled correctly	n/a a limit on the rows with "Show all" is not built
+Spectrum	TagGroup.test.js	TagGroup	should render empty state	n/a the app says that there are none
+Spectrum	TagGroup.test.js	TagGroup	should allow you to tab into TagGroup if empty with link	n/a the app says that there are none
+Spectrum	TagGroup.test.js	TagGroup	should support data attributes	n/a DOM or React: slots, refs, classes, attributes, elements, server rendering
+Spectrum	TagGroup.test.js	TagGroup	should support links	n/a tags are no links: `actions` tells which was pressed, the app opens it

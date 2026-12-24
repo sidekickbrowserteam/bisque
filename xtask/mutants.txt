@@ -8687,3 +8687,21 @@ file: crates/bisque-ui/src/tree.rs
 Key::Escape if escape =>
 --- new
 Key::Escape =>
+
+## group: tag-cases
+## about: TagGroup: the reference tests; Escape in tags and grids (0067)
+## tests: -p bisque-ui --test tag_cases
+
+### tags: Escape clears what was to be kept
+file: crates/bisque-ui/src/tag_group.rs
+--- old
+Key::Escape if escape =>
+--- new
+Key::Escape =>
+
+### grid: Escape clears what was to be kept
+file: crates/bisque-ui/src/grid.rs
+--- old
+Key::Escape if escape =>
+--- new
+Key::Escape =>

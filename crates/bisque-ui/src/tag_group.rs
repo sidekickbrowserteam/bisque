@@ -100,6 +100,7 @@ pub struct TagGroup<'a, K: Eq + Hash> {
     removable: bool,
     locked: bool,
     disabled: bool,
+    keep_on_escape: bool,
     description: String,
     gap: Option<Vec2>,
     chips: bool,
@@ -166,6 +167,7 @@ where
             removable: false,
             locked: false,
             disabled: false,
+            keep_on_escape: false,
             description: String::new(),
             gap: None,
             chips: false,
@@ -213,6 +215,12 @@ where
         self
     }
 
+    /// Escape doesn't clear the selection, and is left for what is around the group (default off).
+    pub fn keep_on_escape(mut self, keep: bool) -> Self {
+        self.keep_on_escape = keep;
+        self
+    }
+
     /// Disable the whole group.
     pub fn disabled(mut self, disabled: bool) -> Self {
         self.disabled = disabled;
@@ -249,7 +257,7 @@ where
     }
 
     pub(crate) fn run(self, ui: &mut Ui, mut content: impl FnMut(&mut Ui, &Item<K>, &mut Tag)) -> (TagGroupOutput<K>, Option<Leave>) {
-        let TagGroup { label, tags, mut value, behavior, disallow_empty, actions, removable, locked, disabled, description, gap, chips } = self;
+        let TagGroup { label, tags, mut value, behavior, disallow_empty, actions, removable, locked, disabled, keep_on_escape, description, gap, chips } = self;
         let ctx = ui.ctx().clone();
         let id = crate::control::stable_id(ui, ("bisque::tags", &label));
         let mem_id = id.with("memory");
@@ -333,7 +341,7 @@ where
             let entered = mem.entered.is_some();
             let mut to_group = false;
             if focused || entered {
-                let used = keys(&ctx, &mut mem.tags, &props, &mut selection, rtl, entered, chips, &mut sum, &mut leave);
+                let used = keys(&ctx, &mut mem.tags, &props, &mut selection, rtl, entered, chips, !keep_on_escape, &mut sum, &mut leave);
                 // The group's keys also work from a remove button.
                 to_group = used && entered;
             }
@@ -465,6 +473,7 @@ fn keys<K>(
     rtl: bool,
     on_button: bool,
     chips: bool,
+    escape: bool,
     sum: &mut Outcome<K>,
     leave: &mut Option<Leave>,
 ) -> bool
@@ -509,7 +518,7 @@ where
                 Key::Space => TKey::List(LKey::Space),
                 Key::Enter => TKey::List(LKey::Enter),
                 Key::A if m.command && !m.shift => TKey::List(LKey::SelectAll),
-                Key::Escape => TKey::List(LKey::Escape),
+                Key::Escape if escape => TKey::List(LKey::Escape),
                 Key::Delete | Key::Backspace if !m.any() => TKey::Remove,
                 _ => return true,
             };

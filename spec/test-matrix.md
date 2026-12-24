@@ -1818,3 +1818,17 @@ Ledger: `spec/ported/tree.tsv` (230 reference tests, none open). Tests: `tests/t
 | TC6 | The current node is disabled; hovering and pressing | React Spectrum, React Aria | `react_aria_a_current_node_that_is_disabled_hands_over`, `hovering_and_pressing_say_what_the_node_does` |
 
 Planted bugs: group `tree-cases` (7).
+
+## Coverage plan step 2: TagGroup (0067)
+
+Ledger: `spec/ported/taggroup.tsv` (75 reference tests, none open). Tests: `tests/tag_cases.rs`, beside `tag_group.rs`.
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| TG1 | New tags come in order; the current one stays | React Aria | `react_aria_new_tags_come_in_order_and_the_current_one_stays` |
+| TG2 | The group remembers its tag and is reached both ways | React Spectrum | `spectrum_the_group_remembers_its_tag_and_is_reached_both_ways` |
+| TG3 | Space removes nothing; the last tag gone | React Spectrum, React Aria | `spectrum_space_removes_nothing_and_selects`, `react_aria_the_last_tag_gone_the_one_before_it_is_current` |
+| TG4 | Escape kept from clearing, also in a grid | React Aria | `react_aria_escape_can_be_kept_from_clearing_in_tags_and_in_a_grid` |
+| TG5 | Descriptions; what is typed elsewhere; a banner | ours | `a_tag_and_a_row_are_described`, `what_is_typed_elsewhere_counts_before_a_press_on_a_tag_and_nothing_takes_the_focus` |
+
+Planted bugs: group `tag-cases` (2).
