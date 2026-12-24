@@ -59,8 +59,6 @@ pub struct TreeRow<'r> {
 #[derive(Clone, Copy, Debug, Default)]
 struct Toggle {
     presses: Option<(PointerType, usize)>,
-    /// The pointer is over it.
-    over: bool,
 }
 
 impl TreeRow<'_> {
@@ -80,7 +78,6 @@ impl TreeRow<'_> {
             if works {
                 let press = crate::press::drive(&response, PressConfig::BUTTON);
                 self.toggle.presses = press.activated.map(|how| (how, press.times));
-                self.toggle.over = over;
             }
             content(ui, over)
         })
@@ -124,8 +121,6 @@ struct Mem<K: Clone + Eq + Hash> {
     scroll: f32,
     hold: bool,
     dragged: bool,
-    /// The pointer went down on a toggle: the node under it isn't pressed.
-    on_toggle: bool,
     /// The node that has the focus on one of its controls.
     inside: Option<K>,
     /// The controls in the nodes, last frame.
@@ -138,7 +133,6 @@ struct Pass<K> {
     at_focus: Option<K>,
     /// Open or close this node.
     set_open: Option<(K, bool)>,
-    over_toggle: bool,
     active_rect: Option<Rect>,
     in_view: usize,
     /// Nodes that are in this frame's accessibility tree, and groups of children with their bounds.
@@ -306,7 +300,6 @@ where
             scroll: 0.0,
             hold: false,
             dragged: false,
-            on_toggle: false,
             inside: None,
             controls: Vec::new(),
         });
@@ -394,7 +387,6 @@ where
                 pressed: None,
                 at_focus: None,
                 set_open: None,
-                over_toggle: false,
                 active_rect: None,
                 in_view: 0,
                 nodes: HashSet::new(),
@@ -409,9 +401,6 @@ where
             let shown_active = env.active;
 
             note_drag(&ctx, &mut mem.dragged);
-            if ctx.input(|i| i.pointer.primary_pressed()) {
-                mem.on_toggle = pass.over_toggle;
-            }
             let active_exposed = pass.active_rect.is_some() && ui.is_visible() && !ui.is_sizing_pass();
             let scrolled = |how: PointerType| how == PointerType::Touch && mem.dragged;
             let mut to_tree = false;
@@ -423,7 +412,7 @@ where
                 sum.toggled.extend(out.toggled);
             }
             let by_pointer = |how: PointerType| how != PointerType::Virtual;
-            if let Some((key, by)) = pass.pressed.filter(|(_, by)| !scrolled(*by) && !(mem.on_toggle && by_pointer(*by))) {
+            if let Some((key, by)) = pass.pressed.filter(|(_, by)| !scrolled(*by)) {
                 let (m, double) = release(&ctx);
                 let out = mem.tree.press(&props, &mut selection, expanded, &key, by, m, double && by_pointer(by));
                 if out.changed || out.action.is_some() {
@@ -730,7 +719,6 @@ fn node<K>(
             }
         }
         pass.controls.extend(entries.into_iter().flat_map(|e| e.ids));
-        pass.over_toggle |= toggle.over;
         // Two presses in one slow frame cancel out.
         if toggle.presses.is_some_and(|(_, times)| times % 2 == 1) {
             pass.set_open = Some((item.key.clone(), open == Some(false)));
