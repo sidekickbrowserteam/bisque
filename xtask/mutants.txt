@@ -8166,3 +8166,42 @@ file: crates/bisque-ui/src/menu.rs
 ("bisque::menubar", &label));
 --- new
 ("bisque::menubar", &label)).with(ui.next_auto_id());
+
+## group: radio-cases
+## about: RadioGroup: the reference tests (0059)
+## tests: -p bisque-ui --test radio_cases
+
+### radio: the group is not described
+file: crates/bisque-ui/src/radio.rs
+--- old
+if !description.is_empty() {
+--- new
+if false {
+
+### radio: what is said about a radio is empty
+file: crates/bisque-ui/src/radio.rs
+--- old
+.map(|d| d(&item.key)).filter(
+--- new
+.map(|d| d(&item.key)).filter(|_| false).filter(
+
+### radio: two groups of one name are one
+file: crates/bisque-ui/src/control.rs
+--- old
+    if fresh {
+--- new
+    if fresh || true {
+
+### radio: a press on a field in it chooses it
+file: crates/bisque-ui/src/press.rs
+--- old
+    let down_here = inside && !on_part(response);
+--- new
+    let down_here = inside;
+
+### radio: the first is the Tab stop, not the chosen one
+file: crates/bisque-ui/src/radio.rs
+--- old
+radio::tab_stop(items.len(), checked, focused, is_disabled)
+--- new
+radio::tab_stop(items.len(), None, focused, is_disabled)

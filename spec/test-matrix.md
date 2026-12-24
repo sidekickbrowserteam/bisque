@@ -1702,3 +1702,17 @@ Ledger: `spec/ported/checkbox.tsv` (588 reference tests, none open). Tests: `tes
 | CB7 | A switch that is required, with help | React Aria | `react_aria_a_switch_says_that_it_is_required_and_what_it_is_for` |
 
 Planted bugs: group `checkbox-cases` (19).
+
+## Coverage plan step 2: RadioGroup (0059)
+
+Ledger: `spec/ported/radio.tsv` (363 reference tests, none open). Tests: `tests/radio_cases.rs`, beside `tests/radio.rs`.
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| RC1 | The group and each radio are described | React Aria, Base UI, Ariakit | `base_ui_the_group_and_each_radio_are_described` |
+| RC2 | A value taken away, a change the app takes back | Radix, Base UI | `radix_a_value_taken_away_unchecks_all_and_another_can_be_chosen`, `base_ui_the_app_may_refuse_a_change` |
+| RC3 | Radios disabled and enabled, also the focused one | Base UI | `base_ui_the_tab_stop_follows_what_can_be_used`, `base_ui_a_focused_one_that_is_disabled_leaves_the_keys_working` |
+| RC4 | Two groups of one name; a field in a radio | Ariakit | `ariakit_two_groups_of_the_same_name_are_kept_apart`, `ariakit_typing_into_a_field_beside_a_radio_changes_no_choice` |
+| RC5 | In a dialog | React Aria | `react_aria_in_a_dialog_the_focus_starts_on_the_chosen_one_and_tab_goes_round` |
+
+Planted bugs: group `radio-cases` (5).

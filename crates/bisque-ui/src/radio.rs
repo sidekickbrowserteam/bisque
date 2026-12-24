@@ -51,13 +51,26 @@ pub struct RadioGroup<'a, K> {
     read_only: bool,
     required: bool,
     invalid: bool,
+    description: String,
+    describe: Option<&'a dyn Fn(&K) -> String>,
     orientation: Orientation,
 }
 
 impl<'a, K: Clone + PartialEq + std::hash::Hash + std::fmt::Debug> RadioGroup<'a, K> {
     /// A group named `label` choosing among `items`, reading and writing `value`.
     pub fn new(label: impl Into<String>, items: &'a [Item<K>], value: &'a mut Option<K>) -> Self {
-        Self { label: label.into(), items, value, disabled: false, read_only: false, required: false, invalid: false, orientation: Orientation::Vertical }
+        Self {
+            label: label.into(),
+            items,
+            value,
+            disabled: false,
+            read_only: false,
+            required: false,
+            invalid: false,
+            description: String::new(),
+            describe: None,
+            orientation: Orientation::Vertical,
+        }
     }
     /// Disable the whole group.
     pub fn disabled(mut self, disabled: bool) -> Self {
@@ -74,9 +87,20 @@ impl<'a, K: Clone + PartialEq + std::hash::Hash + std::fmt::Debug> RadioGroup<'a
         self.required = required;
         self
     }
-    /// The current value is invalid (announced).
+    /// The current value is invalid (announced). Say what is wrong in the description.
     pub fn invalid(mut self, invalid: bool) -> Self {
         self.invalid = invalid;
+        self
+    }
+    /// Help or an error text for screen readers. Show it near the group yourself.
+    pub fn description(mut self, text: impl Into<String>) -> Self {
+        self.description = text.into();
+        self
+    }
+    /// What screen readers say about a radio after its name (a price, why it is disabled); empty
+    /// for nothing.
+    pub fn describe(mut self, text: &'a dyn Fn(&K) -> String) -> Self {
+        self.describe = Some(text);
         self
     }
     /// How the radios are laid out (announced only; default vertical, as in React Aria).
@@ -88,7 +112,7 @@ impl<'a, K: Clone + PartialEq + std::hash::Hash + std::fmt::Debug> RadioGroup<'a
     /// Lay out every radio with `content`, in order, in the current layout (wrap the call in
     /// `ui.horizontal` for a row).
     pub fn show(self, ui: &mut Ui, mut content: impl FnMut(&mut Ui, &Item<K>, &RadioState)) -> RadioGroupOutput<K> {
-        let RadioGroup { label, items, value, disabled, read_only, required, invalid, orientation } = self;
+        let RadioGroup { label, items, value, disabled, read_only, required, invalid, description, describe, orientation } = self;
         let group_disabled = disabled || !ui.is_enabled();
         let ctx = ui.ctx().clone();
         let direction = crate::locale(&ctx).dir();
@@ -120,6 +144,9 @@ impl<'a, K: Clone + PartialEq + std::hash::Hash + std::fmt::Debug> RadioGroup<'a
                 }
                 if invalid {
                     n.set_invalid(accesskit::Invalid::True);
+                }
+                if !description.is_empty() {
+                    n.set_description(description.as_str());
                 }
             });
             let radio_id = |k: &K| group_id.with(("radio", k));
@@ -155,11 +182,15 @@ impl<'a, K: Clone + PartialEq + std::hash::Hash + std::fmt::Debug> RadioGroup<'a
                 // A screen reader may focus any radio: the control core handles it (modal-aware).
                 let enabled = !is_disabled(i);
                 let name = item.label.clone();
+                let about = describe.map(|d| d(&item.key)).filter(|t| !t.is_empty());
                 crate::a11y(&ctx, id, |n| {
                     n.set_role(accesskit::Role::RadioButton);
                     n.set_label(name);
                     n.set_toggled(if is_checked { accesskit::Toggled::True } else { accesskit::Toggled::False });
                     n.set_position_in_set(i);
+                    if let Some(about) = about {
+                        n.set_description(about);
+                    }
                     if !enabled {
                         n.set_disabled();
                     }

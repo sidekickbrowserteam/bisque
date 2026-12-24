@@ -1,0 +1,364 @@
+library	file	group	test	verdict
+APG	radio_radio-activedescendant.js		role="radiogroup" on div element	test semantics_group_and_radios
+APG	radio_radio-activedescendant.js		"aria-labelledby" attribute on radiogroup	test semantics_group_and_radios
+APG	radio_radio-activedescendant.js		tabindex on radiogroup	test tab_does_not_walk_through_the_radios
+APG	radio_radio-activedescendant.js		aria-activedescendant	n/a the focus is on the radio itself, no active descendant
+APG	radio_radio-activedescendant.js		role="radio" on div elements	test semantics_group_and_radios
+APG	radio_radio-activedescendant.js		"aria-checked" set on role="radio"	test semantics_group_and_radios
+APG	radio_radio-activedescendant.js		Moves focus to first or checked item	test tab_enters_on_the_checked_radio
+APG	radio_radio-activedescendant.js		Selects radio item	test space_checks_the_focused_radio_on_release
+APG	radio_radio-activedescendant.js		RIGHT ARROW changes focus and checks radio	test arrows_move_check_and_wrap
+APG	radio_radio-activedescendant.js		DOWN ARROW changes focus and checks radio	test arrows_move_check_and_wrap
+APG	radio_radio-activedescendant.js		LEFT ARROW changes focus and checks radio	test arrows_move_check_and_wrap
+APG	radio_radio-activedescendant.js		UP ARROW changes focus and checks radio	test arrows_move_check_and_wrap
+APG	radio_radio-rating.js		role="none" on SVG element	n/a the look is the app's
+APG	radio_radio-rating.js		role="radiogroup" on div element	test semantics_group_and_radios
+APG	radio_radio-rating.js		"aria-labelledby" attribute on radiogroup	test semantics_group_and_radios
+APG	radio_radio-rating.js		role="radio" on g elements	test semantics_group_and_radios
+APG	radio_radio-rating.js		aria-label on g[role=radio] element	test semantics_group_and_radios
+APG	radio_radio-rating.js		roving tabindex on radio elements	test tab_does_not_walk_through_the_radios
+APG	radio_radio-rating.js		"aria-checked" set on role="radio"	test semantics_group_and_radios
+APG	radio_radio-rating.js		Moves focus to first or checked item	test tab_enters_on_the_checked_radio
+APG	radio_radio-rating.js		Selects radio item	test space_checks_the_focused_radio_on_release
+APG	radio_radio-rating.js		RIGHT ARROW changes focus and checks radio	test arrows_move_check_and_wrap
+APG	radio_radio-rating.js		DOWN ARROW changes focus and checks radio	test arrows_move_check_and_wrap
+APG	radio_radio-rating.js		LEFT ARROW changes focus and checks radio	test arrows_move_check_and_wrap
+APG	radio_radio-rating.js		UP ARROW changes focus and checks radio	test arrows_move_check_and_wrap
+APG	radio_radio.js		role="radiogroup" on div element	test semantics_group_and_radios
+APG	radio_radio.js		"aria-labelledby" attribute on radiogroup	test semantics_group_and_radios
+APG	radio_radio.js		role="radio" on div elements	test semantics_group_and_radios
+APG	radio_radio.js		roving tabindex on radio elements	test tab_does_not_walk_through_the_radios
+APG	radio_radio.js		"aria-checked" set on role="radio"	test semantics_group_and_radios
+APG	radio_radio.js		Moves focus to first or checked item	test tab_enters_on_the_checked_radio
+APG	radio_radio.js		Selects radio item	test space_checks_the_focused_radio_on_release
+APG	radio_radio.js		RIGHT ARROW changes focus and checks radio	test arrows_move_check_and_wrap
+APG	radio_radio.js		DOWN ARROW changes focus and checks radio	test arrows_move_check_and_wrap
+APG	radio_radio.js		LEFT ARROW changes focus and checks radio	test arrows_move_check_and_wrap
+APG	radio_radio.js		UP ARROW changes focus and checks radio	test arrows_move_check_and_wrap
+React Aria	RadioGroup.test.js	(name built at run time)	should render a radio group with default classes	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+React Aria	RadioGroup.test.js	(name built at run time)	should render a radio group with custom classes	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+React Aria	RadioGroup.test.js	(name built at run time)	should support DOM props	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+React Aria	RadioGroup.test.js	(name built at run time)	should support custom render function	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+React Aria	RadioGroup.test.js	(name built at run time)	should support render props	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+React Aria	RadioGroup.test.js	(name built at run time)	should support Radio render props	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+React Aria	RadioGroup.test.js	(name built at run time)	should support slot	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+React Aria	RadioGroup.test.js	(name built at run time)	should support hover	n/a hover, focus and press are in `RadioState::control`; tested for all controls
+React Aria	RadioGroup.test.js	(name built at run time)	should support focus ring	n/a hover, focus and press are in `RadioState::control`; tested for all controls
+React Aria	RadioGroup.test.js	(name built at run time)	should support press state	n/a hover, focus and press are in `RadioState::control`; tested for all controls
+React Aria	RadioGroup.test.js	(name built at run time)	should support press state with keyboard	n/a hover, focus and press are in `RadioState::control`; tested for all controls
+React Aria	RadioGroup.test.js	(name built at run time)	should support disabled state on radio	test a_click_on_a_disabled_radio_does_nothing
+React Aria	RadioGroup.test.js	(name built at run time)	should support disabled state on group	test a_disabled_group_is_skipped_by_tab
+React Aria	RadioGroup.test.js	(name built at run time)	should support selected state	test a_click_checks_and_focuses_and_a_second_click_keeps_it_checked
+React Aria	RadioGroup.test.js	(name built at run time)	should support repeat keydown events when holding an arrow key	test holding_an_arrow_keeps_moving
+React Aria	RadioGroup.test.js	(name built at run time)	should notify an ancestor form onChange when a radio is clicked	n/a forms: the values are the app's, which sends and resets them
+React Aria	RadioGroup.test.js	(name built at run time)	should notify an ancestor form onChange when the selection moves with arrow keys	n/a forms: the values are the app's, which sends and resets them
+React Aria	RadioGroup.test.js	(name built at run time)	should not change the selection with arrow keys when read only	test read_only_moves_focus_but_never_changes_the_value
+React Aria	RadioGroup.test.js	(name built at run time)	should support read only state	test read_only_moves_focus_but_never_changes_the_value
+React Aria	RadioGroup.test.js	(name built at run time)	should support invalid state	test semantics_group_and_radios
+React Aria	RadioGroup.test.js	(name built at run time)	should support required state	test semantics_group_and_radios
+React Aria	RadioGroup.test.js	(name built at run time)	should support orientation	test semantics_group_and_radios
+React Aria	RadioGroup.test.js	(name built at run time)	supports help text	test base_ui_the_group_and_each_radio_are_described
+React Aria	RadioGroup.test.js	(name built at run time)	should not navigate within the group using Tab	test tab_does_not_walk_through_the_radios
+React Aria	RadioGroup.test.js	(name built at run time)	should not navigate within the group using Tab in Dialog	test react_aria_in_a_dialog_the_focus_starts_on_the_chosen_one_and_tab_goes_round
+React Aria	RadioGroup.test.js	(name built at run time)	should support aria-describedby on a radio	test base_ui_the_group_and_each_radio_are_described
+React Aria	RadioGroup.test.js	(name built at run time)	should render data- attributes only on the outer Radio element or RadioGroup	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+React Aria	RadioGroup.test.js	(name built at run time)	supports validation errors	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+React Aria	RadioGroup.test.js	(name built at run time)	supports validation errors when last radio is disabled	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+React Aria	RadioGroup.test.js	(name built at run time)	should support focus events	n/a focus events: `radios` holds each radio's response
+React Aria	RadioGroup.test.js	(name built at run time)	should support refs	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+React Aria	RadioGroup.test.js	(name built at run time)	should support input ref	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+React Aria	RadioGroup.test.js	(name built at run time)	should support callback ref	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+React Aria	RadioGroup.test.js	(name built at run time)	should support and merge input ref on context	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+React Aria	RadioGroup.test.js	(name built at run time)	should navigate within the group using ArrowRight/Left but skip non-radios	test ariakit_typing_into_a_field_beside_a_radio_changes_no_choice
+React Aria	RadioGroup.test.js	(name built at run time)	should support form prop	n/a forms: the values are the app's, which sends and resets them
+React Aria	RadioGroup.test.js	(name built at run time)	should update the name of the radios when the name prop changes	n/a forms: the values are the app's, which sends and resets them
+React Aria	RadioGroup.test.js	(name built at run time)	should not trigger onBlur/onFocus on sequential presses of a Radio	n/a focus events: `radios` holds each radio's response
+React Aria	RadioGroup.test.js	(name built at run time)	should trigger onBlur when moving focus between different Radio buttons	n/a focus events: `radios` holds each radio's response
+React Aria	RadioGroup.test.js	(name built at run time)	should support implicit form submission from a focused radio on Enter	n/a forms: the values are the app's, which sends and resets them
+Spectrum	Radio.ssr.test.js	Radio SSR	should render without errors	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+Spectrum	Radio.test.js	Radios	$Name handles defaults	test semantics_group_and_radios
+Spectrum	Radio.test.js	Radios	$Name renders without labels	n/a a radio and its label are one control, named by the label
+Spectrum	Radio.test.js	Radios	$Name can be given a group name	n/a forms: the values are the app's, which sends and resets them
+Spectrum	Radio.test.js	Radios	$Name can be disabled via the Provider	test a_disabled_group_is_skipped_by_tab
+Spectrum	Radio.test.js	Radios	$Name can have a single disabled radio	test disabled_radios_are_skipped
+Spectrum	Radio.test.js	Radios	$Name can be readonly	test read_only_moves_focus_but_never_changes_the_value
+Spectrum	Radio.test.js	Radios	$Name individual radios cannot be readonly	n/a one radio alone is never read-only, as there
+Spectrum	Radio.test.js	Radios	$Name can have a default value	test tab_enters_on_the_checked_radio
+Spectrum	Radio.test.js	Radios	$Name can be controlled	test base_ui_the_app_may_refuse_a_change
+Spectrum	Radio.test.js	Radios	v3 RadioGroup supports labeling	test semantics_group_and_radios
+Spectrum	Radio.test.js	Radios	v3 RadioGroup supports aria-label	test semantics_group_and_radios
+Spectrum	Radio.test.js	Radios	v3 RadioGroup supports custom props	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+Spectrum	Radio.test.js	Radios	v3 Radio supports aria-label	test semantics_group_and_radios
+Spectrum	Radio.test.js	Radios	v3 Radios supports custom props	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+Spectrum	Radio.test.js	Radios	v3 RadioGroup sets aria-orientation by default	test semantics_group_and_radios
+Spectrum	Radio.test.js	Radios	v3 RadioGroup sets aria-orientation based on the orientation prop	test semantics_group_and_radios
+Spectrum	Radio.test.js	Radios	v3 RadioGroup sets aria-invalid when isInvalid	test semantics_group_and_radios
+Spectrum	Radio.test.js	Radios	v3 RadioGroup passes through aria-errormessage	test base_ui_the_group_and_each_radio_are_described
+Spectrum	Radio.test.js	Radios	v3 RadioGroup sets aria-required when isRequired is true	test semantics_group_and_radios
+Spectrum	Radio.test.js	Radios	v3 RadioGroup sets aria-disabled when isDisabled is true	test semantics_group_and_radios
+Spectrum	Radio.test.js	Radios	should support help text description	test base_ui_the_group_and_each_radio_are_described
+Spectrum	Radio.test.js	Radios	should support error message	test base_ui_the_group_and_each_radio_are_described
+Spectrum	Radio.test.js	Radios	supports form reset	n/a forms: the values are the app's, which sends and resets them
+Spectrum	Radio.test.js	Radios	resets to defaultValue when submitting form action	n/a forms: the values are the app's, which sends and resets them
+Spectrum	Radio.test.js	Radios > Radio group supports roving tabIndex 	does not tab through individual radios	test tab_does_not_walk_through_the_radios
+Spectrum	Radio.test.js	Radios > Radio group supports roving tabIndex 	RadioGroup default roving tabIndex	test tab_enters_on_the_checked_radio
+Spectrum	Radio.test.js	Radios > Radio group supports roving tabIndex  > roving tab timers	RadioGroup roving tabIndex for controlled radios	test tab_enters_on_the_checked_radio
+Spectrum	Radio.test.js	Radios > Radio group supports roving tabIndex  > roving tab timers	RadioGroup roving tabIndex for autoFocus	test tab_enters_on_the_checked_radio
+Spectrum	Radio.test.js	Radios > Radio group supports roving tabIndex 	$Name default keyboard navigation with wrapping	test arrows_move_check_and_wrap
+Spectrum	Radio.test.js	Radios > Radio group supports roving tabIndex 	$Name skips disabled radios	test disabled_radios_are_skipped
+Spectrum	Radio.test.js	Radios > Radio group supports roving tabIndex 	$Name skips multiple disabled radios	test disabled_radios_are_skipped
+Spectrum	Radio.test.js	Radios > validation > validationBehavior=native	supports isRequired	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+Spectrum	Radio.test.js	Radios > validation > validationBehavior=native	updates validation state with the keyboard	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+Spectrum	Radio.test.js	Radios > validation > validationBehavior=native	supports validate function	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+Spectrum	Radio.test.js	Radios > validation > validationBehavior=native	supports server validation	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+Spectrum	Radio.test.js	Radios > validation > validationBehavior=native	supports customizing native error messages	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+Spectrum	Radio.test.js	Radios > validation > validationBehavior=aria	supports validate function	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+Spectrum	Radio.test.js	Radios > validation > validationBehavior=aria	supports server validation	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+Spectrum	Radio.test.js	Radios > test util tests	$Name should select the correct radio via keyboard regardless of orientation and disabled radios	test disabled_radios_are_skipped
+Spectrum 2	RadioGroup.browser.test.tsx		triggers a radio via $interactionType	test a_click_checks_and_focuses_and_a_second_click_keeps_it_checked
+Spectrum 2	RadioGroup.test.tsx	RadioGroup	$Name should select the correct radio via keyboard regardless of orientation and disabled radios	test disabled_radios_are_skipped
+Radix	radio-group.test.tsx	RadioGroup > given a default RadioGroup	should have no accessibility violations	test semantics_group_and_radios
+Radix	radio-group.test.tsx	RadioGroup > given a default RadioGroup	should render all items unchecked	test semantics_group_and_radios
+Radix	radio-group.test.tsx	RadioGroup > given a default RadioGroup	should check an item and show its indicator when clicked	test a_click_checks_and_focuses_and_a_second_click_keeps_it_checked
+Radix	radio-group.test.tsx	RadioGroup > given a default RadioGroup	should move selection to another item	test a_click_checks_and_focuses_and_a_second_click_keeps_it_checked
+Radix	radio-group.test.tsx	RadioGroup > given a default RadioGroup	should not uncheck an item when clicked again	test a_click_checks_and_focuses_and_a_second_click_keeps_it_checked
+Radix	radio-group.test.tsx	RadioGroup > given a RadioGroup with `defaultValue`	should render the matching item checked	test semantics_group_and_radios
+Radix	radio-group.test.tsx	RadioGroup > given a disabled RadioGroup	should have no accessibility violations	test semantics_group_and_radios
+Radix	radio-group.test.tsx	RadioGroup > given a disabled RadioGroup	should not check an item when clicked	test a_click_on_a_disabled_radio_does_nothing
+Radix	radio-group.test.tsx	RadioGroup > given a RadioGroup with a disabled item	should not check the disabled item when clicked	test a_click_on_a_disabled_radio_does_nothing
+Radix	radio-group.test.tsx	RadioGroup > given a RadioGroup with a disabled item	should still allow checking an enabled item	test a_click_checks_and_focuses_and_a_second_click_keeps_it_checked
+Radix	radio-group.test.tsx	RadioGroup > given a controlled RadioGroup	should call `onValueChange` with the clicked value	test a_click_checks_and_focuses_and_a_second_click_keeps_it_checked
+Radix	radio-group.test.tsx	RadioGroup > given a controlled RadioGroup	should not change selection unless controlled state updates	test base_ui_the_app_may_refuse_a_change
+Radix	radio-group.test.tsx	RadioGroup > given a controlled RadioGroup that is reset to `null`	should uncheck every item and hide indicators when value becomes `null`	test radix_a_value_taken_away_unchecks_all_and_another_can_be_chosen
+Radix	radio-group.test.tsx	RadioGroup > given a controlled RadioGroup that is reset to `null`	should allow selecting a new value after being reset	test radix_a_value_taken_away_unchecks_all_and_another_can_be_chosen
+Radix	radio-group.test.tsx	RadioGroup > keyboard navigation	should check an item that receives focus while an arrow key is pressed	test arrows_move_check_and_wrap
+Radix	radio-group.test.tsx	RadioGroup > keyboard navigation	should move to the next and previous items with left and right arrows in a vertical group	test both_axes_work_whatever_the_orientation
+Radix	radio-group.test.tsx	RadioGroup > keyboard navigation	should move to the next and previous items with up and down arrows in a horizontal group	test both_axes_work_whatever_the_orientation
+Radix	radio-group.test.tsx	RadioGroup > keyboard navigation	should keep `aria-orientation` and `data-orientation` when `orientation` is set	test semantics_group_and_radios
+Radix	radio-group.test.tsx	RadioGroup > keyboard navigation	should not check an item that receives focus without arrow navigation	test screen_reader_click_checks_and_focus_moves_focus_without_checking
+Radix	radio-group.test.tsx	RadioGroup > keyboard navigation	should not check an item on Enter key	test enter_does_not_check
+Radix	radio-group.test.tsx	RadioGroup > keyboard navigation	should call a consumer `onKeyDown` handler passed to an item	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+Radix	radio-group.test.tsx	RadioGroup > given an uncontrolled RadioGroup in a form	should bubble a change event with the selected value	n/a forms: the values are the app's, which sends and resets them
+Radix	radio-group.test.tsx	RadioGroup > given an uncontrolled RadioGroup in a form	should not trigger a clickable ancestor `onClick` when the value is set programmatically	n/a forms: the values are the app's, which sends and resets them
+Radix	radio-group.test.tsx	RadioGroup > given an uncontrolled RadioGroup in a form	should trigger a clickable ancestor `onClick` on a real user click	n/a forms: the values are the app's, which sends and resets them
+Radix	radio-group.test.tsx	RadioGroup > given an uncontrolled RadioGroup in a form	should not trigger a clickable ancestor `onClick` on a programmatic change after re-selecting the checked radio	n/a forms: the values are the app's, which sends and resets them
+Radix	radio-group.test.tsx	RadioGroup > given an uncontrolled RadioGroup in a form	should trigger a clickable ancestor `onClick` for a user click that the controlled parent ignores	n/a forms: the values are the app's, which sends and resets them
+Radix	radio-group.test.tsx	RadioGroup > given an uncontrolled RadioGroup in a form	should trigger a clickable ancestor `onClick` once and notify the form when the controlled parent applies the value after a timeout	n/a forms: the values are the app's, which sends and resets them
+Radix	radio-group.test.tsx	RadioGroup > given an uncontrolled RadioGroup in a form	should trigger a clickable ancestor `onClick` once and notify the form when the controlled parent applies the value in a transition	n/a forms: the values are the app's, which sends and resets them
+Radix	radio-group.test.tsx	RadioGroup > given an uncontrolled RadioGroup in a form	should trigger a clickable ancestor `onClick` once and notify the form when the controlled parent applies a different value than requested	n/a forms: the values are the app's, which sends and resets them
+Radix	radio-group.test.tsx	RadioGroup > given an uncontrolled RadioGroup in a form	should not notify the form when propagation is stopped on the trigger and the controlled parent applies the value later	n/a forms: the values are the app's, which sends and resets them
+Radix	radio-group.test.tsx	RadioGroup > given an uncontrolled RadioGroup in a form	should not re-select the previously checked radio when another is clicked programmatically via a ref	n/a forms: the values are the app's, which sends and resets them
+Radix	radio-group.test.tsx	RadioGroup > given an uncontrolled RadioGroup in a form	should expose the group as required for native validation	n/a forms: the values are the app's, which sends and resets them
+Radix	radio-group.test.tsx	RadioGroup > given a RadioGroup in a form that is reset > uncontrolled	should restore its `defaultValue` selection when the form is reset	n/a forms: the values are the app's, which sends and resets them
+Radix	radio-group.test.tsx	RadioGroup > given a RadioGroup in a form that is reset > uncontrolled	should restore an empty selection when there is no `defaultValue`	n/a forms: the values are the app's, which sends and resets them
+Radix	radio-group.test.tsx	RadioGroup > given a RadioGroup in a form that is reset > controlled	should restore its initial `value` selection when the form is reset	n/a forms: the values are the app's, which sends and resets them
+Radix	radio-group.test.tsx	RadioGroup > given a RadioGroup with external form association that is reset > uncontrolled	should restore its `defaultValue` selection when the external form is reset	n/a forms: the values are the app's, which sends and resets them
+Radix	radio-group.test.tsx	RadioGroup > given a RadioGroup with external form association that is reset > controlled	should restore its initial `value` selection when the external form is reset	n/a forms: the values are the app's, which sends and resets them
+Radix	radio-group.test.tsx	Composable RadioGroup > given a default composable RadioGroup	should have no accessibility violations	test semantics_group_and_radios
+Radix	radio-group.test.tsx	Composable RadioGroup > given a default composable RadioGroup	should render all items unchecked	test semantics_group_and_radios
+Radix	radio-group.test.tsx	Composable RadioGroup > given a default composable RadioGroup	should check an item and show its indicator when clicked	test a_click_checks_and_focuses_and_a_second_click_keeps_it_checked
+Radix	radio-group.test.tsx	Composable RadioGroup > given a composable RadioGroup in a form	should bubble a change event with the selected value	n/a forms: the values are the app's, which sends and resets them
+Radix	radio-group.test.tsx	Composable RadioGroup > given a composable RadioGroup in a form	should not bubble to the form when propagation is stopped on the trigger	n/a forms: the values are the app's, which sends and resets them
+Radix	radio-group.test.tsx	RadioGroup.Root	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+Radix	radio-group.test.tsx	RadioGroup.Root	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+Radix	radio-group.test.tsx	RadioGroup.Item	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+Radix	radio-group.test.tsx	RadioGroup.Item	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+Radix	radio-group.test.tsx	RadioGroup.ItemTrigger	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+Radix	radio-group.test.tsx	RadioGroup.ItemTrigger	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+Radix	radio-group.test.tsx	RadioGroup.Indicator	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+Radix	radio-group.test.tsx	RadioGroup.Indicator	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+Radix	radio-group.test.tsx	RadioGroup.ItemBubbleInput	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+Radix	radio-group.test.tsx	RadioGroup.ItemBubbleInput	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+Base UI	RadioIndicator.test.tsx	<Radio.Indicator />	should remove the indicator when there is no exit animation defined	n/a the look is the app's
+Base UI	RadioIndicator.test.tsx	<Radio.Indicator />	should remove the indicator when the animation finishes	n/a the look is the app's
+Base UI	RadioIndicator.test.tsx	<Radio.Indicator /> > animations	triggers enter animation via data-starting-style when mounting	n/a the look is the app's
+Base UI	RadioIndicator.test.tsx	<Radio.Indicator /> > animations	applies data-ending-style before unmount	n/a the look is the app's
+Base UI	RadioRoot.test.tsx	<Radio.Root />	sets checked and unchecked data attributes	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+Base UI	RadioRoot.test.tsx	<Radio.Root />	does not forward `value` prop	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+Base UI	RadioRoot.test.tsx	<Radio.Root />	allows `null` value	n/a no choice is `None`; a key may be anything
+Base UI	RadioRoot.test.tsx	<Radio.Root />	associates `id` with the native button when `nativeButton=true`	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+Base UI	RadioRoot.test.tsx	<Radio.Root />	sets `aria-labelledby` from a sibling label associated with the hidden input	n/a a radio and its label are one control, named by the label
+Base UI	RadioRoot.test.tsx	<Radio.Root />	updates fallback `aria-labelledby` when the hidden input id changes	n/a a radio and its label are one control, named by the label
+Base UI	RadioRoot.test.tsx	<Radio.Root />	prefers `aria-label` over an associated label	n/a a radio and its label are one control, named by the label
+Base UI	RadioRoot.test.tsx	<Radio.Root />	prefers a render element's `aria-label` over an associated label	n/a a radio and its label are one control, named by the label
+Base UI	RadioRoot.test.tsx	<Radio.Root /> > prop: onClick	propagates a single click event to ancestors per user click (nativeButton=%s)	n/a no event bubbles to what is around it
+Base UI	RadioRoot.test.tsx	<Radio.Root /> > prop: onClick	does not propagate to ancestors when stopPropagation() is called (nativeButton=%s)	n/a no event bubbles to what is around it
+Base UI	RadioRoot.test.tsx	<Radio.Root /> > prop: onClick	does not propagate a click to ancestors when selecting with arrow keys	n/a no event bubbles to what is around it
+Base UI	RadioRoot.test.tsx	<Radio.Root /> > prop: disabled	uses aria-disabled instead of HTML disabled	test a_click_on_a_disabled_radio_does_nothing
+Base UI	RadioRoot.test.tsx	<Radio.Root /> > prop: disabled	does not acquire the field focused state when focused programmatically	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+Base UI	RadioRoot.test.tsx	<Radio.Root /> > prop: disabled	tabs to the first enabled radio when the checked native button is disabled	test a_disabled_checked_radio_sends_tab_to_the_first_enabled_one
+Base UI	RadioRoot.test.tsx	<Radio.Root /> > prop: disabled	moves the tab stop as radios become available or unavailable	test base_ui_the_tab_stop_follows_what_can_be_used
+Base UI	RadioRoot.test.tsx	<Radio.Root /> > prop: readOnly	acquires the field focused state on focus	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > extra props	can override the built-in attributes	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > prop: id	is forwarded to the root element	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > prop: onValueChange	should call onValueChange when an item is clicked	test a_click_checks_and_focuses_and_a_second_click_keeps_it_checked
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > prop: onValueChange	should report keyboard modifier event properties when calling onCheckedChange	n/a the output says how it was changed, not which keys were held
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > prop: onValueChange	should select an item with Space on keyup	test space_checks_the_focused_radio_on_release
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > prop: onValueChange	should not select an item with Enter	test enter_does_not_check
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > prop: onValueChange	does not change state when canceled via a root click	test base_ui_the_app_may_refuse_a_change
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > prop: onValueChange	does not change state when canceled via a hidden input click	test base_ui_the_app_may_refuse_a_change
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > prop: onValueChange	does not change state when canceled via arrow key navigation	test base_ui_the_app_may_refuse_a_change
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > prop: disabled	should have the `aria-disabled` attribute	test semantics_group_and_radios
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > prop: disabled	should not have the aria attribute when `disabled` is not set	test semantics_group_and_radios
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > prop: disabled	should not change its state when clicked	test a_click_on_a_disabled_radio_does_nothing
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > prop: disabled	is not a tab stop when the whole group is disabled	test a_disabled_group_is_skipped_by_tab
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > prop: disabled	lets a tabIndex prop override the disabled group tab index	n/a nothing disabled is in the Tab order
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > prop: readOnly	should have the `aria-readonly` attribute	test semantics_group_and_radios
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > prop: readOnly	should not have the aria attribute when `readOnly` is not set	test semantics_group_and_radios
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > prop: readOnly	should not change its state when clicked	test read_only_moves_focus_but_never_changes_the_value
+Base UI	RadioGroup.test.tsx	<RadioGroup />	should update its state if the underlying input is toggled	test a_click_checks_and_focuses_and_a_second_click_keeps_it_checked
+Base UI	RadioGroup.test.tsx	<RadioGroup />	should place the style hooks on the root and subcomponents	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+Base UI	RadioGroup.test.tsx	<RadioGroup />	should set the name attribute on each radio input	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+Base UI	RadioGroup.test.tsx	<RadioGroup />	points inputRef to the checked radio input when present	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+Base UI	RadioGroup.test.tsx	<RadioGroup />	allows reading inputRef.current in an effect	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+Base UI	RadioGroup.test.tsx	<RadioGroup />	supports inputRef as a function	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+Base UI	RadioGroup.test.tsx	<RadioGroup />	does not detach a stable inputRef callback on unrelated re-renders	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+Base UI	RadioGroup.test.tsx	<RadioGroup />	transfers the current input when the object inputRef changes	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+Base UI	RadioGroup.test.tsx	<RadioGroup />	detaches the previous callback inputRef when it changes (cleanup: %s)	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+Base UI	RadioGroup.test.tsx	<RadioGroup />	cleans up inputRef bindings when selecting, clearing, and unmounting	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+Base UI	RadioGroup.test.tsx	<RadioGroup />	detaches inputRef when an initially disabled radio is enabled and then unmounted	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+Base UI	RadioGroup.test.tsx	<RadioGroup />	skips disabled radios when assigning inputRef	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+Base UI	RadioGroup.test.tsx	<RadioGroup />	points inputRef to the first radio input when nativeButton wraps a button	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+Base UI	RadioGroup.test.tsx	<RadioGroup />	keeps inputRef pointing to the first radio when the value is cleared	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+Base UI	RadioGroup.test.tsx	<RadioGroup />	detaches inputRef when its current radio unmounts	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+Base UI	RadioGroup.test.tsx	<RadioGroup />	detaches inputRef when a radio selected after mount unmounts	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+Base UI	RadioGroup.test.tsx	<RadioGroup />	should return null when no radio is selected (matching native behavior)	n/a forms: the values are the app's, which sends and resets them
+Base UI	RadioGroup.test.tsx	<RadioGroup />	should return null in form data when no radio is selected	n/a forms: the values are the app's, which sends and resets them
+Base UI	RadioGroup.test.tsx	<RadioGroup />	should include selected radio value in form data	n/a forms: the values are the app's, which sends and resets them
+Base UI	RadioGroup.test.tsx	<RadioGroup />	should automatically select radio upon navigation	test arrows_move_check_and_wrap
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > should manage arrow key navigation	(name built at run time)	differs an arrow on the only radio that can be used checks it; with Ctrl, Alt or Cmd it does nothing, as there
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > should manage arrow key navigation > (name built at run time)	(name built at run time)	test arrows_move_check_and_wrap
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > should manage arrow key navigation > (name built at run time) > modifier keys	(name built at run time)	test arrows_with_ctrl_alt_or_cmd_do_nothing_but_shift_still_moves
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > item removal	moves the tab stop to the checked radio when the highlighted radio is removed	test removing_the_focused_radio_lets_tab_find_the_checked_one
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > prop: value	moves the tab stop to the checked radio when the value changes from outside the group	test a_value_changed_from_outside_moves_the_tab_stop
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > prop: value	(name built at run time)	test a_value_changed_from_outside_moves_the_tab_stop
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > prop: value	keeps the tab stop on the focused radio when the value changes	test a_value_changed_from_outside_keeps_focus_where_it_is
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > style hooks	should apply data-checked and data-unchecked to radio root and indicator	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+Base UI	RadioGroup.test.tsx	<RadioGroup />	does not forward `value` prop	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+Base UI	RadioGroup.test.tsx	<RadioGroup />	sets tabIndex=0 to the correct element initially	test tab_enters_on_the_first_radio_when_none_is_checked
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > with native <label>	associates implicitly	n/a a radio and its label are one control, named by the label
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > with native <label>	associates explicitly	n/a a radio and its label are one control, named by the label
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > Field	passes the `name` prop to the radio input	n/a forms: the values are the app's, which sends and resets them
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > Field > [data-focused] without a blur event	is removed when the focused group becomes disabled	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > Field > [data-focused] without a blur event	is removed when the focused group unmounts	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > Field > [data-focused] without a blur event	is kept when a previously focused radio unmounts after focus moves to a sibling	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > Field > [data-focused] without a blur event	is removed when the focused radio unmounts but its group remains	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > Field > [data-focused] without a blur event	is not acquired when focus lands on a disabled radio	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > Field > [data-focused] without a blur event	is not reacquired when a radio disabled while focused is refocused	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > Field > [data-focused] without a blur event	is reacquired when a radio that kept focus while disabled is re-enabled	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > Field > [data-focused] without a blur event	is not acquired when a radio inherits disabled from Field.Item	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > Field > [data-focused] without a blur event	is reacquired when an arrow key moves focus from a disabled radio to an enabled sibling	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > Field > Field.Root	should receive disabled prop from Field.Root	test a_disabled_group_is_skipped_by_tab
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > Field > Field.Root	should receive name prop from Field.Root	n/a forms: the values are the app's, which sends and resets them
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > Field > Field.Root	revalidates when the controlled value changes externally	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > Field > Field.Label	associates implicitly	n/a a radio and its label are one control, named by the label
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > Field > Field.Label	associates explicitly	n/a a radio and its label are one control, named by the label
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > Field > Field.Description	links the group and individual radios	test base_ui_the_group_and_each_radio_are_described
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > Field > prop: validationMode	onSubmit	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > Field > prop: validationMode	onBlur validates only when focus leaves the group	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > Fieldset	keeps inputRef available after an ancestor fieldset is enabled	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > Fieldset	labels the radio group from the fieldset legend	n/a a radio and its label are one control, named by the label
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > Fieldset	updates label precedence without retaining replaced or unmounted IDs	n/a a radio and its label are one control, named by the label
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > Form	submits to an external form when `form` is provided	n/a forms: the values are the app's, which sends and resets them
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > Form	triggers native HTML validation on submit	n/a forms: the values are the app's, which sends and resets them
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > Form	submits null to onFormSubmit when no radio is selected	n/a forms: the values are the app's, which sends and resets them
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > Form	unblocks submission after every radio in the group unmounts	n/a forms: the values are the app's, which sends and resets them
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > Form	runs the custom validator after every radio in the group unmounts	n/a forms: the values are the app's, which sends and resets them
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > Form	excludes a disabled selected radio from onFormSubmit to match native form data	n/a forms: the values are the app's, which sends and resets them
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > Form	includes a selected radio again when it is re-enabled before form submission	n/a forms: the values are the app's, which sends and resets them
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > Form	excludes an initially disabled selected radio from onFormSubmit to match native form data	n/a forms: the values are the app's, which sends and resets them
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > Form	projects an enabled selected radio, matching native form data	n/a forms: the values are the app's, which sends and resets them
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > Form	excludes a radio disabled through an ancestor <fieldset disabled> to match native form data	n/a forms: the values are the app's, which sends and resets them
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > Form	includes a selected radio after its ancestor fieldset is enabled	n/a forms: the values are the app's, which sends and resets them
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > Form	omits a radio associated to another form via the `form` prop	n/a forms: the values are the app's, which sends and resets them
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > Form	includes a context-portaled radio without native form association in onFormSubmit	n/a forms: the values are the app's, which sends and resets them
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > Form	includes a group fully portaled outside the form element in onFormSubmit	n/a forms: the values are the app's, which sends and resets them
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > Form	submits null when the selected radio in a required group is disabled, matching native validity	n/a forms: the values are the app's, which sends and resets them
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > Form	clears required validation when a value is selected	n/a forms: the values are the app's, which sends and resets them
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > Form	validates when inputRef is a function	n/a forms: the values are the app's, which sends and resets them
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > Form	focuses the first enabled radio when all radios start disabled	n/a forms: the values are the app's, which sends and resets them
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > Form	validates and focuses the first radio after its ancestor fieldset is enabled	n/a forms: the values are the app's, which sends and resets them
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > Form	clears external errors on change	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+Base UI	RadioGroup.test.tsx	<RadioGroup /> > Form	appends the id attribute of the error to aria-describedby of individual radios	test base_ui_the_group_and_each_radio_are_described
+Base UI	radio.spec.ts		(name built at run time)	test screen_reader_hears_the_group_then_the_radio
+Base UI	radio.spec.ts		announces a radio option's accessible name	test screen_reader_hears_the_group_then_the_radio
+Ariakit	test.ts		marks the answers with words after a wrong check	n/a the look or the logic of an example page
+Ariakit	test.ts		starts over and keeps focus on the button	n/a the look or the logic of an example page
+Ariakit	test.ts		reads the badge after the plan name and the price as a description	test base_ui_the_group_and_each_radio_are_described
+Ariakit	test.ts		names each rating with its word and starts without one	test semantics_group_and_radios
+Ariakit	test.ts		names the color group with the picked color	n/a the look or the logic of an example page
+Ariakit	test.ts		leaves the size group with one Tab press	test tab_does_not_walk_through_the_radios
+Ariakit	test.ts		tells that a size is sold out and adds the picked size	n/a the look or the logic of an example page
+Ariakit	test.ts		shows when a sold-out size comes back on hover	n/a the look or the logic of an example page
+Ariakit	test.ts		shows the field after the group only while Other is checked	n/a the look or the logic of an example page
+Ariakit	test.ts		keeps the field out of the radio group	test ariakit_typing_into_a_field_beside_a_radio_changes_no_choice
+Ariakit	test.ts		keeps the typed text when Other is checked again	test ariakit_typing_into_a_field_beside_a_radio_changes_no_choice
+Ariakit	test.ts		names the status of each day and time in words	n/a the look or the logic of an example page
+Ariakit	test.ts		books a time and clears it when the day changes	n/a the look or the logic of an example page
+Ariakit	test.ts		names each option with its label and describes it with its description	test base_ui_the_group_and_each_radio_are_described
+Ariakit	test.ts		disables the group after the vote and keeps focus on the button	n/a the look or the logic of an example page
+Ariakit	test.ts		tells why a card is disabled and skips it with the arrow keys	test disabled_radios_are_skipped
+Ariakit	test.ts		keeps the Arabic version in its own group	n/a the look or the logic of an example page
+Ariakit	test.ts		names each theme with its label, not its picture	n/a the look or the logic of an example page
+Ariakit	test.ts		tabs to the checked segment and checks the next one with an arrow key	test tab_enters_on_the_checked_radio
+Ariakit	test.ts		checks a segment on click	test a_click_checks_and_focuses_and_a_second_click_keeps_it_checked
+Ariakit	test.ts		names the group and checks the default theme	test semantics_group_and_radios
+Ariakit	test.ts		hides the separator before a segment while it is checked	n/a the look or the logic of an example page
+Ariakit	test.ts		skips the disabled segment with the arrow keys	test disabled_radios_are_skipped
+Ariakit	test.ts		puts a hidden separator before each segment after the first	n/a the look or the logic of an example page
+Ariakit	test.ts		moves focus into the next question and back to the answer	n/a the look or the logic of an example page
+Ariakit	test.ts		clears the answer to the current question	n/a the look or the logic of an example page
+Ariakit	test.ts		sends the answers as a reply and changes them	n/a the look or the logic of an example page
+Ariakit	test.ts		tabs to the checked radio and checks the next one with an arrow key	test tab_enters_on_the_checked_radio
+Ariakit	test.ts		names the group with its label and checks the default sort	test semantics_group_and_radios
+Ariakit	test.ts		names a group by its label and starts from its default value	test semantics_group_and_radios
+Ariakit	test.ts		names a group by aria-label over its label	test semantics_group_and_radios
+Ariakit	test.ts		controls a group through value and setValue	test base_ui_the_app_may_refuse_a_change
+Ariakit	test.ts		names a group by a fragment label	test semantics_group_and_radios
+Ariakit	test.ts		labels a group of cards in a grid synced with a store prop	test arrows_move_check_and_wrap
+Ariakit	test.ts		keeps the state of a nested group apart	test ariakit_two_groups_of_the_same_name_are_kept_apart
+Ariakit	test.ts		keeps toolbar items on the toolbar around a group	test a_radio_group_inside_is_one_item_and_uses_up_and_down
+Ariakit	test-browser.ts		page @visual	n/a the look or the logic of an example page
+Ariakit	test-browser.ts		lights an enabled card on hover @visual	n/a the look or the logic of an example page
+Ariakit	test-browser.ts		keeps a checked radio unlit on hover @visual	n/a the look or the logic of an example page
+Ariakit	test-browser.ts		keeps a checked inline radio unlit on hover @visual	n/a the look or the logic of an example page
+Ariakit	test-browser.ts		keeps a checked card unlit on hover @visual	n/a the look or the logic of an example page
+Ariakit	test-browser.ts		keeps a card of a disabled grid unlit on hover @visual	n/a the look or the logic of an example page
+Ariakit	test-chrome-firefox.ts		shows the checked state of cards in forced colors @visual	n/a the look or the logic of an example page
+Ariakit	test-chrome-js-disabled.ts		(name built at run time)	test base_ui_the_group_and_each_radio_are_described
+Ariakit	test-chrome-js-disabled.ts		names a field by its label and describes it by its description before hydration	test base_ui_the_group_and_each_radio_are_described
+Ariakit	test-chrome-js-disabled.ts		names a card by its label and describes it by its description before hydration	test base_ui_the_group_and_each_radio_are_described
+Ariakit	test.ts		keeps the brand fill of a checked radio and its edge at 3:1 on a brand layer	n/a the look or the logic of an example page
+Ariakit	test.ts		names the cards of a grid by the group around it and moves between them	test arrows_move_check_and_wrap
+Ariakit	test.ts		names a field by its label and describes it by its description	test base_ui_the_group_and_each_radio_are_described
+Ariakit	test.ts		leaves a field without a description undescribed	test base_ui_the_group_and_each_radio_are_described
+Ariakit	test.ts		names a card by its label and describes it by its description	test base_ui_the_group_and_each_radio_are_described
+Ariakit	test.ts		FormRadio uses form field name inside RadioProvider	n/a forms: the values are the app's, which sends and resets them
+Ariakit	test.ts		validation error shows after blur	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+Ariakit	test.ts		focus on the first radio button by tabbing	test tab_enters_on_the_first_radio_when_none_is_checked
+Ariakit	test.ts		show error on blur	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+Ariakit	test.ts		show error on submit	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+Ariakit	test.ts		focus on radio with error on submit	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+Ariakit	test.ts		fix error on change	n/a field state and validation are the app's; `required`, `invalid` and `description` say it
+Ariakit	test.ts		submit form	n/a forms: the values are the app's, which sends and resets them
+Ariakit	test.ts		reset form on submit	n/a forms: the values are the app's, which sends and resets them
+Ariakit	test.ts		default checked menu item	n/a radio items of a menu: `menu.tsv`
+Ariakit	test.ts		update checked menu item on click	n/a radio items of a menu: `menu.tsv`
+Ariakit	test.ts		update checked menu item on enter	n/a radio items of a menu: `menu.tsv`
+Ariakit	test.ts		update checked menu item on space	n/a radio items of a menu: `menu.tsv`
+Ariakit	test.ts		onChange commits the value on arrow-key selection	test arrows_move_check_and_wrap
+Ariakit	test.ts		radios have unique name attributes per group	test ariakit_two_groups_of_the_same_name_are_kept_apart
+Ariakit	test.ts		disabled prop disables the group and radios	test a_disabled_group_is_skipped_by_tab
+Ariakit	test.ts		RadioGroupLabel names the radio group	test semantics_group_and_radios
+Ariakit	test.ts		aria-label takes precedence over RadioGroupLabel	test semantics_group_and_radios
+Ariakit	test.ts		RadioGroupLabel names a radio group rendered as a Group	test semantics_group_and_radios
+Ariakit	test.ts		RadioGroupLabel names a radio group rendered as a useGroup component	test semantics_group_and_radios
+Ariakit	test.ts		RadioGroupLabel does not rename a parent Group	test semantics_group_and_radios
+Ariakit	test.ts		selects basic radios by click	test a_click_checks_and_focuses_and_a_second_click_keeps_it_checked
+Ariakit	test.ts		focuses and selects the first radio with Tab and Space	test space_checks_the_focused_radio_on_release
+Ariakit	test.ts		moves forward with ${key}	test both_axes_work_whatever_the_orientation
+Ariakit	test.ts		moves backward and wraps with ${key}	test both_axes_work_whatever_the_orientation
+Ariakit	test.ts		uses the checked default radio as the group tab stop	test tab_enters_on_the_checked_radio
+Ariakit	test.ts		does not change an already checked custom radio	test a_click_checks_and_focuses_and_a_second_click_keeps_it_checked
+Ariakit	test.ts		selects a custom radio after the owner resets checked	test a_click_checks_and_focuses_and_a_second_click_keeps_it_checked
+Ariakit	test.ts		does not change an already checked controlled custom radio	test a_click_checks_and_focuses_and_a_second_click_keeps_it_checked
