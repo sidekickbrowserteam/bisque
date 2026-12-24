@@ -140,7 +140,6 @@ struct Env<K> {
     removable: bool,
     locked: bool,
     interactive: bool,
-    on_button: bool,
     chips: bool,
     hint: String,
     rtl: bool,
@@ -319,7 +318,6 @@ where
                     n.set_disabled();
                 }
             });
-            let on_button = mem.buttons.iter().any(|b| ctx.read_response(*b).is_some_and(|r| r.contains_pointer()));
             // A pressed remove button takes the focus after this, and so does a chip's input.
             if !tags.is_empty() {
                 keep_focus = pointer_focus(&response, disabled, mem.focused, &mut mem.dragged);
@@ -358,7 +356,6 @@ where
                 removable,
                 locked,
                 interactive: props.interactive(),
-                on_button,
                 chips,
                 hint: if removable && !locked { locale.text().remove_hint().into_owned() } else { String::new() },
                 rtl,
@@ -584,9 +581,7 @@ where
     let inner = ui.scope_builder(builder, |ui| {
         ui.style_mut().interaction.selectable_labels = false;
         let response = ui.response();
-        // A press on the button is the button's, but not a screen reader's click on the tag.
-        let at_click = ctx.input(|i| i.has_accesskit_action_request(id, accesskit::Action::Click));
-        let press = crate::press::drive(&response, PressConfig::BUTTON.disabled(env.on_button && !at_click));
+        let press = crate::press::drive(&response, PressConfig::BUTTON);
         if let Some(by) = press.activated {
             pass.pressed = Some((item.key.clone(), by));
         }

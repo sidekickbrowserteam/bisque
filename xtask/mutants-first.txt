@@ -495,7 +495,6 @@ tree: a press opens although it selects	-p bisque-core --lib
 tree: every node is the first of its set	-p bisque-core --lib
 tree: a subtree ends too early	-p bisque-core --lib
 tree: a node that isn't open yet can't have a place for children	-p bisque-core --lib
-tree: a click on the toggle's end selects as well	-p bisque-ui --test tree
 tree: two clicks on a toggle in one frame open it	-p bisque-ui --test tree
 tree: RTL: Right still opens	-p bisque-ui --test tree
 tree: a held Space toggles on	-p bisque-ui --test tree
@@ -630,7 +629,6 @@ tags: the arrow past the last chip stays	-p bisque-ui --test combobox_chips
 tags: holding Enter goes on	-p bisque-ui --test tag_group
 tags: holding Delete removes one	-p bisque-ui --test tag_group
 tags: typing on a chip stays there	-p bisque-ui --test combobox_chips
-tags: a click on the button presses the tag	-p bisque-ui --test tag_group
 tags: tags without use look hovered	-p bisque-ui --test tag_group
 tags: tags without use look pressed	-p bisque-ui --test tag_group
 tags: every tag has the ring	-p bisque-ui --test tag_group

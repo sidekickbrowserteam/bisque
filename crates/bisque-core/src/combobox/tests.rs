@@ -873,6 +873,21 @@ fn base_ui_inline_the_text_follows_the_keyboard_and_filtering_the_typed_text() {
     assert_eq!(f.state(), ("ap", "ap", false, None));
 }
 
+/// In the very frame of the key: the next one would drop it, but after it had been drawn.
+#[test]
+fn inline_read_only_the_arrows_move_and_the_text_stays() {
+    let items = vec![Item::new("apple", "Apple"), Item::new("apricot", "Apricot")];
+    let props = Props { free_text: true, inline: true, read_only: true, ..Props::new(&items, None) };
+    let (mut m, mut fx) = (Combobox::default(), Vec::new());
+    m.sync(&props, &mut fx);
+    for _ in 0..3 {
+        m.send(&props, Event::Key(Key::Down), &mut fx);
+        assert_eq!(m.text, "");
+        m.sync(&props, &mut fx);
+    }
+    assert!(m.is_open());
+}
+
 #[test]
 fn inline_a_completion_is_accepted_by_tab_leaving_a_caret_key_and_editing() {
     for e in [Event::Key(Key::Tab), Event::Blur, Event::Key(Key::AltUp), Event::Collapse, Event::Key(Key::Caret), Event::Key(Key::Enter)] {

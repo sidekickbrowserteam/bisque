@@ -4002,14 +4002,6 @@ is_parent: node.parent || !node.children.is_empty()
 is_parent: !node.children.is_empty()
 
 
-### tree: a click on the toggle's end selects as well
-file: crates/bisque-ui/src/tree.rs
---- old
-.filter(|(_, by)| !scrolled(*by) && !(mem.on_toggle && by_pointer(*by)))
---- new
-.filter(|(_, by)| !scrolled(*by))
-
-
 ### tree: two clicks on a toggle in one frame open it
 file: crates/bisque-ui/src/tree.rs
 --- old
@@ -4145,10 +4137,9 @@ pass.set_open
 ### tree: a scrolling finger selects
 file: crates/bisque-ui/src/tree.rs
 --- old
-.filter(|(_, by)| !scrolled(*by) && 
+if let Some((key, by)) = pass.pressed.filter(|(_, by)| !scrolled(*by)) {
 --- new
-.filter(|(_, by)| 
-
+if let Some((key, by)) = pass.pressed {
 
 ### tree: the current node leaves the tree out of view
 file: crates/bisque-ui/src/tree.rs
@@ -5079,13 +5070,6 @@ file: crates/bisque-ui/src/tag_group.rs
                 return true;
 --- new
                 return true;
-
-### tags: a click on the button presses the tag
-file: crates/bisque-ui/src/tag_group.rs
---- old
-PressConfig::BUTTON.disabled(env.on_button && !at_click)
---- new
-PressConfig::BUTTON
 
 ### tags: tags without use look hovered
 file: crates/bisque-ui/src/tag_group.rs
