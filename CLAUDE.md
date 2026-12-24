@@ -4,28 +4,25 @@ Headless, accessible egui components. Start with README.md, PLAN.md (decisions i
 SPIKE.md and docs/changes/.
 
 ## Build and test
-- Always run cargo through the VS environment: `.\vc.cmd cargo t` (tests, `fast` profile),
-  `.\vc.cmd cargo clippy --workspace --all-targets --profile fast`,
-  `.\vc.cmd cargo run -p bisque-ui --example spike --profile fast`.
-- Long runs: redirect to `target\test.log` and read it; a test that hangs usually means a lock re-entry (below).
-- **Before every commit:** `.\vc.cmd cargo xtask check` (fmt, clippy with warnings as errors, all
-  tests, docs with warnings as errors, and the docs consistency check). It must pass.
-- **At the end of every step:** `.\vc.cmd cargo xtask check --full`, which also runs the mutants, in three private copies of the
-  workspace at once (`target/mutants/`), so the working tree isn't touched. A test with a time limit
-  has a name that starts with `speed_`: the gate runs those alone, and they never judge a planted bug.
-- **Planted bugs live in `xtask/mutants.txt`**, never in throwaway scripts. Add the step's plants
-  there; `cargo xtask mutants --group G[,G2]` runs those groups (`--jobs N` in N copies at once); a mutant
-  first meets the target that caught it last time (`target/mutants-first.txt`), then its whole group; a stale mutant fails the run (and the
-  `xtask` unit tests), so update it with the code.
-- **On GitHub:** `.github/workflows/check.yml` runs the gate and the planted bugs in the public repository
-  `sidekickbrowserteam/bisque`, started by hand (`gh workflow run`). Everything pushed is public: no personal details, paths or keys. Pass that
-  account's token per command (`GH_TOKEN`), don't switch accounts. No reports to other projects.
-  At the end of every step run all planted bugs there: `gh workflow run check.yml --ref BRANCH -f shards=16` (about 14 minutes).
+- **Every check runs on GitHub** (the user, 2026-12-24): tests, lints, planted bugs, the probe, builds of the gallery. On the
+  user's computer only when they say so explicitly. Agents too: they write and commit, the checks run on the pushed branch.
+- **A pull request** gets the gate (fmt, clippy and docs with warnings as errors, all tests, the docs consistency check) and the
+  planted bugs its changes can affect. It must be green before the merge. For a branch without one: `gh workflow run check.yml --ref BRANCH`.
+- **At the end of every step** also run, on its branch: all planted bugs, `gh workflow run check.yml --ref BRANCH -f gate=false -f shards=12`
+  (about 14 minutes), and the gate on Windows, `-f mutants=false -f runner=windows-latest`.
+- **L2 platform probe:** opens a window and checks it through UI Automation, on GitHub (`probe.yml`): on every push to `main` and on
+  pull requests that change the probe; for another branch, `gh workflow run probe.yml --ref BRANCH`. Read its report. "NOT CHECKED" is
+  no pass: run it again. On a person's computer it takes the focus.
+- **GitHub:** the repository `sidekickbrowserteam/bisque` is public, and so is everything pushed: no personal details, paths or keys.
+  Pass that account's token per command (`GH_TOKEN`), don't switch accounts. No reports to other projects.
   Work goes through a branch and a pull request; update the roadmap issue (18) with it.
   One lasting branch, `main`; names and releases are in CONTRIBUTING.md. Builds of the gallery come from `gallery.yml`.
-- **L2 platform probe:** `.\vc.cmd cargo run -p bisque-probe --profile fast` opens a window and checks it
-  through UI Automation. It writes `target/probe-report.txt`. The agent runs it, at the end of every step
-  (the user asked for that on 2026-12-22; it sends no system-wide keys or clicks), with a time limit, and reads the report.
+- **Planted bugs live in `xtask/mutants.txt`**, never in throwaway scripts. Add the step's plants there. A mutant first meets the
+  target named in `xtask/mutants-first.txt`, then its whole group; a stale one fails the run, so update it with the code.
+- A test with a time limit has a name that starts with `speed_`: the gate runs those alone, and they never judge a planted bug.
+- **When the user asks for a run on their computer:** cargo goes through the VS environment: `.\vc.cmd cargo t` (tests, `fast` profile),
+  `.\vc.cmd cargo xtask check` (the gate), `cargo xtask mutants --group G[,G2]`. Redirect long runs to `target\test.log`.
+- A test that hangs usually means a lock re-entry (below).
 
 ## Documenting every change (required)
 - Every phase, and every change to behavior, public API or a PLAN.md decision, gets a record in
