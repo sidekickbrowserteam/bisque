@@ -956,8 +956,11 @@ impl Gallery {
                             ui,
                             |ui, parts| {
                                 ui.horizontal(|ui| {
+                                    // In a narrow card the field gives way: the buttons, 32 at most, keep their size.
+                                    let buttons = 2.0 * (32.0 + ui.spacing().item_spacing.x);
+                                    let width = (ui.available_width() - buttons).clamp(24.0, 110.0);
                                     parts.decrement(ui, |ui, st| stepper_look(ui, st, "-"));
-                                    parts.input(ui, 110.0);
+                                    parts.input(ui, width);
                                     parts.increment(ui, |ui, st| stepper_look(ui, st, "+"));
                                 });
                             },
@@ -2101,8 +2104,14 @@ fn tag_face(ui: &mut Ui, item: &Item<u32>, tag: &mut Tag) {
     egui::Frame::new().fill(fill).stroke(ring).corner_radius(10.0).inner_margin(Margin::symmetric(8, 2)).show(ui, |ui| {
         ui.visuals_mut().override_text_color = Some(text);
         ui.label(&item.label);
-        tag.remove(ui, |ui, b| {
-            let (rect, _) = ui.allocate_exact_size(Vec2::splat(16.0), Sense::hover());
+        if !tag.removable {
+            return;
+        }
+        // 24 points to press around a mark of 16: it reaches into the padding, and nothing moves.
+        let (rect, _) = ui.allocate_exact_size(Vec2::splat(16.0), Sense::hover());
+        let mut place = ui.new_child(egui::UiBuilder::new().max_rect(rect.expand(4.0)));
+        tag.remove(&mut place, |ui, b| {
+            ui.allocate_exact_size(Vec2::splat(24.0), Sense::hover());
             if b.hovered {
                 ui.painter().rect_filled(rect, 8.0, text.gamma_multiply(0.2));
             }

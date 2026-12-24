@@ -1128,3 +1128,6 @@ bench: an overlay opens away from where it stays	-p bisque-ui --test bench
 bench: an overlay opens a point away from where it stays	-p bisque-ui --test bench
 overlay: one that scrolls is laid out twice for ever	-p bisque-ui --test anchor_cases
 overlay: it is seen while it is measured	-p bisque-ui --test overlay_layout
+targets: only the mark of a tag's cross takes the press	-p bisque-gallery --test gallery
+targets: a field pushes its button out of a narrow card	-p bisque-gallery --test gallery
+targets: a select's clear button is too small	-p bisque-gallery --test gallery

@@ -832,6 +832,9 @@ The demo app as an integration test: every component on one screen, the tree lin
 | GA8 | Random keys and clicks on every page | ours | `random_input_on_every_page_keeps_the_tree_valid` |
 | GA9 | No control under the side panels at 1180, 900, 760 px | ours | `no_control_hides_under_the_side_panels_at_any_width` |
 | GA11 | The theme: Inter first, semibold headings, the accent in both palettes (0021) | ours | `the_theme_installs_inter_headings_and_both_palettes` |
+| GA15 | Every target is 24 by 24 points or has room around it: every page, in two widths and right-to-left, and what opens from it (0085) | WCAG 2.5.8 | `every_target_is_large_enough_to_press` |
+| GA16 | The check itself: what lies on top takes its part of a target; circles of 24 points | WCAG 2.5.8 | `the_target_check_measures_as_wcag_words_it` |
+| GA17 | A press beside a small mark, or on the middle of a stepper's sign, is a press on it | WCAG 2.5.8 | `a_press_near_a_small_mark_is_a_press_on_it` |
 
 ## Phase 2, group 5, step 1: MenuButton and Menu (0020)
 
