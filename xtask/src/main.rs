@@ -1,4 +1,4 @@
-//! `cargo xtask`: the local gate for Bisque (no hosted CI: the repo is private and local).
+//! `cargo xtask`: the local gate for Bisque. `.github/workflows/check.yml` runs the same on GitHub, by hand only.
 //!
 //! - `check`: fmt, clippy (warnings are errors), every test, docs (warnings are errors), and
 //!   the docs' own consistency: every test the test matrix and standards name exists, and

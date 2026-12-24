@@ -824,6 +824,10 @@ file: crates/bisque-ui/src/control.rs
 --- new
         // egui says it only
 
+## group: control
+## about: The shared single-target core every button-like control runs on (0015, 0016)
+## tests: -p bisque-ui
+
 ### control: arrows move focus off a lone control
 file: crates/bisque-ui/src/control.rs
 --- old

@@ -1,0 +1,127 @@
+# The local gate on GitHub's machines, started by hand only (docs/changes/0071):
+#   gh workflow run check.yml --ref phase-1 -f mutants=false            the gate
+#   gh workflow run check.yml --ref phase-1 -f refs="abc123 def456"     the gate on several commits, side by side
+#   gh workflow run check.yml --ref phase-1 -f gate=false -f shards=16  the planted bugs, if the gate has passed there
+name: check
+
+on:
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: Machine (Linux costs less, Windows is what is used)
+        type: choice
+        options: [ubuntu-latest, windows-latest]
+        default: ubuntu-latest
+      gate:
+        description: Run the gate (only leave it out if it passed on this commit and machine)
+        type: boolean
+        default: true
+      refs:
+        description: Commits for the gate, separated by spaces (empty = the one it is started on)
+        type: string
+        default: ""
+      mutants:
+        description: Also plant the bugs of xtask/mutants.txt
+        type: boolean
+        default: true
+      group:
+        description: Only these groups of bugs (G or G1,G2; empty = all)
+        type: string
+        default: ""
+      shards:
+        description: Machines to split the bugs over (1 to 16)
+        type: string
+        default: "8"
+
+permissions:
+  contents: read
+
+env:
+  RUSTUP_TOOLCHAIN: "1.98.1"
+  CARGO_TERM_COLOR: never
+
+jobs:
+  split:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      shards: ${{ steps.split.outputs.shards }}
+      refs: ${{ steps.split.outputs.refs }}
+    steps:
+      - id: split
+        env:
+          N: ${{ inputs.shards }}
+          REFS: ${{ inputs.refs }}
+        run: |
+          [[ "$N" =~ ^([1-9]|1[0-6])$ ]] || { echo "shards must be 1 to 16"; exit 1; }
+          echo "shards=[$(seq -s, 1 "$N")]" >> "$GITHUB_OUTPUT"
+          echo "refs=$(jq -cn --arg r "${REFS:-$GITHUB_SHA}" '$r | split(" ") | map(select(. != ""))')" >> "$GITHUB_OUTPUT"
+
+  # Everything must pass with no bug planted, or "caught" would mean nothing.
+  gate:
+    if: inputs.gate
+    needs: split
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 60
+    defaults: { run: { shell: bash } }
+    strategy:
+      fail-fast: false
+      matrix:
+        ref: ${{ fromJSON(needs.split.outputs.refs) }}
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ matrix.ref }}
+      - run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --component clippy,rustfmt
+      - id: cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+          key: ${{ runner.os }}-1.98.1-${{ hashFiles('Cargo.lock', 'Cargo.toml') }}
+      # What eframe links to; nothing opens a window here.
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update -q && sudo apt-get install -qy --no-install-recommends libwayland-dev libxkbcommon-dev
+      - run: cargo fetch --locked
+      - run: cargo xtask check
+      # Worth keeping, also when a test failed: what our crates need. Ours are built anew after every checkout.
+      - if: ${{ !cancelled() && steps.cache.outputs.cache-hit != 'true' }}
+        run: rm -rf target/fast/incremental target/doc
+      - if: ${{ !cancelled() && steps.cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+          key: ${{ runner.os }}-1.98.1-${{ hashFiles('Cargo.lock', 'Cargo.toml') }}
+
+  mutants:
+    if: ${{ !cancelled() && inputs.mutants && needs.split.result == 'success' && contains(fromJSON('["success", "skipped"]'), needs.gate.result) }}
+    needs: [split, gate]
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 120
+    defaults: { run: { shell: bash } }
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.split.outputs.shards) }}
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+          key: ${{ runner.os }}-1.98.1-${{ hashFiles('Cargo.lock', 'Cargo.toml') }}
+      # What eframe links to; nothing opens a window here.
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update -q && sudo apt-get install -qy --no-install-recommends libwayland-dev libxkbcommon-dev
+      - run: cargo fetch --locked
+      - env:
+          SHARD: ${{ matrix.shard }}/${{ inputs.shards }}
+          GROUP: ${{ inputs.group }}
+        run: cargo xtask mutants --shard "$SHARD" ${GROUP:+--group "$GROUP"}
