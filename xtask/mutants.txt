@@ -8705,3 +8705,24 @@ file: crates/bisque-ui/src/grid.rs
 Key::Escape if escape =>
 --- new
 Key::Escape =>
+
+## group: autocomplete-cases
+## about: Autocomplete: the reference tests (0068)
+## tests: -p bisque-ui --test autocomplete_cases
+
+### combobox: a completion stays when the field turns read-only
+file: crates/bisque-core/src/combobox.rs
+--- old
+            self.drop_completion();
+        } else {
+
+--- new
+        } else {
+
+
+### combobox: a highlight does not go with its option
+file: crates/bisque-core/src/combobox.rs
+--- old
+if self.position_of(props, h).is_none_or(
+--- new
+if self.position_of(props, h).is_none_or(|p| p > 0) || self.position_of(props, h).is_none_or(

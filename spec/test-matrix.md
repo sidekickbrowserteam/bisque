@@ -1832,3 +1832,17 @@ Ledger: `spec/ported/taggroup.tsv` (75 reference tests, none open). Tests: `test
 | TG5 | Descriptions; what is typed elsewhere; a banner | ours | `a_tag_and_a_row_are_described`, `what_is_typed_elsewhere_counts_before_a_press_on_a_tag_and_nothing_takes_the_focus` |
 
 Planted bugs: group `tag-cases` (2).
+
+## Coverage plan step 2: Autocomplete (0068)
+
+Ledger: `spec/ported/autocomplete.tsv` (177 reference tests, none open). Tests: `tests/autocomplete_cases.rs`, beside `autocomplete.rs`.
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| AC1 | Read-only, also turned on while a completion shows | Base UI | `base_ui_read_only_takes_nothing` |
+| AC2 | A highlight goes with its item; the pointer leaves | Base UI | `base_ui_a_highlight_goes_with_its_item`, `base_ui_the_highlight_stays_when_the_pointer_leaves` |
+| AC3 | Editing starts afresh; only disabled matches | React Aria | `react_aria_a_caret_key_leaves_the_list_and_editing_starts_it_afresh`, `react_aria_only_disabled_matches_highlight_nothing` |
+| AC4 | Typing scrolls the list to its top | Base UI | `base_ui_typing_scrolls_the_list_to_its_top` |
+| AC5 | The clear button; choosing and typing again; nothing typed | Base UI | `base_ui_the_clear_button_clears_the_text`, `base_ui_choosing_and_typing_again`, `base_ui_auto_highlight_with_nothing_typed` |
+
+Planted bugs: group `autocomplete-cases` (2). The ids in this file are unique within a section only.
