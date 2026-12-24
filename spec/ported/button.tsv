@@ -1,0 +1,290 @@
+library	file	group	test	verdict
+APG	button_button-idl.js		Example elements should have role="button" set	test button_is_a_named_button
+APG	button_button-idl.js		Button examples should have tabindex="0"	test button_is_a_named_button
+APG	button_button-idl.js		"aria-pressed" reflects button state	test toggle_button_semantics
+APG	button_button-idl.js		"aria-hidden" set on SVG	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+APG	button_button-idl.js		key ENTER activates button	test enter_presses_the_button
+APG	button_button-idl.js		key SPACE activates button	test space_presses_on_release_not_on_key_down
+APG	button_button.js		Example elements should have role="button" set	test button_is_a_named_button
+APG	button_button.js		Button examples should have tabindex="0"	test button_is_a_named_button
+APG	button_button.js		"aria-pressed" reflects button state	test toggle_button_semantics
+APG	button_button.js		key ENTER activates button	test enter_presses_the_button
+APG	button_button.js		key SPACE activates button	test space_presses_on_release_not_on_key_down
+React Aria	Button.browser.test.tsx	Button keyboard activation	(name built at run time)	test holding_space_activates_once_on_release
+React Aria	Button.browser.test.tsx	Button keyboard activation	should allow virtual activation after a canceled native keyboard click	n/a browser clicks: one key press is one press, whatever comes after
+React Aria	Button.browser.test.tsx	Button keyboard activation	should allow virtual activation after a key press that moved focus to a native element	n/a browser clicks: one key press is one press, whatever comes after
+React Aria	Button.test.js	Button	should render a button with default class	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+React Aria	Button.test.js	Button	should render a button with custom class	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+React Aria	Button.test.js	Button	should support DOM props	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+React Aria	Button.test.js	Button	should not pass native drag props through from props	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+React Aria	Button.test.js	Button	should support native drag props from context	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+React Aria	Button.test.js	Button	should support custom render function	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+React Aria	Button.test.js	Button	should warn when rendering the wrong element type	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+React Aria	Button.test.js	Button	should warn when ref is not passed through	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+React Aria	Button.test.js	Button	should support form props	n/a forms: the app sends and resets its values
+React Aria	Button.test.js	Button	should support accessibility props	test base_ui_an_unavailable_one_takes_the_focus_and_does_nothing
+React Aria	Button.test.js	Button	should not have aria-disabled defined by default	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+React Aria	Button.test.js	Button	should support aria-disabled passthrough	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+React Aria	Button.test.js	Button	should support slot	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+React Aria	Button.test.js	Button	should support hover	test hover_ends_when_the_pointer_leaves
+React Aria	Button.test.js	Button	should support focus ring	test focus_ring_shows_for_keyboard_not_for_pointer
+React Aria	Button.test.js	Button	should support press state	test pressed_look_follows_the_pointer
+React Aria	Button.test.js	Button	should support disabled state	test disabled_button_ignores_every_input_and_reports_disabled
+React Aria	Button.test.js	Button	should support render props	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+React Aria	Button.test.js	Button	displays a spinner when isPending prop is true	test react_aria_a_busy_one_keeps_the_focus_says_so_once_and_can_not_be_pressed_again
+React Aria	Button.test.js	Button	removes href attribute from anchor element when isPending is true	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+React Aria	Button.test.js	Button	should prevent explicit mouse form submission when isPending	n/a forms: the app sends and resets its values
+React Aria	Button.test.js	Button	should prevent explicit keyboard form submission when isPending	n/a forms: the app sends and resets its values
+React Aria	Button.test.js	Button	should prevent implicit form submission when isPending	n/a forms: the app sends and resets its values
+React Aria	Button.test.js	Button	disables press when in pending state for context	test react_aria_a_busy_one_keeps_the_focus_says_so_once_and_can_not_be_pressed_again
+React Aria	Toggle.browser.test.tsx	Toggle keyboard activation	should activate a $name once per keyboard press	test toggle_button_held_space_toggles_once
+React Aria	ToggleButton.test.js	ToggleButton	should render a toggle button with default class	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+React Aria	ToggleButton.test.js	ToggleButton	should render a toggle button with custom class	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+React Aria	ToggleButton.test.js	ToggleButton	should support DOM props	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+React Aria	ToggleButton.test.js	ToggleButton	should support render props	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+React Aria	ToggleButton.test.js	ToggleButton	should support custom render function	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+React Aria	ToggleButton.test.js	ToggleButton	should support slot	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+React Aria	ToggleButton.test.js	ToggleButton	should support hover	test hover_ends_when_the_pointer_leaves
+React Aria	ToggleButton.test.js	ToggleButton	should support focus ring	test focus_ring_shows_for_keyboard_not_for_pointer
+React Aria	ToggleButton.test.js	ToggleButton	should support press state	test pressed_look_follows_the_pointer
+React Aria	ToggleButton.test.js	ToggleButton	should support disabled state	test disabled_is_skipped_and_inert
+React Aria	ToggleButton.test.js	ToggleButton	should support selected state	test toggle_button_semantics
+React Aria	ToggleButtonGroup.test.js	ToggleButtonGroup	should render a toggle button group with default class	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+React Aria	ToggleButtonGroup.test.js	ToggleButtonGroup	should render a toggle button group with a custom class	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+React Aria	ToggleButtonGroup.test.js	ToggleButtonGroup	should support render props	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+React Aria	ToggleButtonGroup.test.js	ToggleButtonGroup	should support custom render function	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+React Aria	ToggleButtonGroup.test.js	ToggleButtonGroup	should support disabled state	test base_ui_the_group_is_named_and_its_buttons_are_toggles
+React Aria	ToggleButtonGroup.test.js	ToggleButtonGroup	should not show hover state when disabled	test base_ui_the_group_is_named_and_its_buttons_are_toggles
+React Aria	ToggleButtonGroup.test.js	ToggleButtonGroup	should support uncontrolled single selection	test radix_one_at_a_time_the_other_goes_off_and_the_same_again_turns_it_off
+React Aria	ToggleButtonGroup.test.js	ToggleButtonGroup	should support controlled single selection	test radix_one_at_a_time_the_other_goes_off_and_the_same_again_turns_it_off
+React Aria	ToggleButtonGroup.test.js	ToggleButtonGroup	should support uncontrolled multiple selection	test radix_several_can_be_on
+React Aria	ToggleButtonGroup.test.js	ToggleButtonGroup	should support controlled multiple selection	test radix_several_can_be_on
+React Aria	ToggleButtonGroup.test.js	ToggleButtonGroup	should support horizontal keyboard navigation	test base_ui_arrows_home_and_end_move_and_press_nothing
+React Aria	ToggleButtonGroup.test.js	ToggleButtonGroup	should support vertical keyboard navigation	test base_ui_arrows_home_and_end_move_and_press_nothing
+React Aria	ToggleButtonGroup.test.js	ToggleButtonGroup	supports aria labeling	test base_ui_the_group_is_named_and_its_buttons_are_toggles
+React Aria	useButton.test.js	useButton tests	handles defaults	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+React Aria	useButton.test.js	useButton tests	handles elements other than button	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+React Aria	useButton.test.js	useButton tests	handles elements other than button disabled	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+React Aria	useButton.test.js	useButton tests	handles the rel attribute on anchors	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+React Aria	useButton.test.js	useButton tests	handles the rel attribute as a string on anchors	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+React Aria	useButton.test.js	useButton tests	handles input elements	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+React Aria	useButton.test.js	useButton tests	handles aria-disabled passthrough for button elements	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Spectrum	ActionButton.test.js	ActionButton	$Name handles defaults	test button_is_a_named_button
+Spectrum	ActionButton.test.js	ActionButton	$Name allows custom props to be passed through to the button	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Spectrum	Button.ssr.test.js	Button SSR	$Name should render without errors	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Spectrum	Button.ssr.test.js	Button SSR	FieldButton	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Spectrum	Button.test.js	Button	$Name handles defaults	test button_is_a_named_button
+Spectrum	Button.test.js	Button	$Name supports press events	test pointer_click_presses_once_as_mouse
+Spectrum	Button.test.js	Button	$Name keyboard press and key events	test enter_presses_the_button
+Spectrum	Button.test.js	Button	$Name allows custom props to be passed through to the button	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Spectrum	Button.test.js	Button	$Name supports aria-label	test button_is_a_named_button
+Spectrum	Button.test.js	Button	$Name supports aria-labelledby	test button_is_a_named_button
+Spectrum	Button.test.js	Button	$Name supports aria-describedby	test base_ui_an_unavailable_one_takes_the_focus_and_does_nothing
+Spectrum	Button.test.js	Button	$Name allows a custom classname on the button	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Spectrum	Button.test.js	Button	$Name can have elementType=a	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Spectrum	Button.test.js	Button	$Name can have elementType=a with an href	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Spectrum	Button.test.js	Button	$Name does not respond when disabled	test disabled_button_ignores_every_input_and_reports_disabled
+Spectrum	Button.test.js	Button	$Name supports autoFocus	n/a the app focuses what it likes: `response.request_focus()`
+Spectrum	Button.test.js	Button	prevents default for non-submit types	n/a forms: the app sends and resets its values
+Spectrum	Button.test.js	Button	submit in form using space	n/a forms: the app sends and resets its values
+Spectrum	Button.test.js	Button	submit in form using enter	n/a forms: the app sends and resets its values
+Spectrum	Button.test.js	Button	displays a spinner after a short delay when isPending prop is true	test react_aria_a_busy_one_keeps_the_focus_says_so_once_and_can_not_be_pressed_again
+Spectrum	Button.test.js	Button	removes href attribute from anchor element when isPending is true	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Spectrum	ClearButton.test.js	ClearButton	$Name handles defaults	test button_is_a_named_button
+Spectrum	ClearButton.test.js	ClearButton	$Name allows custom props to be passed through to the button	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Spectrum	ClearButton.test.js	ClearButton	$Name doesn't accept an icon as a prop	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Spectrum	ClearButton.test.js	ClearButton	$Name allows a user to forward a ref to the button	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Spectrum	ToggleButton.test.js	ToggleButton	handles defaults	test toggle_button_semantics
+Spectrum	ToggleButton.test.js	ToggleButton	supports defaultSelected	test toggle_button_semantics
+Spectrum	ToggleButton.test.js	ToggleButton	supports isSelected	test toggle_button_click_toggles_both_ways
+Spectrum	ToggleButton.test.js	ToggleButton	allows custom props to be passed through to the button	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Radix	toggle-group.test.tsx	given a single ToggleGroup	should have no accessibility violations	test base_ui_the_group_is_named_and_its_buttons_are_toggles
+Radix	toggle-group.test.tsx	given a single ToggleGroup > when clicking `One`	should have no accessibility violations	test base_ui_the_group_is_named_and_its_buttons_are_toggles
+Radix	toggle-group.test.tsx	given a single ToggleGroup > when clicking `One`	should have radiogroup role	differs a group of toggle buttons in every case (Base UI, APG): a pressed radio could not be turned off
+Radix	toggle-group.test.tsx	given a single ToggleGroup > when clicking `One`	should change value to `One`	test radix_one_at_a_time_the_other_goes_off_and_the_same_again_turns_it_off
+Radix	toggle-group.test.tsx	given a single ToggleGroup > when clicking `One` > then clicking `Two`	should change value to `Two`	test radix_one_at_a_time_the_other_goes_off_and_the_same_again_turns_it_off
+Radix	toggle-group.test.tsx	given a single ToggleGroup > when clicking `One` > then clicking `Two` > and clicking `Two` again`	should change value to empty string	test radix_one_at_a_time_the_other_goes_off_and_the_same_again_turns_it_off
+Radix	toggle-group.test.tsx	given a multiple ToggleGroup	should have no accessibility violations	test base_ui_the_group_is_named_and_its_buttons_are_toggles
+Radix	toggle-group.test.tsx	given a multiple ToggleGroup	should have toolbar role	differs a group of toggle buttons in every case (Base UI, APG): a pressed radio could not be turned off
+Radix	toggle-group.test.tsx	given a multiple ToggleGroup > when clicking `One`	should have no accessibility violations	test base_ui_the_group_is_named_and_its_buttons_are_toggles
+Radix	toggle-group.test.tsx	given a multiple ToggleGroup > when clicking `One`	should change value to `One`	test radix_several_can_be_on
+Radix	toggle-group.test.tsx	given a multiple ToggleGroup > when clicking `One` > and clicking `One` again`	should change value to empty array	test radix_several_can_be_on
+Radix	toggle-group.test.tsx	given a multiple ToggleGroup > when clicking `One` > then clicking `Two`	should add `Two` to value	test radix_several_can_be_on
+Radix	toggle-group.test.tsx	given a multiple ToggleGroup > when clicking `One` > then clicking `Two` > and clicking `Two` again`	should change value to `One`	test radix_several_can_be_on
+Radix	toggle-group.test.tsx	ToggleGroup.Root	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Radix	toggle-group.test.tsx	ToggleGroup.Root	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Radix	toggle-group.test.tsx	ToggleGroup.Item	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Radix	toggle-group.test.tsx	ToggleGroup.Item	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Radix	toggle.test.tsx	given a Toggle with text	should have no accessibility violations	test toggle_button_semantics
+Radix	toggle.test.tsx	given a Toggle with text	should render with attributes as false/off by default	test toggle_button_semantics
+Radix	toggle.test.tsx	given a Toggle with text	Click event should change pressed attributes to true/on	test toggle_button_click_toggles_both_ways
+Radix	toggle.test.tsx	given a Toggle with text and defaultPressed="true"	should render with attributes true/on by default	test toggle_button_semantics
+Radix	toggle.test.tsx	given a Toggle with text and defaultPressed="true"	Click event should change attributes back to off/false	test toggle_button_click_toggles_both_ways
+Radix	toggle.test.tsx	given a Toggle with text and disabled="true"	on click the attributes do not change	test disabled_is_skipped_and_inert
+Radix	toggle.test.tsx	given a controlled Toggle (with pressed and onPressedChange)	Click event should keep the same attributes, and pass the new state to onPressedChange	test controlled_toggle_reports_but_does_not_change
+Radix	toggle.test.tsx	Toggle.Root	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Radix	toggle.test.tsx	Toggle.Root	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Base UI	Button.test.tsx	<Button /> > prop: nativeButton	custom link element: Space activates the link without scrolling the page	test space_presses_on_release_not_on_key_down
+Base UI	Button.test.tsx	<Button /> > prop: nativeButton	custom element: applies button semantics and dispatches real clicks from keyboard activation	test screen_reader_click_is_a_virtual_press
+Base UI	Button.test.tsx	<Button /> > prop: nativeButton	custom element: keyboard activation clicks carry modifier key state	n/a the output says how it was pressed, not which keys were held
+Base UI	Button.test.tsx	<Button /> > prop: disabled	native button: uses the disabled attribute and is not focusable	test disabled_button_ignores_every_input_and_reports_disabled
+Base UI	Button.test.tsx	<Button /> > prop: disabled	custom element: applies aria-disabled and is not focusable	test disabled_button_ignores_every_input_and_reports_disabled
+Base UI	Button.test.tsx	<Button /> > prop: focusableWhenDisabled	native button: prevents interactions but remains focusable	test base_ui_an_unavailable_one_takes_the_focus_and_does_nothing
+Base UI	Button.test.tsx	<Button /> > prop: focusableWhenDisabled	native button: allows hover handlers while blocking activation	test base_ui_an_unavailable_one_takes_the_focus_and_does_nothing
+Base UI	Button.test.tsx	<Button /> > prop: focusableWhenDisabled	keeps focus and suppresses interactions after becoming disabled	test base_ui_one_that_becomes_unavailable_while_pressed_is_not_pressed
+Base UI	Button.test.tsx	<Button /> > prop: focusableWhenDisabled	custom element: prevents interactions but remains focusable	test base_ui_an_unavailable_one_takes_the_focus_and_does_nothing
+Base UI	Toggle.test.tsx	<Toggle /> > pressed state	controlled	test controlled_toggle_reports_but_does_not_change
+Base UI	Toggle.test.tsx	<Toggle /> > pressed state	uncontrolled	test toggle_button_click_toggles_both_ways
+Base UI	Toggle.test.tsx	<Toggle /> > prop: onPressedChange	is called when the pressed state changes	test toggle_button_click_toggles_both_ways
+Base UI	Toggle.test.tsx	<Toggle /> > prop: onPressedChange	does not change the pressed state when the event is canceled	test controlled_toggle_reports_but_does_not_change
+Base UI	Toggle.test.tsx	<Toggle /> > prop: onPressedChange	canceling in a grouped Toggle prevents the group value from changing	n/a the value is the app's: it sets it back if it wants
+Base UI	Toggle.test.tsx	<Toggle /> > prop: disabled	disables the component	test disabled_is_skipped_and_inert
+Base UI	Toggle.test.tsx	<Toggle /> > prop: render	should pass composite props	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Base UI	ToggleGroup.test.tsx	<ToggleGroup />	renders a `group`	test base_ui_the_group_is_named_and_its_buttons_are_toggles
+Base UI	ToggleGroup.test.tsx	<ToggleGroup /> > uncontrolled	pressed state	test radix_one_at_a_time_the_other_goes_off_and_the_same_again_turns_it_off
+Base UI	ToggleGroup.test.tsx	<ToggleGroup /> > uncontrolled	prop: defaultValue	test radix_one_at_a_time_the_other_goes_off_and_the_same_again_turns_it_off
+Base UI	ToggleGroup.test.tsx	<ToggleGroup /> > uncontrolled	when Toggles omit value	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Base UI	ToggleGroup.test.tsx	<ToggleGroup /> > uncontrolled	should warn if Toggle value is not set and ToggleGroup value is defined	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Base UI	ToggleGroup.test.tsx	<ToggleGroup /> > controlled	pressed state	test radix_one_at_a_time_the_other_goes_off_and_the_same_again_turns_it_off
+Base UI	ToggleGroup.test.tsx	<ToggleGroup /> > controlled	prop: value	test radix_one_at_a_time_the_other_goes_off_and_the_same_again_turns_it_off
+Base UI	ToggleGroup.test.tsx	<ToggleGroup /> > prop: disabled	can disable the whole group	test base_ui_the_group_is_named_and_its_buttons_are_toggles
+Base UI	ToggleGroup.test.tsx	<ToggleGroup /> > prop: disabled	can disable individual items	test base_ui_arrows_home_and_end_move_and_press_nothing
+Base UI	ToggleGroup.test.tsx	<ToggleGroup /> > prop: orientation	vertical	test base_ui_arrows_home_and_end_move_and_press_nothing
+Base UI	ToggleGroup.test.tsx	<ToggleGroup /> > prop: orientation	does not render aria-orientation on role="group"	test base_ui_the_group_is_named_and_its_buttons_are_toggles
+Base UI	ToggleGroup.test.tsx	<ToggleGroup /> > prop: multiple	sets data-multiple only when true	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Base UI	ToggleGroup.test.tsx	<ToggleGroup /> > prop: multiple	multiple items can be pressed when true	test radix_several_can_be_on
+Base UI	ToggleGroup.test.tsx	<ToggleGroup /> > prop: multiple	only one item can be pressed when false	test radix_one_at_a_time_the_other_goes_off_and_the_same_again_turns_it_off
+Base UI	ToggleGroup.test.tsx	<ToggleGroup /> > prop: multiple	when Toggles omit value	test radix_several_can_be_on
+Base UI	ToggleGroup.test.tsx	<ToggleGroup /> > prop: multiple transitions	(name built at run time)	n/a one or several are two kinds of value: the app shows another group
+Base UI	ToggleGroup.test.tsx	<ToggleGroup /> > keyboard interactions	$direction, orientation: $orientation moves focus with arrow keys	test base_ui_arrows_home_and_end_move_and_press_nothing
+Base UI	ToggleGroup.test.tsx	<ToggleGroup /> > keyboard interactions	Home key moves focus to the first item	test base_ui_arrows_home_and_end_move_and_press_nothing
+Base UI	ToggleGroup.test.tsx	<ToggleGroup /> > keyboard interactions	End key moves focus to the last item	test base_ui_arrows_home_and_end_move_and_press_nothing
+Base UI	ToggleGroup.test.tsx	<ToggleGroup /> > keyboard interactions	(name built at run time)	test radix_one_at_a_time_the_other_goes_off_and_the_same_again_turns_it_off
+Base UI	ToggleGroup.test.tsx	<ToggleGroup /> > prop: onValueChange	fires when an Item is clicked	test radix_one_at_a_time_the_other_goes_off_and_the_same_again_turns_it_off
+Base UI	ToggleGroup.test.tsx	<ToggleGroup /> > prop: onValueChange	does not change the value when the event is canceled	n/a the value is the app's: it sets it back if it wants
+Base UI	ToggleGroup.test.tsx	<ToggleGroup /> > prop: onValueChange	(name built at run time)	test radix_several_can_be_on
+Ariakit	test-browser.ts		page @visual	n/a the look is the app's
+Ariakit	test-browser.ts		shows the thick focus ring on keyboard focus @visual	n/a the look is the app's
+Ariakit	test-browser.ts		moves the segmented control selection to the clicked radio @visual	n/a the look is the app's
+Ariakit	test-browser.ts		tints both shared edges of the hovered middle control in ${title} @visual	n/a the look is the app's
+Ariakit	test-browser.ts		keeps the shared edges of the current control while a neighbor is hovered @visual	n/a the look is the app's
+Ariakit	test-browser.ts		shows the whole focus ring of a hovered control beside the current control @visual	n/a the look is the app's
+Ariakit	test-chrome-firefox.ts		keeps a filled control boundary in forced colors @visual	n/a the look is the app's
+Ariakit	test-chrome-firefox.ts		keeps the boundary of badges in box slots in forced colors @visual	n/a the look is the app's
+Ariakit	test-chrome-firefox.ts		keeps joined selection boundaries and inherited widths in forced colors @visual	n/a the look is the app's
+Ariakit	test-chrome-firefox.ts		keeps disabled layers borderless and preserves bevels in forced colors @visual	n/a the look is the app's
+Ariakit	test-chrome-firefox.ts		uses the system disabled color in forced colors @visual	n/a the look is the app's
+Ariakit	test-chrome-firefox.ts		keeps filled and bevel button boundaries in forced colors @visual	n/a the look is the app's
+Ariakit	test-chrome-firefox.ts		preserves explicit ring and inset button edges in forced colors @visual	n/a the look is the app's
+Ariakit	test-chrome-firefox.ts		paints pressed toggles with the highlight colors in forced colors @visual	n/a the look is the app's
+Ariakit	test.ts		shows the pointer on enabled buttons only	n/a the look is the app's
+Ariakit	test.ts		lets a plain cursor utility replace the pointer	n/a the look is the app's
+Ariakit	test.ts		keeps the adaptive edge of an avatar hidden in a disabled control	n/a the look is the app's
+Ariakit	test.ts		fades a $contrast avatar with a mix from its full color in a disabled control	n/a the look is the app's
+Ariakit	test.ts		dims the slots with the label and restores them on hover	n/a the look is the app's
+Ariakit	test.ts		keeps a focusable disabled button in the tab order	n/a the look is the app's
+Ariakit	test.ts		checks the clicked radio of a button radio group	n/a the look is the app's
+Ariakit	test.ts		follows only the clicked link when idle links carry an empty or false aria-current	n/a the look is the app's
+Ariakit	test.ts		follows a native checkbox's checked state	n/a the look is the app's
+Ariakit	test.ts		keeps horizontal bar groups and their focus outline unclipped	n/a the look is the app's
+Ariakit	test.ts		shows the bar only beside the checked row of a vertical group	n/a the look is the app's
+Ariakit	test.ts		keeps a label that $show hides in the button name	n/a the look is the app's
+Ariakit	test.ts		keeps button slots accessible unless explicitly hidden	n/a the look or the logic of an example page
+Ariakit	test.ts		renders a button as a native submit input	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Ariakit	test.ts		(name built at run time)	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Ariakit	test.ts		renders a hidden rule before each button after the first	n/a the look or the logic of an example page
+Ariakit	test.ts		names an icon button Copy by default	n/a the copy button is an app's own
+Ariakit	test.ts		reports a failure when the value function throws	n/a the copy button is an app's own
+Ariakit	test.ts		preserves React ref cleanup	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Ariakit	test.ts		enabled menu button opens its menu on hover	differs a disabled menu button never opens on hover, and is out of the Tab order
+Ariakit	test.ts		disabled menu button does not open its menu on hover	differs a disabled menu button never opens on hover, and is out of the Tab order
+Ariakit	test.ts		disabled rendered button does not open its menu on hover	differs a disabled menu button never opens on hover, and is out of the Tab order
+Ariakit	test.ts		public hook keeps the false default when the option is an own undefined value	differs a disabled menu button never opens on hover, and is out of the Tab order
+Ariakit	test.ts		disabled menu button opens its menu on hover when the consumer opts in	differs a disabled menu button never opens on hover, and is out of the Tab order
+Ariakit	test.ts		opting in does not open the menu on hover for a truly disabled button	differs a disabled menu button never opens on hover, and is out of the Tab order
+Ariakit	test.ts		disabled menu button with render remains accessible	differs a disabled menu button never opens on hover, and is out of the Tab order
+Ariakit	test.ts		disabled rendered button does not open menu with arrow keys	differs a disabled menu button never opens on hover, and is out of the Tab order
+Ariakit	test.ts		declares native button types before refs run	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Ariakit	test.ts		preserves custom element semantics	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Ariakit	test.ts		updates custom focusability	n/a the app says `disabled` or `unavailable`
+Ariakit	test.ts		clears submit focus visibility when focusable is disabled	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Ariakit	test.ts		server markup and hydration use the same native button type	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Ariakit	test.ts		shows the tooltip on hover when the anchor renders the disabled button	test ariakit_its_tooltip_says_why
+Ariakit	test.ts		shows the tooltip on hover when the disabled button renders the anchor	test ariakit_its_tooltip_says_why
+Ariakit	test.ts		shows the tooltip on hover when the anchor itself is the disabled one	test ariakit_its_tooltip_says_why
+Ariakit	test.ts		shows the tooltip on keyboard focus in both composition orders	test ariakit_its_tooltip_says_why
+Ariakit	test.ts		does not show the tooltip on hover when the consumer opts out for disabled anchors	n/a the app says when: `Tooltip::disabled`
+Ariakit	test.ts		still shows the tooltip on keyboard focus when hover is opted out	n/a the app says when: `Tooltip::disabled`
+Ariakit	test.ts		lets a callback decide whether a disabled anchor shows on hover	n/a the app says when: `Tooltip::disabled`
+Ariakit	test.ts		still shows the tooltip on keyboard focus when a callback declines hover	n/a the app says when: `Tooltip::disabled`
+Ariakit	test.ts		shows the tooltip on hover when the rendered element declares itself disabled	test ariakit_its_tooltip_says_why
+Ariakit	test.ts		shows the tooltip on keyboard focus when the rendered element declares itself disabled	test ariakit_its_tooltip_says_why
+Ariakit	test.ts		keeps truly disabled anchors out of pointer reach	test ariakit_one_disabled_while_its_tooltip_is_awaited_shows_none
+Ariakit	test.ts		does not show the tooltip on hover for a truly disabled anchor that keeps pointer events	test ariakit_one_disabled_while_its_tooltip_is_awaited_shows_none
+Ariakit	test.ts		does not show the tooltip on hover when the truly disabled state is below the anchor	test ariakit_one_disabled_while_its_tooltip_is_awaited_shows_none
+Ariakit	test.ts		opens a delayed tooltip on hover	test ariakit_its_tooltip_says_why
+Ariakit	test.ts		does not open a delayed tooltip when the anchor turns truly disabled while it is pending	test ariakit_one_disabled_while_its_tooltip_is_awaited_shows_none
+Ariakit	test.ts		shows the tooltip on hover when the rendered button is disabled with focusable false	test ariakit_its_tooltip_says_why
+Ariakit	test.ts		shows the tooltip on keyboard focus when the rendered button is disabled with focusable false	test ariakit_its_tooltip_says_why
+Ariakit	test.ts		does not show the tooltip on hover when the anchor is disabled with focusable false	test ariakit_one_disabled_while_its_tooltip_is_awaited_shows_none
+Ariakit	test.ts		does not open a delayed tooltip when the anchor loses focusable while it is pending	test ariakit_one_disabled_while_its_tooltip_is_awaited_shows_none
+Ariakit	test.ts		shows the tooltip on hover when the rendered element carries the attribute with a false value	test ariakit_its_tooltip_says_why
+Ariakit	test.ts		keeps the disabled semantics on accessible disabled anchors	test base_ui_an_unavailable_one_takes_the_focus_and_does_nothing
+Ariakit	test.ts		does not put accessible disabled anchors in the pressed state	test base_ui_an_unavailable_one_takes_the_focus_and_does_nothing
+Ariakit	test.ts		does not activate accessible disabled anchors	test base_ui_an_unavailable_one_takes_the_focus_and_does_nothing
+Spectrum	ButtonGroup.ssr.test.js	ButtonGroup SSR	should render without errors	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Spectrum	ButtonGroup.test.js	ButtonGroup	$Name renders multiple buttons	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Spectrum	ButtonGroup.test.js	ButtonGroup	$Name supports UNSAFE_className	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Spectrum	ButtonGroup.test.js	ButtonGroup	$Name supports attaching a ref to the button group	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Spectrum	ButtonGroup.test.js	ButtonGroup	$Name supports disabling all buttons within via isDisabled	test disabled_button_ignores_every_input_and_reports_disabled
+Spectrum	ButtonGroup.test.js	ButtonGroup	$Name supports vertical orientation	n/a the layout is the app's
+Spectrum	ButtonGroup.test.js	ButtonGroup > resizing	goes vertical if there is not enough room after buttongroup gets a new size	n/a the layout is the app's
+Spectrum 2	ActionButtonGroup.test.tsx	ActionButtonGroup	can disable all buttons from the group	test disabled_button_ignores_every_input_and_reports_disabled
+Spectrum 2	ActionButtonGroup.test.tsx	ActionButtonGroup	can set disable individually	test disabled_button_ignores_every_input_and_reports_disabled
+Spectrum 2	ActionButtonGroup.test.tsx	ActionButtonGroup	can override the group disable	n/a no group to override: each button says it itself (`ui.add_enabled_ui`)
+Spectrum 2	ButtonGroup.browser.test.tsx	ButtonGroup	stacks vertically when the container shrinks below the width of buttons with no-space labels	n/a the layout is the app's
+Spectrum 2	ToggleButtonGroup.test.tsx	ToggleButtonGroup	can disable all buttons from the group	test base_ui_the_group_is_named_and_its_buttons_are_toggles
+Radix	toggle-group.spec.ts		ToggleGroup	test base_ui_the_group_is_named_and_its_buttons_are_toggles
+Radix	toggle-group.spec.ts		(name built at run time)	test radix_tab_enters_on_the_pressed_one_and_leaves_with_one_press
+Radix	toggle-group.spec.ts		given a ToggleGroup as the first focusable element inside a Dialog	test react_aria_a_dialog_opens_on_the_pressed_one
+Radix	toggle-group.spec.ts		should move focus into the group when the dialog opens	test react_aria_a_dialog_opens_on_the_pressed_one
+Base UI	useButton.test.tsx	useButton > non-native button > keyboard interactions	(name built at run time)	test space_presses_on_release_not_on_key_down
+Base UI	useButton.test.tsx	useButton > non-native button > keyboard interactions	does not set a type prop	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Base UI	useButton.test.tsx	useButton > non-native button > keyboard interactions	can be activated with Enter when the keyboard event originates inside a shadow root	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Base UI	useButton.test.tsx	useButton > param: focusableWhenDisabled	allows disabled buttons to be focused	test base_ui_an_unavailable_one_takes_the_focus_and_does_nothing
+Base UI	useButton.test.tsx	useButton > param: focusableWhenDisabled	force overrides disabled attribute when put in a composite	test base_ui_an_unavailable_one_is_still_a_stop_for_a_toolbars_arrows
+Base UI	useButton.test.tsx	useButton > param: focusableWhenDisabled	prevents interactions except focus and blur	test base_ui_an_unavailable_one_takes_the_focus_and_does_nothing
+Base UI	useButton.test.tsx	useButton > param: disabled	(name built at run time)	test disabled_button_ignores_every_input_and_reports_disabled
+Base UI	useButton.test.tsx	useButton > param: disabled	(name built at run time)	test disabled_button_ignores_every_input_and_reports_disabled
+Base UI	useButton.test.tsx	useButton > param: tabIndex	returns tabIndex in getButtonProps when host component is BUTTON	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Base UI	useButton.test.tsx	useButton > param: tabIndex	returns tabIndex in getButtonProps when host component is not BUTTON	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Base UI	useButton.test.tsx	useButton > param: tabIndex	returns tabIndex in getButtonProps if it is explicitly provided	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Base UI	useButton.test.tsx	useButton > arbitrary props	are passed to the host component	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Base UI	useButton.test.tsx	useButton > event handlers	key: Space fires keyup then click on non-composite buttons	test space_presses_on_release_not_on_key_down
+Base UI	useButton.test.tsx	useButton > event handlers	key: Space fires keydown then click on composite buttons	differs Space presses when let go, in a toolbar too
+Base UI	useButton.test.tsx	useButton > event handlers	key: Space fires keydown then click on composite links	differs Space presses when let go, in a toolbar too
+Base UI	useButton.test.tsx	useButton > event handlers	does not click composite links when Space is prevented for text navigation	n/a an item's keys are its own, nothing is prevented
+Base UI	useButton.test.tsx	useButton > event handlers	does not click composite gridcells when Space is prevented	n/a an item's keys are its own, nothing is prevented
+Base UI	useButton.test.tsx	useButton > event handlers	clicks composite switches when Space is prevented	n/a an item's keys are its own, nothing is prevented
+Base UI	useButton.test.tsx	useButton > event handlers	key: Space fires keydown then click on native composite buttons	differs Space presses when let go, in a toolbar too
+Base UI	useButton.test.tsx	useButton > event handlers	does not fire duplicate clicks for Space on native composite buttons	test holding_space_activates_once_on_release
+Base UI	useButton.test.tsx	useButton > event handlers	fires a single click for nested non-native composite buttons	test holding_space_activates_once_on_release
+Base UI	useButton.test.tsx	useButton > event handlers	key: Space preserves native submit semantics on composite buttons	n/a forms: the app sends and resets its values
+Base UI	useButton.test.tsx	useButton > event handlers	key: Space preserves native reset semantics on composite buttons	n/a forms: the app sends and resets its values
+Base UI	useButton.test.tsx	useButton > event handlers	does not click composite buttons when keydown calls preventBaseUIHandler	n/a an item's keys are its own, nothing is prevented
+Base UI	useButton.test.tsx	useButton > event handlers	does not click non-composite buttons when keydown/keyup calls preventBaseUIHandler	n/a an item's keys are its own, nothing is prevented
+Base UI	useButton.test.tsx	useButton > event handlers	key: Enter does not click non-native buttons when keydown calls preventDefault	n/a an item's keys are its own, nothing is prevented
+Base UI	useButton.test.tsx	useButton > event handlers	key: Space does not click non-native buttons when keyup calls preventDefault	n/a an item's keys are its own, nothing is prevented
+Base UI	useButton.test.tsx	useButton > event handlers	key: Space fires keydown then click when in composite root context	differs Space presses when let go, in a toolbar too
+Base UI	useButton.test.tsx	useButton > event handlers	key: Space fires keydown then click on native buttons in composite root context	differs Space presses when let go, in a toolbar too
+Base UI	useButton.test.tsx	useButton > event handlers	`composite=false` keeps keyup activation inside composite root context	test space_presses_on_release_not_on_key_down
+Base UI	useButton.test.tsx	useButton > event handlers	key: Enter fires keydown then click on non-native buttons	test enter_presses_the_button
+Base UI	useButton.test.tsx	useButton > server-side rendering	should server-side render	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Base UI	useButton.test.tsx	useButton > server-side rendering	adds disabled attribute	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Base UI	useButton.test.tsx	useButton > dev warnings	errors if nativeButton=true but ref is not a button	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Base UI	useButton.test.tsx	useButton > dev warnings	errors if nativeButton=false but ref is a button	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Ariakit	test.ts		paints the selected layer color while pressed	n/a the look is the app's
+Ariakit	test-chrome.ts		paints a pressed toggle with the highlight colors in forced colors @visual	n/a the look is the app's
+Ariakit	test.ts		paints the surface while pressed	n/a the look is the app's
+Ariakit	test.ts		shows the hover state on a pressed toggle	n/a the look is the app's
+Ariakit	test.ts		scales a pressed toggle while pressed	n/a the look is the app's

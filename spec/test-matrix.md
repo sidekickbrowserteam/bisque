@@ -1716,3 +1716,19 @@ Ledger: `spec/ported/radio.tsv` (363 reference tests, none open). Tests: `tests/
 | RC5 | In a dialog | React Aria | `react_aria_in_a_dialog_the_focus_starts_on_the_chosen_one_and_tab_goes_round` |
 
 Planted bugs: group `radio-cases` (5).
+
+## Coverage plan step 2: Button, ToggleButton, ToggleGroup (0060)
+
+Ledger: `spec/ported/button.tsv` (289 reference tests, none open). Tests: `tests/button_cases.rs`, beside `press.rs`, `battle_press.rs` and `toggle_link.rs`.
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| BC1 | Unavailable: takes the focus, does nothing, says why; disabled wins | Base UI, Ariakit | `base_ui_an_unavailable_one_takes_the_focus_and_does_nothing`, `ariakit_its_tooltip_says_why`, `ariakit_one_disabled_while_its_tooltip_is_awaited_shows_none`, `base_ui_a_disabled_one_wins_over_unavailable`, `base_ui_an_unavailable_one_is_still_a_stop_for_a_toolbars_arrows` |
+| BC2 | Busy: once, said once, keeps the focus | React Aria | `react_aria_a_busy_one_keeps_the_focus_says_so_once_and_can_not_be_pressed_again`, `react_aria_one_that_gets_busy_while_nobody_is_on_it_says_nothing` |
+| BC3 | Disabled in the middle of a press | Base UI | `base_ui_one_that_becomes_unavailable_while_pressed_is_not_pressed` |
+| BC4 | The group: name, one or several on, one that stays on | Base UI, Radix, React Aria | `base_ui_the_group_is_named_and_its_buttons_are_toggles`, `radix_one_at_a_time_the_other_goes_off_and_the_same_again_turns_it_off`, `radix_several_can_be_on`, `react_aria_the_last_one_can_be_made_to_stay_on` |
+| BC5 | Its keys: arrows (both ways, both directions of writing), Home, End, Tab; in a toolbar | Base UI, Radix | `base_ui_arrows_home_and_end_move_and_press_nothing`, `radix_tab_enters_on_the_pressed_one_and_leaves_with_one_press`, `radix_with_several_tab_enters_first_on_a_pressed_one`, `radix_in_a_toolbar_they_are_the_toolbars` |
+| BC6 | One goes, something appears above, a dialog opens | Base UI, Radix | `base_ui_one_that_goes_leaves_the_focus_to_the_next`, `react_aria_a_dialog_opens_on_the_pressed_one` |
+| BC7 | Anything in any order | ours | `a_storm_keeps_one_on_at_a_time_and_the_focus_inside` |
+
+On the bench as `toggle group`. Planted bugs: group `button-cases` (21).

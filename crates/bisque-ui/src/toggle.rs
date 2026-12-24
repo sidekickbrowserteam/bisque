@@ -34,29 +34,36 @@ pub struct ToggleOutput<R> {
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
-enum Kind {
+pub(crate) enum Kind {
     Button,
     Switch,
 }
 
-struct Toggle<'a> {
+pub(crate) struct Toggle<'a> {
+    /// Its id, when a group must find it.
+    pub id: Option<egui::Id>,
     on: &'a mut bool,
     label: String,
-    disabled: bool,
+    pub disabled: bool,
     read_only: bool,
     required: bool,
     description: String,
     kind: Kind,
 }
 
-impl Toggle<'_> {
-    fn show<R>(self, ui: &mut Ui, content: impl FnOnce(&mut Ui, &ToggleState) -> R) -> ToggleOutput<R> {
-        let Toggle { on, label, disabled, read_only, required, description, kind } = self;
+impl<'a> Toggle<'a> {
+    pub fn new(on: &'a mut bool, label: impl Into<String>, kind: Kind) -> Self {
+        Self { id: None, on, label: label.into(), disabled: false, read_only: false, required: false, description: String::new(), kind }
+    }
+
+    pub(crate) fn show<R>(self, ui: &mut Ui, content: impl FnOnce(&mut Ui, &ToggleState) -> R) -> ToggleOutput<R> {
+        let Toggle { id, on, label, disabled, read_only, required, description, kind } = self;
         let salt = (if kind == Kind::Switch { "bisque::switch" } else { "bisque::toggle" }, label.clone());
         let mut toggled = None;
-        let shown = control::show(
+        let id = id.unwrap_or_else(|| control::stable_id(ui, salt));
+        let shown = control::show_with_id(
             ui,
-            salt,
+            id,
             disabled,
             true,
             PressConfig::BUTTON,
@@ -101,7 +108,7 @@ pub struct ToggleButton<'a>(Toggle<'a>);
 impl<'a> ToggleButton<'a> {
     /// A toggle button named `label`, reading and writing `pressed`.
     pub fn new(pressed: &'a mut bool, label: impl Into<String>) -> Self {
-        Self(Toggle { on: pressed, label: label.into(), disabled: false, read_only: false, required: false, description: String::new(), kind: Kind::Button })
+        Self(Toggle::new(pressed, label, Kind::Button))
     }
     pub fn disabled(mut self, disabled: bool) -> Self {
         self.0.disabled = disabled;
@@ -110,6 +117,11 @@ impl<'a> ToggleButton<'a> {
     /// Focusable and announced, but pressing it changes nothing.
     pub fn read_only(mut self, read_only: bool) -> Self {
         self.0.read_only = read_only;
+        self
+    }
+    /// More about it for screen readers.
+    pub fn description(mut self, text: impl Into<String>) -> Self {
+        self.0.description = text.into();
         self
     }
     /// Lay out `content` as the button.
@@ -124,7 +136,7 @@ pub struct Switch<'a>(Toggle<'a>);
 impl<'a> Switch<'a> {
     /// A switch named `label`, reading and writing `on`.
     pub fn new(on: &'a mut bool, label: impl Into<String>) -> Self {
-        Self(Toggle { on, label: label.into(), disabled: false, read_only: false, required: false, description: String::new(), kind: Kind::Switch })
+        Self(Toggle::new(on, label, Kind::Switch))
     }
     pub fn disabled(mut self, disabled: bool) -> Self {
         self.0.disabled = disabled;

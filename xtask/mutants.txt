@@ -887,7 +887,7 @@ file: crates/bisque-ui/src/rove.rs
 ### control: a pointer press doesn't focus a roving item
 file: crates/bisque-ui/src/control.rs
 --- old
-    if slot.is_some_and(|s| !s.stop) && !disabled && crate::press::is_over(&response) && !crate::press::on_part(&response) && crate::press::primary_down_plain(&response.ctx) {
+    if (slot.is_some_and(|s| !s.stop) || config.disabled) && !disabled && crate::press::is_over(&response) && !crate::press::on_part(&response) && crate::press::primary_down_plain(&response.ctx) {
 --- new
     if false {
 
@@ -8205,3 +8205,154 @@ file: crates/bisque-ui/src/radio.rs
 radio::tab_stop(items.len(), checked, focused, is_disabled)
 --- new
 radio::tab_stop(items.len(), None, focused, is_disabled)
+
+## group: button-cases
+## about: Button, ToggleGroup: the reference tests (0060)
+## tests: -p bisque-ui --test button_cases
+
+### button: an unavailable one can be pressed
+file: crates/bisque-ui/src/button.rs
+--- old
+let off = unavailable || busy;
+--- new
+let off = busy;
+
+### button: a busy one can be pressed again
+file: crates/bisque-ui/src/button.rs
+--- old
+let off = unavailable || busy;
+--- new
+let off = unavailable;
+
+### button: a press does not focus an unavailable one
+file: crates/bisque-ui/src/control.rs
+--- old
+(slot.is_some_and(|s| !s.stop) || config.disabled)
+--- new
+slot.is_some_and(|s| !s.stop)
+
+### button: an unavailable one looks usable
+file: crates/bisque-ui/src/control.rs
+--- old
+            disabled: off,
+--- new
+            disabled,
+
+### button: an unavailable one is not said to be disabled
+file: crates/bisque-ui/src/button.rs
+--- old
+                if off {
+--- new
+                if false {
+
+### button: a screen reader is not told that it is busy
+file: crates/bisque-ui/src/button.rs
+--- old
+                    n.set_busy();
+--- new
+                    let _ = &n;
+
+### button: becoming busy is not said
+file: crates/bisque-ui/src/button.rs
+--- old
+if busy && response.has_focus() {
+--- new
+if false {
+
+### button: becoming busy is said to everyone
+file: crates/bisque-ui/src/button.rs
+--- old
+if busy && response.has_focus() {
+--- new
+if busy {
+
+### button: busy is said again and again
+file: crates/bisque-ui/src/button.rs
+--- old
+response.ctx.data_mut(|d| d.insert_temp(key, busy));
+--- new
+response.ctx.data_mut(|d| d.insert_temp(key, false));
+
+### press: one disabled while it is held stays pressed
+file: crates/bisque-ui/src/press.rs
+--- old
+if config.disabled && press.is_pressed() {
+--- new
+if false {
+
+### group: the pressed one can not be turned off
+file: crates/bisque-ui/src/toggle_group.rs
+--- old
+On::One(v) if !keep_one => **v = None,
+--- new
+On::One(v) if false => **v = None,
+
+### group: the last one can be turned off
+file: crates/bisque-ui/src/toggle_group.rs
+--- old
+On::Many(v) if !keep_one || v.iter().any(|k| k != key) =>
+--- new
+On::Many(v) if !keep_one || !v.is_empty() =>
+
+### group: with one it can be turned off though one must stay
+file: crates/bisque-ui/src/toggle_group.rs
+--- old
+On::One(v) if !keep_one => **v = None,
+--- new
+On::One(v) if !keep_one || v.is_some() => **v = None,
+
+### group: Tab enters on the last one focused, not the pressed one
+file: crates/bisque-ui/src/toggle_group.rs
+--- old
+{ first_on.or(last) }
+--- new
+{ last.or(first_on) }
+
+### group: with several Tab enters on the pressed one, not the last
+file: crates/bisque-ui/src/toggle_group.rs
+--- old
+{ last.or(first_on) }
+--- new
+{ first_on.or(last) }
+
+### group: a dialog opens on the first one
+file: crates/bisque-ui/src/toggle_group.rs
+--- old
+                    crate::rove::prefer(&ctx, t);
+--- new
+                    let _ = t;
+
+### group: in a toolbar it is a row of its own
+file: crates/bisque-ui/src/toggle_group.rs
+--- old
+let own = !crate::rove::inside(&ctx);
+--- new
+let own = true;
+
+### group: one that goes takes the focus with it
+file: crates/bisque-ui/src/toggle_group.rs
+--- old
+crate::rove::heir(&ctx, &before, &entries)
+--- new
+None
+
+### group: its id depends on what is above
+file: crates/bisque-ui/src/toggle_group.rs
+--- old
+("bisque::toggle-group", &label));
+--- new
+("bisque::toggle-group", &label)).with(ui.next_auto_id());
+
+### group: disabling it does nothing
+file: crates/bisque-ui/src/toggle_group.rs
+--- old
+toggle.disabled = disabled || item.disabled;
+--- new
+toggle.disabled = item.disabled;
+
+### group: it is not described
+file: crates/bisque-ui/src/toggle_group.rs
+--- old
+if !description.is_empty() {
+--- new
+if false {

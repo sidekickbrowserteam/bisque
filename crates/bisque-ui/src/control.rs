@@ -81,6 +81,8 @@ pub(crate) fn show_with_id<S, R>(
     content: impl FnOnce(&mut Ui, &S) -> R,
 ) -> Shown<R> {
     let disabled = disabled || !ui.is_enabled();
+    // Off, but it takes the focus: the press machine alone is disabled.
+    let off = disabled || config.disabled;
     // Inside a roving scope (tabs, toolbar) only the scope's stop is in the Tab order.
     let slot = crate::rove::begin(ui.ctx(), Some(id), disabled);
     let focusable = focusable && slot.is_none_or(|s| s.stop);
@@ -99,14 +101,14 @@ pub(crate) fn show_with_id<S, R>(
         ui.style_mut().interaction.selectable_labels = false;
         let response = ui.response();
         crate::press::hold_focus(&response);
-        let press = crate::press::drive(&response, config.disabled(disabled));
+        let press = crate::press::drive(&response, config.disabled(off));
         result = press;
         let base = ControlState {
             hovered: crate::press::is_over(&response),
             pressed: press.is_pressed,
             focused: response.has_focus(),
             focus_visible: response.has_focus() && crate::modality::focus_visible(ui.ctx()),
-            disabled,
+            disabled: off,
         };
         let s = state(base, press);
         // What is inside an item of a roving scope is no item itself.
@@ -127,8 +129,9 @@ pub(crate) fn show_with_id<S, R>(
         response.request_focus();
     }
     // A pointer press focuses its target (React Aria usePress); the press machine only does so
-    // for focusable widgets, and a roving item that isn't the stop isn't one this frame.
-    if slot.is_some_and(|s| !s.stop)
+    // for focusable widgets that can be pressed: not a roving item that isn't the stop, nor one
+    // that is off but takes the focus.
+    if (slot.is_some_and(|s| !s.stop) || config.disabled)
         && !disabled
         && crate::press::is_over(&response)
         && !crate::press::on_part(&response)

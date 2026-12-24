@@ -23,10 +23,13 @@ Status: ✅ done and tested · 🔜 planned (phase)
 ## Per component
 
 ### Button ✅
-Enter, Space: activate on **release**. Holding does not repeat.
+Enter, Space: activate on **release**. Holding does not repeat. Unavailable or busy: takes the focus, the keys do nothing.
 
 ### Toggle button ✅
 Enter, Space: toggle `pressed`.
+
+### Toggle group ✅
+One Tab stop: the pressed one, else the last focused (with several on: the last focused, else the first pressed), else the first. Arrows along the orientation move and press nothing (wrap by default; Left/Right swap in RTL); Home/End. Enter, Space: toggle. In a toolbar each button is the toolbar's.
 
 ### Link ✅
 Enter only (not Space). A disabled link is not focusable.

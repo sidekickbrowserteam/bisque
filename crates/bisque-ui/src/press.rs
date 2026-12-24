@@ -118,6 +118,11 @@ pub fn drive(response: &Response, config: PressConfig) -> PressResult {
     if !config.disabled && response.sense.is_focusable() && !focused && inputs.iter().any(|i| matches!(i, PressInput::PointerDown(_))) {
         response.request_focus();
     }
+    if config.disabled && press.is_pressed() {
+        // Disabled while it is held: over at once, not only at the next input.
+        inputs.insert(0, PressInput::PointerCancel);
+        inputs.insert(1, PressInput::Blur);
+    }
     for input in inputs {
         press.send(&config, input, &mut out);
     }

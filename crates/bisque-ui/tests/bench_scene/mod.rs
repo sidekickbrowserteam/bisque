@@ -64,9 +64,10 @@ pub enum Room {
     Cell,
 }
 
-pub const ALL: [&str; 34] = [
+pub const ALL: [&str; 35] = [
     "button",
     "toggle",
+    "toggle group",
     "link",
     "checkbox",
     "checkbox group",
@@ -141,6 +142,7 @@ pub fn draw(ui: &mut egui::Ui, v: &mut V) {
     match what {
         "button" => drop(Button::new("B").show(ui, |ui, _| f(ui, "B"))),
         "toggle" => drop(ToggleButton::new(&mut v.on, "T").show(ui, |ui, _| f(ui, "T"))),
+        "toggle group" => drop(ToggleGroup::one("G", few.items(), &mut v.one).show(ui, |ui, i, _| f(ui, &i.label))),
         "link" => drop(Link::new("L").show(ui, |ui, _| f(ui, "L"))),
         "checkbox" => drop(Checkbox::new(&mut v.on, "C").show(ui, |ui, _| f(ui, "C"))),
         "checkbox group" => drop(CheckboxGroup::new("G").show(ui, |ui| {

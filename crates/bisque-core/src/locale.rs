@@ -364,6 +364,11 @@ pub trait Strings: Send + Sync + 'static {
         Cow::Owned(format!("Remove {tag}"))
     }
 
+    /// Said when the button called `label` has begun something that takes a while (React Aria).
+    fn busy(&self, label: &str) -> Cow<'_, str> {
+        Cow::Owned(format!("{label}, busy"))
+    }
+
     /// Said of a group of checkboxes of which one must be checked.
     fn required(&self) -> Cow<'_, str> {
         Cow::Borrowed("required")

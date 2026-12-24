@@ -18,8 +18,8 @@ use bisque_ui::{
     Accordion, Autocomplete, Button, ButtonState, CheckAll, Checkbox, CheckboxGroup, ClearState, Collection, Column, Combobox, ContextMenu, Dialog, Disclosure,
     Expanded, Grid, GridCell, GridHeader, HoverCard, Item, Link, ListBox, ListOptionState, Locale, MenuButton, MenuButtonState, MenuItemState, Menubar, Meter,
     MeterState, NumberField, Orientation, Priority, ProgressBar, RadioGroup, ScrollArea, ScrollBar, Select, SelectState, Selection, Separator, ShowBars,
-    Slider, SliderState, Sort, StepperState, Switch, TabState, Tabs, Tag, TagGroup, ToastOptions, Toasts, ToggleButton, Toolbar, Tooltip, Tree, TreeData,
-    TreeNode, TreeRow,
+    Slider, SliderState, Sort, StepperState, Switch, TabState, Tabs, Tag, TagGroup, ToastOptions, Toasts, ToggleButton, ToggleGroup, Toolbar, Tooltip, Tree,
+    TreeData, TreeNode, TreeRow,
 };
 use egui::{Color32, CornerRadius, Margin, Pos2, RichText, Sense, Stroke, Ui, Vec2};
 
@@ -153,6 +153,8 @@ pub struct Gallery {
     tab_c: Option<&'static str>,
     // Toolbar.
     tb_bold: bool,
+    busy_until: f64,
+    aligned: Option<&'static str>,
     tb_align: Option<&'static str>,
     // Disclosure.
     details: bool,
@@ -421,6 +423,8 @@ impl Default for Gallery {
             tab_b: Some("general"),
             tab_c: Some("general"),
             tb_bold: false,
+            busy_until: 0.0,
+            aligned: Some("Left"),
             tb_align: Some("left"),
             details: false,
             faq_single: vec!["ship"],
@@ -603,6 +607,22 @@ impl Gallery {
                     }
                     button(ui, "Disabled", true);
                 });
+                ui.horizontal(|ui| {
+                    let out = Button::new("Publish").unavailable(true).description("Nothing has changed.").show(ui, |ui, st| button_face(ui, st, "Publish"));
+                    Tooltip::new("Nothing has changed").show(ui.ctx(), &out.response, |ui, _| {
+                        ui.label("Nothing has changed");
+                    });
+                    let now = ui.input(|i| i.time);
+                    let busy = self.busy_until > now;
+                    let out = Button::new("Sync").busy(busy).show(ui, |ui, st| button_face(ui, st, if st.busy { "Syncing…" } else { "Sync" }));
+                    if out.pressed.is_some() {
+                        self.busy_until = now + 3.0;
+                        log.push("Sync: busy for 3 seconds".into());
+                    }
+                    if busy {
+                        ui.ctx().request_repaint_after(std::time::Duration::from_millis(100));
+                    }
+                });
                 ui.label(RichText::new(format!("Pressed {} times", self.presses)).weak());
             });
             card(ui, "Toggle button", "aria-pressed; read-only is focusable.", |ui| {
@@ -616,6 +636,17 @@ impl Gallery {
                             }
                         }
                     });
+                }
+            });
+            card(ui, "Toggle group", "Arrows move; at most one is on.", |ui| {
+                let items = ["Left", "Center", "Right"].map(|n| Item::new(n, n));
+                let out = ui
+                    .horizontal(|ui| {
+                        ToggleGroup::one("Alignment", &items, &mut self.aligned).show(ui, |ui, it, st| toggle_face(ui, st.on, &st.control, &it.label))
+                    })
+                    .inner;
+                if out.changed.is_some() {
+                    log.push(format!("Alignment: {:?}", self.aligned));
                 }
             });
             card(ui, "Link", "Enter follows; it isn't a button (Space scrolls).", |ui| {
