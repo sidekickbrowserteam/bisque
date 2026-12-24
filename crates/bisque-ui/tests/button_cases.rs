@@ -38,7 +38,7 @@ struct S {
 
 type U = User<'static, S>;
 
-fn start(scene: fn(&mut egui::Ui, &mut S), f: impl FnOnce(&mut S)) -> U {
+fn start(scene: impl FnMut(&mut egui::Ui, &mut S) + 'static, f: impl FnOnce(&mut S)) -> U {
     let mut s = S { names: vec!["Left", "Center", "Right"], ..S::default() };
     f(&mut s);
     let h = Harness::builder().with_size(vec2(400.0, 300.0)).with_step_dt(0.1).build_ui_state(scene, s);
@@ -396,13 +396,28 @@ fn base_ui_one_that_goes_leaves_the_focus_to_the_next() {
 
 #[test]
 fn react_aria_a_dialog_opens_on_the_pressed_one() {
+    opens_on_the_pressed_one(false);
+}
+
+/// One whose size changes as it opens is laid out again, which would hide a wrong first choice.
+#[test]
+fn a_dialog_that_keeps_its_size_opens_on_the_pressed_one() {
+    opens_on_the_pressed_one(true);
+}
+
+fn opens_on_the_pressed_one(keeps_size: bool) {
     let mut u = start(
-        |ui, s| {
+        move |ui, s| {
             if Button::new("Open").show(ui, |ui, _| ui.label("Open")).pressed.is_some() {
                 s.open = true;
             }
             let mut open = s.open;
-            Dialog::new("d", &mut open).label("Layout").show(ui.ctx(), |ui, _| the_group(ui, s));
+            Dialog::new("d", &mut open).label("Layout").show(ui.ctx(), |ui, _| {
+                if keeps_size {
+                    ui.set_min_size(vec2(300.0, 150.0));
+                }
+                the_group(ui, s);
+            });
             s.open = open;
         },
         |s| s.one = Some("Right"),
