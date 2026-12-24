@@ -730,3 +730,259 @@ fn a_heading_is_nearer_to_its_own_options() {
         assert!(above > below + 2.0 && below < 12.0, "{page:?}: {above} above, {below} below");
     }
 }
+
+/// Something that takes a press, enabled and on the screen.
+struct Target {
+    layer: egui::LayerId,
+    role: Option<Role>,
+    name: String,
+    /// All of it that can be pressed, also where something else lies on top.
+    rect: egui::Rect,
+    /// What lies on top of it and takes the press there.
+    on_top: Vec<egui::Rect>,
+}
+
+impl Target {
+    /// Does a square of 24 points fit where a press reaches it?
+    fn is_large(&self) -> bool {
+        let square = |x: f32, y: f32| egui::Rect::from_min_size(egui::pos2(x, y), egui::Vec2::splat(24.0));
+        // One that fits can be pushed left and up against an edge.
+        let xs = || self.on_top.iter().map(|r| r.right()).chain([self.rect.left()]);
+        let ys = || self.on_top.iter().map(|r| r.bottom()).chain([self.rect.top()]);
+        xs().flat_map(|x| ys().map(move |y| square(x, y))).any(|s| {
+            // Sizes are sums of fractions of a point.
+            self.rect.expand(0.01).contains_rect(s) && !self.on_top.iter().any(|r| r.shrink(0.01).intersects(s))
+        })
+    }
+
+    /// The spacing exception: the 24-point circle on the centre of its box meets no other target,
+    /// and no circle of another target that is too small. A tag counts for the cross in it.
+    fn has_room(&self, all: &[Target]) -> bool {
+        let at = self.rect.center();
+        !all.iter().any(|o| !std::ptr::eq(o, self) && (o.rect.distance_to_pos(at) < 12.0 || (!o.is_large() && o.rect.center().distance(at) < 24.0)))
+    }
+}
+
+/// Every pointer target, from the rectangles egui tests a press against: the accessibility tree
+/// has what is drawn, leaves out parts such as a scroll bar, and doesn't say what is on top.
+fn targets(u: &mut User<'_, Gallery>) -> Vec<Target> {
+    let ctx = u.harness().ctx.clone();
+    let mut nodes = std::collections::HashMap::new();
+    for n in u.query_all_by(|_| true) {
+        let n = n.accesskit_node();
+        let scrolls = [Role::ScrollView, Role::ListBox, Role::Tree, Role::Grid, Role::Menu];
+        let scrolled = std::iter::successors(n.parent(), |p| p.parent()).any(|p| scrolls.contains(&p.role()));
+        nodes.insert(n.locate().0, (n.role(), n.label().unwrap_or_default(), scrolled));
+    }
+    let widgets = ctx.viewport(|v| v.prev_pass.widgets.clone());
+    let mut all = Vec::new();
+    for (layer, widgets) in widgets.layers() {
+        let node = |w: &egui::WidgetRect| nodes.get(&w.id.accesskit_id());
+        let role = |w: &egui::WidgetRect| node(w).map(|n| n.0);
+        let pressable = |w: &&egui::WidgetRect| w.enabled && (w.sense.senses_click() || w.sense.senses_drag()) && w.interact_rect.is_positive();
+        // The surface of a popup takes presses for what is under it, and does nothing itself.
+        let surface = layer.id.with("move");
+        let widgets: Vec<_> = widgets.iter().filter(pressable).filter(|w| w.id != surface).collect();
+        for (i, w) in widgets.iter().enumerate() {
+            // Not targets of their own:
+            match role(w) {
+                // text that can be selected;
+                Some(Role::Label) => continue,
+                // a scrolling region: a press only gives it the focus;
+                Some(Role::ScrollView) => continue,
+                // a slider's thumb: WCAG counts a slider as one target (note 1), here its track;
+                Some(Role::Slider) => continue,
+                // the bars egui draws (WCAG: "user agent control"), unlike those of a `ScrollArea`.
+                Some(Role::ScrollBar) => continue,
+                _ => {}
+            }
+            let above = widgets[i + 1..].iter().filter(|o| o.interact_rect.intersects(w.interact_rect));
+            // A cell being edited: the field in it is the target. A press beside the field leaves it,
+            // as one anywhere else does.
+            if role(w) == Some(Role::GridCell) && above.clone().any(|o| role(o) == Some(Role::SpinButton)) {
+                continue;
+            }
+            let (name, scrolled) = match node(w) {
+                Some((_, name, scrolled)) => (name.clone(), *scrolled),
+                None => (above.clone().find_map(|o| node(o).map(|n| format!("around {:?}", n.1))).unwrap_or_default(), false),
+            };
+            all.push(Target {
+                layer: *layer,
+                role: role(w),
+                name,
+                // A row at the edge of a list is cut off only until it is scrolled into view.
+                rect: if scrolled { w.rect } else { w.interact_rect },
+                on_top: above.filter(|o| role(o) != Some(Role::Slider)).map(|o| o.interact_rect).collect(),
+            });
+        }
+    }
+    all
+}
+
+#[test]
+fn the_target_check_measures_as_wcag_words_it() {
+    let layer = egui::LayerId::background();
+    let target = |x: f32, y: f32, w: f32, h: f32, on_top: &[egui::Rect]| {
+        let rect = egui::Rect::from_min_size(egui::pos2(x, y), egui::vec2(w, h));
+        Target { layer, role: Some(Role::Button), name: String::new(), rect, on_top: on_top.to_vec() }
+    };
+    assert!(target(0.0, 0.0, 24.0, 24.0, &[]).is_large());
+    assert!(!target(0.0, 0.0, 23.0, 40.0, &[]).is_large());
+    // What lies on top takes its part: 24 are left beside the first, 20 beside the second.
+    let on_top = |w: f32| [egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(w, 24.0))];
+    assert!(target(0.0, 0.0, 44.0, 24.0, &on_top(20.0)).is_large());
+    assert!(!target(0.0, 0.0, 44.0, 24.0, &on_top(24.0)).is_large());
+    // Two of 16: their circles touch at 24 from centre to centre, and meet below that.
+    let room = |others: &[Target]| others[0].has_room(others);
+    assert!(room(&[target(0.0, 0.0, 16.0, 16.0, &[]), target(24.0, 0.0, 16.0, 16.0, &[])]));
+    assert!(!room(&[target(0.0, 0.0, 16.0, 16.0, &[]), target(23.0, 0.0, 16.0, 16.0, &[])]));
+    // Beside a large one: 12 from the centre to its edge.
+    assert!(room(&[target(0.0, 0.0, 16.0, 16.0, &[]), target(20.0, 0.0, 30.0, 30.0, &[])]));
+    assert!(!room(&[target(0.0, 0.0, 16.0, 16.0, &[]), target(19.0, 0.0, 30.0, 30.0, &[])]));
+}
+
+/// A press beside the mark counts too, and one on the middle of a stepper's sign.
+#[test]
+fn a_press_near_a_small_mark_is_a_press_on_it() {
+    let mut u = user();
+    go(&mut u, Page::Tags);
+    let cross = u.rect("Remove Cat").center();
+    u.click_at(cross + egui::vec2(-11.0, 11.0));
+    assert!(u.exists("Removed Cat"));
+    let mut u = user_sized(700.0);
+    go(&mut u, Page::NumberField);
+    let plus = u.rect("Increase Quantity").center();
+    u.click_at(plus);
+    assert!(u.exists("Quantity: 2"));
+}
+
+/// WCAG 2.2, 2.5.8: a target is at least 24 by 24 points, or has room around it. On every page,
+/// with what opens from it.
+#[test]
+fn every_target_is_large_enough_to_press() {
+    #[derive(Default)]
+    struct Report {
+        checked: std::collections::BTreeSet<String>,
+        problems: std::collections::BTreeSet<String>,
+    }
+    impl Report {
+        /// The page itself, or only what is open over it.
+        fn check(&mut self, u: &mut User<'_, Gallery>, page: Page, over: bool) {
+            let all = targets(u);
+            for t in all.iter().filter(|t| (t.layer.order != egui::Order::Background) == over) {
+                let what = format!("{page:?}: {:?} {:?}", t.role, t.name);
+                if !t.is_large() && !t.has_room(&all) {
+                    self.problems.insert(format!("{what}: {:.1} by {:.1} at {:.0?}", t.rect.width(), t.rect.height(), t.rect.min));
+                }
+                self.checked.insert(what);
+            }
+        }
+    }
+    type Seen = std::collections::HashSet<egui::accesskit::NodeId>;
+    /// What opens a popup and wasn't seen before.
+    fn openers(u: &User<'_, Gallery>, seen: &mut Seen) -> Vec<(egui::accesskit::NodeId, Pos2)> {
+        let closed = u.query_all_by(|n| n.has_popup().is_some() && n.data().is_expanded() == Some(false) && !n.is_disabled());
+        let fresh = closed.filter(|n| seen.insert(n.accesskit_node().locate().0));
+        fresh.map(|n| (n.accesskit_node().locate().0, n.rect().center())).collect()
+    }
+    /// How many layers with targets are over the page.
+    fn layers(u: &mut User<'_, Gallery>) -> usize {
+        let over = |t: Target| (t.layer.order != egui::Order::Background).then_some(t.layer);
+        targets(u).into_iter().filter_map(over).collect::<std::collections::HashSet<_>>().len()
+    }
+    /// Opens every popup not seen yet, and what opens from it.
+    fn open(u: &mut User<'_, Gallery>, page: Page, report: &mut Report, seen: &mut Seen) {
+        let on_page = layers(u) == 0;
+        for (id, at) in openers(u, seen) {
+            u.click_at(at);
+            let closed = |u: &User<'_, Gallery>| u.query_by(|n| n.locate().0 == id && n.data().is_expanded() != Some(true)).map(|n| n.accesskit_node().label());
+            if closed(u).is_some() {
+                // A combobox's field.
+                u.key(Key::ArrowDown);
+            }
+            u.frames(4);
+            assert_eq!(closed(u), None, "{page:?}: opened nothing");
+            report.check(u, page, true);
+            open(u, page, report, seen);
+            if on_page {
+                close(u);
+            }
+        }
+    }
+    fn close(u: &mut User<'_, Gallery>) {
+        for _ in 0..4 {
+            u.key(Key::Escape);
+        }
+        u.hover_at(egui::pos2(2.0, 2.0));
+        u.frames(4);
+    }
+    /// What doesn't open with a click.
+    fn open_others(u: &mut User<'_, Gallery>, page: Page, report: &mut Report, seen: &mut Seen) {
+        match page {
+            Page::ScrollAreas => {
+                // Bars that show while pointed at, and while scrolling.
+                u.hover("Map");
+                report.check(u, page, false);
+                let at = u.rect("Actions list").center();
+                u.wheel_at(at, egui::vec2(0.0, -40.0));
+                return report.check(u, page, false);
+            }
+            Page::Grids => {
+                u.tab_to("Print");
+                u.key(Key::ArrowRight);
+                u.key(Key::F2);
+                assert_eq!(u.focused().as_deref(), Some("Copies of budget.xlsx"));
+                return report.check(u, page, false);
+            }
+            Page::Select => {
+                // With a choice it has a button that clears it.
+                u.tab_to("Smoothie");
+                u.key(Key::ArrowRight);
+                assert!(u.exists("Clear"));
+                return report.check(u, page, false);
+            }
+            Page::Tooltips => u.tab_to("Ada Lovelace"),
+            Page::Toasts => ["Five at once", "With Undo (stays)"].into_iter().for_each(|name| u.click(name)),
+            Page::Menus => u.right_click("Canvas"),
+            _ => return,
+        }
+        // A hover card waits before it opens.
+        u.frames(12);
+        assert!(layers(u) > 0, "{page:?}: nothing opened");
+        report.check(u, page, true);
+        open(u, page, report, seen);
+    }
+    let mut report = Report::default();
+    // High enough that nothing on a page is cut off.
+    for (width, locale) in [(1180.0, "English"), (700.0, "English"), (1180.0, "English, right-to-left")] {
+        for page in Page::ALL {
+            let h =
+                Harness::builder().with_size(egui::vec2(width, 3000.0)).with_step_dt(0.05).build_ui_state(|ui, g: &mut Gallery| g.ui(ui), Gallery::default());
+            bisque_ui::install(&h.ctx);
+            // The other tests lint these pages.
+            let mut u = User::new(h).unchecked();
+            u.settle();
+            u.click(locale);
+            go(&mut u, page);
+            report.check(&mut u, page, false);
+            // Every disclosure open, one after the other: they move what is below them.
+            let disclosures = |u: &User<'_, Gallery>| -> Vec<Pos2> {
+                u.query_all_by(|n| n.role() == Role::Button && n.data().is_expanded().is_some() && n.has_popup().is_none()).map(|n| n.rect().center()).collect()
+            };
+            for i in 0..disclosures(&u).len() {
+                let at = disclosures(&u)[i];
+                u.click_at(at);
+                report.check(&mut u, page, false);
+            }
+            if locale == "English" && width > 1000.0 {
+                let mut seen = Seen::new();
+                open(&mut u, page, &mut report, &mut seen);
+                open_others(&mut u, page, &mut report, &mut seen);
+            }
+        }
+    }
+    let Report { checked, problems } = report;
+    let list = |all: std::collections::BTreeSet<String>| all.into_iter().collect::<Vec<_>>().join("\n");
+    assert!(checked.len() > 800, "only {} found: is everything still opened?", checked.len());
+    assert!(problems.is_empty(), "{} too small:\n{}", problems.len(), list(problems));
+}

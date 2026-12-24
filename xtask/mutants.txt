@@ -8984,3 +8984,28 @@ file: crates/bisque-ui/src/overlay.rs
 (response.response.rect.size() - was).abs().max_elem() > 0.01
 --- new
 (response.response.rect.size() - size).abs().max_elem() > 0.01
+
+## group: targets
+## about: Every target in the gallery is large enough to press (0085)
+## tests: -p bisque-gallery --test gallery
+
+### targets: only the mark of a tag's cross takes the press
+file: crates/bisque-gallery/src/lib.rs
+--- old
+ui.allocate_exact_size(Vec2::splat(24.0), Sense::hover());
+--- new
+ui.allocate_exact_size(Vec2::splat(16.0), Sense::hover());
+
+### targets: a field pushes its button out of a narrow card
+file: crates/bisque-gallery/src/lib.rs
+--- old
+(ui.available_width() - buttons).clamp(24.0, 110.0)
+--- new
+(ui.available_width() - buttons).max(110.0)
+
+### targets: a select's clear button is too small
+file: crates/bisque-gallery/src/lib.rs
+--- old
+Vec2::new(40.0, 0.0), Vec2::splat(24.0))
+--- new
+Vec2::new(40.0, 0.0), Vec2::splat(20.0))
