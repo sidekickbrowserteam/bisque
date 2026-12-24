@@ -1,0 +1,611 @@
+//! Opens the lab page in Chrome and reads what a screen reader would get: the browser's own accessibility tree.
+//!
+//! `web-lab DIR`: `DIR` has `lab.js` and `lab_bg.wasm`. Needs `chromedriver` ($CHROMEWEBDRIVER, or in the path). The keys
+//! are the browser's (WebDriver actions), not made-up events, so focus, text and default actions are real.
+//!
+//! Every check runs with `egui-web-accesskit` alone and with the companion around it. [`CHECKS`] says what is
+//! expected of each. It ends with 1 if one differs, also when something works that didn't: then the research is out of date.
+
+#[cfg(not(target_arch = "wasm32"))]
+fn main() -> std::process::ExitCode {
+    lab::main()
+}
+
+#[cfg(target_arch = "wasm32")]
+fn main() {}
+
+#[cfg(not(target_arch = "wasm32"))]
+mod lab {
+    use std::io::{Read, Write};
+    use std::net::{TcpListener, TcpStream};
+    use std::process::{Child, Command, ExitCode, Stdio};
+    use std::time::{Duration, Instant};
+
+    use serde_json::{json, Value};
+
+    type Outcome = Result<(), String>;
+    type Check = (&'static str, bool, bool, fn(&Page) -> Outcome);
+
+    /// What is checked, whether the crate alone passes, whether it does with the companion, and how.
+    const CHECKS: &[Check] = &[
+        ("a button has its role and name, and no state", false, true, button),
+        ("Enter and Space press a button once each", true, true, button_keys),
+        ("a click by assistive technology presses it once", true, true, button_click),
+        ("a checkbox says its state, and Space changes it", true, true, checkbox),
+        ("the first Tab brings the browser's focus to the first control", false, true, first_tab),
+        ("Tab goes the way egui goes, past the options of a list", false, true, tab_order),
+        ("nothing without a name can have the focus", false, true, no_stray),
+        ("a closed Select: value, collapsed, opens a listbox", false, true, select_closed),
+        ("a Select by keyboard: opens, moves, chooses", false, true, select_keys),
+        ("an open Select says which option is selected", false, true, select_selected),
+        ("typing into a SearchList filters it, and the focus stays", false, true, search_types),
+        ("arrow keys move its current option, which the field points at", false, true, search_arrows),
+        ("its options say their place among all 10,000", false, true, search_places),
+        ("Enter chooses its current option", false, true, search_enter),
+        ("an input method's composition arrives as one text", false, true, search_ime),
+        ("the number of results is said in a live region", false, true, live),
+        ("a dialog: modal, named, described, the page behind it gone", true, true, dialog_opens),
+        ("Tab stays in a dialog, Escape closes it, the focus returns", true, true, dialog_keys),
+        ("what a dialog announces isn't inert", false, true, dialog_live),
+        ("elements lie where egui draws, scrolled, and after the scale changes", false, true, places),
+    ];
+
+    pub fn main() -> ExitCode {
+        let Some(dir) = std::env::args().nth(1) else {
+            eprintln!("usage: web-lab DIR");
+            return ExitCode::from(2);
+        };
+        match run(&dir) {
+            Ok(true) => ExitCode::SUCCESS,
+            Ok(false) => ExitCode::FAILURE,
+            Err(e) => {
+                eprintln!("the lab didn't run: {e}");
+                ExitCode::from(2)
+            }
+        }
+    }
+
+    fn run(dir: &str) -> Result<bool, String> {
+        let site = serve(dir)?;
+        let driver = Driver::start()?;
+        let mut as_expected = true;
+        println!("| Check | Alone | With the companion |\n|---|---|---|");
+        let mut notes = Vec::new();
+        for (name, alone, with, check) in CHECKS {
+            let mut cells = Vec::new();
+            for (mode, expected) in [("alone", alone), ("companion", with)] {
+                let outcome = Page::open(&driver, &format!("{site}?{mode}")).and_then(|page| check(&page));
+                if outcome.is_ok() != *expected {
+                    as_expected = false;
+                    notes.push(format!("NOT AS EXPECTED, {mode}: {name}"));
+                }
+                cells.push(if outcome.is_ok() { "yes" } else { "**no**" });
+                if let Err(why) = outcome {
+                    notes.push(format!("{mode}: {name}: {why}"));
+                }
+            }
+            println!("| {name} | {} |", cells.join(" | "));
+        }
+        println!("\n{}", notes.join("\n"));
+        println!("\n| Buttons | Mode | Nodes in the tree | Elements | First update, ms | Update of a frame where nothing changed, ms: all | the crate |\n|---|---|---|---|---|---|---|");
+        for buttons in [0, 100, 1000, 3000] {
+            for mode in ["alone", "companion"] {
+                println!("{}", cost(&driver, &site, mode, buttons)?);
+            }
+        }
+        Ok(as_expected)
+    }
+
+    // The checks.
+
+    fn need(ok: bool, what: impl FnOnce() -> String) -> Outcome {
+        ok.then_some(()).ok_or_else(what)
+    }
+
+    fn button(p: &Page) -> Outcome {
+        let b = p.node("button", "Save")?;
+        let state: Vec<&str> = ["expanded", "pressed", "checked"].into_iter().filter(|s| b.prop(s).is_some()).collect();
+        need(state.is_empty(), || format!("it also says {state:?}"))?;
+        need(p.all("StaticText", "Save").len() <= 1, || "its text is there a second time".into())
+    }
+
+    fn button_keys(p: &Page) -> Outcome {
+        p.focus("Save")?;
+        p.keys(&[ENTER])?;
+        p.until("one press after Enter", |s| s["saves"] == 1)?;
+        p.keys(&[" "])?;
+        p.until("two after Space", |s| s["saves"] == 2)?;
+        p.rest()?;
+        need(p.state()?["saves"] == 2, || "pressed more than once".into())
+    }
+
+    fn button_click(p: &Page) -> Outcome {
+        p.js("document.querySelector('[data-egui-accesskit] [aria-label=\"Save\"]').click()")?;
+        p.until("a press", |s| s["saves"] == 1)?;
+        p.rest()?;
+        need(p.state()?["saves"] == 1, || "pressed more than once".into())
+    }
+
+    fn checkbox(p: &Page) -> Outcome {
+        let checked = || p.node("checkbox", "Wi-Fi").map(|n| n.prop("checked").unwrap_or_default());
+        need(checked()? == "false", || "not unchecked at first".into())?;
+        p.focus("Wi-Fi")?;
+        p.keys(&[" "])?;
+        p.until("the box checked", |s| s["wifi"] == true)?;
+        p.rest()?;
+        need(checked()? == "true", || "the tree doesn't say it is checked".into())
+    }
+
+    fn first_tab(p: &Page) -> Outcome {
+        // As a page is opened: eframe takes the focus.
+        p.keys(&[TAB])?;
+        p.rest()?;
+        need(p.active()? == "Save", || format!("the browser's focus is on {:?}", p.active().unwrap_or_default()))
+    }
+
+    fn tab_order(p: &Page) -> Outcome {
+        p.focus("Save")?;
+        for next in ["Wi-Fi", "Fruit", "Rename", "Commands", "Last"] {
+            p.keys(&[TAB])?;
+            p.rest()?;
+            need(p.active()? == next, || format!("{:?} instead of {next:?}", p.active().unwrap_or_default()))?;
+        }
+        p.keys(&[SHIFT, TAB])?;
+        p.rest()?;
+        need(p.active()? == "Commands", || format!("Shift+Tab went to {:?}", p.active().unwrap_or_default()))
+    }
+
+    fn no_stray(p: &Page) -> Outcome {
+        let stray: Vec<String> = p
+            .tree()?
+            .iter()
+            .filter(|n| n.prop("focusable").as_deref() == Some("true") && n.name.is_empty() && n.role != "RootWebArea")
+            .map(|n| n.role.clone())
+            .collect();
+        need(stray.is_empty(), || format!("{stray:?}"))
+    }
+
+    fn select_closed(p: &Page) -> Outcome {
+        let s = p.node("combobox", "Fruit")?;
+        let has = (s.value.as_str(), s.prop("expanded"), s.prop("hasPopup"));
+        need(has == ("Banana", Some("false".into()), Some("listbox".into())), || format!("value, expanded, hasPopup: {has:?}"))
+    }
+
+    fn select_keys(p: &Page) -> Outcome {
+        p.focus("Fruit")?;
+        p.keys(&[ENTER])?;
+        p.rest()?;
+        p.node("listbox", "Fruit").map_err(|_| "it didn't open".to_owned())?;
+        p.keys(&[DOWN])?;
+        p.rest()?;
+        p.keys(&[ENTER])?;
+        p.until("Cherry chosen", |s| s["choice"] == 3)?;
+        p.rest()?;
+        need(p.active()? == "Fruit", || format!("the focus is on {:?}", p.active().unwrap_or_default()))
+    }
+
+    fn select_selected(p: &Page) -> Outcome {
+        p.js("document.querySelector('[data-egui-accesskit] [role=combobox]').click()")?;
+        p.rest()?;
+        let selected = p.node("option", "Banana")?.prop("selected");
+        let other = p.node("option", "Apple")?.prop("selected");
+        need((selected.as_deref(), other.as_deref()) == (Some("true"), Some("false")), || format!("Banana {selected:?}, Apple {other:?}"))
+    }
+
+    fn search_types(p: &Page) -> Outcome {
+        p.focus("Commands")?;
+        p.type_text("grape 12")?;
+        p.until("the text", |s| s["text"] == "grape 12")?;
+        p.rest()?;
+        need(p.active()? == "Commands", || format!("the focus went to {:?}", p.active().unwrap_or_default()))?;
+        p.node("option", "Grape 124").map(drop)
+    }
+
+    /// The name of the option the focused element points at.
+    fn pointed_at(p: &Page) -> Result<String, String> {
+        let name = p.js("const id = document.activeElement.getAttribute('aria-activedescendant'); const e = id && document.getElementById(id); return e ? e.getAttribute('aria-label') : ''")?;
+        Ok(name.as_str().unwrap_or_default().to_owned())
+    }
+
+    fn search_arrows(p: &Page) -> Outcome {
+        p.focus("Commands")?;
+        p.rest()?;
+        need(pointed_at(p)? == "Apple 0", || format!("at first {:?}, the focus on {:?}", pointed_at(p).unwrap_or_default(), p.active().unwrap_or_default()))?;
+        p.keys(&[DOWN])?;
+        p.until("the second option", |s| s["active"] == 1)?;
+        p.keys(&[DOWN])?;
+        p.until("the third", |s| s["active"] == 2)?;
+        p.rest()?;
+        need(p.active()? == "Commands", || format!("the focus went to {:?}", p.active().unwrap_or_default()))?;
+        need(pointed_at(p)? == "Banana 2", || format!("it points at {:?}", pointed_at(p).unwrap_or_default()))
+    }
+
+    fn search_places(p: &Page) -> Outcome {
+        let place = p.js("const e = document.querySelector('[data-egui-accesskit] [role=option][aria-label=\"Apricot 1\"]'); return [e.getAttribute('aria-posinset'), e.getAttribute('aria-setsize')]")?;
+        need(place == json!(["2", "10000"]), || format!("position and size: {place}"))
+    }
+
+    fn search_enter(p: &Page) -> Outcome {
+        p.focus("Commands")?;
+        p.type_text("mango 5")?;
+        p.until("the text", |s| s["text"] == "mango 5")?;
+        p.rest()?;
+        p.keys(&[ENTER])?;
+        p.until("the first match", |s| s["chosen"] == 5)
+    }
+
+    fn search_ime(p: &Page) -> Outcome {
+        p.focus("Commands")?;
+        for part in ["に", "にほ", "にほん"] {
+            let end = part.chars().count();
+            p.cdp("Input.imeSetComposition", json!({"text": part, "selectionStart": end, "selectionEnd": end}))?;
+            p.rest()?;
+        }
+        p.cdp("Input.insertText", json!({"text": "日本"}))?;
+        p.until("日本", |s| s["text"] == "日本")
+    }
+
+    /// The live regions a screen reader listens to: their text, unless they are inert or hidden.
+    const HEARD: &str =
+        "return [...document.querySelectorAll('[aria-live]')].filter(e => !e.closest('[inert], [aria-hidden=true]')).map(e => e.textContent).join('')";
+
+    fn heard(p: &Page, what: &str) -> Outcome {
+        let mut last = Value::Null;
+        for _ in 0..60 {
+            last = p.js(HEARD)?;
+            if last.as_str().is_some_and(|t| t.contains(what)) {
+                return Ok(());
+            }
+            std::thread::sleep(Duration::from_millis(50));
+        }
+        let named = p.js("return [...document.querySelectorAll('[aria-live]')].map(e => (e.closest('[inert]') ? 'inert ' : '') + 'name=' + e.getAttribute('aria-label') + ' text=' + e.textContent)")?;
+        Err(format!("the text of the live regions: {last}; all of them now: {named}"))
+    }
+
+    fn live(p: &Page) -> Outcome {
+        p.focus("Commands")?;
+        p.type_text("grape 12")?;
+        p.until("the text", |s| s["text"] == "grape 12")?;
+        heard(p, "options available")
+    }
+
+    fn open_dialog(p: &Page) -> Outcome {
+        p.focus("Rename")?;
+        p.keys(&[ENTER])?;
+        p.until("the dialog", |s| s["dialog"] == true)?;
+        p.rest()
+    }
+
+    fn dialog_opens(p: &Page) -> Outcome {
+        open_dialog(p)?;
+        let d = p.node("dialog", "Rename file")?;
+        need(d.prop("modal").as_deref() == Some("true"), || "not modal".into())?;
+        need(d.description == "The old name is lost.", || format!("its description: {:?}", d.description))?;
+        need(p.node("button", "Save").is_err(), || "the page behind it is still there".into())?;
+        let inside = p.js("return !!document.activeElement.closest('[role=dialog]')")?;
+        need(inside == true, || format!("the focus is on {:?}", p.active().unwrap_or_default()))
+    }
+
+    fn dialog_keys(p: &Page) -> Outcome {
+        open_dialog(p)?;
+        for _ in 0..5 {
+            p.keys(&[TAB])?;
+            p.rest()?;
+            let at = p.active()?;
+            need(["Do it", "Close", "Rename file"].contains(&at.as_str()), || format!("Tab left it for {at:?}"))?;
+        }
+        p.keys(&[ESCAPE])?;
+        p.until("the dialog closed", |s| s["dialog"] == false)?;
+        p.rest()?;
+        need(p.active()? == "Rename", || format!("then the focus is on {:?}", p.active().unwrap_or_default()))
+    }
+
+    fn dialog_live(p: &Page) -> Outcome {
+        open_dialog(p)?;
+        p.js("document.querySelector('[data-egui-accesskit] [aria-label=\"Do it\"]').click()")?;
+        p.until("the press", |s| s["renamed"] == 1)?;
+        heard(p, "Renamed.")
+    }
+
+    fn places(p: &Page) -> Outcome {
+        for (scale, scrolled) in [(1.0, 0), (1.0, 25), (2.0, 0), (2.0, 25)] {
+            p.cdp("Emulation.setDeviceMetricsOverride", json!({"width": 1000, "height": 800, "deviceScaleFactor": scale, "mobile": false}))?;
+            p.js(&format!("window.scrollTo(0, {scrolled})"))?;
+            std::thread::sleep(Duration::from_millis(300));
+            p.nudge()?;
+            let of = |v: &Value| -> Vec<f64> { v.as_array().into_iter().flatten().filter_map(Value::as_f64).collect() };
+            let at = of(&p.js("const c = document.querySelector('canvas').getBoundingClientRect(); const e = document.querySelector('[data-egui-accesskit] [aria-label=\"Save\"]').getBoundingClientRect(); return [e.x - c.x, e.y - c.y, e.width, e.height]")?);
+            let drawn = of(&p.state()?["save"]);
+            need(at.len() == 4 && at.iter().zip(&drawn).all(|(a, d)| (a - d).abs() < 1.0), || {
+                format!("scale {scale}, scrolled {scrolled}: {at:?}, drawn at {drawn:?}")
+            })?;
+        }
+        Ok(())
+    }
+
+    fn cost(driver: &Driver, site: &str, mode: &str, buttons: usize) -> Result<String, String> {
+        let p = Page::open(driver, &format!("{site}?{mode}&buttons={buttons}"))?;
+        let mut all = Vec::new();
+        for _ in 0..15 {
+            p.nudge()?;
+            let s = p.state()?;
+            all.push((s["update_ms"].as_f64().unwrap_or(f64::NAN), s["mirror_ms"].as_f64().unwrap_or(f64::NAN)));
+        }
+        all.sort_by(|a, b| a.0.total_cmp(&b.0));
+        let (update, mirror) = all[all.len() / 2];
+        let elements = p.js("return document.querySelectorAll('[data-accesskit-id]').length")?;
+        let s = p.state()?;
+        Ok(format!("| {buttons} | {mode} | {} | {elements} | {:.1} | {update:.2} | {mirror:.2} |", s["nodes"], s["first_ms"].as_f64().unwrap_or(f64::NAN)))
+    }
+
+    // The browser.
+
+    const TAB: &str = "\u{e004}";
+    const ENTER: &str = "\u{e007}";
+    const SHIFT: &str = "\u{e008}";
+    const ESCAPE: &str = "\u{e00c}";
+    const DOWN: &str = "\u{e015}";
+
+    /// A node of the browser's accessibility tree.
+    struct AxNode {
+        role: String,
+        name: String,
+        value: String,
+        description: String,
+        props: Vec<(String, String)>,
+    }
+
+    impl AxNode {
+        fn prop(&self, name: &str) -> Option<String> {
+            self.props.iter().find(|p| p.0 == name).map(|p| p.1.clone())
+        }
+    }
+
+    fn text(v: &Value) -> String {
+        match &v["value"] {
+            Value::String(s) => s.clone(),
+            Value::Null => String::new(),
+            other => other.to_string(),
+        }
+    }
+
+    struct Page<'a> {
+        driver: &'a Driver,
+    }
+
+    impl<'a> Page<'a> {
+        fn open(driver: &'a Driver, url: &str) -> Result<Self, String> {
+            let page = Self { driver };
+            page.cdp("Emulation.clearDeviceMetricsOverride", json!({}))?;
+            driver.post("url", json!({ "url": url }))?;
+            for _ in 0..200 {
+                if page.js("return !!window.lab && !!document.querySelector('[data-accesskit-id]')")? == true {
+                    page.rest()?;
+                    return Ok(page);
+                }
+                std::thread::sleep(Duration::from_millis(50));
+            }
+            Err(format!("the app didn't start: {}", page.js("return String(window.labError)")?))
+        }
+
+        fn js(&self, script: &str) -> Result<Value, String> {
+            self.driver.post("execute/sync", json!({"script": script, "args": []}))
+        }
+
+        fn cdp(&self, cmd: &str, params: Value) -> Result<Value, String> {
+            self.driver.post("goog/cdp/execute", json!({"cmd": cmd, "params": params}))
+        }
+
+        /// What the app itself says.
+        fn state(&self) -> Result<Value, String> {
+            let json = self.js("return window.lab")?;
+            serde_json::from_str(json.as_str().unwrap_or_default()).map_err(|e| e.to_string())
+        }
+
+        fn until(&self, what: &str, there: impl Fn(&Value) -> bool) -> Outcome {
+            let mut last = Value::Null;
+            for _ in 0..60 {
+                last = self.state()?;
+                if there(&last) {
+                    return Ok(());
+                }
+                std::thread::sleep(Duration::from_millis(50));
+            }
+            Err(format!("no {what}. The app: {last}; the browser's focus: {:?}", self.active()?))
+        }
+
+        /// Move the pointer over nothing: a frame is drawn, and nothing in the tree is another.
+        fn nudge(&self) -> Outcome {
+            let before = self.state()?["frames"].clone();
+            self.driver.post(
+                "actions",
+                json!({"actions": [{"type": "pointer", "id": "mouse", "actions": [
+                    {"type": "pointerMove", "duration": 0, "x": 700, "y": 500}, {"type": "pointerMove", "duration": 0, "x": 710, "y": 510}
+                ]}]}),
+            )?;
+            self.until("frame after the pointer moved", |s| s["frames"] != before)?;
+            self.rest()
+        }
+
+        /// Until the app hasn't drawn for a while.
+        fn rest(&self) -> Outcome {
+            let mut last = Value::Null;
+            for _ in 0..60 {
+                std::thread::sleep(Duration::from_millis(120));
+                let frames = self.state()?["frames"].clone();
+                if frames == last {
+                    return Ok(());
+                }
+                last = frames;
+            }
+            Err("it never stops repainting".into())
+        }
+
+        /// Put the browser's focus on a control, as a screen reader does.
+        fn focus(&self, name: &str) -> Outcome {
+            self.js(&format!("document.querySelector('[data-egui-accesskit] [aria-label=\"{name}\"]').focus()"))?;
+            self.rest()?;
+            let at = self.active()?;
+            need(at == name, || format!("focusing {name:?} put the focus on {at:?}"))
+        }
+
+        /// The name of what has the browser's focus.
+        fn active(&self) -> Result<String, String> {
+            let name = self.js("const e = document.activeElement; return e.getAttribute('aria-label') || '<' + e.tagName.toLowerCase() + '>'")?;
+            Ok(name.as_str().unwrap_or_default().to_owned())
+        }
+
+        /// Press the keys together, then let them go.
+        fn keys(&self, keys: &[&str]) -> Outcome {
+            let down = keys.iter().map(|k| json!({"type": "keyDown", "value": k}));
+            let up = keys.iter().rev().map(|k| json!({"type": "keyUp", "value": k}));
+            // Long enough for a frame in between.
+            let actions: Vec<Value> = down.chain([json!({"type": "pause", "duration": 40})]).chain(up).collect();
+            self.driver.post("actions", json!({"actions": [{"type": "key", "id": "keyboard", "actions": actions}]})).map(drop)
+        }
+
+        fn type_text(&self, text: &str) -> Outcome {
+            text.chars().try_for_each(|c| self.keys(&[&c.to_string()]))
+        }
+
+        /// The browser's accessibility tree, without what it ignores.
+        fn tree(&self) -> Result<Vec<AxNode>, String> {
+            let tree = self.cdp("Accessibility.getFullAXTree", json!({}))?;
+            let nodes = tree["nodes"].as_array().ok_or("no accessibility tree")?;
+            let props = |n: &Value| {
+                n["properties"].as_array().into_iter().flatten().map(|p| (p["name"].as_str().unwrap_or_default().to_owned(), text(&p["value"]))).collect()
+            };
+            let node = |n: &Value| AxNode {
+                role: text(&n["role"]),
+                name: text(&n["name"]),
+                value: text(&n["value"]),
+                description: text(&n["description"]),
+                props: props(n),
+            };
+            Ok(nodes.iter().filter(|n| n["ignored"] != true).map(node).collect())
+        }
+
+        fn all(&self, role: &str, name: &str) -> Vec<AxNode> {
+            self.tree().unwrap_or_default().into_iter().filter(|n| n.role == role && n.name == name).collect()
+        }
+
+        fn node(&self, role: &str, name: &str) -> Result<AxNode, String> {
+            let mut found = self.all(role, name);
+            match found.len() {
+                1 => Ok(found.remove(0)),
+                n => Err(format!("{n} nodes {role} {name:?}")),
+            }
+        }
+    }
+
+    /// `chromedriver` and its session, over WebDriver's JSON.
+    struct Driver {
+        child: Child,
+        port: u16,
+        session: String,
+    }
+
+    impl Driver {
+        fn start() -> Result<Self, String> {
+            let program = std::env::var("CHROMEWEBDRIVER").map_or_else(|_| "chromedriver".into(), |dir| format!("{dir}/chromedriver"));
+            let port = TcpListener::bind("127.0.0.1:0").and_then(|l| l.local_addr()).map_err(|e| e.to_string())?.port();
+            let child = Command::new(&program).arg(format!("--port={port}")).stdout(Stdio::null()).spawn().map_err(|e| format!("{program}: {e}"))?;
+            let mut driver = Self { child, port, session: String::new() };
+            let began = Instant::now();
+            while TcpStream::connect(("127.0.0.1", port)).is_err() {
+                if began.elapsed() > Duration::from_secs(20) {
+                    return Err("chromedriver doesn't answer".into());
+                }
+                std::thread::sleep(Duration::from_millis(50));
+            }
+            // It only opens the page of this program. WebGL without a graphics card.
+            let args = ["--headless=new", "--no-sandbox", "--enable-unsafe-swiftshader", "--window-size=1000,800"];
+            let made = driver.request(
+                "POST",
+                "/session",
+                &json!({"capabilities": {"alwaysMatch": {"browserName": "chrome", "goog:chromeOptions": {"args": args}}}}),
+            )?;
+            driver.session = made["sessionId"].as_str().ok_or("no session")?.to_owned();
+            println!("Chrome {}\n", made["capabilities"]["browserVersion"].as_str().unwrap_or("?"));
+            Ok(driver)
+        }
+
+        fn post(&self, what: &str, body: Value) -> Result<Value, String> {
+            self.request("POST", &format!("/session/{}/{what}", self.session), &body)
+        }
+
+        fn request(&self, method: &str, path: &str, body: &Value) -> Result<Value, String> {
+            let body = body.to_string();
+            let io = |e: std::io::Error| format!("chromedriver: {e}");
+            let mut s = TcpStream::connect(("127.0.0.1", self.port)).map_err(io)?;
+            s.set_read_timeout(Some(Duration::from_secs(60))).map_err(io)?;
+            write!(
+                s,
+                "{method} {path} HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                body.len()
+            )
+            .map_err(io)?;
+            let answer = read_message(&mut s).map_err(io)?;
+            let mut answer: Value = serde_json::from_slice(&answer).map_err(|e| format!("chromedriver: {e}"))?;
+            let value = answer["value"].take();
+            match value["error"].as_str() {
+                Some(e) => Err(format!("{e}: {}", value["message"].as_str().unwrap_or_default().lines().next().unwrap_or_default())),
+                None => Ok(value),
+            }
+        }
+    }
+
+    impl Drop for Driver {
+        fn drop(&mut self) {
+            if !self.session.is_empty() {
+                drop(self.request("DELETE", &format!("/session/{}", self.session), &json!({})));
+            }
+            drop(self.child.kill());
+            drop(self.child.wait());
+        }
+    }
+
+    /// The body of an HTTP message with a length.
+    fn read_message(s: &mut TcpStream) -> std::io::Result<Vec<u8>> {
+        let (mut all, mut part) = (Vec::new(), [0; 16384]);
+        loop {
+            let n = s.read(&mut part)?;
+            all.extend_from_slice(&part[..n]);
+            let Some(head) = all.windows(4).position(|w| w == b"\r\n\r\n") else {
+                if n == 0 {
+                    return Ok(all);
+                }
+                continue;
+            };
+            let headers = String::from_utf8_lossy(&all[..head]).to_ascii_lowercase();
+            let length = headers.lines().find_map(|l| l.strip_prefix("content-length:")?.trim().parse::<usize>().ok());
+            if n == 0 || length.is_some_and(|l| all.len() >= head + 4 + l) {
+                return Ok(all.split_off(head + 4));
+            }
+        }
+    }
+
+    /// Serve the page to this computer only. Its address.
+    fn serve(dir: &str) -> Result<String, String> {
+        let read = |name: &str| std::fs::read(format!("{dir}/{name}")).map_err(|e| format!("{dir}/{name}: {e}"));
+        let (js, wasm) = (read("lab.js")?, read("lab_bg.wasm")?);
+        println!("The page's WebAssembly: {} KB", wasm.len() / 1024);
+        let listener = TcpListener::bind("127.0.0.1:0").map_err(|e| e.to_string())?;
+        let address = listener.local_addr().map_err(|e| e.to_string())?;
+        std::thread::spawn(move || {
+            for mut s in listener.incoming().flatten() {
+                let mut request = [0; 4096];
+                let n = s.read(&mut request).unwrap_or(0);
+                let line = String::from_utf8_lossy(&request[..n]).lines().next().unwrap_or_default().to_owned();
+                let (kind, body): (&str, &[u8]) = match line.split(' ').nth(1).unwrap_or("/") {
+                    "/lab.js" => ("text/javascript", &js),
+                    "/lab_bg.wasm" => ("application/wasm", &wasm),
+                    _ => ("text/html", include_bytes!("../index.html")),
+                };
+                let head = format!("HTTP/1.1 200 OK\r\nContent-Type: {kind}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", body.len());
+                drop(s.write_all(head.as_bytes()).and_then(|()| s.write_all(body)));
+            }
+        });
+        Ok(format!("http://{address}/"))
+    }
+}

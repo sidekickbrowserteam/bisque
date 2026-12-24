@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Bisque web lab</title>
+<style>
+  body { margin: 0; height: 3000px }
+  canvas { display: block; width: 900px; height: 640px; margin: 40px 0 0 30px }
+</style>
+<body>
+<canvas id="app"></canvas>
+<script type="module">
+  import init, { start } from "./lab.js";
+  await init();
+  start(document.getElementById("app"), location.search.slice(1));
+</script>
+</body>
+</html>
