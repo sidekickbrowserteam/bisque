@@ -1846,3 +1846,17 @@ Ledger: `spec/ported/autocomplete.tsv` (177 reference tests, none open). Tests: 
 | AC5 | The clear button; choosing and typing again; nothing typed | Base UI | `base_ui_the_clear_button_clears_the_text`, `base_ui_choosing_and_typing_again`, `base_ui_auto_highlight_with_nothing_typed` |
 
 Planted bugs: group `autocomplete-cases` (2). The ids in this file are unique within a section only.
+
+## Coverage plan step 3: overlays and room (0069)
+
+Tests: `tests/overlay_layout.rs`. Dialogs, popovers, tooltips, hover cards and toasts float over the page, so the bench of 0040 didn't have them.
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| OL1 | Four windows, nine places, four texts: in the window, not over the trigger | WCAG 1.4.10, Floating UI | `overlays_stay_in_the_window_with_every_text_at_every_corner`, `a_hover_card_at_the_edge_stays_in_the_window` |
+| OL2 | Whatever is in a tall one can be reached and seen; it leaves its trigger free | WCAG 2.4.11, React Aria | `a_large_popover_scrolls_beside_its_trigger`, `what_is_in_a_tall_overlay_can_be_reached_and_seen` |
+| OL3 | It grows and shrinks, the window changes, and back | plan P12, P15 | `an_overlay_that_grows_shrinks_or_whose_window_changes_stays_in_it` |
+| OL4 | A stack of toasts, in the window and apart | plan | `toasts_stay_in_the_window_and_apart` |
+| OL5 | Page Up and Down | WCAG 2.1.1 | `page_keys_scroll_a_tall_dialog_and_are_left_alone_in_a_short_one` |
+
+Planted bugs: group `overlay-layout` (6).

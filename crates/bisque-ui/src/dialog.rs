@@ -250,7 +250,7 @@ impl<'a> Dialog<'a> {
         if let Some(p) = prevent {
             overlay = overlay.prevent_dismiss(p);
         }
-        let out = overlay.animation(animation).show(ctx, |ui, state| {
+        let out = overlay.scrolls(true).animation(animation).show(ctx, |ui, state| {
             let mut parts = DialogParts { state: *state, content: ui.unique_id(), title: None, descriptions: Vec::new(), close: false, cancel: None };
             let r = content(ui, &mut parts);
             (r, parts)

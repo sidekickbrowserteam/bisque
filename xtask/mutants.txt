@@ -8726,3 +8726,49 @@ file: crates/bisque-core/src/combobox.rs
 if self.position_of(props, h).is_none_or(
 --- new
 if self.position_of(props, h).is_none_or(|p| p > 0) || self.position_of(props, h).is_none_or(
+
+## group: overlay-layout
+## about: Overlays in windows too small for them (0069)
+## tests: -p bisque-ui --test overlay_layout
+
+### overlay: a tall dialog does not scroll
+file: crates/bisque-ui/src/overlay.rs
+--- old
+    let scrolls = *high > limit + 0.5;
+--- new
+    let scrolls = false;
+
+### overlay: it scrolls at the height of the window beside its anchor
+file: crates/bisque-ui/src/overlay.rs
+--- old
+                        limit = beside;
+--- new
+
+
+### overlay: with hardly any room it hangs out of the window
+file: crates/bisque-ui/src/overlay.rs
+--- old
+pos.y = pos.y.min(inner.bottom() - size.y).max(inner.top());
+--- new
+{}
+
+### overlay: page keys scroll nothing
+file: crates/bisque-ui/src/overlay.rs
+--- old
+if pages != 0.0 {
+--- new
+if false {
+
+### tooltip: a long line is wider than the window
+file: crates/bisque-ui/src/tooltip.rs
+--- old
+ui.set_max_width(ui.max_rect().width().min(crate::position::room(ctx).x));
+--- new
+
+
+### toast: high ones push the newest out of the window
+file: crates/bisque-ui/src/toast.rs
+--- old
+        mem.high = high;
+--- new
+

@@ -94,6 +94,8 @@ impl<T> ToastParts<'_, T> {
 
 #[derive(Clone, Copy, Debug, Default)]
 struct Mem {
+    /// How high all of them are together, also what is scrolled out of view.
+    high: f32,
     /// The region's rectangle last frame.
     rect: Option<Rect>,
     /// Where focus was before it entered the region.
@@ -287,49 +289,55 @@ impl<T> Toasts<T> {
         let region_id = self.id.with("region");
         let mut requests = Vec::new();
         let toast_ids: Vec<(u64, Id)> = self.queue.visible().iter().map(|t| (t.key, self.toast_id(t.key))).collect();
+        let room = (ctx.content_rect().height() - 2.0 * offset.y.abs()).max(1.0);
+        let mut high = mem.high;
         let shown = Area::new(self.id).order(layer.order).anchor(anchor, offset).show(ctx, |ui| {
             let builder = UiBuilder::new()
                 .scope_id(region_id)
                 .sense(Sense::focusable_noninteractive())
                 .accessibility_role(Role::Region)
                 .accessibility_label(region_label);
-            ui.scope_builder(builder, |ui| {
-                for (toast, (key, tid)) in self.queue.visible().iter().zip(&toast_ids) {
-                    let entry = &toast.content;
-                    let role = match entry.priority {
-                        Priority::Normal => Role::Dialog,
-                        Priority::High => Role::AlertDialog,
-                    };
-                    let mut parts = ToastParts {
-                        key: *key,
-                        content: &entry.content,
-                        text: &entry.text,
-                        priority: entry.priority,
-                        remaining: remaining(toast, now),
-                        close: false,
-                        close_label: close_label.clone(),
-                    };
-                    let b = UiBuilder::new()
-                        .scope_id(*tid)
-                        .sense(Sense::focusable_noninteractive())
-                        .accessibility_role(role)
-                        .accessibility_label(entry.text.clone());
-                    let inner = ui.scope_builder(b, |ui| paint(ui, &mut parts));
-                    let rect = inner.response.rect;
-                    let text = entry.text.clone();
-                    let alert = entry.priority == Priority::High;
-                    crate::a11y(ui.ctx(), inner.response.id, |n| {
-                        n.set_bounds(crate::bounds(rect));
-                        if alert {
-                            n.set_description(text);
+            // More than the window holds (long ones in a low window): they scroll, the newest in view.
+            crate::overlay::fit(ui, room, &mut high, focus_inside, |ui| {
+                ui.scope_builder(builder, |ui| {
+                    for (toast, (key, tid)) in self.queue.visible().iter().zip(&toast_ids) {
+                        let entry = &toast.content;
+                        let role = match entry.priority {
+                            Priority::Normal => Role::Dialog,
+                            Priority::High => Role::AlertDialog,
+                        };
+                        let mut parts = ToastParts {
+                            key: *key,
+                            content: &entry.content,
+                            text: &entry.text,
+                            priority: entry.priority,
+                            remaining: remaining(toast, now),
+                            close: false,
+                            close_label: close_label.clone(),
+                        };
+                        let b = UiBuilder::new()
+                            .scope_id(*tid)
+                            .sense(Sense::focusable_noninteractive())
+                            .accessibility_role(role)
+                            .accessibility_label(entry.text.clone());
+                        let inner = ui.scope_builder(b, |ui| paint(ui, &mut parts));
+                        let rect = inner.response.rect;
+                        let text = entry.text.clone();
+                        let alert = entry.priority == Priority::High;
+                        crate::a11y(ui.ctx(), inner.response.id, |n| {
+                            n.set_bounds(crate::bounds(rect));
+                            if alert {
+                                n.set_description(text);
+                            }
+                        });
+                        if parts.close {
+                            requests.push(*key);
                         }
-                    });
-                    if parts.close {
-                        requests.push(*key);
                     }
-                }
+                })
             });
         });
+        mem.high = high;
         mem.rect = Some(shown.response.rect);
         let focused_now = ctx.memory(|m| m.focused());
         for key in requests {
