@@ -426,6 +426,7 @@ where
             // A control that had the focus is gone, with its node or by itself: back to the tree.
             let focus = ctx.memory(|m| m.focused());
             to_tree |= mem.inside.is_some() && focus.is_some_and(|f| mem.controls.contains(&f) && !pass.controls.contains(&f));
+            crate::host::inherit_focus(&ctx, mem.controls.iter().copied().filter(|c| !pass.controls.contains(c)), id);
             mem.controls = pass.controls;
             let was = std::mem::replace(&mut mem.inside, pass.inside);
             if let Some(key) = &mem.inside {

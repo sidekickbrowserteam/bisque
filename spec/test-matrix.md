@@ -1880,3 +1880,21 @@ Tests: `tests/own_cases.rs`.
 | OC7 | A submenu without room at either side | `a_submenu_without_room_at_either_side_stays_in_the_window` |
 
 Planted bugs: group `own-cases` (3).
+
+## Coverage plan P15: an anchor that scrolls away or goes (0083)
+
+Tests: `tests/anchor_cases.rs`: popover, menu, submenu, Select, Combobox, tooltip and hover card in a scroll area smaller than the window. Closing with a hidden trigger is CL8 to CL10.
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| AN1 | It follows its anchor while any of it shows, by scrolling and by rows that come above; the focus stays | Floating UI `autoUpdate` | `a_popup_follows_its_anchor_while_any_of_it_shows` |
+| AN2 | The anchor leaves the area on any side: closed, the focus on the trigger, the page where it was scrolled; it stays closed when the anchor is back | React Aria `useCloseOnScroll`, Floating UI `hide` | `a_popup_closes_when_its_anchor_leaves_the_area_on_any_side` |
+| AN3 | The anchor is gone: closed at once, nothing left behind, and closed when it comes back (a popover is as the app says) | Floating UI, React Aria | `a_popup_goes_with_an_anchor_that_is_no_longer_there` |
+| AN4 | In a dialog only the popup goes; the focus stays in the dialog | WCAG 2.4.3 | `in_a_dialog_only_the_popup_goes_with_its_anchor` |
+| AN5 | An item scrolled out of its menu closes its submenu only | ours | `a_submenu_closes_when_its_item_is_scrolled_out_of_the_menu` |
+| AN6 | One that stays without its anchor (modal, vetoed, opened out of view) stays in the window | WCAG 2.4.11 | `one_that_stays_without_its_anchor_stays_in_the_window` |
+| AN7 | One that fades out goes on beside its anchor | ours | `one_that_fades_out_leaves_with_its_anchor` |
+| AN8 | The row of an open menu is removed, by its item, after a question or by the app: the grid or tree has the focus | React Aria `useSelectableCollection` | `react_aria_a_menu_whose_row_is_removed_gives_the_focus_to_the_grid_or_tree` |
+| AN9 | The app stops showing a popover, also one with another in it: the focus is back without a key | React Aria FocusScope | `popovers_the_app_stops_showing_give_the_focus_back_at_once` |
+
+Planted bugs: group `anchor-cases` (6).

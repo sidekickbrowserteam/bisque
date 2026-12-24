@@ -1,2 +1,4 @@
 # cmd.exe misses labels in files with Unix line ends.
 *.cmd text eol=crlf
+# Only ever added to: two branches keep the lines of both.
+xtask/mutants-first.txt merge=union

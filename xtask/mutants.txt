@@ -93,9 +93,9 @@ let _ = (popup_layer, popup_rect);
 ### no re-restore after modal drop
 file: crates/bisque-ui/src/host.rs
 --- old
-let mut restore = h.pending_focus.take().filter(
+let pending = h.pending_focus.take().filter(
 --- new
-let mut restore = h.pending_focus.take().filter(|_| false).filter(
+let pending = h.pending_focus.take().filter(|_| false).filter(
 
 ### exiting dialog still modal
 file: crates/bisque-ui/src/overlay.rs
@@ -8880,3 +8880,49 @@ file: crates/bisque-ui/src/tree.rs
 Some(rect) => crate::in_place(ui, rect, |ui| content(ui, item, &mut look)),
 --- new
 Some(_) => content(ui, item, &mut look),
+
+## group: anchor-cases
+## about: Popups whose anchor scrolls away or goes (0083)
+## tests: -p bisque-ui --test anchor_cases
+
+### combobox: its list is open again when its field comes back
+file: crates/bisque-ui/src/combobox.rs
+--- old
+if std::mem::replace(&mut mem.frame, frame) + 1 < frame && m.is_open() {
+--- new
+if false {
+
+### overlay: one that stays without its anchor leaves the window
+file: crates/bisque-ui/src/overlay.rs
+--- old
+Place::Anchored { anchor, .. } if *open && !anchor.intersects(screen) => {
+--- new
+Place::Anchored { .. } if false => {
+
+### overlay: one that fades out jumps back over the page
+file: crates/bisque-ui/src/overlay.rs
+--- old
+if *open && !anchor.intersects(screen) => {
+--- new
+if !anchor.intersects(screen) => {
+
+### grid: the menu of a removed row loses the focus
+file: crates/bisque-ui/src/grid.rs
+--- old
+crate::host::inherit_focus(&ctx, mem.controls.iter().copied().filter(|c| !pass.controls.contains(c)), id);
+--- new
+
+
+### tree: the menu of a removed node loses the focus
+file: crates/bisque-ui/src/tree.rs
+--- old
+crate::host::inherit_focus(&ctx, mem.controls.iter().copied().filter(|c| !pass.controls.contains(c)), id);
+--- new
+
+
+### host: the focus of one that is gone waits for the next input
+file: crates/bisque-ui/src/host.rs
+--- old
+if h.recs.values().any(|r| r.seen < h.frame) {
+--- new
+if false {

@@ -1114,3 +1114,9 @@ overlay: it is measured for ever	-p bisque-ui --test overlay_layout
 overlay: the focus is decided again in a second pass	-p bisque-ui --test overlay_layout
 toast: Shift+F6 goes forwards	-p bisque-ui --test toast_cases
 toast: Shift+F6 starts at the first group	-p bisque-ui --test toast_cases
+combobox: its list is open again when its field comes back	-p bisque-ui --test anchor_cases
+overlay: one that stays without its anchor leaves the window	-p bisque-ui --test anchor_cases
+overlay: one that fades out jumps back over the page	-p bisque-ui --test anchor_cases
+grid: the menu of a removed row loses the focus	-p bisque-ui --test anchor_cases
+tree: the menu of a removed node loses the focus	-p bisque-ui --test anchor_cases
+host: the focus of one that is gone waits for the next input	-p bisque-ui --test anchor_cases

@@ -70,6 +70,8 @@ pub(crate) struct Host {
     /// widget's own layer). Lets a dialog opened from a menu item that is now gone give focus to
     /// the menu's trigger instead (React Aria FocusScope "node to restore was removed").
     pub closed: Vec<(LayerId, Option<Id>, Option<LayerId>)>,
+    /// Controls that went with their row, and the grid or tree that takes the focus meant for them.
+    pub heirs: Vec<(Id, Id)>,
     /// Outside presses waiting for their release: touch (Radix: dismiss on the tap, not the touch
     /// down) and presses outside a modal layer (Radix/Base UI: the backdrop closes on click).
     pub pending_outside: Vec<Id>,
@@ -110,6 +112,9 @@ impl Host {
             let t = target?;
             if widget_exists(ctx, t) {
                 return Some(t);
+            }
+            if let Some((_, heir)) = self.heirs.iter().rev().find(|(gone, heir)| *gone == t && widget_exists(ctx, *heir)) {
+                return Some(*heir);
             }
             let (_, next, next_layer) = self.closed.iter().rev().find(|(l, _, _)| Some(*l) == layer)?;
             target = *next;
@@ -168,6 +173,23 @@ pub(crate) fn lock(host: &Mutex<Host>) -> MutexGuard<'_, Host> {
 /// first frame runs without the input hook).
 pub fn install(ctx: &Context) {
     host(ctx);
+}
+
+/// `gone` was a control in the grid or tree `heir`: a popup opened from it gives the focus back to that
+/// (React Aria `useSelectableCollection`, on `react-aria-focus-scope-restore`).
+pub(crate) fn inherit_focus(ctx: &Context, gone: impl Iterator<Item = Id>, heir: Id) {
+    let mut gone = gone.peekable();
+    if gone.peek().is_none() {
+        return;
+    }
+    let host = host(ctx);
+    let mut h = lock(&host);
+    // Only what an open popup, or one that just closed, came from.
+    let mut from: Vec<Id> = h.recs.values().filter_map(|r| r.scope.as_ref()?.restore_to().copied()).collect();
+    from.extend(h.closed.iter().filter_map(|(_, to, _)| *to));
+    h.heirs.extend(gone.filter(|g| from.contains(g)).map(|g| (g, heir)));
+    let extra = h.heirs.len().saturating_sub(32);
+    h.heirs.drain(..extra);
 }
 
 /// Announce `message` to screen-reader users through a live region (React Aria's
@@ -255,7 +277,9 @@ impl egui::Plugin for BisquePlugin {
         // Overlays not shown last pass are gone: close them (and what was opened from them).
         // Focus given back last frame and then dropped by egui (the trigger was below the closing
         // modal layer when it was drawn): give it again.
-        let mut restore = h.pending_focus.take().filter(|t| focused.is_none() && widget_exists(ctx, *t));
+        // If it went away meanwhile, what had its row takes it.
+        let pending = h.pending_focus.take().filter(|t| focused.is_none_or(|f| f == *t && !widget_exists(ctx, f)));
+        let mut restore = pending.and_then(|t| h.resolve_restore(ctx, Some(t), None));
 
         let frame = h.frame;
         let stale: Vec<Id> = h.recs.iter().filter(|(_, r)| r.seen + 1 < frame).map(|(id, _)| *id).collect();
@@ -412,6 +436,10 @@ impl egui::Plugin for BisquePlugin {
         let (polite, assertive, deadline) = {
             let mut h = lock(&host);
             h.announcer.tick(now);
+            if h.recs.values().any(|r| r.seen < h.frame) {
+                // One that wasn't shown is gone: the next pass gives its focus back, also without input.
+                ctx.request_repaint();
+            }
             if h.regions_ready {
                 (h.announcer.text(Politeness::Polite), h.announcer.text(Politeness::Assertive), h.announcer.next_deadline())
             } else {
