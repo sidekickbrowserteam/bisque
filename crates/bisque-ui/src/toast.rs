@@ -306,11 +306,13 @@ impl<T> Toasts<T> {
         let room = (ctx.content_rect().height() - 2.0 * offset.y.abs()).max(1.0);
         let mut high = mem.high;
         let shown = Area::new(self.id).order(layer.order).anchor(anchor, offset).show(ctx, |ui| {
-            let builder = UiBuilder::new()
+            let again = crate::overlay::wrap_in_window(ui, self.id);
+            let mut builder = UiBuilder::new()
                 .scope_id(region_id)
                 .sense(Sense::focusable_noninteractive())
                 .accessibility_role(Role::Region)
                 .accessibility_label(region_label);
+            builder.sizing_pass = again.then_some(true);
             // More than the window holds (long ones in a low window): they scroll, the newest in view.
             crate::overlay::fit(ui, room, &mut high, focus_inside, |ui| {
                 ui.scope_builder(builder, |ui| {

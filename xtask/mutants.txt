@@ -8785,9 +8785,9 @@ if false {
 ### tooltip: a long line is wider than the window
 file: crates/bisque-ui/src/tooltip.rs
 --- old
-ui.set_max_width(ui.max_rect().width().min(crate::position::room(ctx).x));
+builder.sizing_pass = crate::overlay::wrap_in_window(ui, id).then_some(true);
 --- new
-
+ui.set_max_width(ui.max_rect().width());
 
 ### toast: high ones push the newest out of the window
 file: crates/bisque-ui/src/toast.rs
@@ -8801,6 +8801,19 @@ file: crates/bisque-ui/src/tooltip.rs
 pos.y = pos.y.min(window.bottom() - size.y).max(window.top());
 --- new
 
+### overlay: once narrow, it stays narrow in a wide window
+file: crates/bisque-ui/src/overlay.rs
+--- old
+let width = if again {
+--- new
+let width = if false {
+
+### overlay: a line across makes it as wide as may be
+file: crates/bisque-ui/src/overlay.rs
+--- old
+builder.sizing_pass = again.then_some(true);
+--- new
+let _ = again;
 
 ## group: own-cases
 ## about: Layout cases of single components (0070)
