@@ -88,6 +88,9 @@ pub(crate) struct Host {
     /// there, and a modal dialog doesn't pull the focus back.
     pub visit: Option<(LayerId, Id)>,
     pub exempt_prev: Vec<LayerId>,
+    /// The groups of toasts, in the order they are shown: this frame and last frame.
+    pub toasts: Vec<LayerId>,
+    pub toasts_prev: Vec<LayerId>,
 }
 
 impl Host {
@@ -247,6 +250,7 @@ impl egui::Plugin for BisquePlugin {
         h.showing.clear();
         let exempt = std::mem::take(&mut h.exempt);
         h.exempt_prev = exempt;
+        h.toasts_prev = std::mem::take(&mut h.toasts);
 
         // Overlays not shown last pass are gone: close them (and what was opened from them).
         // Focus given back last frame and then dropped by egui (the trigger was below the closing

@@ -1100,3 +1100,9 @@ slider: a drag goes on after the window lost the focus	-p bisque-ui --test slide
 listbox: an option is not described	-p bisque-ui --test listbox_cases
 listbox: Escape clears what was to be kept	-p bisque-ui --test listbox_cases
 listbox: Escape never clears	-p bisque-ui --test listbox_cases
+tooltip: with no room on any side it is cut off	-p bisque-ui --test overlay_layout
+toast: F6 never gets to the second group	-p bisque-ui --test toast_cases
+toast: the first group takes F6 from the others	-p bisque-ui --test toast_cases
+toast: the last group gives the focus back to the one before it	-p bisque-ui --test toast_cases
+toast: F6 to a group that empties meanwhile loses the focus	-p bisque-ui --test toast_cases
+toast: a dialog pulls the focus out of the second group	-p bisque-ui --test toast_cases

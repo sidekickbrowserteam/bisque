@@ -1650,6 +1650,7 @@ Planted bugs: group `dialog-cases` (10).
 | TS4 | The focus after closing with the mouse or from code; F6, Tab and Shift+Tab out | Base UI, React Aria | `base_ui_closing_one_with_the_mouse_gives_the_focus_back_and_the_others_go_on`, `react_aria_closing_the_focused_one_from_code_moves_the_focus_on`, `base_ui_shift_tab_goes_back_to_where_f6_came_from_and_tab_goes_on_from_there`, `base_ui_the_focus_stays_in_one_while_another_closes_and_never_goes_to_a_disabled_button` |
 | TS5 | What holds the time: pointer, focus, the window in the background | Base UI, WCAG 2.2.1 | `base_ui_the_pointer_and_the_focus_each_hold_the_time`, `base_ui_one_added_in_the_background_waits_for_the_window` |
 | TS6 | Anything in any order | ours | `a_storm_keeps_the_focus_and_the_limit_in_order` |
+| TS7 | Several groups: F6 goes through them and back, beside a modal dialog too, past an empty one | React Aria `useLandmark` | `react_aria_f6_goes_through_every_group_of_toasts_and_back`, `f6_to_a_group_that_empties_in_the_same_frame_gives_the_focus_back` |
 
 Planted bugs: group `toast-cases` (16).
 
@@ -1858,6 +1859,7 @@ Tests: `tests/overlay_layout.rs`. Dialogs, popovers, tooltips, hover cards and t
 | OL3 | It grows and shrinks, the window changes, and back | plan P12, P15 | `an_overlay_that_grows_shrinks_or_whose_window_changes_stays_in_it` |
 | OL4 | A stack of toasts, in the window and apart | plan | `toasts_stay_in_the_window_and_apart` |
 | OL5 | Page Up and Down | WCAG 2.1.1 | `page_keys_scroll_a_tall_dialog_and_are_left_alone_in_a_short_one` |
+| OL6 | A tooltip with no room on any side: over its button, whole, and the button still works | WCAG 1.4.10, 1.4.13 | `a_tooltip_over_its_button_lets_the_pointer_through`, `overlays_stay_in_the_window_with_every_text_at_every_corner` |
 
 Planted bugs: group `overlay-layout` (6).
 

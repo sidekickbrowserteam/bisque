@@ -533,3 +533,84 @@ fn base_ui_the_focus_stays_in_one_while_another_closes_and_never_goes_to_a_disab
     u.settle();
     assert!(u.focused().is_some(), "the keyboard still works");
 }
+
+struct Groups {
+    toasts: Vec<Toasts<&'static str>>,
+    dialog: bool,
+}
+
+/// Groups of toasts in the corners, beside a modal dialog or not.
+fn groups(n: usize, dialog: bool) -> User<'static, Groups> {
+    let corners = [Align2::RIGHT_BOTTOM, Align2::LEFT_BOTTOM, Align2::RIGHT_TOP];
+    let toasts = (0..n).map(|i| Toasts::new(("group", i), 3).label(["First", "Second", "Third"][i])).collect();
+    let app = move |ui: &mut egui::Ui, s: &mut Groups| {
+        let ctx = ui.ctx().clone();
+        for name in ["Before", "Work"] {
+            Button::new(name).show(ui, |ui, _| ui.label(name));
+        }
+        Dialog::new("d", &mut s.dialog).label("Question").show(&ctx, |ui, _| {
+            Button::new("Yes").show(ui, |ui, _| ui.label("Yes"));
+        });
+        for (t, at) in s.toasts.iter_mut().zip(corners) {
+            t.show(&ctx, at, vec2(-10.0, -10.0) * at.to_sign(), |ui, t| {
+                t.close(ui, |ui, _| ui.label("x"));
+            });
+        }
+    };
+    let mut u = User::new(Harness::builder().with_size(vec2(600.0, 400.0)).with_step_dt(0.1).build_ui_state(app, Groups { toasts, dialog }));
+    let ctx = u.harness().ctx.clone();
+    bisque_ui::install(&ctx);
+    for (i, text) in ["One", "Two", "Three"].into_iter().take(n).enumerate() {
+        u.state_mut().toasts[i].add(&ctx, text, text, KEEP);
+    }
+    u.settle();
+    u
+}
+
+/// React Aria `useLandmark`: F6 goes from one landmark to the next.
+#[test]
+fn react_aria_f6_goes_through_every_group_of_toasts_and_back() {
+    for dialog in [false, true] {
+        let mut u = groups(3, dialog);
+        let from = if dialog { "Yes" } else { "Work" };
+        u.at(from, egui::accesskit::Action::Focus);
+        u.settle();
+        for round in 0..2 {
+            for to in ["First", "Second", "Third", from] {
+                u.key(Key::F6);
+                u.settle();
+                assert_eq!(u.focused().as_deref(), Some(to), "round {round}, dialog: {dialog}");
+            }
+        }
+        // From inside a toast too, and past a group that has none.
+        let ctx = u.harness().ctx.clone();
+        u.state_mut().toasts[1].close_all(&ctx);
+        u.settle();
+        u.key(Key::F6);
+        u.tab();
+        u.settle();
+        assert_eq!(u.focused().as_deref(), Some("One"));
+        u.key(Key::F6);
+        u.settle();
+        assert_eq!(u.focused().as_deref(), Some("Third"));
+        // The last toast of the last group closes: back to where it was before the first.
+        u.tab();
+        u.key(Key::Escape);
+        u.settle();
+        assert_eq!(u.focused().as_deref(), Some(from), "dialog: {dialog}");
+        assert_eq!(u.state().dialog, dialog);
+    }
+}
+
+#[test]
+fn f6_to_a_group_that_empties_in_the_same_frame_gives_the_focus_back() {
+    let mut u = groups(2, false);
+    u.tab_to("Work");
+    u.key(Key::F6);
+    u.settle();
+    let ctx = u.harness().ctx.clone();
+    u.state_mut().toasts[1].close_all(&ctx);
+    u.key(Key::F6);
+    u.settle();
+    assert_eq!(u.focused().as_deref(), Some("Work"));
+}

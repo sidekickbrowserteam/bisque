@@ -42,6 +42,7 @@ struct S {
     seen: Vec<Rect>,
     /// Page Down presses the overlay left for the app.
     left: usize,
+    clicks: usize,
 }
 
 /// Where an overlay is: all of it, or if it scrolls the part that shows. (Whatever hangs out of the
@@ -61,9 +62,11 @@ fn scene(ui: &mut egui::Ui, s: &mut S) {
     let at = s.at.align_size_within_rect(vec2(50.0, 20.0), window);
     let trigger = ui
         .scope_builder(egui::UiBuilder::new().max_rect(at), |ui| {
-            Button::new("Go").show(ui, |ui, _| ui.allocate_exact_size(vec2(50.0, 20.0), egui::Sense::hover())).response
+            Button::new("Go").show(ui, |ui, _| ui.allocate_exact_size(vec2(50.0, 20.0), egui::Sense::hover()))
         })
         .inner;
+    s.clicks += trigger.presses;
+    let trigger = trigger.response;
     s.trigger = trigger.rect;
     let S { what, text, lines, open, toasts, seen, .. } = s;
     let body = |ui: &mut egui::Ui| {
@@ -111,7 +114,7 @@ fn scene(ui: &mut egui::Ui, s: &mut S) {
 }
 
 fn harness(what: &'static str, size: Vec2, at: Align2, text: &str, lines: usize) -> Harness<'static, S> {
-    let s = S { what, at, text: text.to_owned(), lines, open: true, toasts: Toasts::new("t", 3), trigger: Rect::NOTHING, seen: vec![], left: 0 };
+    let s = S { what, at, text: text.to_owned(), lines, open: true, toasts: Toasts::new("t", 3), trigger: Rect::NOTHING, seen: vec![], left: 0, clicks: 0 };
     let mut h = Harness::builder().with_size(size).with_step_dt(1.0 / 60.0).build_ui_state(scene, s);
     bisque_ui::install(&h.ctx);
     if what == "tooltip" {
@@ -141,10 +144,7 @@ fn overlays_stay_in_the_window_with_every_text_at_every_corner() {
                     };
                     // Where it fits beside its trigger, it doesn't cover it.
                     let t = h.state().trigger;
-                    let inside = window.expand(0.6).contains_rect(r);
-                    // A tooltip with no room on any side is cut off: over its button it would be in the way.
-                    let cut = what == "tooltip" && r.height() > t.top().max(size.y - t.bottom()) - 12.0 && window.expand(0.6).x_range().contains(r.right());
-                    if !inside && !cut {
+                    if !window.expand(0.6).contains_rect(r) {
                         problems.push(format!("{case}: out of the window: {r:?}"));
                     }
                     let room = [t.top(), size.y - t.bottom()].into_iter().any(|v| v >= r.height() + 12.0);
@@ -309,4 +309,24 @@ fn a_large_popover_scrolls_beside_its_trigger() {
             assert_eq!(r.top() > t.top(), below, "{at:?}");
         }
     }
+}
+
+/// With no room on any side a tooltip lies over its button, which still works.
+#[test]
+fn a_tooltip_over_its_button_lets_the_pointer_through() {
+    let size = vec2(160.0, 120.0);
+    let mut h = harness("tooltip", size, Align2::CENTER_CENTER, TEXTS[1].1, 1);
+    let (r, t) = (h.state().seen[0], h.state().trigger);
+    assert!(Rect::from_min_size(egui::Pos2::ZERO, size).expand(0.6).contains_rect(r) && r.intersects(t), "{r:?} on {t:?}");
+    let at = r.intersect(t).center();
+    for by in [vec2(-2.0, 0.0), Vec2::ZERO] {
+        h.hover_at(at + by);
+        h.run_steps(10);
+    }
+    assert_eq!(h.state().seen.len(), 1, "it stays while the pointer is there");
+    for pressed in [true, false] {
+        h.event(egui::Event::PointerButton { pos: at, button: egui::PointerButton::Primary, pressed, modifiers: egui::Modifiers::NONE });
+        h.run_steps(2);
+    }
+    assert_eq!(h.state().clicks, 1);
 }
