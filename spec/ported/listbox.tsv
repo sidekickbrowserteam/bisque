@@ -1,0 +1,211 @@
+library	file	group	test	verdict
+APG	listbox_collapsible.js		"aria-labelledby" on button element	n/a a list a button opens is a `Select`: its own ledger
+APG	listbox_collapsible.js		"aria-haspopup" on button element	n/a a list a button opens is a `Select`: its own ledger
+APG	listbox_collapsible.js		"aria-expanded" on button element	n/a a list a button opens is a `Select`: its own ledger
+APG	listbox_collapsible.js		role="listbox" on ul element	n/a a list a button opens is a `Select`: its own ledger
+APG	listbox_collapsible.js		"aria-labelledby" on listbox element	n/a a list a button opens is a `Select`: its own ledger
+APG	listbox_collapsible.js		tabindex="0" on listbox element	n/a a list a button opens is a `Select`: its own ledger
+APG	listbox_collapsible.js		aria-activedescendant on listbox element	n/a a list a button opens is a `Select`: its own ledger
+APG	listbox_collapsible.js		role="option" on li elements	n/a a list a button opens is a `Select`: its own ledger
+APG	listbox_collapsible.js		"aria-selected" on option elements	n/a a list a button opens is a `Select`: its own ledger
+APG	listbox_collapsible.js		ENTER opens and closes listbox	n/a a list a button opens is a `Select`: its own ledger
+APG	listbox_collapsible.js		ESCAPE closes listbox	n/a a list a button opens is a `Select`: its own ledger
+APG	listbox_collapsible.js		DOWN ARROW opens listbox and moves focus	n/a a list a button opens is a `Select`: its own ledger
+APG	listbox_collapsible.js		END moves focus	n/a a list a button opens is a `Select`: its own ledger
+APG	listbox_collapsible.js		UP ARROW moves focus	n/a a list a button opens is a `Select`: its own ledger
+APG	listbox_collapsible.js		HOME moves focus	n/a a list a button opens is a `Select`: its own ledger
+APG	listbox_collapsible.js		Character keys moves focus	n/a a list a button opens is a `Select`: its own ledger
+APG	listbox_grouped.js		role="listbox" on ul element	test apg_the_list_and_its_options_say_what_they_are
+APG	listbox_grouped.js		"aria-labelledby" on listbox element	test apg_the_list_and_its_options_say_what_they_are
+APG	listbox_grouped.js		tabindex="0" on listbox element	test apg_one_tab_stop_that_enters_on_the_selection_or_the_first_option
+APG	listbox_grouped.js		aria-activedescendant on listbox element	test apg_one_tab_stop_that_enters_on_the_selection_or_the_first_option
+APG	listbox_grouped.js		role="group" on ul elements	test apg_grouped_options_sit_in_named_groups_and_count_over_the_whole_list
+APG	listbox_grouped.js		"aria-labelledby" on group elements	test apg_grouped_options_sit_in_named_groups_and_count_over_the_whole_list
+APG	listbox_grouped.js		role="option" on li elements	test apg_the_list_and_its_options_say_what_they_are
+APG	listbox_grouped.js		aria-hidden="true" on li > span.checkmark elements	n/a the app draws the check mark
+APG	listbox_grouped.js		"aria-selected" on option elements	test apg_the_list_and_its_options_say_what_they_are
+APG	listbox_grouped.js		DOWN ARROW moves focus	test apg_arrows_home_and_end_move_skip_disabled_and_stop_at_the_ends
+APG	listbox_grouped.js		DOWN ARROW does not wrap to top of listbox	test apg_arrows_home_and_end_move_skip_disabled_and_stop_at_the_ends
+APG	listbox_grouped.js		DOWN ARROW moves focus to the second option	test apg_arrows_home_and_end_move_skip_disabled_and_stop_at_the_ends
+APG	listbox_grouped.js		DOWN ARROW moves through groups	test apg_grouped_options_sit_in_named_groups_and_count_over_the_whole_list
+APG	listbox_grouped.js		UP ARROW sends initial focus to the first option	test apg_arrows_home_and_end_move_skip_disabled_and_stop_at_the_ends
+APG	listbox_grouped.js		END moves focus	test apg_arrows_home_and_end_move_skip_disabled_and_stop_at_the_ends
+APG	listbox_grouped.js		UP ARROW moves focus	test apg_arrows_home_and_end_move_skip_disabled_and_stop_at_the_ends
+APG	listbox_grouped.js		UP ARROW does not wrap to bottom of listbox	test apg_arrows_home_and_end_move_skip_disabled_and_stop_at_the_ends
+APG	listbox_grouped.js		UP ARROW moves through groups	test apg_grouped_options_sit_in_named_groups_and_count_over_the_whole_list
+APG	listbox_grouped.js		HOME moves focus	test apg_arrows_home_and_end_move_skip_disabled_and_stop_at_the_ends
+APG	listbox_grouped.js		END scrolls listbox option into view	test a_long_grouped_list_scrolls_a_sections_heading_in_with_its_first_option
+APG	listbox_grouped.js		Click scrolls listbox option into view	n/a an option that can be clicked is in view
+APG	listbox_rearrangeable.js		role="listbox" on ul element	test apg_the_list_and_its_options_say_what_they_are
+APG	listbox_rearrangeable.js		"aria-labelledby" on listbox element	test apg_the_list_and_its_options_say_what_they_are
+APG	listbox_rearrangeable.js		tabindex="0" on listbox element	test apg_one_tab_stop_that_enters_on_the_selection_or_the_first_option
+APG	listbox_rearrangeable.js		aria-multiselectable on listbox element	test apg_the_list_and_its_options_say_what_they_are
+APG	listbox_rearrangeable.js		aria-activedescendant on listbox element	test apg_one_tab_stop_that_enters_on_the_selection_or_the_first_option
+APG	listbox_rearrangeable.js		aria-hidden="true" on span[class=checkmark] elements	n/a the app draws the check mark
+APG	listbox_rearrangeable.js		role="option" on li elements	test apg_the_list_and_its_options_say_what_they_are
+APG	listbox_rearrangeable.js		"aria-selected" on option elements	test apg_the_list_and_its_options_say_what_they_are
+APG	listbox_rearrangeable.js		down arrow moves focus and selects	test apg_the_alternative_model_moves_the_selection_and_ctrl_keeps_it
+APG	listbox_rearrangeable.js		up arrow moves focus and selects	test apg_the_alternative_model_moves_the_selection_and_ctrl_keeps_it
+APG	listbox_rearrangeable.js		home moves focus and selects	test apg_the_alternative_model_moves_the_selection_and_ctrl_keeps_it
+APG	listbox_rearrangeable.js		end moves focus and selects	test apg_the_alternative_model_moves_the_selection_and_ctrl_keeps_it
+APG	listbox_rearrangeable.js		key space selects	test space_and_enter_select_and_deselect_in_a_single_list
+APG	listbox_rearrangeable.js		shift + click selects multiple options	test react_aria_ctrl_click_toggles_and_shift_click_selects_a_range
+APG	listbox_rearrangeable.js		key shift+down arrow moves focus and selects	test react_aria_shift_with_an_arrow_there_and_back
+APG	listbox_rearrangeable.js		key shift+down arrow overwrites previous selection	test react_aria_shift_with_an_arrow_there_and_back
+APG	listbox_rearrangeable.js		key shift+down arrow cannot move past last option	test apg_multiple_selection_with_the_recommended_model
+APG	listbox_rearrangeable.js		key shift+up arrow moves focus and selects	test react_aria_shift_with_an_arrow_there_and_back
+APG	listbox_rearrangeable.js		key shift+up arrow resets previous selection	test react_aria_shift_with_an_arrow_there_and_back
+APG	listbox_rearrangeable.js		key shift+up arrow cannot move past first option	test apg_multiple_selection_with_the_recommended_model
+APG	listbox_rearrangeable.js		key control+shift+home moves focus and selects all options	test apg_multiple_selection_with_the_recommended_model
+APG	listbox_rearrangeable.js		key control+shift+home moves focus and selects some options	test apg_multiple_selection_with_the_recommended_model
+APG	listbox_rearrangeable.js		key shift+home does not change selection	test react_aria_shift_with_an_arrow_there_and_back
+APG	listbox_rearrangeable.js		key control+shift+end moves focus and selects all options	test apg_multiple_selection_with_the_recommended_model
+APG	listbox_rearrangeable.js		key control+shift+end moves focus and selects some options	test apg_multiple_selection_with_the_recommended_model
+APG	listbox_rearrangeable.js		key shift+end does not change selection	test react_aria_shift_with_an_arrow_there_and_back
+APG	listbox_rearrangeable.js		key control+A selects all options	test apg_multiple_selection_with_the_recommended_model
+APG	listbox_rearrangeable.js		A without control performs default focus move	test typeahead_finds_cycles_and_takes_space_into_the_search
+APG	listbox_rearrangeable.js		Control + A performs no action on single select listbox	test keys_the_list_does_not_use_reach_the_app
+APG	listbox_scrollable.js		role="listbox" on ul element	test apg_the_list_and_its_options_say_what_they_are
+APG	listbox_scrollable.js		"aria-labelledby" on listbox element	test apg_the_list_and_its_options_say_what_they_are
+APG	listbox_scrollable.js		tabindex="0" on listbox element	test apg_one_tab_stop_that_enters_on_the_selection_or_the_first_option
+APG	listbox_scrollable.js		aria-activedescendant on listbox element	test apg_one_tab_stop_that_enters_on_the_selection_or_the_first_option
+APG	listbox_scrollable.js		role="option" on li elements	test apg_the_list_and_its_options_say_what_they_are
+APG	listbox_scrollable.js		aria-hidden="true" on li > span elements	n/a the app draws the check mark
+APG	listbox_scrollable.js		"aria-selected" on option elements	test apg_the_list_and_its_options_say_what_they_are
+APG	listbox_scrollable.js		DOWN ARROW moves focus	test apg_arrows_home_and_end_move_skip_disabled_and_stop_at_the_ends
+APG	listbox_scrollable.js		END moves focus	test apg_arrows_home_and_end_move_skip_disabled_and_stop_at_the_ends
+APG	listbox_scrollable.js		UP ARROW moves focus	test apg_arrows_home_and_end_move_skip_disabled_and_stop_at_the_ends
+APG	listbox_scrollable.js		HOME moves focus	test apg_arrows_home_and_end_move_skip_disabled_and_stop_at_the_ends
+React Aria	ListBox.test.js	ListBox	should have the base set of aria and data attributes	test apg_the_list_and_its_options_say_what_they_are
+React Aria	ListBox.test.js	ListBox	should not expose separators as role="separator" inside the listbox	n/a no separators in a list: sections
+React Aria	ListBox.test.js	ListBox	should render with default classes	n/a DOM or React: slots, refs, classes, attributes, elements, server rendering, Activity
+React Aria	ListBox.test.js	ListBox	should render with custom classes	n/a DOM or React: slots, refs, classes, attributes, elements, server rendering, Activity
+React Aria	ListBox.test.js	ListBox	should support DOM props	n/a DOM or React: slots, refs, classes, attributes, elements, server rendering, Activity
+React Aria	ListBox.test.js	ListBox	should support custom render function	n/a DOM or React: slots, refs, classes, attributes, elements, server rendering, Activity
+React Aria	ListBox.test.js	ListBox	should support custom render function as a link	n/a DOM or React: slots, refs, classes, attributes, elements, server rendering, Activity
+React Aria	ListBox.test.js	ListBox	should support aria-label on the listbox items	test spectrum_an_option_is_described
+React Aria	ListBox.test.js	ListBox	should support the slot prop	n/a DOM or React: slots, refs, classes, attributes, elements, server rendering, Activity
+React Aria	ListBox.test.js	ListBox	should support refs	n/a DOM or React: slots, refs, classes, attributes, elements, server rendering, Activity
+React Aria	ListBox.test.js	ListBox	should support slots	n/a DOM or React: slots, refs, classes, attributes, elements, server rendering, Activity
+React Aria	ListBox.test.js	ListBox	should support sections	test apg_grouped_options_sit_in_named_groups_and_count_over_the_whole_list
+React Aria	ListBox.test.js	ListBox	should warn once when a DOM element is rendered inside a collection	n/a DOM or React: slots, refs, classes, attributes, elements, server rendering, Activity
+React Aria	ListBox.test.js	ListBox	should support dynamic collections	test reordering_keeps_the_current_option_and_the_selection
+React Aria	ListBox.test.js	ListBox	should update collection when descendants update	test reordering_keeps_the_current_option_and_the_selection
+React Aria	ListBox.test.js	ListBox	should update collection when moving item to a different section	test react_aria_an_option_changes_sections_and_keeps_everything
+React Aria	ListBox.test.js	ListBox	should support dynamic collection with non-object entries	n/a DOM or React: slots, refs, classes, attributes, elements, server rendering, Activity
+React Aria	ListBox.test.js	ListBox	should update collection if render function changes	n/a DOM or React: slots, refs, classes, attributes, elements, server rendering, Activity
+React Aria	ListBox.test.js	ListBox	should support autoFocus	n/a the app focuses what it likes: `response.request_focus()`
+React Aria	ListBox.test.js	ListBox	should support hover	test hovering_changes_nothing
+React Aria	ListBox.test.js	ListBox	should show hover state on draggable options even when not selectable/actionable	n/a dragging options is not built
+React Aria	ListBox.test.js	ListBox	should not show hover state when item is not interactive	test hovering_changes_nothing
+React Aria	ListBox.test.js	ListBox	should support focus ring	test apg_one_tab_stop_that_enters_on_the_selection_or_the_first_option
+React Aria	ListBox.test.js	ListBox	should support press state	test a_click_selects_on_release_and_focuses_the_list
+React Aria	ListBox.test.js	ListBox	should not show press state when not interactive	test a_click_selects_on_release_and_focuses_the_list
+React Aria	ListBox.test.js	ListBox	should support selection state	test apg_the_list_and_its_options_say_what_they_are
+React Aria	ListBox.test.js	ListBox	should support disabled state	test apg_the_list_and_its_options_say_what_they_are
+React Aria	ListBox.test.js	ListBox	should support isDisabled prop on items	test apg_the_list_and_its_options_say_what_they_are
+React Aria	ListBox.test.js	ListBox	should support onAction, interactionType: $interactionType 	test an_action_list_acts_on_every_kind_of_press
+React Aria	ListBox.test.js	ListBox	should trigger onAction on double click if selectionBehavior="replace"	test enter_and_a_double_click_run_the_action_and_a_click_selects
+React Aria	ListBox.test.js	ListBox > selectionBehavior="replace" > (name built at run time)	should perform selection with single selection	test apg_the_alternative_model_moves_the_selection_and_ctrl_keeps_it
+React Aria	ListBox.test.js	ListBox > selectionBehavior="replace" > (name built at run time)	should perform toggle selection in highlight mode when using modifier keys	test react_aria_ctrl_click_toggles_and_shift_click_selects_a_range
+React Aria	ListBox.test.js	ListBox > selectionBehavior="replace" > (name built at run time)	should perform replace selection in highlight mode when not using modifier keys	test apg_the_alternative_model_moves_the_selection_and_ctrl_keeps_it
+React Aria	ListBox.test.js	ListBox > with pointer events	should trigger selection on long press if both onAction and selection exist (touch only)	differs with an action a tap chooses and a double tap acts: no long press
+React Aria	ListBox.test.js	ListBox	should support onAction on list and list items	test an_action_list_acts_on_every_kind_of_press
+React Aria	ListBox.test.js	ListBox	should support empty state	test react_aria_a_removed_current_option_hands_over_to_the_next
+React Aria	ListBox.test.js	ListBox	should support horizontal orientation	test a_horizontal_list_also_takes_left_and_right_swapped_in_rtl
+React Aria	ListBox.test.js	ListBox	should support grid layout	n/a options in a grid are not built
+React Aria	ListBox.test.js	ListBox	should not throw TypeError at boundaries of vertical grid layout when keyboard navigating (up/down)	n/a options in a grid are not built
+React Aria	ListBox.test.js	ListBox	should support horizontal grid layout	n/a options in a grid are not built
+React Aria	ListBox.test.js	ListBox	should not throw TypeError at boundaries of horizontal grid layout when keyboard navigating (left/right)	n/a options in a grid are not built
+React Aria	ListBox.test.js	ListBox	should support keyboard navigation across grid layout via the test util	n/a options in a grid are not built
+React Aria	ListBox.test.js	ListBox	should support onScroll	n/a the app draws the options: it knows what is in view
+React Aria	ListBox.test.js	ListBox	should support virtualizer	test a_long_list_shows_only_its_rows_and_follows_the_keyboard
+React Aria	ListBox.test.js	ListBox	should prevent Esc from clearing selection if escapeKeyBehavior is "none"	test react_aria_escape_can_be_kept_from_clearing
+React Aria	ListBox.test.js	ListBox > drag and drop	should support draggable items	n/a dragging options is not built
+React Aria	ListBox.test.js	ListBox > drag and drop	should render drop indicators	n/a dragging options is not built
+React Aria	ListBox.test.js	ListBox > drag and drop	should not skip drop positions before/after a disabled item	n/a dragging options is not built
+React Aria	ListBox.test.js	ListBox > drag and drop	should support dropping on options	n/a dragging options is not built
+React Aria	ListBox.test.js	ListBox > drag and drop	should support dropping on the root	n/a dragging options is not built
+React Aria	ListBox.test.js	ListBox > drag and drop	should support dropping into an empty ListBox with a ListBoxLoadMoreItem	n/a dragging options is not built
+React Aria	ListBox.test.js	ListBox > drag and drop	should support horizontal orientation	n/a dragging options is not built
+React Aria	ListBox.test.js	ListBox > drag and drop	should support grid layout	n/a dragging options is not built
+React Aria	ListBox.test.js	ListBox > drag and drop	should support horizontal grid layout	n/a dragging options is not built
+React Aria	ListBox.test.js	ListBox > drag and drop	should support onAction with drag and drop in virtualized list	n/a dragging options is not built
+React Aria	ListBox.test.js	ListBox > drag and drop	should support drag and drop with sections	n/a dragging options is not built
+React Aria	ListBox.test.js	ListBox > inside modals	should clear selection on first Escape, then allow the modal to close on the second Escape	test react_aria_escape_clears_first_and_closes_the_dialog_next
+React Aria	ListBox.test.js	ListBox > links > (name built at run time)	should support links with selectionMode="none"	n/a options are no links: an action list tells which was pressed, the app opens it
+React Aria	ListBox.test.js	ListBox > links > (name built at run time)	(name built at run time)	n/a options are no links: an action list tells which was pressed, the app opens it
+React Aria	ListBox.test.js	ListBox > links > (name built at run time)	(name built at run time)	n/a options are no links: an action list tells which was pressed, the app opens it
+React Aria	ListBox.test.js	ListBox > selection with falsy keys > keyboard	should deselect item 0 when navigating back in replace selection mode	test react_aria_shift_with_an_arrow_there_and_back
+React Aria	ListBox.test.js	ListBox > selection with falsy keys > keyboard	should correctly handle starting selection at item 0 and extending to item 2	test react_aria_shift_with_an_arrow_there_and_back
+React Aria	ListBox.test.js	ListBox > selection with falsy keys > mouse	should deselect item 0 when clicking another item in replace selection mode	test apg_the_alternative_model_moves_the_selection_and_ctrl_keeps_it
+React Aria	ListBox.test.js	ListBox > selection with falsy keys > mouse	should correctly handle mouse selection starting at item 0 and extending to item 2	test react_aria_shift_with_an_arrow_there_and_back
+React Aria	ListBox.test.js	ListBox > shouldSelectOnPressUp	should select an item on pressing down when shouldSelectOnPressUp is not provided	differs a press chooses on release, so that it can still be taken back (WCAG 2.5.2)
+React Aria	ListBox.test.js	ListBox > shouldSelectOnPressUp	should select an item on pressing down when shouldSelectOnPressUp is false	differs a press chooses on release, so that it can still be taken back (WCAG 2.5.2)
+React Aria	ListBox.test.js	ListBox > shouldSelectOnPressUp	should select an item on pressing up when shouldSelectOnPressUp is true	test a_click_selects_on_release_and_focuses_the_list
+React Aria	ListBox.test.js	ListBox > shouldFocusOnHover	should focus options on hovering with shouldFocusOnHover	n/a only in a popup, where hovering moves: Select
+React Aria	ListBox.test.js	ListBox > shouldFocusOnHover	should not focus options on hovering when shouldFocusOnHover is not true	test hovering_changes_nothing
+React Aria	ListBox.test.js	ListBox > async loading	should render the loading element when loading	n/a the app draws the options: it knows what is in view
+React Aria	ListBox.test.js	ListBox > async loading	should render the sentinel but not the loading indicator when not loading	n/a the app draws the options: it knows what is in view
+React Aria	ListBox.test.js	ListBox > async loading	should properly render the renderEmptyState if listbox is empty	test react_aria_a_removed_current_option_hands_over_to_the_next
+React Aria	ListBox.test.js	ListBox > async loading	should only fire loadMore when intersection is detected regardless of loading state	n/a the app draws the options: it knows what is in view
+React Aria	ListBox.test.js	ListBox > async loading > virtualized	should always render the sentinel even when virtualized	test a_long_list_shows_only_its_rows_and_follows_the_keyboard
+React Aria	ListBox.test.js	ListBox > async loading > virtualized	should not reserve room for the loader if isLoading is false	test a_long_list_shows_only_its_rows_and_follows_the_keyboard
+React Aria	ListBox.test.js	ListBox > press events	should support press events on items when using $interactionType	test how_it_was_pressed_is_reported
+React Aria	ListBox.test.js	ListBox > onKeyDown	should call key handler when key is pressed on item	test keys_the_list_does_not_use_reach_the_app
+React Aria	ListBox.test.js	ListBox > onKeyDown	supports Activity	n/a DOM or React: slots, refs, classes, attributes, elements, server rendering, Activity
+React Aria	ListBox.test.js	ListBox > onKeyDown	supports Activity into a portal	n/a DOM or React: slots, refs, classes, attributes, elements, server rendering, Activity
+React Aria	ListBox.test.js	ListBox > onKeyDown	should only treat visible items as duplicate keys across Activity boundaries	n/a DOM or React: slots, refs, classes, attributes, elements, server rendering, Activity
+React Aria	ListBox.test.js	ListBox > onKeyDown	should not warn about collection components inside a hidden Activity	n/a DOM or React: slots, refs, classes, attributes, elements, server rendering, Activity
+React Aria	ListBox.test.js	keyboard modifier keys > mac	should not navigate when using unsupported modifier keys	test keys_the_list_does_not_use_reach_the_app
+React Aria	ListBox.test.js	keyboard modifier keys > mac	does not activate an element focused during selection with Enter	test react_aria_the_key_that_chose_presses_nothing_else
+React Aria	ListBox.test.js	keyboard modifier keys > mac > multiple selection, replace behavior	replaces selection as focus moves with arrow keys	test apg_the_alternative_model_moves_the_selection_and_ctrl_keeps_it
+React Aria	ListBox.test.js	keyboard modifier keys > mac > multiple selection, replace behavior	navigates focus without changing selection when Alt is held (non-contiguous)	differs Alt belongs to the window: Ctrl or Cmd moves without choosing on every system
+React Aria	ListBox.test.js	keyboard modifier keys > mac > multiple selection, replace behavior	extends selection when Shift is held	test react_aria_shift_with_an_arrow_there_and_back
+React Aria	ListBox.test.js	keyboard modifier keys > mac > multiple selection, replace behavior	replaces selection with Home and End	test apg_the_alternative_model_moves_the_selection_and_ctrl_keeps_it
+React Aria	ListBox.test.js	keyboard modifier keys > mac	selects all with Mod+A (Meta) in multiple selection mode	test apg_multiple_selection_with_the_recommended_model
+React Aria	ListBox.test.js	keyboard modifier keys > mac	extends selection with Meta+Shift+End and Meta+Shift+Home	test apg_multiple_selection_with_the_recommended_model
+React Aria	ListBox.test.js	keyboard modifier keys > mac	does not select all with Mod+A when selection mode is single	test keys_the_list_does_not_use_reach_the_app
+React Aria	ListBox.test.js	keyboard modifier keys > windows	should not navigate when using unsupported modifier keys	test keys_the_list_does_not_use_reach_the_app
+React Aria	ListBox.test.js	keyboard modifier keys > windows	navigates focus when Control is held (non-contiguous)	test apg_the_alternative_model_moves_the_selection_and_ctrl_keeps_it
+React Aria	ListBox.test.js	keyboard modifier keys > windows	extends selection with Control+Shift+End and Control+Shift+Home	test apg_multiple_selection_with_the_recommended_model
+React Aria	ListBox.test.js	keyboard modifier keys > windows	selects all with Mod+A (Control) in multiple selection mode	test apg_multiple_selection_with_the_recommended_model
+React Aria	ListBox.test.js	keyboard modifier keys > navigation keys prevent default without selecting	(name built at run time)	test page_keys_move_by_what_is_in_view
+Spectrum	ListBox.ssr.test.js	ListBox SSR	should render without errors	n/a DOM or React: slots, refs, classes, attributes, elements, server rendering, Activity
+Spectrum	ListBox.test.js	ListBox	renders properly	test apg_the_list_and_its_options_say_what_they_are
+Spectrum	ListBox.test.js	ListBox	renders with falsy id	n/a DOM or React: slots, refs, classes, attributes, elements, server rendering, Activity
+Spectrum	ListBox.test.js	ListBox	allows user to change menu item focus via up/down arrow keys	test apg_arrows_home_and_end_move_skip_disabled_and_stop_at_the_ends
+Spectrum	ListBox.test.js	ListBox	wraps focus from first to last/last to first item if up/down arrow is pressed if shouldFocusWrap is true	test apg_arrows_home_and_end_move_skip_disabled_and_stop_at_the_ends
+Spectrum	ListBox.test.js	ListBox > supports single selection	supports defaultSelectedKeys (uncontrolled)	test space_and_enter_select_and_deselect_in_a_single_list
+Spectrum	ListBox.test.js	ListBox > supports single selection	supports selectedKeys (controlled)	test space_and_enter_select_and_deselect_in_a_single_list
+Spectrum	ListBox.test.js	ListBox > supports single selection	supports using space key to change item selection	test space_and_enter_select_and_deselect_in_a_single_list
+Spectrum	ListBox.test.js	ListBox > supports single selection	supports using click to change item selection	test a_click_selects_on_release_and_focuses_the_list
+Spectrum	ListBox.test.js	ListBox > supports single selection	supports disabled items	test apg_arrows_home_and_end_move_skip_disabled_and_stop_at_the_ends
+Spectrum	ListBox.test.js	ListBox > supports multi selection	supports selecting multiple items	test apg_multiple_selection_with_the_recommended_model
+Spectrum	ListBox.test.js	ListBox > supports multi selection	supports multiple defaultSelectedKeys (uncontrolled)	test apg_multiple_selection_with_the_recommended_model
+Spectrum	ListBox.test.js	ListBox > supports multi selection	supports multiple selectedKeys (controlled)	test apg_multiple_selection_with_the_recommended_model
+Spectrum	ListBox.test.js	ListBox > supports multi selection	supports deselection	test apg_multiple_selection_with_the_recommended_model
+Spectrum	ListBox.test.js	ListBox > supports multi selection	supports disabledKeys	test apg_multiple_selection_with_the_recommended_model
+Spectrum	ListBox.test.js	ListBox > supports multi selection	should prevent Esc from clearing selection if escapeKeyBehavior is "none"	test react_aria_escape_can_be_kept_from_clearing
+Spectrum	ListBox.test.js	ListBox > supports no selection	prevents selection of any items	test an_action_list_acts_on_every_kind_of_press
+Spectrum	ListBox.test.js	ListBox > supports type to select	supports focusing items by typing letters in rapid succession	test typeahead_finds_cycles_and_takes_space_into_the_search
+Spectrum	ListBox.test.js	ListBox > supports type to select	supports the space character in a search	test typeahead_finds_cycles_and_takes_space_into_the_search
+Spectrum	ListBox.test.js	ListBox > supports type to select	supports item selection using the Spacebar after search times out	test typeahead_finds_cycles_and_takes_space_into_the_search
+Spectrum	ListBox.test.js	ListBox > supports type to select	resets the search text after a timeout	test typeahead_finds_cycles_and_takes_space_into_the_search
+Spectrum	ListBox.test.js	ListBox > supports type to select	wraps around when no items past the current one match	test typeahead_finds_cycles_and_takes_space_into_the_search
+Spectrum	ListBox.test.js	ListBox	supports complex options with aria-labelledby and aria-describedby	test spectrum_an_option_is_described
+Spectrum	ListBox.test.js	ListBox	supports aria-label	test apg_the_list_and_its_options_say_what_they_are
+Spectrum	ListBox.test.js	ListBox	warns user if no aria-label is provided	n/a a name must be given
+Spectrum	ListBox.test.js	ListBox	supports aria-label on sections and items	test apg_the_list_and_its_options_say_what_they_are
+Spectrum	ListBox.test.js	ListBox	supports custom data attributes	n/a DOM or React: slots, refs, classes, attributes, elements, server rendering, Activity
+Spectrum	ListBox.test.js	ListBox	items support custom data attributes	n/a DOM or React: slots, refs, classes, attributes, elements, server rendering, Activity
+Spectrum	ListBox.test.js	ListBox	item id should not get overridden by custom id	n/a DOM or React: slots, refs, classes, attributes, elements, server rendering, Activity
+Spectrum	ListBox.test.js	ListBox	should handle when an item changes sections	test react_aria_an_option_changes_sections_and_keeps_everything
+Spectrum	ListBox.test.js	ListBox > async loading	should display a spinner while loading	n/a the app draws the options: it knows what is in view
+Spectrum	ListBox.test.js	ListBox > async loading	should display a spinner inside the listbox when loading more	n/a the app draws the options: it knows what is in view
+Spectrum	ListBox.test.js	ListBox > async loading	should fire onLoadMore when scrolling near the bottom	n/a the app draws the options: it knows what is in view
+Spectrum	ListBox.test.js	ListBox > async loading	should fire onLoadMore if there aren't enough items to fill the ListBox 	n/a the app draws the options: it knows what is in view
+Spectrum	ListBox.test.js	ListBox > When focused item is removed	should move focus to the next item that is not disabled	test react_aria_a_removed_current_option_hands_over_to_the_next
+Spectrum	ListBox.test.js	ListBox > links > (name built at run time)	should support links with selectionMode="none"	n/a options are no links: an action list tells which was pressed, the app opens it
+Spectrum	ListBox.test.js	ListBox > links > (name built at run time)	(name built at run time)	n/a options are no links: an action list tells which was pressed, the app opens it
+Spectrum	ListBox.test.js	ListBox > links > (name built at run time)	works with RouterProvider	n/a options are no links: an action list tells which was pressed, the app opens it

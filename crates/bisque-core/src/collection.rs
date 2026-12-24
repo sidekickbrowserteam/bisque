@@ -20,17 +20,25 @@ pub struct Item<K> {
     pub label: String,
     /// Disabled items stay visible but can't be highlighted or chosen.
     pub disabled: bool,
+    /// More about it than its name says, read out after it (empty: nothing).
+    pub description: String,
 }
 
 impl<K> Item<K> {
     /// An enabled item.
     pub fn new(key: K, label: impl Into<String>) -> Self {
-        Self { key, label: label.into(), disabled: false }
+        Self { key, label: label.into(), disabled: false, description: String::new() }
     }
 
     /// Mark the item disabled.
     pub fn disabled(mut self, disabled: bool) -> Self {
         self.disabled = disabled;
+        self
+    }
+
+    /// Say more about it than its name does: what else its row shows.
+    pub fn description(mut self, description: impl Into<String>) -> Self {
+        self.description = description.into();
         self
     }
 }

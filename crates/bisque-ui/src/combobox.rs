@@ -1272,6 +1272,9 @@ fn option_node<K>(ctx: &egui::Context, id: Id, item: &Item<K>, selected: Option<
     crate::a11y(ctx, id, |n| {
         n.set_role(Role::ListBoxOption);
         n.set_label(item.label.as_str());
+        if !item.description.is_empty() {
+            n.set_description(item.description.as_str());
+        }
         if let Some(selected) = selected {
             n.set_selected(selected);
         }

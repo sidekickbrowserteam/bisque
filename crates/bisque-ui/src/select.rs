@@ -535,7 +535,7 @@ where
                 m.armed = open;
                 m.entry = Some(Entry::SelectedOrFirst);
             } else {
-                let how = shown.activated.filter(|p| !matches!(p, PointerType::Mouse | PointerType::Pen) && !(on_clear && *p == PointerType::Touch));
+                let how = shown.activated.filter(|p| !matches!(p, PointerType::Mouse | PointerType::Pen));
                 let how = how.or_else(|| crate::expand_requested(&ctx, id, open).then_some(PointerType::Virtual));
                 if let Some(how) = how {
                     open = !open;

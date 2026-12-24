@@ -1788,3 +1788,18 @@ Ledger: `spec/ported/scroll-area.tsv` (304 reference tests, none open; 167 of th
 | SC5 | Zooming with the wheel; the pointer already there | Base UI | `base_ui_zooming_with_the_wheel_scrolls_nothing`, `base_ui_the_pointer_is_already_there_when_it_appears` |
 
 Planted bugs: group `scroll-cases` (7).
+
+## Coverage plan step 2: ListBox (0065)
+
+Ledger: `spec/ported/listbox.tsv` (210 reference tests, none open). Tests: `tests/listbox_cases.rs`, beside `listbox.rs`.
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| LC1 | An option is described | React Spectrum | `spectrum_an_option_is_described` |
+| LC2 | Escape can be kept from clearing | React Aria | `react_aria_escape_can_be_kept_from_clearing` |
+| LC3 | An option changes sections; something appears above | React Aria, ours | `react_aria_an_option_changes_sections_and_keeps_everything`, `what_appears_above_takes_no_focus_and_moves_nothing` |
+| LC4 | The key that chose presses nothing else | React Aria | `react_aria_the_key_that_chose_presses_nothing_else` |
+| LC5 | Shift with arrows there and back, with End alone | React Aria, APG | `react_aria_shift_with_an_arrow_there_and_back` |
+| LC6 | What is typed elsewhere counts first; choosing and acting | ours, React Aria | `what_is_typed_elsewhere_counts_before_a_press_on_an_option`, `react_aria_with_actions_every_way_to_choose_and_to_act` |
+
+Planted bugs: group `listbox-cases` (3).

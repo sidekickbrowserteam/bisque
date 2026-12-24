@@ -853,6 +853,9 @@ where
         crate::a11y(ctx, row_id, |n| {
             n.set_role(accesskit::Role::Row);
             n.set_label(item.label.as_str());
+            if !item.description.is_empty() {
+                n.set_description(item.description.as_str());
+            }
             n.set_row_index(index + 1);
             n.set_bounds(crate::bounds(rect));
             if selectable {

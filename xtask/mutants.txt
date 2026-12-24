@@ -3311,7 +3311,7 @@ let choose = false;
 ### select: Escape clears instead of closing
 file: crates/bisque-ui/src/listbox.rs
 --- old
-Key::Escape if !popup => LKey::Escape,
+Key::Escape if !popup && escape => LKey::Escape,
 --- new
 Key::Escape => LKey::Escape,
 
@@ -6326,13 +6326,6 @@ file: crates/bisque-ui/src/select.rs
 --- new
 && !touch {
 
-### select states: a finger on the clear button opens the list
-file: crates/bisque-ui/src/select.rs
---- old
- && !(on_clear && *p == PointerType::Touch)
---- new
-
-
 ### select states: clearing drops the focus
 file: crates/bisque-ui/src/select.rs
 --- old
@@ -8616,3 +8609,28 @@ file: crates/bisque-ui/src/slider.rs
 (crate::press::primary_held(&ctx), ctx.input(|i| i.pointer.interact_pos()))
 --- new
 ctx.input(|i| (i.pointer.primary_down(), i.pointer.interact_pos()))
+
+## group: listbox-cases
+## about: ListBox: the reference tests (0065)
+## tests: -p bisque-ui --test listbox_cases
+
+### listbox: an option is not described
+file: crates/bisque-ui/src/listbox.rs
+--- old
+if !item.description.is_empty() {
+--- new
+if false {
+
+### listbox: Escape clears what was to be kept
+file: crates/bisque-ui/src/listbox.rs
+--- old
+Key::Escape if !popup && escape =>
+--- new
+Key::Escape if !popup =>
+
+### listbox: Escape never clears
+file: crates/bisque-ui/src/listbox.rs
+--- old
+Key::Escape if !popup && escape =>
+--- new
+Key::Escape if popup && escape =>

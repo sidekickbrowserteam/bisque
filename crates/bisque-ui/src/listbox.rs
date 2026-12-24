@@ -126,6 +126,7 @@ pub struct ListBox<'a, K: Eq + Hash> {
     wrap: Wrap,
     disabled: bool,
     orientation: Orientation,
+    keep_on_escape: bool,
     heading: Option<Heading<'a>>,
     popup: Option<InPopup>,
 }
@@ -192,6 +193,7 @@ where
             wrap: Wrap::Stop,
             disabled: false,
             orientation: Orientation::Vertical,
+            keep_on_escape: false,
             heading: None,
             popup: None,
         }
@@ -249,6 +251,12 @@ where
     /// swapped in right-to-left layouts. Only for [`ListBox::show`].
     pub fn orientation(mut self, orientation: Orientation) -> Self {
         self.orientation = orientation;
+        self
+    }
+
+    /// Escape doesn't clear the selection, and is left for what is around the list (default off).
+    pub fn keep_on_escape(mut self, keep: bool) -> Self {
+        self.keep_on_escape = keep;
         self
     }
 
@@ -389,7 +397,7 @@ where
         stacked: bool,
         layout: impl FnOnce(&mut Ui, &Env<'_, K>, &mut Mem<K>, bool, &mut Option<Heading<'a>>) -> Pass<K>,
     ) -> ListBoxOutput<K> {
-        let ListBox { label, items, mut value, behavior, disallow_empty, actions, wrap, disabled, orientation, mut heading, popup } = self;
+        let ListBox { label, items, mut value, behavior, disallow_empty, actions, wrap, disabled, orientation, keep_on_escape, mut heading, popup } = self;
         let ctx = ui.ctx().clone();
         let id = crate::control::stable_id(ui, ("bisque::listbox", &label));
         let mem_id = id.with("memory");
@@ -475,7 +483,7 @@ where
             let keyed = focused || popup.is_some_and(|p| p.home);
             if keyed {
                 let rtl = crate::locale(&ctx).is_rtl();
-                let out = keys(&ctx, &mut mem.list, &props, &mut selection, orientation, rtl, popup.is_some());
+                let out = keys(&ctx, &mut mem.list, &props, &mut selection, orientation, rtl, popup.is_some(), !keep_on_escape);
                 reveal |= out.reveal;
                 if out.changed {
                     changed = Some(PointerType::Keyboard);
@@ -609,6 +617,7 @@ pub(crate) fn modifiers(m: Modifiers) -> SelectModifiers {
 
 /// This frame's keys, in the order they came. What the list uses is taken out of the input, so
 /// an Escape it has no use for still closes the dialog around it.
+#[allow(clippy::too_many_arguments)]
 fn keys<K>(
     ctx: &Context,
     list: &mut machine::ListBox<K>,
@@ -617,6 +626,7 @@ fn keys<K>(
     orientation: Orientation,
     rtl: bool,
     popup: bool,
+    escape: bool,
 ) -> Outcome<K>
 where
     K: Clone + Eq + Hash,
@@ -658,7 +668,7 @@ where
                     Key::Space => LKey::Space,
                     Key::Enter => LKey::Enter,
                     Key::A if m.command && !m.shift => LKey::SelectAll,
-                    Key::Escape if !popup => LKey::Escape,
+                    Key::Escape if !popup && escape => LKey::Escape,
                     _ => continue,
                 };
                 if *repeat && matches!(k, LKey::Space | LKey::Enter | LKey::SelectAll | LKey::Escape) {
@@ -747,6 +757,9 @@ where
         crate::a11y(&env.ctx, id, |n| {
             n.set_role(accesskit::Role::ListBoxOption);
             n.set_label(item.label.as_str());
+            if !item.description.is_empty() {
+                n.set_description(item.description.as_str());
+            }
             if env.config.mode != SelectionMode::None {
                 n.set_selected(selected);
             }

@@ -516,6 +516,9 @@ where
     crate::a11y(&env.ctx, id, |n| {
         n.set_role(accesskit::Role::TreeItem);
         n.set_label(item.label.as_str());
+        if !item.description.is_empty() {
+            n.set_description(item.description.as_str());
+        }
         n.set_level(level);
         n.set_position_in_set(position);
         if env.config.mode != SelectionMode::None {

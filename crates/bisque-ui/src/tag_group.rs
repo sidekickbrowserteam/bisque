@@ -620,6 +620,9 @@ where
     crate::a11y(ctx, id, |n| {
         n.set_role(accesskit::Role::GridCell);
         n.set_label(item.label.as_str());
+        if !item.description.is_empty() {
+            n.set_description(item.description.as_str());
+        }
         n.set_row_index(index);
         n.set_column_index(0);
         n.set_bounds(crate::bounds(rect));
