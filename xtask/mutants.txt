@@ -8436,3 +8436,64 @@ file: crates/bisque-ui/src/control.rs
         }
 --- new
         let _ = disabled;
+
+## group: disclosure-cases
+## about: Disclosure and Accordion: the reference tests (0062)
+## tests: -p bisque-ui --test disclosure_cases
+
+### disclosure: what is typed in a panel is lost as it closes
+file: crates/bisque-ui/src/disclosure.rs
+--- old
+toggled.filter(|_| held.is_some())
+--- new
+toggled.filter(|_| held.is_some() && false)
+
+### disclosure: the closing that waited is forgotten
+file: crates/bisque-ui/src/disclosure.rs
+--- old
+pending.filter(|p| enabled &&
+--- new
+pending.filter(|p| false && enabled &&
+
+### disclosure: a screen reader closes it and the focus is lost
+file: crates/bisque-ui/src/disclosure.rs
+--- old
+            ctx.memory_mut(|m| m.request_focus(id));
+            ctx.request_repaint();
+--- new
+            ctx.request_repaint();
+
+### disclosure: closed by the app, the focus is lost
+file: crates/bisque-ui/src/disclosure.rs
+--- old
+enabled && !*open && held.is_some_and(|h| h.trigger == id)
+--- new
+false && held.is_some_and(|h| h.trigger == id)
+
+### disclosure: the header takes a focus that is elsewhere
+file: crates/bisque-ui/src/disclosure.rs
+--- old
+ctx.memory(|m| m.has_focus(held.focus)).then_some(held)
+--- new
+Some(held)
+
+### disclosure: a focus outside the panel counts as in it
+file: crates/bisque-ui/src/disclosure.rs
+--- old
+Some(*f) != outside && drawn(*f)
+--- new
+drawn(*f)
+
+### disclosure: it is not described
+file: crates/bisque-ui/src/disclosure.rs
+--- old
+if !self.description.is_empty() {
+--- new
+if false {
+
+### disclosure: two of the same name are one
+file: crates/bisque-ui/src/disclosure.rs
+--- old
+control::stable_id(ui, ("bisque::disclosure", &self.label))
+--- new
+ui.make_persistent_id(("bisque::disclosure", &self.label))

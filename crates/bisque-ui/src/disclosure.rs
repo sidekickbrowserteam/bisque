@@ -5,12 +5,16 @@
 //! open (Radix, Base UI), and the trigger `controls` it only then, so the relation never points
 //! at nothing (0014). Enter and Space toggle on release; holding them toggles once.
 //!
+//! When a panel closes while the focus is in it, the header takes the focus; closed by a press, the
+//! panel stays for one more frame, so what was being typed in it counts (fields take it over when
+//! the focus leaves).
+//!
 //! The accordion has no arrow keys between headers: APG removed them, Base UI deprecated
 //! them, React Aria never had them. Tab moves between headers and open panels.
 
 use bisque_core::press::PressConfig;
 use bisque_core::PointerType;
-use egui::{accesskit, Id, Response, Sense, Ui, UiBuilder};
+use egui::{accesskit, Context, Id, Response, Sense, Ui, UiBuilder};
 
 use crate::control::{self, ControlState};
 
@@ -32,7 +36,26 @@ pub struct Trigger {
     /// Toggled this frame, and how.
     pub toggled: Option<PointerType>,
     trigger: Id,
+    scope: Id,
     panel_role: accesskit::Role,
+}
+
+/// The focus is in a panel: of which trigger.
+#[derive(Clone, Copy)]
+struct Held {
+    focus: Id,
+    trigger: Id,
+}
+
+impl Held {
+    fn key(scope: Id) -> Id {
+        scope.with("bisque::panel-focus")
+    }
+    /// The focus is still where the last frame of the panels of `scope` had it.
+    fn read(ctx: &Context, scope: Id) -> Option<Self> {
+        let held: Self = ctx.data(|d| d.get_temp(Self::key(scope)))?;
+        ctx.memory(|m| m.has_focus(held.focus)).then_some(held)
+    }
 }
 
 impl Trigger {
@@ -43,6 +66,10 @@ impl Trigger {
             return None;
         }
         let (trigger, role) = (self.trigger, self.panel_role);
+        let ctx = ui.ctx().clone();
+        // Drawn this frame already, so not something in the panel?
+        let drawn = |id: Id| ctx.viewport(|v| v.this_pass.widgets.contains(id));
+        let outside = ctx.memory(|m| m.focused()).filter(|f| drawn(*f));
         let inner = ui.scope_builder(UiBuilder::new().scope_id(trigger.with("bisque::panel")).sense(Sense::hover()), |ui| {
             let pid = ui.response().id;
             crate::a11y(ui.ctx(), pid, |n| {
@@ -55,6 +82,15 @@ impl Trigger {
         let rect = inner.response.rect;
         crate::a11y(ui.ctx(), pid, |n| n.set_bounds(crate::bounds(rect)));
         crate::a11y(ui.ctx(), trigger, |n| n.push_controlled(pid.accesskit_id()));
+        let focus = ctx.memory(|m| m.focused()).filter(|f| Some(*f) != outside && drawn(*f));
+        ctx.data_mut(|d| {
+            let key = Held::key(self.scope);
+            if let Some(focus) = focus {
+                d.insert_temp(key, Held { focus, trigger });
+            } else if d.get_temp::<Held>(key).is_some_and(|h| h.trigger == trigger) {
+                d.remove::<Held>(key);
+            }
+        });
         Some(r)
     }
 }
@@ -65,6 +101,7 @@ impl Trigger {
 #[allow(clippy::too_many_arguments)]
 fn trigger(
     ui: &mut Ui,
+    scope: Id,
     id: Id,
     label: &str,
     open: &mut bool,
@@ -74,6 +111,15 @@ fn trigger(
     panel_role: accesskit::Role,
     content: impl FnOnce(&mut Ui, &DisclosureState),
 ) -> Trigger {
+    let ctx = ui.ctx().clone();
+    let held = Held::read(&ctx, scope);
+    let enabled = !disabled && ui.is_enabled();
+    if enabled && !*open && held.is_some_and(|h| h.trigger == id) {
+        // The app closed it, or opened another one.
+        ctx.memory_mut(|m| m.request_focus(id));
+    }
+    let pending_key = id.with("bisque::pending");
+    let pending: Option<(bool, PointerType)> = ctx.data_mut(|d| d.remove_temp(pending_key));
     let mut toggled = None;
     let draw = |ui: &mut Ui| {
         let shown = control::show_with_id(
@@ -98,6 +144,15 @@ fn trigger(
         if enabled && toggled.is_none() && ((at.expand && !*open) || (at.collapse && *open && can_close)) {
             *open = !*open;
             toggled = Some(PointerType::Virtual);
+        }
+        if let Some(how) = toggled.filter(|_| held.is_some()) {
+            // First the focus leaves the panel, then it closes.
+            ctx.data_mut(|d| d.insert_temp(pending_key, (*open, how)));
+            (*open, toggled) = (!*open, None);
+            ctx.memory_mut(|m| m.request_focus(id));
+            ctx.request_repaint();
+        } else if let Some((to, how)) = pending.filter(|p| enabled && toggled.is_none() && p.0 != *open) {
+            (*open, toggled) = (to, Some(how));
         }
         let (is_open, locked) = (*open, *open && !can_close);
         crate::a11y(ui.ctx(), id, |n| {
@@ -135,7 +190,7 @@ fn trigger(
         }
         None => draw(ui),
     };
-    Trigger { response, open: *open, toggled, trigger: id, panel_role }
+    Trigger { response, open: *open, toggled, trigger: id, scope, panel_role }
 }
 
 /// A headless disclosure bound to a `bool`.
@@ -144,16 +199,22 @@ pub struct Disclosure<'a> {
     open: &'a mut bool,
     disabled: bool,
     heading: Option<usize>,
+    description: String,
 }
 
 impl<'a> Disclosure<'a> {
     /// A disclosure whose trigger is named `label`, reading and writing `open`.
     pub fn new(label: impl Into<String>, open: &'a mut bool) -> Self {
-        Self { label: label.into(), open, disabled: false, heading: None }
+        Self { label: label.into(), open, disabled: false, heading: None, description: String::new() }
     }
     /// Disable the trigger (an open panel stays shown, React Aria).
     pub fn disabled(mut self, disabled: bool) -> Self {
         self.disabled = disabled;
+        self
+    }
+    /// Say more about it than its name does.
+    pub fn description(mut self, description: impl Into<String>) -> Self {
+        self.description = description.into();
         self
     }
     /// Put the trigger in a heading of this level (1–6).
@@ -163,8 +224,12 @@ impl<'a> Disclosure<'a> {
     }
     /// Draw the trigger; then call [`Trigger::panel`].
     pub fn trigger(self, ui: &mut Ui, content: impl FnOnce(&mut Ui, &DisclosureState)) -> Trigger {
-        let id = ui.make_persistent_id(("bisque::disclosure", &self.label));
-        trigger(ui, id, &self.label, self.open, self.disabled, true, self.heading, accesskit::Role::Group, content)
+        let id = control::stable_id(ui, ("bisque::disclosure", &self.label));
+        let t = trigger(ui, id, id, &self.label, self.open, self.disabled, true, self.heading, accesskit::Role::Group, content);
+        if !self.description.is_empty() {
+            crate::a11y(ui.ctx(), id, |n| n.set_description(self.description));
+        }
+        t
     }
 }
 
@@ -220,7 +285,7 @@ impl<'a, K: Clone + PartialEq + std::hash::Hash + std::fmt::Debug> Accordion<'a,
     }
     /// Lay out the items with [`AccordionItems::item`].
     pub fn show<R>(self, ui: &mut Ui, add: impl FnOnce(&mut AccordionItems<'_, K>, &mut Ui) -> R) -> (R, Option<(K, bool, PointerType)>) {
-        let id = ui.make_persistent_id(("bisque::accordion", &self.label));
+        let id = control::stable_id(ui, ("bisque::accordion", &self.label));
         if !self.multiple && self.open.len() > 1 {
             self.open.truncate(1);
         }
@@ -245,7 +310,7 @@ impl<K: Clone + PartialEq + std::hash::Hash + std::fmt::Debug> AccordionItems<'_
         let label = label.into();
         let mut open = self.open.contains(&key);
         let can_close = self.multiple || self.collapsible;
-        let t = trigger(ui, id, &label, &mut open, self.disabled || disabled, can_close, Some(self.level), accesskit::Role::Region, content);
+        let t = trigger(ui, self.id, id, &label, &mut open, self.disabled || disabled, can_close, Some(self.level), accesskit::Role::Region, content);
         if let Some(how) = t.toggled {
             if open {
                 if !self.multiple {

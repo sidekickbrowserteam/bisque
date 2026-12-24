@@ -523,7 +523,7 @@ ariakit. The record lists where they disagree.
 | DC5 | Disabled: inert, out of the Tab order, an open panel stays | Base UI, RAC | `disabled_disclosure_is_inert_but_an_open_panel_stays` |
 | DC6 | Controlled: reports, but follows the app | Radix, Base UI | `controlled_disclosure_reports_but_follows_the_app` |
 | DC7 | Nested disclosures are independent | RAC | `nested_disclosures_are_independent` |
-| DC8 | Closing with focus inside the panel drops focus cleanly | ours | `closing_while_focus_is_inside_the_panel_drops_focus_cleanly` |
+| DC8 | Closing with focus inside the panel gives it to the trigger | ours | `closing_while_focus_is_inside_the_panel_gives_it_to_the_trigger` |
 | DC9 | The screen reader hears "collapsed", then "expanded" | NVDA | `screen_reader_hears_heading_and_state` |
 | DC10 | A screen reader's Expand/Collapse toggle; a locked header offers no Collapse | UIA, AT-SPI | `screen_reader_expand_and_collapse` |
 | DC11 | Expand on a disabled disclosure does nothing | ours | `screen_reader_expand_on_a_disabled_disclosure_does_nothing` |
@@ -1746,3 +1746,19 @@ Ledgers: `spec/ported/toolbar.tsv` (159 reference tests), `link.tsv` (45), `sepa
 | SR1 | A separator with a name; decoration is silent | React Spectrum, Radix | `react_spectrum_a_separator_can_have_a_name_and_decoration_is_silent` |
 
 Planted bugs: group `toolbar-cases` (11).
+
+## Coverage plan step 2: Disclosure, Accordion (0062)
+
+Ledger: `spec/ported/disclosure.tsv` (340 reference tests, none open). Tests: `tests/disclosure_cases.rs`, beside `disclosure.rs`.
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| DA1 | What is typed in a panel is kept however it closes: mouse, one slow frame, screen reader; its header has the focus | ours | `base_ui_what_is_typed_in_a_panel_is_kept_however_it_closes` |
+| DA2 | Closed by the app with the focus inside; a focus elsewhere stays | Ariakit | `ariakit_closed_by_the_app_the_focus_in_it_goes_to_the_header` |
+| DA3 | A control in a header is its own | React Aria | `react_aria_a_control_in_a_header_is_its_own` |
+| DA4 | Items come, go, change places, are disabled; one accordion inside another | Radix | `radix_items_may_come_go_change_places_and_be_disabled`, `radix_one_inside_another_is_on_its_own` |
+| DA5 | The app refuses a change | Base UI | `base_ui_the_app_may_refuse` |
+| DA6 | Two of the same name, described | Ariakit | `ariakit_two_of_the_same_name_are_kept_apart_and_described` |
+| DA7 | Something appears above; 400 random steps | ours | `what_appears_above_takes_no_focus_from_it`, `a_storm_leaves_one_open_at_a_time_and_loses_no_focus` |
+
+Planted bugs: group `disclosure-cases` (8).

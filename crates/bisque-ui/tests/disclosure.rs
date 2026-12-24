@@ -174,13 +174,12 @@ fn nested_disclosures_are_independent() {
 }
 
 #[test]
-fn closing_while_focus_is_inside_the_panel_drops_focus_cleanly() {
+fn closing_while_focus_is_inside_the_panel_gives_it_to_the_trigger() {
     let mut u = user(S { open: true, ..S::default() });
     u.tab_to("Track");
     u.state_mut().open = false;
     u.settle();
-    assert_eq!(u.focused(), None);
-    u.tab_to("Details");
+    assert_eq!(u.focused().as_deref(), Some("Details"));
 }
 
 #[test]

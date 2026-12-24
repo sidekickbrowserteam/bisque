@@ -1,0 +1,341 @@
+library	file	group	test	verdict
+APG	disclosure_card.js		"aria-controls" attribute on button	test disclosure_semantics_closed_and_open
+APG	disclosure_card.js		"aria-expanded" attribute on button	test disclosure_semantics_closed_and_open
+APG	disclosure_card.js		TAB should move focus	test disclosure_tab_reaches_the_panel_content
+APG	disclosure_card.js		key ENTER expands details	test disclosure_enter_space_and_click_toggle
+APG	disclosure_card.js		key SPACE expands details	test disclosure_enter_space_and_click_toggle
+APG	disclosure_faq.js		"aria-controls" attribute on button	test disclosure_semantics_closed_and_open
+APG	disclosure_faq.js		"aria-expanded" attribute on button	test disclosure_semantics_closed_and_open
+APG	disclosure_faq.js		TAB should move focus	test disclosure_tab_reaches_the_panel_content
+APG	disclosure_faq.js		key ENTER expands details	test disclosure_enter_space_and_click_toggle
+APG	disclosure_faq.js		key SPACE expands details	test disclosure_enter_space_and_click_toggle
+APG	disclosure_image-description.js		"aria-controls" attribute on button	test disclosure_semantics_closed_and_open
+APG	disclosure_image-description.js		"aria-expanded" attribute on button	test disclosure_semantics_closed_and_open
+APG	disclosure_image-description.js		TAB should move focus to button	test disclosure_tab_reaches_the_panel_content
+APG	disclosure_image-description.js		key ENTER expands details	test disclosure_enter_space_and_click_toggle
+APG	disclosure_image-description.js		key SPACE expands details	test disclosure_enter_space_and_click_toggle
+APG	disclosure_navigation.js		"aria-controls" attribute on button	test disclosure_semantics_closed_and_open
+APG	disclosure_navigation.js		"aria-expanded" attribute on button	test disclosure_semantics_closed_and_open
+APG	disclosure_navigation.js		"aria-current" attribute on links	n/a the current page is `Link::current`
+APG	disclosure_navigation.js		TAB should move focus between buttons	n/a a navigation bar's optional keys: `Menubar` has arrows, Escape, Home and End
+APG	disclosure_navigation.js		key ENTER expands dropdown	test disclosure_enter_space_and_click_toggle
+APG	disclosure_navigation.js		key SPACE expands dropdown	test disclosure_enter_space_and_click_toggle
+APG	disclosure_navigation.js		key ESCAPE closes dropdown	n/a a navigation bar's optional keys: `Menubar` has arrows, Escape, Home and End
+APG	disclosure_navigation.js		arrow keys move focus between disclosure buttons	n/a a navigation bar's optional keys: `Menubar` has arrows, Escape, Home and End
+APG	disclosure_navigation.js		down arrow moves focus from button to open menu	n/a a navigation bar's optional keys: `Menubar` has arrows, Escape, Home and End
+APG	disclosure_navigation.js		home and end move focus to first and last buttons	n/a a navigation bar's optional keys: `Menubar` has arrows, Escape, Home and End
+APG	disclosure_navigation.js		arrow keys move focus between open menu links	n/a a navigation bar's optional keys: `Menubar` has arrows, Escape, Home and End
+APG	disclosure_navigation.js		home and end move focus to first and last open menu link	n/a a navigation bar's optional keys: `Menubar` has arrows, Escape, Home and End
+APG	disclosure_navigation_hybrid.js		"aria-controls" attribute on button	test disclosure_semantics_closed_and_open
+APG	disclosure_navigation_hybrid.js		"aria-expanded" attribute on button	test disclosure_semantics_closed_and_open
+APG	disclosure_navigation_hybrid.js		"aria-current" attribute on links	n/a the current page is `Link::current`
+APG	disclosure_navigation_hybrid.js		TAB should move focus between top-level items	n/a a navigation bar's optional keys: `Menubar` has arrows, Escape, Home and End
+APG	disclosure_navigation_hybrid.js		key ENTER expands dropdown	test disclosure_enter_space_and_click_toggle
+APG	disclosure_navigation_hybrid.js		key SPACE expands dropdown	test disclosure_enter_space_and_click_toggle
+APG	disclosure_navigation_hybrid.js		key ESCAPE closes dropdown	n/a a navigation bar's optional keys: `Menubar` has arrows, Escape, Home and End
+APG	disclosure_navigation_hybrid.js		arrow keys move focus between top-level items	n/a a navigation bar's optional keys: `Menubar` has arrows, Escape, Home and End
+APG	disclosure_navigation_hybrid.js		down arrow moves focus from button to open menu	n/a a navigation bar's optional keys: `Menubar` has arrows, Escape, Home and End
+APG	disclosure_navigation_hybrid.js		home and end move focus to first and last items	n/a a navigation bar's optional keys: `Menubar` has arrows, Escape, Home and End
+APG	disclosure_navigation_hybrid.js		arrow keys move focus between open menu links	n/a a navigation bar's optional keys: `Menubar` has arrows, Escape, Home and End
+APG	disclosure_navigation_hybrid.js		home and end move focus to first and last open menu link	n/a a navigation bar's optional keys: `Menubar` has arrows, Escape, Home and End
+APG	accordion_accordion.js		h3 element should wrap accordion button	test accordion_semantics
+APG	accordion_accordion.js		aria-expanded on button element	test accordion_semantics
+APG	accordion_accordion.js		aria-controls on button element	test accordion_semantics
+APG	accordion_accordion.js		role "region" exists on accordion panels	test accordion_semantics
+APG	accordion_accordion.js		"aria-labelledby" on region	test accordion_semantics
+APG	accordion_accordion.js		ENTER key toggles section	test disclosure_enter_space_and_click_toggle
+APG	accordion_accordion.js		SPACE key expands section	test disclosure_enter_space_and_click_toggle
+APG	accordion_accordion.js		TAB moves focus between headers and displayed inputs	test tab_moves_through_headers_and_open_panels_and_arrows_do_nothing
+APG	accordion_accordion.js		SHIFT+TAB moves focus between headers and displayed inputs	test tab_moves_through_headers_and_open_panels_and_arrows_do_nothing
+React Aria	Disclosure.ssr.test.js	Disclosure SSR	should render without errors	n/a DOM or React: parts, refs, slots, classes, attributes, ids, elements, server rendering
+React Aria	Disclosure.test.js	Disclosure	should render a Disclosure with default class	n/a DOM or React: parts, refs, slots, classes, attributes, ids, elements, server rendering
+React Aria	Disclosure.test.js	Disclosure	should render a Disclosure with custom class	n/a DOM or React: parts, refs, slots, classes, attributes, ids, elements, server rendering
+React Aria	Disclosure.test.js	Disclosure	should support DOM props	n/a DOM or React: parts, refs, slots, classes, attributes, ids, elements, server rendering
+React Aria	Disclosure.test.js	Disclosure	should support custom render function	n/a DOM or React: parts, refs, slots, classes, attributes, ids, elements, server rendering
+React Aria	Disclosure.test.js	Disclosure	should support aria label	test disclosure_semantics_closed_and_open
+React Aria	Disclosure.test.js	Disclosure	should support disabled state	test disabled_disclosure_is_inert_but_an_open_panel_stays
+React Aria	Disclosure.test.js	Disclosure	should expand a disabled disclosure via isExpanded	test disabled_disclosure_is_inert_but_an_open_panel_stays
+React Aria	Disclosure.test.js	Disclosure	should support controlled isExpanded prop	test controlled_disclosure_reports_but_follows_the_app
+React Aria	Disclosure.test.js	Disclosure	should toggle expanded state when trigger is clicked	test disclosure_enter_space_and_click_toggle
+React Aria	Disclosure.test.js	Disclosure	should support render props	n/a DOM or React: parts, refs, slots, classes, attributes, ids, elements, server rendering
+React Aria	Disclosure.test.js	Disclosure	should support focus ring	n/a focus rings are in `ControlState`; tested for all controls
+React Aria	Disclosure.test.js	Disclosure	should support interactive elements adjacent to heading	test react_aria_a_control_in_a_header_is_its_own
+React Aria	Disclosure.test.js	Disclosure	should support nested Disclosures	test nested_disclosures_are_independent
+React Aria	Disclosure.test.js	Disclosure	should not expand or collapse on repeat keydown events	test disclosure_held_key_toggles_once
+React Aria	Disclosure.test.js	DisclosureGroup	should render a DisclosureGroup with default class	n/a DOM or React: parts, refs, slots, classes, attributes, ids, elements, server rendering
+React Aria	Disclosure.test.js	DisclosureGroup	should only allow one Disclosure to be expanded at a time by default	test single_mode_opens_one_and_closes_the_other
+React Aria	Disclosure.test.js	DisclosureGroup	should allow multiple Disclosures to be expanded when allowsMultipleExpanded is true	test multiple_mode_keeps_others_open
+React Aria	Disclosure.test.js	DisclosureGroup	should support controlled expandedKeys prop	test base_ui_the_app_may_refuse
+React Aria	Disclosure.test.js	DisclosureGroup	should call onExpandedChange when a Disclosure is toggled	test single_collapsible_closes_on_a_second_press
+React Aria	Disclosure.test.js	DisclosureGroup	should disable all Disclosures when DisclosureGroup is disabled	test disabled_item_and_disabled_accordion
+React Aria	Disclosure.test.js	DisclosureGroup	should support nested DisclosureGroups	test radix_one_inside_another_is_on_its_own
+React Aria	useDisclosure.test.ts	useDisclosure	should return correct aria attributes when collapsed	test disclosure_semantics_closed_and_open
+React Aria	useDisclosure.test.ts	useDisclosure	should return correct aria attributes when expanded	test disclosure_semantics_closed_and_open
+React Aria	useDisclosure.test.ts	useDisclosure	should handle expanding on press event (with mouse)	test disclosure_enter_space_and_click_toggle
+React Aria	useDisclosure.test.ts	useDisclosure	should handle expanding on press start event (with keyboard)	test disclosure_enter_space_and_click_toggle
+React Aria	useDisclosure.test.ts	useDisclosure	should not toggle when disabled	test disabled_disclosure_is_inert_but_an_open_panel_stays
+React Aria	useDisclosure.test.ts	useDisclosure	should keep panel hidden when toggling disabled state	test disabled_disclosure_is_inert_but_an_open_panel_stays
+React Aria	useDisclosure.test.ts	useDisclosure	should set correct IDs for accessibility	test disclosure_semantics_closed_and_open
+React Aria	useDisclosure.test.ts	useDisclosure	should expand when beforematch event occurs	n/a no search in the page (`hidden=until-found`)
+React Aria	useDisclosure.test.ts	useDisclosure	should not expand when beforematch event occurs if controlled and closed	n/a no search in the page (`hidden=until-found`)
+Spectrum	Accordion.ssr.test.js	Accordion SSR	should render without errors	n/a DOM or React: parts, refs, slots, classes, attributes, ids, elements, server rendering
+Spectrum	Accordion.test.js	Accordion	renders properly	test accordion_semantics
+Spectrum	Accordion.test.js	Accordion	toggle accordion on mouse click	test single_collapsible_closes_on_a_second_press
+Spectrum	Accordion.test.js	Accordion	allows users to open and close disclosure with enter / space key	test disclosure_enter_space_and_click_toggle
+Spectrum	Accordion.test.js	Accordion	allows users to navigate accordion headers through the tab key	test tab_moves_through_headers_and_open_panels_and_arrows_do_nothing
+Spectrum	Accordion.test.js	Accordion	allows users to type inside disclosures	test base_ui_what_is_typed_in_a_panel_is_kept_however_it_closes
+Spectrum	Accordion.test.js	Accordion	supports defaultExpandedKeys	test single_mode_opens_one_and_closes_the_other
+Spectrum	Accordion.test.js	Accordion	supports controlled expandedKeys	test base_ui_the_app_may_refuse
+Spectrum	Accordion.test.js	Accordion	supports isDisabled on Accordion	test disabled_item_and_disabled_accordion
+Spectrum	Accordion.test.js	Accordion	supports isDisabled on individual Disclosures	test disabled_item_and_disabled_accordion
+Radix	accordion.test.tsx	given a single Accordion > with default orientation	should have no accessibility violations in default state	test accordion_semantics
+Radix	accordion.test.tsx	given a single Accordion > with default orientation > when navigating by keyboard > on `ArrowDown`	should move focus to the next trigger	differs headers are plain Tab stops: APG removed the arrows, Base UI deprecated them
+Radix	accordion.test.tsx	given a single Accordion > with default orientation > when navigating by keyboard > on `ArrowDown`	should move focus to the first item if at the end	differs headers are plain Tab stops: APG removed the arrows, Base UI deprecated them
+Radix	accordion.test.tsx	given a single Accordion > with default orientation > when navigating by keyboard > on `ArrowUp`	should move focus to the previous trigger	differs headers are plain Tab stops: APG removed the arrows, Base UI deprecated them
+Radix	accordion.test.tsx	given a single Accordion > with default orientation > when navigating by keyboard > on `ArrowUp`	should move focus to the last item if at the beginning	differs headers are plain Tab stops: APG removed the arrows, Base UI deprecated them
+Radix	accordion.test.tsx	given a single Accordion > with default orientation > when navigating by keyboard > on `Home`	should move focus to the first trigger	differs headers are plain Tab stops: APG removed the arrows, Base UI deprecated them
+Radix	accordion.test.tsx	given a single Accordion > with default orientation > when navigating by keyboard > on `End`	should move focus to the last trigger	differs headers are plain Tab stops: APG removed the arrows, Base UI deprecated them
+Radix	accordion.test.tsx	given a single Accordion > with default orientation > when clicking a trigger	should show the content	test single_mode_opens_one_and_closes_the_other
+Radix	accordion.test.tsx	given a single Accordion > with default orientation > when clicking a trigger	should have no accessibility violations	test accordion_semantics
+Radix	accordion.test.tsx	given a single Accordion > with default orientation > when clicking a trigger	should call onValueChange	test single_mode_opens_one_and_closes_the_other
+Radix	accordion.test.tsx	given a single Accordion > with default orientation > when clicking a trigger > then clicking the trigger again	should not close the content	test single_not_collapsible_keeps_the_open_item_and_marks_it_disabled
+Radix	accordion.test.tsx	given a single Accordion > with default orientation > when clicking a trigger > then clicking the trigger again	should not call onValueChange	test single_not_collapsible_keeps_the_open_item_and_marks_it_disabled
+Radix	accordion.test.tsx	given a single Accordion > with default orientation > when clicking a trigger > then clicking another trigger	should show the new content	test single_mode_opens_one_and_closes_the_other
+Radix	accordion.test.tsx	given a single Accordion > with default orientation > when clicking a trigger > then clicking another trigger	should call onValueChange	test single_mode_opens_one_and_closes_the_other
+Radix	accordion.test.tsx	given a single Accordion > with default orientation > when clicking a trigger > then clicking another trigger	should hide the previous content	test single_mode_opens_one_and_closes_the_other
+Radix	accordion.test.tsx	given a single Accordion > with orientation=vertical	should have no accessibility violations in default state	test accordion_semantics
+Radix	accordion.test.tsx	given a single Accordion > with orientation=vertical > when navigating by keyboard > on `ArrowDown`	should move focus to the next trigger	differs headers are plain Tab stops: APG removed the arrows, Base UI deprecated them
+Radix	accordion.test.tsx	given a single Accordion > with orientation=vertical > when navigating by keyboard > on `ArrowDown`	should move focus to the first item if at the end	differs headers are plain Tab stops: APG removed the arrows, Base UI deprecated them
+Radix	accordion.test.tsx	given a single Accordion > with orientation=vertical > when navigating by keyboard > on `ArrowUp`	should move focus to the previous trigger	differs headers are plain Tab stops: APG removed the arrows, Base UI deprecated them
+Radix	accordion.test.tsx	given a single Accordion > with orientation=vertical > when navigating by keyboard > on `ArrowUp`	should move focus to the last item if at the beginning	differs headers are plain Tab stops: APG removed the arrows, Base UI deprecated them
+Radix	accordion.test.tsx	given a single Accordion > with orientation=vertical > when navigating by keyboard > on `Home`	should move focus to the first trigger	differs headers are plain Tab stops: APG removed the arrows, Base UI deprecated them
+Radix	accordion.test.tsx	given a single Accordion > with orientation=vertical > when navigating by keyboard > on `End`	should move focus to the last trigger	differs headers are plain Tab stops: APG removed the arrows, Base UI deprecated them
+Radix	accordion.test.tsx	given a single Accordion > with orientation=vertical > when clicking a trigger	should show the content	test single_mode_opens_one_and_closes_the_other
+Radix	accordion.test.tsx	given a single Accordion > with orientation=vertical > when clicking a trigger	should have no accessibility violations	test accordion_semantics
+Radix	accordion.test.tsx	given a single Accordion > with orientation=vertical > when clicking a trigger	should call onValueChange	test single_mode_opens_one_and_closes_the_other
+Radix	accordion.test.tsx	given a single Accordion > with orientation=vertical > when clicking a trigger > then clicking the trigger again	should not close the content	test single_not_collapsible_keeps_the_open_item_and_marks_it_disabled
+Radix	accordion.test.tsx	given a single Accordion > with orientation=vertical > when clicking a trigger > then clicking the trigger again	should not call onValueChange	test single_not_collapsible_keeps_the_open_item_and_marks_it_disabled
+Radix	accordion.test.tsx	given a single Accordion > with orientation=vertical > when clicking a trigger > then clicking another trigger	should show the new content	test single_mode_opens_one_and_closes_the_other
+Radix	accordion.test.tsx	given a single Accordion > with orientation=vertical > when clicking a trigger > then clicking another trigger	should call onValueChange	test single_mode_opens_one_and_closes_the_other
+Radix	accordion.test.tsx	given a single Accordion > with orientation=vertical > when clicking a trigger > then clicking another trigger	should hide the previous content	test single_mode_opens_one_and_closes_the_other
+Radix	accordion.test.tsx	given a single Accordion > with orientation=horizontal > and default dir="ltr" > when navigating by keyboard > on `ArrowUp`	should do nothing	differs headers are plain Tab stops: APG removed the arrows, Base UI deprecated them
+Radix	accordion.test.tsx	given a single Accordion > with orientation=horizontal > and default dir="ltr" > when navigating by keyboard > on `ArrowDown`	should do nothing	differs headers are plain Tab stops: APG removed the arrows, Base UI deprecated them
+Radix	accordion.test.tsx	given a single Accordion > with orientation=horizontal > and default dir="ltr" > when navigating by keyboard > on `ArrowRight`	should move focus to the next trigger	differs headers are plain Tab stops: APG removed the arrows, Base UI deprecated them
+Radix	accordion.test.tsx	given a single Accordion > with orientation=horizontal > and default dir="ltr" > when navigating by keyboard > on `ArrowRight`	should move focus to the first item if at the end	differs headers are plain Tab stops: APG removed the arrows, Base UI deprecated them
+Radix	accordion.test.tsx	given a single Accordion > with orientation=horizontal > and default dir="ltr" > when navigating by keyboard > on `ArrowLeft`	should move focus to the previous trigger	differs headers are plain Tab stops: APG removed the arrows, Base UI deprecated them
+Radix	accordion.test.tsx	given a single Accordion > with orientation=horizontal > and default dir="ltr" > when navigating by keyboard > on `ArrowLeft`	should move focus to the last item if at the beginning	differs headers are plain Tab stops: APG removed the arrows, Base UI deprecated them
+Radix	accordion.test.tsx	given a single Accordion > with orientation=horizontal > and default dir="ltr" > when navigating by keyboard > on `Home`	should move focus to the first trigger	differs headers are plain Tab stops: APG removed the arrows, Base UI deprecated them
+Radix	accordion.test.tsx	given a single Accordion > with orientation=horizontal > and default dir="ltr" > when navigating by keyboard > on `End`	should move focus to the last trigger	differs headers are plain Tab stops: APG removed the arrows, Base UI deprecated them
+Radix	accordion.test.tsx	given a single Accordion > with orientation=horizontal > and dir="rtl" > when navigating by keyboard > on `ArrowUp`	should do nothing	differs headers are plain Tab stops: APG removed the arrows, Base UI deprecated them
+Radix	accordion.test.tsx	given a single Accordion > with orientation=horizontal > and dir="rtl" > when navigating by keyboard > on `ArrowDown`	should do nothing	differs headers are plain Tab stops: APG removed the arrows, Base UI deprecated them
+Radix	accordion.test.tsx	given a single Accordion > with orientation=horizontal > and dir="rtl" > when navigating by keyboard > on `ArrowRight`	should move focus to the previous trigger	differs headers are plain Tab stops: APG removed the arrows, Base UI deprecated them
+Radix	accordion.test.tsx	given a single Accordion > with orientation=horizontal > and dir="rtl" > when navigating by keyboard > on `ArrowRight`	should move focus to the last item if at the beginning	differs headers are plain Tab stops: APG removed the arrows, Base UI deprecated them
+Radix	accordion.test.tsx	given a single Accordion > with orientation=horizontal > and dir="rtl" > when navigating by keyboard > on `ArrowLeft`	should move focus to the next trigger	differs headers are plain Tab stops: APG removed the arrows, Base UI deprecated them
+Radix	accordion.test.tsx	given a single Accordion > with orientation=horizontal > and dir="rtl" > when navigating by keyboard > on `ArrowLeft`	should move focus to the first item if at the end	differs headers are plain Tab stops: APG removed the arrows, Base UI deprecated them
+Radix	accordion.test.tsx	given a single Accordion > with orientation=horizontal > and dir="rtl" > when navigating by keyboard > on `Home`	should move focus to the first trigger	differs headers are plain Tab stops: APG removed the arrows, Base UI deprecated them
+Radix	accordion.test.tsx	given a single Accordion > with orientation=horizontal > and dir="rtl" > when navigating by keyboard > on `End`	should move focus to the last trigger	differs headers are plain Tab stops: APG removed the arrows, Base UI deprecated them
+Radix	accordion.test.tsx	given a multiple Accordion	should have no accessibility violations in default state	test accordion_semantics
+Radix	accordion.test.tsx	given a multiple Accordion > when navigating by keyboard > on `ArrowDown`	should move focus to the next trigger	differs headers are plain Tab stops: APG removed the arrows, Base UI deprecated them
+Radix	accordion.test.tsx	given a multiple Accordion > when navigating by keyboard > on `ArrowUp`	should move focus to the previous trigger	differs headers are plain Tab stops: APG removed the arrows, Base UI deprecated them
+Radix	accordion.test.tsx	given a multiple Accordion > when navigating by keyboard > on `Home`	should move focus to the first trigger	differs headers are plain Tab stops: APG removed the arrows, Base UI deprecated them
+Radix	accordion.test.tsx	given a multiple Accordion > when navigating by keyboard > on `End`	should move focus to the last trigger	differs headers are plain Tab stops: APG removed the arrows, Base UI deprecated them
+Radix	accordion.test.tsx	given a multiple Accordion > when clicking a trigger	should show the content	test multiple_mode_keeps_others_open
+Radix	accordion.test.tsx	given a multiple Accordion > when clicking a trigger	should have no accessibility violations	test accordion_semantics
+Radix	accordion.test.tsx	given a multiple Accordion > when clicking a trigger	should call onValueChange	test multiple_mode_keeps_others_open
+Radix	accordion.test.tsx	given a multiple Accordion > when clicking a trigger > then clicking the trigger again	should hide the content	test multiple_mode_keeps_others_open
+Radix	accordion.test.tsx	given a multiple Accordion > when clicking a trigger > then clicking the trigger again	should call onValueChange	test multiple_mode_keeps_others_open
+Radix	accordion.test.tsx	given a multiple Accordion > when clicking a trigger > then clicking another trigger	should show the new content	test multiple_mode_keeps_others_open
+Radix	accordion.test.tsx	given a multiple Accordion > when clicking a trigger > then clicking another trigger	should call onValueChange	test multiple_mode_keeps_others_open
+Radix	accordion.test.tsx	given a multiple Accordion > when clicking a trigger > then clicking another trigger	should not hide the previous content	test multiple_mode_keeps_others_open
+Radix	accordion.test.tsx	given a controlled single collapsible Accordion > when clicking an open item trigger	should open the item and call onValueChange once	test single_collapsible_closes_on_a_second_press
+Radix	accordion.test.tsx	given a controlled single collapsible Accordion > when clicking an open item trigger > then clicking the same trigger again	should close the item in a single click	test single_collapsible_closes_on_a_second_press
+Radix	accordion.test.tsx	given a controlled single collapsible Accordion > when clicking an open item trigger > then clicking the same trigger again	should call onValueChange exactly once more (with an empty value)	test single_collapsible_closes_on_a_second_press
+Radix	accordion.test.tsx	Accordion.Root	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, classes, attributes, ids, elements, server rendering
+Radix	accordion.test.tsx	Accordion.Root	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, classes, attributes, ids, elements, server rendering
+Radix	accordion.test.tsx	Accordion.Item	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, classes, attributes, ids, elements, server rendering
+Radix	accordion.test.tsx	Accordion.Item	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, classes, attributes, ids, elements, server rendering
+Radix	accordion.test.tsx	Accordion.Header	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, classes, attributes, ids, elements, server rendering
+Radix	accordion.test.tsx	Accordion.Header	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, classes, attributes, ids, elements, server rendering
+Radix	accordion.test.tsx	Accordion.Trigger	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, classes, attributes, ids, elements, server rendering
+Radix	accordion.test.tsx	Accordion.Trigger	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, classes, attributes, ids, elements, server rendering
+Radix	accordion.test.tsx	Accordion.Content	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, classes, attributes, ids, elements, server rendering
+Radix	accordion.test.tsx	Accordion.Content	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, classes, attributes, ids, elements, server rendering
+Radix	accordion.test.tsx	given an Accordion whose items change	should navigate to an item mounted between existing items	test radix_items_may_come_go_change_places_and_be_disabled
+Radix	accordion.test.tsx	given an Accordion whose items change	should skip an item after it unmounts	test radix_items_may_come_go_change_places_and_be_disabled
+Radix	accordion.test.tsx	given an Accordion whose items change	should follow the new order when keyed items are reordered	test radix_items_may_come_go_change_places_and_be_disabled
+Radix	accordion.test.tsx	given an Accordion whose items change	should follow the new order when items are reordered in a transition	test radix_items_may_come_go_change_places_and_be_disabled
+Radix	accordion.test.tsx	given an Accordion whose items change	should follow the new order when the wrappers around items are reordered	test radix_items_may_come_go_change_places_and_be_disabled
+Radix	accordion.test.tsx	given an Accordion whose items change	should navigate to an item inside a Suspense boundary once it resolves	n/a React: Suspense, Activity, strict mode
+Radix	accordion.test.tsx	given an Accordion whose items change	should skip an item hidden when its Suspense boundary suspends again	n/a React: Suspense, Activity, strict mode
+Radix	accordion.test.tsx	given an Accordion whose items change	should skip items inside a hidden Activity and restore them when visible	n/a React: Suspense, Activity, strict mode
+Radix	accordion.test.tsx	given an Accordion whose items change	should navigate to items inside an initially hidden Activity once visible	n/a React: Suspense, Activity, strict mode
+Radix	accordion.test.tsx	given an Accordion whose items change	should not register duplicate items in strict mode	n/a React: Suspense, Activity, strict mode
+Radix	accordion.test.tsx	given an Accordion whose items change	should skip an item after it becomes disabled	test radix_items_may_come_go_change_places_and_be_disabled
+Radix	accordion.test.tsx	given an Accordion whose items change	should keep navigation within a nested Accordion separate from its parent	test radix_one_inside_another_is_on_its_own
+Radix	collapsible.test.tsx	given a default Collapsible	should have no accessibility violations	test accordion_semantics
+Radix	collapsible.test.tsx	given a default Collapsible > when clicking the trigger	should open the content	test disclosure_enter_space_and_click_toggle
+Radix	collapsible.test.tsx	given a default Collapsible > when clicking the trigger > and clicking the trigger again	should close the content	test disclosure_enter_space_and_click_toggle
+Radix	collapsible.test.tsx	aria-controls	should not reference a non-existent element while closed	test disclosure_semantics_closed_and_open
+Radix	collapsible.test.tsx	aria-controls	should reference the rendered content while open	test disclosure_semantics_closed_and_open
+Radix	collapsible.test.tsx	given an open uncontrolled Collapsible > when clicking the trigger	should close the content	test disclosure_enter_space_and_click_toggle
+Radix	collapsible.test.tsx	given an open uncontrolled Collapsible > when clicking the trigger	should call `onOpenChange` prop with `false` value	test disclosure_enter_space_and_click_toggle
+Radix	collapsible.test.tsx	given an open controlled Collapsible > when clicking the trigger	should call `onOpenChange` prop with `false` value	test controlled_disclosure_reports_but_follows_the_app
+Radix	collapsible.test.tsx	given an open controlled Collapsible > when clicking the trigger	should not close the content	test controlled_disclosure_reports_but_follows_the_app
+Radix	collapsible.test.tsx	Collapsible.Root	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, classes, attributes, ids, elements, server rendering
+Radix	collapsible.test.tsx	Collapsible.Root	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, classes, attributes, ids, elements, server rendering
+Radix	collapsible.test.tsx	Collapsible.Trigger	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, classes, attributes, ids, elements, server rendering
+Radix	collapsible.test.tsx	Collapsible.Trigger	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, classes, attributes, ids, elements, server rendering
+Radix	collapsible.test.tsx	Collapsible.Content	defines the size variables when the measured content size is zero	n/a no animation is built in: a closed panel is gone at once
+Radix	collapsible.test.tsx	Collapsible.Content	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, classes, attributes, ids, elements, server rendering
+Radix	collapsible.test.tsx	Collapsible.Content	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, classes, attributes, ids, elements, server rendering
+Radix	collapsible.test.tsx	Collapsible.Content	does not replay the open animation after an `<Activity>` hide and show	n/a no animation is built in: a closed panel is gone at once
+Base UI	AccordionHeader.test.tsx	<Accordion.Header />	throws when rendered outside an Accordion.Item	n/a DOM or React: parts, refs, slots, classes, attributes, ids, elements, server rendering
+Base UI	AccordionItem.test.tsx	<Accordion.Item />	throws when rendered outside an Accordion.Root	n/a DOM or React: parts, refs, slots, classes, attributes, ids, elements, server rendering
+Base UI	AccordionItem.test.tsx	<Accordion.Item /> > state	does not report hidden=true after the item has started opening	n/a no animation is built in: a closed panel is gone at once
+Base UI	AccordionPanel.test.tsx	<Accordion.Panel />	warns when a panel enables hiddenUntilFound and disables keepMounted	n/a no search in the page (`hidden=until-found`)
+Base UI	AccordionPanel.test.tsx	<Accordion.Panel /> > server-side rendering	suppresses the initial keyframe animation from inline styles when rendered open	n/a no animation is built in: a closed panel is gone at once
+Base UI	AccordionPanel.test.tsx	<Accordion.Panel />	passes root keepMounted to closed panels	n/a DOM or React: parts, refs, slots, classes, attributes, ids, elements, server rendering
+Base UI	AccordionPanel.test.tsx	<Accordion.Panel />	passes root hiddenUntilFound to closed panels and allows panel overrides	n/a no search in the page (`hidden=until-found`)
+Base UI	AccordionPanel.test.tsx	<Accordion.Panel /> > CSS transitions	keeps the closing panel visible until its exit transition completes when switching items	n/a no animation is built in: a closed panel is gone at once
+Base UI	AccordionPanel.test.tsx	<Accordion.Panel /> > React.Activity	does not replay open keyframe animations from inline styles when revealing a panel opened by the user	n/a no animation is built in: a closed panel is gone at once
+Base UI	AccordionRoot.test.tsx	<Accordion.Root />	warns when hiddenUntilFound overrides keepMounted={false}	n/a DOM or React: parts, refs, slots, classes, attributes, ids, elements, server rendering
+Base UI	AccordionRoot.test.tsx	<Accordion.Root /> > ARIA attributes	renders correct ARIA attributes	test accordion_semantics
+Base UI	AccordionRoot.test.tsx	<Accordion.Root /> > ARIA attributes	references manual panel id in trigger aria-controls	n/a DOM or React: parts, refs, slots, classes, attributes, ids, elements, server rendering
+Base UI	AccordionRoot.test.tsx	<Accordion.Root /> > ARIA attributes	references manual trigger id in panel aria-labelledby	n/a DOM or React: parts, refs, slots, classes, attributes, ids, elements, server rendering
+Base UI	AccordionRoot.test.tsx	<Accordion.Root /> > ARIA attributes	updates panel labeling when a manual trigger id is added or changed	n/a DOM or React: parts, refs, slots, classes, attributes, ids, elements, server rendering
+Base UI	AccordionRoot.test.tsx	<Accordion.Root /> > ARIA attributes	restores panel labeling when a manual trigger id is removed	n/a DOM or React: parts, refs, slots, classes, attributes, ids, elements, server rendering
+Base UI	AccordionRoot.test.tsx	<Accordion.Root /> > ARIA attributes	unregisters generated part ids when the trigger or panel unmounts	n/a DOM or React: parts, refs, slots, classes, attributes, ids, elements, server rendering
+Base UI	AccordionRoot.test.tsx	<Accordion.Root /> > ARIA attributes	preserves generated part associations during hydration	n/a DOM or React: parts, refs, slots, classes, attributes, ids, elements, server rendering
+Base UI	AccordionRoot.test.tsx	<Accordion.Root /> > uncontrolled	open state	test single_collapsible_closes_on_a_second_press
+Base UI	AccordionRoot.test.tsx	<Accordion.Root /> > uncontrolled > prop: defaultValue	custom item value	test single_collapsible_closes_on_a_second_press
+Base UI	AccordionRoot.test.tsx	<Accordion.Root /> > controlled	open state	test base_ui_the_app_may_refuse
+Base UI	AccordionRoot.test.tsx	<Accordion.Root /> > controlled > prop: value	custom item value	test base_ui_the_app_may_refuse
+Base UI	AccordionRoot.test.tsx	<Accordion.Root /> > prop: disabled	can disable the whole accordion	test disabled_item_and_disabled_accordion
+Base UI	AccordionRoot.test.tsx	<Accordion.Root /> > prop: disabled	can disable one accordion item	test disabled_item_and_disabled_accordion
+Base UI	AccordionRoot.test.tsx	<Accordion.Root /> > prop: disabled	(name built at run time)	test disabled_item_and_disabled_accordion
+Base UI	AccordionRoot.test.tsx	<Accordion.Root />	allows onMouseUp to call preventBaseUIHandler on the trigger	differs the app can't stop one press: it can refuse the change
+Base UI	AccordionRoot.test.tsx	<Accordion.Root /> > keyboard interactions	(name built at run time)	test disclosure_enter_space_and_click_toggle
+Base UI	AccordionRoot.test.tsx	<Accordion.Root /> > keyboard activation timing	(name built at run time)	test disclosure_enter_space_and_click_toggle
+Base UI	AccordionRoot.test.tsx	<Accordion.Root /> > BaseUIChangeEventDetails	onOpenChange cancel() prevents opening while uncontrolled	test base_ui_the_app_may_refuse
+Base UI	AccordionRoot.test.tsx	<Accordion.Root /> > BaseUIChangeEventDetails	onValueChange cancel() prevents opening while uncontrolled	test base_ui_the_app_may_refuse
+Base UI	AccordionRoot.test.tsx	<Accordion.Root /> > BaseUIChangeEventDetails	onValueChange cancel() prevents closing while uncontrolled	test base_ui_the_app_may_refuse
+Base UI	AccordionRoot.test.tsx	<Accordion.Root /> > BaseUIChangeEventDetails	onOpenChange cancel() prevents onValueChange while controlled	test base_ui_the_app_may_refuse
+Base UI	AccordionRoot.test.tsx	<Accordion.Root /> > BaseUIChangeEventDetails	onValueChange cancel() prevents opening while controlled	test base_ui_the_app_may_refuse
+Base UI	AccordionRoot.test.tsx	<Accordion.Root /> > BaseUIChangeEventDetails	onValueChange cancel() prevents opening while multiple	test base_ui_the_app_may_refuse
+Base UI	AccordionRoot.test.tsx	<Accordion.Root /> > BaseUIChangeEventDetails	onValueChange cancel() prevents closing while multiple	test base_ui_the_app_may_refuse
+Base UI	AccordionRoot.test.tsx	<Accordion.Root /> > BaseUIChangeEventDetails	keeps an array item value intact while multiple	test base_ui_the_app_may_refuse
+Base UI	AccordionRoot.test.tsx	<Accordion.Root /> > prop: multiple	multiple items can be open when `multiple = true`	test multiple_mode_keeps_others_open
+Base UI	AccordionRoot.test.tsx	<Accordion.Root /> > prop: multiple	when false only one item can be open	test single_mode_opens_one_and_closes_the_other
+Base UI	AccordionRoot.test.tsx	<Accordion.Root /> > prop: onValueChange	default item value	test single_mode_opens_one_and_closes_the_other
+Base UI	AccordionRoot.test.tsx	<Accordion.Root /> > prop: onValueChange	custom item value	test single_mode_opens_one_and_closes_the_other
+Base UI	AccordionRoot.test.tsx	<Accordion.Root /> > prop: onValueChange	`multiple` is false	test single_mode_opens_one_and_closes_the_other
+Base UI	AccordionTrigger.test.tsx	<Accordion.Trigger />	renders the disabled attribute when disabled	test disabled_item_and_disabled_accordion
+Base UI	AccordionTrigger.test.tsx	<Accordion.Trigger />	adds data-disabled when only the trigger is disabled	test disabled_item_and_disabled_accordion
+Base UI	AccordionTrigger.test.tsx	<Accordion.Trigger />	removes a disabled non-native trigger from the tab order	test disabled_item_and_disabled_accordion
+Base UI	AccordionTrigger.test.tsx	<Accordion.Trigger />	keeps a non-native trigger tabbable	test tab_moves_through_headers_and_open_panels_and_arrows_do_nothing
+Base UI	AccordionTrigger.test.tsx	<Accordion.Trigger />	does not render the root value as data-value	n/a DOM or React: parts, refs, slots, classes, attributes, ids, elements, server rendering
+Base UI	AccordionTrigger.test.tsx	<Accordion.Trigger />	renders data-index on every trigger including the first	n/a DOM or React: parts, refs, slots, classes, attributes, ids, elements, server rendering
+Base UI	AccordionTrigger.test.tsx	<Accordion.Trigger />	keeps data-panel-open instead of data-open	n/a DOM or React: parts, refs, slots, classes, attributes, ids, elements, server rendering
+Base UI	AccordionTrigger.test.tsx	<Accordion.Trigger /> > prop: render	labels the panel with the id of the render element	n/a DOM or React: parts, refs, slots, classes, attributes, ids, elements, server rendering
+Base UI	AccordionTrigger.test.tsx	<Accordion.Trigger /> > prop: render	does not reference a missing id when the render element removes it	n/a DOM or React: parts, refs, slots, classes, attributes, ids, elements, server rendering
+Base UI	CollapsiblePanel.test.tsx	<Collapsible.Panel />	warns when hiddenUntilFound overrides keepMounted={false}	n/a DOM or React: parts, refs, slots, classes, attributes, ids, elements, server rendering
+Base UI	CollapsiblePanel.test.tsx	<Collapsible.Panel /> > prop: keepMounted	does not unmount the panel when true	n/a DOM or React: parts, refs, slots, classes, attributes, ids, elements, server rendering
+Base UI	CollapsiblePanel.test.tsx	<Collapsible.Panel /> > prop: keepMounted	hides the panel after external controlled close when true and no animations are applied	test ariakit_closed_by_the_app_the_focus_in_it_goes_to_the_header
+Base UI	CollapsiblePanel.test.tsx	<Collapsible.Panel />	unmounts a panel that mounts after the close has already entered the ending phase	n/a no animation is built in: a closed panel is gone at once
+Base UI	CollapsiblePanel.test.tsx	<Collapsible.Panel /> > CSS transitions	applies data-starting-style while opening	n/a no animation is built in: a closed panel is gone at once
+Base UI	CollapsiblePanel.test.tsx	<Collapsible.Panel /> > CSS transitions	restores a measured height before applying closing transition styles	n/a no animation is built in: a closed panel is gone at once
+Base UI	CollapsiblePanel.test.tsx	<Collapsible.Panel /> > CSS transitions	unmounts a zero-size panel without waiting for unrelated transitions	n/a no animation is built in: a closed panel is gone at once
+Base UI	CollapsiblePanel.test.tsx	<Collapsible.Panel /> > CSS transitions	finishes closing when the render function removes the panel element	n/a no animation is built in: a closed panel is gone at once
+Base UI	CollapsiblePanel.test.tsx	<Collapsible.Panel /> > CSS transitions	preserves inline alignment styles while measuring an opening panel	n/a no animation is built in: a closed panel is gone at once
+Base UI	CollapsiblePanel.test.tsx	<Collapsible.Panel /> > CSS transitions	keeps exit transitions working after a close is interrupted by reopening	n/a no animation is built in: a closed panel is gone at once
+Base UI	CollapsiblePanel.test.tsx	<Collapsible.Panel /> > CSS transitions	keeps the measured size when an open animation finishes during a close commit	n/a no animation is built in: a closed panel is gone at once
+Base UI	CollapsiblePanel.test.tsx	<Collapsible.Panel /> > CSS transitions	does not restart the entrance transition when a close animation finishes after reopening	n/a no animation is built in: a closed panel is gone at once
+Base UI	CollapsiblePanel.test.tsx	<Collapsible.Panel /> > CSS animations	does not run the mount animation when initially open	n/a no animation is built in: a closed panel is gone at once
+Base UI	CollapsiblePanel.test.tsx	<Collapsible.Panel /> > CSS animations	animates on reopen after an initially open panel is removed by the render function	n/a no animation is built in: a closed panel is gone at once
+Base UI	CollapsiblePanel.test.tsx	<Collapsible.Panel /> > CSS animations	still animates on close and reopen after being initially open	n/a no animation is built in: a closed panel is gone at once
+Base UI	CollapsiblePanel.test.tsx	<Collapsible.Panel /> > CSS animations	restores measured dimensions before applying a closing keyframe animation	n/a no animation is built in: a closed panel is gone at once
+Base UI	CollapsiblePanel.test.tsx	<Collapsible.Panel /> > CSS animations	still animates on reopen after being initially open when only open keyframes are defined	n/a no animation is built in: a closed panel is gone at once
+Base UI	CollapsiblePanel.test.tsx	<Collapsible.Panel /> > server-side rendering	suppresses the initial keyframe animation when rendered open	n/a no animation is built in: a closed panel is gone at once
+Base UI	CollapsiblePanel.test.tsx	<Collapsible.Panel /> > server-side rendering	suppresses the initial keyframe animation from inline styles when rendered open	n/a no animation is built in: a closed panel is gone at once
+Base UI	CollapsiblePanel.test.tsx	<Collapsible.Panel /> > React.Activity	does not replay open transitions when revealing an initially open panel	n/a no animation is built in: a closed panel is gone at once
+Base UI	CollapsiblePanel.test.tsx	<Collapsible.Panel /> > React.Activity	does not replay open transitions when revealing a panel opened by the user	n/a no animation is built in: a closed panel is gone at once
+Base UI	CollapsiblePanel.test.tsx	<Collapsible.Panel /> > React.Activity	does not replay open keyframe animations when revealing an initially open panel	n/a no animation is built in: a closed panel is gone at once
+Base UI	CollapsiblePanel.test.tsx	<Collapsible.Panel /> > React.Activity	does not replay open keyframe animations when revealing a panel opened by the user	n/a no animation is built in: a closed panel is gone at once
+Base UI	CollapsiblePanel.test.tsx	<Collapsible.Panel /> > React.Activity	does not replay open keyframe animations from inline styles when revealing a panel opened by the user	n/a no animation is built in: a closed panel is gone at once
+Base UI	CollapsiblePanel.test.tsx	<Collapsible.Panel /> > (name built at run time)	keeps the temporary zero animation duration until the panel closes	n/a no search in the page (`hidden=until-found`)
+Base UI	CollapsiblePanel.test.tsx	<Collapsible.Panel /> > (name built at run time)	restores the transition duration before the first close after a beforematch open	n/a no search in the page (`hidden=until-found`)
+Base UI	CollapsiblePanel.test.tsx	<Collapsible.Panel /> > (name built at run time)	does not suppress a later animated open after a no-motion beforematch open	n/a no search in the page (`hidden=until-found`)
+Base UI	CollapsiblePanel.test.tsx	<Collapsible.Panel /> > (name built at run time)	restores the inline transition duration when an instant open is interrupted	n/a no search in the page (`hidden=until-found`)
+Base UI	CollapsiblePanel.test.tsx	<Collapsible.Panel /> > (name built at run time)	does not keep a hidden transition running after a hiddenUntilFound panel closes	n/a no search in the page (`hidden=until-found`)
+Base UI	CollapsiblePanel.test.tsx	<Collapsible.Panel /> > (name built at run time)	does not open or suppress the next trigger open when beforematch is canceled	n/a no search in the page (`hidden=until-found`)
+Base UI	CollapsiblePanel.test.tsx	<Collapsible.Panel /> > (name built at run time)	expands the panel while beforematch is being dispatched	n/a no search in the page (`hidden=until-found`)
+Base UI	CollapsiblePanel.test.tsx	<Collapsible.Panel /> > (name built at run time)	re-collapses the panel when the open state never arrives	n/a no search in the page (`hidden=until-found`)
+Base UI	CollapsiblePanel.test.tsx	<Collapsible.Panel /> > (name built at run time)	re-collapses a keyframe panel when the open state never arrives	n/a no search in the page (`hidden=until-found`)
+Base UI	CollapsiblePanel.test.tsx	<Collapsible.Panel /> > (name built at run time)	uses `hidden="until-found" to hide panel when true	n/a no search in the page (`hidden=until-found`)
+Base UI	CollapsibleRoot.test.tsx	<Collapsible.Root /> > ARIA attributes	sets ARIA attributes	test disclosure_semantics_closed_and_open
+Base UI	CollapsibleRoot.test.tsx	<Collapsible.Root /> > ARIA attributes	references manual panel id in trigger aria-controls	n/a DOM or React: parts, refs, slots, classes, attributes, ids, elements, server rendering
+Base UI	CollapsibleRoot.test.tsx	<Collapsible.Root /> > ARIA attributes	unregisters and restores the generated panel id when the panel remounts	n/a DOM or React: parts, refs, slots, classes, attributes, ids, elements, server rendering
+Base UI	CollapsibleRoot.test.tsx	<Collapsible.Root /> > collapsible status	disabled status	test disabled_disclosure_is_inert_but_an_open_panel_stays
+Base UI	CollapsibleRoot.test.tsx	<Collapsible.Root /> > collapsible status	does not toggle or call onOpenChange when clicked while disabled	test disabled_disclosure_is_inert_but_an_open_panel_stays
+Base UI	CollapsibleRoot.test.tsx	<Collapsible.Root /> > BaseUIChangeEventDetails	calls onOpenChange with eventDetails	test disclosure_enter_space_and_click_toggle
+Base UI	CollapsibleRoot.test.tsx	<Collapsible.Root /> > BaseUIChangeEventDetails	eventDetails.cancel() prevents opening while uncontrolled	test controlled_disclosure_reports_but_follows_the_app
+Base UI	CollapsibleRoot.test.tsx	<Collapsible.Root /> > BaseUIChangeEventDetails	eventDetails.cancel() prevents closing while uncontrolled	test controlled_disclosure_reports_but_follows_the_app
+Base UI	CollapsibleRoot.test.tsx	<Collapsible.Root /> > open state	controlled trigger presses request open and close state changes	test controlled_disclosure_reports_but_follows_the_app
+Base UI	CollapsibleRoot.test.tsx	<Collapsible.Root /> > open state	does not change controlled open state without an external update	test controlled_disclosure_reports_but_follows_the_app
+Base UI	CollapsibleRoot.test.tsx	<Collapsible.Root /> > open state	controlled mode	test controlled_disclosure_reports_but_follows_the_app
+Base UI	CollapsibleRoot.test.tsx	<Collapsible.Root /> > open state	uncontrolled mode	test disclosure_enter_space_and_click_toggle
+Base UI	CollapsibleRoot.test.tsx	<Collapsible.Root /> > state callbacks	passes state to className and style callbacks	n/a DOM or React: parts, refs, slots, classes, attributes, ids, elements, server rendering
+Base UI	CollapsibleRoot.test.tsx	<Collapsible.Root /> > keyboard interactions	(name built at run time)	test disclosure_enter_space_and_click_toggle
+Base UI	CollapsibleRoot.test.tsx	<Collapsible.Root /> > keyboard interactions	(name built at run time)	test disclosure_enter_space_and_click_toggle
+Base UI	CollapsibleTrigger.test.tsx	<Collapsible.Trigger />	throws when rendered outside a Collapsible.Root	n/a DOM or React: parts, refs, slots, classes, attributes, ids, elements, server rendering
+Base UI	CollapsibleTrigger.test.tsx	<Collapsible.Trigger />	renders the disabled attribute when disabled	test disabled_disclosure_is_inert_but_an_open_panel_stays
+Base UI	CollapsibleTrigger.test.tsx	<Collapsible.Trigger />	stays disabled when the root is disabled and `disabled={false}` is passed	test disabled_disclosure_is_inert_but_an_open_panel_stays
+Base UI	CollapsibleTrigger.test.tsx	<Collapsible.Trigger />	adds data-disabled when only the trigger is disabled	test disabled_disclosure_is_inert_but_an_open_panel_stays
+Base UI	CollapsibleTrigger.test.tsx	<Collapsible.Trigger />	removes a disabled non-native trigger from the tab order	test disabled_disclosure_is_inert_but_an_open_panel_stays
+Base UI	CollapsibleTrigger.test.tsx	<Collapsible.Trigger />	forwards the id prop	n/a DOM or React: parts, refs, slots, classes, attributes, ids, elements, server rendering
+Ariakit	test-browser.ts		page @visual	n/a the look is the app's
+Ariakit	test-browser.ts		default shape on hover @visual	n/a the look is the app's
+Ariakit	test.ts		keeps the open hover surface out of rounded bottom corners	n/a the look is the app's
+Ariakit	test.ts		runs the open hover surface to the square corners of a group member	n/a the look is the app's
+Ariakit	test.ts		keeps a trailing badge beside the label	n/a the look is the app's
+Ariakit	test.ts		shares the open state of a controlled disclosure with an outside button	test ariakit_closed_by_the_app_the_focus_in_it_goes_to_the_header
+Ariakit	test.ts		labels and describes a button that has both	test ariakit_two_of_the_same_name_are_kept_apart_and_described
+Ariakit	test.ts		opens and closes group members independently	test multiple_mode_keeps_others_open
+Ariakit	test.ts	disclosure button store	keeps the ${name.toLowerCase()} button state in sync with its explicit store	n/a DOM or React: parts, refs, slots, classes, attributes, ids, elements, server rendering
+Ariakit	test.ts	disclosure optional content	omits a false label while keeping the description	test ariakit_two_of_the_same_name_are_kept_apart_and_described
+Ariakit	test.ts	disclosure optional content	renders a zero icon before the label and the default indicator	n/a the look is the app's
+Ariakit	test.ts	disclosure optional content	preserves a zero description and omits a false description	n/a the look is the app's
+Ariakit	test.ts	disclosure optional content	omits optional headings without hiding the filters	n/a the look is the app's
+Ariakit	test.ts	disclosure optional content	names a disclosure from its description without a missing label	n/a a name must be given: `Disclosure::new(label)`
+Ariakit	test.ts	disclosure optional content	describes a description-only button that an aria-label names	test ariakit_two_of_the_same_name_are_kept_apart_and_described
+Ariakit	test.ts		keeps a consumer label component and description separate from the slots	n/a the look is the app's
+Ariakit	test.ts		accepts label props with fragment content and adjacent slots	n/a the look is the app's
+Ariakit	test.ts		renders a zero label and omits a false label without wrapping row children	n/a the look is the app's
+Ariakit	test.ts		keeps a bare fragment label separate from its description and badge	n/a the look is the app's
+Ariakit	test.ts		show and hide popup with disclosure button	n/a it is about the popover, hover card or dialog a button opens: their own ledgers
+Ariakit	test.ts		show and hide popup with combobox	n/a it is about the popover, hover card or dialog a button opens: their own ledgers
+Ariakit	test.ts		keep focus on combobox if disclosure button pressed	n/a it is about the popover, hover card or dialog a button opens: their own ledgers
+Ariakit	test.ts		dialog opens when render prop has onClick={undefined}	n/a DOM or React: parts, refs, slots, classes, attributes, ids, elements, server rendering
+Ariakit	test.ts		className does not include falsy values from render prop	n/a DOM or React: parts, refs, slots, classes, attributes, ids, elements, server rendering
+Ariakit	test.ts		reports animating while opening and closing	n/a no animation is built in: a closed panel is gone at once
+Ariakit	test.ts		keeps unmountOnHide content mounted for numeric timeouts	n/a no animation is built in: a closed panel is gone at once
+Ariakit	test.ts		toggles disclosure with click, Enter, and Space	test disclosure_enter_space_and_click_toggle
+Ariakit	test.ts		expands and collapses through the grid transition	n/a no animation is built in: a closed panel is gone at once
+Ariakit	test.ts		makes the content inert only while it collapses	n/a no animation is built in: a closed panel is gone at once
+Ariakit	test.ts		makes the closing content inert at a key press, or a pointer press on it, before it leaves	n/a no animation is built in: a closed panel is gone at once
+Ariakit	test.ts		shows the hovercard after hovering	n/a it is about the popover, hover card or dialog a button opens: their own ledgers
+Ariakit	test.ts		keeps the disclosure hidden after mouse focus	n/a it is about the popover, hover card or dialog a button opens: their own ledgers
+Ariakit	test.ts		shows and focuses the disclosure with the keyboard	n/a it is about the popover, hover card or dialog a button opens: their own ledgers
+Ariakit	test.ts		toggles the hovercard disclosure with ${trigger}	n/a it is about the popover, hover card or dialog a button opens: their own ledgers
+Ariakit	test.ts		Escape restores focus to the anchor	n/a it is about the popover, hover card or dialog a button opens: their own ledgers
+Ariakit	test.ts		hovering after disclosure use does not autofocus the card	n/a it is about the popover, hover card or dialog a button opens: their own ledgers
+Ariakit	test.ts		hides the disclosure when keyboard focus leaves	n/a it is about the popover, hover card or dialog a button opens: their own ledgers
+Ariakit	test.ts		names the Formatting button as the opener of a programmatic open	n/a it is about the popover, hover card or dialog a button opens: their own ledgers
+Ariakit	test.ts		returns focus to the named button when dismissed from inside	n/a it is about the popover, hover card or dialog a button opens: their own ledgers
+Ariakit	test.ts		dismisses with Escape from the field the caret is in	n/a it is about the popover, hover card or dialog a button opens: their own ledgers
+Ariakit	test.ts		keeps a mounted button as the opener when the open names none	n/a it is about the popover, hover card or dialog a button opens: their own ledgers
+Ariakit	test.ts		replaces the fallback after an open that captured nothing	n/a it is about the popover, hover card or dialog a button opens: their own ledgers
+Ariakit	test.ts		replaces the fallback after the popup's own store is replaced	n/a it is about the popover, hover card or dialog a button opens: their own ledgers
+Ariakit	test.ts		falls back to the focused field when no button is mounted	n/a it is about the popover, hover card or dialog a button opens: their own ledgers
+Ariakit	test.ts		(name built at run time)	n/a it is about the popover, hover card or dialog a button opens: their own ledgers
+Ariakit	test.ts		re-renders when the disclosure positioning fallback changes	n/a it is about the popover, hover card or dialog a button opens: their own ledgers

@@ -50,7 +50,7 @@ Tab: into the tab list onto the selected tab (the first enabled one if the selec
 One Tab stop, re-entered on the item focused last. Left/Right (swapped in RTL; Up/Down if vertical): previous/next control, wraps (can be turned off), skips disabled controls. Home/End: first/last. Controls inside keep their own keys: a radio group takes the other axis, text fields keep their arrows.
 
 ### Disclosure / Accordion ✅
-Enter, Space: expand/collapse (on release, once per press). A screen reader's Expand/Collapse too. Accordion: Tab between headers and open panels; no arrow keys (APG removed them, Base UI deprecated them). Single mode: opening one closes the other; non-collapsible: the open header is announced disabled and stays focusable.
+Enter, Space: expand/collapse (on release, once per press). A panel that closes with the focus in it gives it to its header. A screen reader's Expand/Collapse too. Accordion: Tab between headers and open panels; no arrow keys (APG removed them, Base UI deprecated them). Single mode: opening one closes the other; non-collapsible: the open header is announced disabled and stays focusable.
 
 ### Slider ✅
 Right/Up: +step, Left/Down: −step, on any orientation; Left/Right swap in RTL, Up/Down never do. Page Up/Down and Shift+arrow: ± a tenth of the range in whole steps (at least one). Home/End: the thumb's own min/max (a neighbour stops it). Ctrl/Alt/Cmd+arrow: nothing. Held keys repeat. Each thumb is a Tab stop; thumbs never cross. Mouse: of thumbs on one spot, the one that can go the way of the drag moves. AT: Increment, Decrement, SetValue (number or text), Focus.
