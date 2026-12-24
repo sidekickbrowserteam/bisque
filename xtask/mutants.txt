@@ -7655,6 +7655,76 @@ file: crates/bisque-ui/src/hover_card.rs
                     n.push_controlled(c.accesskit_id());
 --- new
 
+### host: the focused control that goes from a popover takes the focus with it
+file: crates/bisque-ui/src/host.rs
+--- old
+restore = h.focus_itself(id);
+--- new
+let _ = id;
+
+### host: a control that is disabled in a popover takes the focus with it
+file: crates/bisque-ui/src/host.rs
+--- old
+v.this_pass.widgets.get(id).is_some_and(|w| w.enabled)
+--- new
+v.this_pass.widgets.get(id).is_some()
+
+### host: a press on text in a popover counts as a control that went
+file: crates/bisque-ui/src/host.rs
+--- old
+layer_of(ctx, id).filter(|_| !usable).map(
+--- new
+layer_of(ctx, id).filter(|_| !usable || id == id).map(
+
+### host: a popover takes back the focus that the app moved
+file: crates/bisque-ui/src/host.rs
+--- old
+restore.is_none() && focused.is_none_or(|f| f == *gone && !widget_exists(ctx, f))
+--- new
+restore.is_none() && *gone != Id::NULL
+
+### host: a popover that had the focus stays a Tab stop
+file: crates/bisque-ui/src/host.rs
+--- old
+r.self_focus = r.content_id.is_some() && r.content_id == restore.or(focused);
+--- new
+let _ = &r;
+
+### host: a Tab right after the loss doesn't know where the focus is
+file: crates/bisque-ui/src/host.rs
+--- old
+let focused = lost.and(restore).or(focused);
+--- new
+
+
+### host: an empty popover sends Tab to the top of the page
+file: crates/bisque-ui/src/host.rs
+--- old
+let leaving = order.is_empty() || if backwards
+--- new
+let leaving = if backwards
+
+### host: a dialog opened from what went from a popover leaves the focus to nobody
+file: crates/bisque-ui/src/host.rs
+--- old
+if let Some((id, _)) = self.recs.iter().find(|(id, r)| Some(r.layer) == layer && self.stack.contains(**id)) {
+--- new
+if let Some((id, _)) = self.recs.iter().find(|_| false) {
+
+### host: a control that goes just as it gets the focus takes it with it
+file: crates/bisque-ui/src/host.rs
+--- old
+ctx.memory(|m| m.focused()).or(had)?
+--- new
+had?
+
+### overlay: arrow keys and Escape move the focus out of a popover that has it
+file: crates/bisque-ui/src/overlay.rs
+--- old
+crate::press::hold_focus(&ui.response());
+--- new
+
+
 ## group: dialog-cases
 ## tests: -p bisque-ui --test dialog_cases --test popover_cases --test dialog
 
@@ -8870,6 +8940,13 @@ file: crates/bisque-ui/src/tag_group.rs
 --- new
 !std::mem::take(&mut mem.anew);
 
+### tags: one with less in it, but as wide, keeps its height
+file: crates/bisque-ui/src/tag_group.rs
+--- old
+(other || known.is_some_and(
+--- new
+(known.is_some_and(
+
 ## group: autocomplete-cases
 ## about: Autocomplete: the reference tests (0068)
 ## tests: -p bisque-ui --test autocomplete_cases
@@ -9165,6 +9242,19 @@ file: crates/bisque-ui/src/tag_group.rs
 crate::host::inherit_focus(&ctx, mem.buttons.iter().copied().filter(|b| !pass.buttons.contains(b)), id);
 --- new
 
+### checkbox: one that goes from its group loses the focus
+file: crates/bisque-ui/src/checkbox.rs
+--- old
+crate::rove::follow(&ctx, id, group.boxes);
+--- new
+let _ = &group.boxes;
+
+### checkbox: in a toolbar the group decides who has the focus next
+file: crates/bisque-ui/src/checkbox.rs
+--- old
+if !crate::rove::inside(&ctx) {
+--- new
+if true {
 
 ## group: targets
 ## about: Every target in the gallery is large enough to press (0085)

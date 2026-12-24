@@ -51,6 +51,13 @@ pub(crate) struct Rec {
     pub restore_layer: Option<LayerId>,
 }
 
+impl Rec {
+    /// A popover or hover card that doesn't hold the focus.
+    fn takes_loss(&self) -> bool {
+        !self.contain && self.scope.as_ref().is_some_and(|s| s.config().auto_focus || self.tab_into)
+    }
+}
+
 #[derive(Default)]
 pub(crate) struct Host {
     /// Counts passes (the input hook runs once per pass).
@@ -64,6 +71,10 @@ pub(crate) struct Host {
     pub announcer: Announcer,
     /// Focus given back by a closing overlay, re-applied next frame if it got lost.
     pub pending_focus: Option<Id>,
+    /// What had the focus at the end of the last pass.
+    pub had_focus: Option<Id>,
+    /// The focused control of this open popover went or was disabled: the popover takes the focus.
+    pub lost: Option<(Id, Id)>,
     /// The live regions have been in the tree for at least one frame.
     pub regions_ready: bool,
     /// Overlays that closed recently: their layer, and where their focus went back to (with that
@@ -108,7 +119,8 @@ impl Host {
 
     /// Where focus should go for `target` (from `layer`): `target` if it still exists, else
     /// where the overlay that held it gave focus back to, and so on.
-    pub fn resolve_restore(&self, ctx: &Context, mut target: Option<Id>, mut layer: Option<LayerId>) -> Option<Id> {
+    /// An open popover that held it takes the focus itself.
+    pub fn resolve_restore(&mut self, ctx: &Context, mut target: Option<Id>, mut layer: Option<LayerId>) -> Option<Id> {
         for _ in 0..8 {
             let t = target?;
             if widget_exists(ctx, t) {
@@ -123,11 +135,25 @@ impl Host {
                 }
                 gone = *heir;
             }
+            if let Some((id, _)) = self.recs.iter().find(|(id, r)| Some(r.layer) == layer && self.stack.contains(**id)) {
+                let id = *id;
+                return self.focus_itself(id);
+            }
             let (_, next, next_layer) = self.closed.iter().rev().find(|(l, _, _)| Some(*l) == layer)?;
             target = *next;
             layer = *next_layer;
         }
         None
+    }
+
+    /// The focused control in the open popover `id` is gone: the popover takes the focus, to go on from
+    /// there (Base UI `restoreFocus="popup"`). Not a modal one, which sees to its focus, nor a menu or a
+    /// list, whose items do.
+    fn focus_itself(&mut self, id: Id) -> Option<Id> {
+        let open = self.stack.contains(id);
+        let rec = self.recs.get_mut(&id).filter(|r| open && r.takes_loss())?;
+        rec.self_focus = rec.content_id.is_some();
+        rec.content_id
     }
 
     /// The top-most overlay containing `pos` (its content, or for a non-modal overlay its
@@ -268,6 +294,15 @@ pub(crate) fn widget_exists(ctx: &Context, id: Id) -> bool {
     ctx.viewport(|v| v.prev_pass.widgets.contains(id))
 }
 
+/// The control that lost the focus in this pass, by going or by being disabled, and its layer. (A press on
+/// text also leaves the focus nowhere, and there it stays.)
+fn went(ctx: &Context, had: Option<Id>) -> Option<(Id, LayerId)> {
+    // (One that was given the focus just now, but was not drawn any more.)
+    let id = ctx.memory(|m| m.focused()).or(had)?;
+    let usable = ctx.viewport(|v| v.this_pass.widgets.get(id).is_some_and(|w| w.enabled));
+    layer_of(ctx, id).filter(|_| !usable).map(|layer| (id, layer))
+}
+
 /// `id` had the focus when this pass began, and it goes nowhere: `id` isn't drawn any more, or is
 /// disabled. Only once, as it has to have been there in the pass before.
 fn lost(ctx: &Context, id: Id) -> bool {
@@ -334,6 +369,17 @@ impl egui::Plugin for BisquePlugin {
             }
             h.recs.remove(&id);
         }
+
+        let lost = h.lost.take().filter(|(_, gone)| restore.is_none() && focused.is_none_or(|f| f == *gone && !widget_exists(ctx, f)));
+        if let Some((id, _)) = lost {
+            restore = h.focus_itself(id);
+        }
+        // It is something to focus only as long as it has the focus.
+        for r in h.recs.values_mut().filter(|r| r.self_focus && !r.contain) {
+            r.self_focus = r.content_id.is_some() && r.content_id == restore.or(focused);
+        }
+        // From here on, as if it had been there all the time.
+        let focused = lost.and(restore).or(focused);
 
         // The visit to the toasts ends when the focus is elsewhere.
         h.visit = h.visit.filter(|(l, _)| focused.is_some_and(|f| layer_of(ctx, f) == Some(*l)));
@@ -438,7 +484,8 @@ impl egui::Plugin for BisquePlugin {
                 h.recs.iter().filter(|(_, r)| !stop && Some(r.layer) == in_layer && !r.contain && r.scope.is_some()).map(|(id, r)| (*id, r.clone())).next();
             if let Some((id, rec)) = owner {
                 let order = focusables(ctx, rec.layer);
-                let leaving = if backwards { order.first() == Some(&f) } else { order.last() == Some(&f) };
+                // (None: the last of them just went, and the popover has the focus.)
+                let leaving = order.is_empty() || if backwards { order.first() == Some(&f) } else { order.last() == Some(&f) };
                 let target = rec.scope.as_ref().and_then(|s| s.restore_to().copied()).filter(|t| widget_exists(ctx, *t));
                 if let Some(target) = target.filter(|_| leaving) {
                     restore = Some(target);
@@ -479,6 +526,14 @@ impl egui::Plugin for BisquePlugin {
                 // The dialog takes the focus back in the next pass, also without input.
                 ctx.request_repaint();
             }
+            if let Some((gone, layer)) = went(&ctx, h.had_focus) {
+                let open = h.recs.iter().find(|(id, r)| r.layer == layer && r.takes_loss() && h.stack.contains(**id)).map(|(id, _)| *id);
+                h.lost = open.map(|id| (id, gone)).or(h.lost);
+            }
+            if h.lost.is_some() {
+                ctx.request_repaint();
+            }
+            h.had_focus = ctx.memory(|m| m.focused());
             if h.regions_ready {
                 (h.announcer.text(Politeness::Polite), h.announcer.text(Politeness::Assertive), h.announcer.next_deadline())
             } else {

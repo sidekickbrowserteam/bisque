@@ -4,7 +4,7 @@
 
 use bisque_test::User;
 use bisque_ui::wireframe::Wireframe;
-use bisque_ui::{Button, Combobox, Dialog, MenuButton, ScrollArea, Tooltip};
+use bisque_ui::{Button, Combobox, Dialog, HoverCard, MenuButton, ScrollArea, Tooltip};
 use egui::accesskit::Role;
 use egui::{pos2, vec2, Key, PointerButton, Pos2};
 use egui_kittest::kittest::{NodeT, Queryable};
@@ -437,4 +437,305 @@ fn it_stays_at_its_trigger_when_it_turns_modal() {
     u.state_mut().modal = true;
     u.settle();
     assert_eq!(u.get_by_role(Role::Dialog).rect(), at);
+}
+
+/// A popover, a dialog that isn't modal or a hover card, with what goes from it.
+#[derive(Clone, Default)]
+struct Loss {
+    kind: &'static str,
+    open: bool,
+    gone: Vec<&'static str>,
+    off: Vec<&'static str>,
+    /// "Two" goes when it is pressed.
+    press: bool,
+    /// The popover closes one frame after "Two" went.
+    closes: bool,
+    /// The app moves the focus to "After" when "Two" goes.
+    moves: bool,
+    /// Another popover is open from "Two", or a dialog that stays without it ("closing": the app closes it).
+    inner: Option<&'static str>,
+    inner_gone: bool,
+}
+
+fn loss_scene(ui: &mut egui::Ui, s: &mut Loss) {
+    let look = |ui: &mut egui::Ui, text: &str| drop(ui.label(text));
+    Button::new("Before").show(ui, |ui, _| look(ui, "Before"));
+    let trigger = Button::new("Trigger").show(ui, |ui, _| look(ui, "Trigger")).response;
+    let after = Button::new("After").show(ui, |ui, _| look(ui, "After")).response;
+    ui.label("Plain");
+    let ctx = ui.ctx().clone();
+    let mut s2 = s.clone();
+    let mut inner = s.inner.is_some_and(|i| i != "closing");
+    let mut content = |ui: &mut egui::Ui| {
+        ui.set_min_size(egui::vec2(160.0, 100.0));
+        ui.label("Text");
+        let mut two = None;
+        for name in ["One", "Two", "Three"] {
+            if s2.gone.contains(&name) {
+                continue;
+            }
+            let out = Button::new(name).disabled(s2.off.contains(&name)).show(ui, |ui, _| look(ui, name));
+            if name == "Two" {
+                if out.pressed.is_some() && s2.press {
+                    s2.gone.push("Two");
+                }
+                two = Some(out.response);
+            }
+        }
+        let leaf = |ui: &mut egui::Ui| {
+            if !s.inner_gone {
+                Button::new("Leaf").show(ui, |ui, _| look(ui, "Leaf"));
+            }
+        };
+        match (s.inner, &two) {
+            (Some("popover"), Some(two)) => drop(Dialog::popover("q", &mut inner).label("Q").trigger(two).show(&ctx, |ui, _| leaf(ui))),
+            (Some("dialog" | "closing"), _) => drop(Dialog::new("q", &mut inner).label("Q").show(&ctx, |ui, _| leaf(ui))),
+            _ => {}
+        }
+    };
+    let mut open = s.open;
+    match s.kind {
+        "card" => drop(HoverCard::new("P").show(&ctx, &trigger, |ui, _| content(ui))),
+        "modeless" => drop(Dialog::new("p", &mut open).modal(false).label("P").trigger(&trigger).show(&ctx, |ui, _| content(ui))),
+        _ => drop(Dialog::popover("p", &mut open).label("P").trigger(&trigger).show(&ctx, |ui, _| content(ui))),
+    }
+    if s.moves && s.gone.contains(&"Two") {
+        s2.moves = false;
+        after.request_focus();
+    }
+    s2.open = open;
+    s2.inner = s.inner.filter(|_| inner);
+    if s.gone.contains(&"Two") {
+        s2.open &= !std::mem::take(&mut s2.closes);
+    }
+    *s = s2;
+}
+
+/// Open, with the focus on "Two".
+fn loss(kind: &'static str) -> User<'static, Loss> {
+    let h = Harness::builder().with_size(egui::vec2(600.0, 400.0)).with_step_dt(0.05).build_ui_state(loss_scene, Loss { kind, ..Loss::default() });
+    bisque_ui::install(&h.ctx);
+    let mut u = User::new(h);
+    u.tab_to("Trigger");
+    u.state_mut().open = true;
+    u.frames(20);
+    u.settle();
+    u.tab_to("Two");
+    assert!(loss_open(&u), "{kind}");
+    u
+}
+
+fn loss_open(u: &User<'static, Loss>) -> bool {
+    u.query_all_by_label("Text").next().is_some()
+}
+
+fn quiet<T>(u: &mut User<'static, T>) -> bool {
+    u.frames(10);
+    !u.output().viewport_output[&egui::ViewportId::ROOT].repaint_delay.is_zero()
+}
+
+const LOSSES: [&str; 3] = ["popover", "modeless", "card"];
+
+/// Base UI `restoreFocus="popup"`; Escape and Tab go on from there.
+#[test]
+fn base_ui_the_focused_control_goes_and_the_popover_has_the_focus_without_input() {
+    type Change = fn(&mut Loss);
+    let changes: [(&str, Change); 3] =
+        [("gone", |s| s.gone = vec!["Two"]), ("disabled", |s| s.off = vec!["Two"]), ("all gone", |s| s.gone = vec!["One", "Two", "Three"])];
+    for kind in LOSSES {
+        for (case, change) in changes {
+            let lose = || {
+                let mut u = loss(kind);
+                change(u.state_mut());
+                // Only the frames that are asked for.
+                u.settle();
+                assert_eq!((u.focused().as_deref(), loss_open(&u)), (Some("P"), true), "{kind}, {case}");
+                u
+            };
+            let mut u = lose();
+            assert!(quiet(&mut u), "{kind}, {case}: asks for frames for ever");
+            for key in [Key::ArrowUp, Key::ArrowDown, Key::ArrowLeft, Key::ArrowRight, Key::Enter, Key::Space] {
+                u.key(key);
+            }
+            assert_eq!((u.focused().as_deref(), loss_open(&u)), (Some("P"), true), "{kind}, {case}");
+            u.key(Key::Escape);
+            assert_eq!((u.focused().as_deref(), loss_open(&u)), (Some("Trigger"), false), "{kind}, {case}");
+
+            // Not trapped: through it, and out of it.
+            let mut u = lose();
+            for name in ["One", "Three"].into_iter().filter(|_| case != "all gone") {
+                u.tab();
+                assert_eq!(u.focused().as_deref(), Some(name), "{kind}, {case}");
+            }
+            u.tab();
+            assert_eq!(u.focused().as_deref(), Some("After"), "{kind}, {case}");
+
+            // It is no Tab stop once the focus has left it.
+            if case != "all gone" {
+                let mut u = lose();
+                u.tab();
+                u.shift_tab();
+                let before = if kind == "card" { "Trigger" } else { "Before" };
+                assert_eq!(u.focused().as_deref(), Some(before), "{kind}, {case}");
+            }
+        }
+    }
+}
+
+/// The Tab that comes with the loss goes on from the popover too, not from the top of the page.
+#[test]
+fn a_tab_right_after_the_focused_control_went_goes_on_from_the_popover() {
+    for kind in LOSSES {
+        let mut u = loss(kind);
+        u.state_mut().gone = vec!["Two"];
+        u.harness().step();
+        u.tab();
+        assert_eq!(u.focused().as_deref(), Some("One"), "{kind}");
+        // Nothing is left in it.
+        let mut u = loss(kind);
+        u.state_mut().gone = vec!["One", "Two", "Three"];
+        u.harness().step();
+        u.tab();
+        assert_eq!(u.focused().as_deref(), Some("After"), "{kind}");
+    }
+}
+
+/// Base UI "moves focus to the popup when a focused child is removed on pointerdown".
+#[test]
+fn base_ui_a_control_that_goes_when_it_is_pressed_leaves_the_popover_open_with_the_focus() {
+    for kind in LOSSES {
+        for by_key in [true, false] {
+            let mut u = loss(kind);
+            u.state_mut().press = true;
+            if by_key {
+                u.key(Key::Enter);
+            } else {
+                u.click("Two");
+            }
+            u.settle();
+            assert!(u.state().gone.contains(&"Two"));
+            assert_eq!((u.focused().as_deref(), loss_open(&u)), (Some("P"), true), "{kind}, by key {by_key}");
+        }
+    }
+}
+
+#[test]
+fn focus_that_was_moved_or_given_up_is_not_taken_back() {
+    for kind in LOSSES {
+        let mut u = loss(kind);
+        (u.state_mut().gone, u.state_mut().moves) = (vec!["Two"], true);
+        u.settle();
+        assert_eq!(u.focused().as_deref(), Some("After"), "{kind}: the app moved it");
+        // Between two frames.
+        let mut u = loss(kind);
+        u.state_mut().gone = vec!["Two"];
+        u.harness().step();
+        u.at("After", egui::accesskit::Action::Focus);
+        u.settle();
+        assert_eq!(u.focused().as_deref(), Some("After"), "{kind}: a screen reader moved it");
+        let after = u.harness().ctx.memory(|m| m.focused()).unwrap();
+        let mut u = loss(kind);
+        u.state_mut().gone = vec!["Two"];
+        u.harness().step();
+        u.harness().ctx.memory_mut(|m| m.request_focus(after));
+        u.settle();
+        assert_eq!(u.focused().as_deref(), Some("After"), "{kind}: the app moved it a little later");
+        // The control isn't the focused one.
+        let mut u = loss(kind);
+        u.state_mut().gone = vec!["One"];
+        u.settle();
+        assert_eq!(u.focused().as_deref(), Some("Two"), "{kind}");
+        if kind == "card" {
+            continue;
+        }
+        // Nothing went: a press on text leaves the focus nowhere, as ever.
+        let p = u.query_all_by_label("Text").next().unwrap().rect().center();
+        u.click_at(p);
+        u.settle();
+        assert_eq!((u.focused(), loss_open(&u)), (None, true), "{kind}");
+    }
+    // The focus is on the page: a card open under the pointer takes nothing.
+    let mut u = loss("card");
+    let trigger = u.rect("Trigger").center();
+    u.harness().event(egui::Event::PointerMoved(trigger));
+    u.frames(20);
+    u.at("After", egui::accesskit::Action::Focus);
+    u.frames(5);
+    assert!(loss_open(&u));
+    u.state_mut().gone = vec!["Two"];
+    u.settle();
+    assert_eq!((u.focused().as_deref(), loss_open(&u)), (Some("After"), true));
+}
+
+#[test]
+fn a_popover_that_closes_as_its_control_goes_gives_the_focus_to_its_trigger() {
+    for kind in ["popover", "modeless"] {
+        for frame in 0..2 {
+            let mut u = loss(kind);
+            u.state_mut().gone = vec!["Two"];
+            if frame == 0 {
+                u.state_mut().open = false;
+            } else {
+                u.state_mut().closes = true;
+            }
+            u.settle();
+            assert_eq!((u.focused().as_deref(), loss_open(&u)), (Some("Trigger"), false), "{kind}, {frame}");
+            assert!(quiet(&mut u), "{kind}");
+        }
+    }
+}
+
+/// The innermost one takes it; when that closes and its trigger is gone, the one around it does.
+#[test]
+fn of_popovers_in_popovers_the_one_that_lost_the_control_has_the_focus() {
+    for kind in ["popover", "modeless"] {
+        let open = |inner| {
+            let mut u = loss(kind);
+            u.state_mut().inner = Some(inner);
+            u.settle();
+            assert_eq!(u.focused().as_deref(), Some("Leaf"), "{kind}, {inner}");
+            u
+        };
+        let mut u = open("popover");
+        u.state_mut().inner_gone = true;
+        u.settle();
+        assert_eq!((u.focused().as_deref(), loss_open(&u)), (Some("Q"), true), "{kind}");
+        u.key(Key::Escape);
+        assert_eq!((u.focused().as_deref(), loss_open(&u)), (Some("Two"), true), "{kind}");
+
+        // The inner one goes with its trigger.
+        let mut u = open("popover");
+        u.state_mut().gone = vec!["Two"];
+        u.settle();
+        assert_eq!((u.focused().as_deref(), loss_open(&u)), (Some("P"), true), "{kind}");
+        assert!(quiet(&mut u), "{kind}");
+
+        // It stays, and closes later, or in the frame that the control goes. Also when the popover was
+        // open before.
+        for (late, again, shown) in [(true, false, true), (false, false, true), (false, false, false), (true, true, true)] {
+            let case = format!("{kind}, late {late}, again {again}, shown {shown}");
+            let mut u = open("dialog");
+            if again {
+                u.key(Key::Escape);
+                u.key(Key::Escape);
+                assert!(!loss_open(&u), "{case}");
+                u.state_mut().open = true;
+                u.settle();
+                u.tab_to("Two");
+                u.state_mut().inner = Some("dialog");
+                u.settle();
+            }
+            u.state_mut().gone = vec!["Two"];
+            if late {
+                u.settle();
+                assert_eq!(u.focused().as_deref(), Some("Leaf"), "{case}");
+            }
+            u.state_mut().inner = shown.then_some("closing");
+            u.settle();
+            assert_eq!((u.focused().as_deref(), loss_open(&u)), (Some("P"), true), "{case}");
+            assert!(quiet(&mut u), "{case}");
+            u.key(Key::Escape);
+            assert_eq!((u.focused().as_deref(), loss_open(&u)), (Some("Trigger"), false), "{case}");
+        }
+    }
 }

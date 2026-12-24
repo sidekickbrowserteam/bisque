@@ -35,7 +35,7 @@ One Tab stop: the pressed one, else the last focused (with several on: the last 
 Enter only (not Space). Ctrl+Enter (Cmd on a Mac), Ctrl+click, middle click: asks the app for it in the background. A disabled link is not focusable.
 
 ### Checkbox ✅
-Space: toggle (mixed → checked). Enter: does nothing (left for form submission). Read-only: focusable, never changes. "Select all" goes round: all, none, the mix before; disabled ones stay as they are.
+Space: toggle (mixed → checked). Enter: does nothing (left for form submission). Read-only: focusable, never changes. "Select all" goes round: all, none, the mix before; disabled ones stay as they are. In a group, one that goes or is disabled, also while a popover or dialog opened from it has the focus, leaves it to the next one, or the one before.
 
 ### Switch ✅
 Space and Enter: toggle on/off (APG, Radix, Base UI; React Aria leaves Enter to forms). Read-only: focusable, never changes.
@@ -65,10 +65,10 @@ No keys: not focusable (APG meter; ARIA progressbar). Read by a screen reader in
 Tab/Shift+Tab: cycle **inside** the dialog (trap). Escape: close (alert dialogs too, as in APG, Radix, Base UI and Ariakit; a press outside closes a dialog but not an alert dialog, and a right click outside closes neither). On open, focus goes to the first focusable part (Radix, Base UI), the cancel part of an alert dialog (APG, Radix, Ariakit), or the dialog itself when nothing inside can take focus; so too when the focused part goes or is disabled. On close, focus returns where it came from, or to the trigger when nothing was focused (a screen reader's click). The trigger: `haspopup=dialog`, expanded, `controls` while open. Page Up/Page Down: scroll it when it is higher than the window and nothing inside used the key (popovers too).
 
 ### Popover ✅
-Enter/Space on the trigger: toggle (a press on the trigger while open closes it). Focus moves to its first part. Escape: close, focus returns to the trigger. Tab: moves through its content; Tab past the end closes a non-modal popover and focus goes to what follows the trigger. A press outside closes it. Modal popovers trap Tab like a dialog.
+Enter/Space on the trigger: toggle (a press on the trigger while open closes it). Focus moves to its first part. Escape: close, focus returns to the trigger. Tab: moves through its content; Tab past the end closes a non-modal popover and focus goes to what follows the trigger. A press outside closes it. If the control with the focus goes or is disabled, the popover itself has the focus: Tab goes on to its first part (out of it if there is none), Shift+Tab to what is before the trigger, Escape closes it. Modal popovers trap Tab like a dialog.
 
 ### Hover card ✅
-Opens after 600 ms of hover, or of keyboard focus on its trigger; the focus stays. Tab goes into it, from its last part to what follows the trigger; Shift+Tab from its first part back to the trigger. Escape closes it (the focus moves only if it was inside), and it stays closed until pointer and focus have left. Enter on the trigger does what the trigger does. Touch never opens it, so nothing may be reachable only there.
+Opens after 600 ms of hover, or of keyboard focus on its trigger; the focus stays. Tab goes into it, from its last part to what follows the trigger; Shift+Tab from its first part back to the trigger. If the control with the focus in it goes, the card has the focus and stays open. Escape closes it (the focus moves only if it was inside), and it stays closed until pointer and focus have left. Enter on the trigger does what the trigger does. Touch never opens it, so nothing may be reachable only there.
 
 ### Tooltip ✅
 Shown at once when keyboard focus arrives on its trigger (not on focus from a click), and after 600 ms of hover (at once within 400 ms of another tooltip). Escape: hide it without moving focus; the Escape goes no further (a dialog around it stays open). Activating the trigger (click, Enter, Space) hides it. Hidden by Escape or a press, it stays hidden until the pointer and focus leave. Hoverable: the pointer can cross to it (WCAG 1.4.13). Touch never shows it. One at a time; of nested triggers the innermost shows its own. A key pressed after a click doesn't show it. A disabled trigger shows it only if asked to (`on_disabled`), and then has the text as its description at all times. Never focusable.

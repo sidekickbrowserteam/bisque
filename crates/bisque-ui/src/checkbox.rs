@@ -59,6 +59,8 @@ struct Around {
     /// The "all" checkboxes in it, and the others.
     all: Vec<Id>,
     each: Vec<Id>,
+    /// All of them, in order.
+    boxes: Vec<crate::rove::Entry>,
 }
 
 fn around() -> Id {
@@ -239,6 +241,7 @@ fn show<R>(
     ctx.data_mut(|d| {
         if let Some(g) = d.get_temp_mut_or_default::<Vec<Around>>(around()).last_mut() {
             if all { &mut g.all } else { &mut g.each }.push(response.id);
+            g.boxes.push(crate::rove::Entry { focus: response.id, ids: vec![response.id], disabled: !enabled });
         }
     });
     CheckboxOutput { response, toggled, inner: shown.inner }
@@ -319,6 +322,10 @@ impl CheckboxGroup {
             });
             let r = content(ui);
             let group = ctx.data_mut(|d| d.get_temp_mut_or_default::<Vec<Around>>(around()).pop()).unwrap_or_default();
+            // One that goes leaves the focus to the next one, or the one before. (In a toolbar they are its items.)
+            if !crate::rove::inside(&ctx) {
+                crate::rove::follow(&ctx, id, group.boxes);
+            }
             for all in group.all {
                 crate::a11y(&ctx, all, |n| n.set_controls(group.each.iter().map(|i| i.accesskit_id()).collect::<Vec<_>>()));
             }

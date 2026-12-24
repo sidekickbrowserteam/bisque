@@ -574,6 +574,10 @@ impl<'a> Overlay<'a> {
                 ui.scope_builder(builder, |ui| {
                     content_id = Some(ui.unique_id());
                     visible = ui.is_visible();
+                    if self_focus {
+                        // Arrow keys don't take the focus out of it (egui moves it by them).
+                        crate::press::hold_focus(&ui.response());
+                    }
                     let inner = content(ui, &state);
                     // Bounds too: screen readers highlight and hit-test the dialog by them.
                     let mut node = A11y::new(ui.unique_id());
