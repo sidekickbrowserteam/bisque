@@ -4,9 +4,9 @@
 use std::fmt::Write as _;
 
 /// Every check, in the order they run (rows in spec/test-matrix.md). One that is missing from a finished report couldn't be made.
-pub const CHECKS: [&str; 35] = [
+pub const CHECKS: [&str; 37] = [
     "P0", "P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8", "P9", "P10", "P11", "P12", "P13", "P14", "P15", "P16", "P17", "P18", "P19", "P20", "P21", "P22",
-    "P23", "P24", "P25", "P26", "P27", "P28", "P29", "P30", "P31", "P32", "P33", "P34",
+    "P23", "P24", "P25", "P26", "P27", "P28", "P29", "P30", "P31", "P32", "P33", "P34", "P35", "P36",
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -32,7 +32,7 @@ impl Verdict {
 #[derive(Clone)]
 pub struct Row {
     pub id: &'static str,
-    pub what: &'static str,
+    pub what: String,
     pub verdict: Verdict,
     pub detail: String,
 }
@@ -53,9 +53,13 @@ pub enum End {
 
 #[derive(Clone, Default)]
 pub struct Report {
+    /// The accessibility API the probe asked.
+    pub api: &'static str,
     /// The machine: what draws the window, the session, whether the window came to the front.
     pub about: Vec<String>,
     pub rows: Vec<Row>,
+    /// What the API doesn't show of the components, as seen in this run, and the checks that had to leave it out.
+    pub gaps: Vec<(&'static str, Vec<&'static str>)>,
     pub end: End,
 }
 
@@ -75,6 +79,16 @@ pub fn judge(found: Result<String, String>, unseen: &[String], lost: bool) -> (V
 }
 
 impl Report {
+    /// Check `id` saw that the API doesn't show `what`.
+    #[cfg_attr(windows, allow(dead_code, reason = "UI Automation shows all that is asked"))]
+    pub fn gap(&mut self, id: &'static str, what: &'static str) {
+        match self.gaps.iter_mut().find(|g| g.0 == what) {
+            Some((_, ids)) if ids.contains(&id) => {}
+            Some((_, ids)) => ids.push(id),
+            None => self.gaps.push((what, vec![id])),
+        }
+    }
+
     fn count(&self, verdict: Verdict) -> usize {
         self.rows.iter().filter(|r| r.verdict == verdict).count()
     }
@@ -127,7 +141,7 @@ impl Report {
         if let Some(ending) = self.ending() {
             let _ = writeln!(s, "{ending}");
         }
-        let _ = writeln!(s, "bisque-probe (UI Automation): {}", self.headline());
+        let _ = writeln!(s, "bisque-probe ({}): {}", self.api, self.headline());
         for line in &self.about {
             let _ = writeln!(s, "  {line}");
         }
@@ -138,12 +152,18 @@ impl Report {
         if !self.missing().is_empty() {
             let _ = writeln!(s, "{:<11} {}: the run didn't get there", Verdict::Unchecked.word(), self.missing().join(", "));
         }
+        if !self.gaps.is_empty() {
+            let _ = writeln!(s, "\nNot shown by {}, so not checked:", self.api);
+            for (what, ids) in &self.gaps {
+                let _ = writeln!(s, "  {what} ({})", ids.join(", "));
+            }
+        }
         s
     }
 
     /// The summary of a workflow run, in Markdown: what needs a look in a table, the rest in a line.
     pub fn summary(&self) -> String {
-        let mut s = format!("### bisque-probe: {}\n\n", self.headline());
+        let mut s = format!("### bisque-probe ({}): {}\n\n", self.api, self.headline());
         if let Some(ending) = self.ending() {
             let _ = writeln!(s, "**{}**\n", cell(&ending));
         }
@@ -151,7 +171,7 @@ impl Report {
         if !open.is_empty() {
             s.push_str("| | Check | What was seen |\n|---|---|---|\n");
             for r in open {
-                let _ = writeln!(s, "| {} | {} {} | {} |", r.verdict.word(), r.id, cell(r.what), cell(&r.detail));
+                let _ = writeln!(s, "| {} | {} {} | {} |", r.verdict.word(), r.id, cell(&r.what), cell(&r.detail));
             }
             s.push('\n');
         }
@@ -163,6 +183,12 @@ impl Report {
         }
         for line in &self.about {
             let _ = writeln!(s, "- {}", cell(line));
+        }
+        if !self.gaps.is_empty() {
+            let _ = writeln!(s, "\nNot shown by {}, so not checked:\n", self.api);
+            for (what, ids) in &self.gaps {
+                let _ = writeln!(s, "- {} ({})", cell(what), ids.join(", "));
+            }
         }
         s
     }
@@ -178,11 +204,11 @@ mod tests {
     use super::*;
 
     fn row(id: &'static str, verdict: Verdict) -> Row {
-        Row { id, what: "a thing", verdict, detail: "seen".into() }
+        Row { id, what: "a thing".into(), verdict, detail: "seen".into() }
     }
 
     fn all_passed() -> Report {
-        Report { about: vec![], rows: CHECKS.map(|id| row(id, Verdict::Passed)).to_vec(), end: End::Finished }
+        Report { api: "an API", rows: CHECKS.map(|id| row(id, Verdict::Passed)).to_vec(), end: End::Finished, ..Report::default() }
     }
 
     #[test]
@@ -232,19 +258,19 @@ mod tests {
     fn the_report_names_what_failed_and_what_was_not_checked() {
         let mut r = all_passed();
         r.about.push("drawn by a test".into());
-        assert!(r.text().starts_with("bisque-probe (UI Automation): 35 of 35 checks passed\n  drawn by a test\n"), "{}", r.text());
+        assert!(r.text().starts_with("bisque-probe (an API): 37 of 37 checks passed\n  drawn by a test\n"), "{}", r.text());
         r.rows[3].verdict = Verdict::Failed;
         r.rows[5].verdict = Verdict::Unchecked;
-        r.rows.truncate(33);
+        r.rows.truncate(35);
         r.end = End::TimeUp(240);
         let text = r.text();
         assert!(text.starts_with("UNFINISHED: stopped after 240 s"), "{text}");
         for line in [
-            "31 of 35 checks passed, 1 failed, 3 couldn't be made\n",
+            "33 of 37 checks passed, 1 failed, 3 couldn't be made\n",
             "\nFAIL        P3   a thing\n",
             "\nNOT CHECKED P5   a thing\n",
             "\nPASS        P6   a thing\n",
-            "\nNOT CHECKED P33, P34: the run didn't get there\n",
+            "\nNOT CHECKED P35, P36: the run didn't get there\n",
         ] {
             assert!(text.contains(line), "{line:?} in:\n{text}");
         }
@@ -255,11 +281,23 @@ mod tests {
         let mut r = all_passed();
         assert!(!r.summary().contains("| |"), "nothing to look at, no table:\n{}", r.summary());
         assert!(r.summary().contains("\nPassed: P0, P1, P2, "), "{}", r.summary());
-        r.rows[3] = Row { id: "P3", what: "a | b", verdict: Verdict::Failed, detail: "<b>\n| x".into() };
+        r.rows[3] = Row { id: "P3", what: "a | b".into(), verdict: Verdict::Failed, detail: "<b>\n| x".into() };
         r.rows[4].verdict = Verdict::Unchecked;
         let summary = r.summary();
-        assert!(summary.starts_with("### bisque-probe: 33 of 35 checks passed, 1 failed, 1 couldn't be made\n\n| | Check |"), "{summary}");
+        assert!(summary.starts_with("### bisque-probe (an API): 35 of 37 checks passed, 1 failed, 1 couldn't be made\n\n| | Check |"), "{summary}");
         assert!(summary.contains("\n| FAIL | P3 a \\| b | &lt;b> \\| x |\n| NOT CHECKED | P4 a thing | seen |\n\nPassed: P0, P1, P2, P5, "), "{summary}");
         assert_eq!(summary.lines().filter(|l| l.starts_with('|')).count(), 4, "{summary}");
+    }
+
+    #[test]
+    fn what_the_platform_does_not_show_is_listed_once_and_is_no_failure() {
+        let mut r = all_passed();
+        assert!(!r.text().contains("Not shown") && !r.summary().contains("Not shown"));
+        for (id, what) in [("P3", "whether it is open"), ("P5", "a <level>"), ("P15", "whether it is open"), ("P15", "whether it is open")] {
+            r.gap(id, what);
+        }
+        assert_eq!(r.exit_code(), 0);
+        assert!(r.text().ends_with("\nNot shown by an API, so not checked:\n  whether it is open (P3, P15)\n  a <level> (P5)\n"), "{}", r.text());
+        assert!(r.summary().ends_with("\nNot shown by an API, so not checked:\n\n- whether it is open (P3, P15)\n- a &lt;level> (P5)\n"), "{}", r.summary());
     }
 }

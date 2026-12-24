@@ -1,4 +1,5 @@
-# Opens the probe's window and checks it through Windows UI Automation, as a screen reader reads it (docs/changes/0095).
+# Opens the probe's window and checks it as a screen reader reads it: through UI Automation on Windows, through AT-SPI on
+# Linux (docs/changes/0095, 0099).
 #   A push to main, and a pull request that changes the probe or this file
 #   gh workflow run probe.yml --ref BRANCH    any other branch
 # Not a required check. The step "Probe" ends with 1 if a component is wrong, 4 if the machine didn't let the probe look at
@@ -26,14 +27,29 @@ env:
   CARGO_PROFILE_FAST_DEBUG: "0"
 
 jobs:
-  windows:
-    runs-on: windows-latest
+  probe:
+    name: ${{ matrix.system }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { system: windows, os: windows-latest, features: software-renderer }
+          - { system: linux, os: ubuntu-latest, features: "" }
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     defaults: { run: { shell: bash } }
     steps:
       - run: git config --global core.autocrlf false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+      # What eframe links to; then a screen, a window manager (without one no window gets the focus), OpenGL on the processor,
+      # and the accessibility bus. All of it is Ubuntu's own.
+      - if: runner.os == 'Linux'
+        timeout-minutes: 10
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -qy --no-install-recommends libwayland-dev libxkbcommon-dev \
+            xvfb xauth openbox x11-utils libx11-xcb1 libxcursor1 libxi6 libxkbcommon-x11-0 libegl1 libgl1 libgl1-mesa-dri dbus at-spi2-core
       - id: cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -43,12 +59,25 @@ jobs:
             target
           key: probe-${{ runner.os }}-1.98.1-${{ hashFiles('Cargo.lock', 'Cargo.toml', 'crates/bisque-probe/Cargo.toml') }}
           restore-keys: probe-${{ runner.os }}-1.98.1-
-      # These machines have no graphics card: DirectX 12 draws on the processor.
-      - run: cargo build --locked --profile fast -p bisque-probe --features software-renderer
+      # These machines have no graphics card. On Windows the feature draws with DirectX 12 on the processor.
+      - run: cargo build --locked --profile fast -p bisque-probe --features "${{ matrix.features }}"
       # It ends by itself after 4 minutes at the latest.
-      - name: Probe
+      - if: runner.os == 'Windows'
+        name: Probe
         timeout-minutes: 8
         run: ./target/fast/bisque-probe.exe --take-focus
+      # A session as on a desktop: a screen, a session bus (it starts the accessibility bus when asked), a window manager.
+      - if: runner.os == 'Linux'
+        name: Probe
+        timeout-minutes: 8
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          export XDG_RUNTIME_DIR="$(mktemp -d)"
+          xvfb-run -a -s "-screen 0 1280x1024x24" dbus-run-session -- bash -c '
+            openbox &
+            for i in {1..50}; do xprop -root _NET_SUPPORTING_WM_CHECK | grep -q "window id" && break; sleep 0.2; done
+            ./target/fast/bisque-probe --take-focus'
       - name: Summary
         if: ${{ !cancelled() }}
         run: |
@@ -56,7 +85,7 @@ jobs:
       - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: probe-report
+          name: probe-report-${{ matrix.system }}
           path: |
             target/probe-report.txt
             target/probe-summary.md

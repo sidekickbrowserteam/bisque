@@ -4,7 +4,8 @@
 // The Windows API's constant names (`UIA_ButtonControlTypeId`) are used as patterns.
 #![allow(non_upper_case_globals)]
 
-use std::cell::{Cell, RefCell};
+use std::cell::Cell;
+use std::ops::Deref;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -26,10 +27,10 @@ use windows::Win32::UI::WindowsAndMessaging::{
 use bisque_ui::core::SelectionConfig;
 use bisque_ui::{Collection, Item};
 
-use crate::report::{judge, Row, Verdict, CHECKS};
-use crate::{Log, Shared};
+use crate::run::{poll, poll_while, wide, Page, R};
+use crate::{Log, Shared, WIDE};
 
-type R<T> = Result<T, String>;
+pub const API: &str = "UI Automation";
 
 fn e(err: windows::core::Error) -> String {
     format!("{err}")
@@ -38,40 +39,21 @@ fn e(err: windows::core::Error) -> String {
 struct Client {
     uia: IUIAutomation,
     window: IUIAutomationElement,
-    ctx: egui::Context,
-    shared: Arc<Mutex<Shared>>,
     hwnd: HWND,
     /// How often the probe may still bring its window to the front.
     raises: Cell<u8>,
-    /// Where the focus should have been, in this check, while the window wasn't in front.
-    unseen: RefCell<Vec<String>>,
+    page: Page,
 }
 
-/// Wait up to 5 s for `f` to give `Ok`, repainting so AccessKit sends tree updates.
-fn poll<T>(ctx: &egui::Context, f: impl FnMut() -> R<T>) -> R<T> {
-    poll_while(ctx, Duration::from_secs(5), || true, f)
-}
+impl Deref for Client {
+    type Target = Page;
 
-/// [`poll`], given up as soon as `worth_it` says no.
-fn poll_while<T>(ctx: &egui::Context, limit: Duration, worth_it: impl Fn() -> bool, mut f: impl FnMut() -> R<T>) -> R<T> {
-    let start = Instant::now();
-    loop {
-        match f() {
-            Ok(v) => return Ok(v),
-            Err(err) if start.elapsed() > limit || !worth_it() => return Err(err),
-            Err(_) => {
-                ctx.request_repaint();
-                std::thread::sleep(Duration::from_millis(50));
-            }
-        }
+    fn deref(&self) -> &Page {
+        &self.page
     }
 }
 
 impl Client {
-    fn state(&self) -> Shared {
-        self.shared.lock().unwrap().clone()
-    }
-
     fn cond(&self, prop: UIA_PROPERTY_ID, value: VARIANT) -> R<IUIAutomationCondition> {
         unsafe { self.uia.CreatePropertyCondition(prop, &value).map_err(e) }
     }
@@ -162,10 +144,6 @@ impl Client {
         self.wait_front(Duration::from_secs(2))
     }
 
-    fn wait_state(&self, what: &str, f: impl Fn(&Shared) -> bool) -> R<()> {
-        poll(&self.ctx, || if f(&self.state()) { Ok(()) } else { Err(format!("the app never saw: {what}")) })
-    }
-
     fn invoke(&self, name: &str) -> R<()> {
         activate(&self.find(name, UIA_ButtonControlTypeId)?)
     }
@@ -244,6 +222,7 @@ fn control_type_name(ct: UIA_CONTROLTYPE_ID) -> &'static str {
         UIA_ButtonControlTypeId => "Button",
         UIA_CheckBoxControlTypeId => "CheckBox",
         UIA_ComboBoxControlTypeId => "ComboBox",
+        UIA_EditControlTypeId => "Edit",
         UIA_ListControlTypeId => "List",
         UIA_ListItemControlTypeId => "ListItem",
         UIA_WindowControlTypeId => "Window",
@@ -268,7 +247,7 @@ fn control_type_name(ct: UIA_CONTROLTYPE_ID) -> &'static str {
     }
 }
 
-fn connect(ctx: &egui::Context, shared: &Arc<Mutex<Shared>>, title: &str, take_focus: bool) -> R<Client> {
+fn connect(ctx: &egui::Context, title: &str) -> R<(IUIAutomation, IUIAutomationElement, HWND)> {
     unsafe {
         CoInitializeEx(None, COINIT_MULTITHREADED).ok().map_err(e)?;
         let uia: IUIAutomation = CoCreateInstance(&CUIAutomation, None, CLSCTX_INPROC_SERVER).map_err(e)?;
@@ -289,53 +268,32 @@ fn connect(ctx: &egui::Context, shared: &Arc<Mutex<Shared>>, title: &str, take_f
             std::thread::sleep(Duration::from_millis(100));
         };
         let hwnd = window.CurrentNativeWindowHandle().map_err(e)?;
-        let raises = Cell::new(if take_focus { 5 } else { 0 });
-        Ok(Client { uia, window, ctx: ctx.clone(), shared: shared.clone(), hwnd, raises, unseen: RefCell::default() })
+        Ok((uia, window, hwnd))
     }
 }
 
 /// Every check, each into `log` as soon as it is made.
 pub fn run(ctx: &egui::Context, shared: &Arc<Mutex<Shared>>, log: &Log, title: &str, take_focus: bool) {
-    let add = |id: &'static str, what: &'static str, verdict: Verdict, detail: String| {
-        eprintln!("{:?} {id}: {}", verdict, if verdict == Verdict::Passed { what } else { detail.as_str() });
-        let report = log.change(|r| r.rows.push(Row { id, what, verdict, detail }));
-        shared.lock().unwrap().checked = report.rows.len();
-    };
     log.about(session());
-    let c = match connect(ctx, shared, title, take_focus) {
-        Ok(c) => c,
+    let page = Page::new(ctx, shared, log);
+    let (uia, window, hwnd) = match connect(ctx, title) {
+        Ok(found) => found,
         Err(err) => {
             log.about(format!("in front: {}", who_is_in_front()));
-            // Nothing is known about any component.
-            return add(CHECKS[0], "connect to the window through UI Automation", Verdict::Unchecked, err);
+            return page.connected(API, Err(err));
         }
     };
-    add(CHECKS[0], "connect to the window through UI Automation", Verdict::Passed, "found by process id and title".into());
+    page.connected(API, Ok("found by process id and title".into()));
+    let c = Client { uia, window, hwnd, raises: Cell::new(if take_focus { 5 } else { 0 }), page };
     let front = c.wait_front(Duration::from_secs(3)) || c.bring_to_front();
     log.about(if front {
         "the window is in front".into()
     } else {
         format!("THE WINDOW ISN'T IN FRONT, so nothing about the focus can be checked. In front: {}", who_is_in_front())
     });
-    let blurs = Cell::new(c.state().blurs);
+    let front_now = || if c.in_front() { "this window again".into() } else { who_is_in_front() };
     // The checks are made one after another, each before this is called with what it found.
-    let check = |id: &'static str, what: &'static str, found: R<String>| {
-        let unseen = std::mem::take(&mut *c.unseen.borrow_mut());
-        let now = c.state().blurs;
-        let lost = blurs.replace(now) != now;
-        let failed = found.is_err();
-        let (verdict, mut detail) = judge(found, &unseen, lost);
-        if verdict == Verdict::Unchecked {
-            detail = format!("{detail}. In front: {}", if c.in_front() { "this window again".into() } else { who_is_in_front() });
-        }
-        add(id, what, verdict, detail);
-        if failed {
-            // What it left open is no reason for the next ones to fail.
-            c.shared.lock().unwrap().escapes = 4;
-            let _ = poll(&c.ctx, || if c.state().escapes == 0 { Ok(()) } else { Err(String::new()) });
-            std::thread::sleep(Duration::from_millis(300));
-        }
-    };
+    let check = |id: &'static str, what: &str, found: R<String>| c.check(id, what, found, front_now);
 
     check(
         "P1",
@@ -818,7 +776,7 @@ pub fn run(ctx: &egui::Context, shared: &Arc<Mutex<Shared>>, log: &Log, title: &
             let t = c.find("Canvas", UIA_ButtonControlTypeId)?;
             unsafe { t.SetFocus().map_err(e)? };
             c.wait_focus("Canvas")?;
-            c.shared.lock().unwrap().press_context_key = true;
+            c.press(egui::Modifiers::SHIFT, egui::Key::F10)?;
             c.find("Canvas actions", UIA_MenuControlTypeId)?;
             c.wait_focus("Paste")?;
             activate(&c.find("Paste", UIA_MenuItemControlTypeId)?)?;
@@ -1076,6 +1034,51 @@ pub fn run(ctx: &egui::Context, shared: &Arc<Mutex<Shared>>, log: &Log, title: &
                 return Err(format!("described as {said:?}"));
             }
             Ok(format!("DataGrid of DataItems described as {said:?}; AddToSelection chooses; Invoke on \"Remove Urgent\" removes it and focus goes to Later"))
+        })(),
+    );
+
+    check(
+        "P35",
+        "a SearchList: a UIA Edit (searchbox) that controls its List; the arrows move among the ListItems, Invoke runs one",
+        (|| {
+            let field = c.find("Commands", UIA_EditControlTypeId)?;
+            let role = string_prop(&field, UIA_AriaRolePropertyId);
+            let list = c.find("Commands", UIA_ListControlTypeId)?;
+            let controls = unsafe {
+                let all = field.CurrentControllerFor().map_err(e)?;
+                all.Length().map_err(e)? == 1 && c.uia.CompareElements(&all.GetElement(0).map_err(e)?, &list).map_err(e)?.as_bool()
+            };
+            // The field keeps the keyboard; what has the focus for a screen reader is the current option.
+            unsafe { field.SetFocus().map_err(e)? };
+            c.wait_focus("New note")?;
+            c.press(egui::Modifiers::NONE, egui::Key::ArrowDown)?;
+            c.wait_focus("Open note")?;
+            let option = c.find("Open note", UIA_ListItemControlTypeId)?;
+            let (pos, size) = (int_prop(&option, UIA_PositionInSetPropertyId), int_prop(&option, UIA_SizeOfSetPropertyId));
+            let selectable = unsafe { option.GetCurrentPatternAs::<IUIAutomationSelectionItemPattern>(UIA_SelectionItemPatternId) }.is_ok();
+            unsafe { option.GetCurrentPatternAs::<IUIAutomationInvokePattern>(UIA_InvokePatternId).and_then(|p| p.Invoke()).map_err(e)? };
+            c.wait_state("Open note ran", |s| s.ran == ["open"])?;
+            c.wait_focus("Open note")?;
+            if role != "searchbox" || !controls || (pos, size) != (Some(2), Some(3)) || selectable {
+                return Err(format!("role {role:?}, controls its list: {controls}, Open note {pos:?} of {size:?}, a selection item: {selectable}"));
+            }
+            Ok("Edit (searchbox), ControllerFor its List; focus on New note, after Down on Open note, 2 of 3; Invoke runs it once, focus stays".into())
+        })(),
+    );
+
+    check(
+        "P36",
+        "a Combobox option wider than its field: the List is as wide, and inside the window",
+        (|| {
+            let field = c.find("Town", UIA_ComboBoxControlTypeId)?;
+            activate(&field)?;
+            let list = c.find("Town", UIA_ListControlTypeId)?;
+            let option = c.find(WIDE, UIA_ListItemControlTypeId)?;
+            let of = |el: &IUIAutomationElement| unsafe { el.CurrentBoundingRectangle() }.map(|r| [r.left, r.top, r.right, r.bottom]).map_err(e);
+            let seen = poll(&c.ctx, || wide([of(&field)?, of(&list)?, of(&option)?, of(&c.window)?]));
+            unsafe { field.GetCurrentPatternAs::<IUIAutomationExpandCollapsePattern>(UIA_ExpandCollapsePatternId).and_then(|p| p.Collapse()).map_err(e)? };
+            c.gone("Town", UIA_ListControlTypeId)?;
+            seen
         })(),
     );
 }

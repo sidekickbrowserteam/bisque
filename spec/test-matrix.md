@@ -312,7 +312,7 @@ Each session has a speech snapshot in `bisque-ui/tests/snapshots/`, and its key 
 | XT11 | A mutant run that was cut short says so and stops: never "not caught" | `a_run_cut_short_is_not_a_missed_mutant` |
 | XT12 | An ID in this matrix is one row only | `an_id_is_one_row` |
 
-### L2 probe: Windows UI Automation (`bisque-probe`)
+### L2 probe: UI Automation and AT-SPI (`bisque-probe`)
 
 `.github/workflows/probe.yml` runs it on `main` and on pull requests that change it; by hand it opens a window on your own screen. Results go to `target/probe-report.txt`. What needs the focus is "not checked" while another window is in front: neither passed nor failed.
 
@@ -353,19 +353,42 @@ Each session has a speech snapshot in `bisque-ui/tests/snapshots/`, and its key 
 | P32 | A Tree: UIA Tree of TreeItems with level and position; Expand(), Select() and Collapse() reach the app, and the focus goes to the parent when it closes | Core-AAM tree |
 | P33 | A Grid: UIA DataGrid; Invoke on a header sorts (`sort=ascending`); Select() on a cell chooses its row, takes the focus, and its description names the row | Core-AAM grid, `aria-sort` |
 | P34 | A TagGroup: UIA DataGrid; AddToSelection() chooses a tag; Invoke on its button removes it and the focus goes to the next | Core-AAM grid |
+| P35 | A SearchList: UIA Edit (`searchbox`) whose ControllerFor is its List; focus on the first ListItem, after Down on the second, 2 of 3; Invoke runs it once and the focus stays; options aren't SelectionItems | Core-AAM searchbox, `aria-activedescendant` |
+| P36 | A Combobox option wider than its field: the List is wider too, the option is inside it, and the List inside the window | UIA BoundingRectangle, 0097 |
 
-The probe itself, tested without a window on any machine (0095):
+These are the Windows names. On Linux the same checks go through AT-SPI (0099), as AccessKit maps it:
+
+| Windows | Linux |
+|---|---|
+| Invoke, Toggle, Expand, Collapse | the action `click`, after `GrabFocus`; an Autocomplete and a Tree open with the arrow keys |
+| AddToSelection, RemoveFromSelection | `Selection.SelectChild`, `DeselectChild` |
+| ToggleState | the states Checked and Pressed |
+| LiveSetting | an `Announcement` event for a polite and an assertive message |
+| PositionInSet, SizeOfSet | the attributes `posinset`, `setsize` |
+| Focus | the state Focused and the last `focused` event |
+| Dialog, alert dialog, radio group, region, tab list, grid | Dialog with Modal, Alert with Modal, Panel, Landmark, PageTabList, Table |
+
+What AT-SPI doesn't get from AccessKit isn't checked. The report lists it at its end, as that run saw it.
+
+The probe itself, tested without a window on any machine (0095, 0099):
 
 | ID | Case | Test |
 |---|---|---|
-| PRB1 | P1 to P34 still expect what the components do: the same fixture and steps, read from the AccessKit tree | `the_checks_still_expect_what_the_components_do` |
+| PRB1 | P1 to P36 still expect what the components do: the same fixture and steps, read from the AccessKit tree | `the_checks_still_expect_what_the_components_do` |
 | PRB2 | A focus that couldn't be seen, or a failure after the window lost it, is "not checked"; anything else that is wrong is a failure | `a_check_that_could_not_be_made_is_neither_passed_nor_failed` |
 | PRB3 | Exit code 0 only if every check was made and passed; a wrong component comes before any other reason | `only_a_run_with_every_check_passed_exits_with_0` |
 | PRB4 | The report says what failed, what wasn't checked and what was never reached | `the_report_names_what_failed_and_what_was_not_checked` |
 | PRB5 | The summary has a table only of what needs a look, and no text breaks it | `the_summary_is_a_short_table_that_no_text_can_break` |
 | PRB6 | What a failed check left open is closed before the next one | `after_a_failure_what_was_open_is_closed_for_the_next_check` |
+| PRB7 | A click alone opens and closes what Windows expands and collapses; an Autocomplete and a Tree need the keys | `a_click_is_enough_where_a_platform_has_no_expand` |
+| PRB8 | What the platform doesn't show is listed once, with its checks, and is no failure | `what_the_platform_does_not_show_is_listed_once_and_is_no_failure` |
+| PRB9 | A wide option has to be wide, inside its list, and the list inside the window | `a_wide_option_has_to_be_wide_and_inside` |
+| PRB10 | Linux: an element is found by role, name and what it is in, however deep | `an_element_is_found_by_role_and_name_and_by_what_it_is_in` |
+| PRB11 | Linux: a Combobox's button is the next one after its field | `the_button_of_a_combobox_is_the_next_one_after_its_field` |
+| PRB12 | Linux: parents that form a circle don't hang the probe | `parents_in_a_circle_end` |
+| PRB13 | Linux: in AT-SPI's cache "short name" is the name and "name" the description | `the_cache_swaps_name_and_description` |
 
-Planted bugs: group `probe` (6).
+Planted bugs: group `probe` (12, two of them only on Linux).
 
 ## Phase 2, group 1: ToggleButton, Switch, Link, RadioGroup (0015)
 

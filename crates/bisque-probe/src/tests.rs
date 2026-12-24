@@ -10,7 +10,7 @@ use egui::{Event, Key, Modifiers};
 use egui_kittest::kittest::{AccessKitNode, NodeT, Queryable};
 use egui_kittest::Harness;
 
-use crate::{Fixture, Shared};
+use crate::{Fixture, Shared, SAID, WIDE};
 
 struct Page {
     u: User<'static, Fixture>,
@@ -105,6 +105,11 @@ fn the_checks_still_expect_what_the_components_do() {
     // P4
     for live in [Live::Polite, Live::Assertive] {
         assert!(p.u.harness().query_all_by(|n| n.data().live() == Some(live)).next().is_some(), "{live:?}");
+    }
+    p.shared.lock().unwrap().say = true;
+    p.u.frames(4);
+    for (live, said) in [Live::Polite, Live::Assertive].into_iter().zip(SAID) {
+        assert!(p.u.harness().query_all_by(|n| n.data().live() == Some(live) && n.label().is_some_and(|l| l.trim() == said)).next().is_some(), "{live:?}");
     }
     // P5
     p.act(Role::Button, "Settings", Action::Expand);
@@ -316,6 +321,66 @@ fn the_checks_still_expect_what_the_components_do() {
     p.act(Role::Button, "Remove Urgent", Action::Click);
     assert_eq!(p.state().removed, ["urgent"]);
     assert_eq!(p.focus(), "Later");
+    // P35
+    let list = p.read(Role::ListBox, "Commands", |n| n.locate().0);
+    assert_eq!(p.read(Role::SearchInput, "Commands", |n| n.data().controls().to_vec()), [list]);
+    p.act(Role::SearchInput, "Commands", Action::Focus);
+    assert_eq!(p.focus(), "New note");
+    p.u.key(Key::ArrowDown);
+    p.u.frames(4);
+    assert_eq!(p.focus(), "Open note");
+    assert_eq!(p.read(Role::ListBoxOption, "Open note", |n| (set_position(n), n.is_selected())), (Some((2, 3)), None));
+    p.act(Role::ListBoxOption, "Open note", Action::Click);
+    assert_eq!(p.state().ran, ["open"]);
+    assert_eq!(p.focus(), "Open note");
+    // P36
+    p.act(Role::EditableComboBox, "Town", Action::Expand);
+    let bounds = |n: &AccessKitNode<'_>| n.bounding_box().expect("bounds");
+    let field = p.read(Role::EditableComboBox, "Town", bounds);
+    let list = p.read(Role::ListBox, "Town", bounds);
+    let option = p.read(Role::ListBoxOption, WIDE, bounds);
+    assert!(option.width() > 2.0 * field.width() && option.x0 >= list.x0 - 1.0 && option.x1 <= list.x1 + 1.0, "{field:?} {list:?} {option:?}");
+    assert!(list.x0 >= 0.0 && list.x1 <= 660.0, "{list:?}");
+    p.act(Role::EditableComboBox, "Town", Action::Collapse);
+    assert!(!p.has(Role::ListBox, "Town"));
+}
+
+#[test]
+fn a_click_is_enough_where_a_platform_has_no_expand() {
+    // AccessKit offers a client of AT-SPI one action, the click.
+    let mut p = Page::new();
+    p.act(Role::Button, "Settings", Action::Click);
+    assert!(p.state().dialog && p.has(Role::Dialog, "Settings"));
+    p.act(Role::Button, "Close", Action::Click);
+    assert_eq!(p.focus(), "Settings");
+    p.act(Role::Button, "Details", Action::Click);
+    assert!(p.state().details);
+    p.act(Role::Button, "Details", Action::Click);
+    assert!(!p.state().details);
+    p.act(Role::Button, "Actions", Action::Click);
+    assert_eq!(p.focus(), "Duplicate");
+    p.act(Role::MenuItem, "Share", Action::Click);
+    assert_eq!(p.focus(), "Email");
+    p.act(Role::MenuItem, "Email", Action::Click);
+    assert_eq!(p.state().chosen, ["Email"]);
+    p.act(Role::MenuItem, "File", Action::Click);
+    assert_eq!(p.focus(), "Quit");
+    p.act(Role::MenuItem, "Quit", Action::Click);
+    p.act(Role::ComboBox, "Theme colour", Action::Click);
+    assert!(p.has(Role::ListBox, "Theme colour"));
+    p.act_in(Some((Role::ListBox, "Theme colour")), Role::ListBoxOption, "Green", Action::Click, None);
+    assert_eq!(p.state().theme, Some("green"));
+    // A combobox has a button for that. An autocomplete has none, and a tree no click that expands: they need the keys.
+    p.act(Role::EditableComboBox, "Search", Action::Focus);
+    p.u.key(Key::ArrowDown);
+    p.u.frames(8);
+    assert!(p.has(Role::ListBox, "Search"));
+    p.act_in(Some((Role::ListBox, "Search")), Role::ListBoxOption, "Green", Action::Click, None);
+    assert_eq!(p.state().search, "Green");
+    p.act(Role::TreeItem, "src", Action::Focus);
+    p.u.key(Key::ArrowRight);
+    p.u.frames(4);
+    assert!(p.has(Role::TreeItem, "main.rs"));
 }
 
 #[test]

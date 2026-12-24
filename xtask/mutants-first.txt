@@ -1216,6 +1216,12 @@ probe: a check that is missing passes	-p bisque-probe
 probe: out of time hides what failed	-p bisque-probe
 probe: a bar in the text breaks the table	-p bisque-probe
 probe: what a failure left open stays open	-p bisque-probe
+probe: a gap is listed again for the same check	-p bisque-probe
+probe: a wide option may stick out of its list	-p bisque-probe
+probe: a wide list may stick out of the window	-p bisque-probe
+probe: the app announces nothing	-p bisque-probe
+probe: only a direct child is inside	-p bisque-probe
+probe: the first button for every combobox	-p bisque-probe
 search list: Escape clears the text and closes too	-p bisque-ui --test search_list
 search list: holding Escape clears the text and closes	-p bisque-ui --test search_list
 search list: Enter runs what was found for the text before	-p bisque-ui --test search_list

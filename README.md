@@ -18,6 +18,6 @@ Run cargo inside the MSVC environment (`vc.cmd`):
 | `vc cargo xtask check` | The local gate: fmt, clippy, tests, docs, docs consistency. Run before every commit |
 | `vc cargo xtask check --full` | The gate plus every planted bug in `xtask/mutants.txt` (about an hour) |
 | `vc cargo xtask mutants --list` | The planted bugs and whether each still finds its code |
-| `vc cargo run -p bisque-probe --profile fast` | The Windows UI Automation probe: opens a window, checks it like a screen reader, writes `target/probe-report.txt` |
+| `vc cargo run -p bisque-probe --profile fast` | The platform probe (UI Automation on Windows, AT-SPI on Linux): opens a window, checks it like a screen reader, writes `target/probe-report.txt` |
 | `gallery` | The gallery: every component and its variants side by side, to try by mouse, keyboard and screen reader. Downloads the newest one built from `main`; `gallery --build` builds yours |
 | `vc cargo run -p bisque-ui --example spike --profile fast` | The Phase 0 demo |

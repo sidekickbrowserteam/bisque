@@ -378,6 +378,7 @@ dependencies = [
 name = "bisque-probe"
 version = "0.0.1"
 dependencies = [
+ "atspi",
  "bisque-test",
  "bisque-ui",
  "eframe",
@@ -386,6 +387,7 @@ dependencies = [
  "log",
  "wgpu",
  "windows",
+ "zbus",
 ]
 
 [[package]]
