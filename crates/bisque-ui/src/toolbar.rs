@@ -61,11 +61,14 @@ impl Toolbar {
             });
             let last_key = id.with("bisque::toolbar-last");
             let last: Option<usize> = ctx.data(|d| d.get_temp(last_key));
+            let before = crate::rove::previous(&ctx, id);
             crate::rove::push(&ctx, id, orientation, |prev| last.filter(|&i| i < prev.len()));
             let r = content(ui);
             let entries = crate::rove::pop(&ctx);
             let rover = Roving { orientation, wrap: if wrap { Wrap::Wrap } else { Wrap::Stop }, direction: crate::locale(&ctx).dir() };
-            if let Some(t) = crate::rove::navigate(&ctx, &entries, rover) {
+            // The focused one is gone: the next one takes the focus.
+            let heir = crate::rove::heir(&ctx, &before, &entries);
+            if let Some(t) = heir.or_else(|| crate::rove::navigate(&ctx, &entries, rover)) {
                 ctx.memory_mut(|m| m.request_focus(entries[t].focus));
                 ctx.data_mut(|d| d.insert_temp(last_key, t));
             } else if let Some(f) = crate::rove::focused_in(&ctx, &entries) {

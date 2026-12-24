@@ -819,13 +819,10 @@ disabled, true, PressConfig::BUTTON,
 ### controls: no bounds
 file: crates/bisque-ui/src/control.rs
 --- old
-    crate::a11y(&response.ctx, response.id, |n| n.set_bounds(crate::bounds(rect)));
+        n.set_bounds(crate::bounds(rect));
+        // egui says it only
 --- new
-    let _ = rect;
-
-## group: control
-## about: The shared single-target core every button-like control runs on (0015, 0016)
-## tests: -p bisque-ui
+        // egui says it only
 
 ### control: arrows move focus off a lone control
 file: crates/bisque-ui/src/control.rs
@@ -8356,3 +8353,86 @@ file: crates/bisque-ui/src/toggle_group.rs
 if !description.is_empty() {
 --- new
 if false {
+
+## group: toolbar-cases
+## about: Toolbar, Link, Separator: the reference tests (0061)
+## tests: -p bisque-ui --test toolbar_cases
+
+### link: a middle click does nothing
+file: crates/bisque-ui/src/link.rs
+--- old
+followed.is_none() && middle {
+--- new
+followed.is_none() && middle && false {
+
+### link: a middle button let go anywhere follows it
+file: crates/bisque-ui/src/link.rs
+--- old
+clicked |= down && over && !pressed;
+--- new
+clicked |= down && !pressed;
+
+### link: a middle button pressed elsewhere and let go on it follows it
+file: crates/bisque-ui/src/link.rs
+--- old
+clicked |= down && over && !pressed;
+--- new
+clicked |= over && !pressed;
+
+### link: Ctrl+Enter does nothing
+file: crates/bisque-ui/src/link.rs
+--- old
+followed.is_none() && response.has_focus() && enter()
+--- new
+false && enter()
+
+### link: Ctrl held with a click is not told
+file: crates/bisque-ui/src/link.rs
+--- old
+) && ctrl();
+--- new
+) && ctrl() && false;
+
+### link: every click asks for the background
+file: crates/bisque-ui/src/link.rs
+--- old
+) && ctrl();
+--- new
+) && (ctrl() || true);
+
+### link: the current page is not said
+file: crates/bisque-ui/src/link.rs
+--- old
+            if current {
+--- new
+            if false {
+
+### link: it is not described
+file: crates/bisque-ui/src/link.rs
+--- old
+            if !description.is_empty() {
+--- new
+            if false {
+
+### separator: its name is not said
+file: crates/bisque-ui/src/separator.rs
+--- old
+if !self.label.is_empty() {
+--- new
+if false {
+
+### toolbar: a control that goes takes the focus with it
+file: crates/bisque-ui/src/toolbar.rs
+--- old
+let heir = crate::rove::heir(&ctx, &before, &entries);
+--- new
+let heir = crate::rove::heir(&ctx, &before, &entries).filter(|_| false);
+
+### control: a disabled one in a toolbar is said to be usable
+file: crates/bisque-ui/src/control.rs
+--- old
+        if disabled {
+            n.set_disabled();
+        }
+--- new
+        let _ = disabled;

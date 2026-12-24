@@ -1,0 +1,160 @@
+library	file	group	test	verdict
+APG	toolbar_toolbar.js		Toolbar element has role="toolbar"	test semantics_toolbar_items_and_separator
+APG	toolbar_toolbar.js		Toolbar element has "aria-label"	test semantics_toolbar_items_and_separator
+APG	toolbar_toolbar.js		Toolbar element has "aria-controls"	n/a no node says which part of the app it controls
+APG	toolbar_toolbar.js		Toolbar items support roving tabindex on toolbar items (Part 1)	test one_tab_stop_in_and_out
+APG	toolbar_toolbar.js		Toolbar buttons have aria-pressed	n/a it is tested for the component itself: its own ledger
+APG	toolbar_toolbar.js		All toolbar images have aria-hidden	n/a it is tested for the component itself: its own ledger
+APG	toolbar_toolbar.js		Div has "radiogroup" role	n/a it is tested for the component itself: its own ledger
+APG	toolbar_toolbar.js		Radiogroup has aria-label	n/a it is tested for the component itself: its own ledger
+APG	toolbar_toolbar.js		Radio buttons have radio role	n/a it is tested for the component itself: its own ledger
+APG	toolbar_toolbar.js		Radio buttons had aria-checked	n/a it is tested for the component itself: its own ledger
+APG	toolbar_toolbar.js		Text edit buttons have aria-disabled set to true by default	n/a it is tested for the component itself: its own ledger
+APG	toolbar_toolbar.js		Font family button has aria-label	n/a it is tested for the component itself: its own ledger
+APG	toolbar_toolbar.js		Font family button has aria-haspopup	n/a it is tested for the component itself: its own ledger
+APG	toolbar_toolbar.js		Font family button has aria-controls	n/a it is tested for the component itself: its own ledger
+APG	toolbar_toolbar.js		Font family button has aria-expanded=false	n/a it is tested for the component itself: its own ledger
+APG	toolbar_toolbar.js		Font family button has aria-expanded=true	n/a it is tested for the component itself: its own ledger
+APG	toolbar_toolbar.js		Font family menu has menu role	n/a it is tested for the component itself: its own ledger
+APG	toolbar_toolbar.js		Font family menu has aria-label	n/a it is tested for the component itself: its own ledger
+APG	toolbar_toolbar.js		Menuitemradio role	n/a it is tested for the component itself: its own ledger
+APG	toolbar_toolbar.js		menuitemradio elements have aria-checked set	n/a it is tested for the component itself: its own ledger
+APG	toolbar_toolbar.js		menuitemradio elements have tabindex set to -1	n/a it is tested for the component itself: its own ledger
+APG	toolbar_toolbar.js		Spinbutton has aria-label	n/a it is tested for the component itself: its own ledger
+APG	toolbar_toolbar.js		Spinbutton has aria-valuenow	n/a it is tested for the component itself: its own ledger
+APG	toolbar_toolbar.js		Spin button had valuetext	n/a it is tested for the component itself: its own ledger
+APG	toolbar_toolbar.js		Spin button has valuemin	n/a it is tested for the component itself: its own ledger
+APG	toolbar_toolbar.js		Spin button has aria-valuemax	n/a it is tested for the component itself: its own ledger
+APG	toolbar_toolbar.js		ARROW_LEFT: If the first control has focus, focus moves to the last control.	test arrows_move_wrap_and_cross_the_separator
+APG	toolbar_toolbar.js		ARROW_LEFT: Moves focus to the previous control.	test arrows_move_wrap_and_cross_the_separator
+APG	toolbar_toolbar.js		ARROW_RIGHT: If the last control has focus, focus moves to the last control.	test arrows_move_wrap_and_cross_the_separator
+APG	toolbar_toolbar.js		ARROW_RIGHT: Moves focus to the next control.	test arrows_move_wrap_and_cross_the_separator
+APG	toolbar_toolbar.js		CLICK events on toolbar send focus to .item[tabindex="0"]	test a_click_moves_the_tab_stop
+APG	toolbar_toolbar.js		TAB: Moves focus into the toolbar, to the first menu item	test one_tab_stop_in_and_out
+APG	toolbar_toolbar.js		TAB: Moves focus out of the toolbar, to the next control	test one_tab_stop_in_and_out
+APG	toolbar_toolbar.js		ENTER: Toggle the pressed state of the button.	test items_keep_their_own_activation_keys
+APG	toolbar_toolbar.js		ENTER: If the focused radio button is checked, do nothing.	test a_radio_group_inside_is_one_item_and_uses_up_and_down
+APG	toolbar_toolbar.js		ENTER: Otherwise, uncheck the currently checked radio button and check the radio button that has focus.	test a_radio_group_inside_is_one_item_and_uses_up_and_down
+APG	toolbar_toolbar.js		SPACE: Toggle the pressed state of the button.	test items_keep_their_own_activation_keys
+APG	toolbar_toolbar.js		SPACE: If the focused radio button is checked, do nothing.	test a_radio_group_inside_is_one_item_and_uses_up_and_down
+APG	toolbar_toolbar.js		SPACE: Otherwise, uncheck the currently checked radio button and check the radio button that has focus.	test a_radio_group_inside_is_one_item_and_uses_up_and_down
+APG	toolbar_toolbar.js		DOWN: Moves focus to the next radio button.	test a_radio_group_inside_is_one_item_and_uses_up_and_down
+APG	toolbar_toolbar.js		DOWN: If the last radio button has focus, focus moves to the first radio button.	test a_radio_group_inside_is_one_item_and_uses_up_and_down
+APG	toolbar_toolbar.js		UP: Moves focus to the next radio button.	test a_radio_group_inside_is_one_item_and_uses_up_and_down
+APG	toolbar_toolbar.js		UP: If the first radio button has focus, focus moves to the last radio button.	test a_radio_group_inside_is_one_item_and_uses_up_and_down
+APG	toolbar_toolbar.js		key HOME moves focus	test home_and_end
+APG	toolbar_toolbar.js		key END moves focus	test home_and_end
+APG	toolbar_toolbar.js		key ESCAPE closes popup	test apg_the_menu_in_it_has_its_own_arrows_and_gives_the_focus_back
+APG	toolbar_toolbar.js		Key ENTER toggles toggle buttons	test items_keep_their_own_activation_keys
+APG	toolbar_toolbar.js		Key SPACE toggles toggle buttons	test items_keep_their_own_activation_keys
+APG	toolbar_toolbar.js		Key ENTER selects radio option for alignment	test a_radio_group_inside_is_one_item_and_uses_up_and_down
+APG	toolbar_toolbar.js		Key SPACE selects radio option for alignment	test a_radio_group_inside_is_one_item_and_uses_up_and_down
+APG	toolbar_toolbar.js		Key DOWN ARROW moves focus between radio text align items	test a_radio_group_inside_is_one_item_and_uses_up_and_down
+APG	toolbar_toolbar.js		Key UP ARROW moves focus between radio text align items	test a_radio_group_inside_is_one_item_and_uses_up_and_down
+APG	toolbar_toolbar.js		Test key enter on copy/paste/cut keys	test items_keep_their_own_activation_keys
+APG	toolbar_toolbar.js		Test key space on copy/paste/cut keys	test items_keep_their_own_activation_keys
+APG	toolbar_toolbar.js		Keys for opening menubutton	n/a it is tested for the component itself: its own ledger
+APG	toolbar_toolbar.js		Key ENTER changes font	n/a it is tested for the component itself: its own ledger
+APG	toolbar_toolbar.js		Key SPACE changes font	n/a it is tested for the component itself: its own ledger
+APG	toolbar_toolbar.js		DOWN ARROW moves focus between menuitems	test apg_the_menu_in_it_has_its_own_arrows_and_gives_the_focus_back
+APG	toolbar_toolbar.js		UP ARROW moves focus	test apg_the_menu_in_it_has_its_own_arrows_and_gives_the_focus_back
+APG	toolbar_toolbar.js		ESC sent to menuitem closes menu	test apg_the_menu_in_it_has_its_own_arrows_and_gives_the_focus_back
+APG	toolbar_toolbar.js		DOWN ARROW to spinbutton decrease value by 1	test base_ui_the_arrows_cross_every_kind_of_control
+APG	toolbar_toolbar.js		UP ARROW to spin button increase value by 1	test base_ui_the_arrows_cross_every_kind_of_control
+APG	toolbar_toolbar.js		PAGE DOWN to spin button decrease value by 5	test base_ui_the_arrows_cross_every_kind_of_control
+APG	toolbar_toolbar.js		PAGE UP to spin button increase by 5	test base_ui_the_arrows_cross_every_kind_of_control
+React Aria	Toolbar.test.tsx	Toolbar	renders	test semantics_toolbar_items_and_separator
+React Aria	Toolbar.test.tsx	Toolbar	renders a custom classname and data-attributes	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+React Aria	Toolbar.test.tsx	Toolbar	should support custom render function	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+React Aria	Toolbar.test.tsx	Toolbar	supports slots	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+React Aria	Toolbar.test.tsx	Toolbar	support render props	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+React Aria	Toolbar.test.tsx	Toolbar	renders dividers	test arrows_move_wrap_and_cross_the_separator
+React Aria	Toolbar.test.tsx	Toolbar	sets aria-label	test semantics_toolbar_items_and_separator
+React Aria	Toolbar.test.tsx	Toolbar	supports keyboard navigation	test arrows_move_wrap_and_cross_the_separator
+React Aria	Toolbar.test.tsx	Toolbar	(name built at run time)	test re_entry_returns_to_the_last_focused_item
+React Aria	Toolbar.test.tsx	Toolbar	scrolls the newly focused item into view when navigating with arrow keys	test a_scroll_area_shows_any_focused_control
+React Aria	Toolbar.test.tsx	Toolbar	supports keyboard navigation with orientation vertical	test the_other_axis_and_shortcuts_do_nothing
+React Aria	Toolbar.test.tsx	Toolbar	supports RTL	test rtl_swaps_left_and_right
+React Aria	Toolbar.test.tsx	Toolbar	supports RTL with orientation vertical	test rtl_swaps_left_and_right
+React Aria	Toolbar.test.tsx	Toolbar	supports all the aria example children	test base_ui_the_arrows_cross_every_kind_of_control
+Radix	toolbar.test.tsx	given a default Toolbar	Click event should be called just once	test items_keep_their_own_activation_keys
+Radix	toolbar.test.tsx	keys from focusable descendants	does not activate a ToolbarLink from Space typed into a portaled focusable descendant	n/a it is tested for the component itself: its own ledger
+Radix	toolbar.test.tsx	keys from focusable descendants	still activates the ToolbarLink via Space when the link itself is focused	differs a link follows on Enter only, also in a toolbar (Radix takes Space there)
+Radix	toolbar.test.tsx	Toolbar.Root	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Radix	toolbar.test.tsx	Toolbar.Root	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Radix	toolbar.test.tsx	Toolbar.Separator	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Radix	toolbar.test.tsx	Toolbar.Separator	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Radix	toolbar.test.tsx	Toolbar.Button	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Radix	toolbar.test.tsx	Toolbar.Button	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Radix	toolbar.test.tsx	Toolbar.Link	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Radix	toolbar.test.tsx	Toolbar.Link	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Radix	toolbar.test.tsx	Toolbar.ToggleGroup	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Radix	toolbar.test.tsx	Toolbar.ToggleGroup	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Radix	toolbar.test.tsx	Toolbar.ToggleItem	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Radix	toolbar.test.tsx	Toolbar.ToggleItem	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Base UI	ToolbarButton.test.tsx	<Toolbar.Button /> > prop: nativeButton	custom element: dispatches real clicks from Space keyboard activation	test items_keep_their_own_activation_keys
+Base UI	ToolbarButton.test.tsx	<Toolbar.Button /> > prop: nativeButton	custom element: dispatches real clicks from Enter keyboard activation	test items_keep_their_own_activation_keys
+Base UI	ToolbarButton.test.tsx	<Toolbar.Button /> > prop: disabled	disables the button	test disabled_items_are_skipped
+Base UI	ToolbarButton.test.tsx	<Toolbar.Button /> > prop: disabled	uses the disabled attribute when focusableWhenDisabled is false	test disabled_items_are_skipped
+Base UI	ToolbarButton.test.tsx	<Toolbar.Button /> > prop: disabled	allows hover handlers while blocking activation	test base_ui_an_unavailable_one_is_still_a_stop_for_a_toolbars_arrows
+Base UI	ToolbarButton.test.tsx	<Toolbar.Button /> > rendering other Base UI components > Switch	renders a switch	test base_ui_the_arrows_cross_every_kind_of_control
+Base UI	ToolbarButton.test.tsx	<Toolbar.Button /> > rendering other Base UI components > Switch	handles interactions	test apg_the_menu_in_it_has_its_own_arrows_and_gives_the_focus_back
+Base UI	ToolbarButton.test.tsx	<Toolbar.Button /> > rendering other Base UI components > Switch	disabled state	test base_ui_all_of_it_can_be_disabled_and_comes_back
+Base UI	ToolbarButton.test.tsx	<Toolbar.Button /> > rendering other Base UI components > Menu	renders a menu trigger	test base_ui_the_arrows_cross_every_kind_of_control
+Base UI	ToolbarButton.test.tsx	<Toolbar.Button /> > rendering other Base UI components > Menu	handles interactions	test apg_the_menu_in_it_has_its_own_arrows_and_gives_the_focus_back
+Base UI	ToolbarButton.test.tsx	<Toolbar.Button /> > rendering other Base UI components > Menu	disabled state	test base_ui_all_of_it_can_be_disabled_and_comes_back
+Base UI	ToolbarButton.test.tsx	<Toolbar.Button /> > rendering other Base UI components > Select	renders a select trigger	test base_ui_the_arrows_cross_every_kind_of_control
+Base UI	ToolbarButton.test.tsx	<Toolbar.Button /> > rendering other Base UI components > Select	handles interactions	test base_ui_the_select_in_it_opens_chooses_and_gives_the_focus_back
+Base UI	ToolbarButton.test.tsx	<Toolbar.Button /> > rendering other Base UI components > Select	disabled state	test base_ui_all_of_it_can_be_disabled_and_comes_back
+Base UI	ToolbarButton.test.tsx	<Toolbar.Button /> > rendering other Base UI components > Dialog	renders a dialog trigger	test base_ui_the_arrows_cross_every_kind_of_control
+Base UI	ToolbarButton.test.tsx	<Toolbar.Button /> > rendering other Base UI components > Dialog	handles interactions	test base_ui_the_arrows_of_a_dialog_it_opened_stay_in_there
+Base UI	ToolbarButton.test.tsx	<Toolbar.Button /> > rendering other Base UI components > Dialog	disabled state	test base_ui_all_of_it_can_be_disabled_and_comes_back
+Base UI	ToolbarButton.test.tsx	<Toolbar.Button /> > rendering other Base UI components > Dialog	prevents composite keydowns from escaping	test base_ui_the_arrows_of_a_dialog_it_opened_stay_in_there
+Base UI	ToolbarButton.test.tsx	<Toolbar.Button /> > rendering other Base UI components > AlertDialog	handles interactions	test base_ui_the_arrows_of_a_dialog_it_opened_stay_in_there
+Base UI	ToolbarButton.test.tsx	<Toolbar.Button /> > rendering other Base UI components > AlertDialog	prevents composite keydowns from escaping	test base_ui_the_arrows_of_a_dialog_it_opened_stay_in_there
+Base UI	ToolbarButton.test.tsx	<Toolbar.Button /> > rendering other Base UI components > Popover	renders a popover trigger	test base_ui_the_arrows_cross_every_kind_of_control
+Base UI	ToolbarButton.test.tsx	<Toolbar.Button /> > rendering other Base UI components > Popover	handles interactions	n/a it is tested for the component itself: its own ledger
+Base UI	ToolbarButton.test.tsx	<Toolbar.Button /> > rendering other Base UI components > Popover	disabled state	test base_ui_all_of_it_can_be_disabled_and_comes_back
+Base UI	ToolbarButton.test.tsx	<Toolbar.Button /> > rendering other Base UI components > Toggle and ToggleGroup	renders toggle and toggle group	test base_ui_the_arrows_cross_every_kind_of_control
+Base UI	ToolbarButton.test.tsx	<Toolbar.Button /> > rendering other Base UI components > Toggle and ToggleGroup	handles interactions	test radix_in_a_toolbar_they_are_the_toolbars
+Base UI	ToolbarButton.test.tsx	<Toolbar.Button /> > rendering other Base UI components > Toggle and ToggleGroup	disabled state	test base_ui_all_of_it_can_be_disabled_and_comes_back
+Base UI	ToolbarButton.test.tsx	<Toolbar.Button /> > rendering other Base UI components > Toggle and ToggleGroup	navigates and selects direct ToggleGroup > Toggle children	test radix_in_a_toolbar_they_are_the_toolbars
+Base UI	ToolbarButton.test.tsx	<Toolbar.Button /> > rendering other Base UI components > Toggle and ToggleGroup	skips disabled direct ToggleGroup > Toggle children	test disabled_items_are_skipped
+Base UI	ToolbarButton.test.tsx	<Toolbar.Button /> > rendering other Base UI components > Toggle and ToggleGroup	supports multiple selection for direct ToggleGroup > Toggle children	test radix_in_a_toolbar_they_are_the_toolbars
+Base UI	ToolbarButton.test.tsx	<Toolbar.Button /> > rendering other Base UI components > Toggle and ToggleGroup	supports a controlled ToggleGroup value	test radix_in_a_toolbar_they_are_the_toolbars
+Base UI	ToolbarButton.test.tsx	<Toolbar.Button /> > rendering other Base UI components > Toggle and ToggleGroup	disables direct ToggleGroup children when Toolbar.Group is disabled	test base_ui_all_of_it_can_be_disabled_and_comes_back
+Base UI	ToolbarButton.test.tsx	<Toolbar.Button /> > rendering other Base UI components > Toggle and ToggleGroup	skips a direct Toggle that becomes disabled at runtime	test disabled_items_are_skipped
+Base UI	ToolbarGroup.test.tsx	<Toolbar.Group /> > ARIA attributes	renders a group	n/a a part of a toolbar has no name of its own: a `ToggleGroup`, a `RadioGroup` has
+Base UI	ToolbarGroup.test.tsx	<Toolbar.Group /> > prop: disabled	disables all toolbar items except links in the group	test base_ui_all_of_it_can_be_disabled_and_comes_back
+Base UI	ToolbarInput.test.tsx	<Toolbar.Input /> > pointer interactions	does not steal focus while disabled and becomes pointer-focusable when enabled	differs a text field is a Tab stop of its own: the arrows stay in its text (Base UI leaves it at the ends)
+Base UI	ToolbarInput.test.tsx	<Toolbar.Input /> > pointer interactions	prevents click default actions while disabled	differs a text field is a Tab stop of its own: the arrows stay in its text (Base UI leaves it at the ends)
+Base UI	ToolbarInput.test.tsx	<Toolbar.Input /> > keyboard navigation	(name built at run time)	differs a text field is a Tab stop of its own: the arrows stay in its text (Base UI leaves it at the ends)
+Base UI	ToolbarInput.test.tsx	<Toolbar.Input /> > disabled	does not trap keyboard focus when disabled	differs a text field is a Tab stop of its own: the arrows stay in its text (Base UI leaves it at the ends)
+Base UI	ToolbarInput.test.tsx	<Toolbar.Input /> > disabled	does not block vertical roving focus when disabled	differs a text field is a Tab stop of its own: the arrows stay in its text (Base UI leaves it at the ends)
+Base UI	ToolbarInput.test.tsx	<Toolbar.Input /> > rendering NumberField	renders NumberField.Input	test base_ui_the_arrows_cross_every_kind_of_control
+Base UI	ToolbarInput.test.tsx	<Toolbar.Input /> > rendering NumberField	handles interactions	test base_ui_the_arrows_cross_every_kind_of_control
+Base UI	ToolbarInput.test.tsx	<Toolbar.Input /> > rendering NumberField	disabled state	test base_ui_all_of_it_can_be_disabled_and_comes_back
+Base UI	ToolbarLink.test.tsx	<Toolbar.Link /> > ARIA attributes	renders an anchor	test base_ui_the_arrows_cross_every_kind_of_control
+Base UI	ToolbarRoot.test.tsx	<Toolbar.Root /> > ARIA attributes	has role="toolbar"	test semantics_toolbar_items_and_separator
+Base UI	ToolbarRoot.test.tsx	<Toolbar.Root /> > context	allows optional consumers both outside and inside a toolbar	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Base UI	ToolbarRoot.test.tsx	<Toolbar.Root /> > keyboard navigation	does not wrap focus when loopFocus is false	test wrapping_can_be_turned_off
+Base UI	ToolbarRoot.test.tsx	<Toolbar.Root /> > prop: disabled	disables all toolbar items except links	test base_ui_all_of_it_can_be_disabled_and_comes_back
+Base UI	ToolbarRoot.test.tsx	<Toolbar.Root /> > prop: focusableWhenDisabled	toolbar items can be focused when disabled by default	test base_ui_an_unavailable_one_is_still_a_stop_for_a_toolbars_arrows
+Base UI	ToolbarRoot.test.tsx	<Toolbar.Root /> > prop: focusableWhenDisabled	toolbar items can individually disable focusableWhenDisabled	test base_ui_an_unavailable_one_is_still_a_stop_for_a_toolbars_arrows
+Base UI	ToolbarRoot.test.tsx	<Toolbar.Root /> > prop: focusableWhenDisabled	moves the initial tab stop off a disabled, non-focusable first item	test a_disabled_first_item_gives_the_tab_stop_to_the_next
+Base UI	ToolbarRoot.test.tsx	<Toolbar.Root /> > prop: focusableWhenDisabled	keeps an enabled item with focusableWhenDisabled={false} navigable	test base_ui_an_unavailable_one_is_still_a_stop_for_a_toolbars_arrows
+Base UI	ToolbarRoot.test.tsx	<Toolbar.Root /> > prop: focusableWhenDisabled	skips a disabled Toolbar.Input with focusableWhenDisabled={false}	differs a text field is a Tab stop of its own: the arrows stay in its text (Base UI leaves it at the ends)
+Base UI	ToolbarSeparator.test.tsx	<Toolbar.Separator />	(name built at run time)	test semantics_toolbar_items_and_separator
+Base UI	ToolbarSeparator.test.tsx	<Toolbar.Separator />	allows its orientation to be overridden	test semantics_toolbar_items_and_separator
+Base UI	ToolbarSeparator.test.tsx	<Toolbar.Separator />	throws a descriptive error when rendered outside Toolbar.Root	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Ariakit	test.ts		keeps focus in the field after Backspace clears the field first	test a_text_field_inside_keeps_its_arrows
+Ariakit	test.ts		vertical toolbar moves with up and down arrows only	test the_other_axis_and_shortcuts_do_nothing
+Ariakit	test.ts		keeps focus in the field on composing Enter	test a_text_field_inside_keeps_its_arrows
+Ariakit	test.ts		keeps focus in the field on Safari composing Enter	test a_text_field_inside_keeps_its_arrows
+Ariakit	test.ts		moves through toolbar items with keyboard commands	test arrows_move_wrap_and_cross_the_separator
+Ariakit	test.ts		enters a toolbar whose active item is disabled	test a_disabled_first_item_gives_the_tab_stop_to_the_next
+Ariakit	test.ts		recovers when the active toolbar item is removed	test ariakit_the_focused_one_goes_and_the_arrows_still_work
+Ariakit	test.ts		composes a ComboboxSelect with toolbar navigation	test base_ui_the_select_in_it_opens_chooses_and_gives_the_focus_back
+Ariakit	test-chrome-js-disabled.ts		(name built at run time)	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Ariakit	test-chrome-js-disabled.ts		keeps native items tabbable with undefined and null active IDs	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Ariakit	test.ts		honors explicit toolbar separator orientation	test semantics_toolbar_items_and_separator

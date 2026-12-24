@@ -1732,3 +1732,17 @@ Ledger: `spec/ported/button.tsv` (289 reference tests, none open). Tests: `tests
 | BC7 | Anything in any order | ours | `a_storm_keeps_one_on_at_a_time_and_the_focus_inside` |
 
 On the bench as `toggle group`. Planted bugs: group `button-cases` (21).
+
+## Coverage plan step 2: Toolbar, Link, Separator (0061)
+
+Ledgers: `spec/ported/toolbar.tsv` (159 reference tests), `link.tsv` (45), `separator.tsv` (26), none open. Tests: `tests/toolbar_cases.rs`, beside `toolbar.rs` and `toggle_link.rs`.
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| BR1 | A switch, a menu, a select, a dialog's button and a link in a toolbar: arrows cross them, their own keys stay theirs | APG, Base UI | `base_ui_the_arrows_cross_every_kind_of_control`, `apg_the_menu_in_it_has_its_own_arrows_and_gives_the_focus_back`, `base_ui_the_select_in_it_opens_chooses_and_gives_the_focus_back`, `base_ui_the_arrows_of_a_dialog_it_opened_stay_in_there` |
+| BR2 | All of it disabled, and said so; one of it goes | Base UI, Ariakit | `base_ui_all_of_it_can_be_disabled_and_comes_back`, `ariakit_the_focused_one_goes_and_the_arrows_still_work`, bench `what_is_disabled_from_outside_says_so_on_the_same_frame` |
+| LK1 | A link in the background: middle click, Ctrl with a click or Enter; not when disabled | Ariakit | `ariakit_a_middle_click_or_ctrl_asks_for_the_background`, `ariakit_ctrl_held_with_a_click_asks_for_the_background`, `ariakit_a_disabled_link_ignores_all_of_it`, `ariakit_a_middle_button_let_go_elsewhere_follows_nothing` |
+| LK2 | A link described, and to the current page | React Aria | `react_aria_a_link_says_where_it_goes_and_whether_you_are_there` |
+| SR1 | A separator with a name; decoration is silent | React Spectrum, Radix | `react_spectrum_a_separator_can_have_a_name_and_decoration_is_silent` |
+
+Planted bugs: group `toolbar-cases` (11).

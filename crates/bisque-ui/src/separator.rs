@@ -9,6 +9,7 @@ use egui::{accesskit, Response, Sense, Ui, UiBuilder};
 pub struct Separator {
     orientation: Orientation,
     decorative: bool,
+    label: String,
 }
 
 impl Default for Separator {
@@ -20,7 +21,7 @@ impl Default for Separator {
 impl Separator {
     /// A horizontal separator.
     pub fn new() -> Self {
-        Self { orientation: Orientation::Horizontal, decorative: false }
+        Self { orientation: Orientation::Horizontal, decorative: false, label: String::new() }
     }
     /// Vertical (announced as such).
     pub fn orientation(mut self, orientation: Orientation) -> Self {
@@ -30,6 +31,11 @@ impl Separator {
     /// Only decoration: not in the accessibility tree.
     pub fn decorative(mut self, decorative: bool) -> Self {
         self.decorative = decorative;
+        self
+    }
+    /// A name for screen readers (what begins after it).
+    pub fn label(mut self, label: impl Into<String>) -> Self {
+        self.label = label.into();
         self
     }
     /// Lay out `content` (a line, some space) as the separator.
@@ -53,6 +59,9 @@ impl Separator {
                 // an input needing a name unless it is read-only, which a static one is.
                 n.set_read_only();
                 // Only vertical is announced: horizontal is the default (React Aria, Radix).
+                if !self.label.is_empty() {
+                    n.set_label(self.label.as_str());
+                }
                 if vertical {
                     n.set_orientation(accesskit::Orientation::Vertical);
                 }

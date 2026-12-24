@@ -1,0 +1,46 @@
+library	file	group	test	verdict
+APG	link_link.js		Test "role" attribute exists	test link_semantics
+APG	link_link.js		Test "tabindex" attribute set to 0	test link_semantics
+APG	link_link.js		Test "alt" attribute exists	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+APG	link_link.js		Test "aria-label" attribute exists	test link_semantics
+APG	link_link.js		Test "ENTER" key behavior	test link_enter_follows_space_does_not
+React Aria	Link.test.js	Link	should render a link with default class	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+React Aria	Link.test.js	Link	should render a link with custom class	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+React Aria	Link.test.js	Link	should support DOM props	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+React Aria	Link.test.js	Link	should support id prop	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+React Aria	Link.test.js	Link	should support accessibility props	test react_aria_a_link_says_where_it_goes_and_whether_you_are_there
+React Aria	Link.test.js	Link	should support render props	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+React Aria	Link.test.js	Link	should support custom render function	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+React Aria	Link.test.js	Link	should support custom render function without href	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+React Aria	Link.test.js	Link	should support slot	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+React Aria	Link.test.js	Link	should render a link with <a> element	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+React Aria	Link.test.js	Link	should support hover	n/a hover, focus and press are in `ControlState`; tested for all controls
+React Aria	Link.test.js	Link	should support focus ring	n/a hover, focus and press are in `ControlState`; tested for all controls
+React Aria	Link.test.js	Link	should support press state	n/a hover, focus and press are in `ControlState`; tested for all controls
+React Aria	Link.test.js	Link	should support disabled state	test ariakit_a_disabled_link_ignores_all_of_it
+React Aria	Link.test.js	Link	should work with RouterProvider	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+React Aria	Link.test.js	Link	should not navigate if disabled	test ariakit_a_disabled_link_ignores_all_of_it
+React Aria	useLink.test.js	useLink	handles defaults	test link_semantics
+React Aria	useLink.test.js	useLink	handles custom element type	test link_semantics
+React Aria	useLink.test.js	useLink	handles isDisabled	test ariakit_a_disabled_link_ignores_all_of_it
+Spectrum	Link.ssr.test.js	Link SSR	should render without errors	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Spectrum	Link.test.js	Link	$Name handles defaults	test link_semantics
+Spectrum	Link.test.js	Link	$Name supports UNSAFE_className	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Spectrum	Link.test.js	Link	Wraps string to span	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Spectrum	Link.test.js	Link	supports href	test link_semantics
+Spectrum	Link.test.js	Link	Wraps custom child element	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Spectrum	Link.test.js	Link	supports custom data attributes	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Spectrum	Link.test.js	Link	supports autofocus	n/a the app focuses what it likes: `response.request_focus()`
+Spectrum	Link.test.js	Link	supports a wrapping tooltip trigger	n/a a tooltip takes any response
+Spectrum	Link.test.js	Link	supports RouterProvider	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Ariakit	test-browser.ts		page @visual	n/a the look is the app's
+Ariakit	test-browser.ts		keeps the focus ring against an inline link @visual	n/a the look is the app's
+Ariakit	test-browser.ts		offsets the focus ring of a standalone link @visual	n/a the look is the app's
+Ariakit	test-browser.ts		(name built at run time)	n/a the address is the app's
+Ariakit	test-browser.ts		click on link with mouse	test link_click_tap_and_screen_reader_follow
+Ariakit	test-browser.ts		click on link with middle button	test ariakit_a_middle_click_or_ctrl_asks_for_the_background
+Ariakit	test-browser.ts		click on link with cmd/ctrl	test ariakit_ctrl_held_with_a_click_asks_for_the_background
+Ariakit	test-browser.ts		click on link with cmd/ctrl + enter	test ariakit_a_middle_click_or_ctrl_asks_for_the_background
+Ariakit	test-browser.ts		(name built at run time)	test ariakit_a_middle_click_or_ctrl_asks_for_the_background
+Ariakit	test-browser.ts		click on target blank link	n/a the address is the app's
+Ariakit	test-browser.ts		https://github.com/ariakit/ariakit/issues/2056	n/a the address is the app's

@@ -32,7 +32,7 @@ Enter, Space: toggle `pressed`.
 One Tab stop: the pressed one, else the last focused (with several on: the last focused, else the first pressed), else the first. Arrows along the orientation move and press nothing (wrap by default; Left/Right swap in RTL); Home/End. Enter, Space: toggle. In a toolbar each button is the toolbar's.
 
 ### Link ✅
-Enter only (not Space). A disabled link is not focusable.
+Enter only (not Space). Ctrl+Enter (Cmd on a Mac), Ctrl+click, middle click: asks the app for it in the background. A disabled link is not focusable.
 
 ### Checkbox ✅
 Space: toggle (mixed → checked). Enter: does nothing (left for form submission). Read-only: focusable, never changes. "Select all" goes round: all, none, the mix before; disabled ones stay as they are.

@@ -1,0 +1,27 @@
+library	file	group	test	verdict
+React Aria	Separator.test.js	Separator	should render a separator with default class	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+React Aria	Separator.test.js	Separator	should render a separator with custom class	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+React Aria	Separator.test.js	Separator	should support DOM props	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+React Aria	Separator.test.js	Separator	should support custom render function	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+React Aria	Separator.test.js	Separator	should support slot	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+React Aria	Separator.test.js	Separator	should support accessibility props	test react_spectrum_a_separator_can_have_a_name_and_decoration_is_silent
+React Aria	Separator.test.js	Separator	should not add a redundant role to the default hr element	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+React Aria	Separator.test.js	Separator	should add role to a horizontal div element	test react_spectrum_a_separator_can_have_a_name_and_decoration_is_silent
+React Aria	Separator.test.js	Separator	(name built at run time)	test react_spectrum_a_separator_can_have_a_name_and_decoration_is_silent
+React Aria	Separator.test.js	Separator	(name built at run time)	test react_spectrum_a_separator_can_have_a_name_and_decoration_is_silent
+React Aria	Separator.test.js	Separator	should support role from context	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Spectrum	Divider.ssr.test.js	Divider SSR	should render without errors	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Spectrum	Divider.test.js	Divider	$Name handles defaults	test react_spectrum_a_separator_can_have_a_name_and_decoration_is_silent
+Spectrum	Divider.test.js	Divider	$Name can be vertical	test react_spectrum_a_separator_can_have_a_name_and_decoration_is_silent
+Spectrum	Divider.test.js	Divider	$Name supports aria-labelledby	test react_spectrum_a_separator_can_have_a_name_and_decoration_is_silent
+Spectrum	Divider.test.js	Divider	$Name supports custom data attributes	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Spectrum	Divider.test.js	Divider	$Name should not include implicit attributes	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Spectrum	Divider.test.js	Divider	$Name forwards the ref	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Radix	separator.test.tsx	Separator.Root	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Radix	separator.test.tsx	Separator.Root	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, classes, attributes, elements, server rendering
+Radix	separator.test.tsx	Separator.Root	forwards props to the child element when `asChild` is set on a vertical decorative separator	test react_spectrum_a_separator_can_have_a_name_and_decoration_is_silent
+Base UI	Separator.test.tsx	<Separator />	renders a div with the `separator` role	test react_spectrum_a_separator_can_have_a_name_and_decoration_is_silent
+Base UI	Separator.test.tsx	<Separator /> > prop: orientation	(name built at run time)	test react_spectrum_a_separator_can_have_a_name_and_decoration_is_silent
+Ariakit	test-browser.ts		page @visual	n/a the look is the app's
+Ariakit	test.ts		renders a horizontal separator	test react_spectrum_a_separator_can_have_a_name_and_decoration_is_silent
+Ariakit	test.ts		honors explicit toolbar separator orientation	test semantics_toolbar_items_and_separator

@@ -4,7 +4,7 @@
 mod bench_scene;
 
 use bench_scene::*;
-use egui::accesskit::Role;
+use egui::accesskit::{Action, Role};
 use egui::{Key, Rect, Vec2};
 use egui_kittest::kittest::{AccessKitNode, NodeT, Queryable};
 use egui_kittest::Harness;
@@ -243,6 +243,25 @@ fn it_fits_a_narrow_window() {
         }
     }
     report("320 points", &problems);
+}
+
+/// Disabled by what is around it: a screen reader hears it at once, not a frame later.
+#[test]
+fn what_is_disabled_from_outside_says_so_on_the_same_frame() {
+    let mut problems = vec![];
+    for what in ALL {
+        let mut h = settled(harness(what, Room::Plain));
+        h.state_mut().disabled = true;
+        h.step();
+        for n in h.root().children_recursive() {
+            let n = n.accesskit_node();
+            let usable = n.data().supports_action(Action::Click) || n.data().supports_action(Action::Expand);
+            if usable && !n.is_disabled() && n.role() != Role::Label {
+                problems.push(format!("{what}: {:?} {:?}", n.role(), n.label()));
+            }
+        }
+    }
+    report("disabled", &problems);
 }
 
 /// A component that isn't on the bench isn't tested: every public one has to be.

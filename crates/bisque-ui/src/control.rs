@@ -143,7 +143,13 @@ pub(crate) fn show_with_id<S, R>(
         crate::rove::end_item(&response.ctx, crate::rove::Entry { focus: response.id, ids: vec![response.id], disabled });
     }
     let rect = response.rect;
-    crate::a11y(&response.ctx, response.id, |n| n.set_bounds(crate::bounds(rect)));
+    crate::a11y(&response.ctx, response.id, |n| {
+        n.set_bounds(crate::bounds(rect));
+        // egui says it only of what can take the focus: not of the items of a toolbar.
+        if disabled {
+            n.set_disabled();
+        }
+    });
     crate::reveal_focus(ui, response.id, rect);
     if result.activated.is_some() {
         response.mark_changed();
