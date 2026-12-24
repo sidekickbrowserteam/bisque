@@ -1860,3 +1860,19 @@ Tests: `tests/overlay_layout.rs`. Dialogs, popovers, tooltips, hover cards and t
 | OL5 | Page Up and Down | WCAG 2.1.1 | `page_keys_scroll_a_tall_dialog_and_are_left_alone_in_a_short_one` |
 
 Planted bugs: group `overlay-layout` (6).
+
+## Coverage plan step 3: single components (0070)
+
+Tests: `tests/own_cases.rs`.
+
+| ID | Case | Test |
+|---|---|---|
+| OC1 | A panel that grows moves only what is below it | `a_panel_that_grows_moves_only_what_is_below_it` |
+| OC2 | A tag wider than its group; the group resized | `a_tag_wider_than_the_group_keeps_its_button_in_it` |
+| OC3 | Options of different heights | `rows_of_different_heights_stay_apart_and_answer_where_they_are` |
+| OC4 | A deep tree with a long name in a narrow place, both directions | `a_deep_tree_in_a_narrow_place_keeps_its_rows_and_answers` |
+| OC5 | A number longer than its field | `a_number_longer_than_its_field_moves_nothing` |
+| OC6 | Chips that wrap take the list along | `the_list_follows_a_field_whose_chips_wrap` |
+| OC7 | A submenu without room at either side | `a_submenu_without_room_at_either_side_stays_in_the_window` |
+
+Planted bugs: group `own-cases` (3).
