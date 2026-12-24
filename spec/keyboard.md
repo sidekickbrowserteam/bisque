@@ -140,7 +140,7 @@ One Tab stop: the list. It enters on the selected option (single selection), els
 | The button, with a mouse | Opens on the way down: press, drag to an option and release to choose it. Released elsewhere it closes; near the button it stays. |
 | A press in the text while open | As a caret key: the highlight is dropped. |
 | Escape | Open: close and restore the selected option's text. Closed: restore the text; passes through when there is nothing to undo. |
-| Left / Right / Home / End | Move the text caret; the highlight is dropped. |
+| Left / Right / Home / End | Move the text caret; the highlight is dropped. A list wider than the window scrolls sideways with the wheel only. |
 | Typing | Filter and open the list (optionally highlight the first match). Emptying the text clears the selection. |
 | AT actions | Expand/Collapse on the input, Click/Focus on options, Click on the trigger. |
 

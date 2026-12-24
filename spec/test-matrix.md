@@ -1993,3 +1993,22 @@ Tests: `tests/search_list.rs`, on the bench as "search list". Every reference te
 | SLI20 | The gallery's command palette, its rows and its late results | own | `the_command_palette_runs_pins_and_closes` |
 
 Planted bugs: group `search-list` (15).
+
+## Wide options and headings (0097)
+
+Tests: `tests/combobox_wide.rs`, and WO8 in `tests/placement.rs`. For options of a ListBox or Select see PL10 to PL12.
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| WO1 | The popup is as wide as its widest option, never narrower than the field, on its edge, also right-to-left, with chips and inline | Base UI, Radix Select | `base_ui_the_popup_is_as_wide_as_its_widest_option_and_never_narrower_than_the_field` |
+| WO2 | Fields at the window's edges, at a scale of 1, 1.25 and 1.5: in the window, on whole pixels | Base UI `--available-width` | `a_wide_popup_stays_in_the_window` |
+| WO3 | A list whose options fit, and a look that says no width: every frame as before | own | `a_list_whose_options_fit_is_as_before`, `a_look_that_says_no_width_keeps_the_fields` |
+| WO4 | The width is the same while typing, moving and scrolling; it grows with new results, from their first frame, and doesn't shrink before the list closes | own | `the_width_does_not_follow_what_is_in_view`, `it_grows_with_new_results_and_never_shrinks_while_open` |
+| WO5 | Wider than the window: the wheel shows the rest, all of it can be pressed, bars that take room hide nothing, it opens at its start again, and typing goes back there | WCAG 1.4.10 | `an_option_wider_than_the_window_can_be_reached`, `typing_goes_back_to_where_the_text_starts` |
+| WO6 | Of 10,000 options the longest names and descriptions are measured, and the rows in view; a wide one with a short name scrolls | own | `only_the_longest_names_and_the_rows_in_view_are_measured`, `an_option_that_is_wide_by_its_description_counts`, `a_wide_option_with_a_short_name_scrolls_and_the_popup_keeps_its_width` |
+| WO7 | Headings: a Combobox grows with them; ListBox, Select and SearchList keep their width and scroll | WCAG 1.4.10 | `a_comboboxs_popup_is_as_wide_as_its_headings`, `a_heading_wider_than_its_list_can_be_scrolled_to` |
+| WO8 | A bar beside the rows of a ListBox or Select hides no end of a wide one | own | `a_solid_bar_beside_a_wide_option_hides_no_end` |
+| WO9 | The wireframe's real text; any input: in the window, never narrower while open, at rest | own | `the_wireframe_says_how_wide_it_paints`, `a_storm_of_input_keeps_the_width` |
+| WO10 | Opening 10,000 options costs less than 8 ms more, a frame less than 2 ms more | own | `speed_the_width_of_ten_thousand_options_is_not_felt` |
+
+Planted bugs: group `wide-options` (21).

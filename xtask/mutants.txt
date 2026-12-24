@@ -5477,13 +5477,6 @@ if !m.wraps && ui.min_rect().width() > room + 0.5 {
 --- new
 if false && !m.wraps {
 
-### bench: options show past the popup's edge
-file: crates/bisque-ui/src/combobox.rs
---- old
-ui.set_clip_rect(ui.clip_rect().intersect(popup_rect));
---- new
-
-
 ### bench: a field is lower than its text
 file: crates/bisque-ui/src/combobox.rs
 --- old
@@ -9390,9 +9383,9 @@ if target != current {
 ### combobox: a list lower than 64 points cuts its end off
 file: crates/bisque-ui/src/combobox.rs
 --- old
-.max_height(content_height).min_scrolled_height(content_height)
+.max_height(content_height + bar).min_scrolled_height(content_height)
 --- new
-.max_height(content_height)
+.max_height(content_height + bar)
 
 ### hover card: it is always below
 file: crates/bisque-ui/src/hover_card.rs
@@ -9551,8 +9544,12 @@ field.is_none() && orientation
 file: crates/bisque-ui/src/listbox.rs
 --- old
 ui.expand_to_include_rect(Rect::from_x_y_ranges(across, rect.y_range()));
+}
+let response = ui.response();
 --- new
 let _ = across;
+}
+let response = ui.response();
 
 ### listbox: the end of a wide row isn't drawn
 file: crates/bisque-ui/src/lib.rs
@@ -9743,3 +9740,165 @@ file: crates/bisque-ui/src/search_list.rs
 matches!(e, Event::Key { .. } | Event::Text(_))
 --- new
 matches!(e, Event::Text(_))
+
+## group: wide-options
+## about: options and headings wider than their list, in a Combobox and an Autocomplete too (docs/changes/0097)
+## tests: -p bisque-ui --test combobox_wide
+
+### wide options: options show past the popup's edge
+file: crates/bisque-ui/src/combobox.rs
+--- old
+ui.set_clip_rect(ui.clip_rect().intersect(popup_rect));
+--- new
+
+
+### combobox: the popup is as wide as its field only
+file: crates/bisque-ui/src/combobox.rs
+--- old
+let popup_width = rect.width().max(need)
+--- new
+let popup_width = rect.width()
+
+### combobox: a narrow list makes the popup narrower than the field
+file: crates/bisque-ui/src/combobox.rs
+--- old
+let popup_width = rect.width().max(need)
+--- new
+let popup_width = if need > 0.0 { need } else { rect.width() }
+
+### combobox: a wide popup is wider than the window
+file: crates/bisque-ui/src/combobox.rs
+--- old
+.max(need).min(crate::position::room(&ctx).x);
+--- new
+.max(need);
+
+### combobox: the popup gets narrower with other results
+file: crates/bisque-ui/src/combobox.rs
+--- old
+self.popup = self.popup.max(self.widest);
+--- new
+self.popup = self.widest;
+
+### combobox: the popup grows as it is scrolled
+file: crates/bisque-ui/src/combobox.rs
+--- old
+mem.widths.seen = seen;
+--- new
+mem.widths.seen = seen; mem.widths.popup = seen;
+
+### combobox: new results are not measured
+file: crates/bisque-ui/src/combobox.rs
+--- old
+if self.of.replace(of) == Some(of) {
+--- new
+if self.of.replace(of).is_some() {
+
+### combobox: every option is measured
+file: crates/bisque-ui/src/combobox.rs
+--- old
+const MEASURED: usize = 100;
+--- new
+const MEASURED: usize = 100_000;
+
+### combobox: a wide description is not looked at
+file: crates/bisque-ui/src/combobox.rs
+--- old
+let all = if items.len() > MEASURED {
+--- new
+let all = if false {
+
+### combobox: what is wider than the window is cut off
+file: crates/bisque-ui/src/combobox.rs
+--- old
+let sideways = !visible.is_empty() &&
+--- new
+let sideways = false &&
+
+### combobox: a wide option that was not measured is cut off
+file: crates/bisque-ui/src/combobox.rs
+--- old
+let across = widths.widest.max(widths.seen);
+--- new
+let across = widths.widest;
+
+### combobox: right-to-left a wide list opens at the end of its text
+file: crates/bisque-ui/src/combobox.rs
+--- old
+let to = if rtl { end - mem.widths.side } else { mem.widths.side };
+--- new
+let to = mem.widths.side;
+
+### combobox: it opens scrolled sideways, as it closed
+file: crates/bisque-ui/src/combobox.rs
+--- old
+if mem.widths.rows != row_width {
+--- new
+if rtl && mem.widths.rows != row_width {
+
+### combobox: typing leaves a wide list scrolled sideways
+file: crates/bisque-ui/src/combobox.rs
+--- old
+if opening || edited {
+                (widths.side
+--- new
+if opening {
+                (widths.side
+
+### combobox: the bar beside the rows hides the end of a wide one
+file: crates/bisque-ui/src/combobox.rs
+--- old
+min_scrolled_width(popup_width - beside)
+--- new
+min_scrolled_width(popup_width)
+
+### combobox: right-to-left the bar beside the rows hides where they start
+file: crates/bisque-ui/src/combobox.rs
+--- old
+if ctx.current_pass_index() == 0 && wanted
+--- new
+if false && wanted
+
+### combobox: the bar under a wide list makes it higher
+file: crates/bisque-ui/src/combobox.rs
+--- old
+(look.max_popup_height() - bar).max(option_height)
+--- new
+look.max_popup_height()
+
+### combobox: headings are not measured
+file: crates/bisque-ui/src/combobox.rs
+--- old
+options.chain(headings).fold(0.0, f32::max)
+--- new
+options.fold(headings.take(0).fold(0.0, f32::max), f32::max)
+
+### wireframe: no room for the mark of a wide option
+file: crates/bisque-ui/src/wireframe.rs
+--- old
+FontId::proportional(14.0)) + 20.0)
+--- new
+FontId::proportional(14.0)))
+
+### listbox: a heading wider than the list is cut off
+file: crates/bisque-ui/src/listbox.rs
+--- old
+note(is.inner, rows.heading_row(n));
+--- new
+let _ = (is, rows.heading_row(n));
+
+### listbox: a long heading wraps under its row
+file: crates/bisque-ui/src/listbox.rs
+--- old
+egui::RichText::new(title).weak()).extend();
+--- new
+egui::RichText::new(title).weak());
+
+### listbox: the end of a wide heading isn't drawn
+file: crates/bisque-ui/src/listbox.rs
+--- old
+crate::in_place_to(ui, rect, across, |ui| {
+                                            draw_heading
+--- new
+crate::in_place_to(ui, rect, rect.x_range(), |ui| {
+                                            draw_heading

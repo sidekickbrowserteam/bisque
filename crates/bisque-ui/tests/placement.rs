@@ -1057,6 +1057,28 @@ fn a_solid_bar_under_a_wide_option_hides_no_row() {
     }
 }
 
+/// Nor does the bar beside the rows hide the end of the wide one.
+#[test]
+fn a_solid_bar_beside_a_wide_option_hides_no_end() {
+    for kind in ["select", "listbox"] {
+        for rtl in [false, true] {
+            let mut u = wide_list(kind, rtl, 30, &[]);
+            u.ctx.all_styles_mut(|s| s.spacing.scroll = egui::style::ScrollStyle::solid());
+            let bar = u.ctx.global_style().spacing.scroll.allocated_width();
+            u.state_mut().wide = vec![(1, 500.0)];
+            u.settle();
+            let list = list_rect(&u);
+            // The rows are as wide as the list, or as the wide one, and beside them is the bar.
+            let start = |r: Rect| if rtl { r.right() - (list.right() - bar) } else { r.left() - list.left() };
+            let end = |r: Rect| if rtl { r.left() - list.left() } else { r.right() - (list.right() - bar) };
+            assert!(start(drawn(&u, 1)).abs() < 0.6, "{kind}, rtl {rtl}: from {:?} in {list:?}", drawn(&u, 1));
+            u.wheel_at(list.center(), vec2(if rtl { 900.0 } else { -900.0 }, 0.0));
+            u.frames(20);
+            assert!(end(drawn(&u, 1)).abs() < 0.6, "{kind}, rtl {rtl}: to {:?} in {list:?}, bar {bar}", drawn(&u, 1));
+        }
+    }
+}
+
 #[test]
 fn left_and_right_stay_the_toolbars_beside_a_wide_option() {
     let mut u = wide_list("toolbar", false, 4, &[(1, 500.0)]);
