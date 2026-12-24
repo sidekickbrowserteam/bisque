@@ -458,6 +458,43 @@ fn react_aria_clicking_a_control_presses_it_and_not_the_row() {
 }
 
 #[test]
+fn a_press_on_a_slider_or_a_disabled_button_in_a_cell_is_not_the_rows() {
+    // egui's own slider doesn't sense clicks.
+    struct T {
+        rows: Collection<usize>,
+        columns: Vec<Column>,
+        one: Option<usize>,
+        size: f32,
+    }
+    let scene = |ui: &mut egui::Ui, s: &mut T| {
+        let size = &mut s.size;
+        let cell = |ui: &mut egui::Ui, c: &mut GridCell<'_, usize>| match c.column {
+            0 => drop(c.text(ui, "One")),
+            _ => {
+                c.name("Size");
+                if c.row.key == 0 {
+                    ui.add(egui::Slider::new(size, 0.0..=10.0).show_value(false).text("cm"));
+                } else {
+                    bisque_ui::Button::new("Reset").disabled(true).show(ui, |ui, _| ui.label("Reset"));
+                }
+            }
+        };
+        Grid::single("Sizes", &s.columns, &s.rows, &mut s.one).show(ui, |ui, h| drop(ui.label(h.label)), cell);
+    };
+    let s = T { rows: numbered(2), columns: vec![Column::new("Name"), Column::new("Size")], one: None, size: 5.0 };
+    let h = Harness::builder().with_size(egui::vec2(600.0, 200.0)).build_ui_state(scene, s);
+    bisque_ui::install(&h.ctx);
+    let mut u = User::new(h);
+    u.settle();
+    let at = u.get_by_role(Role::Slider).rect().center() + egui::vec2(20.0, 0.0);
+    u.click_at(at);
+    assert_ne!(u.state().size, 5.0, "it moved");
+    assert_eq!(u.state().one, None);
+    u.click("Reset");
+    assert_eq!(u.state().one, None);
+}
+
+#[test]
 fn apg_a_cell_is_edited_in_place_and_f2_keeps_what_was_typed() {
     let mut u = on_grid(S { editable: true, ..S::default() });
     keys(&mut u, &[(Key::End, "36")]);

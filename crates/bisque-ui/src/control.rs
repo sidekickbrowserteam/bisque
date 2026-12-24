@@ -44,7 +44,7 @@ pub(crate) fn show<S, R>(
     content: impl FnOnce(&mut Ui, &S) -> R,
 ) -> Shown<R> {
     let id = stable_id(ui, salt);
-    show_inner(ui, UiBuilder::new().scope_id(id), disabled, focusable, config, state, content)
+    show_with_id(ui, id, disabled, focusable, config, state, content)
 }
 
 /// A control's id: from its salt (label) in the parent's scope, so it doesn't change when
@@ -80,24 +80,12 @@ pub(crate) fn show_with_id<S, R>(
     state: impl FnOnce(ControlState, PressResult) -> S,
     content: impl FnOnce(&mut Ui, &S) -> R,
 ) -> Shown<R> {
-    show_inner(ui, UiBuilder::new().scope_id(id), disabled, focusable, config, state, content)
-}
-
-fn show_inner<S, R>(
-    ui: &mut Ui,
-    builder: UiBuilder,
-    disabled: bool,
-    focusable: bool,
-    config: PressConfig,
-    state: impl FnOnce(ControlState, PressResult) -> S,
-    content: impl FnOnce(&mut Ui, &S) -> R,
-) -> Shown<R> {
     let disabled = disabled || !ui.is_enabled();
     // Inside a roving scope (tabs, toolbar) only the scope's stop is in the Tab order.
-    let slot = crate::rove::begin_item(ui.ctx(), disabled);
+    let slot = crate::rove::begin(ui.ctx(), Some(id), disabled);
     let focusable = focusable && slot.is_none_or(|s| s.stop);
     let sense = if focusable { Sense::click() } else { Sense::CLICK };
-    let mut builder = builder.sense(sense);
+    let mut builder = UiBuilder::new().scope_id(id).sense(sense);
     // Disabled before the response is made, so egui doesn't register it for Tab focus.
     if disabled {
         builder = builder.disabled();
@@ -121,7 +109,15 @@ fn show_inner<S, R>(
             disabled,
         };
         let s = state(base, press);
-        content(ui, &s)
+        // What is inside an item of a roving scope is no item itself.
+        if slot.is_some() {
+            crate::rove::suspend(ui.ctx());
+        }
+        let r = content(ui, &s);
+        if slot.is_some() {
+            crate::rove::resume(ui.ctx());
+        }
+        r
     });
     let mut response = inner.response;
     // A screen reader may focus any item, also one that isn't the Tab stop (egui only honors
@@ -132,7 +128,12 @@ fn show_inner<S, R>(
     }
     // A pointer press focuses its target (React Aria usePress); the press machine only does so
     // for focusable widgets, and a roving item that isn't the stop isn't one this frame.
-    if slot.is_some_and(|s| !s.stop) && !disabled && crate::press::is_over(&response) && crate::press::primary_down_plain(&response.ctx) {
+    if slot.is_some_and(|s| !s.stop)
+        && !disabled
+        && crate::press::is_over(&response)
+        && !crate::press::on_part(&response)
+        && crate::press::primary_down_plain(&response.ctx)
+    {
         response.request_focus();
     }
     if slot.is_some() {

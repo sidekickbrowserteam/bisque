@@ -25,6 +25,16 @@ pub fn is_over(response: &Response) -> bool {
     response.enabled() && response.ctx.rect_contains_pointer(response.layer_id, response.interact_rect)
 }
 
+/// Is the pointer on something inside `response` that takes clicks or drags itself (a close mark in a
+/// tab, a slider in a cell)? A
+/// press there is not a press on what is around it (React Aria `usePress` stops it there).
+pub(crate) fn on_part(response: &Response) -> bool {
+    response.ctx.viewport(|v| {
+        let mut hits = [&v.hits.click, &v.hits.drag].into_iter().flatten();
+        hits.any(|w| w.id != response.id && w.layer_id == response.layer_id && w.enabled && response.rect.contains_rect(w.interact_rect))
+    })
+}
+
 /// Keep focus on a standalone control: egui would otherwise move focus to the nearest widget on an
 /// arrow key (APG: arrows do nothing on a lone button or checkbox; one Tab stop each) and drop it
 /// on Escape (browsers keep it; a dialog may still close on that Escape). Call every frame.
@@ -50,6 +60,7 @@ pub fn drive(response: &Response, config: PressConfig) -> PressResult {
     // Geometric, not `response.hovered()`: text or icons laid out inside the target sit on top of
     // it in egui's hit testing and would otherwise make the pointer look "outside".
     let inside = is_over(response);
+    let down_here = inside && !on_part(response);
     // Read outside `ctx.input`: egui's context lock is not re-entrant.
     let focused = response.has_focus();
     let lost_focus = response.lost_focus();
@@ -59,7 +70,7 @@ pub fn drive(response: &Response, config: PressConfig) -> PressResult {
         let touch = i.any_touches();
         for event in &i.events {
             match event {
-                Event::PointerButton { button: egui::PointerButton::Primary, pressed: true, .. } if inside => {
+                Event::PointerButton { button: egui::PointerButton::Primary, pressed: true, .. } if down_here => {
                     inputs.push(PressInput::PointerDown(if touch { PointerType::Touch } else { PointerType::Mouse }));
                 }
                 // Every move: the machine ignores it unless a pointer press is active, and needs it

@@ -2,7 +2,8 @@
 //! ariakit).
 //!
 //! - One Tab stop in the list: the focused tab, else the selected one, else the first enabled.
-//!   Tab then goes to the panel, which is focusable by default (APG, Radix).
+//!   Tab then goes to the panel, or to what is in it: the panel takes the focus only when
+//!   nothing inside can (React Aria, Ariakit).
 //! - Arrows along the orientation move (horizontal: Left/Right, swapped in RTL; vertical:
 //!   Up/Down only), wrapping by default; Home/End: first/last. Ctrl/Alt/Cmd+arrow do nothing.
 //! - Activation is automatic (focus selects: APG, Radix, React Aria, ariakit) or manual
@@ -10,6 +11,9 @@
 //! - A pointer selects on press (Radix); disabled tabs are skipped and inert (Radix, React Aria).
 //! - No selection, or a selection that isn't a tab: the first enabled tab is selected. A
 //!   selected tab that is disabled stays selected (Base UI) but isn't the Tab stop.
+//! - When the focused tab goes (it was closed), the next one takes the focus, or the one before
+//!   the last, and the selection too if it had that (Ariakit).
+//! - A press on something inside a tab that takes clicks (a close mark) leaves the tab alone.
 
 use bisque_core::navigation::Wrap;
 use bisque_core::press::PressConfig;
@@ -35,7 +39,7 @@ pub struct Tabs<'a, K> {
     orientation: Orientation,
     wrap: bool,
     manual: bool,
-    panel_focusable: bool,
+    panel_focusable: Option<bool>,
 }
 
 /// Adds tabs inside [`Tabs::show`].
@@ -56,13 +60,13 @@ pub struct TabsOutput<K> {
     pub changed: Option<(K, PointerType)>,
     id: Id,
     tab_of_selected: Option<Id>,
-    panel_focusable: bool,
+    panel_focusable: Option<bool>,
 }
 
 impl<'a, K: Clone + PartialEq + std::hash::Hash + std::fmt::Debug> Tabs<'a, K> {
     /// Tabs named `label`, reading and writing the selected key.
     pub fn new(label: impl Into<String>, value: &'a mut Option<K>) -> Self {
-        Self { label: label.into(), value, orientation: Orientation::Horizontal, wrap: true, manual: false, panel_focusable: true }
+        Self { label: label.into(), value, orientation: Orientation::Horizontal, wrap: true, manual: false, panel_focusable: None }
     }
     /// Horizontal (Left/Right) or vertical (Up/Down).
     pub fn orientation(mut self, orientation: Orientation) -> Self {
@@ -79,10 +83,10 @@ impl<'a, K: Clone + PartialEq + std::hash::Hash + std::fmt::Debug> Tabs<'a, K> {
         self.manual = manual;
         self
     }
-    /// The panel is a Tab stop of its own (default on, APG). Turn off when its content starts
-    /// with something focusable.
+    /// Is the panel a Tab stop of its own? By default only when nothing inside it can take the
+    /// focus. Turn it on for a long text with a control far below (APG).
     pub fn panel_focusable(mut self, focusable: bool) -> Self {
-        self.panel_focusable = focusable;
+        self.panel_focusable = Some(focusable);
         self
     }
 
@@ -90,8 +94,13 @@ impl<'a, K: Clone + PartialEq + std::hash::Hash + std::fmt::Debug> Tabs<'a, K> {
     pub fn show(self, ui: &mut Ui, add: impl FnOnce(&mut TabList<K>, &mut Ui)) -> TabsOutput<K> {
         let Tabs { label, value, orientation, wrap, manual, panel_focusable } = self;
         let ctx = ui.ctx().clone();
-        let inner = ui.scope_builder(UiBuilder::new().id_salt(("bisque::tabs", &label)).sense(Sense::hover()), |ui| {
-            let id = ui.response().id;
+        // By name, not by place: what appears above must not take the focus from a tab.
+        let id = control::stable_id(ui, ("bisque::tabs", &label));
+        let before = crate::rove::previous(&ctx, id);
+        let was_focused = ctx.memory(|m| m.focused());
+        let pending: Option<(Id, PointerType)> = ctx.data(|d| d.get_temp(id.with("pending")));
+        ctx.data_mut(|d| d.remove::<(Id, PointerType)>(id.with("pending")));
+        let inner = ui.scope_builder(UiBuilder::new().scope_id(id).sense(Sense::hover()), |ui| {
             crate::a11y(&ctx, id, |n| {
                 n.set_role(accesskit::Role::TabList);
                 n.set_label(label.as_str());
@@ -101,9 +110,37 @@ impl<'a, K: Clone + PartialEq + std::hash::Hash + std::fmt::Debug> Tabs<'a, K> {
             });
             let selected_tab = value.as_ref().map(|k| id.with(("bisque::tab", k)));
             crate::rove::push(&ctx, id, orientation, |prev| selected_tab.and_then(|t| prev.iter().position(|e| e.focus == t)));
+            if let Some(t) = selected_tab {
+                crate::rove::prefer(&ctx, t);
+            }
             let mut list = TabList { id, selected: value.clone(), tabs: Vec::new(), changed: None };
             add(&mut list, ui);
             let entries = crate::rove::pop(&ctx);
+            if before.is_empty() && !entries.is_empty() {
+                // Is the selected tab there, and enabled? Else another is the Tab stop next frame.
+                ctx.request_repaint();
+            }
+
+            // A press on a tab while the focus is in the panel: what is being typed there counts
+            // first (it is taken over when the focus leaves), so the panel stays for this frame.
+            let elsewhere = was_focused.is_some_and(|f| !list.tabs.iter().any(|(_, t, _)| *t == f));
+            if let Some((k, how)) = list.changed.clone().filter(|c| elsewhere && c.1 != PointerType::Virtual) {
+                ctx.data_mut(|d| d.insert_temp(id.with("pending"), (id.with(("bisque::tab", &k)), how)));
+                (list.selected, list.changed) = (value.clone(), None);
+                ctx.request_repaint();
+            } else if let Some((tab, how)) = pending {
+                if let Some(k) = list.tabs.iter().find(|(_, tid, disabled)| *tid == tab && !disabled).map(|(k, _, _)| k.clone()) {
+                    list.select(k, how);
+                }
+            }
+
+            if let Some(t) = crate::rove::heir(&ctx, &before, &entries) {
+                let (target, gone) = (entries[t].focus, was_focused);
+                ctx.memory_mut(|m| m.request_focus(target));
+                if selected_tab == gone {
+                    list.selected = list.tabs.iter().find(|(_, tid, _)| *tid == target).map(|(k, _, _)| k.clone());
+                }
+            }
 
             let rover = Roving { orientation, wrap: if wrap { Wrap::Wrap } else { Wrap::Stop }, direction: crate::locale(&ctx).dir() };
             if let Some(t) = crate::rove::navigate(&ctx, &entries, rover) {
@@ -132,9 +169,9 @@ impl<'a, K: Clone + PartialEq + std::hash::Hash + std::fmt::Debug> Tabs<'a, K> {
                     n.set_selected(sel);
                 });
             }
-            (id, list)
+            list
         });
-        let (id, list) = inner.inner;
+        let list = inner.inner;
         let response = inner.response;
         let rect = response.rect;
         crate::a11y(&ctx, id, |n| n.set_bounds(crate::bounds(rect)));
@@ -163,7 +200,7 @@ impl<K: Clone + PartialEq + std::hash::Hash + std::fmt::Debug> TabList<K> {
         let response = &shown.response;
         let enabled = !disabled && response.enabled();
         // A pointer selects on press (Radix), the primary button only, without Ctrl or Cmd.
-        let pointer_down = enabled && crate::press::is_over(response) && crate::press::primary_down_plain(&response.ctx);
+        let pointer_down = enabled && crate::press::is_over(response) && !crate::press::on_part(response) && crate::press::primary_down_plain(&response.ctx);
         if pointer_down {
             let touch = response.ctx.input(|i| i.any_touches());
             self.select(key.clone(), if touch { PointerType::Touch } else { PointerType::Mouse });
@@ -191,16 +228,28 @@ impl<K: Clone + PartialEq + std::hash::Hash + std::fmt::Debug> TabsOutput<K> {
         let key = self.selected.as_ref()?;
         let tab = self.tab_of_selected?;
         let panel_id = self.id.with(("bisque::tabpanel", key));
-        let sense = if self.panel_focusable { Sense::focusable_noninteractive() } else { Sense::hover() };
+        // Something in it that takes the focus, last frame? It keeps a focus it has.
+        let ctx = ui.ctx().clone();
+        let layer = ui.layer_id();
+        let count = || ctx.viewport(|v| v.this_pass.widgets.get_layer(layer).filter(|w| w.enabled && w.sense.is_focusable()).count());
+        let has_stop: Option<bool> = ctx.data(|d| d.get_temp(panel_id.with("has-stop")));
+        let focusable = self.panel_focusable.unwrap_or(has_stop == Some(false) || ctx.memory(|m| m.has_focus(panel_id)));
+        let sense = if focusable { Sense::focusable_noninteractive() } else { Sense::hover() };
         let inner = ui.scope_builder(UiBuilder::new().scope_id(panel_id).sense(sense), |ui| {
             let pid = ui.response().id;
             crate::a11y(ui.ctx(), pid, |n| {
                 n.set_role(accesskit::Role::TabPanel);
                 n.push_labelled_by(tab.accesskit_id());
             });
-            (pid, content(ui, key))
+            let before = count();
+            let r = content(ui, key);
+            (pid, r, count() > before)
         });
-        let (pid, r) = inner.inner;
+        let (pid, r, stop) = inner.inner;
+        if has_stop != Some(stop) {
+            ctx.data_mut(|d| d.insert_temp(panel_id.with("has-stop"), stop));
+            ctx.request_repaint();
+        }
         let rect = inner.response.rect;
         crate::a11y(ui.ctx(), pid, |n| n.set_bounds(crate::bounds(rect)));
         crate::reveal_focus(ui, pid, rect);

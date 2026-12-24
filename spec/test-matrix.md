@@ -1669,3 +1669,20 @@ Ledger: `spec/ported/slider.tsv` (569 reference tests, none open). Tests: `tests
 | SC8 | A number field with the same value: what is typed doesn't undo the press on the track | React Aria | `react_aria_text_still_being_typed_counts_before_a_press_on_the_track` |
 
 Planted bugs: group `slider-cases` (12).
+
+## Coverage plan step 2: Tabs (0057)
+
+Ledger: `spec/ported/tabs.tsv` (418 reference tests, none open). Tests: `tests/tabs_cases.rs`.
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| TC1 | The focused tab is closed: the next takes focus and selection, from the last the one before; not a disabled one; in manual mode the selection stays; none left, new ones | Ariakit, Base UI | `ariakit_closing_the_focused_tab_goes_to_the_next_one_or_from_the_last_to_the_one_before`, `closing_the_focused_tab_passes_over_disabled_ones`, `base_ui_in_manual_mode_closing_a_focused_tab_keeps_the_selection` |
+| TC2 | A close mark or a button inside a tab is pressed for itself | Ariakit, Radix | `ariakit_a_close_mark_closes_and_leaves_focus_and_selection`, `radix_a_button_inside_a_tab_is_its_own` |
+| TC3 | The panel is a Tab stop only without one inside, also when that changes | React Aria, Ariakit | `react_aria_the_panel_is_a_tab_stop_only_without_one_inside` |
+| TC4 | What is being typed in the panel counts when another tab is pressed | Radix | `radix_what_is_being_typed_in_a_panel_counts_when_another_tab_is_pressed` |
+| TC5 | Something appears above: the focus stays | ours | `what_appears_above_the_tabs_takes_no_focus_from_them` |
+| TC6 | Tabs within tabs, with the same name; in a dialog, which opens on the selected tab | React Aria, Base UI | `react_aria_tabs_within_tabs_each_have_their_own_keys_and_names_may_repeat`, `base_ui_tabs_in_a_dialog` |
+| TC7 | A row that scrolls shows the focused tab | Ariakit | `ariakit_a_row_that_scrolls_brings_the_focused_tab_into_view` |
+| TC8 | Tabs opened and closed in any order | ours | `a_storm_of_closing_and_opening_never_loses_the_focus` |
+
+Planted bugs: group `tabs-cases` (16).

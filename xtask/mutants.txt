@@ -887,7 +887,7 @@ file: crates/bisque-ui/src/rove.rs
 ### control: a pointer press doesn't focus a roving item
 file: crates/bisque-ui/src/control.rs
 --- old
-    if slot.is_some_and(|s| !s.stop) && !disabled && crate::press::is_over(&response) && crate::press::primary_down_plain(&response.ctx) {
+    if slot.is_some_and(|s| !s.stop) && !disabled && crate::press::is_over(&response) && !crate::press::on_part(&response) && crate::press::primary_down_plain(&response.ctx) {
 --- new
     if false {
 
@@ -4601,6 +4601,13 @@ disabled || (env.on_control && !at_click)
 disabled
 
 
+### press: a part that only takes drags is not seen
+file: crates/bisque-ui/src/press.rs
+--- old
+[&v.hits.click, &v.hits.drag]
+--- new
+[&v.hits.click, &v.hits.click]
+
 ### grid: a field isn't one of the cell's controls
 file: crates/bisque-ui/src/grid.rs
 --- old
@@ -7892,3 +7899,127 @@ file: crates/bisque-core/src/range.rs
 --- new
             let next = if to < from {
                 if hi < values[i] {
+
+## group: tabs-cases
+## about: Tabs' reference tests (0057)
+## tests: -p bisque-ui --test tabs --test tabs_cases
+
+### tabs: a closed tab takes the focus with it
+file: crates/bisque-ui/src/tabs.rs
+--- old
+            if let Some(t) = crate::rove::heir(&ctx, &before, &entries) {
+--- new
+            if let Some(t) = crate::rove::heir(&ctx, &before, &entries).filter(|_| false) {
+
+### tabs: closing the focused tab selects the first one
+file: crates/bisque-ui/src/tabs.rs
+--- old
+                if selected_tab == gone {
+--- new
+                if false && selected_tab == gone {
+
+### tabs: closing a focused tab that isn't selected changes the selection
+file: crates/bisque-ui/src/tabs.rs
+--- old
+                if selected_tab == gone {
+--- new
+                if selected_tab == gone || true {
+
+### rove: the one before the closed one takes the focus, not the next
+file: crates/bisque-ui/src/rove.rs
+--- old
+    let near = before[gone + 1..].iter().chain(before[..gone].iter().rev());
+--- new
+    let near = before[..gone].iter().rev().chain(before[gone + 1..].iter());
+
+### rove: a disabled one may take the focus of the closed one
+file: crates/bisque-ui/src/rove.rs
+--- old
+n.focus == e.focus && !n.disabled
+--- new
+n.focus == e.focus
+
+### rove: what is inside an item is an item
+file: crates/bisque-ui/src/control.rs
+--- old
+        if slot.is_some() {
+            crate::rove::suspend(ui.ctx());
+        }
+        let r = content(ui, &s);
+        if slot.is_some() {
+            crate::rove::resume(ui.ctx());
+        }
+--- new
+        let r = content(ui, &s);
+
+### press: a press on a part of it is a press on it
+file: crates/bisque-ui/src/press.rs
+--- old
+    let down_here = inside && !on_part(response);
+--- new
+    let down_here = inside;
+
+### tabs: a press on a close mark selects the tab
+file: crates/bisque-ui/src/tabs.rs
+--- old
+crate::press::is_over(response) && !crate::press::on_part(response) &&
+--- new
+crate::press::is_over(response) &&
+
+### control: a press on a close mark focuses the tab
+file: crates/bisque-ui/src/control.rs
+--- old
+crate::press::is_over(&response) && !crate::press::on_part(&response) &&
+--- new
+crate::press::is_over(&response) &&
+
+### tabs: a dialog opens on the first tab, not the selected one
+file: crates/bisque-ui/src/tabs.rs
+--- old
+            if let Some(t) = selected_tab {
+                crate::rove::prefer(&ctx, t);
+--- new
+            if let Some(t) = selected_tab.filter(|_| false) {
+                crate::rove::prefer(&ctx, t);
+
+### tabs: a press on a tab loses what is being typed in the panel
+file: crates/bisque-ui/src/tabs.rs
+--- old
+elsewhere && c.1 != PointerType::Virtual
+--- new
+false && elsewhere && c.1 != PointerType::Virtual
+
+### tabs: the panel is always a Tab stop
+file: crates/bisque-ui/src/tabs.rs
+--- old
+self.panel_focusable.unwrap_or(has_stop
+--- new
+self.panel_focusable.unwrap_or(true || has_stop
+
+### tabs: the panel is never a Tab stop by itself
+file: crates/bisque-ui/src/tabs.rs
+--- old
+self.panel_focusable.unwrap_or(has_stop
+--- new
+self.panel_focusable.unwrap_or(false && has_stop
+
+### tabs: a disabled control in the panel counts as a Tab stop
+file: crates/bisque-ui/src/tabs.rs
+--- old
+.filter(|w| w.enabled && w.sense.is_focusable()).count()
+--- new
+.filter(|w| w.sense.is_focusable()).count()
+
+### tabs: the panel loses the focus when a control comes
+file: crates/bisque-ui/src/tabs.rs
+--- old
+has_stop == Some(false) || ctx.memory(|m| m.has_focus(panel_id))
+--- new
+has_stop == Some(false)
+
+### tabs: their id depends on what is above
+file: crates/bisque-ui/src/tabs.rs
+--- old
+        let id = control::stable_id(ui, ("bisque::tabs", &label));
+--- new
+        let id = control::stable_id(ui, ("bisque::tabs", &label)).with(ui.next_auto_id());

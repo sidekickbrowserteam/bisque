@@ -189,7 +189,12 @@ impl<'a, S> User<'a, S> {
             })
             .collect();
         // A control beats a region it labels: a tab and its focusable tab panel share a name.
-        let clickable: Vec<usize> = interactive.iter().copied().filter(|&i| all[i].accesskit_node().data().supports_action(Action::Click)).collect();
+        // Text that can be selected takes clicks too (egui), but is no control: a page's heading.
+        let takes_clicks = |i: &usize| {
+            let n = all[*i].accesskit_node();
+            n.data().supports_action(Action::Click) && n.role() != Role::Label
+        };
+        let clickable: Vec<usize> = interactive.iter().copied().filter(takes_clicks).collect();
         // A disabled control has no actions: then a control beats a container of the same name
         // (a disabled slider in its group).
         let container = |i: usize| is_container(all[i].accesskit_node().role());

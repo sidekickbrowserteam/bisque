@@ -1,0 +1,419 @@
+library	file	group	test	verdict
+aria-practices	tabs_tabs-automatic.js		role="tablist" on div element	test semantics_tablist_tabs_and_panel
+aria-practices	tabs_tabs-automatic.js		"ariaLabelledby" attribute on role="tablist"	test semantics_tablist_tabs_and_panel
+aria-practices	tabs_tabs-automatic.js		role="tab" on button elements	test semantics_tablist_tabs_and_panel
+aria-practices	tabs_tabs-automatic.js		"aria-selected" set on role="tab"	test semantics_tablist_tabs_and_panel
+aria-practices	tabs_tabs-automatic.js		"tabindex" on role="tab"	test tab_enters_on_the_selected_tab_then_goes_to_the_panel
+aria-practices	tabs_tabs-automatic.js		"aria-control" attribute on role="tab"	test semantics_tablist_tabs_and_panel
+aria-practices	tabs_tabs-automatic.js		role="tabpanel" on div element	test semantics_tablist_tabs_and_panel
+aria-practices	tabs_tabs-automatic.js		"aria-labelledby" attribute on role="tabpanel" elements	test semantics_tablist_tabs_and_panel
+aria-practices	tabs_tabs-automatic.js		tabindex="0" on tabpanel elements	test react_aria_the_panel_is_a_tab_stop_only_without_one_inside
+aria-practices	tabs_tabs-automatic.js		TAB key moves focus to open tab and first link in the tabpanel	test tab_enters_on_the_selected_tab_then_goes_to_the_panel
+aria-practices	tabs_tabs-automatic.js		ARROW_RIGHT key moves focus and activates tab	test automatic_arrows_move_select_and_wrap
+aria-practices	tabs_tabs-automatic.js		ARROW_LEFT key moves focus and activates tab	test automatic_arrows_move_select_and_wrap
+aria-practices	tabs_tabs-automatic.js		HOME key moves focus and selects tab	test home_and_end_jump
+aria-practices	tabs_tabs-automatic.js		END key moves focus and selects tab	test home_and_end_jump
+aria-practices	tabs_tabs-manual.js		role="tablist" on div element	test semantics_tablist_tabs_and_panel
+aria-practices	tabs_tabs-manual.js		"ariaLabelledby" attribute on role="tablist"	test semantics_tablist_tabs_and_panel
+aria-practices	tabs_tabs-manual.js		role="tab" on button elements	test semantics_tablist_tabs_and_panel
+aria-practices	tabs_tabs-manual.js		"aria-selected" set on role="tab"	test semantics_tablist_tabs_and_panel
+aria-practices	tabs_tabs-manual.js		"tabindex" on role="tab"	test tab_enters_on_the_selected_tab_then_goes_to_the_panel
+aria-practices	tabs_tabs-manual.js		"aria-control" attribute on role="tab"	test semantics_tablist_tabs_and_panel
+aria-practices	tabs_tabs-manual.js		role="tabpanel" on div element	test semantics_tablist_tabs_and_panel
+aria-practices	tabs_tabs-manual.js		"aria-labelledby" attribute on role="tabpanel" elements	test semantics_tablist_tabs_and_panel
+aria-practices	tabs_tabs-manual.js		TAB key moves focus to open tab and first link in the tabpanel	test tab_enters_on_the_selected_tab_then_goes_to_the_panel
+aria-practices	tabs_tabs-manual.js		ARROW_RIGHT key moves focus	test manual_arrows_move_focus_and_enter_or_space_select
+aria-practices	tabs_tabs-manual.js		ENTER activates tab that contains focus	test manual_arrows_move_focus_and_enter_or_space_select
+aria-practices	tabs_tabs-manual.js		SPACE activates tab that contains focus	test manual_arrows_move_focus_and_enter_or_space_select
+aria-practices	tabs_tabs-manual.js		ARROW_LEFT key moves focus	test manual_arrows_move_focus_and_enter_or_space_select
+aria-practices	tabs_tabs-manual.js		HOME key moves focus	test manual_arrows_move_focus_and_enter_or_space_select
+aria-practices	tabs_tabs-manual.js		END key moves focus	test manual_arrows_move_focus_and_enter_or_space_select
+radix	tabs.test.tsx	blur of focusable descendants when switching tabs	fires onBlur on an input inside the active tab when clicking another trigger	test radix_what_is_being_typed_in_a_panel_counts_when_another_tab_is_pressed
+radix	tabs.test.tsx	blur of focusable descendants when switching tabs	still activates a tab on mousedown (before the click completes)	test a_press_selects_on_pointer_down_and_focuses
+radix	tabs.test.tsx	keys from focusable descendants	does not activate a tab from Space/Enter typed into a portaled focusable descendant	test radix_a_button_inside_a_tab_is_its_own
+radix	tabs.test.tsx	keys from focusable descendants	still activates the tab via Space/Enter when the trigger itself is focused	test manual_arrows_move_focus_and_enter_or_space_select
+radix	tabs.test.tsx	keys from an editable descendant trigger	does not activate a tab from Space typed into a nested editable input	test radix_a_button_inside_a_tab_is_its_own
+radix	tabs.test.tsx	Tabs.Root	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	tabs.test.tsx	Tabs.Root	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	tabs.test.tsx	Tabs.List	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	tabs.test.tsx	Tabs.List	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	tabs.test.tsx	Tabs.Trigger	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	tabs.test.tsx	Tabs.Trigger	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	tabs.test.tsx	Tabs.Content	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	tabs.test.tsx	Tabs.Content	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+radix	tabs.test.tsx	handlers with a narrower parameter type than the prop	accepts an `onValueChange` handler typed with the tab values	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	TabsIndicator.test.tsx	<Tabs.Indicator />	exposes null active tab state when the selected value has no matching tab	n/a the look and its motion are the app's; `TabState` and the rectangles are there
+base-ui	TabsIndicator.test.tsx	<Tabs.Indicator /> > rendering	should not render when no tab is active	n/a the look and its motion are the app's; `TabState` and the rectangles are there
+base-ui	TabsIndicator.test.tsx	<Tabs.Indicator /> > rendering	should set CSS variables corresponding to the active tab	n/a the look and its motion are the app's; `TabState` and the rectangles are there
+base-ui	TabsIndicator.test.tsx	<Tabs.Indicator /> > rendering	should update the position and movement variables when the active tab changes	n/a the look and its motion are the app's; `TabState` and the rectangles are there
+base-ui	TabsIndicator.test.tsx	<Tabs.Indicator /> > rendering	should update the position variables when the tab list is resized	n/a the look and its motion are the app's; `TabState` and the rectangles are there
+base-ui	TabsIndicator.test.tsx	<Tabs.Indicator /> > rendering	should account for scroll and border when the tab list is transformed	n/a the look and its motion are the app's; `TabState` and the rectangles are there
+base-ui	TabsIndicator.test.tsx	<Tabs.Indicator /> > rendering	accounts for a scrolled container between the tab list and the active tab	n/a the look and its motion are the app's; `TabState` and the rectangles are there
+base-ui	TabsIndicator.test.tsx	<Tabs.Indicator /> > rendering	overlays the active tab when an ancestor has a 2D rotation	n/a the look and its motion are the app's; `TabState` and the rectangles are there
+base-ui	TabsIndicator.test.tsx	<Tabs.Indicator /> > rendering	overlays the active tab when an ancestor has a size-preserving flip	n/a the look and its motion are the app's; `TabState` and the rectangles are there
+base-ui	TabsIndicator.test.tsx	<Tabs.Indicator /> > rendering	sets transformed offsets relative to the tab list when the list is not the offset parent	n/a the look and its motion are the app's; `TabState` and the rectangles are there
+base-ui	TabsIndicator.test.tsx	<Tabs.Indicator /> > rendering	overlays the active tab when an ancestor uses the rotate longhand	n/a the look and its motion are the app's; `TabState` and the rectangles are there
+base-ui	TabsIndicator.test.tsx	<Tabs.Indicator /> > rendering	overlays the active tab when an ancestor uses a flipping scale longhand	n/a the look and its motion are the app's; `TabState` and the rectangles are there
+base-ui	TabsIndicator.test.tsx	<Tabs.Indicator /> > rendering	overlays the active tab when an ancestor has a 3D rotation (#4837)	n/a the look and its motion are the app's; `TabState` and the rectangles are there
+base-ui	TabsIndicator.test.tsx	<Tabs.Indicator /> > rendering	follows the active tab when it has its own transform translation	n/a the look and its motion are the app's; `TabState` and the rectangles are there
+base-ui	TabsIndicator.test.tsx	<Tabs.Indicator /> > rendering	follows the active tab when it uses the translate longhand	n/a the look and its motion are the app's; `TabState` and the rectangles are there
+base-ui	TabsIndicator.test.tsx	<Tabs.Indicator /> > rendering	follows the active tab when the translate longhand uses percentages	n/a the look and its motion are the app's; `TabState` and the rectangles are there
+base-ui	TabsIndicator.test.tsx	<Tabs.Indicator /> > rendering	updates position when a different tab resizes	n/a the look and its motion are the app's; `TabState` and the rectangles are there
+base-ui	TabsIndicator.test.tsx	<Tabs.Indicator /> > rendering	keeps observing a tab whose rendered element type changes	n/a the look and its motion are the app's; `TabState` and the rectangles are there
+base-ui	TabsIndicator.test.tsx	<Tabs.Indicator /> > rendering	falls back to offset positions when the tab list is scaled to zero	n/a the look and its motion are the app's; `TabState` and the rectangles are there
+base-ui	TabsIndicator.test.tsx	<Tabs.Indicator /> > rendering	updates position when a new tab is inserted and then resized	n/a the look and its motion are the app's; `TabState` and the rectangles are there
+base-ui	TabsIndicator.test.tsx	<Tabs.Indicator /> > rendering	updates all indicators when a different tab resizes	n/a the look and its motion are the app's; `TabState` and the rectangles are there
+base-ui	TabsIndicator.test.tsx	<Tabs.Indicator /> > rendering	perf: single tab resize does not fan out excessive indicator rerenders	n/a the look and its motion are the app's; `TabState` and the rectangles are there
+base-ui	TabsIndicator.test.tsx	<Tabs.Indicator /> > pre-hydration rendering	renders the inline pre-hydration script during server-side rendering	n/a the look and its motion are the app's; `TabState` and the rectangles are there
+base-ui	TabsIndicator.test.tsx	<Tabs.Indicator /> > pre-hydration rendering	inlines the script contents during server-side rendering	n/a the look and its motion are the app's; `TabState` and the rectangles are there
+base-ui	TabsIndicator.test.tsx	<Tabs.Indicator /> > pre-hydration rendering	applies the CSP nonce to the pre-hydration script	n/a the look and its motion are the app's; `TabState` and the rectangles are there
+base-ui	TabsIndicator.test.tsx	<Tabs.Indicator /> > pre-hydration rendering	keeps the script during hydration and removes it afterwards	n/a the look and its motion are the app's; `TabState` and the rectangles are there
+base-ui	TabsIndicator.test.tsx	<Tabs.Indicator /> > pre-hydration script execution	positions the indicator once a hidden streamed segment becomes visible	n/a the look and its motion are the app's; `TabState` and the rectangles are there
+base-ui	TabsIndicator.test.tsx	<Tabs.Indicator /> > pre-hydration script execution	does not resurrect the indicator when the captured tab is no longer active	n/a the look and its motion are the app's; `TabState` and the rectangles are there
+base-ui	TabsIndicator.test.tsx	<Tabs.Indicator /> > pre-hydration script execution	stops once hydration has revealed the indicator	n/a the look and its motion are the app's; `TabState` and the rectangles are there
+base-ui	TabsIndicator.test.tsx	<Tabs.Indicator /> > pre-hydration script execution	keeps observing until the active tab is fully measurable	n/a the look and its motion are the app's; `TabState` and the rectangles are there
+base-ui	TabsList.test.tsx	<Tabs.List /> > accessibility attributes	sets the aria-selected attribute on the active tab	test semantics_tablist_tabs_and_panel
+base-ui	TabsList.test.tsx	<Tabs.List /> > prop: loopFocus	does not wrap focus past the first tab when `loopFocus` is false	test wrapping_can_be_turned_off
+base-ui	TabsList.test.tsx	<Tabs.List /> > prop: loopFocus	does not wrap focus past the last tab when `loopFocus` is false	test wrapping_can_be_turned_off
+base-ui	TabsList.test.tsx	<Tabs.List /> > keyboard navigation	moves focus to a tab disabled with the `disabled` prop	differs disabled tabs are skipped, as in APG, Radix and React Aria
+base-ui	TabsList.test.tsx	<Tabs.List /> > keyboard navigation	skips a natively disabled tab in a single keypress	test disabled_tabs_are_skipped_also_when_wrapping
+base-ui	TabsList.test.tsx	<Tabs.List /> > roving focus after tab removal	moves the tab stop off a hidden successor when the highlighted tab is removed	test ariakit_closing_the_focused_tab_goes_to_the_next_one_or_from_the_last_to_the_one_before
+base-ui	TabsList.test.tsx	<Tabs.List /> > roving focus after tab removal	can fall back to a tab that is focusable when disabled	differs disabled tabs are skipped, as in APG, Radix and React Aria
+base-ui	TabsList.test.tsx	<Tabs.List /> > roving focus after tab removal	keeps the tab stop on the selected tab when focus is inside the list	test inserting_a_tab_before_the_focused_one_keeps_focus_on_it
+base-ui	TabsList.test.tsx	<Tabs.List /> > roving focus after tab removal	keeps tracking a successor through subsequent removals	test base_ui_in_manual_mode_closing_a_focused_tab_keeps_the_selection
+base-ui	TabsList.test.tsx	<Tabs.List />	can be named via `aria-label`	test semantics_tablist_tabs_and_panel
+base-ui	TabsList.test.tsx	<Tabs.List />	can be named via `aria-labelledby`	test semantics_tablist_tabs_and_panel
+base-ui	TabsPanel.test.tsx	<Tabs.Panel />	throws a descriptive error when rendered outside <Tabs.Root>	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	TabsPanel.test.tsx	<Tabs.Panel /> > panels sharing a value	keeps the surviving registration when a shadowed panel unmounts	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	TabsPanel.test.tsx	<Tabs.Panel />	sets the panel index data attribute	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	TabsPanel.test.tsx	<Tabs.Panel /> > Suspense integration	renders a panel that suspends when opened with the boundary outside the root	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	TabsPanel.test.tsx	<Tabs.Panel /> > animations	triggers enter animation via data-starting-style when mounting	n/a the look and its motion are the app's; `TabState` and the rectangles are there
+base-ui	TabsPanel.test.tsx	<Tabs.Panel /> > animations	applies data-ending-style before unmount	n/a the look and its motion are the app's; `TabState` and the rectangles are there
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > prop: children	should accept a null child	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > prop: children	should support empty children	test ariakit_closing_the_focused_tab_goes_to_the_next_one_or_from_the_last_to_the_one_before
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > prop: children	puts the selected child in tab order	test tab_enters_on_the_selected_tab_then_goes_to_the_panel
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > prop: children	sets the aria-labelledby attribute on tab panels to the corresponding tab id	test semantics_tablist_tabs_and_panel
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > prop: children	sets the aria-controls attribute on tabs to the corresponding tab panel id	test semantics_tablist_tabs_and_panel
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > prop: children	sets aria-controls on the first tab when no value is provided	test nothing_selected_selects_the_first_enabled_tab
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > prop: children	syncs aria-controls to the mounted tab panel when keepMounted is false	test semantics_tablist_tabs_and_panel
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > prop: children	cleans and replaces panel registrations in Strict Mode	test semantics_tablist_tabs_and_panel
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > prop: value	should pass selected prop to children	test semantics_tablist_tabs_and_panel
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > prop: value	should support values of different types	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > prop: value	should support a function as the default value	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > disabled tabs	should select the second tab when the first one is disabled	test nothing_selected_selects_the_first_enabled_tab
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > disabled tabs	should select the third tab when first two tabs are disabled	test nothing_selected_selects_the_first_enabled_tab
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > disabled tabs	should still honor explicit defaultValue even if it points to a disabled tab	test an_explicit_disabled_selection_is_honoured_but_is_not_the_tab_stop
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > disabled tabs	continues honoring an initially disabled explicit defaultValue after defaultValue changes	test an_explicit_disabled_selection_is_honoured_but_is_not_the_tab_stop
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > disabled tabs	should still honor explicit value prop even if it points to a disabled tab	test an_explicit_disabled_selection_is_honoured_but_is_not_the_tab_stop
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > disabled tabs	does not set tabIndex=0 on disabled tabs when they are programmatically selected	test an_explicit_disabled_selection_is_honoured_but_is_not_the_tab_stop
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > disabled tabs	does not select any tab when all tabs are disabled	test when_every_tab_is_disabled_tab_goes_to_the_panel
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > prop: onValueChange	when `activateOnFocus = true` should call onValueChange on pointerdown	test a_press_selects_on_pointer_down_and_focuses
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > prop: onValueChange	should call onValueChange when clicking	test a_press_selects_on_pointer_down_and_focuses
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > prop: onValueChange	should not call onValueChange on non-main button clicks	test a_secondary_click_or_ctrl_click_does_not_select
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > prop: onValueChange	should not call onValueChange when already active	test clicking_the_selected_tab_reports_nothing
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > prop: onValueChange	when `activateOnFocus = true` should call onValueChange if an unactive tab gets focused	test automatic_arrows_move_select_and_wrap
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > prop: onValueChange	when `activateOnFocus = false` should not call onValueChange if an unactive tab gets focused	test manual_arrows_move_focus_and_enter_or_space_select
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > prop: onValueChange	calls onValueChange when auto-selecting the first tab on mount	n/a a tab chosen because none was: the value is set, not reported
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > prop: onValueChange	calls onValueChange with the selected value when the implicit default matches a later tab	n/a a tab chosen because none was: the value is set, not reported
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > prop: onValueChange	calls onValueChange when the implicit first tab is disabled	n/a a tab chosen because none was: the value is set, not reported
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > prop: onValueChange	does not cancel automatic value changes	n/a a tab chosen because none was: the value is set, not reported
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > prop: onValueChange	does not move an uncontrolled selection when a user-initiated change is canceled	n/a the value is the app's: it sets it back if it wants
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > prop: onValueChange	calls onValueChange with null when all tabs are initially disabled	n/a a tab chosen because none was: the value is set, not reported
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > prop: onValueChange	does not emit missing when an enabled tab appears after all tabs were disabled	n/a a tab chosen because none was: the value is set, not reported
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > prop: onValueChange	does not call onValueChange on initial render when defaultValue is provided	n/a a tab chosen because none was: the value is set, not reported
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > prop: onValueChange	does not call onValueChange on initial render when defaultValue is null	n/a a tab chosen because none was: the value is set, not reported
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > prop: onValueChange	treats defaultValue={undefined} as an implicit default when the first tab is disabled	n/a a tab chosen because none was: the value is set, not reported
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > prop: onValueChange	calls onValueChange when the selected tab becomes disabled	differs a selected tab that becomes disabled stays selected, as when given
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > prop: onValueChange	calls onValueChange when an explicit disabled default becomes disabled again	differs a selected tab that becomes disabled stays selected, as when given
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > prop: onValueChange	calls onValueChange when the selected tab becomes disabled with keepMounted panels	differs a selected tab that becomes disabled stays selected, as when given
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > prop: onValueChange	calls onValueChange when the selected tab is removed	test removing_the_selected_tab_selects_the_first_enabled
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > prop: onValueChange	calls onValueChange with null when the selected tab is removed and no tabs remain	test ariakit_closing_the_focused_tab_goes_to_the_next_one_or_from_the_last_to_the_one_before
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > prop: onValueChange	calls onValueChange with null when a populated tab list is replaced by an empty one	test ariakit_closing_the_focused_tab_goes_to_the_next_one_or_from_the_last_to_the_one_before
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > prop: onValueChange	calls onValueChange when an explicit defaultValue points at a tab that is never present	n/a a tab chosen because none was: the value is set, not reported
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > prop: onValueChange	does not emit a second change when the fallback resolves to the current value	n/a a tab chosen because none was: the value is set, not reported
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > prop: onValueChange	does not call onValueChange when a controlled selected tab becomes disabled	differs a selected tab that becomes disabled stays selected, as when given
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > prop: onValueChange	keeps a roving focus entry point when a controlled selected tab is removed	test removing_the_selected_tab_selects_the_first_enabled
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > prop: orientation	does not add aria-orientation by default	test semantics_tablist_tabs_and_panel
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > prop: orientation	adds the proper aria-orientation when vertical	test vertical_tabs_announce_their_orientation
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > pointer navigation	selects the clicked tab	test a_press_selects_on_pointer_down_and_focuses
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > pointer navigation	does not select the clicked disabled tab	test a_disabled_tab_ignores_clicks_and_screen_reader_actions
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > keyboard navigation when focus is on a tab > (name built at run time) > ${previousItemKey} > with `activateOnFocus = false`	moves focus to the last tab without activating it if focus is on the first tab	test manual_arrows_move_focus_and_enter_or_space_select
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > keyboard navigation when focus is on a tab > (name built at run time) > ${previousItemKey} > with `activateOnFocus = false`	moves focus to the previous tab without activating it	test manual_arrows_move_focus_and_enter_or_space_select
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > keyboard navigation when focus is on a tab > (name built at run time) > ${previousItemKey} > with `activateOnFocus = false`	moves focus to a disabled tab without activating it	differs disabled tabs are skipped, as in APG, Radix and React Aria
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > keyboard navigation when focus is on a tab > (name built at run time) > ${previousItemKey} > with `activateOnFocus = true`	moves focus to the last tab while activating it if focus is on the first tab	test automatic_arrows_move_select_and_wrap
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > keyboard navigation when focus is on a tab > (name built at run time) > ${previousItemKey} > with `activateOnFocus = true`	moves focus to the previous tab while activating it	test automatic_arrows_move_select_and_wrap
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > keyboard navigation when focus is on a tab > (name built at run time) > ${previousItemKey}	moves focus to a disabled tab without activating it	differs disabled tabs are skipped, as in APG, Radix and React Aria
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > keyboard navigation when focus is on a tab > (name built at run time) > ${nextItemKey} > with `activateOnFocus = false`	moves focus to the first tab without activating it if focus is on the last tab	test manual_arrows_move_focus_and_enter_or_space_select
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > keyboard navigation when focus is on a tab > (name built at run time) > ${nextItemKey} > with `activateOnFocus = false`	moves focus to the next tab without activating it	test manual_arrows_move_focus_and_enter_or_space_select
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > keyboard navigation when focus is on a tab > (name built at run time) > ${nextItemKey} > with `activateOnFocus = false`	moves focus to a disabled tab without activating it	differs disabled tabs are skipped, as in APG, Radix and React Aria
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > keyboard navigation when focus is on a tab > (name built at run time) > ${nextItemKey} > with `activateOnFocus = true`	moves focus to the first tab while activating it if focus is on the last tab	test automatic_arrows_move_select_and_wrap
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > keyboard navigation when focus is on a tab > (name built at run time) > ${nextItemKey} > with `activateOnFocus = true`	moves focus to the next tab while activating it	test automatic_arrows_move_select_and_wrap
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > keyboard navigation when focus is on a tab > (name built at run time) > ${nextItemKey}	moves focus to a disabled tab without activating it	differs disabled tabs are skipped, as in APG, Radix and React Aria
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > keyboard navigation when focus is on a tab > (name built at run time) > modifier keys	(name built at run time)	test arrows_with_ctrl_alt_or_cmd_do_nothing_and_page_keys_do_nothing
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > keyboard navigation when focus is on a tab > when focus is on a tab regardless of orientation > Home	when `activateOnFocus = false`, moves focus to the first tab without activating it	test home_and_end_jump
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > keyboard navigation when focus is on a tab > when focus is on a tab regardless of orientation > Home	when `activateOnFocus = true`, moves focus to the first tab while activating it	test home_and_end_jump
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > keyboard navigation when focus is on a tab > when focus is on a tab regardless of orientation > Home	when `activateOnFocus = $activateOnFocus`, moves focus to a disabled tab without activating it	differs disabled tabs are skipped, as in APG, Radix and React Aria
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > keyboard navigation when focus is on a tab > when focus is on a tab regardless of orientation > End	when `activateOnFocus = false`, moves focus to the last tab without activating it	test home_and_end_jump
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > keyboard navigation when focus is on a tab > when focus is on a tab regardless of orientation > End	when `activateOnFocus = true`, moves focus to the last tab while activating it	test home_and_end_jump
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > keyboard navigation when focus is on a tab > when focus is on a tab regardless of orientation > End	when `activateOnFocus = $activateOnFocus`, moves focus to a disabled tab without activating it	differs disabled tabs are skipped, as in APG, Radix and React Aria
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > keyboard navigation when focus is on a tab	should allow to focus first tab when there are no active tabs	test nothing_selected_selects_the_first_enabled_tab
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > activation direction	should set the `data-activation-direction` attribute on the tabs root with orientation=horizontal	n/a the look and its motion are the app's; `TabState` and the rectangles are there
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > activation direction	should set the `data-activation-direction` attribute on the tabs root with orientation=vertical	n/a the look and its motion are the app's; `TabState` and the rectangles are there
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > activation direction	should update `data-activation-direction` on programmatic value changes with orientation=horizontal	n/a the look and its motion are the app's; `TabState` and the rectangles are there
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > activation direction	should update `data-activation-direction` on programmatic value changes with orientation=vertical	n/a the look and its motion are the app's; `TabState` and the rectangles are there
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > activation direction	keeps activation direction none after automatic disabled fallback	n/a the look and its motion are the app's; `TabState` and the rectangles are there
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > activation direction	resets `data-activation-direction` when the selection is cleared and restored	n/a the look and its motion are the app's; `TabState` and the rectangles are there
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > activation direction	should update `data-activation-direction` on programmatic change after a canceled click	n/a the look and its motion are the app's; `TabState` and the rectangles are there
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > activation direction	should update `data-activation-direction` on programmatic change after a controlled parent ignores click	n/a the look and its motion are the app's; `TabState` and the rectangles are there
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > activation direction	should compute correct direction when adding and selecting a new tab in one controlled update	n/a the look and its motion are the app's; `TabState` and the rectangles are there
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > activation direction	should compute correct direction on final render when adding and selecting a new tab in one controlled update with out of order string values	n/a the look and its motion are the app's; `TabState` and the rectangles are there
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > nested tabs	keeps a nested root independent from the one hosting its panel	test react_aria_tabs_within_tabs_each_have_their_own_keys_and_names_may_repeat
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > popups	works inside Popover	test base_ui_tabs_in_a_dialog
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > popups	works inside Dialog	test base_ui_tabs_in_a_dialog
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > highlight synchronization on external value change relative to focus	keeps controlled async activation and focus aligned with activateOnFocus=%s	test a_selection_changed_from_outside_leaves_focus_and_arrows_continue_from_it
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > highlight synchronization on external value change relative to focus	when focus is outside the tablist, highlight follows the new active tab (tabIndex=0 moves)	test a_selection_changed_from_outside_moves_the_tab_stop_when_focus_is_outside
+base-ui	TabsRoot.test.tsx	<Tabs.Root /> > highlight synchronization on external value change relative to focus	when focus is inside the tablist, highlight stays put on external change and arrow keys continue from the focused tab	test a_selection_changed_from_outside_leaves_focus_and_arrows_continue_from_it
+base-ui	TabsTab.test.tsx	<Tabs.Tab /> > prop: nativeButton	renders as an anchor and toggles selection when `nativeButton` is false	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	TabsTab.test.tsx	<Tabs.Tab /> > prop: nativeButton	renders a react-router Link	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	TabsTab.test.tsx	<Tabs.Tab /> > prop: nativeButton	settles when the rendered component recreates its merged ref	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	TabsTab.test.tsx	<Tabs.Tab />	throws a descriptive error when rendered outside <Tabs.List>	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	TabsTab.test.tsx	<Tabs.Tab /> > pointer interaction	does not re-commit the value when the active tab is pressed	test clicking_the_selected_tab_reports_nothing
+base-ui	TabsTab.test.tsx	<Tabs.Tab /> > pointer interaction	does not activate a disabled tab that is pressed and focused	test a_disabled_tab_ignores_clicks_and_screen_reader_actions
+base-ui	TabsTab.test.tsx	<Tabs.Tab /> > pointer interaction	does not activate a tab focused by a held secondary-button press	test a_secondary_click_or_ctrl_click_does_not_select
+base-ui	TabsTab.test.tsx	<Tabs.Tab /> > pointer interaction	activates on focus again once a secondary-button press has ended	test a_secondary_click_or_ctrl_click_does_not_select
+base-ui	TabsTab.test.tsx	<Tabs.Tab /> > pointer interaction	activates on focus again once a secondary-button press is cancelled	test a_secondary_click_or_ctrl_click_does_not_select
+base-ui	TabsTab.test.tsx	<Tabs.Tab /> > keyboard activation	(name built at run time)	test manual_arrows_move_focus_and_enter_or_space_select
+base-ui	TabsTab.test.tsx	<Tabs.Tab /> > state	exposes tab activation direction through the render prop	n/a the look and its motion are the app's; `TabState` and the rectangles are there
+base-ui	TabsTab.test.tsx	<Tabs.Tab /> > prop: render	labels the panel with the id of the render element	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+base-ui	TabsTab.test.tsx	<Tabs.Tab /> > prop: render	does not reference a missing id when the render element removes it	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+react-aria	Tabs.browser.test.tsx		triggers a tab via $interactionType	test a_press_selects_on_pointer_down_and_focuses
+react-aria	Tabs.browser.test.tsx		animates TabPanels to the full size of a nested Tabs	n/a the look and its motion are the app's; `TabState` and the rectangles are there
+react-aria	Tabs.ssr.test.js	Tabs SSR	should render without errors	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+react-aria	Tabs.test.js	Tabs	should render tabs with default classes	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+react-aria	Tabs.test.js	Tabs	should render tabs with custom classes	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+react-aria	Tabs.test.js	Tabs	should support DOM props	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+react-aria	Tabs.test.js	Tabs	should support aria props on the tabs	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+react-aria	Tabs.test.js	Tabs	should support custom render function	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+react-aria	Tabs.test.js	Tabs	should support custom render function as a link	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+react-aria	Tabs.test.js	Tabs	should support render props	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+react-aria	Tabs.test.js	Tabs	should support hover	n/a hover, focus and press are in `TabState`; tested for all controls
+react-aria	Tabs.test.js	Tabs	should not show hover state when item is not interactive	n/a hover, focus and press are in `TabState`; tested for all controls
+react-aria	Tabs.test.js	Tabs	should support focus ring	n/a hover, focus and press are in `TabState`; tested for all controls
+react-aria	Tabs.test.js	Tabs	should support press state	n/a hover, focus and press are in `TabState`; tested for all controls
+react-aria	Tabs.test.js	Tabs	should support disabled state on all tabs	test when_every_tab_is_disabled_tab_goes_to_the_panel
+react-aria	Tabs.test.js	Tabs	should support disabled state on tab	test a_disabled_tab_ignores_clicks_and_screen_reader_actions
+react-aria	Tabs.test.js	Tabs	should support isDisabled prop on tab	test a_disabled_tab_ignores_clicks_and_screen_reader_actions
+react-aria	Tabs.test.js	Tabs	finds the first non-disabled tab	test nothing_selected_selects_the_first_enabled_tab
+react-aria	Tabs.test.js	Tabs	skips disabled tabs when wrapping focus	test disabled_tabs_are_skipped_also_when_wrapping
+react-aria	Tabs.test.js	Tabs	selects first tab if all tabs are disabled	test when_every_tab_is_disabled_tab_goes_to_the_panel
+react-aria	Tabs.test.js	Tabs	should support selected state	test semantics_tablist_tabs_and_panel
+react-aria	Tabs.test.js	Tabs	should update TabPanel ID when current tab is changed	test semantics_tablist_tabs_and_panel
+react-aria	Tabs.test.js	Tabs	should support orientation	test vertical_tabs_use_up_and_down_only
+react-aria	Tabs.test.js	Tabs	allows user to change tab item selection via arrow keys with vertical tabs (rtl)	test rtl_swaps_left_and_right
+react-aria	Tabs.test.js	Tabs > focus wrapping with $previousKey/$nextKey in $orientation tabs ($locale)	wraps focus between the first and last tabs by default	test automatic_arrows_move_select_and_wrap
+react-aria	Tabs.test.js	Tabs > focus wrapping with $previousKey/$nextKey in $orientation tabs ($locale)	does not wrap focus when shouldFocusWrap is false	test wrapping_can_be_turned_off
+react-aria	Tabs.test.js	Tabs	does not move focus with PageUp or PageDown	test arrows_with_ctrl_alt_or_cmd_do_nothing_and_page_keys_do_nothing
+react-aria	Tabs.test.js	Tabs	should support changing the selected tab regardless of interaction type, interactionType: $interactionType 	test a_press_selects_on_pointer_down_and_focuses
+react-aria	Tabs.test.js	Tabs	should support refs	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+react-aria	Tabs.test.js	Tabs	should support shouldForceMount	n/a a panel that isn't shown isn't drawn; the app keeps its state
+react-aria	Tabs.test.js	Tabs	should support keyboardActivation=manual	test manual_arrows_move_focus_and_enter_or_space_select
+react-aria	Tabs.test.js	Tabs	should support tabs as links	n/a links as tabs: pages of a web site
+react-aria	Tabs.test.js	Tabs	should navigate linked tabs on click rather than mouse down	n/a links as tabs: pages of a web site
+react-aria	Tabs.test.js	Tabs	should render tab with aria-label	test semantics_tablist_tabs_and_panel
+react-aria	Tabs.test.js	Tabs	supports nested tabs	test react_aria_tabs_within_tabs_each_have_their_own_keys_and_names_may_repeat
+react-aria	Tabs.test.js	Tabs	can add tabs and keep the current selected key	test inserting_a_tab_before_the_focused_one_keeps_focus_on_it
+react-aria	Tabs.test.js	Tabs	should support tabpanels with aria-labels	test semantics_tablist_tabs_and_panel
+react-aria	Tabs.test.js	Tabs	should support tabpanels with custom styles	n/a the look and its motion are the app's; `TabState` and the rectangles are there
+react-aria	Tabs.test.js	Tabs	should detect block-size in transition for TabPanels	n/a the look and its motion are the app's; `TabState` and the rectangles are there
+react-aria	Tabs.test.js	Tabs	should detect inline-size in transition for TabPanels	n/a the look and its motion are the app's; `TabState` and the rectangles are there
+react-aria	Tabs.test.js	Tabs	supports tooltips	test base_ui_tabs_in_a_dialog
+react-aria	Tabs.test.js	Tabs > press events	should support press events on items when using $interactionType	test a_press_selects_on_pointer_down_and_focuses
+react-aria	Tabs.test.js	Tabs > press events	supports Activity	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+react-aria	Tabs.test.js	Tabs	supports Menu inside Tabs	test react_aria_tabs_within_tabs_each_have_their_own_keys_and_names_may_repeat
+react-aria	Tabs.test.js	Tabs	supports Select inside Tabs	test react_aria_tabs_within_tabs_each_have_their_own_keys_and_names_may_repeat
+react-aria	Tabs.test.js	Tabs	supports ComboBox inside Tabs	test react_aria_tabs_within_tabs_each_have_their_own_keys_and_names_may_repeat
+react-aria	Tabs.test.js	Tabs	supports DialogTrigger inside Tabs	test base_ui_tabs_in_a_dialog
+react-spectrum	Tabs.test.js	Tabs	renders properly	test semantics_tablist_tabs_and_panel
+react-spectrum	Tabs.test.js	Tabs	attaches a user provided ref to the outer div	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+react-spectrum	Tabs.test.js	Tabs	allows user to change tab item select via arrow keys with horizontal tabs	test automatic_arrows_move_select_and_wrap
+react-spectrum	Tabs.test.js	Tabs	allows user to change tab item select via arrow keys with horizontal tabs (rtl)	test rtl_swaps_left_and_right
+react-spectrum	Tabs.test.js	Tabs	allows user to change tab item select via arrow keys with vertical tabs	test vertical_tabs_use_up_and_down_only
+react-spectrum	Tabs.test.js	Tabs	wraps focus from first to last/last to first item	test automatic_arrows_move_select_and_wrap
+react-spectrum	Tabs.test.js	Tabs	select last item via end key / select first item via home key	test home_and_end_jump
+react-spectrum	Tabs.test.js	Tabs	not select via left / right keys if keyboardActivation is manual, select on enter / spacebar	test manual_arrows_move_focus_and_enter_or_space_select
+react-spectrum	Tabs.test.js	Tabs	supports using click to change tab	test a_press_selects_on_pointer_down_and_focuses
+react-spectrum	Tabs.test.js	Tabs	does not generate conflicting ids between multiple tabs instances	test react_aria_tabs_within_tabs_each_have_their_own_keys_and_names_may_repeat
+react-spectrum	Tabs.test.js	Tabs	should focus the selected tab when tabbing in for the first time	test tab_enters_on_the_selected_tab_then_goes_to_the_panel
+react-spectrum	Tabs.test.js	Tabs	should not focus any tabs when isDisabled tabbing in for the first time	test when_every_tab_is_disabled_tab_goes_to_the_panel
+react-spectrum	Tabs.test.js	Tabs	disabled tabs cannot be keyboard navigated to	test disabled_tabs_are_skipped_also_when_wrapping
+react-spectrum	Tabs.test.js	Tabs	disabled tabs cannot be pressed	test a_disabled_tab_ignores_clicks_and_screen_reader_actions
+react-spectrum	Tabs.test.js	Tabs	finds the first non-disabled tab if the currently selected one is removed	test removing_the_selected_tab_selects_the_first_enabled
+react-spectrum	Tabs.test.js	Tabs	selects first tab if all tabs are disabled	test when_every_tab_is_disabled_tab_goes_to_the_panel
+react-spectrum	Tabs.test.js	Tabs	collapses when it can't render all the tabs horizontally	n/a tabs that don't fit: the app scrolls them, or shows a `Select`
+react-spectrum	Tabs.test.js	Tabs	doesn't collapse when it can render all the tabs horizontally	n/a tabs that don't fit: the app scrolls them, or shows a `Select`
+react-spectrum	Tabs.test.js	Tabs	dynamically collapses and expands on tab addition/subtraction	n/a tabs that don't fit: the app scrolls them, or shows a `Select`
+react-spectrum	Tabs.test.js	Tabs	disabled tabs cannot be selected via collapse picker	n/a tabs that don't fit: the app scrolls them, or shows a `Select`
+react-spectrum	Tabs.test.js	Tabs	tabpanel should have tabIndex=0 only when there are no focusable elements	test react_aria_the_panel_is_a_tab_stop_only_without_one_inside
+react-spectrum	Tabs.test.js	Tabs	TabPanel children do not share values between panels	n/a a panel that isn't shown isn't drawn; the app keeps its state
+react-spectrum	Tabs.test.js	Tabs	Tabs can be aria-labelled	test semantics_tablist_tabs_and_panel
+react-spectrum	Tabs.test.js	Tabs	supports custom props for parent tabs element	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+react-spectrum	Tabs.test.js	Tabs	supports custom props for tab items	n/a DOM or React: parts, refs, slots, classes, attributes, server rendering
+react-spectrum	Tabs.test.js	Tabs	fires onSelectionChange when clicking on the current tab	test clicking_the_selected_tab_reports_nothing
+react-spectrum	Tabs.test.js	Tabs	updates the tab index of the selected tab if programmatically changed	test a_selection_changed_from_outside_moves_the_tab_stop_when_focus_is_outside
+react-spectrum	Tabs.test.js	Tabs	should support tabs as links	n/a links as tabs: pages of a web site
+react-spectrum	Tabs.test.js	Tabs > when using fragments	renders fragment with children properly	n/a React fragments
+react-spectrum	Tabs.test.js	Tabs > when using fragments	renders beginning fragment sibling properly	n/a React fragments
+react-spectrum	Tabs.test.js	Tabs > when using fragments	renders middle fragment sibling properly	n/a React fragments
+react-spectrum	Tabs.test.js	Tabs > when using fragments	renders ending fragment sibling properly	n/a React fragments
+react-spectrum	Tabs.test.js	Tabs > when using fragments	renders list and panel fragment siblings in non-matching positions properly, list fragment first	n/a React fragments
+react-spectrum	Tabs.test.js	Tabs > when using fragments	renders list and panel fragment siblings in non-matching positions properly, panel fragment first	n/a React fragments
+react-spectrum	Tabs.test.js	Tabs > when using fragments	renders fragment with renderer properly	n/a React fragments
+react-spectrum	Tabs.test.js	Tabs > when using fragments	renders fragment with mapper properly	n/a React fragments
+react-spectrum	Tabs.test.js	Tabs > test utils	$Name should select the correct radio via keyboard regardless of orientation and disabled radios	test disabled_tabs_are_skipped_also_when_wrapping
+ariakit	test-browser.ts		shows the hover surface on the current tab @visual	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test.ts		keeps the current tab in its state while the hover box leaves it	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test.ts		keeps the tab widths when another tab becomes current	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test.ts		scrolls only its own box to keep the current link in view	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test.ts		keeps the rows of the sections on screen in view	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test.ts		shows the label again when the list goes back to its start	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test.ts		orders the chapters with an ordered list	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test.ts		keeps the numbers out of the link names	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test.ts		shows the current section in the popover button	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test.ts		shows the bar at once when the popover opens again	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test.ts		measures the rows at the full size of the open popover	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test.ts		keeps every list unordered	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test.ts		orders only the nested list of steps	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test.ts		keeps the numbers out of the link names	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test-chrome-js-disabled.ts		(name built at run time)	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test-chrome-js-disabled.ts		shows the links and the guide with no current link before hydration	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test-chrome-js-disabled.ts		(name built at run time)	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test-chrome-js-disabled.ts		(name built at run time)	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test-chrome.ts		(name built at run time)	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test-chrome.ts		marks the section of the hash on load	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test.ts		marks every section current in order while the page scrolls	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test.ts		covers the rows of the sections on screen with the bar	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test.ts		follows the page of a site that zooms its root element	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test.ts		keeps the bar still with reduced motion	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test.ts		lets the next Tab reach the link of a clicked heading	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test.ts		lets the next Tab reach the link of a heading reached with Enter	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test.ts		names the landmark with the visible label	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test.ts		names the links by their labels only	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test.ts		renders a list item for each link outside an item	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test.ts		adds no tabindex to the headings	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test.ts		opens the details with the button or a click on the row	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test.ts		follows the commit link without toggling the row	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test.ts		keeps the head of the table below the main header when the page scrolls	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test.ts		shows the rows, the loading state, the empty state, and the error state	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test.ts		keeps the columns in place when the keys load	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test.ts		shows one plan at a time in a narrow page	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test.ts		selects rows with clicks, Shift-clicks, and checkboxes	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test.ts		doesn't select text on a double click on a row	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test.ts		moves between the cells with the arrow keys	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test.ts		selects all rows and keeps focus in the grid when the selection clears	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test.ts		doesn't scroll when a Shift-click focuses a row at the edge of the page	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test.ts		sorts the rows by the column that people choose	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test.ts		shows the rows one page at a time	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test.ts		keeps the head and the totals in place when the rows scroll	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	browser.test.ts		brings a new note into view at the end of a full row	test ariakit_a_row_that_scrolls_brings_the_focused_tab_into_view
+ariakit	browser.test.ts		keeps the selected note whole in view while the row gets narrower	test ariakit_a_row_that_scrolls_brings_the_focused_tab_into_view
+ariakit	browser.test.ts		moves a note to the place where the pointer drops it	differs dragging tabs to another place is not built
+ariakit	chrome-safari.test.ts		drops the scroll state of the strip when closing a tab stops it from scrolling	n/a the look and its motion are the app's; `TabState` and the rectangles are there
+ariakit	test.ts		closes a tab with its close mark and keeps focus and selection	test ariakit_a_close_mark_closes_and_leaves_focus_and_selection
+ariakit	test.ts		moves the focus and the selection to the next tab with Delete	test ariakit_closing_the_focused_tab_goes_to_the_next_one_or_from_the_last_to_the_one_before
+ariakit	test.ts		moves to the previous tab when Backspace closes the last tab	test ariakit_closing_the_focused_tab_goes_to_the_next_one_or_from_the_last_to_the_one_before
+ariakit	test.ts		opens a tab with a button that the Tab key reaches after the tabs	n/a the page's own button
+ariakit	test.ts		shrinks a closed tab before it removes it	n/a the look and its motion are the app's; `TabState` and the rectangles are there
+ariakit	test.ts		makes the corner of the panel follow a selected tab that slides to the start	n/a the look and its motion are the app's; `TabState` and the rectangles are there
+ariakit	test.ts		grows a new tab in	n/a the look and its motion are the app's; `TabState` and the rectangles are there
+ariakit	test.ts		closes a tab at once with reduced motion	n/a the look and its motion are the app's; `TabState` and the rectangles are there
+ariakit	test.ts		closes one tab while Delete is held	test ariakit_closing_the_focused_tab_goes_to_the_next_one_or_from_the_last_to_the_one_before
+ariakit	test.ts		keeps the last tab still while the tab before it leaves	n/a the look and its motion are the app's; `TabState` and the rectangles are there
+ariakit	test.ts		scrolls a full row to a new note before the note has grown in	test ariakit_a_row_that_scrolls_brings_the_focused_tab_into_view
+ariakit	test.ts		scrolls a full row once to a new note after quick presses	test ariakit_a_row_that_scrolls_brings_the_focused_tab_into_view
+ariakit	test.ts		brings a new note into view after a long task	n/a the look and its motion are the app's; `TabState` and the rectangles are there
+ariakit	test.ts		brings a new note into view when it gets the selection back as it grows in	n/a the look and its motion are the app's; `TabState` and the rectangles are there
+ariakit	test.ts		moves a note with the keyboard and closes it at its new place	differs dragging tabs to another place is not built
+ariakit	test.ts		names each tab without its close mark	test semantics_tablist_tabs_and_panel
+ariakit	test.ts		selects the next tab when the close mark closes the selected tab	test ariakit_a_close_mark_closes_and_leaves_focus_and_selection
+ariakit	test.ts		keeps the only tab that is left	test ariakit_closing_the_focused_tab_goes_to_the_next_one_or_from_the_last_to_the_one_before
+ariakit	test.ts		opens a tab with the button after the tab list	n/a the page's own button
+ariakit	test.ts		shows the reason when the keyboard reaches the tab	n/a the page's own button
+ariakit	test.ts		keeps the values of each form when the tab changes	n/a the page's own button
+ariakit	test.ts		gives both tabs the same width	n/a the look and its motion are the app's; `TabState` and the rectangles are there
+ariakit	test.ts		filters one list and names each tab with its count	n/a the page's own button
+ariakit	test.ts		moves focus without loading until a tab is selected	n/a the page's own button
+ariakit	test-chrome.ts		follows the route of a clicked tab	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test-chrome.ts		moves with the arrow keys and follows the link on Enter	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test-chrome.ts		adds one history entry for each selected tab	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test-chrome.ts		shows the selected tab after a reload	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test.ts		adds one history entry for each selected tab	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test.ts		moves with the arrow keys and follows the link on Enter	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test.ts		renders links with the href of each route	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test.ts		selects the next route on Enter	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test.ts		reaches the buttons of the row with the Tab key in reading order	n/a the page's own button
+ariakit	test.ts		moves between tabs only with the arrow keys	test automatic_arrows_move_select_and_wrap
+ariakit	test.ts		shows the outline without changing the selected tab	n/a the page's own button
+ariakit	test.ts		renders the buttons of the row outside the tab list	n/a the page's own button
+ariakit	test.ts		shows the outline of the selected tab	n/a the page's own button
+ariakit	test.ts		disables a text size button at its limit and keeps its focus	n/a the page's own button
+ariakit	test.ts		scrolls the strip to the focused tab	test ariakit_a_row_that_scrolls_brings_the_focused_tab_into_view
+ariakit	test.ts		scrolls the strip with a button and keeps focus on the tab	n/a the page's own button
+ariakit	test.ts		renders the scroll buttons outside the tab list	n/a the page's own button
+ariakit	test.ts		changes the stats with the selected time range	n/a the page's own button
+ariakit	browser.test.ts		keeps the tabs and the toggle button at the top while the page scrolls the note	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	browser.test.ts	(name built at run time)	keeps the same space below the panel as beside it at the end of the page	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	browser.test.ts		fills the page with a short note	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	browser.test.ts		keeps the toggle button and the logo in place and moves the first tab to the edge of the panel when the sidebar opens	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	browser.test.ts		keeps the note on the center of the window when the sidebar opens	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	browser.test.ts		keeps the folder of the glider on the first tab when the sidebar opens and closes	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	browser.test.ts		keeps the folder of the glider on a note while the pointer drags it	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	browser.test.ts		keeps the corner of the sticky frame with the corner of the panel while the folder travels	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	browser.test.ts		keeps the same space on each side of the sidebar links	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	browser.test.ts		lines up the logo with the toggle button and the tabs	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	browser.test.ts		keeps the separator before the logo while the pointer is on the logo	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	browser.test.ts		keeps the selected note whole in view while the sidebar opens	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	browser.test.ts		keeps the tabs that scroll and the scroll button after the logo	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	browser.test.ts		keeps the sidebar links in place while the sidebar opens	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	browser.test.ts		scrolls a link that gets the focus out from under the sticky row	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test.ts		moves the focus from the new note button to the title of the note	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test.ts		renames the tab of a note with its title	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test.ts		names the action of the sidebar button in its tooltip and keeps the button name	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test.ts		shows the name of the new note button in its tooltip	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test.ts		reaches the toggle button, the tabs, and the new note button with the Tab key in reading order	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test.ts		moves a note with the keyboard and keeps the folder of the glider on it	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test.ts		opens and closes the sidebar with the toggle button	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test.ts		renders the buttons outside the tab list	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test.ts		keeps the selected tab when the sidebar opens	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test.ts		opens a note in a new tab and closes it with Delete	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test.ts		shows the panel of each tab	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test.ts		moves between tabs and selects them with the arrow keys	test automatic_arrows_move_select_and_wrap
+ariakit	test.ts		hides the separator before a tab while the tab is selected	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test.ts		puts a hidden separator before each tab after the first	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test.ts		shows the panel of the selected flat tab	test a_selection_changed_from_outside_moves_the_tab_stop_when_focus_is_outside
+ariakit	test.ts		moves focus after controlled tab selection	differs the focus stays where it is when the app selects another tab, as in Base UI
+ariakit	test.ts		does not move focus after controlled tab selection outside the tab list	test a_selection_changed_from_outside_moves_the_tab_stop_when_focus_is_outside
+ariakit	test.ts		does not move focus after controlled tab selection inside a tab panel	test a_selection_changed_from_outside_moves_the_tab_stop_when_focus_is_outside
+ariakit	test.ts		does not move focus after controlled selection of a disabled tab	test a_disabled_tab_ignores_clicks_and_screen_reader_actions
+ariakit	test.ts		navigate through tabs with keyboard	test automatic_arrows_move_select_and_wrap
+ariakit	test.ts		arrow right in tab list moves to next tab, not to radio items	test automatic_arrows_move_select_and_wrap
+ariakit	test.ts		follows the selected tab with focus past a named activeElement form	differs the focus stays where it is when the app selects another tab, as in Base UI
+ariakit	test.ts		switch tabs	test automatic_arrows_move_select_and_wrap
+ariakit	test-chrome.ts		navigates through links and tabs	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test-chrome.ts		selects route-backed tabs manually with Enter	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test-chrome.ts		selects route-backed tabs manually with Space	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test-chrome.ts		selects route-backed tabs automatically with the keyboard	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test-chrome.ts		restores route-backed tabs with browser history	n/a an example page (a table of contents, a sidebar, routes), not the tabs
+ariakit	test.ts		panel without tabbable children is focusable	test react_aria_the_panel_is_a_tab_stop_only_without_one_inside
+ariakit	test.ts		panel with tabbable children is not focusable after selection	test react_aria_the_panel_is_a_tab_stop_only_without_one_inside
+ariakit	test.ts		unmountOnHide panel detects tabbable children on selection	test react_aria_the_panel_is_a_tab_stop_only_without_one_inside
+ariakit	test.ts		panel gains tabindex when switching to a tab without tabbable content	test react_aria_the_panel_is_a_tab_stop_only_without_one_inside
+ariakit	test.ts		panel drops tabindex when switching to a tab with tabbable content	test react_aria_the_panel_is_a_tab_stop_only_without_one_inside
+ariakit	test.ts		switch tabs	test a_press_selects_on_pointer_down_and_focuses
+ariakit	chrome-firefox.test.ts		Restore scroll on ${tab}	n/a a panel scrolls in its own `ScrollArea`, which keeps its place by its name
+ariakit	chrome-firefox.test.ts		Reset scroll on ${tab}	n/a a panel scrolls in its own `ScrollArea`, which keeps its place by its name
+ariakit	test.ts		activates the tab selected by setSelectedId after the popover opens	test a_selection_changed_from_outside_moves_the_tab_stop_when_focus_is_outside
+ariakit	test.ts		activates the tab selected by setSelectedId after the popover toggles	test a_selection_changed_from_outside_moves_the_tab_stop_when_focus_is_outside
+ariakit	test.ts		default selected tab	test nothing_selected_selects_the_first_enabled_tab
+ariakit	test.ts		select with keyboard	test automatic_arrows_move_select_and_wrap
+ariakit	test.ts		select with mouse	test a_press_selects_on_pointer_down_and_focuses
+ariakit	test.ts		do not select with focus (e.g., screen reader focus)	test screen_reader_focus_never_selects_but_click_does

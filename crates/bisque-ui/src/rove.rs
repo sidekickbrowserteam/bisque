@@ -30,6 +30,8 @@ struct Frame {
     all: bool,
     begun: usize,
     stop_given: bool,
+    /// Without a usable item last frame: this one is the stop, if it comes.
+    prefer: Option<Id>,
     focused: Option<Id>,
     entries: Vec<Entry>,
 }
@@ -97,8 +99,19 @@ fn push_with(ctx: &Context, scope: Id, orientation: Orientation, preferred: impl
         }
     };
     // Without a default stop, "nothing chosen" means no stop at all.
-    let frame = Frame { scope, orientation, stop, all: false, begun: 0, stop_given: !default_stop, focused, entries: Vec::new() };
+    let frame = Frame { scope, orientation, stop, all: false, begun: 0, stop_given: !default_stop, prefer: None, focused, entries: Vec::new() };
     with_stack(ctx, |s| s.push(Some(frame)));
+}
+
+/// While the scope just started had no usable item last frame, `item` is the Tab stop, not the
+/// first one: a dialog that opens focuses what it finds then (and before, it is laid out once
+/// with everything disabled).
+pub(crate) fn prefer(ctx: &Context, item: Id) {
+    with_stack(ctx, |s| {
+        if let Some(Some(f)) = s.last_mut() {
+            f.prefer = Some(item);
+        }
+    });
 }
 
 /// End the scope: its items this frame (also kept for the next frame).
@@ -132,6 +145,11 @@ pub(crate) struct Slot {
 
 /// Call before creating an item's widget. `None`: not in a scope; focus as usual.
 pub(crate) fn begin_item(ctx: &Context, disabled: bool) -> Option<Slot> {
+    begin(ctx, None, disabled)
+}
+
+/// [`begin_item`] for a widget whose id is known.
+pub(crate) fn begin(ctx: &Context, id: Option<Id>, disabled: bool) -> Option<Slot> {
     with_stack(ctx, |s| {
         let f = s.last_mut()?.as_mut()?;
         let index = f.begun;
@@ -140,7 +158,7 @@ pub(crate) fn begin_item(ctx: &Context, disabled: bool) -> Option<Slot> {
             // Nothing chosen from last frame (first frame, or nothing was usable): the first
             // enabled item takes it.
             _ if f.all => !disabled,
-            None => !f.stop_given && !disabled,
+            None => !f.stop_given && !disabled && (f.prefer.is_none() || f.prefer == id),
             Some(i) => i == index && !disabled,
         };
         f.stop_given |= stop;
@@ -166,6 +184,17 @@ pub(crate) fn end_item(ctx: &Context, entry: Entry) {
             ctx.request_repaint();
         }
     }
+}
+
+/// The focused item is gone: which of `now` takes the focus, the one after it in `before`, else the
+/// one before it. `None` when nothing was lost, or nothing is left.
+pub(crate) fn heir(ctx: &Context, before: &[Entry], now: &[Entry]) -> Option<usize> {
+    let gone = focused_in(ctx, before)?;
+    if focused_in(ctx, now).is_some() {
+        return None;
+    }
+    let near = before[gone + 1..].iter().chain(before[..gone].iter().rev());
+    near.filter_map(|e| now.iter().position(|n| n.focus == e.focus && !n.disabled)).next()
 }
 
 /// Navigation keys pressed this frame, without Ctrl, Alt or Cmd (those are shortcuts). Shift
