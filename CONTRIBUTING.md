@@ -33,8 +33,8 @@ On Linux: `sudo apt install libwayland-dev libxkbcommon-dev`, then the same.
 4. **Checks** start by themselves. If a planted bug is "NOT CAUGHT", a test is missing or no longer tests anything.
 5. **Review**, then merge.
 
-**The platform probe** (`.github/workflows/probe.yml`) opens a window on a GitHub machine and checks it through Windows UI
-Automation, as a screen reader reads it. It runs on `main`, on pull requests that change the probe, and on any branch with
+**The platform probe** (`.github/workflows/probe.yml`) opens a window on a GitHub machine and checks it as a screen reader reads
+it: through UI Automation on Windows, through AT-SPI on Linux. It runs on `main`, on pull requests that change the probe, and on any branch with
 `gh workflow run probe.yml --ref BRANCH`. It isn't a required check. Its summary tells "FAIL", a component is wrong, from
 "NOT CHECKED", the machine didn't let the probe look, most often because another window had the focus: run it again. On your
 own computer, `cargo run -p bisque-probe --profile fast` takes the focus for a few seconds.

@@ -286,7 +286,7 @@ ARIA-AT asserts what a screen reader conveys for each APG pattern: role, name, s
 - the combobox: SS5
 - menus, submenus, context menus, the menubar: MS1–MS4
 
-The next hop is the platform. `bisque-probe` (rows P0–P34) checks what Windows UI Automation exposes: control types, ARIA roles, toggle, expand and modal state, live settings, descriptions, focus, and inertness under a modal, driven through UIA patterns as a screen reader would. AT-SPI (Linux) and NSAccessibility (macOS) probes come later.
+The next hop is the platform. `bisque-probe` (rows P0–P36) checks what Windows UI Automation exposes: control types, ARIA roles, toggle, expand and modal state, live settings, descriptions, focus, and inertness under a modal, driven through UIA patterns as a screen reader would. On Linux the same checks go through AT-SPI (0099), which shows less; the report lists what. A probe for NSAccessibility (macOS) comes later.
 
 The virtual screen reader is not a real screen reader. The platform adapters and each reader's verbosity settings are outside it, so the manual NVDA/Narrator pass in `SPIKE.md` stays.
 

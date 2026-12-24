@@ -2,14 +2,15 @@
 //!
 //! The kittest tests (L1) check the AccessKit tree Bisque builds. This checks the next hop:
 //! what the operating system's accessibility API, the one screen readers use, actually
-//! exposes. On Windows that is UI Automation (NVDA, Narrator and JAWS read it).
+//! exposes. On Windows that is UI Automation (NVDA, Narrator and JAWS read it): `uia.rs`. On Linux
+//! it is AT-SPI (Orca reads it): `at_spi.rs`. Both make the same checks on the same page.
 //!
 //! It opens a small window with the fixture (buttons, a checkbox, a combobox, a dialog, an
-//! alert dialog, the announcer's live regions). A second thread connects to it as a UI
-//! Automation client, exactly as a screen reader would, and checks:
-//! - names, control types, ARIA roles, descriptions, live settings and positions;
+//! alert dialog, the announcer's live regions). A second thread connects to it as a client of
+//! that API, exactly as a screen reader would, and checks:
+//! - names, roles, states, descriptions, live regions and positions;
 //! - focus;
-//! - that UI Automation patterns (Invoke, Toggle, ExpandCollapse) drive the widgets;
+//! - that the API's own actions (Invoke, Toggle, ExpandCollapse; DoAction, SelectChild) drive the widgets;
 //! - that the page under a modal dialog ignores them.
 //!
 //! It writes `target/probe-report.txt` and `target/probe-summary.md` (Markdown, for a workflow's
@@ -18,10 +19,12 @@
 //! focus is right can only be seen while the window is in front: a check without that is "not
 //! checked", which isn't a failure of the component.
 //!
-//! GitHub runs it (`.github/workflows/probe.yml`), without a graphics card, so with the feature
-//! `software-renderer`: DirectX 12 on the processor. By hand:
-//! `vc cargo run -p bisque-probe --profile fast`. The window shows for a few seconds; don't touch
-//! the mouse or keyboard meanwhile.
+//! What the API or AccessKit doesn't show can't be checked; the report lists it.
+//!
+//! GitHub runs it (`.github/workflows/probe.yml`), without a graphics card: on Windows with the
+//! feature `software-renderer`, DirectX 12 on the processor, on Linux with Mesa's OpenGL on the
+//! processor and a virtual X server. By hand: `vc cargo run -p bisque-probe --profile fast`. The
+//! window shows for a few seconds; don't touch the mouse or keyboard meanwhile.
 //! - `-- --take-focus` brings the window to the front, also from behind others. For a machine
 //!   nobody sits at.
 //! - `-- --manual` only shows the fixture, for trying it with NVDA or Narrator by hand.
@@ -34,14 +37,17 @@ use std::time::Duration;
 
 use bisque_ui::wireframe::Wireframe;
 use bisque_ui::{
-    Button, Checkbox, Collection, Column, Combobox, ContextMenu, Dialog, Disclosure, Grid, Item, Link, ListBox, MenuButton, Menubar, RadioGroup, Select,
-    Selection, Separator, Switch, Tabs, ToastOptions, Toasts, ToggleButton, Toolbar, Tree, TreeData, TreeNode,
+    announce, Button, Checkbox, Collection, Column, Combobox, ContextMenu, Dialog, Disclosure, Grid, Item, Link, ListBox, MenuButton, Menubar, Politeness,
+    RadioGroup, SearchList, Select, Selection, Separator, Switch, Tabs, ToastOptions, Toasts, ToggleButton, Toolbar, Tree, TreeData, TreeNode,
 };
 
+use eframe::glow::HasContext as _;
 use report::{End, Report};
 
-#[cfg_attr(not(windows), allow(dead_code, reason = "only Windows has checks so far"))]
+#[cfg_attr(not(any(windows, target_os = "linux")), allow(dead_code, reason = "no checks there yet"))]
 mod report;
+#[cfg(any(windows, target_os = "linux"))]
+mod run;
 
 /// The probe ends by itself after this. One in which everything passes takes seconds; every check that fails can take several.
 const TIME_LIMIT: Duration = Duration::from_secs(240);
@@ -86,8 +92,15 @@ pub struct Shared {
     pub removed: Vec<&'static str>,
     /// How far the scroll area is scrolled.
     pub history: f32,
-    /// The probe asks the app to receive Shift+F10 (UIA can't send keys).
-    pub press_context_key: bool,
+    /// The commands the search list ran, and its text.
+    pub ran: Vec<&'static str>,
+    pub command: String,
+    /// The choice of the combobox with an option wider than itself.
+    pub town: Option<&'static str>,
+    /// The probe asks the app to receive a key (an accessibility API can't send any).
+    pub press: Option<(egui::Modifiers, egui::Key)>,
+    /// The probe asks the app to announce [`SAID`].
+    pub say: bool,
     /// After a failure the probe asks the app to close what is open: this many times Escape, and the dialogs.
     pub escapes: u8,
     /// How often the window lost the focus.
@@ -100,6 +113,12 @@ pub struct Shared {
     pub checked: usize,
 }
 
+/// What the app announces if the probe asks for it: politely, and at once.
+pub const SAID: [&str; 2] = ["Saved", "Connection lost"];
+
+/// An option much wider than its combobox.
+pub const WIDE: &str = "Llanfairpwllgwyngyllgogerychwyrndrobwll";
+
 struct Fixture {
     items: Vec<Item<&'static str>>,
     sizes: Vec<Item<&'static str>>,
@@ -107,6 +126,8 @@ struct Fixture {
     files: TreeData<&'static str>,
     team: Collection<&'static str>,
     columns: [Column; 2],
+    commands: Collection<&'static str>,
+    towns: Vec<Item<&'static str>>,
     s: Shared,
     shared: Arc<Mutex<Shared>>,
     toasts: Toasts<()>,
@@ -186,6 +207,8 @@ impl Fixture {
             ]),
             team: Collection::new(vec![Item::new("Engineer", "Ada"), Item::new("Manager", "Cleo")]),
             columns: [Column::new("Name"), Column::new("Job").sortable(true)],
+            commands: Collection::new(vec![Item::new("new", "New note"), Item::new("open", "Open note"), Item::new("close", "Close note")]),
+            towns: vec![Item::new("ulm", "Ulm"), Item::new("wide", WIDE)],
             s: Shared::default(),
             shared,
             toasts: Toasts::new("probe", 3),
@@ -199,8 +222,8 @@ impl Fixture {
             raw.events.extend([true, false].map(|pressed| egui::Event::Key { key, physical_key: None, pressed, repeat: false, modifiers }));
         };
         let mut shared = self.shared.lock().unwrap();
-        if std::mem::take(&mut shared.press_context_key) {
-            press(egui::Key::F10, egui::Modifiers::SHIFT);
+        if let Some((modifiers, key)) = shared.press.take() {
+            press(key, modifiers);
         }
         if shared.escapes > 0 {
             shared.escapes -= 1;
@@ -210,8 +233,15 @@ impl Fixture {
     }
 
     fn draw(&mut self, ui: &mut egui::Ui) {
-        let checked = self.shared.lock().unwrap().checked;
         let ctx = ui.ctx().clone();
+        let (checked, say) = {
+            let mut shared = self.shared.lock().unwrap();
+            (shared.checked, std::mem::take(&mut shared.say))
+        };
+        if say {
+            announce(&ctx, SAID[0], Politeness::Polite);
+            announce(&ctx, SAID[1], Politeness::Assertive);
+        }
         let s = &mut self.s;
         s.blurs += ctx.input(|i| i.events.iter().filter(|e| matches!(e, egui::Event::WindowFocused(false))).count());
         if !std::mem::replace(&mut self.toast_added, true) {
@@ -320,6 +350,16 @@ impl Fixture {
             Combobox::multiple("Palette", &self.colours, &mut s.palette).show(ui, &mut Wireframe);
             bisque_ui::Autocomplete::new("Search", &self.colours, &mut s.search).show(ui, &mut Wireframe);
         });
+        egui::Area::new(egui::Id::unique("commands")).fixed_pos(egui::pos2(460.0, 200.0)).show(&ctx, |ui| {
+            ui.set_width(180.0);
+            let search = SearchList::new("Commands", &self.commands, &mut s.command).rows(20.0, 60.0);
+            let out = search.show(ui, |ui, edit| ui.add(edit), |ui, item, _| drop(ui.label(&item.label)));
+            s.ran.extend(out.chosen.map(|(command, _)| command));
+        });
+        egui::Area::new(egui::Id::unique("town")).fixed_pos(egui::pos2(460.0, 330.0)).show(&ctx, |ui| {
+            ui.spacing_mut().text_edit_width = 100.0;
+            Combobox::new("Town", &self.towns, &mut s.town).show(ui, &mut Wireframe);
+        });
         egui::Area::new(egui::Id::unique("history")).fixed_pos(egui::pos2(260.0, 460.0)).show(&ctx, |ui| {
             ui.set_width(180.0);
             let out = bisque_ui::ScrollArea::vertical("History").max_height(90.0).show(ui, Wireframe::scroll_bar, |ui| {
@@ -386,8 +426,8 @@ impl Fixture {
         s.toasts = self.toasts.keys().len();
         let mut shared = self.shared.lock().unwrap();
         // What the probe thread sets stays as it is now, not as it was when the frame began.
-        let Shared { done, checked, press_context_key, escapes, .. } = *shared;
-        *shared = Shared { done, checked, press_context_key, escapes, ..s.clone() };
+        let Shared { done, checked, press, say, escapes, .. } = *shared;
+        *shared = Shared { done, checked, press, say, escapes, ..s.clone() };
         if escapes > 0 {
             ctx.request_repaint();
         }
@@ -397,8 +437,15 @@ impl Fixture {
     }
 }
 
+#[cfg(target_os = "linux")]
+mod at_spi;
+#[cfg(target_os = "linux")]
+use at_spi as client;
+
 #[cfg(windows)]
 mod uia;
+#[cfg(windows)]
+use uia as client;
 
 #[cfg(all(windows, feature = "software-renderer"))]
 mod software;
@@ -457,9 +504,10 @@ fn main() {
     let log = Log::default();
     if !manual {
         // Replaces the last run's report: a crash before the first check must not leave it standing.
-        log.change(|_| ());
+        #[cfg(any(windows, target_os = "linux"))]
+        log.change(|r| r.api = client::API);
         let log = log.clone();
-        // Everything else can hang: the graphics driver, UI Automation, the window.
+        // Everything else can hang: the graphics driver, the accessibility API, the window.
         std::thread::spawn(move || {
             std::thread::sleep(TIME_LIMIT);
             log.exit(End::TimeUp(TIME_LIMIT.as_secs()));
@@ -494,19 +542,23 @@ fn main() {
 const TITLE: &str = "Bisque probe";
 
 /// What draws the window.
-fn renderer(_cc: &eframe::CreationContext<'_>) -> String {
+fn renderer(cc: &eframe::CreationContext<'_>) -> String {
     #[cfg(all(windows, feature = "software-renderer"))]
-    if let Some(state) = &_cc.wgpu_render_state {
+    if let Some(state) = &cc.wgpu_render_state {
         let info = state.adapter.get_info();
         return format!("drawn by wgpu, {:?}, {:?} ({:?}, driver {:?})", info.backend, info.name, info.device_type, info.driver_info);
     }
-    "drawn by OpenGL".into()
+    match &cc.gl {
+        // SAFETY: eframe has made the context current on this thread.
+        Some(gl) => format!("drawn by OpenGL, {}", unsafe { gl.get_parameter_string(eframe::glow::RENDERER) }),
+        None => "drawn by something unknown".into(),
+    }
 }
 
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "linux"))]
 fn start_probe(ctx: egui::Context, shared: Arc<Mutex<Shared>>, log: Log, take_focus: bool) {
     std::thread::spawn(move || {
-        let run = std::panic::AssertUnwindSafe(|| uia::run(&ctx, &shared, &log, TITLE, take_focus));
+        let run = std::panic::AssertUnwindSafe(|| client::run(&ctx, &shared, &log, TITLE, take_focus));
         let end = match std::panic::catch_unwind(run) {
             Ok(()) => End::Finished,
             Err(_) => End::Stopped("the probe itself panicked (the message is above)".into()),
@@ -517,9 +569,9 @@ fn start_probe(ctx: egui::Context, shared: Arc<Mutex<Shared>>, log: Log, take_fo
     });
 }
 
-#[cfg(not(windows))]
+#[cfg(not(any(windows, target_os = "linux")))]
 fn start_probe(ctx: egui::Context, shared: Arc<Mutex<Shared>>, log: Log, _take_focus: bool) {
-    log.change(|r| r.end = End::Stopped("only the Windows (UI Automation) probe exists so far; AT-SPI and NSAccessibility come later".into()));
+    log.change(|r| r.end = End::Stopped("only Windows (UI Automation) and Linux (AT-SPI) have checks so far".into()));
     shared.lock().unwrap().done = true;
     ctx.request_repaint();
 }
