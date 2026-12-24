@@ -158,6 +158,8 @@ impl<'a, K: Clone + PartialEq + std::hash::Hash + std::fmt::Debug> RadioGroup<'a
             let stop = if slot.is_some_and(|s| !s.stop) { None } else { own_stop };
             crate::rove::suspend(&ctx);
 
+            let entries = items.iter().map(|it| radio_id(&it.key)).enumerate();
+            let entries = entries.map(|(i, id)| crate::rove::Entry { focus: id, ids: vec![id], disabled: is_disabled(i) }).collect();
             let mut focus_to: Option<usize> = None;
             let mut check: Option<(usize, PointerType)> = None;
             for (i, item) in items.iter().enumerate() {
@@ -200,6 +202,7 @@ impl<'a, K: Clone + PartialEq + std::hash::Hash + std::fmt::Debug> RadioGroup<'a
                 radios.push(response);
             }
 
+            crate::rove::follow(&ctx, group_id, entries);
             crate::rove::resume(&ctx);
             if slot.is_some() {
                 let ids = items.iter().map(|it| radio_id(&it.key)).collect::<Vec<_>>();

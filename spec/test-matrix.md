@@ -1847,8 +1847,9 @@ Ledger: `spec/ported/taggroup.tsv` (75 reference tests, none open). Tests: `test
 | TG3 | Space removes nothing; the last tag gone | React Spectrum, React Aria | `spectrum_space_removes_nothing_and_selects`, `react_aria_the_last_tag_gone_the_one_before_it_is_current` |
 | TG4 | Escape kept from clearing, also in a grid | React Aria | `react_aria_escape_can_be_kept_from_clearing_in_tags_and_in_a_grid` |
 | TG5 | Descriptions; what is typed elsewhere; a banner | ours | `a_tag_and_a_row_are_described`, `what_is_typed_elsewhere_counts_before_a_press_on_a_tag_and_nothing_takes_the_focus` |
+| TG6 | A tag whose name, text size or other text gets lower is as high as one that was always so, on a page and in a dialog, and nothing is laid out again for ever | ours | `a_tag_is_as_high_as_one_that_was_always_so` |
 
-Planted bugs: group `tag-cases` (2).
+Planted bugs: group `tag-cases` (6).
 
 ## Coverage plan step 2: Autocomplete (0068)
 
@@ -1912,8 +1913,12 @@ Tests: `tests/anchor_cases.rs`: popover, menu, submenu, Select, Combobox, toolti
 | AN7 | One that fades out goes on beside its anchor | ours | `one_that_fades_out_leaves_with_its_anchor` |
 | AN8 | The row of an open menu is removed, by its item, after a question or by the app: the grid or tree has the focus | React Aria `useSelectableCollection` | `react_aria_a_menu_whose_row_is_removed_gives_the_focus_to_the_grid_or_tree` |
 | AN9 | The app stops showing a popover, also one with another in it: the focus is back without a key | React Aria FocusScope | `popovers_the_app_stops_showing_give_the_focus_back_at_once` |
+| AN10 | An item with the focus, or whose popover, menu or dialog has it, goes: the next one has the focus, else the one before, nothing else opens, and nothing goes on repainting; for a toolbar, toggle group, radio group (both also in a toolbar), tabs, accordion and menubar | Ariakit, React Aria `react-aria-focus-scope-restore` | `an_item_that_goes_leaves_the_focus_to_its_neighbour_also_from_its_popup` |
+| AN11 | The selected tab goes while its popover, or a dialog opened from that, is open: its neighbour is selected too; not when the popup closed before | ours | `a_selected_tab_that_goes_while_its_popup_is_open_leaves_the_selection_to_its_neighbour_too` |
+| AN12 | A tag goes while a menu opened in it is open: the group has the focus | React Aria `useSelectableCollection` | `a_menu_in_a_tag_that_goes_leaves_the_focus_to_the_group` |
+| AN13 | Titles come and go before the title of an open menu: it stays open, under its title | ours | `titles_that_come_and_go_before_an_open_menu_leave_it_open` |
 
-Planted bugs: group `anchor-cases` (6).
+Planted bugs: group `anchor-cases` (19).
 
 ## Coverage plan P14: room for popups (0088)
 

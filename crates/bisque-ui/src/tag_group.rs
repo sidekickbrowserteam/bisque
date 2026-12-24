@@ -12,7 +12,7 @@
 //! - A tag's size is known once it was laid out, so a new one makes egui lay the frame out again
 //!   (`Context::request_discard`) rather than show it in the wrong place.
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 use std::hash::Hash;
 
 use bisque_core::listbox::Key as LKey;
@@ -20,7 +20,7 @@ use bisque_core::navigation::Wrap;
 use bisque_core::press::PressConfig;
 use bisque_core::tags::{self as machine, Key as TKey, Outcome, Props};
 use bisque_core::{Collection, Item, PointerType, Selection, SelectionBehavior, SelectionConfig, SelectionMode};
-use egui::{accesskit, Context, Event, Id, Key, Rect, Response, Sense, Ui, UiBuilder, Vec2};
+use egui::{accesskit, Context, Event, FontId, Id, Key, Rect, Response, Sense, TextStyle, Ui, UiBuilder, Vec2};
 
 use crate::listbox::{modifiers, note_drag, pointer_focus, release, Value};
 use crate::ButtonState;
@@ -115,7 +115,18 @@ struct Mem<K: Clone + Eq + Hash> {
     entered: Option<K>,
     /// The remove buttons, last frame.
     buttons: Vec<Id>,
-    sizes: HashMap<K, Vec2>,
+    sizes: HashMap<K, Known>,
+    /// The text styles they had, and whether to measure them anew for another reason.
+    styles: Option<BTreeMap<TextStyle, FontId>>,
+    anew: bool,
+}
+
+/// What a tag was like when it was drawn last.
+#[derive(Clone, Copy)]
+struct Known {
+    size: Vec2,
+    /// Its name.
+    label: Id,
 }
 
 struct Pass<K> {
@@ -268,6 +279,8 @@ where
             entered: None,
             buttons: Vec::new(),
             sizes: HashMap::new(),
+            styles: None,
+            anew: false,
         });
         let config = SelectionConfig { mode: value.mode(), behavior, disallow_empty };
         let mut selection = value.take();
@@ -371,18 +384,35 @@ where
             // The group is as large as these sizes make it, not as where the tags are drawn now: what is
             // around it, such as a dialog that opens, is placed by that before the frame is seen.
             let mut lines = ui.new_child(UiBuilder::new());
+            // What is in a tag is centered in the height it had, so it would never get lower. With another
+            // name or text size it is measured anew, in a pass that isn't shown; if only its width says that
+            // something changed, on the next frame.
+            let least = ui.spacing().interact_size.y;
+            let first_pass = ctx.current_pass_index() == 0;
+            let restyled = mem.styles.as_ref().is_some_and(|s| *s != ui.style().text_styles);
+            if restyled || mem.styles.is_none() {
+                mem.styles = Some(ui.style().text_styles.clone());
+            }
+            let all = first_pass && (std::mem::take(&mut mem.anew) || restyled);
             for (index, item) in tags.items().iter().enumerate() {
                 let known = mem.sizes.get(&item.key).copied();
-                let guess = known.unwrap_or(Vec2::new(width, ui.spacing().interact_size.y));
+                let label = Id::unique(item.label.as_str());
+                let high = known.is_some_and(|k| k.size.y > least + 0.5);
+                let anew = first_pass && high && (all || known.is_some_and(|k| k.label != label));
+                let mut guess = known.map_or(Vec2::new(width, least), |k| k.size);
+                if anew {
+                    guess.y = least;
+                }
                 let at = drawn.next(guess.x);
                 let left = if rtl { -at.x } else { at.x };
                 let place = Rect::from_min_size(origin + Vec2::new(left, at.y), Vec2::new(width, guess.y));
                 let selected = selection.is_selected(tags, &config, &item.key);
                 let mut size = tag(&mut lines, &env, &mut pass, index, item, selected, place, &mut content);
                 // As high as a line of controls. An overlay that is measured (a sizing pass) says less.
-                size.y = size.y.max(ui.spacing().interact_size.y);
-                moved |= known.is_none_or(|k| (k - size).abs().max_elem() > 0.5);
-                sizes.insert(item.key.clone(), size);
+                size.y = size.y.max(least);
+                moved |= anew || known.is_none_or(|k| (k.size - size).abs().max_elem() > 0.5);
+                mem.anew |= first_pass && high && !anew && known.is_some_and(|k| (k.size.x - size.x).abs() > 0.5);
+                sizes.insert(item.key.clone(), Known { size, label });
                 drawn.add(size);
                 let at = settled.next(size.x);
                 settled.add(size);
@@ -390,6 +420,9 @@ where
                 ui.expand_to_include_rect(Rect::from_min_size(origin + Vec2::new(left, at.y), size));
             }
             mem.sizes = sizes;
+            if mem.anew {
+                ctx.request_repaint();
+            }
             if moved {
                 ctx.request_discard("tags are placed by their sizes");
             }
@@ -421,6 +454,8 @@ where
                 leave = Some(Leave::Input);
             }
             mem.entered = pass.entered;
+            // A popup opened from a button in a tag that is gone gives the focus back to the group.
+            crate::host::inherit_focus(&ctx, mem.buttons.iter().copied().filter(|b| !pass.buttons.contains(b)), id);
             mem.buttons = pass.buttons;
             if to_group {
                 ctx.memory_mut(|m| m.request_focus(id));

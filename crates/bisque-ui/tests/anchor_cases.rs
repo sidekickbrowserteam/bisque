@@ -5,10 +5,10 @@
 use bisque_test::User;
 use bisque_ui::core::layer::DismissReason;
 use bisque_ui::{
-    Button, Collection, Column, Combobox, ContextMenu, Dialog, Expanded, Grid, HoverCard, Item, MenuButton, MenuParts, Select, Tooltip, Tree, TreeData,
-    TreeNode,
+    Accordion, Button, Collection, Column, Combobox, ContextMenu, Dialog, Expanded, Grid, HoverCard, Item, MenuButton, MenuParts, Menubar, RadioGroup, Select,
+    Tabs, TagGroup, ToggleGroup, Toolbar, Tooltip, Tree, TreeData, TreeNode,
 };
-use egui::accesskit::Role;
+use egui::accesskit::{Action, Role};
 use egui::{pos2, vec2, Key, Modifiers, Rect, Response, Ui, Vec2};
 use egui_kittest::kittest::Queryable;
 use egui_kittest::Harness;
@@ -164,7 +164,7 @@ fn count(kind: &str) -> usize {
     }
 }
 
-fn popups(u: &U) -> Vec<Rect> {
+fn popups<T>(u: &User<'static, T>) -> Vec<Rect> {
     let roles = [Role::Dialog, Role::Menu, Role::ListBox, Role::Tooltip];
     roles.into_iter().flat_map(|r| u.query_all_by_role(r).map(|n| n.rect()).collect::<Vec<_>>()).collect()
 }
@@ -530,4 +530,232 @@ fn popovers_the_app_stops_showing_give_the_focus_back_at_once() {
         assert_eq!(u.focused().as_deref(), Some("Anchor"), "{salt}");
         assert!(idle(&mut u));
     }
+}
+
+struct N {
+    kind: &'static str,
+    /// In a toolbar, after "First".
+    bar: bool,
+    items: Vec<&'static str>,
+    /// What is open from "B".
+    popup: Option<&'static str>,
+    one: Option<&'static str>,
+    tab: Option<&'static str>,
+}
+
+/// Items of one kind, each of which can have a popover, or a dialog that stays without it.
+fn list(ui: &mut Ui, n: &mut N) {
+    let items: Vec<Item<&'static str>> = n.items.iter().map(|k| Item::new(*k, *k)).collect();
+    let mut b: Option<Response> = None;
+    let mut keep = |k: &str, r: &Response| {
+        if k == "B" {
+            b = Some(r.clone());
+        }
+    };
+    let menu = |ui: &mut Ui, m: &mut MenuParts| drop(m.item(ui, "Inside", false, |ui, _| text(ui, "Inside")));
+    match n.kind {
+        "toolbar" => drop(Toolbar::new("Bar").show(ui, |ui| {
+            for k in &n.items {
+                keep(k, &Button::new(*k).show(ui, |ui, _| text(ui, k)).response);
+            }
+        })),
+        "toggle group" => {
+            let out = ToggleGroup::one("Group", &items, &mut n.one).show(ui, |ui, i, _| text(ui, &i.label));
+            items.iter().zip(&out.toggles).for_each(|(i, r)| keep(i.key, r));
+        }
+        "radio group" => {
+            let out = RadioGroup::new("Group", &items, &mut n.one).show(ui, |ui, i, _| text(ui, &i.label));
+            items.iter().zip(&out.radios).for_each(|(i, r)| keep(i.key, r));
+        }
+        "tabs" => {
+            Tabs::new("Tabs", &mut n.tab).show(ui, |list, ui| {
+                for i in &items {
+                    keep(i.key, &list.tab(ui, i.key, &i.label, false, |ui, _| ui.label(&i.label)));
+                }
+            });
+        }
+        "accordion" => {
+            Accordion::new("Accordion", &mut Vec::new()).show(ui, |list, ui| {
+                for i in &items {
+                    keep(i.key, &list.item(ui, i.key, &i.label, false, |ui, _| text(ui, &i.label)).response);
+                }
+            });
+        }
+        "menubar" => drop(Menubar::new("App").show(ui, |ui, bar| {
+            for i in &items {
+                keep(i.key, &bar.menu(ui, &i.label, false, |ui, _| text(ui, &i.label), menu).response);
+            }
+        })),
+        "tags" => {
+            let tags = Collection::new(items.iter().map(|i| Item::new(i.key, format!("Tag {}", i.key))).collect());
+            TagGroup::new("Tags", &tags).show(ui, |ui, i, _| {
+                text(ui, "Tag");
+                MenuButton::new(i.key).show(ui, |ui, _| text(ui, i.key), menu);
+            });
+        }
+        other => panic!("{other}"),
+    }
+    let mut open = n.popup.is_some();
+    let inside = |ui: &mut Ui| drop(Button::new("Inside").show(ui, |ui, _| text(ui, "Inside")));
+    if n.popup == Some("dialog") {
+        Dialog::new("d", &mut open).label("D").show(ui.ctx(), |ui, _| inside(ui));
+    } else if let (Some("popover"), Some(b)) = (n.popup, &b) {
+        Dialog::popover("p", &mut open).label("P").trigger(b).show(ui.ctx(), |ui, _| inside(ui));
+    }
+    n.popup = n.popup.filter(|_| open);
+}
+
+/// "B" has the focus.
+fn on_b(kind: &'static str, bar: bool) -> User<'static, N> {
+    let show = |ui: &mut Ui, n: &mut N| {
+        Button::new("Before").show(ui, |ui, _| text(ui, "Before"));
+        if n.bar {
+            Toolbar::new("Around").show(ui, |ui| {
+                Button::new("First").show(ui, |ui, _| text(ui, "First"));
+                list(ui, n);
+                Button::new("Last").show(ui, |ui, _| text(ui, "Last"));
+            });
+        } else {
+            list(ui, n);
+        }
+    };
+    let n = N { kind, bar, items: vec!["A", "B", "C", "D"], popup: None, one: None, tab: Some("A") };
+    let h = Harness::builder().with_size(WINDOW).build_ui_state(show, n);
+    bisque_ui::install(&h.ctx);
+    let mut u = User::new_unchecked(h);
+    if kind != "tags" {
+        u.at("B", Action::Focus);
+    }
+    if kind == "tags" {
+        u.tab_to("Tags");
+        u.key(Key::ArrowRight);
+        u.tab();
+    }
+    assert_eq!(u.focused().as_deref(), Some("B"), "{kind}, {bar}");
+    u
+}
+
+const LISTS: [(&str, bool); 8] = [
+    ("toolbar", false),
+    ("toggle group", false),
+    ("toggle group", true),
+    ("radio group", false),
+    ("radio group", true),
+    ("tabs", false),
+    ("accordion", false),
+    ("menubar", false),
+];
+
+/// As one that has the focus itself, one whose popup has it leaves it to the next one, or the one before
+/// (Ariakit; React Aria leaves it to what is around).
+#[test]
+fn an_item_that_goes_leaves_the_focus_to_its_neighbour_also_from_its_popup() {
+    let mut problems = vec![];
+    for (kind, bar) in LISTS {
+        // ("next": its menu, but opened from that of "A".)
+        for popup in [None, Some("popover"), Some("dialog"), Some("menu"), Some("next")] {
+            if ["menu", "next"].contains(&popup.unwrap_or_default()) && kind != "menubar" {
+                continue;
+            }
+            for (left, want) in [(&["A", "C", "D"][..], "C"), (&["A", "D"], "D"), (&["A"], "A")] {
+                // Toggles in a toolbar are its items, as "Last" is.
+                let want = if (kind, bar, left) == ("toggle group", true, &["A"][..]) { "Last" } else { want };
+                let case = format!("{kind}, in a toolbar: {bar}, {popup:?}, {left:?} left");
+                let mut u = on_b(kind, bar);
+                if popup == Some("menu") {
+                    u.key(Key::Enter);
+                } else if popup == Some("next") {
+                    u.key(Key::ArrowLeft);
+                    u.key(Key::Enter);
+                    u.key(Key::ArrowRight);
+                } else {
+                    u.state_mut().popup = popup;
+                    u.settle();
+                }
+                if popup.is_some() {
+                    assert_eq!(u.focused().as_deref(), Some("Inside"), "{case}");
+                }
+                u.state_mut().items = left.to_vec();
+                u.settle();
+                if popup == Some("dialog") {
+                    assert_eq!(u.focused().as_deref(), Some("Inside"), "{case}");
+                    u.key(Key::Escape);
+                }
+                let (at, open) = (u.focused(), popups(&u).len());
+                if at.as_deref() != Some(want) || open > 0 {
+                    problems.push(format!("{case}: the focus is on {at:?}, {open} open"));
+                }
+                assert!(idle(&mut u), "{case}");
+            }
+        }
+    }
+    assert!(problems.is_empty(), "{}", problems.join("\n"));
+}
+
+/// In a dialog that asks, say, whether to close it.
+#[test]
+fn a_selected_tab_that_goes_while_its_popup_is_open_leaves_the_selection_to_its_neighbour_too() {
+    // ("asked": a dialog opened from its popover, which closes.)
+    for popup in ["popover", "dialog", "asked"] {
+        for (left, want) in [(&["A", "C", "D"][..], "C"), (&["A"], "A")] {
+            let mut u = on_b("tabs", false);
+            u.click("B");
+            u.state_mut().popup = Some(if popup == "asked" { "popover" } else { popup });
+            u.settle();
+            if popup == "asked" {
+                u.state_mut().popup = Some("dialog");
+                u.settle();
+            }
+            assert_eq!(u.focused().as_deref(), Some("Inside"), "{popup}");
+            u.state_mut().items = left.to_vec();
+            u.settle();
+            assert_eq!(u.state().tab, Some(want), "{popup}");
+            u.key(Key::Escape);
+            assert_eq!((u.focused().as_deref(), u.state().tab), (Some(want), Some(want)), "{popup}");
+        }
+    }
+    // A popup that closed long ago changes nothing: the first one is selected, as ever.
+    let mut u = on_b("tabs", false);
+    u.click("B");
+    u.state_mut().popup = Some("popover");
+    u.settle();
+    u.key(Key::Escape);
+    u.at("Before", Action::Focus);
+    u.state_mut().items = vec!["A", "C", "D"];
+    u.settle();
+    assert_eq!((u.focused().as_deref(), u.state().tab), (Some("Before"), Some("A")));
+}
+
+/// A button in a tag is not one of the group's items: the group has the focus, as a grid does.
+#[test]
+fn a_menu_in_a_tag_that_goes_leaves_the_focus_to_the_group() {
+    let mut u = on_b("tags", false);
+    u.key(Key::Enter);
+    assert_eq!(u.focused().as_deref(), Some("Inside"));
+    u.state_mut().items = vec!["A", "C"];
+    u.settle();
+    assert_eq!((u.focused().as_deref(), popups(&u).len()), (Some("Tags"), 0));
+    assert!(idle(&mut u));
+}
+
+/// The open menu is that title's, wherever in the bar it is.
+#[test]
+fn titles_that_come_and_go_before_an_open_menu_leave_it_open() {
+    let mut u = on_b("menubar", false);
+    u.key(Key::Enter);
+    let menu = popups(&u);
+    for items in [&["B", "C", "D"][..], &["New", "A", "B", "C"], &["A", "B"]] {
+        u.state_mut().items = items.to_vec();
+        for frame in 0..4 {
+            u.frames(1);
+            assert_eq!((u.focused().as_deref(), popups(&u).len()), (Some("Inside"), menu.len()), "{items:?}, frame {frame}");
+        }
+        let (title, menu) = (u.rect("B"), popups(&u)[0]);
+        assert!((menu.left() - title.left()).abs() < 1.0, "{items:?}: {menu:?} under {title:?}");
+        assert!(idle(&mut u), "{items:?}");
+    }
+    u.key(Key::Escape);
+    assert_eq!((u.focused().as_deref(), popups(&u).len()), (Some("B"), 0));
+    u.key(Key::ArrowLeft);
+    assert_eq!(u.focused().as_deref(), Some("A"));
 }

@@ -71,7 +71,7 @@ pub(crate) struct Host {
     /// the menu's trigger instead (React Aria FocusScope "node to restore was removed").
     pub closed: Vec<(LayerId, Option<Id>, Option<LayerId>)>,
     /// Controls that went, and what takes the focus meant for them: the grid or tree that had their
-    /// row, or their neighbour in a toolbar.
+    /// row, or their neighbour in a toolbar or another list.
     pub heirs: Vec<(Id, Id)>,
     /// Outside presses waiting for their release: touch (Radix: dismiss on the tap, not the touch
     /// down) and presses outside a modal layer (Radix/Base UI: the backdrop closes on click).
@@ -182,7 +182,7 @@ pub fn install(ctx: &Context) {
     host(ctx);
 }
 
-/// `gone` was a control in the grid or tree `heir`, or next to `heir` in a toolbar: a popup opened from
+/// `gone` was a control in the grid, tree or tag group `heir`, or next to `heir` in a list: a popup opened from
 /// it gives the focus back to that (React Aria `useSelectableCollection`, on
 /// `react-aria-focus-scope-restore`).
 pub(crate) fn inherit_focus(ctx: &Context, gone: impl Iterator<Item = Id>, heir: Id) {
@@ -199,6 +199,25 @@ pub(crate) fn inherit_focus(ctx: &Context, gone: impl Iterator<Item = Id>, heir:
     h.heirs.extend(gone.filter(|g| from.contains(g)).map(|g| (g, heir)));
     let extra = h.heirs.len().saturating_sub(32);
     h.heirs.drain(..extra);
+}
+
+/// Is a popup open that was opened from `id`, or from a popup that was?
+pub(crate) fn has_popup(ctx: &Context, id: Id) -> bool {
+    let host = host(ctx);
+    let h = lock(&host);
+    let back = |r: &Rec| (r.scope.as_ref().and_then(|s| s.restore_to().copied()), r.restore_layer);
+    h.recs.values().any(|r| {
+        let (mut to, mut layer) = back(r);
+        for _ in 0..8 {
+            if to == Some(id) {
+                return true;
+            }
+            let open = h.recs.values().find(|r| Some(r.layer) == layer).map(back);
+            let Some(next) = open.or_else(|| h.closed.iter().rev().find(|(l, _, _)| Some(*l) == layer).map(|(_, to, l)| (*to, *l))) else { return false };
+            (to, layer) = next;
+        }
+        false
+    })
 }
 
 /// Announce `message` to screen-reader users through a live region (React Aria's
