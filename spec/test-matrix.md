@@ -1762,3 +1762,15 @@ Ledger: `spec/ported/disclosure.tsv` (340 reference tests, none open). Tests: `t
 | DA7 | Something appears above; 400 random steps | ours | `what_appears_above_takes_no_focus_from_it`, `a_storm_leaves_one_open_at_a_time_and_loses_no_focus` |
 
 Planted bugs: group `disclosure-cases` (8).
+
+## Coverage plan step 2: Meter, ProgressBar (0063)
+
+Ledger: `spec/ported/meter.tsv` (116 reference tests, none open). Tests: `tests/meter.rs`, and `number.rs` in the core.
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| MP1 | The text to show is the one that is read, also with a custom format, out of range, without a range | Base UI | `base_ui_the_text_to_show_is_the_one_that_is_read` |
+| MP2 | Range, value and text change in the same frame | Base UI | `base_ui_range_and_text_follow_in_the_same_frame` |
+| MP3 | A percentage as each locale writes it, and read back | Base UI, React Aria | core `percentages_are_written_as_the_locale_does_and_read_back`, number field `base_ui_a_percentage_is_written_and_typed_as_in_the_locale` |
+
+Planted bugs: groups `percent` (5), `meter-cases` (3).

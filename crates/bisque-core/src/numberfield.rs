@@ -196,7 +196,7 @@ pub fn text(value: Option<f64>, seps: Separators, bounds: &Bounds, grouping: boo
         d => bounds.places().max(d.unwrap_or(0)),
     };
     if percent {
-        number::format(v * 100.0, seps, Some(digits.saturating_sub(2)), grouping) + "%"
+        number::format_percent(v, seps, Some(digits.saturating_sub(2)), grouping)
     } else {
         number::format(v, seps, Some(digits), grouping)
     }
@@ -206,7 +206,7 @@ pub fn text(value: Option<f64>, seps: Separators, bounds: &Bounds, grouping: boo
 mod tests {
     use super::*;
 
-    const EN: Separators = Separators { decimal: '.', group: ',' };
+    const EN: Separators = Separators { decimal: '.', group: ',', percent: ("", "%") };
 
     #[test]
     fn bounds_are_repaired() {

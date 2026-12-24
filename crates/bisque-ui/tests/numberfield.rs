@@ -340,6 +340,24 @@ fn percent_input() {
 }
 
 #[test]
+fn base_ui_a_percentage_is_written_and_typed_as_in_the_locale() {
+    for (locale, shown, typed) in [("de-DE", "10\u{A0}%", "50 %"), ("tr", "%10", "%50"), ("tr", "%10", "50%"), ("en-US", "10%", "50")] {
+        let mut u = user(S { locale, percent: true, min: Some(-1.0), max: Some(1.0), step: Some(0.01), value: Some(0.1), ..S::default() });
+        assert_eq!(text(&u), shown, "{locale}");
+        retype(&mut u, typed);
+        u.key(Key::Enter);
+        assert_eq!(u.state().value, Some(0.5), "{locale}: {typed}");
+        assert_eq!(text(&u), shown.replace("10", "50"), "{locale}");
+        u.key(Key::ArrowUp);
+        assert_eq!(u.state().value, Some(0.51), "{locale}");
+        // Its last digit goes, the sign stays: still a number.
+        retype(&mut u, &shown.replace("10", "-5"));
+        u.key(Key::Enter);
+        assert_eq!(u.state().value, Some(-0.05), "{locale}");
+    }
+}
+
+#[test]
 fn typed_text_then_a_step_steps_from_the_typed_value() {
     // BU "steps when input is dirty but not blurred".
     let mut u = user(S { max: Some(100.0), ..S::default() });

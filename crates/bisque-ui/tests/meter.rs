@@ -33,10 +33,10 @@ fn scene(ui: &mut egui::Ui, s: &mut S) {
         m = m.format(|v, _| format!("{v} of {} GB", 100));
     }
     let mut meter = None;
-    m.show(ui, egui::vec2(200.0, 10.0), |_, st| meter = Some(*st));
+    m.show(ui, egui::vec2(200.0, 10.0), |_, st| meter = Some(st.clone()));
     s.meter = meter;
     let mut bar = None;
-    ProgressBar::new("Upload", s.progress).range(s.min, s.max).show(ui, egui::vec2(200.0, 10.0), |_, st| bar = Some(*st));
+    ProgressBar::new("Upload", s.progress).range(s.min, s.max).show(ui, egui::vec2(200.0, 10.0), |_, st| bar = Some(st.clone()));
     s.bar = bar;
     Button::new("After").show(ui, |ui, _| ui.label("After"));
 }
@@ -87,8 +87,8 @@ fn indeterminate_progress_has_a_range_but_no_value() {
         assert_eq!(d.data().numeric_value(), None, "{v:?}");
         assert_eq!(d.data().value(), None, "{v:?}");
         assert_eq!((d.data().min_numeric_value(), d.data().max_numeric_value()), (Some(0.0), Some(100.0)));
-        assert_eq!(u.state().bar.unwrap().value, None);
-        assert_eq!(u.state().bar.unwrap().fraction, 0.0);
+        assert_eq!(u.state().bar.clone().unwrap().value, None);
+        assert_eq!(u.state().bar.clone().unwrap().fraction, 0.0);
     }
 }
 
@@ -109,7 +109,7 @@ fn a_custom_range_and_negative_values() {
     let u = user(S { min: -5.0, max: 5.0, value: 0.0, progress: Some(2.5), ..S::default() });
     assert_eq!(node(&u, Role::Meter).accesskit_node().data().value(), Some("50%"));
     assert_eq!(node(&u, Role::ProgressIndicator).accesskit_node().data().value(), Some("75%"));
-    assert_eq!(u.state().meter.unwrap().fraction, 0.5);
+    assert_eq!(u.state().meter.clone().unwrap().fraction, 0.5);
 }
 
 #[test]
@@ -119,7 +119,7 @@ fn an_empty_range_reads_zero_percent_not_nan() {
     for b in [0.0, 7.0] {
         let u = user(S { min: b, max: b, value: b, progress: Some(b), ..S::default() });
         assert_eq!(node(&u, Role::Meter).accesskit_node().data().value(), Some("0%"));
-        assert_eq!(u.state().meter.unwrap().fraction, 0.0);
+        assert_eq!(u.state().meter.clone().unwrap().fraction, 0.0);
     }
 }
 
@@ -145,13 +145,13 @@ fn custom_value_text_and_locale_percent() {
 fn progress_is_complete_at_its_maximum() {
     // BU "reports complete when the value reaches or exceeds max".
     let u = user(S { progress: Some(100.0), ..S::default() });
-    assert!(u.state().bar.unwrap().complete);
+    assert!(u.state().bar.clone().unwrap().complete);
     let u = user(S { progress: Some(250.0), ..S::default() });
-    assert!(u.state().bar.unwrap().complete);
+    assert!(u.state().bar.clone().unwrap().complete);
     let u = user(S { progress: Some(99.9), ..S::default() });
-    assert!(!u.state().bar.unwrap().complete);
+    assert!(!u.state().bar.clone().unwrap().complete);
     let u = user(S { value: 100.0, ..S::default() });
-    assert!(!u.state().meter.unwrap().complete, "a meter at its maximum is full, never 'complete'");
+    assert!(!u.state().meter.clone().unwrap().complete, "a meter at its maximum is full, never 'complete'");
 }
 
 #[test]
@@ -177,7 +177,7 @@ fn changing_values_every_frame_stays_consistent() {
         u.state_mut().value = v;
         u.state_mut().progress = if i % 7 == 0 { None } else { Some(v) };
         u.frames(1);
-        let m = u.state().meter.unwrap();
+        let m = u.state().meter.clone().unwrap();
         assert_eq!(m.value, Some(v.min(100.0)));
         assert_eq!(node(&u, Role::Meter).accesskit_node().data().numeric_value(), Some(v.min(100.0)));
     }
@@ -191,4 +191,40 @@ fn the_percentage_rounds_to_the_nearest_whole() {
     let u = user(S { min: 0.0, max: 3.0, value: 2.0, progress: Some(0.4), ..S::default() });
     assert_eq!(node(&u, Role::Meter).accesskit_node().data().value(), Some("67%"));
     assert_eq!(node(&u, Role::ProgressIndicator).accesskit_node().data().value(), Some("13%"));
+}
+
+#[test]
+fn base_ui_the_text_to_show_is_the_one_that_is_read() {
+    let of = |s: S| {
+        let u = user(s);
+        let read = |role| u.get_by_role(role).accesskit_node().data().value().map(str::to_owned);
+        let (meter, bar) = (u.state().meter.clone().unwrap(), u.state().bar.clone().unwrap());
+        assert_eq!((meter.text.clone(), bar.text.clone()), (read(Role::Meter), read(Role::ProgressIndicator)));
+        (meter.text.unwrap_or_default(), bar.text.unwrap_or_default())
+    };
+    let s = S::default();
+    assert_eq!(of(s.clone()), ("25%".into(), "40%".into()));
+    assert_eq!(of(S { locale: "de-DE", ..s.clone() }), ("25\u{A0}%".into(), "40\u{A0}%".into()));
+    assert_eq!(of(S { locale: "tr", ..s.clone() }), ("%25".into(), "%40".into()));
+    assert_eq!(of(S { custom: true, value: 150.0, progress: None, ..s.clone() }), ("100 of 100 GB".into(), String::new()), "the value within the range");
+    assert_eq!(of(S { min: 5.0, max: 5.0, value: 5.0, progress: Some(9.0), ..s }), ("0%".into(), "0%".into()));
+}
+
+#[test]
+fn base_ui_range_and_text_follow_in_the_same_frame() {
+    let mut u = user(S::default());
+    for (min, max, value, text) in [(0.0, 50.0, 25.0, "50%"), (20.0, 40.0, 30.0, "50%"), (20.0, 40.0, 10.0, "0%"), (0.0, 40.0, 50.0, "100%")] {
+        let s = u.state_mut();
+        (s.min, s.max, s.value, s.progress) = (min, max, value, Some(value));
+        u.frames(1);
+        for role in [Role::Meter, Role::ProgressIndicator] {
+            let n = u.get_by_role(role);
+            let d = n.accesskit_node().data().clone();
+            assert_eq!((d.min_numeric_value(), d.max_numeric_value()), (Some(min), Some(max)));
+            assert_eq!((d.numeric_value(), d.value()), (Some(value.clamp(min, max)), Some(text)), "{role:?} {min}..{max}: {value}");
+        }
+    }
+    u.state_mut().progress = None;
+    u.frames(1);
+    assert_eq!(u.get_by_role(Role::ProgressIndicator).accesskit_node().data().value(), None);
 }

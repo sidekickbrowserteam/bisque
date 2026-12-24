@@ -7,32 +7,60 @@
 //! Han and full-width digits are accepted, and in comma-decimal locales a lone `.` with other than three digits after it is
 //! read as the decimal point (people type `1.5` on any keyboard).
 
-/// A locale's decimal and grouping separators.
+use std::borrow::Cow;
+
+/// A locale's decimal and grouping separators, and where its percent sign goes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Separators {
     /// The decimal point.
     pub decimal: char,
     /// The thousands separator.
     pub group: char,
+    /// What a percentage has before and after its number: "25%", "25 %", "%25".
+    pub percent: (&'static str, &'static str),
 }
 
 impl Separators {
-    /// The separators for a BCP 47 tag (language and region).
+    /// The separators for a BCP 47 tag (language and region), as the Unicode locale data (CLDR)
+    /// has them.
     pub fn of(tag: &str) -> Self {
         let lower = tag.to_ascii_lowercase();
         let mut parts = lower.split(['-', '_']);
         let lang = parts.next().unwrap_or("");
-        let region = parts.find(|p| p.len() == 2).unwrap_or("");
-        let comma = |group| Self { decimal: ',', group };
-        let dot = |group| Self { decimal: '.', group };
+        let digits = |p: &str| p.len() == 3 && p.bytes().all(|b| b.is_ascii_digit());
+        let region = parts.find(|p| p.len() == 2 || digits(p)).unwrap_or("");
+        let percent = match (lang, region) {
+            ("de", "ch" | "li") | ("fr", "ch") => ("", "%"),
+            // Spanish outside Spain.
+            ("es", r) if !matches!(r, "" | "es") => ("", "%"),
+            ("ku" | "tr", _) => ("%", ""),
+            ("eu", _) => ("%\u{A0}", ""),
+            ("oc", _) => ("", "\u{202F}%"),
+            (
+                "be" | "br" | "ca" | "ce" | "cs" | "cv" | "da" | "de" | "dz" | "es" | "fi" | "fo" | "fr" | "gl" | "hr" | "kl" | "lb" | "lt" | "mk" | "nb"
+                | "nn" | "no" | "qu" | "rn" | "ro" | "ru" | "se" | "sk" | "sl" | "sv" | "tk" | "tt",
+                _,
+            ) => ("", "\u{A0}%"),
+            _ => ("", "%"),
+        };
+        let comma = |group| Self { decimal: ',', group, percent };
+        let dot = |group| Self { decimal: '.', group, percent };
         match (lang, region) {
-            ("de", "ch") | ("it", "ch") | ("rm", _) => dot('’'),
+            ("de", "ch" | "li") | ("it", "ch") => dot('’'),
             ("fr", "ch") => comma('\u{202F}'),
-            ("en", "za") => comma('\u{A0}'),
-            ("es", "mx" | "us") => dot(','),
-            ("fr", _) => comma('\u{202F}'),
-            ("de" | "es" | "it" | "nl" | "pt" | "id" | "tr" | "da" | "el" | "ro" | "hr" | "sl" | "sr" | "vi", _) => comma('.'),
-            ("ru" | "uk" | "pl" | "cs" | "sk" | "fi" | "sv" | "nb" | "no" | "hu" | "bg" | "lt" | "lv" | "et", _) => comma('\u{A0}'),
+            ("en", "za") | ("fr", "ca") | ("de", "at") | ("es", "cr") | ("pt", "pt" | "ao" | "ch" | "lu" | "mo") => comma('\u{A0}'),
+            ("es", "mx" | "us" | "pe" | "419" | "do" | "gt" | "hn" | "ni" | "pa" | "pr" | "sv" | "br" | "cu" | "bz") => dot(','),
+            ("fr" | "eo" | "rm", _) => comma('\u{202F}'),
+            (
+                "az" | "bs" | "ca" | "da" | "de" | "el" | "es" | "eu" | "fo" | "fy" | "gl" | "hr" | "id" | "is" | "it" | "ku" | "lb" | "lo" | "mk" | "nl"
+                | "pt" | "ro" | "sl" | "sr" | "su" | "tr" | "vi",
+                _,
+            ) => comma('.'),
+            (
+                "af" | "be" | "bg" | "br" | "cs" | "et" | "fi" | "hu" | "hy" | "ka" | "kk" | "ky" | "lt" | "lv" | "nb" | "nn" | "no" | "oc" | "pl" | "ru"
+                | "se" | "sk" | "sq" | "sv" | "tg" | "tk" | "tt" | "uk" | "uz",
+                _,
+            ) => comma('\u{A0}'),
             _ => dot(','),
         }
     }
@@ -72,9 +100,13 @@ fn normalize(text: &str, s: Separators) -> String {
 }
 
 /// `text` (normalized) without the percent sign before or after it, and whether it had one.
-fn without_percent(text: &str) -> (&str, bool) {
-    let bare = text.strip_suffix('%').or_else(|| text.strip_prefix('%'));
-    bare.map_or((text, false), |t| (t.trim(), true))
+fn without_percent(text: &str) -> (Cow<'_, str>, bool) {
+    if let Some(t) = text.strip_suffix('%').or_else(|| text.strip_prefix('%')) {
+        return (t.trim().into(), true);
+    }
+    // After the sign: "-%25" (Turkish).
+    let signed = ['-', '+'].iter().find_map(|&s| Some((s, text.strip_prefix(s)?.trim_start().strip_prefix('%')?)));
+    signed.map_or((text.into(), false), |(s, t)| (format!("{s}{}", t.trim()).into(), true))
 }
 
 /// Is there a percent sign, of any script, in `text`?
@@ -91,6 +123,7 @@ fn is_group(c: char, s: Separators) -> bool {
 pub fn parse(text: &str, s: Separators, percent: bool) -> Option<f64> {
     let text = normalize(text, s);
     let (text, _) = without_percent(text.trim());
+    let text = text.as_ref();
     if text.is_empty() {
         return None;
     }
@@ -169,6 +202,17 @@ pub fn is_partial(text: &str, s: Separators, allow_negative: bool) -> bool {
     true
 }
 
+/// `value` in hundredths as this locale writes a percentage (0.25 is "25%", "25 %", "%25"), like
+/// [`format()`].
+pub fn format_percent(value: f64, s: Separators, fraction_digits: Option<u32>, grouping: bool) -> String {
+    let number = format(value * 100.0, s, fraction_digits, grouping);
+    let (sign, number) = number.strip_prefix('-').map_or(("", number.as_str()), |n| ("-", n));
+    if number.is_empty() {
+        return String::new();
+    }
+    format!("{sign}{}{number}{}", s.percent.0, s.percent.1)
+}
+
 /// Format `value` with `fraction_digits` decimals (`None`: as many as needed, up to 12) and
 /// grouping, in this locale.
 pub fn format(value: f64, s: Separators, fraction_digits: Option<u32>, grouping: bool) -> String {
@@ -200,16 +244,44 @@ pub fn format(value: f64, s: Separators, fraction_digits: Option<u32>, grouping:
 mod tests {
     use super::*;
 
-    const EN: Separators = Separators { decimal: '.', group: ',' };
-    const DE: Separators = Separators { decimal: ',', group: '.' };
+    const EN: Separators = Separators { decimal: '.', group: ',', percent: ("", "%") };
+    const DE: Separators = Separators { decimal: ',', group: '.', percent: ("", "\u{A0}%") };
 
     #[test]
     fn separators_by_locale() {
         assert_eq!(Separators::of("en-US"), EN);
         assert_eq!(Separators::of("de-DE"), DE);
         assert_eq!(Separators::of("fr").decimal, ',');
-        assert_eq!(Separators::of("de-CH"), Separators { decimal: '.', group: '’' });
+        assert_eq!(Separators::of("de-CH"), Separators { decimal: '.', group: '’', percent: ("", "%") });
         assert_eq!(Separators::of("ar").decimal, '.');
+    }
+
+    #[test]
+    fn percentages_are_written_as_the_locale_does_and_read_back() {
+        // As `Intl.NumberFormat` has them (React Aria, Base UI format with it).
+        for (tag, text) in [
+            ("en", "-1,250.5%"),
+            ("de-DE", "-1.250,5\u{A0}%"),
+            ("de-CH", "-1’250.5%"),
+            ("fr", "-1\u{202F}250,5\u{A0}%"),
+            ("es", "-1.250,5\u{A0}%"),
+            ("es-MX", "-1,250.5%"),
+            ("es-419", "-1,250.5%"),
+            ("es-AR", "-1.250,5%"),
+            ("tr-TR", "-%1.250,5"),
+            ("eu", "-%\u{A0}1.250,5"),
+            ("sv", "-1\u{A0}250,5\u{A0}%"),
+            ("ja", "-1,250.5%"),
+            ("pt-PT", "-1\u{A0}250,5%"),
+            ("pt-BR", "-1.250,5%"),
+        ] {
+            let s = Separators::of(tag);
+            assert_eq!(format_percent(-12.505, s, Some(1), true), text, "{tag}");
+            assert_eq!(parse(text, s, true), Some(-12.505), "{tag}");
+            assert!(is_partial(text, s, true), "{tag}");
+        }
+        assert_eq!(format_percent(f64::NAN, EN, Some(0), true), "");
+        assert_eq!(format_percent(-0.001, EN, Some(0), true), "0%");
     }
 
     #[test]

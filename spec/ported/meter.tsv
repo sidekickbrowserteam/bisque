@@ -1,0 +1,117 @@
+library	file	group	test	verdict
+React Aria	ProgressBar.test.js	ProgressBar	renders	test progress_semantics
+React Aria	ProgressBar.test.js	ProgressBar	supports a custom range	test a_custom_range_and_negative_values
+React Aria	ProgressBar.test.js	ProgressBar	renders 0 percent for an empty range	test an_empty_range_reads_zero_percent_not_nan
+React Aria	ProgressBar.test.js	ProgressBar	renders 0 percent for an empty range with a non-zero bound	test an_empty_range_reads_zero_percent_not_nan
+React Aria	ProgressBar.test.js	ProgressBar	supports indeterminate state	test indeterminate_progress_has_a_range_but_no_value
+React Aria	ProgressBar.test.js	ProgressBar	should support slot	n/a DOM or React: parts, refs, slots, classes, attributes, ids, server rendering
+React Aria	ProgressBar.test.js	ProgressBar	should support custom render function	n/a DOM or React: parts, refs, slots, classes, attributes, ids, server rendering
+React Aria	Meter.test.js	Meter	renders	test meter_semantics
+React Aria	Meter.test.js	Meter	supports a custom range	test a_custom_range_and_negative_values
+React Aria	Meter.test.js	Meter	renders 0 percent for an empty range	test an_empty_range_reads_zero_percent_not_nan
+React Aria	Meter.test.js	Meter	should support slot	n/a DOM or React: parts, refs, slots, classes, attributes, ids, server rendering
+React Aria	Meter.test.js	Meter	should support custom render function	n/a DOM or React: parts, refs, slots, classes, attributes, ids, server rendering
+React Aria	useProgressBar.test.js	useProgressBar	with default props if no props are provided	test progress_semantics
+React Aria	useProgressBar.test.js	useProgressBar	supports labeling	test progress_semantics
+React Aria	useProgressBar.test.js	useProgressBar	with value of 25%	test progress_semantics
+React Aria	useProgressBar.test.js	useProgressBar	with indeterminate prop	test indeterminate_progress_has_a_range_but_no_value
+React Aria	useProgressBar.test.js	useProgressBar	with custom text value	test custom_value_text_and_locale_percent
+React Aria	useProgressBar.test.js	useProgressBar	with custom label	test custom_value_text_and_locale_percent
+Spectrum	ProgressBar.ssr.test.js	ProgressBar SSR	should render without errors	n/a DOM or React: parts, refs, slots, classes, attributes, ids, server rendering
+Spectrum	ProgressBar.test.js	ProgressBar	$Name handles defaults	test progress_semantics
+Spectrum	ProgressBar.test.js	ProgressBar	$Name update all fileds by value	test base_ui_range_and_text_follow_in_the_same_frame
+Spectrum	ProgressBar.test.js	ProgressBar	$Name clamps values to 0	test values_outside_are_clamped
+Spectrum	ProgressBar.test.js	ProgressBar	$Name clamps values to 100	test values_outside_are_clamped
+Spectrum	ProgressBar.test.js	ProgressBar	$Name supports UNSAFE_className	n/a DOM or React: parts, refs, slots, classes, attributes, ids, server rendering
+Spectrum	ProgressBar.test.js	ProgressBar	Can handle negative values	test a_custom_range_and_negative_values
+Spectrum	ProgressBar.test.js	ProgressBar	warns user if no aria-label is provided	n/a a name must be given: `Meter::new(label, …)`
+Spectrum	ProgressBar.test.js	ProgressBar	supports custom DOM props	n/a DOM or React: parts, refs, slots, classes, attributes, ids, server rendering
+Spectrum	ProgressCircle.ssr.test.js	ProgressCircle SSR	should render without errors	n/a DOM or React: parts, refs, slots, classes, attributes, ids, server rendering
+Spectrum	ProgressCircle.test.js	ProgressCircle	$Name handles defaults	test progress_semantics
+Spectrum	ProgressCircle.test.js	ProgressCircle	$Name handles indeterminate	test indeterminate_progress_has_a_range_but_no_value
+Spectrum	ProgressCircle.test.js	ProgressCircle	$Name handles controlled value	test base_ui_range_and_text_follow_in_the_same_frame
+Spectrum	ProgressCircle.test.js	ProgressCircle	$Name clamps values to 0	test values_outside_are_clamped
+Spectrum	ProgressCircle.test.js	ProgressCircle	$Name clamps values to 100	test values_outside_are_clamped
+Spectrum	ProgressCircle.test.js	ProgressCircle	$Name supports UNSAFE_className	n/a DOM or React: parts, refs, slots, classes, attributes, ids, server rendering
+Spectrum	ProgressCircle.test.js	ProgressCircle	handles submask defaults	n/a the look is the app's: it gets `MeterState::fraction`
+Spectrum	ProgressCircle.test.js	ProgressCircle	shows none of the circle for 0%	n/a the look is the app's: it gets `MeterState::fraction`
+Spectrum	ProgressCircle.test.js	ProgressCircle	shows quarter of the circle for 25%	n/a the look is the app's: it gets `MeterState::fraction`
+Spectrum	ProgressCircle.test.js	ProgressCircle	shows half the circle for 50%	n/a the look is the app's: it gets `MeterState::fraction`
+Spectrum	ProgressCircle.test.js	ProgressCircle	shows quarter of the circle for 75%	n/a the look is the app's: it gets `MeterState::fraction`
+Spectrum	ProgressCircle.test.js	ProgressCircle	shows all of the circle for 100%	n/a the look is the app's: it gets `MeterState::fraction`
+Spectrum	ProgressCircle.test.js	ProgressCircle	can handle negative values with minValue and maxValue	test a_custom_range_and_negative_values
+Spectrum	ProgressCircle.test.js	ProgressCircle	warns user if no aria-label is provided	n/a a name must be given: `Meter::new(label, …)`
+Spectrum	ProgressCircle.test.js	ProgressCircle	supports custom DOM props	n/a DOM or React: parts, refs, slots, classes, attributes, ids, server rendering
+Spectrum	Meter.ssr.test.js	Meter SSR	should render without errors	n/a DOM or React: parts, refs, slots, classes, attributes, ids, server rendering
+Spectrum	Meter.test.js	Meter	handles defaults	test meter_semantics
+Spectrum	Meter.test.js	Meter	updates all fields by value	test base_ui_range_and_text_follow_in_the_same_frame
+Spectrum	Meter.test.js	Meter	clamps values to 0	test values_outside_are_clamped
+Spectrum	Meter.test.js	Meter	clamps values to 100	test values_outside_are_clamped
+Spectrum	Meter.test.js	Meter	supports UNSAFE_className	n/a DOM or React: parts, refs, slots, classes, attributes, ids, server rendering
+Spectrum	Meter.test.js	Meter	can handle negative values	test a_custom_range_and_negative_values
+Spectrum	Meter.test.js	Meter	supports aria-label	test meter_semantics
+Spectrum	Meter.test.js	Meter	supports custom DOM props	n/a DOM or React: parts, refs, slots, classes, attributes, ids, server rendering
+Radix	progress.test.tsx	Progress.Root	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, classes, attributes, ids, server rendering
+Radix	progress.test.tsx	Progress.Root	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, classes, attributes, ids, server rendering
+Radix	progress.test.tsx	Progress.Indicator	spreads props it does not consume onto the element it renders	n/a DOM or React: parts, refs, slots, classes, attributes, ids, server rendering
+Radix	progress.test.tsx	Progress.Indicator	forwards props to the child element when `asChild` is set	n/a DOM or React: parts, refs, slots, classes, attributes, ids, server rendering
+Base UI	ProgressIndicator.test.tsx	<Progress.Indicator /> > internal styles	determinate	n/a the look is the app's: it gets `MeterState::fraction`
+Base UI	ProgressIndicator.test.tsx	<Progress.Indicator /> > internal styles	sets zero width when value is 0	n/a the look is the app's: it gets `MeterState::fraction`
+Base UI	ProgressIndicator.test.tsx	<Progress.Indicator /> > internal styles	indeterminate	n/a the look is the app's: it gets `MeterState::fraction`
+Base UI	ProgressLabel.test.tsx	<Progress.Label />	updates and clears the progress bar label association	n/a DOM or React: parts, refs, slots, classes, attributes, ids, server rendering
+Base UI	ProgressLabel.test.tsx	<Progress.Label />	throws a descriptive error when rendered outside <Progress.Root>	n/a DOM or React: parts, refs, slots, classes, attributes, ids, server rendering
+Base UI	ProgressLabel.test.tsx	<Progress.Label /> > prop: render	labels the progressbar with the id of the render element	n/a DOM or React: parts, refs, slots, classes, attributes, ids, server rendering
+Base UI	ProgressLabel.test.tsx	<Progress.Label /> > prop: render	does not reference a missing id when the render element removes it	n/a DOM or React: parts, refs, slots, classes, attributes, ids, server rendering
+Base UI	ProgressRoot.test.tsx	<Progress.Root /> > ARIA attributes	sets the correct aria attributes	test progress_semantics
+Base UI	ProgressRoot.test.tsx	<Progress.Root /> > ARIA attributes	should update aria-valuenow when value changes	test base_ui_range_and_text_follow_in_the_same_frame
+Base UI	ProgressRoot.test.tsx	<Progress.Root /> > data attributes	keeps every composed part synchronized through the status cycle	test base_ui_range_and_text_follow_in_the_same_frame
+Base UI	ProgressRoot.test.tsx	<Progress.Root /> > range	normalizes the formatted value, aria-valuetext, and indicator within a custom range	test base_ui_range_and_text_follow_in_the_same_frame
+Base UI	ProgressRoot.test.tsx	<Progress.Root /> > range	clamps aria-valuenow, the value text, and the indicator when the value overshoots max	test values_outside_are_clamped
+Base UI	ProgressRoot.test.tsx	<Progress.Root /> > range	clamps aria-valuenow, the value text, and the indicator when the value undershoots min	test values_outside_are_clamped
+Base UI	ProgressRoot.test.tsx	<Progress.Root /> > range	(name built at run time)	test base_ui_the_text_to_show_is_the_one_that_is_read
+Base UI	ProgressRoot.test.tsx	<Progress.Root /> > range	reports complete when the value reaches or exceeds max	test progress_is_complete_at_its_maximum
+Base UI	ProgressRoot.test.tsx	<Progress.Root /> > range	normalizes aria attributes when min equals max	test an_empty_range_reads_zero_percent_not_nan
+Base UI	ProgressRoot.test.tsx	<Progress.Root /> > range	keeps non-finite value %s indeterminate	test indeterminate_progress_has_a_range_but_no_value
+Base UI	ProgressRoot.test.tsx	<Progress.Root /> > prop: getAriaValueText	receives the formatted and raw values for determinate and indeterminate states	differs without a value nothing is read out, and `format` is not asked (React Aria)
+Base UI	ProgressRoot.test.tsx	<Progress.Root /> > prop: format	formats the value	test custom_value_text_and_locale_percent
+Base UI	ProgressRoot.test.tsx	<Progress.Root /> > prop: format	reflects format changes without lagging a commit	test base_ui_range_and_text_follow_in_the_same_frame
+Base UI	ProgressRoot.test.tsx	<Progress.Root /> > prop: locale	sets the locale when formatting the value	test percentages_are_written_as_the_locale_does_and_read_back
+Base UI	ProgressRoot.test.tsx	<Progress.Root /> > server-side rendering	formats with en-US until hydrated, then with the runtime locale	n/a DOM or React: parts, refs, slots, classes, attributes, ids, server rendering
+Base UI	ProgressValue.test.tsx	<Progress.Value /> > prop: children	renders the value when children is not provided	test base_ui_the_text_to_show_is_the_one_that_is_read
+Base UI	ProgressValue.test.tsx	<Progress.Value /> > prop: children	renders a formatted value when a format is provided	test custom_value_text_and_locale_percent
+Base UI	ProgressValue.test.tsx	<Progress.Value /> > prop: children > it accepts a render function	numerical value	test base_ui_the_text_to_show_is_the_one_that_is_read
+Base UI	ProgressValue.test.tsx	<Progress.Value /> > prop: children > it accepts a render function	indeterminate value %s	test base_ui_the_text_to_show_is_the_one_that_is_read
+Base UI	ProgressValue.test.tsx	<Progress.Value /> > server-side rendering	(name built at run time)	n/a DOM or React: parts, refs, slots, classes, attributes, ids, server rendering
+Base UI	MeterIndicator.test.tsx	<Meter.Indicator /> > value bounds	clamps the width to 100% when the value exceeds max	test values_outside_are_clamped
+Base UI	MeterIndicator.test.tsx	<Meter.Indicator /> > value bounds	clamps the width to 0% when the value is below min	test values_outside_are_clamped
+Base UI	MeterIndicator.test.tsx	<Meter.Indicator /> > value bounds	produces a finite width when min equals max	test an_empty_range_reads_zero_percent_not_nan
+Base UI	MeterIndicator.test.tsx	<Meter.Indicator /> > internal styles	sets positioning styles	n/a the look is the app's: it gets `MeterState::fraction`
+Base UI	MeterIndicator.test.tsx	<Meter.Indicator /> > internal styles	sets zero width when value is 0	n/a the look is the app's: it gets `MeterState::fraction`
+Base UI	MeterLabel.test.tsx	<Meter.Label />	updates and clears the meter label association	n/a DOM or React: parts, refs, slots, classes, attributes, ids, server rendering
+Base UI	MeterLabel.test.tsx	<Meter.Label />	throws a descriptive error when rendered outside <Meter.Root>	n/a DOM or React: parts, refs, slots, classes, attributes, ids, server rendering
+Base UI	MeterLabel.test.tsx	<Meter.Label /> > prop: render	labels the meter with the id of the render element	n/a DOM or React: parts, refs, slots, classes, attributes, ids, server rendering
+Base UI	MeterLabel.test.tsx	<Meter.Label /> > prop: render	does not reference a missing id when the render element removes it	n/a DOM or React: parts, refs, slots, classes, attributes, ids, server rendering
+Base UI	MeterRoot.test.tsx	<Meter.Root /> > ARIA attributes	sets the correct aria attributes	test meter_semantics
+Base UI	MeterRoot.test.tsx	<Meter.Root /> > ARIA attributes	defaults aria-valuetext to the localized formatted value, matching Meter.Value	test percentages_are_written_as_the_locale_does_and_read_back
+Base UI	MeterRoot.test.tsx	<Meter.Root /> > ARIA attributes	rounds the default aria-valuetext like the displayed value	test the_percentage_rounds_to_the_nearest_whole
+Base UI	MeterRoot.test.tsx	<Meter.Root /> > ARIA attributes	refreshes aria-valuenow, aria-valuetext, the value text, and the indicator when value changes	test base_ui_range_and_text_follow_in_the_same_frame
+Base UI	MeterRoot.test.tsx	<Meter.Root /> > prop: getAriaValueText	uses the returned text and receives the formatted and raw value	test base_ui_the_text_to_show_is_the_one_that_is_read
+Base UI	MeterRoot.test.tsx	<Meter.Root /> > range	formats the value as its position within a custom range and keeps the indicator in sync	test base_ui_range_and_text_follow_in_the_same_frame
+Base UI	MeterRoot.test.tsx	<Meter.Root /> > range	formats the value relative to a non-zero min	test base_ui_range_and_text_follow_in_the_same_frame
+Base UI	MeterRoot.test.tsx	<Meter.Root /> > range	keeps range attributes, formatted text, and the indicator synchronized on rerender	test base_ui_range_and_text_follow_in_the_same_frame
+Base UI	MeterRoot.test.tsx	<Meter.Root /> > range	(name built at run time)	test values_outside_are_clamped
+Base UI	MeterRoot.test.tsx	<Meter.Root /> > prop: format	formats the value	test custom_value_text_and_locale_percent
+Base UI	MeterRoot.test.tsx	<Meter.Root /> > prop: format	formats the clamped value while clamping range attributes and indicator width	test base_ui_the_text_to_show_is_the_one_that_is_read
+Base UI	MeterRoot.test.tsx	<Meter.Root /> > prop: locale	sets the locale when formatting the value	test percentages_are_written_as_the_locale_does_and_read_back
+Base UI	MeterRoot.test.tsx	<Meter.Root /> > server-side rendering	formats with en-US until hydrated, then with the runtime locale	n/a DOM or React: parts, refs, slots, classes, attributes, ids, server rendering
+Base UI	MeterValue.test.tsx	<Meter.Value /> > prop: children	renders the value when children is not provided	test base_ui_the_text_to_show_is_the_one_that_is_read
+Base UI	MeterValue.test.tsx	<Meter.Value /> > prop: children	renders a formatted value when a format is provided	test custom_value_text_and_locale_percent
+Base UI	MeterValue.test.tsx	<Meter.Value /> > prop: children	accepts a render function	test base_ui_the_text_to_show_is_the_one_that_is_read
+Base UI	MeterValue.test.tsx	<Meter.Value /> > prop: children	passes updated arguments to the render function when value changes	test base_ui_range_and_text_follow_in_the_same_frame
+Base UI	MeterValue.test.tsx	<Meter.Value /> > server-side rendering	(name built at run time)	n/a DOM or React: parts, refs, slots, classes, attributes, ids, server rendering
+APG	meter_meter.js		role="meter" element exists	test meter_semantics
+APG	meter_meter.js		"aria-labelledby" attribute	test meter_semantics
+APG	meter_meter.js		"aria-valuemin" attribute	test meter_semantics
+APG	meter_meter.js		"aria-valuemax" attribute	test meter_semantics
+APG	meter_meter.js		"aria-valuenow" attribute	test meter_semantics
+APG	meter_meter.js		fill matches current value	test meter_semantics

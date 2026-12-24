@@ -1375,9 +1375,9 @@ file: crates/bisque-ui/src/meter.rs
 ### meter: percent text truncates instead of rounding
 file: crates/bisque-ui/src/meter.rs
 --- old
-            format!("{}%", number::format((fraction * 100.0).round(), seps, Some(0), true))
+(fraction * 100.0).round() / 100.0
 --- new
-            format!("{}%", number::format((fraction * 100.0).floor(), seps, Some(0), true))
+(fraction * 100.0).floor() / 100.0
 
 ### meter: not read-only to assistive technology
 file: crates/bisque-ui/src/meter.rs
@@ -7235,9 +7235,9 @@ self.snap(v + by)
 ### number cases: a percent is shown as a fraction
 file: crates/bisque-core/src/numberfield.rs
 --- old
-number::format(v * 100.0,
+number::format_percent(v, seps, Some(digits.saturating_sub(2)), grouping)
 --- new
-number::format(v,
+number::format(v, seps, Some(digits), grouping) + "%"
 
 ### number cases: Persian digits are refused
 file: crates/bisque-core/src/number.rs
@@ -8497,3 +8497,67 @@ file: crates/bisque-ui/src/disclosure.rs
 control::stable_id(ui, ("bisque::disclosure", &self.label))
 --- new
 ui.make_persistent_id(("bisque::disclosure", &self.label))
+
+## group: percent
+## about: Percentages as the locale writes them (0063)
+## tests: -p bisque-core --lib
+
+### percent: every locale writes it like English
+file: crates/bisque-core/src/number.rs
+--- old
+format!("{sign}{}{number}{}", s.percent.0, s.percent.1)
+--- new
+format!("{sign}{number}%")
+
+### percent: the sign comes after the percent sign
+file: crates/bisque-core/src/number.rs
+--- old
+format!("{sign}{}{number}{}", s.percent.0, s.percent.1)
+--- new
+format!("{}{sign}{number}{}", s.percent.0, s.percent.1)
+
+### percent: a negative one in front is not read
+file: crates/bisque-core/src/number.rs
+--- old
+['-', '+'].iter().find_map(
+--- new
+['+'].iter().find_map(
+
+### percent: Latin America is Spain
+file: crates/bisque-core/src/number.rs
+--- old
+("es", r) if !matches!(r, "" | "es") =>
+--- new
+("es", r) if r == "-" =>
+
+### percent: a region in digits is not seen
+file: crates/bisque-core/src/number.rs
+--- old
+|p| p.len() == 2 || digits(p)
+--- new
+|p| p.len() == 2 && !digits(p)
+
+## group: meter-cases
+## about: Meter, ProgressBar: the reference tests (0063)
+## tests: -p bisque-ui --test meter
+
+### meter: the app gets no text to show
+file: crates/bisque-ui/src/meter.rs
+--- old
+fraction, text, complete }
+--- new
+fraction, text: None, complete }
+
+### meter: the text is of the value as given
+file: crates/bisque-ui/src/meter.rs
+--- old
+let value = value.map(|v| v.clamp(range.min, range.max));
+--- new
+let value = value;
+
+### meter: the locale is not asked
+file: crates/bisque-ui/src/meter.rs
+--- old
+Separators::of(crate::locale(&ctx).tag())
+--- new
+Separators::of("en")

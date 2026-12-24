@@ -994,7 +994,6 @@ impl Gallery {
                     .range(0.0, 12.0)
                     .format(|v, _| format!("{v} of 12 files"))
                     .show(ui, Vec2::new(220.0, 10.0), |ui, st| paint_bar(ui, st, false, now));
-                ui.label("3 of 12 files");
             });
             card(ui, "Progress", "", |ui| {
                 ProgressBar::new("Upload", self.upload).show(ui, Vec2::new(220.0, 10.0), |ui, st| paint_bar(ui, st, false, now));
@@ -1004,7 +1003,6 @@ impl Gallery {
                         self.uploading = true;
                         log.push("Upload started".into());
                     }
-                    ui.label(format!("{:.0}%", self.upload.unwrap_or(0.0)));
                 });
             });
             card(ui, "Indeterminate", "No value, no value text.", |ui| {
@@ -2503,5 +2501,9 @@ fn paint_bar(ui: &mut Ui, st: &MeterState, indeterminate: bool, now: f64) {
     } else {
         let seg = egui::Rect::from_min_size(st.rect.min, Vec2::new(st.rect.width() * st.fraction as f32, st.rect.height()));
         p.rect_filled(seg, 5.0, fill);
+    }
+    // The same text a screen reader gets.
+    if let Some(text) = &st.text {
+        ui.label(text);
     }
 }

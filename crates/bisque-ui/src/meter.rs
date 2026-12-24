@@ -15,7 +15,7 @@ use bisque_core::range::Range;
 use egui::{accesskit, Rect, Response, Sense, Ui, Vec2};
 
 /// A meter or progress bar, for painting.
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct MeterState {
     /// The rectangle you asked for.
     pub rect: Rect,
@@ -23,6 +23,8 @@ pub struct MeterState {
     pub value: Option<f64>,
     /// Where it sits, 0 to 1 (0 when indeterminate).
     pub fraction: f64,
+    /// The value as it is read out ("25%"), to show beside it (`None`: indeterminate).
+    pub text: Option<String>,
     /// A progress bar at (or past) its maximum.
     pub complete: bool,
 }
@@ -118,7 +120,7 @@ fn show(
         Some(f) => f(v, fraction),
         None => {
             let seps = Separators::of(crate::locale(&ctx).tag());
-            format!("{}%", number::format((fraction * 100.0).round(), seps, Some(0), true))
+            number::format_percent((fraction * 100.0).round() / 100.0, seps, Some(0), true)
         }
     });
     crate::a11y(&ctx, id, |n| {
@@ -129,12 +131,12 @@ fn show(
         if let Some(v) = value {
             n.set_numeric_value(v);
         }
-        if let Some(t) = text {
-            n.set_value(t);
+        if let Some(t) = &text {
+            n.set_value(t.as_str());
         }
         n.set_read_only();
         n.set_bounds(crate::bounds(rect));
     });
-    paint(ui, &MeterState { rect, value, fraction, complete });
+    paint(ui, &MeterState { rect, value, fraction, text, complete });
     response
 }
