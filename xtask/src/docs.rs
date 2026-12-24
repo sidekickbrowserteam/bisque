@@ -2,6 +2,7 @@
 //!
 //! - Every test that `spec/test-matrix.md` and `spec/standards.md` name exists. A name ending
 //!   in `…` is a prefix; `module::tests::name` is checked by its last part.
+//! - No two rows of the test matrix have the same ID.
 //! - Every reference test in `spec/ported/*.tsv` has a verdict, and the tests it names exist.
 //! - Every change record in `docs/changes/` has What, Why, How and Follow-ups, plus Tested
 //!   from 0004 on (0001–0003 predate it), and the numbers have no gaps or duplicates.
@@ -96,8 +97,22 @@ fn ledger(text: &str, fns: &BTreeSet<String>) -> (Vec<String>, usize) {
     (problems, open)
 }
 
+/// The IDs of the rows of the test matrix that more than one row has.
+fn repeated_ids(matrix: &str) -> Vec<String> {
+    let mut seen = BTreeSet::new();
+    let id = |line: &str| {
+        let cell = line.strip_prefix("| ")?.split(" |").next()?.to_owned();
+        let digits = cell.trim_start_matches(|c: char| c.is_ascii_uppercase());
+        (digits.len() < cell.len() && !digits.is_empty() && digits.bytes().all(|b| b.is_ascii_digit())).then_some(cell)
+    };
+    matrix.lines().filter_map(id).filter(|i| !seen.insert(i.clone())).collect()
+}
+
 pub fn check(root: &Path) -> Vec<String> {
     let mut problems = Vec::new();
+    for id in repeated_ids(&fs::read_to_string(root.join("spec/test-matrix.md")).unwrap_or_default()) {
+        problems.push(format!("spec/test-matrix.md: more than one row is {id}"));
+    }
     let fns = functions(root);
     for doc in ["spec/test-matrix.md", "spec/standards.md"] {
         let text = fs::read_to_string(root.join(doc)).unwrap_or_default();
@@ -170,6 +185,13 @@ mod tests {
         assert!(resolves("apg_dialog_moves_focus_inside_on_open", &fns));
         assert!(!resolves("apg_dialog_moves_focus", &fns), "exact names must be exact");
         assert!(!resolves("apg_dialog_traps…", &fns));
+    }
+
+    #[test]
+    fn an_id_is_one_row() {
+        let matrix = "| ID | Case |\n|---|---|\n| O1 | see O2 |\n| O2 | x |\n| BN1 | x |\n| O12 | x |\n| Kind | x |\n";
+        assert!(repeated_ids(matrix).is_empty());
+        assert_eq!(repeated_ids(&format!("{matrix}\n| O1 | y |\n| Kind | y |\n")), ["O1"]);
     }
 
     #[test]

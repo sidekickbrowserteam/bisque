@@ -57,7 +57,7 @@ it. Test IDs are rows in `spec/test-matrix.md`.
 | Escape closes | ✅ | O3, O9 |
 | On close, focus returns to the invoking element (Escape, close button, app close, outside press) | ✅ | O3, O13, O32 |
 | If the invoking element is gone, focus goes to a logical place (the chain of overlays, the grid or tree whose row it was in, its neighbour in a toolbar, menubar, tab list, toggle group, radio group, checkbox group or accordion, the tag group or popover it was in, or nowhere, without breaking anything) | ✅ | O33, O34, AN8, AN10 to AN13, BR3, PP8 |
-| Focus doesn't fall onto the page when the focused element inside goes away; a popover that isn't modal takes it itself | ✅ | O35, DG9, PP5 to PP7 |
+| Focus doesn't fall onto the page when the focused element inside goes away; a popover that isn't modal takes it itself | ✅ | O35, DG20, PP5 to PP7 |
 | `role=dialog`, name, `aria-modal` | ✅ | O7 |
 | Optional `aria-describedby` (`Overlay::description`) | ✅ | O27 |
 | The page below is inert to pointer, keyboard, wheel and assistive technology | ✅ | O5, O26, O38, O39 |
@@ -86,7 +86,7 @@ it. Test IDs are rows in `spec/test-matrix.md`.
 | An outside click closes the list; inside a dialog, clicking an option is inside the dialog | ✅ | C8, O15 |
 | The option count is announced, translated, with correct plurals | ✅ | L8 |
 | `aria-selected` on the highlighted option | ⚠️ we mark the chosen value (React Aria does the same); the highlight is announced through `aria-activedescendant` | — |
-| `aria-readonly`, `aria-required`, `aria-invalid`, `aria-describedby`; `aria-busy` on the list while loading | ✅ | CX3, CX8 |
+| `aria-readonly`, `aria-required`, `aria-invalid`, `aria-describedby`; `aria-busy` on the list while loading | ✅ | CBS3, CBS8 |
 | Multiple selection (not in the APG): `aria-multiselectable`, `aria-selected`, the choice as the input's description | ✅ | CM1, P29 |
 | Grouped options: `role=group` with a name | ✅ | CM9 |
 | `aria-autocomplete` = `list`, `both`, `inline` or none, as the Autocomplete works | ✅ `both` and `inline` fill in the highlighted suggestion (Base UI); with `complete_typing` also while typing, with the rest selected (APG) | AC2, CR14 |
@@ -172,9 +172,9 @@ With `Select::search` (Base UI's Combobox with its input in the popup):
 
 | Requirement | Status | Tests |
 |---|---|---|
-| The popup is a named `dialog`; the trigger has `aria-haspopup=dialog` and controls it | ✅ | SS1 |
-| The field has the focus and `aria-activedescendant`, and controls the list | ✅ its role is `searchbox` (Base UI: `combobox`) | SS1, SS2 |
-| The number of matches, or that there are none, is said | ✅ | SS7 |
+| The popup is a named `dialog`; the trigger has `aria-haspopup=dialog` and controls it | ✅ | SSF1 |
+| The field has the focus and `aria-activedescendant`, and controls the list | ✅ its role is `searchbox` (Base UI: `combobox`) | SSF1, SSF2 |
+| The number of matches, or that there are none, is said | ✅ | SSF7 |
 
 ## APG: Menu Button
 
