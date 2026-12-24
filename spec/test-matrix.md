@@ -1259,7 +1259,7 @@ Planted bugs: group `phase2-tree` (45).
 | GR24 | Two grids with one name; a grid in a toolbar | own | `two_grids_with_one_name_and_a_grid_in_a_toolbar_stay_apart` |
 | GR25 | Several keys or clicks in one slow frame; held keys | browsers | `many_keys_in_one_frame_all_count_in_order`, `two_clicks_on_a_header_in_one_frame_both_count`, `held_keys_move_on_but_act_once` |
 | GR26 | Random grids match a model; any input keeps it valid | own | `keys_on_random_grids_match_the_model`, core pp `any_keys_keep_a_usable_current_cell`, st `a_storm_of_input_keeps_the_tree_valid_and_the_selection_legal` |
-| GR27 | Valid on every frame; 100k rows < 8 ms per frame; the gallery page | egui, own | `a_grid_is_valid_on_every_frame`, st `speed_a_hundred_thousand_row_grid_stays_fast`, `the_grid_page_sorts_selects_edits_and_prints` |
+| GR27 | Valid on every frame; 100k rows < 8 ms per frame; the gallery page | egui, own | `a_grid_is_valid_on_every_frame`, `only_the_rows_in_view_are_laid_out`, st `speed_a_hundred_thousand_row_grid_stays_fast`, `the_grid_page_sorts_selects_edits_and_prints` |
 
 Planted bugs: group `phase2-grid` (63).
 

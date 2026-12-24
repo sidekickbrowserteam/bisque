@@ -24,7 +24,7 @@
 
 ## Learned
 
-- No planted bug is about speed, so none needed these tests.
+- A planted bug that makes the grid lay out every row was caught only by a count inside its speed test, and got away once those were skipped. The count is a test of its own now, `only_the_rows_in_view_are_laid_out`; the other speed tests only measure, or check what another test does too.
 
 ## Follow-ups
 

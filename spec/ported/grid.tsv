@@ -103,7 +103,7 @@ RAC	Table.test.js	Table	should support updating columns	test spectrum_columns_co
 RAC	Table.test.js	Table	should support updating and reordering a row at the same time	test react_aria_sorting_and_removing_rows_keep_the_current_cell
 RAC	Table.test.js	Table	should support onScroll	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
 RAC	Table.test.js	Table	should support data-focus-visible-within	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
-RAC	Table.test.js	Table	should support virtualizer	test speed_a_hundred_thousand_row_grid_stays_fast
+RAC	Table.test.js	Table	should support virtualizer	test only_the_rows_in_view_are_laid_out
 RAC	Table.test.js	Table	should support nested collections with colliding keys	n/a DOM or React: parts, refs, SSR, contexts, stores, data attributes
 RAC	Table.test.js	Table > colSpan	should render table with colSpans	differs not built: cells that span columns, grouped and nested headers
 RAC	Table.test.js	Table > colSpan	should focus to the same colIndex when moving focus up or down	differs not built: cells that span columns, grouped and nested headers
@@ -221,7 +221,7 @@ RAC	GridList.test.js	GridList	should update collection when moving item to a dif
 RAC	GridList.test.js	GridList > selectionBehavior="replace" > (name built at run time)	should perform selection with single selection	test a_click_selects_the_row_makes_the_cell_current_and_keeps_focus
 RAC	GridList.test.js	GridList > selectionBehavior="replace" > (name built at run time)	should perform toggle selection in highlight mode when using modifier keys	test spectrum_replacing_a_click_selects_one_row_and_with_ctrl_adds_it
 RAC	GridList.test.js	GridList > selectionBehavior="replace" > (name built at run time)	should perform replace selection in highlight mode when not using modifier keys	test spectrum_replacing_a_click_selects_one_row_and_with_ctrl_adds_it
-RAC	GridList.test.js	GridList	should support virtualizer	test speed_a_hundred_thousand_row_grid_stays_fast
+RAC	GridList.test.js	GridList	should support virtualizer	test only_the_rows_in_view_are_laid_out
 RAC	GridList.test.js	GridList	should support rendering a TagGroup inside a GridListItem	test react_aria_clicking_a_control_presses_it_and_not_the_row
 RAC	GridList.test.js	GridList	should support rendering a TagGroup with tabbing navigation inside a GridListItem	test react_aria_clicking_a_control_presses_it_and_not_the_row
 RAC	GridList.test.js	GridList	should not propagate the checkbox context from selection into other cells	n/a no column of checkboxes: rows are selected as a whole
