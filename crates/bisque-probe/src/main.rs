@@ -12,23 +12,39 @@
 //! - that UI Automation patterns (Invoke, Toggle, ExpandCollapse) drive the widgets;
 //! - that the page under a modal dialog ignores them.
 //!
-//! Then it writes `target/probe-report.txt`, prints it, closes the window, and exits with 1
-//! if anything failed.
+//! It writes `target/probe-report.txt` and `target/probe-summary.md` (Markdown, for a workflow's
+//! summary) as it goes, closes the window by itself, at the latest after [`TIME_LIMIT`], and exits
+//! with 0 only if every check was made and passed ([`report::Report::exit_code`]). Whether the
+//! focus is right can only be seen while the window is in front: a check without that is "not
+//! checked", which isn't a failure of the component.
 //!
-//! Run: `vc cargo run -p bisque-probe --profile fast`. The window shows for a few seconds;
-//! don't touch the mouse or keyboard meanwhile. `-- --manual` only shows the fixture, for
-//! trying it with NVDA or Narrator by hand.
+//! GitHub runs it (`.github/workflows/probe.yml`), without a graphics card, so with the feature
+//! `software-renderer`: DirectX 12 on the processor. By hand:
+//! `vc cargo run -p bisque-probe --profile fast`. The window shows for a few seconds; don't touch
+//! the mouse or keyboard meanwhile.
+//! - `-- --take-focus` brings the window to the front, also from behind others. For a machine
+//!   nobody sits at.
+//! - `-- --manual` only shows the fixture, for trying it with NVDA or Narrator by hand.
 //!
 //! Unsafe code is needed for the COM calls, and lives only in this crate, which is a dev
 //! tool and isn't shipped.
 
 use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
 use bisque_ui::wireframe::Wireframe;
 use bisque_ui::{
     Button, Checkbox, Collection, Column, Combobox, ContextMenu, Dialog, Disclosure, Grid, Item, Link, ListBox, MenuButton, Menubar, RadioGroup, Select,
     Selection, Separator, Switch, Tabs, ToastOptions, Toasts, ToggleButton, Toolbar, Tree, TreeData, TreeNode,
 };
+
+use report::{End, Report};
+
+#[cfg_attr(not(windows), allow(dead_code, reason = "only Windows has checks so far"))]
+mod report;
+
+/// The probe ends by itself after this. One in which everything passes takes seconds; every check that fails can take several.
+const TIME_LIMIT: Duration = Duration::from_secs(240);
 
 /// The fixture's state, shared with the probe thread.
 #[derive(Default, Clone, Debug)]
@@ -72,9 +88,14 @@ pub struct Shared {
     pub history: f32,
     /// The probe asks the app to receive Shift+F10 (UIA can't send keys).
     pub press_context_key: bool,
+    /// After a failure the probe asks the app to close what is open: this many times Escape, and the dialogs.
+    pub escapes: u8,
+    /// How often the window lost the focus.
+    pub blurs: usize,
     /// Toasts shown.
     pub toasts: usize,
-    pub done: Option<i32>,
+    /// The probe has finished: the window closes.
+    pub done: bool,
     /// Checks finished so far, shown in the window.
     pub checked: usize,
 }
@@ -140,17 +161,59 @@ fn menus(ui: &mut egui::Ui, s: &mut Shared) {
 
 impl eframe::App for Fixture {
     fn raw_input_hook(&mut self, _ctx: &egui::Context, raw: &mut egui::RawInput) {
-        if std::mem::take(&mut self.shared.lock().unwrap().press_context_key) {
-            for pressed in [true, false] {
-                raw.events.push(egui::Event::Key { key: egui::Key::F10, physical_key: None, pressed, repeat: false, modifiers: egui::Modifiers::SHIFT });
-            }
-        }
+        self.input(raw);
     }
 
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        self.draw(ui);
+    }
+}
+
+impl Fixture {
+    fn new(shared: Arc<Mutex<Shared>>) -> Self {
+        Self {
+            items: vec![
+                Item::new("apple", "Apple"),
+                Item::new("banana", "Banana"),
+                Item::new("blueberry", "Blueberry").disabled(true),
+                Item::new("cherry", "Cherry"),
+            ],
+            sizes: vec![Item::new("s", "Small"), Item::new("m", "Medium"), Item::new("l", "Large")],
+            colours: Collection::new(vec![Item::new("red", "Red"), Item::new("green", "Green"), Item::new("blue", "Blue")]),
+            files: TreeData::new([
+                TreeNode::new("src", "src").children([TreeNode::new("lib", "lib.rs"), TreeNode::new("main", "main.rs")]),
+                TreeNode::new("readme", "README.md"),
+            ]),
+            team: Collection::new(vec![Item::new("Engineer", "Ada"), Item::new("Manager", "Cleo")]),
+            columns: [Column::new("Name"), Column::new("Job").sortable(true)],
+            s: Shared::default(),
+            shared,
+            toasts: Toasts::new("probe", 3),
+            toast_added: false,
+        }
+    }
+
+    /// The keys the probe asked for.
+    fn input(&mut self, raw: &mut egui::RawInput) {
+        let mut press = |key, modifiers| {
+            raw.events.extend([true, false].map(|pressed| egui::Event::Key { key, physical_key: None, pressed, repeat: false, modifiers }));
+        };
+        let mut shared = self.shared.lock().unwrap();
+        if std::mem::take(&mut shared.press_context_key) {
+            press(egui::Key::F10, egui::Modifiers::SHIFT);
+        }
+        if shared.escapes > 0 {
+            shared.escapes -= 1;
+            press(egui::Key::Escape, egui::Modifiers::NONE);
+            (self.s.dialog, self.s.alert) = (false, false);
+        }
+    }
+
+    fn draw(&mut self, ui: &mut egui::Ui) {
         let checked = self.shared.lock().unwrap().checked;
         let ctx = ui.ctx().clone();
         let s = &mut self.s;
+        s.blurs += ctx.input(|i| i.events.iter().filter(|e| matches!(e, egui::Event::WindowFocused(false))).count());
         if !std::mem::replace(&mut self.toast_added, true) {
             self.toasts.add(&ctx, "Welcome back", (), ToastOptions { timeout: None, ..ToastOptions::default() });
         }
@@ -323,9 +386,12 @@ impl eframe::App for Fixture {
         s.toasts = self.toasts.keys().len();
         let mut shared = self.shared.lock().unwrap();
         // What the probe thread sets stays as it is now, not as it was when the frame began.
-        let done = shared.done;
-        *shared = Shared { done, checked: shared.checked, press_context_key: shared.press_context_key, ..s.clone() };
-        if done.is_some() {
+        let Shared { done, checked, press_context_key, escapes, .. } = *shared;
+        *shared = Shared { done, checked, press_context_key, escapes, ..s.clone() };
+        if escapes > 0 {
+            ctx.request_repaint();
+        }
+        if done {
             ctx.send_viewport_cmd(egui::ViewportCommand::Close);
         }
     }
@@ -334,93 +400,126 @@ impl eframe::App for Fixture {
 #[cfg(windows)]
 mod uia;
 
-fn main() {
-    let manual = std::env::args().any(|a| a == "--manual");
-    // Replaces the last run's report: a crash before the first check must not leave it standing.
-    #[cfg(windows)]
-    if !manual {
-        write_report("UNFINISHED: the window hasn't opened yet, or never did.\n");
+#[cfg(all(windows, feature = "software-renderer"))]
+mod software;
+
+#[cfg(test)]
+mod tests;
+
+/// The report, shared by the threads. It is written to disk after every change, so a run that is cut short still says how
+/// far it got.
+#[derive(Clone, Default)]
+pub struct Log(Arc<Mutex<Report>>);
+
+impl Log {
+    pub fn change(&self, f: impl FnOnce(&mut Report)) -> Report {
+        // A thread that panicked has left a report that is still worth having.
+        let mut report = self.0.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        f(&mut report);
+        let target = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target");
+        for (file, text) in [("probe-report.txt", report.text()), ("probe-summary.md", report.summary())] {
+            if let Err(e) = std::fs::write(target.join(file), text) {
+                eprintln!("bisque-probe: can't write target/{file}: {e}");
+            }
+        }
+        report.clone()
     }
+
+    pub fn about(&self, line: String) {
+        eprintln!("     {line}");
+        self.change(|r| r.about.push(line));
+    }
+
+    /// Print the report and exit. If the run hasn't finished, `why` says how it ended.
+    fn exit(&self, why: End) -> ! {
+        let report = self.change(|r| {
+            if r.end == End::Running {
+                r.end = why;
+            }
+        });
+        println!("{}", report.text());
+        std::process::exit(report.exit_code());
+    }
+}
+
+fn main() {
+    let has = |flag: &str| std::env::args().any(|a| a == flag);
+    let (manual, take_focus) = (has("--manual"), has("--take-focus"));
+    let mut options =
+        eframe::NativeOptions { viewport: egui::ViewportBuilder::default().with_inner_size([660.0, 680.0]).with_title(TITLE), ..Default::default() };
+    if take_focus {
+        // All of it on a small screen.
+        options.viewport = options.viewport.with_position([0.0, 0.0]);
+    }
+    #[cfg(all(windows, feature = "software-renderer"))]
+    software::draw_with_the_processor(&mut options);
     let shared = Arc::new(Mutex::new(Shared::default()));
-    let items =
-        vec![Item::new("apple", "Apple"), Item::new("banana", "Banana"), Item::new("blueberry", "Blueberry").disabled(true), Item::new("cherry", "Cherry")];
-    let sizes = vec![Item::new("s", "Small"), Item::new("m", "Medium"), Item::new("l", "Large")];
-    let colours = Collection::new(vec![Item::new("red", "Red"), Item::new("green", "Green"), Item::new("blue", "Blue")]);
-    let files = TreeData::new([
-        TreeNode::new("src", "src").children([TreeNode::new("lib", "lib.rs"), TreeNode::new("main", "main.rs")]),
-        TreeNode::new("readme", "README.md"),
-    ]);
-    let team = Collection::new(vec![Item::new("Engineer", "Ada"), Item::new("Manager", "Cleo")]);
-    let columns = [Column::new("Name"), Column::new("Job").sortable(true)];
-    let options =
-        eframe::NativeOptions { viewport: egui::ViewportBuilder::default().with_inner_size([660.0, 680.0]).with_title(uia_title()), ..Default::default() };
-    let for_app = shared.clone();
+    let log = Log::default();
+    if !manual {
+        // Replaces the last run's report: a crash before the first check must not leave it standing.
+        log.change(|_| ());
+        let log = log.clone();
+        // Everything else can hang: the graphics driver, UI Automation, the window.
+        std::thread::spawn(move || {
+            std::thread::sleep(TIME_LIMIT);
+            log.exit(End::TimeUp(TIME_LIMIT.as_secs()));
+        });
+    }
+    let (for_app, for_probe) = (shared.clone(), log.clone());
     let result = eframe::run_native(
         "bisque-probe",
         options,
         Box::new(move |cc| {
             bisque_ui::install(&cc.egui_ctx);
             if !manual {
-                start_probe(cc.egui_ctx.clone(), for_app.clone());
+                for_probe.about(renderer(cc));
+                start_probe(cc.egui_ctx.clone(), for_app.clone(), for_probe, take_focus);
             }
-            Ok(Box::new(Fixture {
-                items,
-                sizes,
-                colours,
-                files,
-                team,
-                columns,
-                s: Shared::default(),
-                shared: for_app,
-                toasts: Toasts::new("probe", 3),
-                toast_added: false,
-            }))
+            Ok(Box::new(Fixture::new(for_app)))
         }),
     );
-    if let Err(e) = result {
-        eprintln!("bisque-probe: the window failed: {e}");
-        std::process::exit(2);
+    if manual {
+        if let Err(e) = result {
+            eprintln!("bisque-probe: the window failed: {e}");
+            std::process::exit(2);
+        }
+        return;
     }
-    let (done, checked) = {
-        let s = shared.lock().unwrap();
-        (s.done, s.checked)
-    };
-    if done.is_none() && !manual {
-        eprintln!("bisque-probe: the window was closed after {checked} checks, before the probe finished");
-        std::process::exit(3);
-    }
-    std::process::exit(done.unwrap_or(0));
+    log.exit(match result {
+        Err(e) => End::NoWindow(e.to_string()),
+        Ok(()) => End::Stopped("the window was closed before the last check".into()),
+    });
 }
 
-fn uia_title() -> &'static str {
-    "Bisque probe"
-}
+const TITLE: &str = "Bisque probe";
 
-/// Written after every check, so a run that is cut short still says how far it got.
-#[cfg(windows)]
-pub(crate) fn write_report(text: &str) {
-    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/probe-report.txt");
-    if let Err(e) = std::fs::write(&path, text) {
-        eprintln!("bisque-probe: can't write {}: {e}", path.display());
+/// What draws the window.
+fn renderer(_cc: &eframe::CreationContext<'_>) -> String {
+    #[cfg(all(windows, feature = "software-renderer"))]
+    if let Some(state) = &_cc.wgpu_render_state {
+        let info = state.adapter.get_info();
+        return format!("drawn by wgpu, {:?}, {:?} ({:?}, driver {:?})", info.backend, info.name, info.device_type, info.driver_info);
     }
+    "drawn by OpenGL".into()
 }
 
 #[cfg(windows)]
-fn start_probe(ctx: egui::Context, shared: Arc<Mutex<Shared>>) {
+fn start_probe(ctx: egui::Context, shared: Arc<Mutex<Shared>>, log: Log, take_focus: bool) {
     std::thread::spawn(move || {
-        let report = uia::run(&ctx, &shared, uia_title());
-        let failed = report.iter().any(|r| !r.ok);
-        let text = uia::format(&report);
-        println!("{text}");
-        write_report(&text);
-        shared.lock().unwrap().done = Some(i32::from(failed));
+        let run = std::panic::AssertUnwindSafe(|| uia::run(&ctx, &shared, &log, TITLE, take_focus));
+        let end = match std::panic::catch_unwind(run) {
+            Ok(()) => End::Finished,
+            Err(_) => End::Stopped("the probe itself panicked (the message is above)".into()),
+        };
+        log.change(|r| r.end = end);
+        shared.lock().unwrap_or_else(std::sync::PoisonError::into_inner).done = true;
         ctx.request_repaint();
     });
 }
 
 #[cfg(not(windows))]
-fn start_probe(ctx: egui::Context, shared: Arc<Mutex<Shared>>) {
-    eprintln!("bisque-probe: only the Windows (UI Automation) probe exists so far; AT-SPI and NSAccessibility come later");
-    shared.lock().unwrap().done = Some(0);
+fn start_probe(ctx: egui::Context, shared: Arc<Mutex<Shared>>, log: Log, _take_focus: bool) {
+    log.change(|r| r.end = End::Stopped("only the Windows (UI Automation) probe exists so far; AT-SPI and NSAccessibility come later".into()));
+    shared.lock().unwrap().done = true;
     ctx.request_repaint();
 }

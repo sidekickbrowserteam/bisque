@@ -9581,3 +9581,53 @@ file: crates/bisque-ui/src/menu.rs
 if rtl { wide - room } else { 0.0 }
 --- new
 if false { wide - room } else { 0.0 }
+
+## group: probe
+## about: The platform probe without its window: verdicts, exit code, summary (0095)
+## tests: -p bisque-probe
+
+### probe: a menu that closed with the window counts against it
+file: crates/bisque-probe/src/report.rs
+--- old
+Err(why) if lost =>
+--- new
+Err(why) if lost && why.is_empty() =>
+
+### probe: a focus nobody saw passes
+file: crates/bisque-probe/src/report.rs
+--- old
+Ok(seen) if unseen.is_empty() =>
+--- new
+Ok(seen) if unseen.len() < 9 =>
+
+### probe: a check that is missing passes
+file: crates/bisque-probe/src/report.rs
+--- old
+End::Finished if self.count(Verdict::Passed) == CHECKS.len() => 0,
+--- new
+End::Finished if self.count(Verdict::Unchecked) == 0 => 0,
+
+### probe: out of time hides what failed
+file: crates/bisque-probe/src/report.rs
+--- old
+        if self.count(Verdict::Failed) > 0 {
+            return 1;
+        }
+--- new
+        if self.count(Verdict::Failed) > 0 && self.end == End::Finished {
+            return 1;
+        }
+
+### probe: a bar in the text breaks the table
+file: crates/bisque-probe/src/report.rs
+--- old
+.replace('|', "\\|")
+--- new
+
+
+### probe: what a failure left open stays open
+file: crates/bisque-probe/src/main.rs
+--- old
+press(egui::Key::Escape, egui::Modifiers::NONE);
+--- new
+

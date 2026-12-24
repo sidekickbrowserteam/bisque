@@ -314,7 +314,7 @@ Each session has a speech snapshot in `bisque-ui/tests/snapshots/`, and its key 
 
 ### L2 probe: Windows UI Automation (`bisque-probe`)
 
-Run at the end of every step. Results go to `target/probe-report.txt`.
+`.github/workflows/probe.yml` runs it on `main` and on pull requests that change it; by hand it opens a window on your own screen. Results go to `target/probe-report.txt`. What needs the focus is "not checked" while another window is in front: neither passed nor failed.
 
 | ID | Case | Source |
 |---|---|---|
@@ -350,6 +350,22 @@ Run at the end of every step. Results go to `target/probe-report.txt`.
 | P30 | An Autocomplete: Expand opens its List; Invoke on a suggestion fills in the value and closes; suggestions aren't SelectionItems | Core-AAM combobox |
 | P31 | A ScrollArea is a named Pane without ScrollBar elements; ScrollItem.ScrollIntoView works on an item beyond its edge | UIA |
 | P21 | A toast: Group "Notifications" > Window "Welcome back" (`dialog`); Invoke on its action closes it, the region goes | Core-AAM region, dialog |
+| P32 | A Tree: UIA Tree of TreeItems with level and position; Expand(), Select() and Collapse() reach the app, and the focus goes to the parent when it closes | Core-AAM tree |
+| P33 | A Grid: UIA DataGrid; Invoke on a header sorts (`sort=ascending`); Select() on a cell chooses its row, takes the focus, and its description names the row | Core-AAM grid, `aria-sort` |
+| P34 | A TagGroup: UIA DataGrid; AddToSelection() chooses a tag; Invoke on its button removes it and the focus goes to the next | Core-AAM grid |
+
+The probe itself, tested without a window on any machine (0095):
+
+| ID | Case | Test |
+|---|---|---|
+| PRB1 | P1 to P34 still expect what the components do: the same fixture and steps, read from the AccessKit tree | `the_checks_still_expect_what_the_components_do` |
+| PRB2 | A focus that couldn't be seen, or a failure after the window lost it, is "not checked"; anything else that is wrong is a failure | `a_check_that_could_not_be_made_is_neither_passed_nor_failed` |
+| PRB3 | Exit code 0 only if every check was made and passed; a wrong component comes before any other reason | `only_a_run_with_every_check_passed_exits_with_0` |
+| PRB4 | The report says what failed, what wasn't checked and what was never reached | `the_report_names_what_failed_and_what_was_not_checked` |
+| PRB5 | The summary has a table only of what needs a look, and no text breaks it | `the_summary_is_a_short_table_that_no_text_can_break` |
+| PRB6 | What a failed check left open is closed before the next one | `after_a_failure_what_was_open_is_closed_for_the_next_check` |
+
+Planted bugs: group `probe` (6).
 
 ## Phase 2, group 1: ToggleButton, Switch, Link, RadioGroup (0015)
 
