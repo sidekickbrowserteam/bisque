@@ -78,7 +78,7 @@ pub enum Room {
     Card,
 }
 
-pub const ALL: [&str; 36] = [
+pub const ALL: [&str; 38] = [
     "button",
     "toggle",
     "toggle group",
@@ -115,6 +115,8 @@ pub const ALL: [&str; 36] = [
     "menubar",
     "tags selectable",
     "search list",
+    "calendar",
+    "calendar months",
 ];
 
 pub const SPACING: Vec2 = Vec2::new(9.0, 5.0);
@@ -255,6 +257,22 @@ pub fn draw(ui: &mut egui::Ui, v: &mut V) {
         "search list" => {
             let list = SearchList::new("Search", &lots, &mut v.text).rows(24.0, 120.0).loading(busy);
             list.show(ui, |ui, edit| ui.add(edit), |ui, i, _| f(ui, &i.label));
+        }
+        "calendar" | "calendar months" => {
+            let today = bisque_ui::core::Date::new(2026, 12, 24).unwrap();
+            let mut date = None;
+            let calendar = Calendar::new("Date", &mut date, today);
+            // Two months next to each other are wider than the narrowest window: one below the other.
+            let months = if what == "calendar" { 1 } else { 2 };
+            // Days are as wide as the app says, and the narrowest room is 120.
+            let day = egui::vec2(15.0, 28.0);
+            calendar.months(months).week_numbers(months == 1).day_size(day).show(ui, |ui, cal| {
+                cal.previous(ui, |ui, _| f(ui, "<"));
+                cal.next(ui, |ui, _| f(ui, ">"));
+                for month in 0..months {
+                    cal.month(ui, month, |ui, h| f(ui, &h.text), |ui, d| f(ui, &d.date.day().to_string()));
+                }
+            });
         }
         "menu" => drop(MenuButton::new("Menu").show(
             ui,

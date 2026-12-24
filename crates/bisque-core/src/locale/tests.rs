@@ -146,3 +146,94 @@ fn an_override_changes_only_what_it_overrides() {
     assert_eq!(Message::OptionCount(2).text(&Terse), "2 options available.");
     assert_eq!(Terse.show_suggestions(), "Show suggestions");
 }
+
+/// React Aria `queries.test.js` ("getDayOfWeek", "startOfWeek"), and CLDR 48 `weekData`.
+#[test]
+fn weeks_start_where_the_locale_says() {
+    use Weekday::*;
+    for (tag, day) in [
+        ("en-US", Sunday),
+        ("en-GB", Monday),
+        ("fr-CA", Sunday),
+        ("fr-FR", Monday),
+        ("fr", Monday),
+        ("en", Sunday),
+        ("de", Monday),
+        ("pt-PT", Sunday),
+        ("ar", Saturday),
+        ("ar-SA", Sunday),
+        ("ar_AE", Monday),
+        ("ar_EG", Saturday),
+        ("fa-IR", Saturday),
+        ("he", Sunday),
+        ("dv-MV", Friday),
+        ("JA-jp", Sunday),
+        ("zh-CN", Monday),
+        ("zh", Monday),
+        ("zh-Hant", Sunday),
+        ("zh-Hant-TW", Sunday),
+        ("az", Monday),
+        ("az-Arab", Saturday),
+        ("es-419", Monday),
+        ("", Monday),
+        ("zz-ZZ", Monday),
+    ] {
+        assert_eq!(first_day_of_week(tag), day, "{tag}");
+    }
+}
+
+#[test]
+fn a_tag_can_say_its_first_day_of_the_week() {
+    use Weekday::*;
+    for (tag, day) in [
+        ("en-US-u-fw-mon", Monday),
+        ("en-US-u-ca-gregory-fw-SAT", Saturday),
+        ("de-u-fw-sun-nu-latn", Sunday),
+        ("en-US-u-fw-xyz", Sunday),
+        ("en-US-u-fw", Sunday),
+        ("en-US-x-u-fw-mon", Sunday),
+        ("en-US-u-ca-iso8601-t-fw-mon", Sunday),
+        ("de-fw-sun", Monday),
+    ] {
+        assert_eq!(first_day_of_week(tag), day, "{tag}");
+    }
+}
+
+/// The words of a browser's `Intl.DateTimeFormat("en-US")` and of React Aria's `en-US.json`.
+#[test]
+fn react_aria_calendar_words() {
+    let date = |y, m, d| Date::new(y, m, d).unwrap();
+    assert_eq!(English.full_date(date(2019, 6, 5)), "Wednesday, June 5, 2019");
+    assert_eq!(English.today("Wednesday, June 5, 2019"), "Today, Wednesday, June 5, 2019");
+    assert_eq!(English.month_and_year(2019, 6), "June 2019");
+    assert_eq!(English.months_shown(date(2019, 1, 1), date(2019, 2, 1)), "January to February 2019");
+    assert_eq!(English.months_shown(date(2018, 12, 1), date(2019, 1, 1)), "December 2018 to January 2019");
+    assert_eq!((English.previous_months(1), English.next_months(1)), ("Previous month".into(), "Next month".into()));
+    assert_eq!((English.previous_months(3), English.next_months(2)), ("Previous 3 months".into(), "Next 2 months".into()));
+    let short: Vec<_> = Weekday::ALL.iter().map(|d| (English.weekday_name(*d), English.weekday_short(*d))).collect();
+    assert!(short.iter().all(|(long, short)| long.starts_with(&**short)), "{short:?}");
+    let months: std::collections::BTreeSet<_> = (1..=12).map(|m| English.month_name(m).into_owned()).collect();
+    assert_eq!(months.len(), 12);
+    assert_eq!((English.month_name(0), English.month_name(200)), ("January".into(), "December".into()), "no panic");
+}
+
+/// A translation of the names alone is used in everything made of them.
+#[test]
+fn translated_names_are_used_in_dates() {
+    struct Dutch;
+    impl Strings for Dutch {
+        fn month_name(&self, _: u8) -> Cow<'_, str> {
+            "juni".into()
+        }
+        fn weekday_name(&self, _: Weekday) -> Cow<'_, str> {
+            "woensdag".into()
+        }
+        fn full_date(&self, d: Date) -> Cow<'_, str> {
+            format!("{} {} {} {}", self.weekday_name(d.weekday()), d.day(), self.month_name(d.month()), d.year()).into()
+        }
+    }
+    let day = Date::new(2019, 6, 5).unwrap();
+    assert_eq!(Dutch.full_date(day), "woensdag 5 juni 2019");
+    assert_eq!(Dutch.month_and_year(2019, 6), "juni 2019");
+    assert_eq!(Dutch.months_shown(day, day), "juni to juni 2019");
+}

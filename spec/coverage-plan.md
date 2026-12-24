@@ -74,6 +74,7 @@ On top of the parameters and the ledger. Reference tests are counted across all 
 | Combobox, chips | 1,401 | long text and Home or End; a chip wider than the field; chips that wrap move the popup along |
 | Autocomplete | 259 | as Combobox; results that change while open |
 | SearchList | (new, 0096) | results that change or come late; nothing found; in a dialog and in the page |
+| Calendar | 409 | months of 4, 5 and 6 weeks take the same room; the title doesn't move the days; in a scroll area |
 | TagGroup | 149 | one tag wider than the group; resized; the remove button stays in the tag |
 | Menu, Menubar, ContextMenu | 1,494 | long items; more items than the window; submenu without room at either side; shortcut text lines up |
 | Dialog, AlertDialog | 649 | content taller than the window: buttons still reachable; grows while open |

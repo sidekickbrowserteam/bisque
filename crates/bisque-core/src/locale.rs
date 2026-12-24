@@ -11,7 +11,9 @@
 //!   [`inline_end`] is the arrow that goes "in" (opens a submenu, expands a tree item).
 //! - **Plurals** ([`plural`]): CLDR cardinal categories for whole numbers, for the languages
 //!   most apps ship, so a [`Strings`] implementation can say "1 option" / "2 options" right.
+//! - **Weeks** ([`first_day_of_week`]): the day a calendar's weeks start with (CLDR week data).
 
+use crate::date::{Date, Weekday};
 use crate::geometry::Axis;
 use std::borrow::Cow;
 
@@ -165,6 +167,47 @@ pub fn inline_start(direction: Direction) -> Arrow {
     } else {
         Arrow::Left
     }
+}
+
+/// Regions by the first day of their weeks, and languages by that of their likely region, for tags
+/// without one (CLDR 48 `weekData`, `likelySubtags`). Everywhere else it is Monday.
+const WEEK_STARTS: [(Weekday, &str, &str); 3] = [
+    (Weekday::Friday, "mv", "dv"),
+    (Weekday::Saturday, "af bh dj dz eg iq ir jo kw ly om qa sd sy", "ae ar arc azb bqi ckb fa glk kab lrc luz mzn prs ps sdh syr"),
+    (
+        Weekday::Sunday,
+        "ag as bd br bs bt bw bz ca co dm do et gt gu hk hn id il in is jm jp ke kh kr la mh mm mo mt mx mz ni np pa pe ph pk pr pt py sa sg sv th tt tw \
+         um us ve vi ws ye za zw",
+        "aa af am as bn ch cr dz en fil gn gu he hi id ik in is iu iw ja jv jw ki km kn ko ks lo mh ml mr mt my nd ne nr nso nv oj om or pa pt qu sa \
+         sd sm sn ss st su ta te th ti tl tn ts ur ve xh yue zu",
+    ),
+];
+
+/// The first day of the week where the BCP 47 tag is used: that of its region, else of the region
+/// its language is most used in, as a browser's `Intl.Locale(tag).getWeekInfo()`. The extension
+/// `-u-fw-` decides alone (`en-US-u-fw-mon`).
+pub fn first_day_of_week(tag: &str) -> Weekday {
+    let mut parts = tag.split(['-', '_']).skip_while(|p| !p.eq_ignore_ascii_case("u") && !p.eq_ignore_ascii_case("x"));
+    if parts.next().is_some_and(|p| p.eq_ignore_ascii_case("u")) {
+        let mut own = parts.take_while(|p| p.len() > 1).skip_while(|p| !p.eq_ignore_ascii_case("fw")).skip(1);
+        let names = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+        if let Some(day) = own.next().and_then(|d| names.iter().position(|n| d.eq_ignore_ascii_case(n))) {
+            return Weekday::ALL[day];
+        }
+    }
+    let (lang, script, region) = subtags(tag);
+    let (lang, script) = (lang.as_str(), script.as_ref().map_or("", Sub::as_str));
+    // The script says more than the language.
+    let likely = match (lang, script) {
+        ("az" | "ku", "arab") => "ir",
+        ("uz", "arab") => "af",
+        ("zh", "hant") => "tw",
+        _ => "",
+    };
+    let region = region.as_ref().map_or(likely, Sub::as_str);
+    let is = |list: &str, it: &str| list.split_ascii_whitespace().any(|l| l == it);
+    let found = WEEK_STARTS.iter().find(|(_, regions, langs)| is(regions, region) || (region.is_empty() && is(langs, lang)));
+    found.map_or(Weekday::Monday, |f| f.0)
 }
 
 /// CLDR plural category.
@@ -398,6 +441,85 @@ pub trait Strings: Send + Sync + 'static {
     fn sorted_by(&self, column: &str, descending: bool) -> Cow<'_, str> {
         let order = if descending { "descending" } else { "ascending" };
         Cow::Owned(format!("sorted by column {column} in {order} order"))
+    }
+
+    /// A month by itself (1 to 12). The English names are CLDR's, as a browser's `Intl` has them.
+    fn month_name(&self, month: u8) -> Cow<'_, str> {
+        let names = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        Cow::Borrowed(names[usize::from(month.clamp(1, 12)) - 1])
+    }
+
+    /// A day of the week.
+    fn weekday_name(&self, day: Weekday) -> Cow<'_, str> {
+        Cow::Borrowed(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"][day as usize])
+    }
+
+    /// A day of the week, short enough for the top of a column.
+    fn weekday_short(&self, day: Weekday) -> Cow<'_, str> {
+        Cow::Borrowed(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][day as usize])
+    }
+
+    /// The title of a month in a calendar: "December 2026". Said when other months are shown.
+    fn month_and_year(&self, year: i32, month: u8) -> Cow<'_, str> {
+        Cow::Owned(format!("{} {year}", self.month_name(month)))
+    }
+
+    /// The title of several months side by side, by the first and the last one (React Aria).
+    fn months_shown(&self, first: Date, last: Date) -> Cow<'_, str> {
+        let end = self.month_and_year(last.year(), last.month());
+        let start = if first.year() == last.year() { self.month_name(first.month()) } else { self.month_and_year(first.year(), first.month()) };
+        Cow::Owned(format!("{start} to {end}"))
+    }
+
+    /// A date in full, with the day of the week: what a day in a calendar is called.
+    fn full_date(&self, date: Date) -> Cow<'_, str> {
+        Cow::Owned(format!("{}, {} {}, {}", self.weekday_name(date.weekday()), self.month_name(date.month()), date.day(), date.year()))
+    }
+
+    /// Today, in a calendar; `date` is its [`Strings::full_date`] (React Aria).
+    fn today(&self, date: &str) -> Cow<'_, str> {
+        Cow::Owned(format!("Today, {date}"))
+    }
+
+    /// Said of a day in a calendar that can't be chosen.
+    fn unavailable(&self) -> Cow<'_, str> {
+        Cow::Borrowed("unavailable")
+    }
+
+    /// Said of the first day in a calendar that isn't disabled (React Aria).
+    fn first_available(&self) -> Cow<'_, str> {
+        Cow::Borrowed("First available date")
+    }
+
+    /// Said of the last one (React Aria).
+    fn last_available(&self) -> Cow<'_, str> {
+        Cow::Borrowed("Last available date")
+    }
+
+    /// The accessible name of a calendar's button that goes back by this many months.
+    fn previous_months(&self, count: usize) -> Cow<'_, str> {
+        match count {
+            1 => Cow::Borrowed("Previous month"),
+            _ => Cow::Owned(format!("Previous {count} months")),
+        }
+    }
+
+    /// The accessible name of the button that goes on by this many months.
+    fn next_months(&self, count: usize) -> Cow<'_, str> {
+        match count {
+            1 => Cow::Borrowed("Next month"),
+            _ => Cow::Owned(format!("Next {count} months")),
+        }
+    }
+
+    /// The accessible name of the column of week numbers.
+    fn week(&self) -> Cow<'_, str> {
+        Cow::Borrowed("Week")
+    }
+
+    /// The accessible name of a week in it.
+    fn week_number(&self, number: u8) -> Cow<'_, str> {
+        Cow::Owned(format!("Week {number}"))
     }
 }
 

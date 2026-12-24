@@ -12,6 +12,7 @@
 pub mod a11y;
 pub mod autocomplete;
 pub mod button;
+pub mod calendar;
 pub mod checkbox;
 pub mod combobox;
 pub mod control;
@@ -57,6 +58,7 @@ pub use bisque_core::scroll::ShowBars;
 pub use bisque_core::tree::{Expanded, TreeData, TreeNode};
 pub use bisque_core::{Change, Collection, Item, PointerType, Selection};
 pub use button::{Button, ButtonState};
+pub use calendar::{Calendar, CalendarDay, CalendarHeading, CalendarOutput, CalendarParts};
 pub use checkbox::{CheckAll, Checkbox, CheckboxGroup, CheckboxState};
 pub use combobox::{ClearState, Combobox, ComboboxItems, ComboboxLook, ComboboxOutput};
 pub use control::ControlState;

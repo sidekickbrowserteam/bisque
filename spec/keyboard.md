@@ -256,6 +256,20 @@ In a cell:
 | Escape | Back to the cell; an edit is given up. |
 | Everything else | The control's. |
 
+### Calendar ✅
+One Tab stop for the days, also of several months: the first month's grid. It enters on the chosen date, else where it was, else on today, or the nearest day within the limits. The current day is the grid's `aria-activedescendant`. The previous and next buttons are Buttons.
+
+| Key | Behavior |
+|---|---|
+| Right / Left (swapped in RTL) | The next / previous day, across weeks and months. |
+| Down / Up | The same day of the next / previous week. |
+| Home / End | The first / last day of the week. With Ctrl: of the month. |
+| Page Down / Page Up | The same day of the next / previous month; with Shift: year. In a shorter month its last day; the day comes back in a longer one. |
+| Space, Enter | Choose the day. Held down: once. An unavailable day, or read-only: nothing. |
+| All of them | Stop at the minimum and maximum. |
+| Others, and with Alt or Ctrl | Pass through. |
+| AT actions | Focus on days, Click on days that can be chosen. |
+
 ### Toast ✅
 Announced without taking focus: politely, or assertively for high priority. F6: move to the "Notifications" region; F6 inside it: the next group of toasts if there are several, then back where focus was (ignored with no toasts). Shift+F6: the same the other way round. Tab from the region: each toast (focusable), then its buttons. Escape: close the focused toast; focus moves to the toast now in its place, or back where it was when none is left (closed with the mouse: back at once). Shift+Tab from the region: back where F6 came from; Tab past the last part: on from there. All of it also while a modal dialog is open, whose own Tab passes the toasts. Timers pause while the pointer is over the toasts, focus is in them, or the window is in the background.
 

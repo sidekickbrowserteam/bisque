@@ -7177,6 +7177,332 @@ self.all || self.keys.len() > 1
 --- new
 self.all || !self.keys.is_empty()
 
+## group: calendar
+## about: Date, the calendar machine and Calendar (docs/changes/0101)
+## tests: -p bisque-core -p bisque-ui --lib --test calendar --test every_frame
+
+### calendar: a century is a leap year
+file: crates/bisque-core/src/date.rs
+--- old
+(!year.is_multiple_of(100) || year.is_multiple_of(400))
+--- new
+true
+
+### calendar: a year divisible by 400 is no leap year
+file: crates/bisque-core/src/date.rs
+--- old
+(!year.is_multiple_of(100) || year.is_multiple_of(400))
+--- new
+!year.is_multiple_of(100)
+
+### calendar: the last day of 400 years begins a fifth century
+file: crates/bisque-core/src/date.rs
+--- old
+(rest / 36_524).min(3)
+--- new
+(rest / 36_524)
+
+### calendar: the last day of a leap year is in the next one
+file: crates/bisque-core/src/date.rs
+--- old
+(rest / 365).min(3)
+--- new
+(rest / 365)
+
+### calendar: a week of the year is counted from its Monday
+file: crates/bisque-core/src/date.rs
+--- old
+self.plus_days(3 - self.weekday() as i32)
+--- new
+self.plus_days(-(self.weekday() as i32))
+
+### calendar: a month later overflows
+file: crates/bisque-core/src/date.rs
+--- old
+self.month_index().saturating_add(months)
+--- new
+self.month_index() + months
+
+### calendar: before the first date it ends at the last
+file: crates/bisque-core/src/date.rs
+--- old
+if days < 0 { Self::MIN } else { Self::MAX }
+--- new
+Self::MAX
+
+### calendar: the day isn't cut to the length of the month
+file: crates/bisque-core/src/date.rs
+--- old
+day.clamp(1, month_length(year, month))
+--- new
+day
+
+### calendar: a tag's own first day of the week is ignored
+file: crates/bisque-core/src/locale.rs
+--- old
+p.eq_ignore_ascii_case("fw")
+--- new
+p.eq_ignore_ascii_case("fx")
+
+### calendar: a region doesn't decide the week
+file: crates/bisque-core/src/locale.rs
+--- old
+region.as_ref().map_or(likely, Sub::as_str)
+--- new
+likely
+
+### calendar: the day of the month is forgotten
+file: crates/bisque-core/src/calendar.rs
+--- old
+u32::try_from(index).map_or(Date::MIN, |i| Date::in_month(i, self.day))
+--- new
+u32::try_from(index).map_or(Date::MIN, |i| Date::in_month(i, self.current.day()))
+
+### calendar: an arrow keeps the remembered day
+file: crates/bisque-core/src/calendar.rs
+--- old
+self.day = self.current.day();
+--- new
+
+
+### calendar: keys go past the maximum
+file: crates/bisque-core/src/calendar.rs
+--- old
+date.min(self.max).max(self.min)
+--- new
+date.max(self.min)
+
+### calendar: a minimum after the maximum loses
+file: crates/bisque-core/src/calendar.rs
+--- old
+date.min(self.max).max(self.min)
+--- new
+date.max(self.min).min(self.max)
+
+### calendar: read-only can be chosen from
+file: crates/bisque-core/src/calendar.rs
+--- old
+!self.read_only && self.in_range(date)
+--- new
+self.in_range(date)
+
+### calendar: an unavailable day is chosen
+file: crates/bisque-core/src/calendar.rs
+--- old
+ && !self.unavailable.is_some_and(|f| f(date))
+--- new
+
+
+### calendar: going back shows the month at the start
+file: crates/bisque-core/src/calendar.rs
+--- old
+self.first = at - props.more();
+--- new
+self.first = at;
+
+### calendar: the first months are not around the date
+file: crates/bisque-core/src/calendar.rs
+--- old
+current.month_index() - props.more() / 2
+--- new
+current.month_index()
+
+### calendar: months without a day to choose are shown
+file: crates/bisque-core/src/calendar.rs
+--- old
+self.first = self.first.min(max - props.more()).max(min).min(last);
+--- new
+self.first = self.first.min(last).max(12);
+
+### calendar: the current day stays when the page turns
+file: crates/bisque-core/src/calendar.rs
+--- old
+        if self.first != was {
+            self.move_months(props, months);
+        }
+--- new
+
+
+### calendar: the back button works at the minimum
+file: crates/bisque-core/src/calendar.rs
+--- old
+month_at(self.first) > props.min
+--- new
+month_at(self.first) > Date::MIN
+
+### calendar: the date chosen is gone back to
+file: crates/bisque-core/src/calendar.rs
+--- old
+value != self.value && value != self.chosen
+--- new
+value != self.value
+
+### calendar: a value from the app is not gone to
+file: crates/bisque-core/src/calendar.rs
+--- old
+Some(date) => self.go(props, date),
+--- new
+Some(_) => self.show_current(props),
+
+### calendar: the focus goes on the click
+file: crates/bisque-ui/src/calendar.rs
+--- old
+let keep_focus = over && (down || had_focus);
+--- new
+let keep_focus = over && down;
+
+### calendar: right-to-left arrows aren't mirrored
+file: crates/bisque-ui/src/calendar.rs
+--- old
+[CKey::NextDay, CKey::PrevDay][usize::from(rtl)]
+--- new
+CKey::NextDay
+
+### calendar: right-to-left columns aren't mirrored
+file: crates/bisque-ui/src/calendar.rs
+--- old
+if rtl { columns - 1 - column } else { column }
+--- new
+column
+
+### calendar: Alt and an arrow move
+file: crates/bisque-ui/src/calendar.rs
+--- old
+if m.alt || (ctrl
+--- new
+if (ctrl
+
+### calendar: Ctrl and Page Down are taken from the app
+file: crates/bisque-ui/src/calendar.rs
+--- old
+if m.alt || (ctrl && !matches!(key, Key::Home | Key::End)) {
+--- new
+if m.alt {
+
+### calendar: a held Space chooses again and again
+file: crates/bisque-ui/src/calendar.rs
+--- old
+Key::Enter | Key::Space if *repeat => return false,
+--- new
+
+
+### calendar: a used key goes on to the app
+file: crates/bisque-ui/src/calendar.rs
+--- old
+ctx.input_mut(|i| i.events = events);
+--- new
+
+
+### calendar: a finger that scrolls chooses
+file: crates/bisque-ui/src/calendar.rs
+--- old
+.filter(|p| !(p.1 == PointerType::Touch && mem.dragged))
+--- new
+
+
+### calendar: a month a button shows is not said
+file: crates/bisque-ui/src/calendar.rs
+--- old
+if mem.machine.month(0) != first && !to_grid && !focused {
+--- new
+if false {
+
+### calendar: a month is said twice with keys
+file: crates/bisque-ui/src/calendar.rs
+--- old
+if mem.machine.month(0) != first && !to_grid && !focused {
+--- new
+if mem.machine.month(0) != drawn.month(0) || focused {
+
+### calendar: a popup opens where it was left
+file: crates/bisque-ui/src/calendar.rs
+--- old
+.filter(|_| crate::host::widget_exists(&ctx, focus_id))
+--- new
+
+
+### calendar: the number of a day is read too
+file: crates/bisque-ui/src/calendar.rs
+--- old
+crate::a11y(&env.ctx, id, |n| n.set_hidden());
+--- new
+
+
+### calendar: days of other months are read
+file: crates/bisque-ui/src/calendar.rs
+--- old
+            if !own {
+                n.set_hidden();
+                return;
+            }
+--- new
+
+
+### calendar: today isn't marked
+file: crates/bisque-ui/src/calendar.rs
+--- old
+n.set_aria_current(accesskit::AriaCurrent::Date);
+--- new
+
+
+### calendar: a day that can't be chosen offers a click
+file: crates/bisque-ui/src/calendar.rs
+--- old
+if can_choose {
+                n.add_action
+--- new
+if !disabled {
+                n.add_action
+
+### calendar: a month is as high as its weeks
+file: crates/bisque-ui/src/calendar.rs
+--- old
+env.heading + MAX_WEEKS as f32 * env.day.y
+--- new
+env.heading + weeks as f32 * env.day.y
+
+### calendar: a week has the number of its first day
+file: crates/bisque-ui/src/calendar.rs
+--- old
+(row - 1) * 7 + Weekday::Thursday.days_after(env.props.first_day)
+--- new
+(row - 1) * 7
+
+### calendar: one click counts of two
+file: crates/bisque-ui/src/calendar.rs
+--- old
+self.pass.turn += out.presses as i32;
+--- new
+self.pass.turn += i32::from(out.presses > 0);
+
+### calendar: the ring is shown for the pointer
+file: crates/bisque-ui/src/calendar.rs
+--- old
+pass.focused && crate::modality::focus_visible(ctx)
+--- new
+pass.focused
+
+### calendar: the current day isn't scrolled into view
+file: crates/bisque-ui/src/calendar.rs
+--- old
+crate::reveal_item(ui, env.focus_id, id, rect);
+--- new
+
+
+### calendar: an unavailable day looks hovered
+file: crates/bisque-ui/src/calendar.rs
+--- old
+hovered: !disabled && !unavailable &&
+--- new
+hovered: !disabled &&
+
+### calendar: the same date again closes no popup
+file: crates/bisque-ui/src/calendar.rs
+--- old
+CalendarOutput { response, changed, chosen, current,
+--- new
+CalendarOutput { response, changed, chosen: chosen.filter(|_| changed.is_some()), current,
+
 ## group: number-cases
 ## about: NumberField: scripts, separators, percents, any number, what is typed, fingers on the buttons (docs/changes/0051)
 ## tests: -p bisque-core -p bisque-ui --lib --test number_cases --test numberfield --test battle_range
