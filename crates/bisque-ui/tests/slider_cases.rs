@@ -408,3 +408,18 @@ fn radix_a_gap_of_fractional_steps_stops_exactly() {
         assert_eq!(u.state().committed.len(), 1);
     }
 }
+
+#[test]
+fn base_ui_a_release_that_never_came_ends_the_drag_with_the_window() {
+    let mut u = user(&[50.0]);
+    let from = center(&u, 0);
+    u.press_at(from, PointerButton::Primary);
+    u.hover_at(from + vec2(20.0, 0.0));
+    let value = u.state().values.clone();
+    assert!(value[0] > 50.0);
+    u.one_frame([egui::Event::WindowFocused(false)]);
+    assert_eq!(u.state().committed, std::slice::from_ref(&value), "it counts");
+    u.one_frame([egui::Event::WindowFocused(true)]);
+    u.hover_at(from - vec2(40.0, 0.0));
+    assert_eq!((u.state().values.as_slice(), u.state().dragging[0]), (value.as_slice(), false));
+}

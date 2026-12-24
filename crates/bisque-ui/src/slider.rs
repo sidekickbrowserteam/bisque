@@ -243,7 +243,7 @@ impl<'a> Slider<'a> {
                         }
                     }
                 } else if let Some(mut d) = drag {
-                    let (down, pos) = ctx.input(|i| (i.pointer.primary_down(), i.pointer.interact_pos()));
+                    let (down, pos) = (crate::press::primary_held(&ctx), ctx.input(|i| i.pointer.interact_pos()));
                     if let (true, Some(pos)) = (down, pos) {
                         let target = |d: &Drag| value_at((fraction_at(pos) - d.offset).clamp(0.0, 1.0));
                         if let Some(at) = d.pressed {

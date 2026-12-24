@@ -25,6 +25,12 @@ pub fn is_over(response: &Response) -> bool {
     response.enabled() && response.ctx.rect_contains_pointer(response.layer_id, response.interact_rect)
 }
 
+/// Is the primary button held, for a drag? Not once the window loses the focus: the release may
+/// happen in another window and never reach us.
+pub(crate) fn primary_held(ctx: &egui::Context) -> bool {
+    ctx.input(|i| i.pointer.primary_down() && !i.events.iter().any(|e| matches!(e, Event::WindowFocused(false))))
+}
+
 /// Is the pointer on something inside `response` that takes clicks or drags itself (a close mark in a
 /// tab, a slider in a cell)? A
 /// press there is not a press on what is around it (React Aria `usePress` stops it there).

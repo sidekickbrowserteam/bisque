@@ -1774,3 +1774,17 @@ Ledger: `spec/ported/meter.tsv` (116 reference tests, none open). Tests: `tests/
 | MP3 | A percentage as each locale writes it, and read back | Base UI, React Aria | core `percentages_are_written_as_the_locale_does_and_read_back`, number field `base_ui_a_percentage_is_written_and_typed_as_in_the_locale` |
 
 Planted bugs: groups `percent` (5), `meter-cases` (3).
+
+## Coverage plan step 2: ScrollArea (0064)
+
+Ledger: `spec/ported/scroll-area.tsv` (304 reference tests, none open; 167 of them are about finding the browser's scrolling elements). Tests: `tests/scroll_cases.rs`, beside `scroll_area.rs` and `reveal.rs`.
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| SC1 | The direction changes; right-to-left content grows, shrinks, fits: it stays as far from its start | Base UI | `base_ui_the_direction_changes_and_the_start_stays_the_start`, `base_ui_right_to_left_content_grows_away_from_its_start` |
+| SC2 | Track and wheel at the bar below, both directions | Base UI | `base_ui_the_track_below_right_to_left`, `base_ui_the_wheel_over_the_bar_below_scrolls_sideways` |
+| SC3 | A thumb as long as its track | Base UI | `base_ui_a_thumb_as_long_as_its_track_jumps_nowhere` |
+| SC4 | The content changes while the thumb is held; a release that never came | Base UI | `base_ui_the_content_may_change_while_the_thumb_is_held`, `base_ui_a_release_that_never_came_ends_with_the_window`, slider `base_ui_a_release_that_never_came_ends_the_drag_with_the_window` |
+| SC5 | Zooming with the wheel; the pointer already there | Base UI | `base_ui_zooming_with_the_wheel_scrolls_nothing`, `base_ui_the_pointer_is_already_there_when_it_appears` |
+
+Planted bugs: group `scroll-cases` (7).

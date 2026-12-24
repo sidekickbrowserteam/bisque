@@ -8561,3 +8561,58 @@ file: crates/bisque-ui/src/meter.rs
 Separators::of(crate::locale(&ctx).tag())
 --- new
 Separators::of("en")
+
+## group: scroll-cases
+## about: ScrollArea: the reference tests; drags end with the window (0064)
+## tests: -p bisque-ui --test scroll_cases --test slider_cases
+
+### scroll area: right-to-left content that grows moves away
+file: crates/bisque-ui/src/scroll_area.rs
+--- old
+&& axes[0].max_offset() != max_before {
+--- new
+&& false {
+
+### scroll area: right-to-left it goes to the start whenever it grows
+file: crates/bisque-ui/src/scroll_area.rs
+--- old
+axes[0].clamp(axes[0].max_offset() - from_start)
+--- new
+axes[0].clamp(axes[0].max_offset() - from_start * 0.0)
+
+### scroll area: another direction shows the end
+file: crates/bisque-ui/src/scroll_area.rs
+--- old
+if mem.rtl != rtl && mem.viewport.is_some() {
+--- new
+if false {
+
+### scroll area: the direction is not remembered
+file: crates/bisque-ui/src/scroll_area.rs
+--- old
+        mem.rtl = rtl;
+
+--- new
+        mem.rtl = false;
+
+
+### scroll area: a lost release drags on when the window is back
+file: crates/bisque-ui/src/scroll_area.rs
+--- old
+(down && pressed && bar.is_pointer_button_down_on())
+--- new
+(down && bar.is_pointer_button_down_on())
+
+### drag: a slider or a bar follows after the window lost the focus
+file: crates/bisque-ui/src/press.rs
+--- old
+i.pointer.primary_down() && !i.events.iter().any(|e| matches!(e, Event::WindowFocused(false)))
+--- new
+i.pointer.primary_down()
+
+### slider: a drag goes on after the window lost the focus
+file: crates/bisque-ui/src/slider.rs
+--- old
+(crate::press::primary_held(&ctx), ctx.input(|i| i.pointer.interact_pos()))
+--- new
+ctx.input(|i| (i.pointer.primary_down(), i.pointer.interact_pos()))

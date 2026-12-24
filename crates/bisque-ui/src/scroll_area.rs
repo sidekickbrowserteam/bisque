@@ -80,6 +80,9 @@ struct Memory {
     keep_focus: Option<Id>,
     /// Right-to-left: it was put at its start, on the right.
     placed: bool,
+    rtl: bool,
+    /// Go here: the content or the direction changed, and it stays as far from its start.
+    keep: Option<f32>,
 }
 
 impl Memory {
@@ -260,6 +263,12 @@ impl ScrollArea {
             to[0] = to[0].or(Some(axes[0].max_offset()));
         }
         mem.placed |= scrolls[0];
+        if mem.rtl != rtl && mem.viewport.is_some() {
+            // The other side is the start now.
+            mem.keep = Some(axes[0].max_offset() - mem.offset.x);
+        }
+        mem.rtl = rtl;
+        to[0] = to[0].or(mem.keep.take().filter(|_| scrolls[0]));
         crate::hold_scroll(&ctx, &mut mem.hold, to != [None; 2]);
         let wheel = ctx.input(|i| i.smooth_scroll_delta()) != Vec2::ZERO;
 
@@ -327,8 +336,15 @@ impl ScrollArea {
         let before = mem;
         mem = Memory { offset: out.state.clamped_offset(), content: out.content_size, viewport: Some(out.inner_rect), ..before };
         let viewport = out.inner_rect;
+        let max_before = axes[0].max_offset();
         let axes = [0, 1].map(|d| mem.axis(d, self.min_thumb));
         let scrolls = [0, 1].map(|d| self.axes[d] && axes[d].overflows());
+        if rtl && before.placed && before.viewport.is_some() && self.scroll_to[0].is_none() && axes[0].max_offset() != max_before {
+            // It grew or shrank: at the left, away from where its lines start (as in a browser).
+            let from_start = max_before - to[0].unwrap_or(before.offset.x);
+            mem.keep = Some(axes[0].clamp(axes[0].max_offset() - from_start));
+            ctx.request_discard("a right-to-left scroll area keeps its distance from the right");
+        }
         let mut total = viewport;
         total.max.y += below;
         if rtl {
@@ -470,7 +486,8 @@ impl ScrollArea {
             ctx.memory_mut(|m| m.request_focus(keep));
             ctx.request_repaint();
         }
-        let (down, pointer) = ctx.input(|i| (i.pointer.primary_down(), i.pointer.interact_pos()));
+        let (pressed, pointer) = ctx.input(|i| (i.pointer.primary_pressed(), i.pointer.interact_pos()));
+        let down = crate::press::primary_held(ctx);
         for d in 0..2 {
             let Some((track, bar)) = mem.tracks[d].zip(ctx.read_response(bar_ids[d])) else {
                 continue;
@@ -481,7 +498,7 @@ impl ScrollArea {
             match mem.held {
                 Some((axis, hold)) if axis == d && down => to[d] = Some(axes[d].drag(at, hold, mem.offset[d])),
                 // Pressed, or pressed and let go within one slow frame.
-                None if (down && bar.is_pointer_button_down_on()) || bar.clicked() => {
+                None if (down && pressed && bar.is_pointer_button_down_on()) || bar.clicked() => {
                     if let Some((hold, offset)) = axes[d].press(at, mem.offset[d]) {
                         mem.held = Some((d, hold));
                         to[d] = (offset != mem.offset[d]).then_some(offset);
