@@ -8634,3 +8634,56 @@ file: crates/bisque-ui/src/listbox.rs
 Key::Escape if !popup && escape =>
 --- new
 Key::Escape if popup && escape =>
+
+## group: tree-cases
+## about: Tree: controls in nodes, the reference tests (0066)
+## tests: -p bisque-ui --test tree_cases
+
+### tree: every node's controls are Tab stops
+file: crates/bisque-ui/src/tree.rs
+--- old
+is_active && env.near);
+--- new
+true);
+
+### tree: Tab doesn't reach the current node's controls
+file: crates/bisque-ui/src/tree.rs
+--- old
+let near = focused || mem.focused || mem.inside.is_some();
+--- new
+let near = focused || mem.inside.is_some();
+
+### tree: a press on a disabled button in a node is a press on the node
+file: crates/bisque-ui/src/tree.rs
+--- old
+disabled || (env.on_control && !at_click)
+--- new
+disabled
+
+### tree: back from a control at the selected node
+file: crates/bisque-ui/src/tree.rs
+--- old
+if !mem.inside.as_ref().is_some_and(|k| mem.tree.activate(&props, k)) {
+--- new
+if true {
+
+### tree: a control that goes takes the focus with it
+file: crates/bisque-ui/src/tree.rs
+--- old
+to_tree |= mem.inside.is_some() && focus
+--- new
+to_tree |= false && focus
+
+### tree: Enter in a field leaves the focus nowhere
+file: crates/bisque-ui/src/tree.rs
+--- old
+let enter = mem.inside.is_none() && 
+--- new
+let enter = false && 
+
+### tree: Escape clears what was to be kept
+file: crates/bisque-ui/src/tree.rs
+--- old
+Key::Escape if escape =>
+--- new
+Key::Escape =>

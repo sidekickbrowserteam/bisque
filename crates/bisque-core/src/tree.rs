@@ -59,6 +59,12 @@ impl<K> TreeNode<K> {
         self
     }
 
+    /// More about it than its label, for screen readers: a second line, a count.
+    pub fn description(mut self, text: impl Into<String>) -> Self {
+        self.item = self.item.description(text);
+        self
+    }
+
     /// It can't be current, selected, opened or closed. Its children aren't affected.
     pub fn disabled(mut self, disabled: bool) -> Self {
         self.item.disabled = disabled;

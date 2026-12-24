@@ -1803,3 +1803,18 @@ Ledger: `spec/ported/listbox.tsv` (210 reference tests, none open). Tests: `test
 | LC6 | What is typed elsewhere counts first; choosing and acting | ours, React Aria | `what_is_typed_elsewhere_counts_before_a_press_on_an_option`, `react_aria_with_actions_every_way_to_choose_and_to_act` |
 
 Planted bugs: group `listbox-cases` (3).
+
+## Coverage plan step 2: Tree (0066)
+
+Ledger: `spec/ported/tree.tsv` (230 reference tests, none open). Tests: `tests/tree_cases.rs`, beside `tree.rs`.
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| TC1 | Tab goes through the current node's controls only, and back | React Aria | `react_aria_tab_goes_through_the_current_nodes_controls_only`, `react_aria_the_focus_comes_back_to_the_node_not_to_the_selected_one` |
+| TC2 | A press on a control, also a disabled one, isn't the node's | React Aria | `react_aria_a_press_on_a_control_neither_selects_nor_opens` |
+| TC3 | A field in a node: its keys, Enter, Escape | React Aria, ours | `react_aria_keys_in_a_field_in_a_node_are_the_fields`, `escape_in_a_field_in_a_node_closes_no_dialog` |
+| TC4 | The focused control goes | ours | `a_control_that_goes_gives_the_focus_to_the_tree` |
+| TC5 | Escape kept from clearing; an empty tree; a description | React Aria | `react_aria_escape_can_be_kept_from_clearing`, `react_aria_an_empty_tree_is_a_tab_stop_and_takes_nodes_that_arrive`, `react_aria_a_node_is_described_and_what_appears_above_takes_no_focus` |
+| TC6 | The current node is disabled; hovering and pressing | React Spectrum, React Aria | `react_aria_a_current_node_that_is_disabled_hands_over`, `hovering_and_pressing_say_what_the_node_does` |
+
+Planted bugs: group `tree-cases` (7).

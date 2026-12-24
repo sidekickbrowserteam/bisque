@@ -1,0 +1,231 @@
+library	file	group	test	verdict
+APG	treegrid_treegrid-1.js		treegrid role on table element	n/a a grid whose rows have children is not built: `Grid` for cells, `Tree` for children
+APG	treegrid_treegrid-1.js		aria-label on treegrid	n/a a grid whose rows have children is not built: `Grid` for cells, `Tree` for children
+APG	treegrid_treegrid-1.js		row role on tr element	n/a a grid whose rows have children is not built: `Grid` for cells, `Tree` for children
+APG	treegrid_treegrid-1.js		roving tabindex on rows and links	n/a a grid whose rows have children is not built: `Grid` for cells, `Tree` for children
+APG	treegrid_treegrid-1.js		aria-expanded on row elements	n/a a grid whose rows have children is not built: `Grid` for cells, `Tree` for children
+APG	treegrid_treegrid-1.js		aria-level on row elements	n/a a grid whose rows have children is not built: `Grid` for cells, `Tree` for children
+APG	treegrid_treegrid-1.js		aria-setsize on row elements	n/a a grid whose rows have children is not built: `Grid` for cells, `Tree` for children
+APG	treegrid_treegrid-1.js		aria-posinset on row elements	n/a a grid whose rows have children is not built: `Grid` for cells, `Tree` for children
+APG	treegrid_treegrid-1.js		gridcell roles on td elements	n/a a grid whose rows have children is not built: `Grid` for cells, `Tree` for children
+APG	treegrid_treegrid-1.js		Navigating through rows with right arrow	n/a a grid whose rows have children is not built: `Grid` for cells, `Tree` for children
+APG	treegrid_treegrid-1.js		Navigating through gridcells with right arrow	n/a a grid whose rows have children is not built: `Grid` for cells, `Tree` for children
+APG	treegrid_treegrid-1.js		Navigating through rows with left arrow	n/a a grid whose rows have children is not built: `Grid` for cells, `Tree` for children
+APG	treegrid_treegrid-1.js		Navigating through gridcells with left arrow	n/a a grid whose rows have children is not built: `Grid` for cells, `Tree` for children
+APG	treegrid_treegrid-1.js		Navigating through rows with down arrow	n/a a grid whose rows have children is not built: `Grid` for cells, `Tree` for children
+APG	treegrid_treegrid-1.js		Navigating through gridcells with down arrow	n/a a grid whose rows have children is not built: `Grid` for cells, `Tree` for children
+APG	treegrid_treegrid-1.js		Navigating through rows with up arrow	n/a a grid whose rows have children is not built: `Grid` for cells, `Tree` for children
+APG	treegrid_treegrid-1.js		Navigating through gridcells with up arrow	n/a a grid whose rows have children is not built: `Grid` for cells, `Tree` for children
+APG	treegrid_treegrid-1.js		TAB moves focus from active row to widgets in row	n/a a grid whose rows have children is not built: `Grid` for cells, `Tree` for children
+APG	treegrid_treegrid-1.js		SHIFT+TAB moves focus from widgets in row to row	n/a a grid whose rows have children is not built: `Grid` for cells, `Tree` for children
+APG	treegrid_treegrid-1.js		HOME moves focus	n/a a grid whose rows have children is not built: `Grid` for cells, `Tree` for children
+APG	treegrid_treegrid-1.js		END moves focus	n/a a grid whose rows have children is not built: `Grid` for cells, `Tree` for children
+APG	treegrid_treegrid-1.js		CTRL+HOME moves focus	n/a a grid whose rows have children is not built: `Grid` for cells, `Tree` for children
+APG	treegrid_treegrid-1.js		CTRL+END moves focus	n/a a grid whose rows have children is not built: `Grid` for cells, `Tree` for children
+APG	treegrid_treegrid-1.js		ENTER actives interactive items item	n/a a grid whose rows have children is not built: `Grid` for cells, `Tree` for children
+APG	treeview_treeview-1a.js		aria-selected attribute on treeitem initial value	test apg_the_tree_and_its_nodes_say_what_they_are
+APG	treeview_treeview-1a.js		aria-selected attribute on treeitem on down arrow, right arrow and enter	test react_aria_enter_and_space_select_and_open_nothing
+APG	treeview_treeview-1a.js		role="tree" on ul element	test apg_the_tree_and_its_nodes_say_what_they_are
+APG	treeview_treeview-1a.js		aria-labelledby on role="tree" element	test apg_the_tree_and_its_nodes_say_what_they_are
+APG	treeview_treeview-1a.js		role="treeitem" on "ul" element	test apg_the_tree_and_its_nodes_say_what_they_are
+APG	treeview_treeview-1a.js		treeitem tabindex set by roving tabindex	test apg_one_tab_stop_that_enters_on_the_selection_or_the_first_node
+APG	treeview_treeview-1a.js		aria-expanded attribute on treeitem matches dom	test apg_the_tree_and_its_nodes_say_what_they_are
+APG	treeview_treeview-1a.js		role="group" on "ul" elements	test apg_children_are_grouped_inside_their_parent
+APG	treeview_treeview-1a.js		Key enter selects file	test react_aria_enter_and_space_select_and_open_nothing
+APG	treeview_treeview-1a.js		Key space selects file	test react_aria_enter_and_space_select_and_open_nothing
+APG	treeview_treeview-1a.js		key down arrow moves focus	test react_aria_arrows_home_and_end_go_through_what_shows
+APG	treeview_treeview-1a.js		key up arrow moves focus	test react_aria_arrows_home_and_end_go_through_what_shows
+APG	treeview_treeview-1a.js		key right arrow opens folders and moves focus	test apg_right_opens_then_enters_and_left_leaves_then_closes
+APG	treeview_treeview-1a.js		key left arrow closes folders and moves focus	test apg_right_opens_then_enters_and_left_leaves_then_closes
+APG	treeview_treeview-1a.js		key home moves focus	test react_aria_arrows_home_and_end_go_through_what_shows
+APG	treeview_treeview-1a.js		key end moves focus	test react_aria_arrows_home_and_end_go_through_what_shows
+APG	treeview_treeview-1a.js		characters move focus	test react_aria_typeahead_finds_only_what_shows
+APG	treeview_treeview-1a.js		asterisk key opens folders	test apg_asterisk_opens_every_sibling
+APG	treeview_treeview-1b.js		aria-selected attribute on treeitem initial value	test apg_the_tree_and_its_nodes_say_what_they_are
+APG	treeview_treeview-1b.js		aria-selected attribute on treeitem on down arrow, right arrow and enter	test react_aria_enter_and_space_select_and_open_nothing
+APG	treeview_treeview-1b.js		role="tree" on ul element	test apg_the_tree_and_its_nodes_say_what_they_are
+APG	treeview_treeview-1b.js		aria-labelledby on role="tree" element	test apg_the_tree_and_its_nodes_say_what_they_are
+APG	treeview_treeview-1b.js		role="treeitem" on "ul" element	test apg_the_tree_and_its_nodes_say_what_they_are
+APG	treeview_treeview-1b.js		treeitem tabindex set by roving tabindex	test apg_one_tab_stop_that_enters_on_the_selection_or_the_first_node
+APG	treeview_treeview-1b.js		"aria-setsize" attribute on treeitem	test apg_the_tree_and_its_nodes_say_what_they_are
+APG	treeview_treeview-1b.js		"aria-posinset" attribute on treeitem	test apg_the_tree_and_its_nodes_say_what_they_are
+APG	treeview_treeview-1b.js		"aria-level" attribute on treeitem	test apg_the_tree_and_its_nodes_say_what_they_are
+APG	treeview_treeview-1b.js		aria-expanded attribute on treeitem matches dom	test apg_the_tree_and_its_nodes_say_what_they_are
+APG	treeview_treeview-1b.js		role="group" on "ul" elements	test apg_children_are_grouped_inside_their_parent
+APG	treeview_treeview-1b.js		Key enter selects file	test react_aria_enter_and_space_select_and_open_nothing
+APG	treeview_treeview-1b.js		Key space selects file	test react_aria_enter_and_space_select_and_open_nothing
+APG	treeview_treeview-1b.js		key down arrow moves focus	test react_aria_arrows_home_and_end_go_through_what_shows
+APG	treeview_treeview-1b.js		key up arrow moves focus	test react_aria_arrows_home_and_end_go_through_what_shows
+APG	treeview_treeview-1b.js		key right arrow opens folders and moves focus	test apg_right_opens_then_enters_and_left_leaves_then_closes
+APG	treeview_treeview-1b.js		key left arrow closes folders and moves focus	test apg_right_opens_then_enters_and_left_leaves_then_closes
+APG	treeview_treeview-1b.js		key home moves focus	test react_aria_arrows_home_and_end_go_through_what_shows
+APG	treeview_treeview-1b.js		key end moves focus	test react_aria_arrows_home_and_end_go_through_what_shows
+APG	treeview_treeview-1b.js		characters move focus	test react_aria_typeahead_finds_only_what_shows
+APG	treeview_treeview-1b.js		asterisk key opens folders	test apg_asterisk_opens_every_sibling
+APG	treeview_treeview-navigation.js		role="banner" on header element	n/a page landmarks are the app's
+APG	treeview_treeview-navigation.js		nav element identifies navigation landmark	n/a page landmarks are the app's
+APG	treeview_treeview-navigation.js		aria-label on nav element	n/a page landmarks are the app's
+APG	treeview_treeview-navigation.js		section element identifies region landmark	n/a page landmarks are the app's
+APG	treeview_treeview-navigation.js		aria-labelledby on section element	n/a page landmarks are the app's
+APG	treeview_treeview-navigation.js		role="contentinfo" on footer element	n/a page landmarks are the app's
+APG	treeview_treeview-navigation.js		role="tree" on ul element	test apg_the_tree_and_its_nodes_say_what_they_are
+APG	treeview_treeview-navigation.js		aria-label on role="tree" element	test apg_the_tree_and_its_nodes_say_what_they_are
+APG	treeview_treeview-navigation.js		role="treeitem" on "a" element	test apg_the_tree_and_its_nodes_say_what_they_are
+APG	treeview_treeview-navigation.js		treeitem tabindex set by roving tabindex	test apg_one_tab_stop_that_enters_on_the_selection_or_the_first_node
+APG	treeview_treeview-navigation.js		treeitem aria-current="page" on item with tabindex="0"	n/a the current page is the selected node
+APG	treeview_treeview-navigation.js		treeitem aria-current="page" is visible after focus leaves treeview widget	n/a the current page is the selected node
+APG	treeview_treeview-navigation.js		aria-expanded attribute on treeitem matches dom	test apg_the_tree_and_its_nodes_say_what_they_are
+APG	treeview_treeview-navigation.js		aria-owns on expandable treeitems	test apg_children_are_grouped_inside_their_parent
+APG	treeview_treeview-navigation.js		role="group" on "ul" elements	test apg_children_are_grouped_inside_their_parent
+APG	treeview_treeview-navigation.js		role="none" on "li" element	n/a HTML list elements
+APG	treeview_treeview-navigation.js		Key enter changes title	test apg_without_selection_enter_and_a_click_open_a_parent_and_run_an_end_node
+APG	treeview_treeview-navigation.js		Key space opens treeitem	test apg_without_selection_enter_and_a_click_open_a_parent_and_run_an_end_node
+APG	treeview_treeview-navigation.js		key down arrow moves focus	test react_aria_arrows_home_and_end_go_through_what_shows
+APG	treeview_treeview-navigation.js		key up arrow moves focus	test react_aria_arrows_home_and_end_go_through_what_shows
+APG	treeview_treeview-navigation.js		key right arrow opens treeitems and moves focus	test apg_right_opens_then_enters_and_left_leaves_then_closes
+APG	treeview_treeview-navigation.js		key left arrow closes treeitems and moves focus	test apg_right_opens_then_enters_and_left_leaves_then_closes
+APG	treeview_treeview-navigation.js		key home moves focus	test react_aria_arrows_home_and_end_go_through_what_shows
+APG	treeview_treeview-navigation.js		key end moves focus	test react_aria_arrows_home_and_end_go_through_what_shows
+APG	treeview_treeview-navigation.js		characters move focus	test react_aria_typeahead_finds_only_what_shows
+APG	treeview_treeview-navigation.js		asterisk key opens expandable treeitems	test apg_asterisk_opens_every_sibling
+React Aria	Tree.test.tsx	Tree	should render a Tree with default classes	n/a DOM or React: slots, refs, classes, attributes, elements, server rendering
+React Aria	Tree.test.tsx	Tree > descriptions	includes the description in the row name	test react_aria_a_node_is_described_and_what_appears_above_takes_no_focus
+React Aria	Tree.test.tsx	Tree > descriptions	includes the description with an explicit item aria-label	test react_aria_a_node_is_described_and_what_appears_above_takes_no_focus
+React Aria	Tree.test.tsx	Tree > descriptions	keeps the row name when there is no description	test react_aria_a_node_is_described_and_what_appears_above_takes_no_focus
+React Aria	Tree.test.tsx	Tree	should render a Tree with custom classes	n/a DOM or React: slots, refs, classes, attributes, elements, server rendering
+React Aria	Tree.test.tsx	Tree	should support DOM props	n/a DOM or React: slots, refs, classes, attributes, elements, server rendering
+React Aria	Tree.test.tsx	Tree	should support custom render function	n/a DOM or React: slots, refs, classes, attributes, elements, server rendering
+React Aria	Tree.test.tsx	Tree	should support style	n/a DOM or React: slots, refs, classes, attributes, elements, server rendering
+React Aria	Tree.test.tsx	Tree	should have the base set of data attributes	test apg_the_tree_and_its_nodes_say_what_they_are
+React Aria	Tree.test.tsx	Tree	should have the expected attributes on the rows	test apg_the_tree_and_its_nodes_say_what_they_are
+React Aria	Tree.test.tsx	Tree	should include the row as part of the expand/collapse button accessible label	differs the toggle is hidden: the node itself says it is open and takes the request to change it (APG)
+React Aria	Tree.test.tsx	Tree	should not label an expandable row as having an action if it supports selection	test apg_the_tree_and_its_nodes_say_what_they_are
+React Aria	Tree.test.tsx	Tree	should support dynamic trees	test react_aria_children_loaded_when_a_node_opens
+React Aria	Tree.test.tsx	Tree	should support items with falsy keys	test react_aria_children_loaded_when_a_node_opens
+React Aria	Tree.test.tsx	Tree	(name built at run time)	n/a DOM or React: slots, refs, classes, attributes, elements, server rendering
+React Aria	Tree.test.tsx	Tree	should allow unslotted checkboxes in item content	n/a the app draws the check marks
+React Aria	Tree.test.tsx	Tree	should not render checkboxes for selection with selectionBehavior=replace 	n/a the app draws the check marks
+React Aria	Tree.test.tsx	Tree	should support virtualizer	test a_long_tree_shows_only_its_rows_with_their_parents_and_follows_the_keyboard
+React Aria	Tree.test.tsx	Tree > general interactions	should support hover on rows	test hovering_and_pressing_say_what_the_node_does
+React Aria	Tree.test.tsx	Tree > general interactions	should show hover state on draggable rows even when not selectable/actionable	n/a dragging nodes is not built
+React Aria	Tree.test.tsx	Tree > general interactions	should not update the hover state if the row is not interactive	test hovering_and_pressing_say_what_the_node_does
+React Aria	Tree.test.tsx	Tree > general interactions	should support press on rows	test hovering_and_pressing_say_what_the_node_does
+React Aria	Tree.test.tsx	Tree > general interactions	should not update the press state if the row is not interactive	test hovering_and_pressing_say_what_the_node_does
+React Aria	Tree.test.tsx	Tree > general interactions	should support focus	test a_click_on_the_node_selects_it_and_keeps_focus
+React Aria	Tree.test.tsx	Tree > general interactions	should support actions on rows	test react_aria_with_an_action_enter_acts_and_opens_nothing
+React Aria	Tree.test.tsx	Tree > general interactions	should prevent Esc from clearing selection if escapeKeyBehavior is "none"	test react_aria_escape_can_be_kept_from_clearing
+React Aria	Tree.test.tsx	Tree > general interactions	should support onScroll	n/a the app draws the scroll area
+React Aria	Tree.test.tsx	Tree > general interactions > links > (name built at run time)	should support links with selectionMode="none"	n/a nodes are no links: an action tree tells which was pressed, the app opens it
+React Aria	Tree.test.tsx	Tree > general interactions > links > (name built at run time)	(name built at run time)	n/a nodes are no links: an action tree tells which was pressed, the app opens it
+React Aria	Tree.test.tsx	Tree > general interactions > links > (name built at run time)	(name built at run time)	n/a nodes are no links: an action tree tells which was pressed, the app opens it
+React Aria	Tree.test.tsx	Tree > general interactions > keyboard interactions > (name built at run time)	left and right arrows should navigate between interactive elements in the row	differs Tab goes from a node into its controls, not the arrows: in a tree they open and close
+React Aria	Tree.test.tsx	Tree > general interactions > keyboard interactions > (name built at run time)	should support type ahead	test react_aria_typeahead_finds_only_what_shows
+React Aria	Tree.test.tsx	Tree > general interactions > keyboard interactions > (name built at run time)	should support collapse key to navigate to parent	test apg_right_opens_then_enters_and_left_leaves_then_closes
+React Aria	Tree.test.tsx	Tree > general interactions > keyboard interactions > (name built at run time)	should navigate between visible rows when using Arrow Up/Down	test react_aria_arrows_home_and_end_go_through_what_shows
+React Aria	Tree.test.tsx	Tree > general interactions > keyboard interactions > (name built at run time)	should navigate between visible rows when using Home/End	test react_aria_arrows_home_and_end_go_through_what_shows
+React Aria	Tree.test.tsx	Tree > expanding and collapsing > (name built at run time)	should expand/collapse a row when clicking/using Enter on the row itself and there arent any other primary actions	test apg_without_selection_enter_and_a_click_open_a_parent_and_run_an_end_node
+React Aria	Tree.test.tsx	Tree > expanding and collapsing > (name built at run time)	should not expand when clicking/using Enter on the row if the row is selectable	test react_aria_enter_and_space_select_and_open_nothing
+React Aria	Tree.test.tsx	Tree > expanding and collapsing > (name built at run time)	should not expand when clicking/using Enter on the row if the row has an action	test react_aria_with_an_action_enter_acts_and_opens_nothing
+React Aria	Tree.test.tsx	Tree > expanding and collapsing > (name built at run time)	should not expand when clicking/using Enter on the row if the row has a link	n/a nodes are no links: an action tree tells which was pressed, the app opens it
+React Aria	Tree.test.tsx	Tree > expanding and collapsing > (name built at run time)	should expand a row with hasChildItems even if it has no child rows	test react_aria_children_loaded_when_a_node_opens
+React Aria	Tree.test.tsx	Tree > expanding and collapsing	should render and navigate into children that are added to the collection on expand	test react_aria_children_loaded_when_a_node_opens
+React Aria	Tree.test.tsx	Tree > expanding and collapsing	should apply the proper attributes to the chevron	differs the toggle is hidden: the node itself says it is open and takes the request to change it (APG)
+React Aria	Tree.test.tsx	Tree > empty state	should tab through interactive empty state (shift=%s)	test react_aria_an_empty_tree_is_a_tab_stop_and_takes_nodes_that_arrive
+React Aria	Tree.test.tsx	Tree > empty state	should navigate to rows that arrive while the empty tree is focused	test react_aria_an_empty_tree_is_a_tab_stop_and_takes_nodes_that_arrive
+React Aria	Tree.test.tsx	Tree > empty state	should allow the user to tab to the empty tree	test react_aria_an_empty_tree_is_a_tab_stop_and_takes_nodes_that_arrive
+React Aria	Tree.test.tsx	Tree > load more	should render the load more element with the expected attributes	n/a the app draws the nodes: it adds what is in view
+React Aria	Tree.test.tsx	Tree > load more	should not focus the load more row when using ArrowDown/ArrowUp	n/a the app draws the nodes: it adds what is in view
+React Aria	Tree.test.tsx	Tree > load more	should not focus the load more row when using End	n/a the app draws the nodes: it adds what is in view
+React Aria	Tree.test.tsx	Tree > load more	should not focus the load more row when using PageDown	n/a the app draws the nodes: it adds what is in view
+React Aria	Tree.test.tsx	Tree > load more	should not render no results state and the loader at the same time	n/a the app draws the nodes: it adds what is in view
+React Aria	Tree.test.tsx	Tree > loading sentinels	should render the loading elements when loading	n/a the app draws the nodes: it adds what is in view
+React Aria	Tree.test.tsx	Tree > loading sentinels	should render the sentinel but not the loading indicator when not loading	n/a the app draws the nodes: it adds what is in view
+React Aria	Tree.test.tsx	Tree > loading sentinels	should only fire loadMore when intersection is detected regardless of loading state	n/a the app draws the nodes: it adds what is in view
+React Aria	Tree.test.tsx	Tree > loading sentinels > virtualized	should always render the sentinel even when virtualized	n/a the app draws the nodes: it adds what is in view
+React Aria	Tree.test.tsx	Tree > loading sentinels > virtualized	should not reserve room for the loader if isLoading is false	n/a the app draws the nodes: it adds what is in view
+React Aria	Tree.test.tsx	Tree > loading sentinels > virtualized	should restore focus to the tree if the loader is keyboard focused when loading finishes	n/a the app draws the nodes: it adds what is in view
+React Aria	Tree.test.tsx	Tree > shouldSelectOnPressUp	should select an item on pressing down when shouldSelectOnPressUp is not provided	differs a press chooses on release, so that it can still be taken back (WCAG 2.5.2)
+React Aria	Tree.test.tsx	Tree > shouldSelectOnPressUp	should select an item on pressing down when shouldSelectOnPressUp is false	differs a press chooses on release, so that it can still be taken back (WCAG 2.5.2)
+React Aria	Tree.test.tsx	Tree > shouldSelectOnPressUp	should select an item on pressing up when shouldSelectOnPressUp is true	test a_click_on_the_node_selects_it_and_keeps_focus
+React Aria	Tree.test.tsx	Tree > drag and drop	should support drag button slot	n/a dragging nodes is not built
+React Aria	Tree.test.tsx	Tree > drag and drop > pointerDragSource	should allow dragging from anywhere on the item by default	n/a dragging nodes is not built
+React Aria	Tree.test.tsx	Tree > drag and drop > pointerDragSource	should only allow pointer dragging from the drag button when set to "handle"	n/a dragging nodes is not built
+React Aria	Tree.test.tsx	Tree > drag and drop > pointerDragSource	should support keyboard dragging via the drag button when set to "handle"	n/a dragging nodes is not built
+React Aria	Tree.test.tsx	Tree > drag and drop	should render drop indicators	n/a dragging nodes is not built
+React Aria	Tree.test.tsx	Tree > drag and drop	should not skip drop positions before/after a disabled item	n/a dragging nodes is not built
+React Aria	Tree.test.tsx	Tree > drag and drop	should support dropping on items	n/a dragging nodes is not built
+React Aria	Tree.test.tsx	Tree > drag and drop	should support dropping on the root	n/a dragging nodes is not built
+React Aria	Tree.test.tsx	Tree > drag and drop	should automatically focus the newly added dropped item	n/a dragging nodes is not built
+React Aria	Tree.test.tsx	Tree > drag and drop	should support disabled drag and drop	n/a dragging nodes is not built
+React Aria	Tree.test.tsx	Tree > drag and drop	should allow selection even when drag and drop is disabled	test a_click_on_the_node_selects_it_and_keeps_focus
+React Aria	Tree.test.tsx	Tree > drag and drop	should filter out selected child keys in getItems if a parent is also selected	n/a dragging nodes is not built
+React Aria	Tree.test.tsx	Tree > drag and drop	should select the parent and all its children when dropped	n/a dragging nodes is not built
+React Aria	Tree.test.tsx	Tree > drag and drop	should focus the parent row when dropped on if it isnt expanded	n/a dragging nodes is not built
+React Aria	Tree.test.tsx	Tree > drag and drop	should focus the dropped row when dropped on a parent that is expanded	n/a dragging nodes is not built
+React Aria	Tree.test.tsx	Tree > drag and drop	should support drag and drop with sections	n/a dragging nodes is not built
+React Aria	Tree.test.tsx	Tree > press events	should support press events on items when using $interactionType	test hovering_and_pressing_say_what_the_node_does
+React Aria	Tree.test.tsx	Tree > item focus events	(name built at run time)	n/a `TreeOutput::active` says which is current
+React Aria	Tree.test.tsx	Tree > item focus events	should not report focus changes when expanding, collapsing, or rerendering a focused item	n/a `TreeOutput::active` says which is current
+React Aria	Tree.test.tsx	Tree > item focus events	should not report descendant focus as item focus	test react_aria_tab_goes_through_the_current_nodes_controls_only
+React Aria	Tree.test.tsx	Tree > sections	should support sections	n/a no named sections in a tree: a parent node
+React Aria	Tree.test.tsx	Tree	should have the expected attributes on the rows in sections	n/a no named sections in a tree: a parent node
+React Aria	Tree.test.tsx	Tree	should support dynamic trees with sections	n/a no named sections in a tree: a parent node
+React Aria	Tree.test.tsx	Tree > tab navigation and textfields	should not navigate rows when arrow keys are pressed while a text input child has focus	test react_aria_keys_in_a_field_in_a_node_are_the_fields
+React Aria	Tree.test.tsx	Tree > tab navigation and textfields	should not trigger typeahead when typing in a text input child	test react_aria_keys_in_a_field_in_a_node_are_the_fields
+React Aria	Tree.test.tsx	Tree > tab navigation and textfields	should not trigger selection when pressing Space in a text input child of a leaf row	test react_aria_keys_in_a_field_in_a_node_are_the_fields
+React Aria	Tree.test.tsx	Tree > tab navigation and textfields	should allow typing space in the text input child of a parent row	test react_aria_keys_in_a_field_in_a_node_are_the_fields
+React Aria	Tree.test.tsx	Tree > focusMode and allowsArrowNavigation	focusMode="child" auto-focuses first child when item receives focus	n/a the focus is on the tree, a control is reached with Tab
+React Aria	Tree.test.tsx	Tree > focusMode and allowsArrowNavigation	allowsArrowNavigation allows arrow key navigation when focused on child	differs Tab goes from a node into its controls, not the arrows: in a tree they open and close
+React Aria	Tree.test.tsx	Tree > focusMode and allowsArrowNavigation > focusMode="child" with default arrow navigation	ArrowDown from child navigates to first child of next item	differs Tab goes from a node into its controls, not the arrows: in a tree they open and close
+React Aria	Tree.test.tsx	Tree > focusMode and allowsArrowNavigation > focusMode="child" with default arrow navigation	ArrowUp from child navigates to first child of previous item	differs Tab goes from a node into its controls, not the arrows: in a tree they open and close
+React Aria	Tree.test.tsx	Tree > focusMode and allowsArrowNavigation > focusMode="row" (default) with tab navigation	Tab into tree focuses row, Tab from row enters child, Shift+Tab returns to row	test react_aria_tab_goes_through_the_current_nodes_controls_only
+React Aria	Tree.test.tsx	Tree > focusMode and allowsArrowNavigation > focusMode="row" (default) with tab navigation	ArrowRight expands collapsed parent item in tab mode	test apg_right_opens_then_enters_and_left_leaves_then_closes
+Spectrum	TreeView.browser.test.tsx		expands and selects a row via $interactionType	test hovering_and_pressing_say_what_the_node_does
+Spectrum	TreeView.test.tsx	TreeView	should not disable interactive items if the row is in disabledKeys and disabledBehavior is selection	differs a disabled node disables what is in it
+Spectrum	TreeView.test.tsx	TreeView	should not disable interactive items if the row isDisabled and disabledBehavior is selection	differs a disabled node disables what is in it
+Spectrum	TreeView.test.tsx	TreeView	should disable interactive items if the row is in disabledKeys and disabledBehavior is all	test a_disabled_parents_toggle_does_nothing
+Spectrum	TreeView.test.tsx	TreeView	should disable interactive items if the row isDisabled and disabledBehavior is all	test a_disabled_parents_toggle_does_nothing
+Spectrum	TreeView.test.tsx	TreeView	if the previously focused item is disabled, the focus should move to the first item when coming back to the collection	test react_aria_a_current_node_that_is_disabled_hands_over
+Spectrum	TreeView.test.tsx	TreeView > pointerDragSource	should make the row draggable and visually hide the drag button by default	n/a dragging nodes is not built
+Spectrum	TreeView.test.tsx	TreeView > pointerDragSource	should restrict mouse dragging to the handle while preserving its layout space	n/a dragging nodes is not built
+Spectrum	TreeView.test.tsx	TreeView > pointerDragSource	should restrict dragging to the handle on touch devices	n/a dragging nodes is not built
+Spectrum	TreeView.ssr.test.tsx	TreeView SSR	should render without errors	n/a DOM or React: slots, refs, classes, attributes, elements, server rendering
+Spectrum	TreeView.test.tsx	Tree	should support DOM props	n/a DOM or React: slots, refs, classes, attributes, elements, server rendering
+Spectrum	TreeView.test.tsx	Tree	should have the base set of aria and data attributes	test apg_the_tree_and_its_nodes_say_what_they_are
+Spectrum	TreeView.test.tsx	Tree	should have the expected attributes on the rows	test apg_the_tree_and_its_nodes_say_what_they_are
+Spectrum	TreeView.test.tsx	Tree	should not label an expandable row as having an action if it supports selection	test apg_the_tree_and_its_nodes_say_what_they_are
+Spectrum	TreeView.test.tsx	Tree	should support dynamic trees	test react_aria_children_loaded_when_a_node_opens
+Spectrum	TreeView.test.tsx	Tree	should render checkboxes for selection	n/a the app draws the check marks
+Spectrum	TreeView.test.tsx	Tree	should not render checkboxes for selection with selectionStyle=highlight	n/a the app draws the check marks
+Spectrum	TreeView.test.tsx	Tree	should prevent Esc from clearing selection if escapeKeyBehavior is "none"	test react_aria_escape_can_be_kept_from_clearing
+Spectrum	TreeView.test.tsx	Tree	should render a chevron for an expandable row marked with hasChildItems	test react_aria_children_loaded_when_a_node_opens
+Spectrum	TreeView.test.tsx	Tree	should apply a user aria-label to the tree row if provided	n/a a name must be given
+Spectrum	TreeView.test.tsx	Tree > general interactions	should support hover on rows	test hovering_and_pressing_say_what_the_node_does
+Spectrum	TreeView.test.tsx	Tree > general interactions	should not update the hover state if the row is not interactive	test hovering_and_pressing_say_what_the_node_does
+Spectrum	TreeView.test.tsx	Tree > general interactions	should support press on rows	test hovering_and_pressing_say_what_the_node_does
+Spectrum	TreeView.test.tsx	Tree > general interactions	should not update the press state if the row is not interactive	test hovering_and_pressing_say_what_the_node_does
+Spectrum	TreeView.test.tsx	Tree > general interactions	should support focus	test a_click_on_the_node_selects_it_and_keeps_focus
+Spectrum	TreeView.test.tsx	Tree > general interactions	should support actions on rows	test react_aria_with_an_action_enter_acts_and_opens_nothing
+Spectrum	TreeView.test.tsx	Tree > general interactions	should support onScroll	n/a the app draws the scroll area
+Spectrum	TreeView.test.tsx	Tree > general interactions > highlight selection > (name built at run time)	should perform selection for highlight mode with single selection	test selection_follows_focus_when_asked
+Spectrum	TreeView.test.tsx	Tree > general interactions > highlight selection > (name built at run time)	should perform toggle selection in highlight mode when using modifier keys	test apg_multiple_selection_over_open_and_closed_nodes
+Spectrum	TreeView.test.tsx	Tree > general interactions > highlight selection > (name built at run time)	should perform replace selection in highlight mode when not using modifier keys	test selection_follows_focus_when_asked
+Spectrum	TreeView.test.tsx	Tree > general interactions > links > (name built at run time)	should support links with selectionMode="none"	n/a nodes are no links: an action tree tells which was pressed, the app opens it
+Spectrum	TreeView.test.tsx	Tree > general interactions > links > (name built at run time)	(name built at run time)	n/a nodes are no links: an action tree tells which was pressed, the app opens it
+Spectrum	TreeView.test.tsx	Tree > general interactions > links > (name built at run time)	(name built at run time)	n/a nodes are no links: an action tree tells which was pressed, the app opens it
+Spectrum	TreeView.test.tsx	Tree > general interactions > keyboard interactions	left and right arrows should navigate between interactive elements in the row	differs Tab goes from a node into its controls, not the arrows: in a tree they open and close
+Spectrum	TreeView.test.tsx	Tree > general interactions > keyboard interactions	should support type ahead	test react_aria_typeahead_finds_only_what_shows
+Spectrum	TreeView.test.tsx	Tree > general interactions > keyboard interactions	should navigate between visible rows when using Arrow Up/Down	test react_aria_arrows_home_and_end_go_through_what_shows
+Spectrum	TreeView.test.tsx	Tree > general interactions > keyboard interactions	should navigate between visible rows when using Home/End	test react_aria_arrows_home_and_end_go_through_what_shows
+Spectrum	TreeView.test.tsx	Tree > expanding and collapsing > (name built at run time)	should expand/collapse a row when clicking/using Enter on the row itself and there arent any other primary actions	test apg_without_selection_enter_and_a_click_open_a_parent_and_run_an_end_node
+Spectrum	TreeView.test.tsx	Tree > expanding and collapsing > (name built at run time)	should not expand/collapse if disabledBehavior is "all" and the row is disabled	test a_disabled_parents_toggle_does_nothing
+Spectrum	TreeView.test.tsx	Tree > expanding and collapsing > (name built at run time)	should expand/collapse if disabledBehavior is "selection" and the row is disabled	differs a disabled node disables what is in it
+Spectrum	TreeView.test.tsx	Tree > expanding and collapsing > (name built at run time)	should not expand when clicking/using Enter on the row if the row is selectable	test react_aria_enter_and_space_select_and_open_nothing
+Spectrum	TreeView.test.tsx	Tree > expanding and collapsing > (name built at run time)	should not expand when clicking/using Enter on the row if the row has an action	test react_aria_with_an_action_enter_acts_and_opens_nothing
+Spectrum	TreeView.test.tsx	Tree > expanding and collapsing > (name built at run time)	should not expand when clicking/using Enter on the row if the row has a link	n/a nodes are no links: an action tree tells which was pressed, the app opens it
+Spectrum	TreeView.test.tsx	Tree > expanding and collapsing	should support controlled expansion	test react_aria_the_toggle_opens_and_closes_without_selecting
+Spectrum	TreeView.test.tsx	Tree > expanding and collapsing	should apply the proper attributes to the chevron	differs the toggle is hidden: the node itself says it is open and takes the request to change it (APG)
+Spectrum	TreeView.test.tsx	Tree > empty state	should allow the user to tab to the empty tree	test react_aria_an_empty_tree_is_a_tab_stop_and_takes_nodes_that_arrive
+Spectrum	TreeView.test.tsx	Tree > android talkback	should add a tab index to the chevron if the row isnt completely disabled	differs the toggle is hidden: the node itself says it is open and takes the request to change it (APG)
+Ariakit	test.ts		popup's own tree snapshot key survives the caller's key	n/a Ariakit's test tool, not a tree
+Ariakit	test.ts		caller's tree snapshot key still refreshes the tree	n/a Ariakit's test tool, not a tree

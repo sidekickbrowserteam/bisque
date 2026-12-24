@@ -200,6 +200,8 @@ One Tab stop: the tree. It enters on the selected node, or the closed one around
 
 - Closing a parent around the current node makes the parent current, also when the app closes it.
 - The toggle opens and closes with the pointer. It is no Tab stop and isn't in the tree: the node says it is expanded.
+- Controls in the current node are the next Tab stops; those in other nodes are none. Shift+Tab from the first of them, Escape, and Enter that ends a field go back to the node.
+- `keep_on_escape(true)` leaves Escape for what is around the tree (also in Listbox).
 
 ### TagGroup ✅
 React Aria; there is no APG pattern. The first Tab stop is the group, on the selected tag or the first; the second is the current tag's remove button. The current tag is the group's `aria-activedescendant`. An empty group is no Tab stop.
