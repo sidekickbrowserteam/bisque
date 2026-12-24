@@ -160,7 +160,14 @@ jobs:
     needs: [split, gate, mutants]
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      actions: read
     steps:
+      # Every job by itself: `needs` says "success" of a matrix with a job no machine was found for.
       - env:
-          FAILED: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
-        run: '[ "$FAILED" = false ]'
+          GH_TOKEN: ${{ github.token }}
+          JOBS: repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}/jobs
+        run: |
+          gh api --paginate "$JOBS?per_page=100" --jq '.jobs[] | select(.name != "all-green") | "\(.conclusion) \(.name)"' | tee jobs.txt
+          grep -q '^success split$' jobs.txt
+          if grep -vE '^(success|skipped) ' jobs.txt; then exit 1; fi
