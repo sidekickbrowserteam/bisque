@@ -1112,3 +1112,5 @@ overlay: longer text wraps in the width of the old one	-p bisque-ui --test overl
 overlay: the frame it is measured in is shown	-p bisque-ui --test overlay_layout
 overlay: it is measured for ever	-p bisque-ui --test overlay_layout
 overlay: the focus is decided again in a second pass	-p bisque-ui --test overlay_layout
+toast: Shift+F6 goes forwards	-p bisque-ui --test toast_cases
+toast: Shift+F6 starts at the first group	-p bisque-ui --test toast_cases

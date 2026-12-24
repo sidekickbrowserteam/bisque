@@ -7,6 +7,7 @@
 //! - **Region:** a `region` landmark named "Notifications" (Base UI), shown while there are
 //!   toasts. **F6** moves focus to it and, from inside, back where it was (React Aria, Base UI);
 //!   with several groups of toasts, through them in the order they are shown, then back.
+//!   **Shift+F6** goes the other way round (React Aria).
 //!   Each toast is a non-modal `dialog` (`alertdialog` for high priority) that can take focus
 //!   (React Aria).
 //! - **Timers** pause while the pointer is over the region, focus is in it, or the window is in
@@ -234,8 +235,12 @@ impl<T> Toasts<T> {
         // F6: into the region, on to the next group of toasts, and back.
         let groups = crate::host::lock(&crate::host::host(ctx)).toasts_prev.clone();
         let in_another = !focus_inside && focused.and_then(|f| crate::host::layer_of(ctx, f)).is_some_and(|l| groups.contains(&l));
-        if !self.queue.is_empty() && !in_another && ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::F6)) {
-            let next = groups.iter().skip_while(|l| **l != layer).nth(1).filter(|_| focus_inside);
+        let backwards = ctx.input(|i| i.modifiers.shift);
+        // Backwards from the page, the last group answers.
+        let mine = focus_inside || !backwards || groups.last().is_none_or(|l| *l == layer);
+        if !self.queue.is_empty() && !in_another && mine && ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::F6)) {
+            let at = groups.iter().position(|l| *l == layer).filter(|_| focus_inside);
+            let next = at.and_then(|i| if backwards { i.checked_sub(1) } else { Some(i + 1) }).and_then(|i| groups.get(i));
             if let Some(next) = next {
                 // It gives the focus back to where it was before the first group.
                 let before = mem.before;

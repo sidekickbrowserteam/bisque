@@ -7791,16 +7791,16 @@ h.composing
 ### toast: F6 never gets to the second group
 file: crates/bisque-ui/src/toast.rs
 --- old
-.nth(1).filter(|_| focus_inside);
+let at = groups.iter().position(|l| *l == layer).filter(|_| focus_inside);
 --- new
-.nth(1).filter(|_| false);
+let at = None::<usize>;
 
 ### toast: the first group takes F6 from the others
 file: crates/bisque-ui/src/toast.rs
 --- old
-if !self.queue.is_empty() && !in_another && ctx
+if !self.queue.is_empty() && !in_another && mine
 --- new
-if !self.queue.is_empty() && ctx
+if !self.queue.is_empty() && mine
 
 ### toast: the last group gives the focus back to the one before it
 file: crates/bisque-ui/src/toast.rs
@@ -7822,6 +7822,19 @@ file: crates/bisque-ui/src/toast.rs
 visit(ctx, before.map(|f| (*next, f)));
 --- new
 
+### toast: Shift+F6 goes forwards
+file: crates/bisque-ui/src/toast.rs
+--- old
+if backwards { i.checked_sub(1) } else { Some(i + 1) }
+--- new
+Some(i + 1)
+
+### toast: Shift+F6 starts at the first group
+file: crates/bisque-ui/src/toast.rs
+--- old
+let mine = focus_inside || !backwards || groups.last().is_none_or(|l| *l == layer);
+--- new
+let mine = true;
 
 ## group: slider-cases
 ## about: Slider's reference tests (0056)
