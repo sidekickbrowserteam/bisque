@@ -38,7 +38,7 @@ use bisque_core::hover::HoverConfig;
 use bisque_core::layer::DismissReason;
 use bisque_core::menu::{self, FocusStrategy, ItemKind};
 use bisque_core::navigation::Wrap;
-use bisque_core::position::Placement;
+use bisque_core::position::{Placement, POPUP_PADDING};
 use bisque_core::press::PressConfig;
 use bisque_core::roving::{Orientation, Roving};
 use bisque_core::{FocusScopeConfig, PointerType, Typeahead};
@@ -296,7 +296,12 @@ fn run_menu<R>(ctx: &Context, id: Id, m: &mut Mem, open: &mut bool, spec: Spec<'
     if let Some(natural) = m.natural {
         let mut config = bisque_core::position::Config::popup(spec.placement, crate::position::boundary(ctx), spec.gap).fit(false, true);
         config.rtl = rtl;
-        let placed = crate::position::place(spec.anchor, natural, &config);
+        let mut placed = crate::position::place(spec.anchor, natural, &config);
+        if crate::position::too_wide(&placed, ctx.content_rect().shrink(POPUP_PADDING)) {
+            // Too wide for either side, too long for above or below: there it can scroll.
+            config.placement.side = Side::Bottom;
+            placed = crate::position::place(spec.anchor, natural, &config);
+        }
         height = placed.available_height.unwrap_or(height);
         overlay = overlay.placed(crate::position::from_core(placed.rect()).min, placed.placement.side);
     }

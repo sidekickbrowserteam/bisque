@@ -932,7 +932,8 @@ where
                 // Virtualized: only the rows in view are laid out and exposed (as React Aria's
                 // virtualizer does); every option still reports its place as "N of M". Scrolling a
                 // row into view is computed from its index, since it may not be laid out.
-                let mut area = ScrollArea::vertical().max_height(content_height).auto_shrink([false, true]);
+                // (egui makes no scroll area lower than 64 points by itself: the rest would be cut off.)
+                let mut area = ScrollArea::vertical().max_height(content_height).min_scrolled_height(content_height).auto_shrink([false, true]);
                 if let Some(at) = scroll_to.as_ref().and_then(|k| visible.iter().position(|&i| &items[i].key == k)) {
                     // The first option of a section brings its heading along.
                     let row = rows.row_of(at);
@@ -948,11 +949,12 @@ where
                     } else {
                         current
                     };
-                    if target != current {
+                    // (egui remembers where the list was when it closed.)
+                    if opening || target != current {
                         area = area.vertical_scroll_offset(target);
                         crate::no_bounce(ui);
                     }
-                } else if edited {
+                } else if edited || opening {
                     // New matches: the best are first.
                     area = area.vertical_scroll_offset(0.0);
                 }

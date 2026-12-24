@@ -1914,3 +1914,18 @@ Tests: `tests/anchor_cases.rs`: popover, menu, submenu, Select, Combobox, toolti
 | AN9 | The app stops showing a popover, also one with another in it: the focus is back without a key | React Aria FocusScope | `popovers_the_app_stops_showing_give_the_focus_back_at_once` |
 
 Planted bugs: group `anchor-cases` (6).
+
+## Coverage plan P14: room for popups (0088)
+
+Tests: `tests/placement.rs`: popover, menu, Select, tooltip and hover card on all 12 places, and submenu, menubar, vertical menubar, context menu, Combobox and Autocomplete on their own, opened with the keyboard. What is expected is worked out from the trigger. In PL1 to PL4 and PL6 it is also where it stays from the first frame it is seen, and then asks for no more frames. The algorithm alone is tested in the core.
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| PL1 | With room it is on the side and edge the app chose, with its gap, left-to-right and right-to-left | Floating UI `computePosition` | `with_room_it_is_on_the_side_and_edge_the_app_chose` |
+| PL2 | Without a choice each kind has the place and gap it is documented with | ours | `with_room_each_kind_has_the_place_it_is_documented_with` |
+| PL3 | In a window of 320 by 256 points, the trigger at each edge and corner: it stays on the side asked for, or takes the next that has room, never over its trigger; along it, it lines up or slides as far as it must | Floating UI `flip`, `shift`, WCAG 1.4.10 | `without_room_there_it_takes_the_next_side_that_has_it` |
+| PL4 | The same from a trigger in a popover, which stays open | Floating UI | `a_popup_in_a_popover_finds_its_place_too` |
+| PL5 | A context menu at the pointer, also at the window's edges | ours | `a_context_menu_opens_at_the_pointer_wherever_that_is` |
+| PL6 | Too long, too wide, or in a window of 200 by 120 points: in the window, beside its trigger if there is room enough, and the keys bring every row into view | WCAG 1.4.10, 2.1.1, 2.4.11 | `with_no_room_on_any_side_all_of_it_can_still_be_reached` |
+
+Planted bugs: group `placement` (8).
