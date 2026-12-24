@@ -309,7 +309,7 @@ impl<T> Toasts<T> {
         let mut requests = Vec::new();
         let toast_ids: Vec<(u64, Id)> = self.queue.visible().iter().map(|t| (t.key, self.toast_id(t.key))).collect();
         let room = (ctx.content_rect().height() - 2.0 * offset.y.abs()).max(1.0);
-        let mut high = mem.high;
+        let mut size = Vec2::new(0.0, mem.high);
         let shown = Area::new(self.id).order(layer.order).anchor(anchor, offset).show(ctx, |ui| {
             let again = crate::overlay::wrap_in_window(ui, self.id, true);
             let mut builder = UiBuilder::new()
@@ -319,7 +319,7 @@ impl<T> Toasts<T> {
                 .accessibility_label(region_label);
             builder.sizing_pass = again.then_some(true);
             // More than the window holds (long ones in a low window): they scroll, the newest in view.
-            crate::overlay::fit(ui, room, &mut high, focus_inside, |ui| {
+            crate::overlay::fit(ui, Vec2::new(f32::INFINITY, room), &mut size, focus_inside, false, |ui| {
                 ui.scope_builder(builder, |ui| {
                     for (toast, (key, tid)) in self.queue.visible().iter().zip(&toast_ids) {
                         let entry = &toast.content;
@@ -358,8 +358,8 @@ impl<T> Toasts<T> {
                 })
             });
         });
-        mem.high = high;
-        crate::overlay::follow_content(ctx, self.id, high);
+        mem.high = size.y;
+        crate::overlay::follow_content(ctx, self.id, size.y);
         mem.rect = Some(shown.response.rect);
         let focused_now = ctx.memory(|m| m.focused());
         for key in requests {

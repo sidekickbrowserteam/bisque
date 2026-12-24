@@ -26,6 +26,7 @@ it. Test IDs are rows in `spec/test-matrix.md`.
 | 2.4.3 Focus Order | Focus moves into overlays, wraps in a modal, returns to the trigger; a popover sits after its trigger in Tab order | ✅ | O1, O2, O3, O13, O17, O29–O33 |
 | 2.4.7 Focus Visible | Restored focus shows the ring after keyboard use, not after the mouse | ✅ | O28 |
 | 2.4.11 Focus Not Obscured (Minimum) | Focus is never left on the page under a modal; a focused control scrolls into view; a popup that stays without its anchor stays in the window; every row of a popup with too little room comes into view | ✅ | O5, O25, O26, SA12, AN6, PL6 |
+| 1.4.10 Reflow | In 320 by 256 points popups are in the window; text in them wraps, and content that is wider scrolls sideways | ✅ but a menu scrolls sideways with the wheel only, and an option wider than its list is cut off | OL1, OL2, PL3, PL6, PL9 |
 | 2.5.8 Target Size (Minimum) | Hit targets of at least 24×24, or spaced so the 24 circles don't intersect | ✅ lint rule (opt-in: `Lint::target_size(24.0)`) · ✅ every target in the gallery · ➖ sizes are the app's (later Gesso's) | LT7–LT11, GA15–GA17 |
 | 3.1.2 Language of Parts | Announcements carry their language | ✅ | L9 |
 | 4.1.2 Name, Role, Value | Dialogs named; alert dialogs described; combobox and listbox semantics | ✅ | O7, O27, C15, lint |

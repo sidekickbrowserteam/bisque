@@ -84,6 +84,7 @@ pub struct Overlay<'a> {
     back_to_trigger: bool,
     tab_into: bool,
     scrolls: bool,
+    dropdown: bool,
     trigger: Option<(Id, Rect)>,
     /// The trigger is scrolled out of view.
     trigger_hidden: bool,
@@ -111,6 +112,7 @@ impl<'a> Overlay<'a> {
             back_to_trigger: false,
             tab_into: false,
             scrolls: false,
+            dropdown: false,
             trigger: None,
             trigger_hidden: false,
             animation: 0.0,
@@ -183,6 +185,12 @@ impl<'a> Overlay<'a> {
     /// It scrolls when it is higher than the room there is.
     pub(crate) fn scrolls(mut self, scrolls: bool) -> Self {
         self.scrolls = scrolls;
+        self
+    }
+
+    /// It is a list that already is no higher than the room above or below its anchor, and stays there.
+    pub(crate) fn dropdown(mut self, dropdown: bool) -> Self {
+        self.dropdown = dropdown;
         self
     }
 
@@ -270,6 +278,7 @@ impl<'a> Overlay<'a> {
             back_to_trigger,
             tab_into,
             scrolls,
+            dropdown,
             trigger,
             trigger_hidden,
             animation,
@@ -486,10 +495,10 @@ impl<'a> Overlay<'a> {
         let screen = ctx.content_rect();
         let room = crate::position::room(ctx);
         // All of it, also what is scrolled out of view.
-        let high_id = id.with("bisque::high");
-        let mut high = if scrolls { ctx.data(|d| d.get_temp::<f32>(high_id)).unwrap_or(size.y) } else { size.y };
+        let whole_id = id.with("bisque::whole");
+        let mut whole = if scrolls { ctx.data(|d| d.get_temp::<Vec2>(whole_id)).unwrap_or(size) } else { size };
         let mut limit = room.y;
-        let size = if scrolls { Vec2::new(size.x, high.min(limit)) } else { size };
+        let size = if scrolls { Vec2::new(size.x.min(room.x), whole.y.min(limit)) } else { size };
         let (pos, side) = match place {
             Place::Centered => (screen.center() - size / 2.0, None),
             Place::At(p) => (p, None),
@@ -498,7 +507,11 @@ impl<'a> Overlay<'a> {
                 let mut config = Config::popup(placement, crate::position::boundary(ctx), gap);
                 // "Start" is the right edge in right-to-left layouts.
                 config.rtl = crate::locale::locale(ctx).is_rtl();
-                let mut p = crate::position::place(anchor, size, &config);
+                let mut p = if dropdown {
+                    crate::position::place_list(anchor, size, crate::position::dropdown(config.clone()), size.y, size.y)
+                } else {
+                    crate::position::place(anchor, size, &config)
+                };
                 let mut pos = crate::position::from_core(p.rect()).min;
                 let inner = screen.shrink(POPUP_PADDING);
                 let outside = |pos: Pos2| pos.y < inner.top() - 0.5 || pos.y + size.y > inner.bottom() + 0.5;
@@ -543,7 +556,7 @@ impl<'a> Overlay<'a> {
         let response = Area::new(id).order(Order::Foreground).fixed_pos(pos).constrain(false).interactable(*open).show(ctx, |ui| {
             // (Menus follow their items by themselves.)
             let again = wrap_in_window(ui, id, scrolls);
-            let scrolled = scrolls && high > limit + 0.5;
+            let scrolled = scrolls && (whole.y > limit + 0.5 || whole.x > room.x + 0.5);
             // (An id of its own: the same with and without a scroll area around it.)
             let mut builder = UiBuilder::new().scope_id(id.with("bisque::overlay::content")).accessibility_role(role);
             builder.sizing_pass = again.then_some(true);
@@ -576,7 +589,7 @@ impl<'a> Overlay<'a> {
                 .inner
             };
             if scrolls {
-                fit(ui, limit, &mut high, *open, add)
+                fit(ui, Vec2::new(room.x, limit), &mut whole, *open, self_focus, add)
             } else {
                 add(ui)
             }
@@ -588,8 +601,8 @@ impl<'a> Overlay<'a> {
             ctx.request_discard("an overlay has another size than it was placed with");
         }
         if scrolls {
-            ctx.data_mut(|d| d.insert_temp(high_id, high));
-            follow_content(ctx, id, high);
+            ctx.data_mut(|d| d.insert_temp(whole_id, whole));
+            follow_content(ctx, id, whole.y);
         }
         crate::rove::resume(ctx);
         {
@@ -696,31 +709,52 @@ pub(crate) fn follow_content(ctx: &egui::Context, id: Id, high: f32) {
     ctx.data_mut(|d| d.insert_temp(id, m));
 }
 
-/// Content that scrolls when it is higher than `limit`, and is left alone otherwise (a scroll area
-/// would cut off its shadow). `high` is its height, from the last frame and for the next. With
-/// `keys`, Page Up and Down scroll it if nothing inside used them.
-pub(crate) fn fit<R>(ui: &mut Ui, limit: f32, high: &mut f32, keys: bool, add: impl FnOnce(&mut Ui) -> R) -> R {
-    let scrolls = *high > limit + 0.5;
-    let inner = if scrolls {
-        let area = egui::ScrollArea::vertical().id_salt("bisque::fit").max_height(limit).min_scrolled_height(limit);
+/// Content that scrolls when it is higher or wider than `limit`, and is left alone otherwise (a scroll
+/// area would cut off its shadow). Text wraps first: only what has a width of its own is wider. `size`
+/// is its size, from the last frame and for the next. With `keys`, Page Up and Down scroll it if
+/// nothing inside used them; `alone`, with nothing in it that takes the focus, Left and Right do too.
+pub(crate) fn fit<R>(ui: &mut Ui, limit: Vec2, size: &mut Vec2, keys: bool, alone: bool, add: impl FnOnce(&mut Ui) -> R) -> R {
+    let too_large = |size: Vec2| [size.x > limit.x + 0.5, size.y > limit.y + 0.5];
+    let scrolls = too_large(*size);
+    let started = ui.scope_id().with("bisque::fit-started");
+    if !scrolls[0] {
+        ui.data_mut(|d| d.remove::<bool>(started));
+    }
+    let inner = if scrolls != [false, false] {
+        let mut area = egui::ScrollArea::new(scrolls).id_salt("bisque::fit").max_height(limit.y).min_scrolled_height(limit.y);
+        if scrolls[0] {
+            area = area.max_width(limit.x).min_scrolled_width(limit.x);
+            if !ui.data_mut(|d| std::mem::replace(d.get_temp_mut_or_default::<bool>(started), true)) && crate::locale::locale(ui.ctx()).is_rtl() {
+                // It starts at the right.
+                area = area.horizontal_scroll_offset(size.x - limit.x);
+            }
+        }
+        // (Bars that take room of their own; those that float take none.)
+        let bar = ui.spacing().scroll.allocated_width();
         let out = area.show(ui, |ui| {
             let inner = add(ui);
             let press = |key| keys && ui.input_mut(|i| i.consume_key(Modifiers::NONE, key));
             let pages = f32::from(i8::from(press(Key::PageUp)) - i8::from(press(Key::PageDown)));
             if pages != 0.0 {
-                ui.scroll_with_delta(Vec2::new(0.0, pages * limit * 0.9));
+                ui.scroll_with_delta(Vec2::new(0.0, pages * limit.y * 0.9));
+            }
+            if alone && scrolls[0] {
+                let steps = f32::from(i8::from(press(Key::ArrowLeft)) - i8::from(press(Key::ArrowRight)));
+                if steps != 0.0 {
+                    ui.scroll_with_delta(Vec2::new(steps * limit.x * 0.25, 0.0));
+                }
             }
             inner
         });
-        *high = out.content_size.y;
+        *size = out.content_size + Vec2::new(if scrolls[1] { bar } else { 0.0 }, if scrolls[0] { bar } else { 0.0 });
         out.inner
     } else {
-        let top = ui.cursor().top();
+        let start = ui.cursor().min;
         let inner = add(ui);
-        *high = ui.min_rect().bottom() - top;
+        *size = Vec2::new(ui.min_rect().width(), ui.min_rect().bottom() - start.y);
         inner
     };
-    if (*high > limit + 0.5) != scrolls {
+    if too_large(*size) != scrolls {
         ui.ctx().request_repaint();
     }
     inner

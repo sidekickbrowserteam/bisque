@@ -32,6 +32,7 @@ use bisque_core::geometry::Side;
 use bisque_core::navigation::Wrap;
 use bisque_core::press::PressConfig;
 use bisque_core::{Change, Collection, Item, PointerType, Section, Selection, SelectionConfig};
+use egui::emath::GuiRounding;
 use egui::text::{CCursor, CCursorRange, CharIndex};
 use egui::{
     accesskit, Area, EventFilter, Frame, Id, Key, KeyboardShortcut, Modifiers, Order, Rect, Response, Role, ScrollArea, Sense, TextEdit, Ui, UiBuilder, Vec2,
@@ -877,11 +878,14 @@ where
             let content_height = (rows.count.max(1) as f32 * option_height).min(look.max_popup_height());
             // Floating UI port, Base UI defaults: below, start-aligned; flips up when there's no
             // room; the list shrinks to the room left (and scrolls).
-            let mut config =
-                bisque_core::position::Config::popup(bisque_core::position::Placement::BOTTOM_START, crate::position::boundary(&ctx), 2.0).fit(false, true);
+            let mut config = bisque_core::position::Config::popup(bisque_core::position::Placement::BOTTOM_START, crate::position::boundary(&ctx), 2.0);
             config.rtl = locale.is_rtl();
-            let placed = crate::position::place(rect, Vec2::new(rect.width(), content_height), &config);
+            // Without room for a row it is over its field, but no more than one row of it.
+            let size = Vec2::new(rect.width().min(crate::position::room(&ctx).x), content_height);
+            let placed = crate::position::place_list(rect, size, crate::position::dropdown(config), option_height, option_height);
             let popup_rect = crate::position::from_core(placed.rect());
+            // On whole pixels, where egui puts the area.
+            let popup_rect = popup_rect.translate(popup_rect.min.round_to_pixels(ctx.pixels_per_point()) - popup_rect.min);
             mem.side = Some(placed.placement.side);
             let content_height = popup_rect.height();
             let pos = popup_rect.min;

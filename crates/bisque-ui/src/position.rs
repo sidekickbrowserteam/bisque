@@ -1,7 +1,7 @@
 //! Anchored positioning in egui terms: a thin wrapper over [`bisque_core::position`].
 
 use bisque_core::geometry::Side;
-use bisque_core::position::{self, Config, Position};
+use bisque_core::position::{self, Config, Middleware, Position};
 use egui::{Pos2, Rect, Vec2};
 
 /// egui rect → core rect.
@@ -37,6 +37,36 @@ pub(crate) fn too_wide(placed: &Position, inner: Rect) -> bool {
         Side::Right => placed.x + placed.width > inner.right() + 0.5,
         Side::Top | Side::Bottom => false,
     }
+}
+
+/// For lists and menus that open from a button or field: when the side asked for has too little room
+/// they go to the opposite one, not to the other two (Base UI `DROPDOWN_COLLISION_AVOIDANCE`).
+pub(crate) fn dropdown(mut config: Config) -> Config {
+    for m in &mut config.middleware {
+        if let Middleware::Flip(flip) = m {
+            flip.fallback_axis_side = None;
+        }
+    }
+    config
+}
+
+/// [`place`] for a list or menu, which is as low as the room there is and scrolls. Too wide for left
+/// and right, it goes above or below. With less room than `least` on every side it goes over its
+/// anchor, `over` high at the most: nobody could read it otherwise.
+pub(crate) fn place_list(anchor: Rect, size: Vec2, config: Config, least: f32, over: f32) -> Position {
+    let mut config = config.fit(false, true);
+    let inner = from_core(config.boundary).shrink(position::POPUP_PADDING);
+    let mut placed = place(anchor, size, &config);
+    if too_wide(&placed, inner) {
+        config.placement.side = Side::Bottom;
+        placed = place(anchor, size, &config);
+    }
+    if placed.height < least.min(size.y) - 0.5 {
+        placed.height = size.y.min(over).min(inner.height());
+        placed.y = placed.y.min(inner.bottom() - placed.height).max(inner.top());
+        placed.available_height = Some(inner.height());
+    }
+    placed
 }
 
 /// The boundary popups must stay in: the window's content rect.
