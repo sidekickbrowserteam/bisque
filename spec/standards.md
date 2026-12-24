@@ -27,6 +27,7 @@ it. Test IDs are rows in `spec/test-matrix.md`.
 | 2.4.7 Focus Visible | Restored focus shows the ring after keyboard use, not after the mouse | ✅ | O28 |
 | 2.4.11 Focus Not Obscured (Minimum) | Focus is never left on the page under a modal; a focused control scrolls into view; a popup that stays without its anchor stays in the window; every row of a popup with too little room comes into view | ✅ | O5, O25, O26, SA12, AN6, PL6 |
 | 1.4.10 Reflow | In 320 by 256 points popups are in the window; text in them wraps, and content that is wider scrolls sideways | ✅ but a menu, and a Combobox or Autocomplete list wider than the window, scroll sideways with the wheel only (they open where the text starts), and a Combobox look that says no `option_width` cuts wide options off | OL1, OL2, PL3, PL6, PL9 to PL13, WO1 to WO9 |
+| 2.5.7 Dragging Movements | What is dragged can also be done without: a column is resized by keys and by an assistive technology, and fitted by a double press | ⚠️ a single pointer that can't drag or press twice has only what the app offers (`ColumnWidths::set`); other widgets are not listed here yet | COL2, COL9, COL11 to COL13, COL17 |
 | 2.5.8 Target Size (Minimum) | Hit targets of at least 24×24, or spaced so the 24 circles don't intersect | ✅ lint rule (opt-in: `Lint::target_size(24.0)`) · ✅ every target in the gallery · ➖ sizes are the app's (later Gesso's) | LT7–LT11, GA15–GA17 |
 | 3.1.2 Language of Parts | Announcements carry their language | ✅ | L9 |
 | 4.1.2 Name, Role, Value | Dialogs named; alert dialogs described; combobox and listbox semantics | ✅ | O7, O27, C15, lint |
@@ -140,6 +141,8 @@ it. Test IDs are rows in `spec/test-matrix.md`.
 | Controls in cells are not in the page's Tab order | ✅ Bisque's buttons, switches, toggles; ➖ other widgets are the app's (use `edit`) | GR13 |
 | Shift+Space selects the row, Ctrl+A all | ✅ and how many are selected is announced | GR9, GC1, GC2, GC11 |
 | Ctrl+Space selects the column; selecting cells | ➖ not offered | — |
+| Window splitter for a column's edge: arrows move it, Home and End go to its limits; focusable, named, with value, least and most | ✅ a `slider` as in React Aria, so that it can be set too; no limit is given as 9007199254740991, as there | COL11, COL17 |
+| Window splitter: Enter collapses and restores | ➖ Enter keeps the width and goes back (React Aria) | COL11 |
 | `aria-readonly` on cells that can't be edited | ➖ not set | — |
 
 ## APG: Date Picker Dialog, its date grid (Calendar)

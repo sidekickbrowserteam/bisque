@@ -1071,19 +1071,24 @@ fn tags_and_chips_are_valid_on_every_frame() {
 /// Sorting, scrolling both ways, editing, and rows and columns that come and go: valid on each frame.
 #[test]
 fn a_grid_is_valid_on_every_frame() {
-    use bisque_ui::{Collection, Column, Grid, Item, NumberField, Sort};
+    use bisque_ui::{Collection, Column, ColumnWidths, Grid, Item, NumberField, Sort};
     struct S {
         rows: usize,
         columns: usize,
+        widths: Option<ColumnWidths>,
         sort: Option<Sort>,
         one: Option<usize>,
         number: Option<f64>,
     }
     let scene = |ui: &mut egui::Ui, s: &mut S| {
         let rows = Collection::new((0..s.rows).map(|i| Item::new(i, format!("Row {i}")).disabled(i % 5 == 1)).collect());
-        let columns: Vec<Column> = (0..s.columns).map(|i| Column::new(format!("Column {i}")).sortable(i == 0)).collect();
-        let S { sort, one, number, .. } = s;
-        Grid::single("Table", &columns, &rows, one).sort(sort).row_height(20.0).max_height(100.0).show(
+        let columns: Vec<Column> = (0..s.columns).map(|i| Column::new(format!("Column {i}")).sortable(i == 0).resizable(true)).collect();
+        let S { sort, one, number, widths, .. } = s;
+        let mut grid = Grid::single("Table", &columns, &rows, one).sort(sort).row_height(20.0).max_height(100.0);
+        if let Some(widths) = widths {
+            grid = grid.widths(widths);
+        }
+        grid.show(
             ui,
             |ui, h| drop(ui.label(h.label)),
             |ui, c| {
@@ -1096,9 +1101,13 @@ fn a_grid_is_valid_on_every_frame() {
             },
         );
     };
-    let start = S { rows: 50, columns: 6, sort: None, one: None, number: Some(1.0) };
-    let mut h = Harness::builder().with_size(egui::vec2(300.0, 260.0)).build_ui_state(scene, start);
-    bisque_ui::install(&h.ctx);
+    let start = |widths| S { rows: 50, columns: 6, widths, sort: None, one: None, number: Some(1.0) };
+    let new = |s: S| {
+        let h = Harness::builder().with_size(egui::vec2(300.0, 260.0)).build_ui_state(scene, s);
+        bisque_ui::install(&h.ctx);
+        h
+    };
+    let mut h = new(start(None));
     let frames = |h: &mut Harness<'_, _>, what: &str| {
         for f in 0..4 {
             h.step();
@@ -1116,6 +1125,19 @@ fn a_grid_is_valid_on_every_frame() {
     for (rows, columns) in [(3, 6), (0, 6), (0, 0), (50, 0), (50, 1), (50, 6)] {
         (h.state_mut().rows, h.state_mut().columns) = (rows, columns);
         frames(&mut h, &format!("{rows} rows of {columns}"));
+    }
+
+    // Resizing: by keys, and columns that go away under the focus.
+    let mut h = new(start(Some(ColumnWidths::new())));
+    frames(&mut h, "resizable");
+    let keys = [Key::Tab, Key::ArrowUp, Key::F2, Key::ArrowRight, Key::Space, Key::Escape, Key::ArrowRight, Key::Enter, Key::End, Key::Home, Key::Enter];
+    for key in keys.into_iter().chain([Key::End, Key::F2, Key::PageUp]) {
+        h.key_press(key);
+        frames(&mut h, &format!("resizing, {key:?}"));
+    }
+    for columns in [2, 0, 6] {
+        h.state_mut().columns = columns;
+        frames(&mut h, &format!("resizing, {columns} columns"));
     }
 }
 

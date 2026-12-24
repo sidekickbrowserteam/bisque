@@ -189,7 +189,15 @@ fn no_control_hides_under_the_side_panels_at_any_width() {
             let nav = u.rect(Page::Buttons.title());
             for role in roles {
                 for n in u.query_all_by_role(role) {
-                    let r = n.rect();
+                    let mut r = n.rect();
+                    // A header's handle that is scrolled out of its grid is cut off there.
+                    let grid = std::iter::successors(n.accesskit_node().parent(), |p| p.parent()).find(|p| p.role() == Role::Grid);
+                    if let Some(g) = grid.and_then(|p| p.bounding_box()) {
+                        r = r.intersect(egui::Rect::from_x_y_ranges(g.x0 as f32..=g.x1 as f32, g.y0 as f32..=g.y1 as f32));
+                        if !r.is_positive() {
+                            continue;
+                        }
+                    }
                     if r.top() < nav.top() - 4.0 {
                         continue; // the top bar
                     }

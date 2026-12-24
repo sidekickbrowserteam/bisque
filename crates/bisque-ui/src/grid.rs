@@ -17,32 +17,40 @@
 //! - AccessKit tells no platform which row and column a cell is in yet. So the current cell also
 //!   has a description, as a screen reader reads tables: the column when you move along the row,
 //!   the row when you move up or down.
+//! - **Columns can be resized** ([`Grid::widths`], [`Column::resizable`]): the end of their header
+//!   is a handle of 24 points, which you draw ([`GridHeader::handle`]). A double press fits the
+//!   column to its content. By keys, F2 on the header (or Enter if it doesn't sort) goes to the
+//!   handle: the arrows resize, Enter keeps the width, Escape gives the old one back, Space fits.
 
 use std::hash::Hash;
 
 use bisque_core::announce::Politeness;
-use bisque_core::grid::{self as machine, Cell, Key as GKey, Outcome, Props, Sort};
+use bisque_core::grid::resize::Columns;
+use bisque_core::grid::{self as machine, Cell, ColumnWidths, Key as GKey, Outcome, Props, Sort};
 use bisque_core::listbox::Key as LKey;
 use bisque_core::press::PressConfig;
 use bisque_core::{Collection, Item, PointerType, Selection, SelectionBehavior, SelectionConfig, SelectionMode};
 use egui::{accesskit, Context, Event, Id, Key, Rect, Response, ScrollArea, Sense, Ui, UiBuilder, Vec2};
 
+use crate::grid_resize::{self as resize, GridHandle, Place, Sizing};
 use crate::listbox::{modifiers, note_drag, pointer_focus, release, Value};
 
 /// A column of a [`Grid`].
 #[derive(Clone, Debug, PartialEq)]
 pub struct Column {
     label: String,
+    key: Option<String>,
     width: Option<f32>,
     least: Option<f32>,
     most: f32,
     sortable: bool,
+    resizable: bool,
 }
 
 impl Column {
     /// A column with this title. It shares the room the others leave.
     pub fn new(label: impl Into<String>) -> Self {
-        Self { label: label.into(), width: None, least: None, most: f32::INFINITY, sortable: false }
+        Self { label: label.into(), key: None, width: None, least: None, most: f32::INFINITY, sortable: false, resizable: false }
     }
 
     /// Exactly this wide.
@@ -69,10 +77,28 @@ impl Column {
         self.sortable = sortable;
         self
     }
+
+    /// The user can change its width ([`Grid::widths`]), between [`Column::at_least`] and
+    /// [`Column::at_most`]. Without a least width it is at least 52 wide (80 if it shares the
+    /// room): 24 of its header are free of handles, to sort by.
+    pub fn resizable(mut self, resizable: bool) -> Self {
+        self.resizable = resizable;
+        self
+    }
+
+    /// What its width is saved under, if not its title: titles change with the language. No two
+    /// columns may have the same.
+    pub fn key(mut self, key: impl Into<String>) -> Self {
+        self.key = Some(key.into());
+        self
+    }
 }
 
 /// The least width of a column that has none given.
 const MIN_WIDTH: f32 = 80.0;
+/// The same for one that can be resized and has a width: its handle, the 4 points of the one before
+/// it, and 24 to press (WCAG 2.2, 2.5.8).
+const MIN_RESIZED: f32 = 52.0;
 
 /// A column's header while you draw it.
 #[derive(Clone, Copy, Debug)]
@@ -95,6 +121,25 @@ pub struct GridHeader<'c> {
     pub pressed: bool,
     /// The grid is disabled.
     pub disabled: bool,
+    /// Where its column is resized, if it can be: draw a line at its end, or what you like.
+    pub handle: Option<GridHandle>,
+    /// How wide it has to be, and where it is.
+    needs: &'c std::cell::Cell<f32>,
+    rect: Rect,
+}
+
+impl GridHeader<'_> {
+    /// Draw `text`, usually the title, and count it when the column is fitted to its content.
+    pub fn text(&self, ui: &mut Ui, text: impl Into<egui::WidgetText>) -> Response {
+        let response = ui.add(egui::Label::new(text).truncate());
+        self.needs(resize::needed(ui, self.rect, &response));
+        response
+    }
+
+    /// For a header you draw yourself: it needs that many points when the column is fitted.
+    pub fn needs(&self, points: f32) {
+        self.needs.set(self.needs.get().max(points));
+    }
 }
 
 /// One cell while you draw it.
@@ -123,6 +168,8 @@ pub struct GridCell<'c, K> {
     name: String,
     editing: bool,
     editable: bool,
+    needs: f32,
+    rect: Rect,
 }
 
 impl<K> GridCell<'_, K> {
@@ -135,12 +182,20 @@ impl<K> GridCell<'_, K> {
     /// Draw the cell's text, and say it to screen readers.
     pub fn text(&mut self, ui: &mut Ui, text: impl Into<String>) -> Response {
         self.name = text.into();
-        ui.add(egui::Label::new(&self.name).truncate())
+        let response = ui.add(egui::Label::new(&self.name).truncate());
+        self.needs(resize::needed(ui, self.rect, &response));
+        response
     }
 
     /// Say this to screen readers, for a cell you draw yourself.
     pub fn name(&mut self, name: impl Into<String>) {
         self.name = name.into();
+    }
+
+    /// For a cell you draw yourself: it needs that many points when its column is fitted to its
+    /// content.
+    pub fn needs(&mut self, points: f32) {
+        self.needs = self.needs.max(points);
     }
 }
 
@@ -155,6 +210,11 @@ pub struct GridOutput<K> {
     pub action: Option<(K, PointerType)>,
     /// A header was pressed: sort the rows by your [`Sort`], which is already updated.
     pub sorted: bool,
+    /// Columns were resized, and it is over: time to save your [`ColumnWidths`], which are already
+    /// updated (also while it goes on).
+    pub resized: bool,
+    /// The column that is being resized.
+    pub resizing: Option<usize>,
     /// The current cell.
     pub active: Option<Cell<K>>,
 }
@@ -166,6 +226,8 @@ pub struct Grid<'a, K: Eq + Hash> {
     rows: &'a Collection<K>,
     value: Value<'a, K>,
     sort: Option<&'a mut Option<Sort>>,
+    widths: Option<&'a mut ColumnWidths>,
+    content_width: Option<Box<dyn FnMut(usize) -> f32 + 'a>>,
     behavior: SelectionBehavior,
     disallow_empty: bool,
     actions: bool,
@@ -206,6 +268,7 @@ struct Mem<K: Clone + Eq + Hash> {
     pressing: Option<K>,
     /// Right-to-left: it was put at its start, on the right.
     placed: bool,
+    resize: resize::Memory,
 }
 
 struct Pass<K> {
@@ -217,6 +280,8 @@ struct Pass<K> {
     enterable: Vec<Id>,
     entered: Option<Cell<K>>,
     pressing: Option<K>,
+    /// How wide the column that is fitted to its content has to be.
+    needs: f32,
 }
 
 struct Env<'e, K: Clone + Eq + Hash> {
@@ -246,6 +311,7 @@ struct Env<'e, K: Clone + Eq + Hash> {
     focused: bool,
     ring: bool,
     disabled: bool,
+    sizing: Option<Sizing<'e>>,
 }
 
 impl<K: Clone + Eq + Hash> Env<'_, K> {
@@ -272,6 +338,8 @@ where
             rows,
             value,
             sort: None,
+            widths: None,
+            content_width: None,
             behavior: SelectionBehavior::Toggle,
             disallow_empty: false,
             actions: false,
@@ -303,6 +371,22 @@ where
     /// it; sort the rows when [`GridOutput::sorted`] says so.
     pub fn sort(mut self, sort: &'a mut Option<Sort>) -> Self {
         self.sort = Some(sort);
+        self
+    }
+
+    /// The widths the user gave to the columns: with this those that are [`Column::resizable`] can be
+    /// resized. They are yours, to save, to put back or to clear; the grid changes them while the
+    /// user does. [`GridOutput::resized`] says when that is over.
+    pub fn widths(mut self, widths: &'a mut ColumnWidths) -> Self {
+        self.widths = Some(widths);
+        self
+    }
+
+    /// How wide the content of a column is in all rows, if you know. A column that is fitted to its
+    /// content (a double press on its handle) is at least as wide; the grid itself knows only its
+    /// header and the rows in view.
+    pub fn content_width(mut self, width: impl FnMut(usize) -> f32 + 'a) -> Self {
+        self.content_width = Some(Box::new(width));
         self
     }
 
@@ -357,8 +441,23 @@ where
 
     /// Show it: `header` draws each column's header, `cell` each cell in view.
     pub fn show(self, ui: &mut Ui, mut header: impl FnMut(&mut Ui, &GridHeader<'_>), mut cell: impl FnMut(&mut Ui, &mut GridCell<'_, K>)) -> GridOutput<K> {
-        let Grid { label, columns, rows, mut value, sort, behavior, disallow_empty, actions, disabled, keep_on_escape, row_height, header_height, max_height } =
-            self;
+        let Grid {
+            label,
+            columns,
+            rows,
+            mut value,
+            sort,
+            mut widths,
+            content_width,
+            behavior,
+            disallow_empty,
+            actions,
+            disabled,
+            keep_on_escape,
+            row_height,
+            header_height,
+            max_height,
+        } = self;
         let ctx = ui.ctx().clone();
         let id = crate::control::stable_id(ui, ("bisque::grid", &label));
         let mem_id = id.with("memory");
@@ -378,6 +477,7 @@ where
             said: Said::default(),
             pressing: None,
             placed: false,
+            resize: resize::Memory::default(),
         });
         let config = SelectionConfig { mode: value.mode(), behavior, disallow_empty };
         let mut selection = value.take();
@@ -390,7 +490,12 @@ where
         let was_current = current(&mem, &selection);
         let sortable: Vec<bool> = columns.iter().map(|c| c.sortable && sort.is_some()).collect();
         let mut sorting = sort.as_deref().and_then(|s| *s);
-        let props = Props { rows, sortable: &sortable, selection: config, page: mem.page, actions };
+        // Empty for a grid whose columns can't be resized: it does nothing more than before.
+        let resizable: Vec<bool> = if widths.is_some() { columns.iter().map(|c| c.resizable).collect() } else { Vec::new() };
+        let names: Vec<&str> = if widths.is_some() { columns.iter().map(|c| c.key.as_deref().unwrap_or(&c.label)).collect() } else { Vec::new() };
+        let mut resized = resize::Did::default();
+        let mut resizing = None;
+        let props = Props { rows, sortable: &sortable, enter_header: resizable.contains(&true), selection: config, page: mem.page, actions };
         let rtl = crate::locale(&ctx).is_rtl();
 
         let slot = crate::rove::begin_item(&ctx, disabled);
@@ -426,9 +531,63 @@ where
                     n.set_disabled();
                 }
             });
+            // Columns: those with a width have it, the others share the rest.
+            // A scroll bar that takes room (egui's solid ones) takes it from the columns.
+            let height = max_height.min(rows.len() as f32 * row_height).max(row_height);
+            let bar = if rows.len() as f32 * row_height > height + 0.5 { ui.spacing().scroll.allocated_width() } else { 0.0 };
+            let width = (ui.available_width() - bar).max(1.0);
+            let mut limits: Vec<_> =
+                columns.iter().map(|c| (c.width, c.least.unwrap_or(if c.width.is_some() { 0.0 } else { MIN_WIDTH.min(c.most) }), c.most)).collect();
+            for (limit, column) in limits.iter_mut().zip(columns).filter(|(_, c)| widths.is_some() && c.resizable && c.least.is_none()) {
+                limit.1 = limit.1.max(MIN_RESIZED.min(column.most));
+            }
+            let spacing = std::mem::replace(&mut ui.spacing_mut().item_spacing, Vec2::ZERO);
+            let header_size = Vec2::new(width, header_height.unwrap_or(row_height));
+            let (header_rect, _) = ui.allocate_exact_size(header_size, Sense::hover());
+
             let mut to_grid = false;
+            // Resizing comes first: its Escape and its arrows are not the grid's.
+            let shape = Columns { keys: &names, sizes: &limits, resizable: &resizable, room: width };
+            let place = Place { layer: ui.layer_id(), header: header_rect, clip: ui.clip_rect().intersect(header_rect), rtl };
+            let handle_id = |column: usize| cell_id(id, None::<&K>, column).with("bisque::handle");
+            let mut pointed = None;
+            let mut on_handle = None;
+            if disabled {
+                mem.resize.resizer = machine::resize::Resizer::default();
+            } else if let Some(given) = widths.as_deref_mut() {
+                resized.add(mem.resize.pointer(&ctx, &place, &shape, given));
+                resized.add(mem.resize.assistive(&ctx, &shape, given, handle_id));
+                let resizer = &mut mem.resize.resizer;
+                let focus = ctx.memory(|m| m.focused());
+                // On Escape egui drops the focus of a handle that wasn't drawn with it yet.
+                let dropped = focus.is_none() && resizer.is_entered() && ctx.input(|i| i.key_pressed(Key::Escape));
+                let at = mem.entered.as_ref().filter(|c| c.row.is_none()).map(|c| c.column);
+                on_handle = at.filter(|&c| resizable.get(c) == Some(&true) && !resized.held && (dropped || focus == Some(handle_id(c))));
+                match on_handle {
+                    // Another column took the place of the one that was resized: the keys must not
+                    // go on with that.
+                    Some(column) if resizer.is_entered() && !resizer.entered(&shape, column) => {
+                        resized.resized |= resizer.leave(given);
+                        resized.left = true;
+                    }
+                    Some(column) => {
+                        let first = resizer.enter(&shape, given, column);
+                        mem.resize.reveal |= first;
+                        resized.add(mem.resize.keys(&ctx, &shape, given, column, rtl));
+                    }
+                    None => resized.resized |= resizer.leave(given),
+                }
+                if resized.left {
+                    (on_handle, mem.entered) = (None, None);
+                    to_grid = true;
+                    ctx.memory_mut(|m| m.request_focus(id));
+                }
+                let edges = resize::edges(&shape.widths(given));
+                pointed = ctx.pointer_hover_pos().and_then(|at| mem.resize.handle_at(&ctx, &place, &shape, &edges, at));
+            }
             // A press on a control in a cell is that control's.
-            let on_control = mem.controls.iter().any(|c| ctx.read_response(*c).is_some_and(|r| r.contains_pointer()));
+            let busy = pointed.is_some() || resized.held;
+            let on_control = !busy && mem.controls.iter().any(|c| ctx.read_response(*c).is_some_and(|r| r.contains_pointer()));
             if !on_control {
                 keep_focus = pointer_focus(&response, disabled, mem.focused, &mut mem.dragged);
             }
@@ -450,8 +609,23 @@ where
             }
             let mut entering = false;
             if focused {
-                let enterable = |cell: &Cell<K>| mem.enterable.contains(&cell_id(id, cell.row.as_ref(), cell.column));
-                entering = keys(&ctx, &mut mem.grid, &props, &mut selection, rtl, !keep_on_escape, &mut sum, &mut sorts, &enterable);
+                let holds = |cell: &Cell<K>| mem.enterable.contains(&cell_id(id, cell.row.as_ref(), cell.column));
+                // A header with nothing but its handle in it still sorts by Enter.
+                let to_handle = |cell: &Cell<K>| cell.row.is_none() && !holds(cell) && resizable.get(cell.column) == Some(&true);
+                let enterable = |cell: &Cell<K>, key: Key| holds(cell) || (to_handle(cell) && (key == Key::F2 || !sortable[cell.column]));
+                loop {
+                    entering = keys(&ctx, &mut mem.grid, &props, &mut selection, rtl, !keep_on_escape, &mut sum, &mut sorts, &enterable);
+                    let handle = mem.grid.active().filter(|cell| entering && to_handle(cell)).map(|cell| cell.column);
+                    let Some((column, given)) = handle.zip(widths.as_deref_mut()) else { break };
+                    // The rest of this frame's keys are the handle's, until one leaves it.
+                    mem.resize.reveal |= mem.resize.resizer.enter(&shape, given, column);
+                    let did = mem.resize.keys(&ctx, &shape, given, column, rtl);
+                    resized.add(did);
+                    if !did.left {
+                        on_handle = Some(column);
+                        break;
+                    }
+                }
                 reveal |= sum.reveal;
             }
             for column in sorts.drain(..) {
@@ -474,22 +648,21 @@ where
                 mem.last = active.clone();
             }
 
-            // Columns: those with a width have it, the others share the rest.
-            // A scroll bar that takes room (egui's solid ones) takes it from the columns.
-            let height = max_height.min(rows.len() as f32 * row_height).max(row_height);
-            let bar = if rows.len() as f32 * row_height > height + 0.5 { ui.spacing().scroll.allocated_width() } else { 0.0 };
-            let width = (ui.available_width() - bar).max(1.0);
-            let limits: Vec<_> =
-                columns.iter().map(|c| (c.width, c.least.unwrap_or(if c.width.is_some() { 0.0 } else { MIN_WIDTH.min(c.most) }), c.most)).collect();
-            let mut edges = vec![0.0];
-            for w in machine::column_widths(width, &limits) {
-                edges.push(edges[edges.len() - 1] + w);
+            let edges = resize::edges(&match &widths {
+                Some(given) => shape.widths(given),
+                None => machine::column_widths(width, &limits),
+            });
+            let mut content = edges[columns.len()].max(width);
+            let dragged = mem.resize.resizer.dragged();
+            if dragged.is_some() {
+                // Scrolled to the end, a column that gets narrower would move the view, the view the
+                // edge away from the pointer, and that the edge again, without an end.
+                content = content.max(mem.resize.from_start + width);
             }
-            let content = edges[columns.len()].max(width);
 
             let env = Env {
                 ctx: ctx.clone(),
-                spacing: ui.spacing().item_spacing,
+                spacing,
                 id,
                 columns,
                 rows,
@@ -506,10 +679,11 @@ where
                 on_control,
                 said: mem.said,
                 pressing: mem.pressing.clone(),
-                header: sortable.contains(&true),
+                header: sortable.contains(&true) || resizable.contains(&true),
                 focused,
                 ring: focused && crate::modality::focus_visible(&ctx),
                 disabled,
+                sizing: widths.is_some().then_some(Sizing { columns: shape, place, pointed, dragged, focused: on_handle, busy, fit: resized.fit }),
             };
             let mut pass = Pass {
                 pressed: None,
@@ -520,14 +694,12 @@ where
                 enterable: Vec::new(),
                 entered: None,
                 pressing: None,
+                needs: 0.0,
             };
             crate::hold_scroll(&ctx, &mut mem.hold, reveal);
-            ui.spacing_mut().item_spacing = Vec2::ZERO;
 
             // The header's row is first in the accessibility tree, but drawn after the rows, which
             // decide how far it is scrolled sideways.
-            let header_size = Vec2::new(width, header_height.unwrap_or(row_height));
-            let (header_rect, _) = ui.allocate_exact_size(header_size, Sense::hover());
             let header_row = id.with("bisque::header");
             ui.new_child(UiBuilder::new().scope_id(header_row).accessibility_parent(id));
             crate::a11y(&ctx, header_row, |n| {
@@ -551,6 +723,17 @@ where
                     to[0] = into_view(mem.scroll.x, width, r.min.x, r.width()).filter(|_| scrolls_x);
                 }
             }
+            if env.sizing.is_some() {
+                // The view stays where it is from the first column, whichever side that is on.
+                let end = content - width;
+                let mut x = if rtl { end - mem.resize.from_start } else { mem.scroll.x }.clamp(0.0, end);
+                if let Some(column) = on_handle.filter(|_| std::mem::take(&mut mem.resize.reveal)) {
+                    let (from, to) = machine::resize::handle(env.edges[column + 1], content);
+                    x = into_view(x, width, if rtl { content - to } else { from }, to - from).unwrap_or(x);
+                }
+                // Not for nothing: a set offset ends a movement of egui's own.
+                to[0] = to[0].or(Some(x).filter(|x| (x - mem.scroll.x).abs() > 0.01));
+            }
             if rtl && scrolls_x && !mem.placed {
                 to[0] = to[0].or(Some(content - width));
                 mem.placed = true;
@@ -566,8 +749,9 @@ where
             }
             let out = area.show_viewport(ui, |ui, view| {
                 let total = Vec2::new(content, rows.len() as f32 * row_height);
-                ui.set_min_size(total);
+                // Not `set_min_size`: right-to-left that makes room on the left of where it is.
                 let origin = ui.max_rect().min;
+                ui.expand_to_include_rect(Rect::from_min_size(origin, total));
                 let first = ((view.min.y / row_height).floor().max(0.0) as usize).min(rows.len());
                 let last = ((view.max.y / row_height).ceil().max(0.0) as usize).min(rows.len()).max(first);
                 // The current row stays when it is scrolled out of view.
@@ -580,12 +764,17 @@ where
                 }
             });
             mem.scroll = out.state.clamped_offset();
+            let from_start = if rtl { (content - width - mem.scroll.x).max(0.0) } else { mem.scroll.x };
+            if std::mem::replace(&mut mem.resize.from_start, from_start) != from_start && dragged.is_some() {
+                // It scrolled under the pointer, which holds an edge.
+                ctx.request_repaint();
+            }
 
             let line = Rect::from_min_size(header_rect.min - Vec2::new(mem.scroll.x, 0.0), Vec2::new(content, header_rect.height()));
             let mut top = ui.new_child(UiBuilder::new().max_rect(header_rect));
             top.set_clip_rect(ui.clip_rect().intersect(header_rect));
             for column in 0..columns.len() {
-                header_cell(&mut top, &env, &mut pass, header_row, column, env.cell_rect(line, column), &mut header);
+                header_cell(&mut top, &env, &mut pass, header_row, column, line, &mut header);
             }
             if let Some(a) = env.active.as_ref().filter(|_| reveal) {
                 let cell = match at {
@@ -599,6 +788,22 @@ where
                 crate::reveal_outside(ui, cell.0, cell.1);
             }
             let active = env.active.clone();
+            if let Some(sizing) = env.sizing {
+                resizing = sizing.dragged.or(sizing.focused);
+                if let Some(icon) = sizing.cursor(&ctx, &env.edges) {
+                    ctx.set_cursor_icon(icon);
+                }
+            }
+            if let Some((column, given)) = resized.fit.zip(widths) {
+                let needs = content_width.map_or(pass.needs, |mut of| of(column).max(pass.needs));
+                if needs > 0.0 && shape.resize(given, column, needs.ceil()) {
+                    // With the focus on the handle it is over when that is left.
+                    let keys = mem.resize.resizer.entered(&shape, column);
+                    resized.resized |= !keys;
+                    mem.resize.reveal |= keys;
+                    ctx.request_repaint();
+                }
+            }
 
             note_drag(&ctx, &mut mem.dragged);
             if let Some(cell) = pass.at_focus {
@@ -690,12 +895,13 @@ where
         if sum.changed {
             response.mark_changed();
         }
-        if sum.changed || sorted {
+        if sum.changed || sorted || resized.resized {
             ctx.request_repaint();
         }
         let active = mem.grid.active();
         ctx.data_mut(|d| d.insert_temp(mem_id, mem));
-        GridOutput { response, changed: sum.changed.then_some(how), action: sum.action.map(|k| (k, how)), sorted, active }
+        let action = sum.action.map(|k| (k, how));
+        GridOutput { response, changed: sum.changed.then_some(how), action, sorted, resized: resized.resized, resizing, active }
     }
 }
 
@@ -726,7 +932,7 @@ fn keys<K>(
     escape: bool,
     sum: &mut Outcome<K>,
     sorts: &mut Vec<usize>,
-    enterable: &impl Fn(&Cell<K>) -> bool,
+    enterable: &impl Fn(&Cell<K>, Key) -> bool,
 ) -> bool
 where
     K: Clone + Eq + Hash,
@@ -756,7 +962,7 @@ where
                     return false;
                 }
                 Key::Enter | Key::F2 if !m.any() => {
-                    enter = !*repeat && grid.active().is_some_and(|cell| enterable(&cell));
+                    enter = !*repeat && grid.active().is_some_and(|cell| enterable(&cell, *key));
                     if enter {
                         return false;
                     }
@@ -801,8 +1007,16 @@ where
 }
 
 /// Lay out what is in a cell. Its controls are Tab stops only while one of them has focus. `add`
-/// returns whether the cell can be edited.
-fn controls<K: Clone + Eq + Hash>(ui: &mut Ui, env: &Env<'_, K>, pass: &mut Pass<K>, id: Id, cell: Cell<K>, add: impl FnOnce(&mut Ui) -> bool) {
+/// returns whether the cell can be edited. The `handle` of a header isn't counted as something in it.
+fn controls<K: Clone + Eq + Hash>(
+    ui: &mut Ui,
+    env: &Env<'_, K>,
+    pass: &mut Pass<K>,
+    id: Id,
+    cell: Cell<K>,
+    handle: Option<Id>,
+    add: impl FnOnce(&mut Ui) -> bool,
+) {
     let ctx = &env.ctx;
     let entered = env.entered.as_ref() == Some(&cell);
     let layer = ui.layer_id();
@@ -811,7 +1025,7 @@ fn controls<K: Clone + Eq + Hash>(ui: &mut Ui, env: &Env<'_, K>, pass: &mut Pass
     let editable = add(ui);
     let entries = crate::rove::pop(ctx);
     let first = entries.iter().find(|e| !e.disabled).map(|e| e.focus);
-    if editable || first.is_some() {
+    if editable || first.is_some_and(|f| Some(f) != handle) {
         pass.enterable.push(id);
     }
     // A field isn't one of the entries, so ask egui which widgets the cell has added.
@@ -860,7 +1074,8 @@ where
     let builder = UiBuilder::new().scope_id(row_id).sense(Sense::hover()).max_rect(rect).accessibility_parent(env.id);
     ui.scope_builder(builder, |ui| {
         ui.set_min_size(rect.size());
-        let hovered = !disabled && crate::press::is_over(&ui.response());
+        let dragged = env.sizing.is_some_and(|s| s.dragged.is_some());
+        let hovered = !disabled && !dragged && crate::press::is_over(&ui.response());
         crate::a11y(ctx, row_id, |n| {
             n.set_role(accesskit::Role::Row);
             n.set_label(item.label.as_str());
@@ -895,6 +1110,8 @@ where
                 name: String::new(),
                 editing: [&env.entered, &env.left].iter().any(|c| c.as_ref().is_some_and(|c| c.column == column && c.row.as_ref() == Some(&item.key))),
                 editable: false,
+                needs: 0.0,
+                rect: place,
             };
             cell_ui(ui, id, row_id, place, Sense::CLICK, disabled, env.rtl, env.spacing, |ui| {
                 // A press on a control in it is the control's, but not a screen reader's click.
@@ -924,11 +1141,14 @@ where
                         n.add_action(accesskit::Action::Focus);
                     }
                 });
-                controls(ui, env, pass, id, at(), |ui| {
+                controls(ui, env, pass, id, at(), None, |ui| {
                     crate::in_place(ui, place, |ui| content(ui, &mut cell));
                     cell.editable
                 });
             });
+            if env.sizing.is_some_and(|s| s.fit == Some(column)) {
+                pass.needs = pass.needs.max(cell.needs);
+            }
             if cell.name.is_empty() && cell.editing {
                 cell.name.clone_from(&env.columns[column].label);
             }
@@ -955,7 +1175,7 @@ where
 }
 
 /// One column's header.
-fn header_cell<K>(ui: &mut Ui, env: &Env<'_, K>, pass: &mut Pass<K>, row: Id, column: usize, rect: Rect, content: &mut impl FnMut(&mut Ui, &GridHeader<'_>))
+fn header_cell<K>(ui: &mut Ui, env: &Env<'_, K>, pass: &mut Pass<K>, row: Id, column: usize, line: Rect, content: &mut impl FnMut(&mut Ui, &GridHeader<'_>))
 where
     K: Clone + Eq + Hash + std::fmt::Debug,
 {
@@ -966,9 +1186,13 @@ where
     let is_active = env.is_active(None, column);
     let label = env.columns[column].label.as_str();
     let sense = if sortable { Sense::CLICK } else { Sense::hover() };
+    let rect = env.cell_rect(line, column);
+    let handle = env.sizing.and_then(|s| s.look(ctx, column, env.edges[column + 1], line));
     cell_ui(ui, id, row, rect, sense, env.disabled, env.rtl, env.spacing, |ui| {
         let response = ui.response();
-        let press = crate::press::drive(&response, PressConfig::BUTTON.disabled(env.disabled || !sortable));
+        // A press on a handle is the handle's, but not a screen reader's click.
+        let on_handle = env.sizing.is_some_and(|s| s.busy) && !ctx.input(|i| i.has_accesskit_action_request(id, accesskit::Action::Click));
+        let press = crate::press::drive(&response, PressConfig::BUTTON.disabled(env.disabled || !sortable || on_handle));
         if let Some(how) = press.activated {
             pass.header = Some((column, how, press.times));
         }
@@ -976,6 +1200,7 @@ where
         if focusable && crate::AtActions::read(ctx, id).focus {
             pass.at_focus = Some(Cell { row: None, column });
         }
+        let hint = (handle.is_some() && is_active && !env.disabled).then(|| crate::locale(ctx).text().resize_hint().into_owned());
         crate::a11y(ctx, id, |n| {
             n.set_role(accesskit::Role::ColumnHeader);
             n.set_label(label);
@@ -994,7 +1219,11 @@ where
             if focusable && sortable {
                 n.add_action(accesskit::Action::Click);
             }
+            if let Some(hint) = &hint {
+                n.set_description(hint.as_str());
+            }
         });
+        let needs = std::cell::Cell::new(0.0);
         let look = GridHeader {
             column,
             label,
@@ -1002,14 +1231,24 @@ where
             sorted,
             active: is_active && env.focused,
             focus_visible: is_active && env.ring,
-            hovered: sortable && crate::press::is_over(&response),
+            hovered: sortable && !on_handle && crate::press::is_over(&response),
             pressed: press.is_pressed,
             disabled: env.disabled,
+            handle,
+            needs: &needs,
+            rect,
         };
-        controls(ui, env, pass, id, Cell { row: None, column }, |ui| {
+        let handle_id = id.with("bisque::handle");
+        controls(ui, env, pass, id, Cell { row: None, column }, handle.map(|_| handle_id), |ui| {
             crate::in_place(ui, rect, |ui| content(ui, &look));
+            if let Some((sizing, handle)) = env.sizing.zip(handle) {
+                sizing.add(ui, handle_id, column, rect.width(), label, &handle);
+            }
             false
         });
+        if env.sizing.is_some_and(|s| s.fit == Some(column)) {
+            pass.needs = pass.needs.max(needs.get());
+        }
     });
     pass.active_exposed |= is_active;
 }

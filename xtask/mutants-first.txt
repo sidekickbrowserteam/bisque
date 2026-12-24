@@ -903,6 +903,44 @@ grid cases: how many rows are selected is said for the current row alone	-p bisq
 grid cases: disabled rows hide that all are selected	-p bisque-ui --test grid_cases
 grid cases: one row is said as rows	-p bisque-ui --test grid_cases
 grid cases: several is one	-p bisque-ui --test grid_cases
+grid resize: columns before the resized one share again	-p bisque-core --lib
+grid resize: a dragged edge jumps to the pointer	-p bisque-core --lib
+grid resize: a click on a handle resizes	-p bisque-core --lib
+grid resize: a cancelled drag keeps the width	-p bisque-core --lib
+grid resize: a dragged column is known by its place	-p bisque-core --lib
+grid resize: a closed column can not be opened again	-p bisque-core --lib
+grid resize: the handle of the last column is cut off	-p bisque-core --lib
+grid resize: the most width stops nothing	-p bisque-core --lib
+grid resize: a press on a handle also sorts	-p bisque-ui --test grid_resize
+grid resize: a press on a handle leaves the focus where it was	-p bisque-ui --test grid_resize
+grid resize: columns that can be resized are as narrow as the app says	-p bisque-ui --test grid_resize
+grid resize: narrowing at the end of the scrolling runs away	-p bisque-ui --test grid_resize
+grid resize: the right-to-left view moves with the width	-p bisque-ui --test grid_resize
+grid resize: a handle out of view stays there	-p bisque-ui --test grid_resize
+grid resize: Enter on a header that sorts goes to its handle	-p bisque-ui --test grid_resize
+grid resize: Enter on a header that does not sort does nothing	-p bisque-ui --test grid_resize
+grid resize: Escape right after F2 loses the focus	-p bisque-ui --test grid_resize
+grid resize: the keys go on with the column that took the place	-p bisque-ui --test grid_resize
+grid resize: what the app knows of all rows is ignored	-p bisque-ui --test grid_resize
+grid resize: a header does not count when its column is fitted	-p bisque-ui --test grid_resize
+grid resize: the cells do not count when their column is fitted	-p bisque-ui --test grid_resize
+grid resize: a disabled grid goes on resizing	-p bisque-ui --test grid_resize
+grid resize: rows are pointed at during a drag	-p bisque-ui --test grid_resize
+grid resize: what is over the header is pressed through	-p bisque-ui --test grid_resize
+grid resize: right-to-left the pointer counts from the left	-p bisque-ui --test grid_resize
+grid resize: a drag goes on when the window loses the focus	-p bisque-ui --test grid_resize
+grid resize: a mouse that leaves the window lets go	-p bisque-ui --test grid_resize
+grid resize: Escape does not end a drag	-p bisque-ui --test grid_resize
+grid resize: right-to-left the arrows go the other way	-p bisque-ui --test grid_resize
+grid resize: Escape on the handle keeps the width	-p bisque-ui --test grid_resize
+grid resize: holding Enter goes in and out	-p bisque-ui --test grid_resize
+grid resize: an arrow right after F2 moves the focus away	-p bisque-ui --test grid_resize
+grid resize: a screen reader is not told of the width	-p bisque-ui --test grid_resize
+grid resize: no limit is a limit of nothing	-p bisque-ui --test grid_resize
+grid resize: a step of a screen reader is never saved	-p bisque-ui --test grid_resize
+grid resize: the cursor says the other way at a limit	-p bisque-ui --test grid_resize
+grid resize: right-to-left the rows are beside their headers	-p bisque-ui --test grid_resize
+grid resize: a fitted text is cut off	-p bisque-ui --test grid_resize
 number cases: a refused character moves the caret	-p bisque-ui --test number_cases
 number cases: the buttons ignore what is typed	-p bisque-ui --test number_cases
 number cases: letting go of a button loses the focus	-p bisque-ui --test number_cases

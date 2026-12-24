@@ -443,6 +443,21 @@ pub trait Strings: Send + Sync + 'static {
         Cow::Owned(format!("sorted by column {column} in {order} order"))
     }
 
+    /// The name of the handle that resizes a grid's column.
+    fn resize_column(&self, column: &str) -> Cow<'_, str> {
+        Cow::Owned(format!("Resize column {column}"))
+    }
+
+    /// How wide a column is, in points (React Aria calls them pixels too).
+    fn column_width(&self, points: u32) -> Cow<'_, str> {
+        Cow::Owned(if points == 1 { "1 pixel".to_owned() } else { format!("{points} pixels") })
+    }
+
+    /// Said on a header whose column can be resized.
+    fn resize_hint(&self) -> Cow<'_, str> {
+        Cow::Borrowed("Press F2 to resize.")
+    }
+
     /// A month by itself (1 to 12). The English names are CLDR's, as a browser's `Intl` has them.
     fn month_name(&self, month: u8) -> Cow<'_, str> {
         let names = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];

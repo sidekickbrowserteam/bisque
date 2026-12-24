@@ -2036,6 +2036,38 @@ Tests: `tests/combobox_wide.rs`, and WO8 in `tests/placement.rs`. For options of
 
 Planted bugs: group `wide-options` (21).
 
+## Resizing the columns of a Grid (0102)
+
+Tests: `tests/grid_resize.rs`, and `grid/resize/tests.rs` in `bisque-core` (bc).
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| COL1 | Columns before the edge keep their width, those after it that share go on sharing; limits; nonsense | React Aria | bc `react_aria_columns_before_it_keep_their_width_and_those_after_it_share_the_rest`, `widths_keep_to_the_limits_and_nonsense_is_ignored`, `steps_and_the_limits_by_keys` |
+| COL2 | A drag: the edge stays under the pointer, also at 2x, by a finger, past the limits and back; the cursor | React Aria, React Spectrum | `react_aria_a_drag_moves_the_edge_with_the_pointer`, `react_spectrum_a_finger_drags_it`, `react_aria_it_keeps_to_the_limits_and_the_cursor_says_which_way`; bc `the_edge_stays_as_far_from_the_pointer_as_it_was_grabbed`, `a_dragged_edge_is_where_the_pointer_is` (random) |
+| COL3 | A click on a handle: nothing, and the rest of the header sorts | React Aria | `a_click_on_a_handle_does_nothing_and_the_rest_of_the_header_sorts`; bc `a_click_on_a_handle_resizes_nothing_and_a_cancelled_drag_gives_everything_back` |
+| COL4 | Right-to-left | own | `right_to_left_the_handle_is_on_the_left_and_dragging_left_widens`, `right_to_left_the_arrows_move_the_edge_where_they_point` |
+| COL5 | Scrolled sideways, the wheel during a drag, narrowing at the end of the scrolling; cells and headers in line on every frame | own | `the_edge_stays_under_the_pointer_when_the_columns_scroll` |
+| COL6 | The pointer leaves the window; the window loses the focus | own | `a_pointer_that_leaves_the_window_still_drags_and_a_lost_one_ends_it` |
+| COL7 | Escape during a drag | APG | `escape_gives_up_a_drag_and_nothing_else` |
+| COL8 | Columns come, go and change places, also during a drag and under the focus | React Aria | `react_aria_columns_come_and_go`, `a_column_that_goes_away_under_the_focus_is_not_replaced_by_the_next`; bc `a_dragged_column_is_followed_and_let_go_when_it_is_gone` |
+| COL9 | Fitting: a double press, Space; the header, the rows in view and what the app knows | own | `a_double_press_fits_the_column_to_what_is_in_view`, `space_fits_and_escape_gives_that_back_too` |
+| COL10 | Something over the header; rows under the end of a drag; an edit | own | `something_over_the_header_is_not_pressed_through`, `rows_are_neither_selected_nor_pointed_at_by_a_drag_that_ends_on_them`, `pressing_a_handle_ends_an_edit_and_keeps_what_was_typed` |
+| COL11 | The arrows, limits, Enter, held keys | React Spectrum, APG splitter | `react_spectrum_the_arrows_resize_and_enter_keeps_it`, `enter_sorts_where_it_can_and_else_goes_to_the_handle` |
+| COL12 | Escape gives the width back; Tab keeps it | React Spectrum, APG | `escape_gives_the_width_back_and_goes_back_to_the_header`, `react_spectrum_tab_keeps_the_width`; bc `keys_give_back_what_was_there_when_the_handle_was_entered` |
+| COL13 | Several keys in one frame, one in each frame | own | `keys_of_one_frame_act_in_their_order` |
+| COL14 | An edge out of view is brought into view and stays there | WCAG 2.4.11 | `an_edge_out_of_view_is_brought_into_view` |
+| COL15 | A header with controls of its own | own | `a_header_with_controls_has_its_handle_after_them` |
+| COL16 | What a screen reader hears: each step, nothing of a drag; how to resize | React Aria | `a_screen_reader_hears_each_step_and_nothing_of_a_drag`, `a_header_that_can_be_resized_says_how` |
+| COL17 | The handle is a slider with name, value, limits and actions | React Aria, WCAG 4.1.2 | `a_screen_reader_resizes_without_the_keyboard` |
+| COL18 | A grid without widths, or without columns that can be resized, is as it was | own | `a_grid_without_widths_is_as_it_was` |
+| COL19 | Widths saved, put back, changed and cleared by the app; a disabled grid | React Aria | `saved_widths_are_put_back_by_the_columns_keys`, `a_disabled_grid_keeps_its_widths_and_has_no_working_handle`; bc `saved_widths_come_back_the_same` |
+| COL20 | Targets of 24 for the handle and for sorting; a closed column can be opened again | WCAG 2.5.8 | `handles_and_what_is_left_of_the_headers_are_large_enough`; bc `handles_are_24_wide_reach_over_the_edge_and_stay_inside`, `some_handle_is_under_every_edge` (random) |
+| COL21 | Any input: in line, within the limits, valid on every frame | own | `a_storm_of_everything_keeps_the_columns_in_line`, `a_grid_is_valid_on_every_frame` |
+| COL22 | The grid and what is below it keep their size and place on every frame, also against a grid without handles | own | `nothing_around_the_grid_moves` |
+| COL23 | A drag in 10,000 rows lays out only the rows in view | own | `speed_dragging_in_ten_thousand_rows_costs_no_more_than_the_rows_in_view` |
+
+Planted bugs: group `grid-resize` (38).
+
 ## Calendar (0101)
 
 Tests: `tests/calendar.rs`, on the bench as "calendar" and "calendar months"; `date/tests.rs`, `calendar/tests.rs` and `locale/tests.rs` in `bisque-core`. Every reference test: `spec/ported/calendar.tsv`.
