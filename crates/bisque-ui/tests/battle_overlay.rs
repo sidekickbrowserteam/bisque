@@ -994,7 +994,7 @@ struct Many {
 }
 
 #[test]
-fn a_frame_with_fifty_nested_popovers_stays_fast() {
+fn speed_a_frame_with_fifty_nested_popovers_stays_fast() {
     // A chain of 50 popovers, each opened from the one before (deep submenus).
     fn chain(ctx: &egui::Context, open: &mut [bool], depth: usize) {
         let Some((first, rest)) = open.split_first_mut() else { return };

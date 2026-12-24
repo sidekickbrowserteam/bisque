@@ -11,8 +11,8 @@ SPIKE.md and docs/changes/.
 - **Before every commit:** `.\vc.cmd cargo xtask check` (fmt, clippy with warnings as errors, all
   tests, docs with warnings as errors, and the docs consistency check). It must pass.
 - **At the end of every step:** `.\vc.cmd cargo xtask check --full`, which also runs the mutants, in three private copies of the
-  workspace at once (`target/mutants/`), so the working tree isn't touched. Time-budget tests are only
-  trustworthy on an idle machine: rerun one that fails while the mutants run.
+  workspace at once (`target/mutants/`), so the working tree isn't touched. A test with a time limit
+  has a name that starts with `speed_`: the gate runs those alone, and they never judge a planted bug.
 - **Planted bugs live in `xtask/mutants.txt`**, never in throwaway scripts. Add the step's plants
   there; `cargo xtask mutants --group G[,G2]` runs those groups (`--jobs N` in N copies at once); a mutant
   first meets the target that caught it last time (`target/mutants-first.txt`), then its whole group; a stale mutant fails the run (and the

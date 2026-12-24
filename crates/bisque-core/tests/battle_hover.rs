@@ -449,7 +449,7 @@ fn sweeping_across_a_toolbar_shows_one_tooltip_at_a_time_instantly_after_the_fir
 // --- throughput -----------------------------------------------------------------------------------------
 
 #[test]
-fn hover_updates_are_cheap() {
+fn speed_hover_updates_are_cheap() {
     let (r, f) = scene(Side::Right, 200.0, 28.0, 180.0, 260.0, 2.0, 0.0);
     let mut s = Sim::new(SAFE, r, f, Side::Right);
     let start = Instant::now();
@@ -469,7 +469,7 @@ fn hover_updates_are_cheap() {
 }
 
 #[test]
-fn announcing_is_cheap_even_when_flooded() {
+fn speed_announcing_is_cheap_even_when_flooded() {
     let mut a = Announcer::default();
     let start = Instant::now();
     for i in 0..200_000 {

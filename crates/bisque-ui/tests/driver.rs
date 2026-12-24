@@ -273,7 +273,7 @@ fn a_random_storm_with_the_screen_reader_listening_every_step() {
 }
 
 #[test]
-fn listening_to_a_big_open_list_is_cheap() {
+fn speed_listening_to_a_big_open_list_is_cheap() {
     let mut u = user(10_000);
     u.tab_to("Item");
     u.key(Key::ArrowDown);

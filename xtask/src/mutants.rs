@@ -228,6 +228,7 @@ fn run_one(m: &Mutant, first: Option<&Vec<String>>) -> Outcome {
 fn test(root: &Path, m: &Mutant, tests: &[String]) -> Outcome {
     let mut args = vec!["test".to_owned(), "--offline".into(), "--no-fail-fast".into(), "--profile".into(), "fast".into()];
     args.extend(tests.iter().cloned());
+    args.extend(["--".to_owned(), "--skip".to_owned(), crate::SPEED.to_owned()]);
     let out = Command::new(std::env::var("CARGO").unwrap_or_else(|_| "cargo".into())).args(&args).current_dir(root).output();
     let out = match out {
         Ok(out) => out,
