@@ -186,6 +186,22 @@ A Combobox whose text is the value (Base UI, React Aria `SearchAutocomplete`). O
 | Typing | The list shows only with a match; emptying the text closes it. |
 | Typing, with `complete_typing` | Also completes the text with the first suggestion if it starts with it, and selects the rest, which the next letter replaces. Deleting completes nothing. Tab, a caret key or leaving takes the completion; Escape and hovering another suggestion put the typed text back. |
 
+## SearchList ✅
+
+A search field over a list that is always there. One Tab stop: the field. The first match is current.
+
+| Key | Behavior |
+|---|---|
+| Typing, Backspace, paste, Space | The text's. The first match becomes current. |
+| Down / Up | The next / previous option; stops at the ends, or goes around with `wrap`. |
+| Home / End, Page Down / Page Up | In the list, not in the text: first / last, a page of the rows in view. |
+| Left / Right | The text's, also right-to-left. The current option stays. |
+| Enter | Run the current option (`chosen`), once while held. While `loading` it waits up to a second for the answer; any other key calls it off. With nothing to choose it is the app's. |
+| Ctrl+Enter (Cmd on a Mac) | With `second_action`: its second action. Without: the app's. |
+| Escape | Clears the text. Without a text it is the app's or the dialog's; held down it doesn't go on to that. |
+| Tab / Shift+Tab | Leave. Nothing is chosen. |
+| Other keys with modifiers | The text's or the app's. |
+
 ### Tree ✅
 One Tab stop: the tree. It enters on the selected node, or the closed one around it (single selection), else as Listbox. The current node is the tree's `aria-activedescendant`. Only nodes whose parents are all open show.
 

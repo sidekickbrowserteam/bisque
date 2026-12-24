@@ -406,6 +406,42 @@ fn the_app_finds_the_options_and_reads_custom_text() {
 }
 
 #[test]
+fn the_command_palette_runs_pins_and_closes() {
+    let mut u = user();
+    go(&mut u, Page::SearchList);
+    u.click("Open the palette");
+    assert_eq!(u.focused_role(), Some(Role::SearchInput));
+    let rows = |u: &User<'static, Gallery>| u.query_all_by_role(Role::Dialog).next().unwrap().query_all_by_role(Role::ListBoxOption).count();
+    let field = |u: &User<'static, Gallery>| u.query_all_by_role(Role::Dialog).next().unwrap().get_by_role(Role::SearchInput).rect();
+    let (all, at) = (rows(&u), field(&u));
+    u.type_text("zoom");
+    assert_eq!((rows(&u), field(&u)), (2, at), "nothing moves");
+    u.key(Key::ArrowDown);
+    u.chord(Modifiers::COMMAND, Key::Enter);
+    assert!(u.exists("Pinned Zoom out") && u.query_by_role(Role::Dialog).is_some());
+    u.key(Key::Escape);
+    assert_eq!((rows(&u), field(&u)), (all, at));
+    u.type_text("undo");
+    u.key(Key::Enter);
+    assert!(u.exists("Ran Undo") && u.query_by_role(Role::Dialog).is_none());
+    assert_eq!(u.focused().as_deref(), Some("Open the palette"));
+    u.key(Key::Enter);
+    assert_eq!(rows(&u), all, "it opens with an empty text again");
+    u.key(Key::Escape);
+    assert!(u.query_by_role(Role::Dialog).is_none());
+    u.tab_to("Find a row");
+    u.type_text("4321");
+    u.key(Key::Enter);
+    assert!(u.exists("Went to Row 4321"));
+    u.tab_to("Find a command");
+    u.type_text("full");
+    u.key(Key::Enter);
+    assert!(!u.exists("Found Full screen"));
+    u.frames(20);
+    assert!(u.exists("Found Full screen"));
+}
+
+#[test]
 fn a_select_is_cleared_and_shows_what_the_app_finds() {
     let mut u = user();
     go(&mut u, Page::Select);
@@ -589,7 +625,7 @@ fn text_is_crisp_no_subpixel_binning_and_whole_pixel_sizes_at_any_scale() {
 #[test]
 fn lists_keep_their_height_wherever_they_are() {
     for (width, height) in [(1180.0, 760.0), (700.0, 760.0), (1180.0, 400.0)] {
-        for (page, role) in [(Page::Grids, Role::Grid), (Page::ListBox, Role::ListBox), (Page::Trees, Role::Tree)] {
+        for (page, role) in [(Page::Grids, Role::Grid), (Page::ListBox, Role::ListBox), (Page::SearchList, Role::ListBox), (Page::Trees, Role::Tree)] {
             let h =
                 Harness::builder().with_size(egui::vec2(width, height)).with_step_dt(0.05).build_ui_state(|ui, g: &mut Gallery| g.ui(ui), Gallery::default());
             let mut u = User::new(h);
@@ -600,7 +636,7 @@ fn lists_keep_their_height_wherever_they_are() {
                 let expected = match name.as_str() {
                     "Files" | "Folder" | "Print" if page == Page::Grids => 28.0 * 7.0,
                     "Big grid" => 28.0 + 196.0,
-                    "Rows" | "Big tree" => 196.0,
+                    "Rows" | "Big tree" | "Find a row" => 196.0,
                     // At least three rows.
                     _ => 84.0,
                 };

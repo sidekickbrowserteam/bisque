@@ -17,9 +17,9 @@ use bisque_ui::wireframe::{self, Wireframe};
 use bisque_ui::{
     Accordion, Autocomplete, Button, ButtonState, CheckAll, Checkbox, CheckboxGroup, ClearState, Collection, Column, Combobox, ContextMenu, Dialog, Disclosure,
     Expanded, Grid, GridCell, GridHeader, HoverCard, Item, Link, ListBox, ListOptionState, Locale, MenuButton, MenuButtonState, MenuItemState, Menubar, Meter,
-    MeterState, NumberField, Orientation, Priority, ProgressBar, RadioGroup, ScrollArea, ScrollBar, Select, SelectState, Selection, Separator, ShowBars,
-    Slider, SliderState, Sort, StepperState, Switch, TabState, Tabs, Tag, TagGroup, ToastOptions, Toasts, ToggleButton, ToggleGroup, Toolbar, Tooltip, Tree,
-    TreeData, TreeNode, TreeRow,
+    MeterState, NumberField, Orientation, Priority, ProgressBar, RadioGroup, ScrollArea, ScrollBar, SearchList, Select, SelectState, Selection, Separator,
+    ShowBars, Slider, SliderState, Sort, StepperState, Switch, TabState, Tabs, Tag, TagGroup, ToastOptions, Toasts, ToggleButton, ToggleGroup, Toolbar,
+    Tooltip, Tree, TreeData, TreeNode, TreeRow,
 };
 use egui::{Color32, CornerRadius, Margin, Pos2, RichText, Sense, Stroke, Ui, Vec2};
 
@@ -64,13 +64,15 @@ pub enum Page {
     Select,
     /// Combobox.
     Combobox,
+    /// SearchList.
+    SearchList,
     /// MenuButton, Menu.
     Menus,
 }
 
 impl Page {
     /// Every page, in sidebar order.
-    pub const ALL: [Page; 20] = [
+    pub const ALL: [Page; 21] = [
         Page::Buttons,
         Page::Choices,
         Page::Radio,
@@ -90,6 +92,7 @@ impl Page {
         Page::Grids,
         Page::Select,
         Page::Combobox,
+        Page::SearchList,
         Page::Menus,
     ];
 
@@ -115,6 +118,7 @@ impl Page {
             Page::Grids => "Grid",
             Page::Select => "Select",
             Page::Combobox => "Combobox",
+            Page::SearchList => "Search list",
             Page::Menus => "Menus",
         }
     }
@@ -206,6 +210,32 @@ pub struct Gallery {
     select_service: Service,
     custom: (Option<u32>, String),
     completed: String,
+    palette: Palette,
+}
+
+/// The Search list page's commands and texts.
+struct Palette {
+    commands: Collection<u32>,
+    open: bool,
+    text: String,
+    line: String,
+    found: String,
+    service: Service,
+}
+
+impl Default for Palette {
+    fn default() -> Self {
+        let list = |from: u32, commands: &[(&str, &str)]| -> Vec<Item<u32>> {
+            commands.iter().zip(from..).map(|((name, keys), i)| Item::new(i, *name).description(*keys).disabled(*name == "Paste")).collect()
+        };
+        let commands = Collection::with_sections([
+            ("File".to_owned(), list(0, &[("New file", "Ctrl+N"), ("Open file", "Ctrl+O"), ("Save all", "Ctrl+Shift+S")])),
+            ("Edit".to_owned(), list(10, &[("Undo", "Ctrl+Z"), ("Redo", "Ctrl+Y"), ("Paste", "Ctrl+V")])),
+            ("View".to_owned(), list(20, &[("Toggle sidebar", "Ctrl+B"), ("Zoom in", "Ctrl++"), ("Zoom out", "Ctrl+-"), ("Full screen", "F11")])),
+        ]);
+        let service = Service { waiting: true, ..Service::default() };
+        Self { commands, open: false, text: String::new(), line: String::new(), found: String::new(), service }
+    }
 }
 
 /// A search service that takes a moment to answer.
@@ -466,6 +496,7 @@ impl Default for Gallery {
             select_service: Service { waiting: true, ..Service::default() },
             custom: (None, String::new()),
             completed: String::new(),
+            palette: Palette::default(),
         }
     }
 }
@@ -565,6 +596,7 @@ impl Gallery {
                         Page::Tags => self.tags(ui, &mut log),
                         Page::Select => self.select(ui, &mut log),
                         Page::Combobox => self.combobox(ui, &mut log),
+                        Page::SearchList => self.search_list(ui, &mut log),
                         Page::Menus => self.menus(ui, &mut log),
                     }
                 });
@@ -2016,6 +2048,75 @@ impl Gallery {
             });
         });
     }
+
+    fn search_list(&mut self, ui: &mut Ui, log: &mut Vec<String>) {
+        let ctx = ui.ctx().clone();
+        let Palette { commands, open, text, line, found, service } = &mut self.palette;
+        let name = |items: &Collection<u32>, k: u32| items.item(&k).map(|i| i.label.clone()).unwrap_or_default();
+        cards(ui, |ui| {
+            card(ui, "Command palette", "Type, go up and down, Enter runs it, Ctrl+Enter pins it. Escape clears the text, then closes.", |ui| {
+                let t = trigger(ui, "Open the palette");
+                *open |= t.1;
+                let was = *open;
+                let out = Dialog::new("palette", open).label("Command palette").trigger(&t.0).show(&ctx, |ui, parts| {
+                    let frame = theme::popup_frame(ui).inner_margin(Margin::same(8));
+                    frame
+                        .show(ui, |ui| {
+                            ui.set_width(340.0);
+                            let list = SearchList::new("Commands", commands, text).rows(28.0, 252.0).heading(section_heading).second_action(true);
+                            let out = list.show(ui, |ui, edit| search_field(ui, edit, "Type a command"), command_row);
+                            if out.chosen.is_some() {
+                                parts.request_close();
+                            }
+                            (out.chosen, out.second)
+                        })
+                        .inner
+                });
+                if let Some((chosen, pinned)) = out.inner {
+                    log.extend(chosen.map(|(k, _)| format!("Ran {}", name(commands, k))));
+                    log.extend(pinned.map(|(k, _)| format!("Pinned {}", name(commands, k))));
+                }
+                if was && !*open {
+                    text.clear();
+                }
+                note_close(log, "Command palette", out.dismissed, out.closed);
+            });
+            card(ui, "Ten thousand rows", "Part of the page. The list keeps its height, whatever is found.", |ui| {
+                let rows = &self.lists.rows;
+                let list = SearchList::new("Find a row", rows, line).rows(28.0, 196.0);
+                let out = list.show(ui, |ui, edit| search_field(ui, edit, "Find a row"), command_row);
+                log.extend(out.chosen.map(|(k, _)| format!("Went to {}", name(rows, k))));
+            });
+            card(ui, "Found by the app", "The app searches, which takes it half a second. Enter waits for the answer.", |ui| {
+                let answer = Collection::new(service.answer.clone());
+                let list = SearchList::new("Find a command", &answer, found).rows(28.0, 196.0).filtered(false).loading(service.waiting);
+                let out = list.show(ui, |ui, edit| search_field(ui, edit, "Find a command"), command_row);
+                log.extend(out.chosen.map(|(k, _)| format!("Found {}", name(&answer, k))));
+                service.search(ui, found.clone(), commands.items().iter().cloned());
+            });
+        });
+    }
+}
+
+/// The field of a search list.
+fn search_field(ui: &mut Ui, edit: egui::TextEdit<'_>, hint: &str) -> egui::Response {
+    // A frame of its own: egui's is a point lower with the focus, by the rounding of its stroke.
+    let v = ui.visuals().clone();
+    let frame = egui::Frame::new().fill(v.extreme_bg_color).corner_radius(6).inner_margin(Margin::symmetric(8, 6));
+    let field = ui.add(edit.hint_text(hint).frame(frame));
+    let stroke = if field.has_focus() { v.selection.stroke } else { v.widgets.inactive.bg_stroke };
+    ui.painter().rect_stroke(field.rect, 6.0, stroke, egui::StrokeKind::Inside);
+    ui.add_space(4.0);
+    field
+}
+
+/// A command's row: its name, and its keys at the end.
+fn command_row(ui: &mut Ui, item: &Item<u32>, st: &ListOptionState) {
+    // The current one is what Enter runs: it has the fill, also when the pointer is elsewhere.
+    let (rect, color) = row_face(ui, item, &ListOptionState { hovered: st.active, focus_visible: false, ..*st }, 10.0);
+    let at = rect.right_center() - Vec2::new(12.0, 0.0);
+    let color = if st.disabled { color } else { ui.visuals().weak_text_color() };
+    ui.painter().text(at, egui::Align2::RIGHT_CENTER, &item.description, egui::TextStyle::Small.resolve(ui.style()), color);
 }
 
 /// Where a select's clear button is: beside the chevron.

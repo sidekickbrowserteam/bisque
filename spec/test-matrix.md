@@ -1964,3 +1964,32 @@ Tests: `tests/placement.rs`: popover, menu, Select, tooltip and hover card on al
 | PL13 | A menu wider than the window opens where its items start, also right-to-left and after it was scrolled; the arrow keys leave it there | WCAG 1.4.10 | `a_menu_wider_than_the_window_opens_where_its_items_start` |
 
 Planted bugs: group `placement` (34).
+
+## SearchList (0096)
+
+Tests: `tests/search_list.rs`, on the bench as "search list". Every reference test: `spec/ported/searchlist.tsv`.
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| SLI1 | A `searchbox` that controls the list; the first option is current from the start, and only looks so with the focus | React Aria, cmdk | `react_aria_the_field_controls_the_list_and_names_the_current_option`, `cmdk_the_first_option_is_current_from_the_start`, `react_aria_no_option_looks_current_without_the_focus_and_it_is_back_with_it` |
+| SLI2 | Typing filters, also a text that is there from the start; the first match is current, none if all are disabled or nothing is found | cmdk, React Aria | `cmdk_typing_filters_and_the_first_match_is_current`, `react_aria_a_text_there_from_the_start_filters`, `react_aria_only_disabled_matches_leave_none_current`, `cmdk_without_a_match_it_says_so_and_enter_is_the_apps` |
+| SLI3 | The app's filter sees the whole item and is asked only when the text or the items changed | React Aria, own | `react_aria_the_filter_can_look_at_the_whole_item_and_is_asked_only_when_something_changed` |
+| SLI4 | Sections go with their options; disabled options are skipped; a disabled Ui disables it | React Aria | `react_aria_sections_without_a_match_go`, `react_aria_disabled_options_are_skipped_and_the_ends_are_ends`, `a_disabled_ui_disables_it` |
+| SLI5 | Arrows, Home, End and pages move in the list, never in the text; Left and Right are the text's, also right-to-left | React Aria | `react_aria_up_down_home_end_and_pages_move_in_the_list_not_in_the_text`, `right_to_left_left_and_right_are_still_the_texts` |
+| SLI6 | Enter runs, Space is text; keys with modifiers are the text's or the app's | React Aria | `react_aria_enter_runs_the_action_and_a_space_is_text`, `keys_with_modifiers_are_the_texts_or_the_apps` |
+| SLI7 | Escape clears first, then it is the app's or closes the dialog; held down it only clears | React Aria | `react_aria_escape_clears_the_text_first_and_then_is_the_apps`, `react_aria_the_second_escape_closes_the_dialog_it_is_in` |
+| SLI8 | Several keys in one frame count in their order; an input method keeps its keys | own | `keys_that_come_faster_than_frames_all_count_and_in_order`, `an_input_method_keeps_its_keys` |
+| SLI9 | Click, tap, a press beside the options, hover | React Aria, Ariakit | `react_aria_a_click_runs_the_action_with_the_focus_in_the_field_a_tap_without`, `a_press_beside_the_options_leaves_the_focus_in_the_field`, `ariakit_hovering_makes_an_option_current_and_it_stays_so` |
+| SLI10 | How it was chosen is reported; the app keeps or clears the text | own | `how_an_option_was_chosen_is_reported`, `the_app_keeps_or_clears_the_text_after_a_choice` |
+| SLI11 | A second action, by key and by mouse; an assistive technology | own | `a_second_action_with_ctrl_by_key_and_by_mouse`, `an_assistive_technology_can_do_all_of_it` |
+| SLI12 | The app's own results as they are; the first stays current until the user moves, then the user's option, wherever it goes, in view unless it was scrolled away | cmdk, own | `cmdk_results_of_the_app_are_shown_as_they_are`, `the_best_match_stays_current_until_the_user_moves`, `cmdk_the_users_option_stays_current_wherever_it_goes`, `an_option_that_moves_in_the_results_stays_in_view_unless_it_was_scrolled_away` |
+| SLI13 | Late results: the old ones stay, Enter waits for the answer | own | `while_loading_the_old_results_stay_and_enter_waits_for_the_answer` |
+| SLI14 | The number of results is said once, after typing | WCAG 4.1.3 | `the_number_of_results_is_said_once_after_typing` |
+| SLI15 | Empty and loading are said; what a screen reader hears | WCAG 4.1.3 | `an_empty_or_loading_list_says_so_to_who_comes`, `screen_reader_hears_a_search_list` |
+| SLI16 | Nothing moves or flickers: size and place, the first frame of new results, the page around it; it comes to rest | Ariakit, own | `field_and_list_keep_their_place_whatever_is_found`, `ariakit_no_frame_shows_new_results_with_the_old_current_option`, `it_does_not_scroll_the_page_until_the_user_comes`, `nothing_repaints_for_ever` |
+| SLI17 | 10,000 and 100,000 options: below 4 ms a frame, 16 ms while typing in 10,000 | own | `speed_ten_thousand_options_cost_no_more_than_those_in_view` |
+| SLI18 | Any input: what is shown and current is right; valid on every frame | own | `a_storm_of_input_keeps_what_is_shown_and_current_right`, `a_search_list_is_valid_on_every_frame` |
+| SLI19 | A collection's version stands for its items | own | `a_version_stands_for_the_items_it_was_built_with` |
+| SLI20 | The gallery's command palette, its rows and its late results | own | `the_command_palette_runs_pins_and_closes` |
+
+Planted bugs: group `search-list` (15).

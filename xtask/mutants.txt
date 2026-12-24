@@ -6334,9 +6334,9 @@ let off = read_only;
 ### select states: the list may change a read-only choice
 file: crates/bisque-ui/src/select.rs
 --- old
-reveal: false, read_only };
+reveal: false, read_only, in_page: false };
 --- new
-reveal: false, read_only: false };
+reveal: false, read_only: false, in_page: false };
 
 ### select states: read-only shows another choice for a frame
 file: crates/bisque-ui/src/listbox.rs
@@ -9631,3 +9631,115 @@ file: crates/bisque-probe/src/main.rs
 press(egui::Key::Escape, egui::Modifiers::NONE);
 --- new
 
+
+## group: search-list
+## about: a search field over a list that is always there (docs/changes/0096)
+## tests: -p bisque-ui --test search_list
+
+### search list: Escape clears the text and closes too
+file: crates/bisque-ui/src/search_list.rs
+--- old
+(self.cleared, typed) = (true, true);
+                    }
+--- new
+(self.cleared, typed) = (true, true);
+                        return true;
+                    }
+
+### search list: holding Escape clears the text and closes
+file: crates/bisque-ui/src/search_list.rs
+--- old
+(whose == Whose::Escape && repeated && self.cleared)
+--- new
+(whose == Whose::Escape && repeated && self.cleared && false)
+
+### search list: Enter runs what was found for the text before
+file: crates/bisque-ui/src/search_list.rs
+--- old
+Whose::Choose if now.waits =>
+--- new
+Whose::Choose if now.waits && false =>
+
+### search list: an Enter that waited too long still counts
+file: crates/bisque-ui/src/search_list.rs
+--- old
+time - at <= ENTER_WAITS
+--- new
+time - at <= ENTER_WAITS || true
+
+### search list: text after an Enter in the same frame changes what it runs
+file: crates/bisque-ui/src/search_list.rs
+--- old
+Whose::Field => !keys.is_empty(),
+--- new
+Whose::Field => false,
+
+### search list: keys after new text act on the results before it
+file: crates/bisque-ui/src/search_list.rs
+--- old
+_ => enter || (typed && now.given),
+--- new
+_ => enter,
+
+### search list: the best match isn't followed
+file: crates/bisque-ui/src/search_list.rs
+--- old
+(m.top || m.active != first)
+--- new
+m.top
+
+### search list: the user's option goes to the first with new results
+file: crates/bisque-ui/src/search_list.rs
+--- old
+m.automatic = false;
+--- new
+
+
+### search list: it moves before the app has answered
+file: crates/bisque-ui/src/search_list.rs
+--- old
+let answered = !(given && (new_text || loading));
+--- new
+let answered = true;
+
+### search list: an option scrolled out of view is brought back by new results
+file: crates/bisque-ui/src/search_list.rs
+--- old
+reveal: !start && m.in_view &&
+--- new
+reveal: !start &&
+
+### search list: another collection is filtered as the one before
+file: crates/bisque-ui/src/search_list.rs
+--- old
+if of == version && !new_text
+--- new
+if (of == version || true) && !new_text
+
+### search list: the list is as high as what is found
+file: crates/bisque-ui/src/search_list.rs
+--- old
+ui.set_min_height(height.max(row_height));
+--- new
+
+
+### search list: the number of results is said while typing
+file: crates/bisque-ui/src/search_list.rs
+--- old
+const SAY_AFTER: f64 = 0.5;
+--- new
+const SAY_AFTER: f64 = 0.0;
+
+### search list: the page scrolls to it by itself
+file: crates/bisque-ui/src/search_list.rs
+--- old
+in_page: true,
+--- new
+in_page: false,
+
+### search list: a space chooses
+file: crates/bisque-ui/src/search_list.rs
+--- old
+matches!(e, Event::Key { .. } | Event::Text(_))
+--- new
+matches!(e, Event::Text(_))

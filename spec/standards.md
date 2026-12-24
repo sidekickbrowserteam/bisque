@@ -176,6 +176,18 @@ With `Select::search` (Base UI's Combobox with its input in the popup):
 | The field has the focus and `aria-activedescendant`, and controls the list | ✅ its role is `searchbox` (Base UI: `combobox`) | SSF1, SSF2 |
 | The number of matches, or that there are none, is said | ✅ | SSF7 |
 
+## SearchList: a search field over a list (React Aria `Autocomplete`)
+
+The APG has no pattern for it. A combobox needs a popup, and this has none, so the field is a `searchbox`.
+
+| Requirement | Status | Tests |
+|---|---|---|
+| A named `searchbox` that controls a `listbox` and names the current option in `aria-activedescendant` | ✅ | SLI1 |
+| Options have their position in all results, not in the rows laid out | ✅ | SLI1, SLI17 |
+| 4.1.3 Status Messages: the number of results, or that there are none, once the typing stops | ✅ | SLI14, SLI15 |
+| `aria-busy` while loading | ✅ | SLI15 |
+| 2.1.1 Keyboard: all of it, the second action too | ✅ but how to reach the second action is for the app to say | SLI6, SLI11 |
+
 ## APG: Menu Button
 
 | Requirement | Status | Tests |

@@ -432,7 +432,7 @@ fn focus_is_in_view() {
 #[test]
 fn text_stays_in_its_row() {
     let mut problems = vec![];
-    for what in ["list rows", "list sections", "tree rows", "grid"] {
+    for what in ["list rows", "list sections", "tree rows", "grid", "search list"] {
         let h = settled(harness_with(what, Room::Plain, |v| v.say = Some(TEXTS[4].1.to_owned())));
         let rows: Vec<Rect> = h
             .query_all_by(|n| matches!(n.role(), Role::ListBoxOption | Role::TreeItem | Role::GridCell | Role::ColumnHeader))
@@ -486,7 +486,7 @@ fn moved(old: &[(String, Rect)], new: &[(String, Rect)]) -> Option<String> {
 
 const CAN_BE_INVALID: [&str; 10] =
     ["checkbox", "checkbox group", "radio", "select", "select search", "combobox", "combobox several", "combobox clearable", "chips", "autocomplete"];
-const CAN_WAIT: [&str; 8] = ["button", "select", "select search", "combobox", "combobox several", "combobox clearable", "chips", "autocomplete"];
+const CAN_WAIT: [&str; 9] = ["button", "select", "select search", "combobox", "combobox several", "combobox clearable", "chips", "autocomplete", "search list"];
 
 const INVALID: (&str, &[&str], fn(&mut V, bool)) = ("invalid", &CAN_BE_INVALID, |v, on| v.invalid = on);
 const WAITING: (&str, &[&str], fn(&mut V, bool)) = ("busy", &CAN_WAIT, |v, on| v.busy = on);
@@ -514,6 +514,7 @@ fn every_component_with_a_state_is_tried_in_it() {
         "combobox invalid",
         "combobox loading",
         "radio invalid",
+        "search_list loading",
         "select invalid",
         "select loading",
     ];

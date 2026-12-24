@@ -14,6 +14,9 @@ Floating UI (https://github.com/floating-ui/floating-ui), Zag (https://github.co
 Ariakit (https://github.com/ariakit/ariakit) are licensed under the MIT license; their copyright
 notices apply to the parts ported from them, as listed in PORTED.md.
 
+cmdk (https://github.com/pacocoursey/cmdk), Copyright (c) 2022 Paco Coursey, is licensed under the MIT
+license.
+
 WAI-ARIA Authoring Practices Guide (https://www.w3.org/WAI/ARIA/apg/)
 Copyright W3C. Used under the W3C Document License as a behavioral specification.
 

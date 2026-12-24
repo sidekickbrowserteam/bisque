@@ -1216,3 +1216,18 @@ probe: a check that is missing passes	-p bisque-probe
 probe: out of time hides what failed	-p bisque-probe
 probe: a bar in the text breaks the table	-p bisque-probe
 probe: what a failure left open stays open	-p bisque-probe
+search list: Escape clears the text and closes too	-p bisque-ui --test search_list
+search list: holding Escape clears the text and closes	-p bisque-ui --test search_list
+search list: Enter runs what was found for the text before	-p bisque-ui --test search_list
+search list: an Enter that waited too long still counts	-p bisque-ui --test search_list
+search list: text after an Enter in the same frame changes what it runs	-p bisque-ui --test search_list
+search list: keys after new text act on the results before it	-p bisque-ui --test search_list
+search list: the best match isn't followed	-p bisque-ui --test search_list
+search list: the user's option goes to the first with new results	-p bisque-ui --test search_list
+search list: it moves before the app has answered	-p bisque-ui --test search_list
+search list: an option scrolled out of view is brought back by new results	-p bisque-ui --test search_list
+search list: another collection is filtered as the one before	-p bisque-ui --test search_list
+search list: the list is as high as what is found	-p bisque-ui --test search_list
+search list: the number of results is said while typing	-p bisque-ui --test search_list
+search list: the page scrolls to it by itself	-p bisque-ui --test search_list
+search list: a space chooses	-p bisque-ui --test search_list
