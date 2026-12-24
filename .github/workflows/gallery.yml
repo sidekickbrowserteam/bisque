@@ -70,8 +70,9 @@ jobs:
             target
           key: gallery-${{ runner.os }}-1.98.1-${{ hashFiles('Cargo.lock', 'Cargo.toml') }}
 
+  # Also when a platform is missing: GitHub had no macOS machine more than once, and nobody got the others.
   publish:
-    if: github.event_name == 'push'
+    if: ${{ !cancelled() && github.event_name == 'push' }}
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -85,6 +86,9 @@ jobs:
         with:
           path: out
           merge-multiple: true
+      # A release has all three.
+      - if: startsWith(github.ref, 'refs/tags/v')
+        run: test "$(ls out | wc -l)" = 3
       - run: cd out && sha256sum bisque-gallery-* | tee SHA256SUMS.txt
       - if: github.ref == 'refs/heads/main'
         run: |
@@ -92,6 +96,12 @@ jobs:
           gh release view gallery-latest >/dev/null 2>&1 || gh release create gallery-latest --prerelease --target "$GITHUB_SHA" --title "Gallery, latest" --notes "$notes"
           gh api -X PATCH "repos/$GH_REPO/git/refs/tags/gallery-latest" -f sha="$GITHUB_SHA" -F force=true >/dev/null
           gh release upload gallery-latest out/* --clobber
+          # One that wasn't built now is from another commit: better none than an old one.
+          for f in bisque-gallery-windows.exe bisque-gallery-linux bisque-gallery-macos; do
+            [ -e "out/$f" ] && continue
+            notes="$notes Not built this time: $f."
+            if gh release view gallery-latest --json assets --jq '.assets[].name' | grep -qx "$f"; then gh release delete-asset gallery-latest "$f" --yes; fi
+          done
           gh release edit gallery-latest --notes "$notes"
       - if: startsWith(github.ref, 'refs/tags/v')
         run: gh release create "$GITHUB_REF_NAME" out/* --verify-tag --draft --generate-notes

@@ -219,6 +219,17 @@ fn the_keys_work_at_once_after_the_current_item_moved_or_was_replaced() {
     assert_eq!(focused(&u), "Loading");
 }
 
+/// The same when the menu keeps its size: one whose size changes is laid out again before it is seen,
+/// which would hide it. The arrow comes around to the same item, so egui's own arrows would win.
+#[test]
+fn the_keys_work_at_once_after_the_only_item_changed_places() {
+    let mut u = opened(&["-One", "Two"]);
+    assert_eq!(focused(&u), "Two");
+    set(&mut u, &["Two", "-One"]);
+    u.key(Key::ArrowUp);
+    assert_eq!(focused(&u), "Two", "around, not out of the menu");
+}
+
 #[test]
 fn typing_passes_a_disabled_item_to_the_next_that_fits() {
     let mut u = opened(&["Cut", "-Paste", "Print"]);
