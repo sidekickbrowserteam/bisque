@@ -528,10 +528,11 @@ impl<'a> Overlay<'a> {
         let mut visible = false;
         // Text wraps before the overlay is wider than the window.
         let response = Area::new(id).order(Order::Foreground).fixed_pos(pos).constrain(false).interactable(*open).show(ctx, |ui| {
-            ui.set_max_width(ui.max_rect().width().min(room.x));
+            let again = wrap_in_window(ui, id);
             let scrolled = scrolls && high > limit + 0.5;
             // (An id of its own: the same with and without a scroll area around it.)
             let mut builder = UiBuilder::new().scope_id(id.with("bisque::overlay::content")).accessibility_role(role);
+            builder.sizing_pass = again.then_some(true);
             if let Some(l) = &label_text {
                 builder = builder.accessibility_label(l.clone());
             }
@@ -621,6 +622,19 @@ impl<'a> Overlay<'a> {
 
 /// Below this many points beside its anchor, a scrolling overlay goes over the anchor instead.
 const LEAST_HEIGHT: f32 = 120.0;
+
+/// Text in the area `id` wraps before it is wider than the window. egui offers an area only the width
+/// it had, so what once wrapped would stay narrow: true when the window got wider or narrower, and the
+/// content is to be measured again (a sizing pass; not the whole area's, which hides it for a frame and
+/// so takes the focus).
+pub(crate) fn wrap_in_window(ui: &mut Ui, id: Id) -> bool {
+    let room = crate::position::room(ui.ctx()).x;
+    let before = ui.data_mut(|d| std::mem::replace(d.get_temp_mut_or(id.with("bisque::room"), room), room));
+    let again = (before - room).abs() > 0.5;
+    let width = if again { ui.spacing().default_area_size.x } else { ui.max_rect().width() };
+    ui.set_max_width(width.min(room));
+    again
+}
 
 /// Content that scrolls when it is higher than `limit`, and is left alone otherwise (a scroll area
 /// would cut off its shadow). `high` is its height, from the last frame and for the next. With

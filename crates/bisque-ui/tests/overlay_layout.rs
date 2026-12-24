@@ -330,3 +330,79 @@ fn a_tooltip_over_its_button_lets_the_pointer_through() {
     }
     assert_eq!(h.state().clicks, 1);
 }
+
+/// Another screen (as large in points) or a zoom (fewer points) while one is open: it stays open, in
+/// the window and as large as its text needs, keeps the focus, and comes back to where it was.
+#[test]
+fn the_screen_scale_changes_while_one_is_open() {
+    let mut problems = vec![];
+    let start = vec2(480.0, 360.0);
+    for what in ["dialog", "popover", "tooltip", "toast"] {
+        for at in [Align2::LEFT_TOP, Align2::CENTER_CENTER, Align2::RIGHT_BOTTOM] {
+            for zoom in [false, true] {
+                let mut h = harness(what, start, at, TEXTS[1].1, 1);
+                if what == "toast" {
+                    let ctx = h.ctx.clone();
+                    h.state_mut().toasts.add(&ctx, "Saved", "Saved".to_owned(), ToastOptions { timeout: None, priority: Priority::Normal });
+                    h.run_steps(10);
+                }
+                let focus = h.ctx.memory(|m| m.focused());
+                let first = h.state().seen[0];
+                for scale in [1.25, 1.5, 2.0, 1.75, 1.0] {
+                    if zoom {
+                        h.set_pixels_per_point(scale);
+                    } else {
+                        h.input_mut().viewports.entry(egui::ViewportId::ROOT).or_default().native_pixels_per_point = Some(scale);
+                    }
+                    h.run_steps(10);
+                    assert_eq!(h.ctx.pixels_per_point(), scale);
+                    let size = h.ctx.content_rect().size();
+                    assert_eq!(size == start, !zoom || scale == 1.0, "{size:?}");
+                    let case = format!("{what} at {at:?}, scale {scale}, zoom: {zoom}");
+                    let Some(&r) = h.state().seen.first() else {
+                        problems.push(format!("{case}: closed"));
+                        break;
+                    };
+                    if !Rect::from_min_size(egui::Pos2::ZERO, size).expand(0.6).contains_rect(r) {
+                        problems.push(format!("{case}: out of the window: {r:?}"));
+                    }
+                    if h.ctx.memory(|m| m.focused()) != focus {
+                        problems.push(format!("{case}: the focus moved"));
+                    }
+                    // Whole pixels are finer or coarser, and so are the letters: a little is right.
+                    let moved = (r.min - first.min).abs().max((r.max - first.max).abs()).max_elem();
+                    if (!zoom || scale == 1.0) && moved > if scale == 1.0 { 0.1 } else { 16.0 } {
+                        problems.push(format!("{case}: {first:?} became {r:?}"));
+                    }
+                }
+            }
+        }
+    }
+    report(&problems);
+}
+
+/// What fills the width (a line) doesn't make it wider when it is measured again.
+#[test]
+fn a_dialog_with_a_line_across_keeps_its_width_when_the_window_changes() {
+    let scene = |ui: &mut egui::Ui, seen: &mut Rect| {
+        let ctx = ui.ctx().clone();
+        Dialog::new("d", &mut true).label("Question").show(&ctx, |ui, _| {
+            ui.label("Save the changes?");
+            ui.separator();
+            Button::new("Yes").show(ui, |ui, _| ui.label("Yes"));
+            *seen = ui.min_rect();
+        });
+    };
+    let mut h = Harness::builder().with_size(vec2(500.0, 400.0)).with_step_dt(1.0 / 60.0).build_ui_state(scene, Rect::NOTHING);
+    bisque_ui::install(&h.ctx);
+    h.run_steps(5);
+    let first = *h.state();
+    assert!(first.width() < 200.0, "{first:?}");
+    for size in [vec2(700.0, 400.0), vec2(60.0, 400.0), vec2(500.0, 400.0)] {
+        h.set_size(size);
+        h.run_steps(5);
+        if size.x > 100.0 {
+            assert_eq!(h.state().size(), first.size(), "in {size:?}");
+        }
+    }
+}

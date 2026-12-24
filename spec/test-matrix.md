@@ -1860,6 +1860,7 @@ Tests: `tests/overlay_layout.rs`. Dialogs, popovers, tooltips, hover cards and t
 | OL4 | A stack of toasts, in the window and apart | plan | `toasts_stay_in_the_window_and_apart` |
 | OL5 | Page Up and Down | WCAG 2.1.1 | `page_keys_scroll_a_tall_dialog_and_are_left_alone_in_a_short_one` |
 | OL6 | A tooltip with no room on any side: over its button, whole, and the button still works | WCAG 1.4.10, 1.4.13 | `a_tooltip_over_its_button_lets_the_pointer_through`, `overlays_stay_in_the_window_with_every_text_at_every_corner` |
+| OL7 | The scale changes while one is open, by another screen or a zoom, and back: in the window, the focus kept, as large as at first | WCAG 1.4.4, 1.4.10, plan P7 | `the_screen_scale_changes_while_one_is_open`, `a_dialog_with_a_line_across_keeps_its_width_when_the_window_changes` |
 
 Planted bugs: group `overlay-layout` (6).
 
