@@ -19,6 +19,7 @@ On Linux: `sudo apt install libwayland-dev libxkbcommon-dev`, then the same.
 | `cargo t -p bisque-ui --test menu` | The tests of one component: the file in `crates/bisque-ui/tests` |
 | `cargo xtask check` | Everything a pull request must pass: format, lints, all tests, docs |
 | `cargo xtask mutants --changed origin/main` | Plants the known bugs your change can affect. A test must catch each |
+| `cargo t -p bisque-probe` | What the platform probe expects of the components, without a window |
 | `gallery` | Every component, to try by hand: the newest from `main`, downloaded, nothing to compile |
 | `gallery --build` | The same, built from what you have checked out |
 
@@ -31,6 +32,12 @@ On Linux: `sudo apt install libwayland-dev libxkbcommon-dev`, then the same.
    `docs/changes` (copy the newest), a test, and a bug planted in `xtask/mutants.txt` that the test catches.
 4. **Checks** start by themselves. If a planted bug is "NOT CAUGHT", a test is missing or no longer tests anything.
 5. **Review**, then merge.
+
+**The platform probe** (`.github/workflows/probe.yml`) opens a window on a GitHub machine and checks it through Windows UI
+Automation, as a screen reader reads it. It runs on `main`, on pull requests that change the probe, and on any branch with
+`gh workflow run probe.yml --ref BRANCH`. It isn't a required check. Its summary tells "FAIL", a component is wrong, from
+"NOT CHECKED", the machine didn't let the probe look, most often because another window had the focus: run it again. On your
+own computer, `cargo run -p bisque-probe --profile fast` takes the focus for a few seconds.
 
 A check that fails belongs in a comment on its pull request. A bug you find while using Bisque is a new issue.
 

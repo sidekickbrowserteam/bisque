@@ -1,0 +1,77 @@
+# Opens the probe's window and checks it through Windows UI Automation, as a screen reader reads it (docs/changes/0095).
+#   A push to main, and a pull request that changes the probe or this file
+#   gh workflow run probe.yml --ref BRANCH    any other branch
+# Not a required check. The step "Probe" ends with 1 if a component is wrong, 4 if the machine didn't let the probe look at
+# something, 2, 3 or 5 if there was no window or the run didn't finish. The run's summary and the artifact say what.
+name: probe
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths: [".github/workflows/probe.yml", "crates/bisque-probe/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: probe-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  RUSTUP_TOOLCHAIN: "1.98.1"
+  CARGO_TERM_COLOR: never
+  CARGO_INCREMENTAL: "0"
+  CARGO_PROFILE_FAST_DEBUG: "0"
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults: { run: { shell: bash } }
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+      - id: cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/cache
+            ~/.cargo/registry/index
+            target
+          key: probe-${{ runner.os }}-1.98.1-${{ hashFiles('Cargo.lock', 'Cargo.toml', 'crates/bisque-probe/Cargo.toml') }}
+          restore-keys: probe-${{ runner.os }}-1.98.1-
+      # These machines have no graphics card: DirectX 12 draws on the processor.
+      - run: cargo build --locked --profile fast -p bisque-probe --features software-renderer
+      # It ends by itself after 4 minutes at the latest.
+      - name: Probe
+        timeout-minutes: 8
+        run: ./target/fast/bisque-probe.exe --take-focus
+      - name: Summary
+        if: ${{ !cancelled() }}
+        run: |
+          if [ -f target/probe-summary.md ]; then cat target/probe-summary.md; else echo "### bisque-probe: it never started"; fi >> "$GITHUB_STEP_SUMMARY"
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: probe-report
+          path: |
+            target/probe-report.txt
+            target/probe-summary.md
+          if-no-files-found: ignore
+          retention-days: 14
+      # Kept for the next run: what our crates need, not our crates, and not an old report.
+      - if: ${{ !cancelled() && github.ref == 'refs/heads/main' && steps.cache.outputs.cache-hit != 'true' }}
+        run: |
+          cargo clean --offline --profile fast -p bisque-core -p bisque-ui -p bisque-test -p bisque-probe
+          rm -f target/probe-report.txt target/probe-summary.md
+      - if: ${{ !cancelled() && github.ref == 'refs/heads/main' && steps.cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/cache
+            ~/.cargo/registry/index
+            target
+          key: probe-${{ runner.os }}-1.98.1-${{ hashFiles('Cargo.lock', 'Cargo.toml', 'crates/bisque-probe/Cargo.toml') }}

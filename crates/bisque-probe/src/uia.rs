@@ -4,36 +4,30 @@
 // The Windows API's constant names (`UIA_ButtonControlTypeId`) are used as patterns.
 #![allow(non_upper_case_globals)]
 
+use std::cell::{Cell, RefCell};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use windows::core::BSTR;
+use windows::core::{BSTR, PWSTR};
+use windows::Win32::Foundation::{CloseHandle, HANDLE, HWND};
 use windows::Win32::System::Com::{CoCreateInstance, CoInitializeEx, CLSCTX_INPROC_SERVER, COINIT_MULTITHREADED};
-use windows::Win32::System::Threading::GetCurrentProcessId;
+use windows::Win32::System::RemoteDesktop::ProcessIdToSessionId;
+use windows::Win32::System::StationsAndDesktops::{GetProcessWindowStation, GetThreadDesktop, GetUserObjectInformationW, UOI_NAME};
+use windows::Win32::System::Threading::{
+    GetCurrentProcessId, GetCurrentThreadId, OpenProcess, QueryFullProcessImageNameW, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION,
+};
 use windows::Win32::System::Variant::VARIANT;
 use windows::Win32::UI::Accessibility::*;
+use windows::Win32::UI::WindowsAndMessaging::{
+    GetClassNameW, GetForegroundWindow, GetSystemMetrics, GetWindowThreadProcessId, SetForegroundWindow, ShowWindow, SM_CXSCREEN, SM_CYSCREEN, SW_MINIMIZE,
+    SW_RESTORE,
+};
 
 use bisque_ui::core::SelectionConfig;
 use bisque_ui::{Collection, Item};
 
-use crate::Shared;
-
-/// One check: its id (a row in spec/test-matrix.md), what it asserts, and what was seen.
-pub struct Row {
-    pub id: &'static str,
-    pub what: &'static str,
-    pub ok: bool,
-    pub detail: String,
-}
-
-pub fn format(rows: &[Row]) -> String {
-    let passed = rows.iter().filter(|r| r.ok).count();
-    let mut s = format!("bisque-probe (UI Automation): {passed}/{} passed\n\n", rows.len());
-    for r in rows {
-        s.push_str(&format!("{} {:<4} {}\n       {}\n", if r.ok { "PASS" } else { "FAIL" }, r.id, r.what, r.detail));
-    }
-    s
-}
+use crate::report::{judge, Row, Verdict, CHECKS};
+use crate::{Log, Shared};
 
 type R<T> = Result<T, String>;
 
@@ -46,15 +40,25 @@ struct Client {
     window: IUIAutomationElement,
     ctx: egui::Context,
     shared: Arc<Mutex<Shared>>,
+    hwnd: HWND,
+    /// How often the probe may still bring its window to the front.
+    raises: Cell<u8>,
+    /// Where the focus should have been, in this check, while the window wasn't in front.
+    unseen: RefCell<Vec<String>>,
 }
 
-/// Wait up to 3 s for `f` to give `Ok`, repainting so AccessKit sends tree updates.
-fn poll<T>(ctx: &egui::Context, mut f: impl FnMut() -> R<T>) -> R<T> {
+/// Wait up to 5 s for `f` to give `Ok`, repainting so AccessKit sends tree updates.
+fn poll<T>(ctx: &egui::Context, f: impl FnMut() -> R<T>) -> R<T> {
+    poll_while(ctx, Duration::from_secs(5), || true, f)
+}
+
+/// [`poll`], given up as soon as `worth_it` says no.
+fn poll_while<T>(ctx: &egui::Context, limit: Duration, worth_it: impl Fn() -> bool, mut f: impl FnMut() -> R<T>) -> R<T> {
     let start = Instant::now();
     loop {
         match f() {
             Ok(v) => return Ok(v),
-            Err(err) if start.elapsed() > Duration::from_secs(3) => return Err(err),
+            Err(err) if start.elapsed() > limit || !worth_it() => return Err(err),
             Err(_) => {
                 ctx.request_repaint();
                 std::thread::sleep(Duration::from_millis(50));
@@ -110,15 +114,52 @@ impl Client {
         unsafe { self.uia.GetFocusedElement().and_then(|f| f.CurrentName()).map(|n| n.to_string()).map_err(e) }
     }
 
+    /// Wait for the focus to be on `name`. That can only be seen while the window is in front: otherwise it is noted in
+    /// `unseen` and the check goes on.
     fn wait_focus(&self, name: &str) -> R<()> {
-        poll(&self.ctx, || {
+        let compare = || {
             let f = self.focused_name()?;
             if f == name {
                 Ok(())
             } else {
                 Err(format!("focus is on {f:?}, expected {name:?}"))
             }
-        })
+        };
+        while self.in_front() || self.bring_to_front() {
+            let r = poll_while(&self.ctx, Duration::from_secs(5), || self.in_front(), compare);
+            if r.is_ok() || self.in_front() {
+                return r;
+            }
+        }
+        self.unseen.borrow_mut().push(format!("on {name:?}"));
+        Ok(())
+    }
+
+    /// Whether the keyboard focus is in the probe's window, as Windows says and as the app was told.
+    fn in_front(&self) -> bool {
+        let front = unsafe { GetForegroundWindow() };
+        front == self.hwnd && self.ctx.input(|i| i.focused)
+    }
+
+    fn wait_front(&self, limit: Duration) -> bool {
+        poll_while(&self.ctx, limit, || true, || if self.in_front() { Ok(()) } else { Err(String::new()) }).is_ok()
+    }
+
+    /// Only with `--take-focus`, and not for ever.
+    fn bring_to_front(&self) -> bool {
+        let Some(left) = self.raises.get().checked_sub(1) else { return false };
+        self.raises.set(left);
+        unsafe {
+            let _ = SetForegroundWindow(self.hwnd);
+            if self.wait_front(Duration::from_secs(1)) {
+                return true;
+            }
+            // Windows refuses that to a program the user isn't working with. A window that is restored is activated.
+            let _ = ShowWindow(self.hwnd, SW_MINIMIZE);
+            let _ = ShowWindow(self.hwnd, SW_RESTORE);
+            let _ = SetForegroundWindow(self.hwnd);
+        }
+        self.wait_front(Duration::from_secs(2))
     }
 
     fn wait_state(&self, what: &str, f: impl Fn(&Shared) -> bool) -> R<()> {
@@ -127,6 +168,51 @@ impl Client {
 
     fn invoke(&self, name: &str) -> R<()> {
         activate(&self.find(name, UIA_ButtonControlTypeId)?)
+    }
+}
+
+/// The window in front, by its class and program. Not its title, which is the user's business.
+fn who_is_in_front() -> String {
+    unsafe {
+        let hwnd = GetForegroundWindow();
+        if hwnd.is_invalid() {
+            return "no window at all".into();
+        }
+        let mut class = [0; 256];
+        let n = GetClassNameW(hwnd, &mut class);
+        let mut pid = 0;
+        GetWindowThreadProcessId(hwnd, Some(&mut pid));
+        let mut path = [0; 1024];
+        let mut len = path.len() as u32;
+        let read = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, pid).and_then(|process| {
+            let read = QueryFullProcessImageNameW(process, PROCESS_NAME_WIN32, PWSTR(path.as_mut_ptr()), &mut len);
+            let _ = CloseHandle(process);
+            read
+        });
+        let path = if read.is_ok() { String::from_utf16_lossy(&path[..len as usize]) } else { String::new() };
+        let program = path.rsplit('\\').next().filter(|p| !p.is_empty()).unwrap_or("an unknown program");
+        format!("a window of {program} (class {:?})", String::from_utf16_lossy(&class[..n.max(0) as usize]))
+    }
+}
+
+/// Where the probe runs. Windows can only be in front in the window station `WinSta0`.
+fn session() -> String {
+    unsafe {
+        let name = |object: HANDLE| {
+            let mut buf = [0_u16; 128];
+            let read = GetUserObjectInformationW(object, UOI_NAME, Some(buf.as_mut_ptr().cast()), size_of_val(&buf) as u32, None);
+            let len = buf.iter().position(|c| *c == 0).unwrap_or(0);
+            if read.is_ok() {
+                String::from_utf16_lossy(&buf[..len])
+            } else {
+                "?".into()
+            }
+        };
+        let station = GetProcessWindowStation().map_or("?".into(), |s| name(HANDLE(s.0)));
+        let desktop = GetThreadDesktop(GetCurrentThreadId()).map_or("?".into(), |d| name(HANDLE(d.0)));
+        let mut id = 0;
+        let id = if ProcessIdToSessionId(GetCurrentProcessId(), &mut id).is_ok() { id.to_string() } else { "?".into() };
+        format!("session {id}, {station}\\{desktop}, screen {} x {}", GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN))
     }
 }
 
@@ -182,7 +268,7 @@ fn control_type_name(ct: UIA_CONTROLTYPE_ID) -> &'static str {
     }
 }
 
-fn connect(ctx: &egui::Context, shared: &Arc<Mutex<Shared>>, title: &str) -> R<Client> {
+fn connect(ctx: &egui::Context, shared: &Arc<Mutex<Shared>>, title: &str, take_focus: bool) -> R<Client> {
     unsafe {
         CoInitializeEx(None, COINIT_MULTITHREADED).ok().map_err(e)?;
         let uia: IUIAutomation = CoCreateInstance(&CUIAutomation, None, CLSCTX_INPROC_SERVER).map_err(e)?;
@@ -196,36 +282,60 @@ fn connect(ctx: &egui::Context, shared: &Arc<Mutex<Shared>>, title: &str) -> R<C
             if let Ok(w) = root.FindFirst(TreeScope_Children, &both) {
                 break w;
             }
-            if start.elapsed() > Duration::from_secs(10) {
+            if start.elapsed() > Duration::from_secs(60) {
                 return Err("the probe window never appeared to UI Automation".into());
             }
             ctx.request_repaint();
             std::thread::sleep(Duration::from_millis(100));
         };
-        Ok(Client { uia, window, ctx: ctx.clone(), shared: shared.clone() })
+        let hwnd = window.CurrentNativeWindowHandle().map_err(e)?;
+        let raises = Cell::new(if take_focus { 5 } else { 0 });
+        Ok(Client { uia, window, ctx: ctx.clone(), shared: shared.clone(), hwnd, raises, unseen: RefCell::default() })
     }
 }
 
-pub fn run(ctx: &egui::Context, shared: &Arc<Mutex<Shared>>, title: &str) -> Vec<Row> {
-    let mut rows = Vec::new();
-    let mut check = |id: &'static str, what: &'static str, r: R<String>| {
-        let (ok, detail) = match r {
-            Ok(d) => (true, d),
-            Err(d) => (false, d),
-        };
-        eprintln!("{} {id}: {}", if ok { "ok  " } else { "FAIL" }, if ok { what } else { detail.as_str() });
-        rows.push(Row { id, what, ok, detail });
-        crate::write_report(&format!("UNFINISHED: the probe is running or was cut short.\n{}", format(&rows)));
-        shared.lock().unwrap().checked = rows.len();
+/// Every check, each into `log` as soon as it is made.
+pub fn run(ctx: &egui::Context, shared: &Arc<Mutex<Shared>>, log: &Log, title: &str, take_focus: bool) {
+    let add = |id: &'static str, what: &'static str, verdict: Verdict, detail: String| {
+        eprintln!("{:?} {id}: {}", verdict, if verdict == Verdict::Passed { what } else { detail.as_str() });
+        let report = log.change(|r| r.rows.push(Row { id, what, verdict, detail }));
+        shared.lock().unwrap().checked = report.rows.len();
     };
-    let c = match connect(ctx, shared, title) {
+    log.about(session());
+    let c = match connect(ctx, shared, title, take_focus) {
         Ok(c) => c,
         Err(err) => {
-            check("P0", "connect to the window through UI Automation", Err(err));
-            return rows;
+            log.about(format!("in front: {}", who_is_in_front()));
+            // Nothing is known about any component.
+            return add(CHECKS[0], "connect to the window through UI Automation", Verdict::Unchecked, err);
         }
     };
-    check("P0", "connect to the window through UI Automation", Ok("found by process id and title".into()));
+    add(CHECKS[0], "connect to the window through UI Automation", Verdict::Passed, "found by process id and title".into());
+    let front = c.wait_front(Duration::from_secs(3)) || c.bring_to_front();
+    log.about(if front {
+        "the window is in front".into()
+    } else {
+        format!("THE WINDOW ISN'T IN FRONT, so nothing about the focus can be checked. In front: {}", who_is_in_front())
+    });
+    let blurs = Cell::new(c.state().blurs);
+    // The checks are made one after another, each before this is called with what it found.
+    let check = |id: &'static str, what: &'static str, found: R<String>| {
+        let unseen = std::mem::take(&mut *c.unseen.borrow_mut());
+        let now = c.state().blurs;
+        let lost = blurs.replace(now) != now;
+        let failed = found.is_err();
+        let (verdict, mut detail) = judge(found, &unseen, lost);
+        if verdict == Verdict::Unchecked {
+            detail = format!("{detail}. In front: {}", if c.in_front() { "this window again".into() } else { who_is_in_front() });
+        }
+        add(id, what, verdict, detail);
+        if failed {
+            // What it left open is no reason for the next ones to fail.
+            c.shared.lock().unwrap().escapes = 4;
+            let _ = poll(&c.ctx, || if c.state().escapes == 0 { Ok(()) } else { Err(String::new()) });
+            std::thread::sleep(Duration::from_millis(300));
+        }
+    };
 
     check(
         "P1",
@@ -968,6 +1078,4 @@ pub fn run(ctx: &egui::Context, shared: &Arc<Mutex<Shared>>, title: &str) -> Vec
             Ok(format!("DataGrid of DataItems described as {said:?}; AddToSelection chooses; Invoke on \"Remove Urgent\" removes it and focus goes to Later"))
         })(),
     );
-
-    rows
 }

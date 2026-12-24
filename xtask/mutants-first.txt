@@ -1210,3 +1210,9 @@ hover card: a finger that is lifted closes it	-p bisque-ui --test hover_card
 listbox: the bar for a wide row covers the current one	-p bisque-ui --test placement
 hover card: it closes as the finger comes down	-p bisque-ui --test hover_card
 listbox: a wide row is complete a frame late	-p bisque-ui --test placement
+probe: a menu that closed with the window counts against it	-p bisque-probe
+probe: a focus nobody saw passes	-p bisque-probe
+probe: a check that is missing passes	-p bisque-probe
+probe: out of time hides what failed	-p bisque-probe
+probe: a bar in the text breaks the table	-p bisque-probe
+probe: what a failure left open stays open	-p bisque-probe
