@@ -1359,7 +1359,16 @@ Planted bugs: group `layout` (11).
 | BN16 | Text higher than its row shows only in its own row | RA `VirtualizerItem` | `text_stays_in_its_row` |
 | BN17 | A plain egui control in our ScrollArea is brought into view | browsers | `a_scroll_area_shows_any_focused_control` |
 
-Planted bugs: group `bench` (15).
+| BN18 | P5: invalid and busy (or loading), going on and off, move no part on any frame and leave the focus: alone, focused, hovered, pressed, disabled, in five places | user report | `invalid_and_busy_move_nothing` |
+| BN19 | The same with a list of options open | ours | `invalid_and_busy_leave_an_open_list_where_it_is` |
+| BN20 | A list that is loading is as large as with one option; when its options arrive the field stays, the list is as one opened with them | S2 stories | `a_list_that_was_loading_is_as_one_opened_with_its_options` |
+| BN21 | Every component that can be invalid, busy or loading is tried in it | ours | `every_component_with_a_state_is_tried_in_it` |
+| BN22 | P2: in a dialog, with every text, large text, disabled and with popups open | egui | BN2 to BN5 and BN9 |
+| BN23 | P11: while a dialog, popover or hover card animates in, out or turns around, what is in it is where it is without an animation | Base UI | `nothing_moves_while_an_overlay_animates` |
+| BN24 | A list or menu open in a dialog that animates out stays at its field or goes, and is gone with the dialog | Base UI | `a_popup_goes_with_the_dialog_it_is_in` |
+| BN25 | A dialog, popover or hover card is where it stays from its first frame, opened for the first time or again (but chips, which know their height a frame later) | ours | `an_overlay_opens_where_it_stays`, `an_overlay_opens_again_where_it_stays` |
+
+Planted bugs: group `bench` (19).
 
 ## Combobox: cases from the ledger (0041)
 

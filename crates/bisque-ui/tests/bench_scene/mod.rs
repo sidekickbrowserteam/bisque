@@ -16,6 +16,15 @@ pub struct V {
     /// Shown in place of each item's own text.
     pub say: Option<String>,
     pub disabled: bool,
+    /// Its value is wrong, where a component can say so.
+    pub invalid: bool,
+    /// It is waiting: a busy button, or options that are still loading.
+    pub busy: bool,
+    /// How many options a list has.
+    pub options: usize,
+    /// The dialog, popover or card it is in is open, and the seconds that takes.
+    pub shown: bool,
+    pub animation: f32,
     /// Times the normal text size.
     pub text_size: f32,
     pub scale: f32,
@@ -62,6 +71,11 @@ pub enum Room {
     Nothing,
     /// In a cell of an egui grid.
     Cell,
+    Dialog,
+    /// In a popover, below a button of the page.
+    Popover,
+    /// In a hover card. The test has to point at `ABOUT`.
+    Card,
 }
 
 pub const ALL: [&str; 35] = [
@@ -104,6 +118,9 @@ pub const ALL: [&str; 35] = [
 
 pub const SPACING: Vec2 = Vec2::new(9.0, 5.0);
 
+/// Where the button is that a popover or hover card belongs to.
+pub const ABOUT: Rect = Rect::from_min_max(egui::pos2(20.0, 20.0), egui::pos2(80.0, 40.0));
+
 pub fn items(n: usize) -> Collection<usize> {
     items_saying(n, None)
 }
@@ -135,24 +152,25 @@ pub fn draw(ui: &mut egui::Ui, v: &mut V) {
     let say = say.as_deref();
     let f = |ui: &mut egui::Ui, t: &str| face(ui, say.unwrap_or(t), &seen, what);
     let few = items_saying(4, say);
-    let lots = items_saying(40, say);
+    let lots = items_saying(v.options, say);
+    let (invalid, busy) = (v.invalid, v.busy);
     let tree = TreeData::new(
         (0..3).map(|r| TreeNode::new(r * 10, format!("Node {r}")).children((1..4).map(move |i| TreeNode::new(r * 10 + i, format!("Leaf {r}.{i}"))))),
     );
     match what {
-        "button" => drop(Button::new("B").show(ui, |ui, _| f(ui, "B"))),
+        "button" => drop(Button::new("B").busy(busy).show(ui, |ui, _| f(ui, "B"))),
         "toggle" => drop(ToggleButton::new(&mut v.on, "T").show(ui, |ui, _| f(ui, "T"))),
         "toggle group" => drop(ToggleGroup::one("G", few.items(), &mut v.one).show(ui, |ui, i, _| f(ui, &i.label))),
         "link" => drop(Link::new("L").show(ui, |ui, _| f(ui, "L"))),
-        "checkbox" => drop(Checkbox::new(&mut v.on, "C").show(ui, |ui, _| f(ui, "C"))),
-        "checkbox group" => drop(CheckboxGroup::new("G").show(ui, |ui| {
+        "checkbox" => drop(Checkbox::new(&mut v.on, "C").invalid(invalid).show(ui, |ui, _| f(ui, "C"))),
+        "checkbox group" => drop(CheckboxGroup::new("G").invalid(invalid).show(ui, |ui| {
             CheckAll::new(&mut v.several, "All").show(ui, |ui, _| f(ui, "All"));
             for i in few.items().iter().take(2) {
                 Checkbox::new(&mut v.several[i.key], &i.label).show(ui, |ui, _| f(ui, &i.label));
             }
         })),
         "switch" => drop(Switch::new(&mut v.on, "S").show(ui, |ui, _| f(ui, "S"))),
-        "radio" => drop(RadioGroup::new("R", few.items(), &mut v.one).show(ui, |ui, i, _| f(ui, &i.label))),
+        "radio" => drop(RadioGroup::new("R", few.items(), &mut v.one).invalid(invalid).show(ui, |ui, i, _| f(ui, &i.label))),
         "tabs" => {
             let out = Tabs::new("Tabs", &mut v.tab).show(ui, |list, ui| {
                 for i in few.items() {
@@ -206,23 +224,25 @@ pub fn draw(ui: &mut egui::Ui, v: &mut V) {
                 },
             );
         }
-        "select" => drop(Select::single("Select", &lots, &mut v.one).placeholder("None").rows(24.0, 120.0).show(
+        "select" => drop(Select::single("Select", &lots, &mut v.one).placeholder("None").rows(24.0, 120.0).invalid(invalid).loading(busy).show(
             ui,
             |ui, _| f(ui, "Select"),
             |ui, i, _| f(ui, &i.label),
         )),
         "select search" => {
-            let select = Select::single("Select", &lots, &mut v.one).placeholder("None").rows(24.0, 120.0);
+            let select = Select::single("Select", &lots, &mut v.one).placeholder("None").rows(24.0, 120.0).invalid(invalid).loading(busy);
             drop(select.search(|ui, edit| ui.add(edit)).show(ui, |ui, _| f(ui, "Select"), |ui, i, _| f(ui, &i.label)));
         }
-        "combobox" => drop(Combobox::new("Combo", lots.items(), &mut v.one).show(ui, &mut Wireframe)),
-        "combobox several" => drop(Combobox::multiple("Combo", &lots, &mut v.many).show(ui, &mut Wireframe)),
+        "combobox" => drop(Combobox::new("Combo", lots.items(), &mut v.one).invalid(invalid).loading(busy).show(ui, &mut Wireframe)),
+        "combobox several" => drop(Combobox::multiple("Combo", &lots, &mut v.many).invalid(invalid).loading(busy).show(ui, &mut Wireframe)),
         "combobox clearable" => {
-            let combo = Combobox::new("Combo", lots.items(), &mut v.one).clearable(true).invalid(v.on).required(true).open_on_click(true);
+            let combo = Combobox::new("Combo", lots.items(), &mut v.one).clearable(true).invalid(invalid).loading(busy).required(true).open_on_click(true);
             drop(combo.show(ui, &mut Wireframe));
         }
-        "chips" => drop(Combobox::multiple("Combo", &lots, &mut v.many).chips(|ui, i, _| f(ui, &i.label)).show(ui, &mut Wireframe)),
-        "autocomplete" => drop(Autocomplete::new("Auto", lots.items(), &mut v.text).show(ui, &mut Wireframe)),
+        "chips" => {
+            drop(Combobox::multiple("Combo", &lots, &mut v.many).invalid(invalid).loading(busy).chips(|ui, i, _| f(ui, &i.label)).show(ui, &mut Wireframe))
+        }
+        "autocomplete" => drop(Autocomplete::new("Auto", lots.items(), &mut v.text).invalid(invalid).loading(busy).show(ui, &mut Wireframe)),
         "tags" | "tags selectable" => {
             let tags = items_saying(12, say);
             let group = if what == "tags" { TagGroup::new("Tags", &tags) } else { TagGroup::multiple("Tags", &tags, &mut v.many) };
@@ -267,6 +287,8 @@ pub fn scene(ui: &mut egui::Ui, v: &mut V) {
     let dir = if v.room == Room::Rtl { Direction::Rtl } else { Direction::Ltr };
     bisque_ui::set_locale(ui.ctx(), Locale::new("en").direction(dir));
     let body = |ui: &mut egui::Ui, v: &mut V| {
+        // An overlay is measured before it is shown.
+        let seen = ui.is_visible();
         ui.add_space(v.push);
         let before = ui.label("before").rect;
         v.room_for = ui.available_rect_before_wrap();
@@ -283,7 +305,9 @@ pub fn scene(ui: &mut egui::Ui, v: &mut V) {
         let frame = ui.ctx().cumulative_frame_nr();
         // A discarded pass is drawn again and never seen.
         v.places.retain(|p| p.0 != frame);
-        v.places.push((frame, [before, part, after]));
+        if seen {
+            v.places.push((frame, [before, part, after]));
+        }
     };
     match v.room {
         Room::Plain | Room::Solid => body(ui, v),
@@ -309,6 +333,29 @@ pub fn scene(ui: &mut egui::Ui, v: &mut V) {
             ui.end_row();
         })),
         Room::Line => drop(ui.horizontal(|ui| body(ui, v))),
+        Room::Dialog | Room::Popover | Room::Card => {
+            let ctx = ui.ctx().clone();
+            let about = ui.scope_builder(egui::UiBuilder::new().max_rect(ABOUT), |ui| {
+                Button::new("About").show(ui, |ui, _| drop(ui.allocate_exact_size(ABOUT.size(), egui::Sense::hover()))).response
+            });
+            let (mut open, seconds) = (v.shown, v.animation);
+            match v.room {
+                Room::Card => {
+                    let config = bisque_ui::core::hover::HoverConfig {
+                        open_delay: 0.0,
+                        close_delay: 0.0,
+                        safe_polygon: false,
+                        ..bisque_ui::core::hover::HoverConfig::HOVER_CARD
+                    };
+                    HoverCard::new("Card").config(config).animation(seconds).show(&ctx, &about.inner, |ui, _| body(ui, v));
+                }
+                room => {
+                    let dialog = if room == Room::Dialog { Dialog::new("d", &mut open) } else { Dialog::popover("p", &mut open).trigger(&about.inner) };
+                    // Only `shown` closes it: Escape is for what is in it.
+                    dialog.label("Dialog").prevent_dismiss(|_| true).animation(seconds).show(&ctx, |ui, _| body(ui, v));
+                }
+            }
+        }
         Room::Scrolled => drop(egui::ScrollArea::vertical().show(ui, |ui| {
             ui.add_space(150.0);
             body(ui, v);
@@ -326,6 +373,11 @@ pub fn harness_with(what: &'static str, room: Room, set: impl FnOnce(&mut V)) ->
         room,
         say: None,
         disabled: false,
+        invalid: false,
+        busy: false,
+        options: 40,
+        shown: true,
+        animation: 0.0,
         text_size: 1.0,
         scale: 1.0,
         push: 0.0,

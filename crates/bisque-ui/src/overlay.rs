@@ -482,6 +482,7 @@ impl<'a> Overlay<'a> {
 
         // Position from last frame's size (egui sizes a new area invisibly first).
         let size = lock(&host).recs.get(&id).map(|r| r.rect.size()).filter(|s| s.x > 0.0).unwrap_or(Vec2::ZERO);
+        let was = size;
         let screen = ctx.content_rect();
         let room = crate::position::room(ctx);
         // All of it, also what is scrolled out of view.
@@ -580,6 +581,12 @@ impl<'a> Overlay<'a> {
                 add(ui)
             }
         });
+        let by_size = placed.is_none() && !matches!(place, Place::At(_));
+        // It has another size than it was placed with (opened, or other content): place it again before
+        // it is seen. (A tenth of a point can be a whole one after rounding.)
+        if visible && by_size && ctx.current_pass_index() == 0 && (response.response.rect.size() - was).abs().max_elem() > 0.01 {
+            ctx.request_discard("an overlay has another size than it was placed with");
+        }
         if scrolls {
             ctx.data_mut(|d| d.insert_temp(high_id, high));
             follow_content(ctx, id, high);
@@ -658,8 +665,13 @@ pub(crate) fn wrap_in_window(ui: &mut Ui, id: Id, measures: bool) -> bool {
     let room = crate::position::room(ui.ctx()).x;
     let id = id.with("bisque::measured");
     let mut m = ui.data(|d| d.get_temp(id)).unwrap_or(Measured { room, ..Measured::default() });
-    let again = measures && (m.again || (m.room - room).abs() > 0.5);
-    (m.room, m.again, m.now) = (room, false, again);
+    // (Only in the first pass of a frame: the second is the one that is seen.)
+    let again = measures && ui.ctx().current_pass_index() == 0 && (m.again || (m.room - room).abs() > 0.5);
+    if again || !m.again {
+        (m.room, m.again) = (room, false);
+    }
+    // The area's own first pass measures too.
+    m.now = again || ui.is_sizing_pass();
     if again {
         m.high = None;
         ui.ctx().request_discard("the content of an overlay changed");
