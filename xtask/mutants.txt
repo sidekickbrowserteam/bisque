@@ -8898,9 +8898,9 @@ if self.position_of(props, h).is_none_or(|p| p > 0) || self.position_of(props, h
 ### overlay: a tall dialog does not scroll
 file: crates/bisque-ui/src/overlay.rs
 --- old
-    let scrolls = *high > limit + 0.5;
+    let scrolls = too_large(*size);
 --- new
-    let scrolls = false;
+    let scrolls = [false, false];
 
 ### overlay: it scrolls at the height of the window beside its anchor
 file: crates/bisque-ui/src/overlay.rs
@@ -8933,7 +8933,7 @@ ui.set_max_width(ui.max_rect().width());
 ### toast: high ones push the newest out of the window
 file: crates/bisque-ui/src/toast.rs
 --- old
-        mem.high = high;
+        mem.high = size.y;
 --- new
 
 ### tooltip: with no room on any side it is cut off
@@ -8998,9 +8998,9 @@ ui.ctx().current_pass_index() == 0 && (m.again
 ### combobox: the list does not follow its field
 file: crates/bisque-ui/src/combobox.rs
 --- old
-crate::position::place(rect, Vec2::new(rect.width(), content_height), &config)
+crate::position::place_list(rect, size,
 --- new
-crate::position::place(rect.translate(Vec2::new(0.0, -30.0)), Vec2::new(rect.width(), content_height), &config)
+crate::position::place_list(rect.translate(Vec2::new(0.0, -30.0)), size,
 
 ### menu: a submenu goes beside its item, room or not
 file: crates/bisque-ui/src/menu.rs
@@ -9192,7 +9192,7 @@ Vec2::new(40.0, 0.0), Vec2::splat(24.0))
 Vec2::new(40.0, 0.0), Vec2::splat(20.0))
 
 ## group: placement
-## about: Every side and alignment of every popup, with room and without (0088)
+## about: Every side and alignment of every popup, with room and without (0088, 0090)
 ## tests: -p bisque-ui --test placement
 
 ### overlay: too wide for either side, it hangs out of the window
@@ -9212,9 +9212,9 @@ pos.y = pos.y.min(inner.bottom() - size.y).max(inner.top());
                     }
 
 ### menu: too wide for either side, it hangs out of the window
-file: crates/bisque-ui/src/menu.rs
+file: crates/bisque-ui/src/position.rs
 --- old
-if crate::position::too_wide(&placed, ctx.content_rect().shrink(POPUP_PADDING)) {
+if too_wide(&placed, inner) {
 --- new
 if false {
 
@@ -9252,3 +9252,87 @@ file: crates/bisque-ui/src/hover_card.rs
 .anchor(trigger.rect, placement, gap)
 --- new
 .anchor(trigger.rect, Placement::BOTTOM, gap)
+
+### dropdown: a long list goes beside its trigger
+file: crates/bisque-ui/src/position.rs
+--- old
+flip.fallback_axis_side = None;
+--- new
+
+
+### list: without room for a row it stays beside its trigger
+file: crates/bisque-ui/src/position.rs
+--- old
+if placed.height < least.min(size.y) - 0.5 {
+--- new
+if false {
+
+### select: without room for a row its list doesn't get the window
+file: crates/bisque-ui/src/select.rs
+--- old
+let room = if room - used < row_height { most } else { room };
+--- new
+
+
+### select: beside its trigger it is as low as below it
+file: crates/bisque-ui/src/select.rs
+--- old
+let room = if beside { most } else { room };
+--- new
+
+
+### select: its list is wider than the window
+file: crates/bisque-ui/src/select.rs
+--- old
+width.unwrap_or(response.rect.width()).min(crate::position::room(&ctx).x);
+--- new
+width.unwrap_or(response.rect.width());
+
+### overlay: content wider than the window is cut off
+file: crates/bisque-ui/src/overlay.rs
+--- old
+[size.x > limit.x + 0.5, size.y > limit.y + 0.5]
+--- new
+[false, size.y > limit.y + 0.5]
+
+### overlay: right-to-left it starts at the wrong end
+file: crates/bisque-ui/src/overlay.rs
+--- old
+area = area.horizontal_scroll_offset(size.x - limit.x);
+--- new
+
+
+### overlay: a wide picture needs the pointer
+file: crates/bisque-ui/src/overlay.rs
+--- old
+if alone && scrolls[0] {
+--- new
+if false {
+
+### overlay: a solid bar is over the trigger
+file: crates/bisque-ui/src/overlay.rs
+--- old
+if scrolls[0] { bar } else { 0.0 }
+--- new
+0.0
+
+### menu: items wider than the window are cut off
+file: crates/bisque-ui/src/menu.rs
+--- old
+let wide = m.wraps && m.natural.is_some_and(|n| n.x > room + 0.5);
+--- new
+let wide = false;
+
+### menu: with other items it is seen where it was
+file: crates/bisque-ui/src/menu.rs
+--- old
+if other && ui.is_visible() && ctx.current_pass_index() == 0 {
+--- new
+if false {
+
+### combobox: its list is between two pixels
+file: crates/bisque-ui/src/combobox.rs
+--- old
+let popup_rect = popup_rect.translate(popup_rect.min.round_to_pixels(ctx.pixels_per_point()) - popup_rect.min);
+--- new
+

@@ -315,7 +315,8 @@ where
         self
     }
 
-    /// Where the list opens (default below, start-aligned), and the gap to the trigger.
+    /// Where the list opens (default below, start-aligned), and the gap to the trigger. Without room
+    /// there it goes to the opposite side; from above or below it never goes beside the trigger.
     pub fn placement(mut self, placement: Placement, gap: f32) -> Self {
         self.placement = placement;
         self.gap = gap;
@@ -552,7 +553,8 @@ where
             ctx.request_repaint();
         }
 
-        let popup_width = (width.unwrap_or(response.rect.width()) - frame.total_margin().sum().x).max(row_height);
+        let popup_width = width.unwrap_or(response.rect.width()).min(crate::position::room(&ctx).x);
+        let popup_width = (popup_width - frame.total_margin().sum().x).max(row_height);
         let screen = crate::position::from_core(crate::position::boundary(&ctx));
         let searches = search.is_some();
         let field_id = id.with("search");
@@ -560,6 +562,16 @@ where
             - gap
             - bisque_core::position::POPUP_PADDING
             - frame.total_margin().sum().y;
+        let most = crate::position::room(&ctx).y - frame.total_margin().sum().y;
+        // To the left or right it can be as high as the window.
+        let beside = match placement.side {
+            Side::Left | Side::Right => {
+                popup_width + frame.total_margin().sum().x + gap + bisque_core::position::POPUP_PADDING
+                    <= (response.rect.left() - screen.left()).max(screen.right() - response.rect.right())
+            }
+            Side::Top | Side::Bottom => false,
+        };
+        let room = if beside { most } else { room };
         // Focus "home": on the trigger, or nowhere (a click on the trigger drops it).
         let home = ctx.memory(|mm| mm.focused()).is_none_or(|f| f == id);
         let mut in_popup = InPopup { entry: m.entry, home: home && !searches, armed: m.armed, field: searches.then_some(field_id), reveal: false, read_only };
@@ -576,6 +588,7 @@ where
             .trigger(&response)
             .final_focus(id)
             .anchor(response.rect, placement, gap)
+            .dropdown(true)
             .show(&ctx, |ui, state| {
                 if !state.open {
                     return None;
@@ -659,7 +672,9 @@ where
                             find.height = find.height.max(ui.min_rect().height());
                             return None;
                         }
-                        // The list gets what the field leaves of the room.
+                        // The list gets what the field leaves of the room. Without room for a row it goes
+                        // over the trigger, and has the window's.
+                        let room = if room - used < row_height { most } else { room };
                         let max_height = max_height.min(room - used).max(row_height);
                         // Chosen options the search hides stay chosen.
                         let mut all = Selection::new();

@@ -1164,3 +1164,15 @@ tags: one with a new name keeps its height for a frame	-p bisque-ui --test tag_c
 tags: with smaller text they keep their height for a frame	-p bisque-ui --test tag_cases
 tags: one with less in it keeps its height	-p bisque-ui --test tag_cases
 tags: they are measured anew for ever	-p bisque-ui --test tag_cases
+dropdown: a long list goes beside its trigger	-p bisque-ui --test placement
+list: without room for a row it stays beside its trigger	-p bisque-ui --test placement
+select: without room for a row its list doesn't get the window	-p bisque-ui --test placement
+select: beside its trigger it is as low as below it	-p bisque-ui --test placement
+select: its list is wider than the window	-p bisque-ui --test placement
+overlay: content wider than the window is cut off	-p bisque-ui --test placement
+overlay: right-to-left it starts at the wrong end	-p bisque-ui --test placement
+overlay: a wide picture needs the pointer	-p bisque-ui --test placement
+overlay: a solid bar is over the trigger	-p bisque-ui --test placement
+menu: items wider than the window are cut off	-p bisque-ui --test placement
+menu: with other items it is seen where it was	-p bisque-ui --test placement
+combobox: its list is between two pixels	-p bisque-ui --test placement

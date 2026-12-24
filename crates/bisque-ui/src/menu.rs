@@ -38,7 +38,7 @@ use bisque_core::hover::HoverConfig;
 use bisque_core::layer::DismissReason;
 use bisque_core::menu::{self, FocusStrategy, ItemKind};
 use bisque_core::navigation::Wrap;
-use bisque_core::position::{Placement, POPUP_PADDING};
+use bisque_core::position::Placement;
 use bisque_core::press::PressConfig;
 use bisque_core::roving::{Orientation, Roving};
 use bisque_core::{FocusScopeConfig, PointerType, Typeahead};
@@ -166,6 +166,8 @@ struct Mem {
     away: u8,
     /// The size of all its items, in view or not.
     natural: Option<Vec2>,
+    /// The height of its highest item.
+    row: f32,
     /// A key moved the focus last frame, and what is left of a wheel turn is held back.
     moved: bool,
     hold: bool,
@@ -208,6 +210,8 @@ struct Find {
     /// The field and the list as shown, and what the app draws around them (a frame's margins).
     height: f32,
     around: f32,
+    /// The height of the field.
+    field: f32,
     /// How much of the list doesn't fit (the menu's natural height is more by this).
     hidden: f32,
 }
@@ -241,6 +245,9 @@ struct Spec<'a> {
     anchor: Rect,
     placement: Placement,
     gap: f32,
+    /// It stays on the side it opens on or the opposite one, as the menu of a button or bar does. (A
+    /// submenu goes to any side with room, and a context menu beside the pointer.)
+    dropdown: bool,
     trigger: Option<&'a Response>,
     wrap: bool,
     keep_open: bool,
@@ -294,14 +301,13 @@ fn run_menu<R>(ctx: &Context, id: Id, m: &mut Mem, open: &mut bool, spec: Spec<'
     // Longer than the room at its side: it is as high as that, and scrolls.
     let mut height = crate::position::room(ctx).y;
     if let Some(natural) = m.natural {
-        let mut config = bisque_core::position::Config::popup(spec.placement, crate::position::boundary(ctx), spec.gap).fit(false, true);
+        let mut config = bisque_core::position::Config::popup(spec.placement, crate::position::boundary(ctx), spec.gap);
         config.rtl = rtl;
-        let mut placed = crate::position::place(spec.anchor, natural, &config);
-        if crate::position::too_wide(&placed, ctx.content_rect().shrink(POPUP_PADDING)) {
-            // Too wide for either side, too long for above or below: there it can scroll.
-            config.placement.side = Side::Bottom;
-            placed = crate::position::place(spec.anchor, natural, &config);
+        if spec.dropdown {
+            config = crate::position::dropdown(config);
         }
+        let size = Vec2::new(natural.x.min(crate::position::room(ctx).x), natural.y);
+        let placed = crate::position::place_list(spec.anchor, size, config, m.row + m.find.field, f32::INFINITY);
         height = placed.available_height.unwrap_or(height);
         overlay = overlay.placed(crate::position::from_core(placed.rect()).min, placed.placement.side);
     }
@@ -371,17 +377,29 @@ fn run_menu<R>(ctx: &Context, id: Id, m: &mut Mem, open: &mut bool, spec: Spec<'
             find: std::mem::take(&mut m.find),
             prev: prev.clone(),
             limit: height,
+            row: 0.0,
             label: spec.label.to_owned(),
             back: false,
         };
         let limit = if ui.is_sizing_pass() { f32::INFINITY } else { height };
         // Its own height: egui would shrink it to what is left of the window here.
-        let area = egui::ScrollArea::vertical().id_salt("bisque::menu-rows").max_height(limit).min_scrolled_height(limit);
+        // Items with a width of their own, wider than the window: sideways too.
+        let wide = m.wraps && m.natural.is_some_and(|n| n.x > room + 0.5);
+        let mut area = egui::ScrollArea::new([wide, true]).id_salt("bisque::menu-rows").max_height(limit).min_scrolled_height(limit);
+        if wide {
+            area = area.max_width(room).min_scrolled_width(room);
+        }
         let shown = area.show(ui, |ui| menu(ui, &mut parts));
         m.find = parts.find;
+        m.row = parts.row;
         m.searches = m.find.id.is_some();
         m.find.around = (shown.content_size.y - m.find.height).max(0.0);
-        m.natural = Some(shown.content_size + Vec2::new(0.0, m.find.hidden));
+        let natural = shown.content_size + Vec2::new(0.0, m.find.hidden);
+        let other = m.natural.replace(natural).is_none_or(|was| (was - natural).abs().max_elem() > 0.01);
+        if other && ui.is_visible() && ctx.current_pass_index() == 0 {
+            // Placed for other items: again before it is seen, as overlays are.
+            ctx.request_discard("a menu has another size than it was placed with");
+        }
         let r = shown.inner;
         crate::a11y(ctx, ui.unique_id(), |n| n.set_size_of_set(parts.index));
         let entries = rove::pop(ctx);
@@ -578,7 +596,8 @@ impl<'a> MenuButton<'a> {
         self
     }
 
-    /// Where the menu opens (default below, start-aligned), and the gap to the button.
+    /// Where the menu opens (default below, start-aligned), and the gap to the button. Without room
+    /// there it goes to the opposite side; from above or below it never goes beside the button.
     pub fn placement(mut self, placement: Placement, gap: f32) -> Self {
         self.placement = placement;
         self.gap = gap;
@@ -679,6 +698,7 @@ impl<'a> MenuButton<'a> {
             anchor: response.rect,
             placement,
             gap,
+            dropdown: true,
             trigger: Some(&response),
             wrap,
             keep_open,
@@ -830,6 +850,7 @@ impl<'a> ContextMenu<'a> {
             anchor,
             placement: Placement::BOTTOM_START,
             gap: 2.0,
+            dropdown: false,
             trigger: None,
             wrap,
             keep_open,
@@ -1148,6 +1169,7 @@ impl MenubarParts {
                 (true, true) => Placement::LEFT_START,
             },
             gap: 2.0,
+            dropdown: true,
             trigger: Some(&response),
             wrap: true,
             keep_open: false,
@@ -1278,6 +1300,8 @@ pub struct MenuParts {
     prev: Vec<Entry>,
     /// The highest the menu can be.
     limit: f32,
+    /// The height of the highest item.
+    row: f32,
     label: String,
     back: bool,
 }
@@ -1500,6 +1524,7 @@ impl MenuParts {
             anchor: response.rect,
             placement,
             gap: 2.0,
+            dropdown: false,
             trigger: Some(&response),
             wrap: true,
             keep_open: self.keep_open,
@@ -1594,6 +1619,7 @@ impl MenuParts {
         let label = self.label.clone();
         let builder = UiBuilder::new().id_salt("bisque::menu-list").accessibility_role(Role::Menu).accessibility_label(label);
         let shown = area.show(ui, |ui| ui.scope_builder(builder, |ui| items(ui, self)).inner);
+        self.find.field = used;
         self.find.height = used + shown.inner_rect.height();
         self.find.hidden = (shown.content_size.y - shown.inner_rect.height()).max(0.0);
         shown.inner
@@ -1740,6 +1766,7 @@ impl MenuParts {
         crate::a11y(ctx, response.id, |n| n.set_position_in_set(index));
         self.index += 1;
         self.labels.push(label.to_owned());
+        self.row = self.row.max(response.rect.height());
         Shown { response, activated, released_here, inner: shown.inner }
     }
 }
