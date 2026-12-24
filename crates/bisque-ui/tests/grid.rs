@@ -951,11 +951,14 @@ fn an_empty_cell_is_fine_and_says_its_column() {
 }
 
 #[test]
-fn a_hundred_thousand_row_grid_stays_fast() {
-    // First on a small one: laying out every row would take minutes on the big one, not fail.
-    let small = harness(S { rows: numbered(1_000), ..S::default() });
-    let laid_out = small.query_all_by_role(Role::Row).count();
+fn only_the_rows_in_view_are_laid_out() {
+    let h = harness(S { rows: numbered(1_000), ..S::default() });
+    let laid_out = h.query_all_by_role(Role::Row).count();
     assert!((1..200).contains(&laid_out), "{laid_out} rows laid out");
+}
+
+#[test]
+fn speed_a_hundred_thousand_row_grid_stays_fast() {
     let mut h = harness(S { rows: numbered(100_000), mode: SelectionMode::Multiple, many: Selection::from_keys(0..100_000), ..S::default() });
     h.key_press(Key::Tab);
     h.key_press(Key::Tab);

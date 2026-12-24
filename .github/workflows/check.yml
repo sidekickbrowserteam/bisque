@@ -1,0 +1,166 @@
+# The local gate on GitHub's machines, on every pull request and by hand (docs/changes/0071, 0073).
+# A pull request gets the gate, and the planted bugs its changes can affect. By hand:
+#   gh workflow run check.yml --ref phase-1 -f mutants=false            the gate
+#   gh workflow run check.yml --ref phase-1 -f refs="abc123 def456"     the gate on several commits, side by side
+#   gh workflow run check.yml --ref phase-1 -f gate=false -f shards=16  the planted bugs, if the gate has passed there already
+# Standard machines cost nothing here: the repository is public. Larger ones would.
+name: check
+
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: Machine (Linux costs less, Windows is what is used)
+        type: choice
+        options: [ubuntu-latest, windows-latest, macos-latest]
+        default: ubuntu-latest
+      gate:
+        description: Run the gate (leave it out only if it passed on this commit)
+        type: boolean
+        default: true
+      refs:
+        description: Commits for the gate, separated by spaces (empty = the one it is started on)
+        type: string
+        default: ""
+      mutants:
+        description: Also plant the bugs of xtask/mutants.txt
+        type: boolean
+        default: true
+      group:
+        description: Only these groups of bugs (G or G1,G2; empty = all)
+        type: string
+        default: ""
+      shards:
+        description: Machines to split the bugs over (1 to 16)
+        type: string
+        default: "8"
+
+concurrency:
+  # A new push to a pull request replaces its older run. Runs by hand stand alone.
+  group: check-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  RUSTUP_TOOLCHAIN: "1.98.1"
+  CARGO_TERM_COLOR: never
+  # Nobody debugs these builds: smaller files, faster links and caches.
+  CARGO_PROFILE_FAST_DEBUG: "0"
+
+jobs:
+  split:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      shards: ${{ steps.split.outputs.shards }}
+      refs: ${{ steps.split.outputs.refs }}
+    steps:
+      - id: split
+        env:
+          N: ${{ inputs.shards || '6' }}
+          REFS: ${{ inputs.refs }}
+        run: |
+          [[ "$N" =~ ^([1-9]|1[0-6])$ ]] || { echo "shards must be 1 to 16"; exit 1; }
+          echo "shards=[$(seq -s, 1 "$N")]" >> "$GITHUB_OUTPUT"
+          echo "refs=$(jq -cn --arg r "${REFS:-$GITHUB_SHA}" '$r | split(" ") | map(select(. != ""))')" >> "$GITHUB_OUTPUT"
+
+  # With no bug planted everything must pass, or "caught" would mean nothing: a run counts only if both jobs are green.
+  gate:
+    if: github.event_name == 'pull_request' || inputs.gate
+    needs: split
+    runs-on: ${{ inputs.runner || 'ubuntu-latest' }}
+    timeout-minutes: 60
+    defaults: { run: { shell: bash } }
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [lint, tests]
+        ref: ${{ fromJSON(needs.split.outputs.refs) }}
+    env:
+      # Built once and thrown away.
+      CARGO_INCREMENTAL: "0"
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ matrix.ref }}
+      - run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --component clippy,rustfmt
+      # What eframe links to; nothing opens a window here.
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update -q && sudo apt-get install -qy --no-install-recommends libwayland-dev libxkbcommon-dev
+      - id: cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/cache
+            ~/.cargo/registry/index
+            target
+          key: v2-${{ runner.os }}-1.98.1-${{ matrix.part }}-${{ hashFiles('Cargo.lock', 'Cargo.toml') }}
+          restore-keys: v2-${{ runner.os }}-1.98.1-${{ matrix.part }}-
+      - run: cargo fetch --locked
+      - run: cargo xtask check --${{ matrix.part }}
+      # Kept for the next run, also when a test failed: what our crates need, not our crates themselves.
+      - if: ${{ !cancelled() && steps.cache.outputs.cache-hit != 'true' }}
+        run: |
+          cargo clean --offline --profile fast -p bisque-core -p bisque-ui -p bisque-test -p bisque-probe -p bisque-gallery -p xtask
+          rm -rf target/doc target/fast/incremental
+          du -sh target
+      - if: ${{ !cancelled() && steps.cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/cache
+            ~/.cargo/registry/index
+            target
+          key: v2-${{ runner.os }}-1.98.1-${{ matrix.part }}-${{ hashFiles('Cargo.lock', 'Cargo.toml') }}
+
+  # Beside the gate, not after it. Each bug first meets the test that caught it last time (xtask/mutants-first.txt).
+  mutants:
+    if: github.event_name == 'pull_request' || inputs.mutants
+    needs: split
+    runs-on: ${{ inputs.runner || 'ubuntu-latest' }}
+    timeout-minutes: 120
+    defaults: { run: { shell: bash } }
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.split.outputs.shards) }}
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+      - run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+      # What eframe links to; nothing opens a window here.
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update -q && sudo apt-get install -qy --no-install-recommends libwayland-dev libxkbcommon-dev
+      - id: cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/cache
+            ~/.cargo/registry/index
+            target
+          key: v2-${{ runner.os }}-1.98.1-tests-${{ hashFiles('Cargo.lock', 'Cargo.toml') }}
+          restore-keys: v2-${{ runner.os }}-1.98.1-tests-
+      - run: cargo fetch --locked
+      - env:
+          SHARD: ${{ matrix.shard }}/${{ inputs.shards || '6' }}
+          GROUP: ${{ inputs.group }}
+          # A pull request is checked out merged into its base, which is the first parent.
+          CHANGED: ${{ github.event_name == 'pull_request' && 'HEAD^1' || '' }}
+        run: cargo xtask mutants --shard "$SHARD" ${GROUP:+--group "$GROUP"} ${CHANGED:+--changed "$CHANGED"}
+
+  # The one check to require: green only if everything above is.
+  all-green:
+    if: always()
+    needs: [split, gate, mutants]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          FAILED: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+        run: '[ "$FAILED" = false ]'

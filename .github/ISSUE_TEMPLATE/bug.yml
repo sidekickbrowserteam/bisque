@@ -1,0 +1,19 @@
+name: Something is wrong
+description: A component does the wrong thing, looks wrong or is announced wrongly
+labels: [bug]
+body:
+  - type: input
+    id: where
+    attributes: { label: Which component, placeholder: Select }
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes: { label: What did you do, description: "Step by step: mouse, keyboard or touch? In the gallery or in your app?" }
+    validations: { required: true }
+  - type: textarea
+    id: result
+    attributes: { label: What happened, and what should have happened, description: A picture or recording helps. }
+    validations: { required: true }
+  - type: input
+    id: system
+    attributes: { label: System and commit, placeholder: "Windows 11, NVDA 2026.3, commit abc1234" }

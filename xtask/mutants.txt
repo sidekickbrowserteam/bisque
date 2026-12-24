@@ -824,6 +824,10 @@ file: crates/bisque-ui/src/control.rs
 --- new
         // egui says it only
 
+## group: control
+## about: The shared single-target core every button-like control runs on (0015, 0016)
+## tests: -p bisque-ui
+
 ### control: arrows move focus off a lone control
 file: crates/bisque-ui/src/control.rs
 --- old
@@ -3998,14 +4002,6 @@ is_parent: node.parent || !node.children.is_empty()
 is_parent: !node.children.is_empty()
 
 
-### tree: a click on the toggle's end selects as well
-file: crates/bisque-ui/src/tree.rs
---- old
-.filter(|(_, by)| !scrolled(*by) && !(mem.on_toggle && by_pointer(*by)))
---- new
-.filter(|(_, by)| !scrolled(*by))
-
-
 ### tree: two clicks on a toggle in one frame open it
 file: crates/bisque-ui/src/tree.rs
 --- old
@@ -4141,10 +4137,9 @@ pass.set_open
 ### tree: a scrolling finger selects
 file: crates/bisque-ui/src/tree.rs
 --- old
-.filter(|(_, by)| !scrolled(*by) && 
+if let Some((key, by)) = pass.pressed.filter(|(_, by)| !scrolled(*by)) {
 --- new
-.filter(|(_, by)| 
-
+if let Some((key, by)) = pass.pressed {
 
 ### tree: the current node leaves the tree out of view
 file: crates/bisque-ui/src/tree.rs
@@ -5075,13 +5070,6 @@ file: crates/bisque-ui/src/tag_group.rs
                 return true;
 --- new
                 return true;
-
-### tags: a click on the button presses the tag
-file: crates/bisque-ui/src/tag_group.rs
---- old
-PressConfig::BUTTON.disabled(env.on_button && !at_click)
---- new
-PressConfig::BUTTON
 
 ### tags: tags without use look hovered
 file: crates/bisque-ui/src/tag_group.rs
@@ -8634,3 +8622,166 @@ file: crates/bisque-ui/src/listbox.rs
 Key::Escape if !popup && escape =>
 --- new
 Key::Escape if popup && escape =>
+
+## group: tree-cases
+## about: Tree: controls in nodes, the reference tests (0066)
+## tests: -p bisque-ui --test tree_cases
+
+### tree: every node's controls are Tab stops
+file: crates/bisque-ui/src/tree.rs
+--- old
+is_active && env.near);
+--- new
+true);
+
+### tree: Tab doesn't reach the current node's controls
+file: crates/bisque-ui/src/tree.rs
+--- old
+let near = focused || mem.focused || mem.inside.is_some();
+--- new
+let near = focused || mem.inside.is_some();
+
+### tree: a press on a disabled button in a node is a press on the node
+file: crates/bisque-ui/src/tree.rs
+--- old
+disabled || (env.on_control && !at_click)
+--- new
+disabled
+
+### tree: back from a control at the selected node
+file: crates/bisque-ui/src/tree.rs
+--- old
+if !mem.inside.as_ref().is_some_and(|k| mem.tree.activate(&props, k)) {
+--- new
+if true {
+
+### tree: a control that goes takes the focus with it
+file: crates/bisque-ui/src/tree.rs
+--- old
+to_tree |= mem.inside.is_some() && focus
+--- new
+to_tree |= false && focus
+
+### tree: Enter in a field leaves the focus nowhere
+file: crates/bisque-ui/src/tree.rs
+--- old
+let enter = mem.inside.is_none() && 
+--- new
+let enter = false && 
+
+### tree: Escape clears what was to be kept
+file: crates/bisque-ui/src/tree.rs
+--- old
+Key::Escape if escape =>
+--- new
+Key::Escape =>
+
+## group: tag-cases
+## about: TagGroup: the reference tests; Escape in tags and grids (0067)
+## tests: -p bisque-ui --test tag_cases
+
+### tags: Escape clears what was to be kept
+file: crates/bisque-ui/src/tag_group.rs
+--- old
+Key::Escape if escape =>
+--- new
+Key::Escape =>
+
+### grid: Escape clears what was to be kept
+file: crates/bisque-ui/src/grid.rs
+--- old
+Key::Escape if escape =>
+--- new
+Key::Escape =>
+
+## group: autocomplete-cases
+## about: Autocomplete: the reference tests (0068)
+## tests: -p bisque-ui --test autocomplete_cases
+
+### combobox: a completion stays when the field turns read-only
+file: crates/bisque-core/src/combobox.rs
+--- old
+            self.drop_completion();
+        } else {
+
+--- new
+        } else {
+
+
+### combobox: a highlight does not go with its option
+file: crates/bisque-core/src/combobox.rs
+--- old
+if self.position_of(props, h).is_none_or(
+--- new
+if self.position_of(props, h).is_none_or(|p| p > 0) || self.position_of(props, h).is_none_or(
+
+## group: overlay-layout
+## about: Overlays in windows too small for them (0069)
+## tests: -p bisque-ui --test overlay_layout
+
+### overlay: a tall dialog does not scroll
+file: crates/bisque-ui/src/overlay.rs
+--- old
+    let scrolls = *high > limit + 0.5;
+--- new
+    let scrolls = false;
+
+### overlay: it scrolls at the height of the window beside its anchor
+file: crates/bisque-ui/src/overlay.rs
+--- old
+                        limit = beside;
+--- new
+
+
+### overlay: with hardly any room it hangs out of the window
+file: crates/bisque-ui/src/overlay.rs
+--- old
+pos.y = pos.y.min(inner.bottom() - size.y).max(inner.top());
+--- new
+{}
+
+### overlay: page keys scroll nothing
+file: crates/bisque-ui/src/overlay.rs
+--- old
+if pages != 0.0 {
+--- new
+if false {
+
+### tooltip: a long line is wider than the window
+file: crates/bisque-ui/src/tooltip.rs
+--- old
+ui.set_max_width(ui.max_rect().width().min(crate::position::room(ctx).x));
+--- new
+
+
+### toast: high ones push the newest out of the window
+file: crates/bisque-ui/src/toast.rs
+--- old
+        mem.high = high;
+--- new
+
+
+## group: own-cases
+## about: Layout cases of single components (0070)
+## tests: -p bisque-ui --test own_cases
+
+### combobox: the list does not follow its field
+file: crates/bisque-ui/src/combobox.rs
+--- old
+crate::position::place(rect, Vec2::new(rect.width(), content_height), &config)
+--- new
+crate::position::place(rect.translate(Vec2::new(0.0, -30.0)), Vec2::new(rect.width(), content_height), &config)
+
+### menu: a submenu goes beside its item, room or not
+file: crates/bisque-ui/src/menu.rs
+--- old
+overlay = overlay.placed(crate::position::from_core(placed.rect()).min, placed.placement.side);
+--- new
+overlay = overlay.placed(spec.anchor.right_top(), placed.placement.side);
+
+### tree: what a row holds pushes its size
+file: crates/bisque-ui/src/tree.rs
+--- old
+Some(rect) => crate::in_place(ui, rect, |ui| content(ui, item, &mut look)),
+--- new
+Some(_) => content(ui, item, &mut look),

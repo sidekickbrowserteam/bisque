@@ -781,7 +781,7 @@ fn a_storm_of_input_keeps_the_tree_valid_and_leaves_nothing_open() {
 }
 
 #[test]
-fn a_ten_thousand_option_select_stays_fast_open_and_closed() {
+fn speed_a_ten_thousand_option_select_stays_fast_open_and_closed() {
     let mut h = harness(S { items: numbered(10_000), one: Some(5_000), ..S::default() });
     for _ in 0..2 {
         h.key_press(Key::Tab);

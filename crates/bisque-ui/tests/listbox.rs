@@ -785,7 +785,7 @@ fn a_storm_of_input_keeps_the_tree_valid_and_the_selection_legal() {
 }
 
 #[test]
-fn a_ten_thousand_row_list_stays_fast() {
+fn speed_a_ten_thousand_row_list_stays_fast() {
     let mut h = harness(S { items: numbered(10_000), rows: Some(200.0), multiple: true, many: Selection::from_keys(0..10_000), ..S::default() });
     h.key_press(Key::Tab);
     h.key_press(Key::Tab);

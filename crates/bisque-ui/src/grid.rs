@@ -170,6 +170,7 @@ pub struct Grid<'a, K: Eq + Hash> {
     disallow_empty: bool,
     actions: bool,
     disabled: bool,
+    keep_on_escape: bool,
     row_height: f32,
     header_height: Option<f32>,
     max_height: f32,
@@ -275,6 +276,7 @@ where
             disallow_empty: false,
             actions: false,
             disabled: false,
+            keep_on_escape: false,
             row_height: 28.0,
             header_height: None,
             max_height: 320.0,
@@ -323,6 +325,12 @@ where
         self
     }
 
+    /// Escape doesn't clear the selection, and is left for what is around the grid (default off).
+    pub fn keep_on_escape(mut self, keep: bool) -> Self {
+        self.keep_on_escape = keep;
+        self
+    }
+
     /// Disable the whole grid.
     pub fn disabled(mut self, disabled: bool) -> Self {
         self.disabled = disabled;
@@ -349,7 +357,8 @@ where
 
     /// Show it: `header` draws each column's header, `cell` each cell in view.
     pub fn show(self, ui: &mut Ui, mut header: impl FnMut(&mut Ui, &GridHeader<'_>), mut cell: impl FnMut(&mut Ui, &mut GridCell<'_, K>)) -> GridOutput<K> {
-        let Grid { label, columns, rows, mut value, sort, behavior, disallow_empty, actions, disabled, row_height, header_height, max_height } = self;
+        let Grid { label, columns, rows, mut value, sort, behavior, disallow_empty, actions, disabled, keep_on_escape, row_height, header_height, max_height } =
+            self;
         let ctx = ui.ctx().clone();
         let id = crate::control::stable_id(ui, ("bisque::grid", &label));
         let mem_id = id.with("memory");
@@ -442,7 +451,7 @@ where
             let mut entering = false;
             if focused {
                 let enterable = |cell: &Cell<K>| mem.enterable.contains(&cell_id(id, cell.row.as_ref(), cell.column));
-                entering = keys(&ctx, &mut mem.grid, &props, &mut selection, rtl, &mut sum, &mut sorts, &enterable);
+                entering = keys(&ctx, &mut mem.grid, &props, &mut selection, rtl, !keep_on_escape, &mut sum, &mut sorts, &enterable);
                 reveal |= sum.reveal;
             }
             for column in sorts.drain(..) {
@@ -713,6 +722,7 @@ fn keys<K>(
     props: &Props<'_, K>,
     selection: &mut Selection<K>,
     rtl: bool,
+    escape: bool,
     sum: &mut Outcome<K>,
     sorts: &mut Vec<usize>,
     enterable: &impl Fn(&Cell<K>) -> bool,
@@ -765,7 +775,7 @@ where
                 Key::Space => GKey::Row(LKey::Space),
                 Key::Enter => GKey::Row(LKey::Enter),
                 Key::A if m.command && !m.shift => GKey::Row(LKey::SelectAll),
-                Key::Escape => GKey::Row(LKey::Escape),
+                Key::Escape if escape => GKey::Row(LKey::Escape),
                 _ => return true,
             };
             if *repeat && matches!(k, GKey::Row(LKey::Space | LKey::Enter | LKey::SelectAll | LKey::Escape)) {

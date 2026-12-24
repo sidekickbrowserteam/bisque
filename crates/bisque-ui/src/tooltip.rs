@@ -184,6 +184,8 @@ impl Tooltip {
             let state = TooltipState { side: placed.placement.side, anchor: trigger.rect };
             let mut node = None;
             let shown = Area::new(id).order(Order::Tooltip).fixed_pos(pos).constrain(false).interactable(false).show(ctx, |ui| {
+                // Text wraps before it is wider than the window.
+                ui.set_max_width(ui.max_rect().width().min(crate::position::room(ctx).x));
                 ui.scope_builder(UiBuilder::new().accessibility_role(Role::Tooltip).accessibility_label(text.clone()), |ui| {
                     if ui.is_visible() {
                         node = Some(ui.unique_id());

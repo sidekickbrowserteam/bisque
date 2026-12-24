@@ -1,0 +1,97 @@
+# Builds the gallery, so nobody has to compile it to try the components (docs/changes/0076).
+#   A push to main           replaces the files of the pre-release "gallery-latest", which `gallery.cmd` downloads
+#   A pull request that changes the gallery or this file only builds it
+#   A tag v1.2.3             makes a draft release with the files, to be read and published by a person
+#   gh workflow run gallery.yml --ref BRANCH    builds a branch; fetch it with `gh run download`
+name: gallery
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    paths: [".github/workflows/gallery.yml", "crates/bisque-gallery/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gallery-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  RUSTUP_TOOLCHAIN: "1.98.1"
+  CARGO_TERM_COLOR: never
+  CARGO_INCREMENTAL: "0"
+
+jobs:
+  build:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults: { run: { shell: bash } }
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, exe: bisque-gallery.exe, name: bisque-gallery-windows.exe }
+          - { os: ubuntu-latest, exe: bisque-gallery, name: bisque-gallery-linux }
+          - { os: macos-latest, exe: bisque-gallery, name: bisque-gallery-macos }
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update -q && sudo apt-get install -qy --no-install-recommends libwayland-dev libxkbcommon-dev
+      - id: cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/cache
+            ~/.cargo/registry/index
+            target
+          key: gallery-${{ runner.os }}-1.98.1-${{ hashFiles('Cargo.lock', 'Cargo.toml') }}
+          restore-keys: gallery-${{ runner.os }}-1.98.1-
+      - run: cargo build --locked --release -p bisque-gallery
+      - run: mkdir out && cp "target/release/${{ matrix.exe }}" "out/${{ matrix.name }}" && ls -l out
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.name }}
+          path: out
+          retention-days: 7
+      - if: github.ref == 'refs/heads/main' && steps.cache.outputs.cache-hit != 'true'
+        run: cargo clean --offline --release -p bisque-core -p bisque-ui -p bisque-gallery
+      - if: github.ref == 'refs/heads/main' && steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/cache
+            ~/.cargo/registry/index
+            target
+          key: gallery-${{ runner.os }}-1.98.1-${{ hashFiles('Cargo.lock', 'Cargo.toml') }}
+
+  publish:
+    if: github.event_name == 'push'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: out
+          merge-multiple: true
+      - run: cd out && sha256sum bisque-gallery-* | tee SHA256SUMS.txt
+      - if: github.ref == 'refs/heads/main'
+        run: |
+          notes="The gallery as it is on \`main\`, commit $GITHUB_SHA. Replaced by every merge. Not signed."
+          gh release view gallery-latest >/dev/null 2>&1 || gh release create gallery-latest --prerelease --target "$GITHUB_SHA" --title "Gallery, latest" --notes "$notes"
+          gh api -X PATCH "repos/$GH_REPO/git/refs/tags/gallery-latest" -f sha="$GITHUB_SHA" -F force=true >/dev/null
+          gh release upload gallery-latest out/* --clobber
+          gh release edit gallery-latest --notes "$notes"
+      - if: startsWith(github.ref, 'refs/tags/v')
+        run: gh release create "$GITHUB_REF_NAME" out/* --verify-tag --draft --generate-notes

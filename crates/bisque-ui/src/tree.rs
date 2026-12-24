@@ -10,6 +10,9 @@
 //! - To a screen reader the nodes are nested as they are in the tree, each group with its size,
 //!   also when only the rows in view are laid out ([`Tree::show_rows`]).
 //!
+//! - Controls in a node (a button, a field to rename it) are Tab stops while the node is current:
+//!   Tab goes from the tree into them, Shift+Tab, Escape and Enter in a field go back.
+//!
 //! Children can be loaded when their node opens: mark it with [`TreeNode::parent`], watch
 //! [`TreeOutput::toggled`], and pass a [`TreeData`] with the children once they are there.
 //!
@@ -38,6 +41,8 @@ pub struct TreeRow<'r> {
     pub active: bool,
     /// Show a focus ring on it.
     pub focus_visible: bool,
+    /// The focus is on a control in it.
+    pub entered: bool,
     /// It is selected.
     pub selected: bool,
     /// The pointer is over it.
@@ -54,8 +59,6 @@ pub struct TreeRow<'r> {
 #[derive(Clone, Copy, Debug, Default)]
 struct Toggle {
     presses: Option<(PointerType, usize)>,
-    /// The pointer is over it.
-    over: bool,
 }
 
 impl TreeRow<'_> {
@@ -75,7 +78,6 @@ impl TreeRow<'_> {
             if works {
                 let press = crate::press::drive(&response, PressConfig::BUTTON);
                 self.toggle.presses = press.activated.map(|how| (how, press.times));
-                self.toggle.over = over;
             }
             content(ui, over)
         })
@@ -108,6 +110,7 @@ pub struct Tree<'a, K: Eq + Hash> {
     disallow_empty: bool,
     actions: bool,
     disabled: bool,
+    keep_on_escape: bool,
 }
 
 #[derive(Clone)]
@@ -118,8 +121,10 @@ struct Mem<K: Clone + Eq + Hash> {
     scroll: f32,
     hold: bool,
     dragged: bool,
-    /// The pointer went down on a toggle: the node under it isn't pressed.
-    on_toggle: bool,
+    /// The node that has the focus on one of its controls.
+    inside: Option<K>,
+    /// The controls in the nodes, last frame.
+    controls: Vec<Id>,
 }
 
 /// What the nodes report while they are laid out.
@@ -128,12 +133,13 @@ struct Pass<K> {
     at_focus: Option<K>,
     /// Open or close this node.
     set_open: Option<(K, bool)>,
-    over_toggle: bool,
     active_rect: Option<Rect>,
     in_view: usize,
     /// Nodes that are in this frame's accessibility tree, and groups of children with their bounds.
     nodes: HashSet<usize>,
     groups: HashMap<usize, Rect>,
+    inside: Option<K>,
+    controls: Vec<Id>,
 }
 
 struct Env<'e, K: Clone + Eq + Hash> {
@@ -149,6 +155,12 @@ struct Env<'e, K: Clone + Eq + Hash> {
     active: Option<K>,
     focused: bool,
     ring: bool,
+    /// The focus is on a control in a node.
+    inside: bool,
+    /// The tree or a control in it has the focus, or had it a frame ago.
+    near: bool,
+    /// The pointer is over a control in a node.
+    on_control: bool,
     disabled: bool,
 }
 
@@ -157,7 +169,17 @@ where
     K: Clone + Eq + Hash + std::fmt::Debug + Send + Sync + 'static,
 {
     fn of(label: impl Into<String>, data: &'a TreeData<K>, expanded: &'a mut Expanded<K>, value: Value<'a, K>) -> Self {
-        Self { label: label.into(), data, expanded, value, behavior: SelectionBehavior::Toggle, disallow_empty: false, actions: false, disabled: false }
+        Self {
+            label: label.into(),
+            data,
+            expanded,
+            value,
+            behavior: SelectionBehavior::Toggle,
+            disallow_empty: false,
+            actions: false,
+            disabled: false,
+            keep_on_escape: false,
+        }
     }
 
     /// A tree named `label` choosing at most one node.
@@ -194,6 +216,12 @@ where
     /// [`TreeOutput::action`] (in a tree without selection, any press).
     pub fn actions(mut self, actions: bool) -> Self {
         self.actions = actions;
+        self
+    }
+
+    /// Escape doesn't clear the selection, and is left for what is around the tree (default off).
+    pub fn keep_on_escape(mut self, keep: bool) -> Self {
+        self.keep_on_escape = keep;
         self
     }
 
@@ -260,7 +288,7 @@ where
     }
 
     fn run(self, ui: &mut Ui, stacked: bool, layout: impl FnOnce(&mut Ui, &Env<'_, K>, &mut Pass<K>, &mut Mem<K>, bool)) -> TreeOutput<K> {
-        let Tree { label, data, expanded, mut value, behavior, disallow_empty, actions, disabled } = self;
+        let Tree { label, data, expanded, mut value, behavior, disallow_empty, actions, disabled, keep_on_escape } = self;
         let ctx = ui.ctx().clone();
         let id = crate::control::stable_id(ui, ("bisque::tree", &label));
         let mem_id = id.with("memory");
@@ -272,7 +300,8 @@ where
             scroll: 0.0,
             hold: false,
             dragged: false,
-            on_toggle: false,
+            inside: None,
+            controls: Vec::new(),
         });
         let config = SelectionConfig { mode: value.mode(), behavior, disallow_empty };
         let mut selection = value.take();
@@ -311,19 +340,28 @@ where
                     n.set_disabled();
                 }
             });
-            keep_focus = pointer_focus(&response, disabled, mem.focused, &mut mem.dragged);
+            // A press on a control in a node is that control's.
+            let on_control = mem.controls.iter().any(|c| ctx.read_response(*c).is_some_and(|r| r.contains_pointer()));
+            if !on_control {
+                keep_focus = pointer_focus(&response, disabled, mem.focused, &mut mem.dragged);
+            }
             let focused = !disabled && ctx.memory(|m| m.has_focus(id));
             let mut reveal = mem.tree.sync(&props, expanded) && focused;
             if focused && (!mem.focused || mem.tree.active().is_none()) {
-                mem.tree.focus_in(&props, &selection);
+                // Back from a control in a node: at that node, whatever is selected.
+                if !mem.inside.as_ref().is_some_and(|k| mem.tree.activate(&props, k)) {
+                    mem.tree.focus_in(&props, &selection);
+                }
                 // Not for a press: the node under the pointer must not move away.
                 reveal = !ctx.input(|i| i.pointer.any_down() || i.pointer.any_released());
             } else if !focused && mem.focused {
                 mem.tree.focus_out();
             }
+            // Tab has already moved the focus on from the tree when this runs, so ask where it was.
+            let near = focused || mem.focused || mem.inside.is_some();
             mem.focused = focused;
             if focused {
-                keys(&ctx, &mut mem.tree, &props, &mut selection, expanded, &mut sum);
+                keys(&ctx, &mut mem.tree, &props, &mut selection, expanded, !keep_on_escape, &mut sum);
                 reveal |= sum.reveal;
             }
 
@@ -339,6 +377,9 @@ where
                 active: mem.tree.active().cloned(),
                 focused,
                 ring: focused && crate::modality::focus_visible(&ctx),
+                inside: mem.inside.is_some(),
+                near,
+                on_control,
                 disabled,
             };
             crate::hold_scroll(&ctx, &mut mem.hold, reveal);
@@ -346,11 +387,12 @@ where
                 pressed: None,
                 at_focus: None,
                 set_open: None,
-                over_toggle: false,
                 active_rect: None,
                 in_view: 0,
                 nodes: HashSet::new(),
                 groups: HashMap::new(),
+                inside: None,
+                controls: Vec::new(),
             };
             layout(ui, &env, &mut pass, &mut mem, reveal);
             for (parent, rect) in &pass.groups {
@@ -359,9 +401,6 @@ where
             let shown_active = env.active;
 
             note_drag(&ctx, &mut mem.dragged);
-            if ctx.input(|i| i.pointer.primary_pressed()) {
-                mem.on_toggle = pass.over_toggle;
-            }
             let active_exposed = pass.active_rect.is_some() && ui.is_visible() && !ui.is_sizing_pass();
             let scrolled = |how: PointerType| how == PointerType::Touch && mem.dragged;
             let mut to_tree = false;
@@ -373,7 +412,7 @@ where
                 sum.toggled.extend(out.toggled);
             }
             let by_pointer = |how: PointerType| how != PointerType::Virtual;
-            if let Some((key, by)) = pass.pressed.filter(|(_, by)| !scrolled(*by) && !(mem.on_toggle && by_pointer(*by))) {
+            if let Some((key, by)) = pass.pressed.filter(|(_, by)| !scrolled(*by)) {
                 let (m, double) = release(&ctx);
                 let out = mem.tree.press(&props, &mut selection, expanded, &key, by, m, double && by_pointer(by));
                 if out.changed || out.action.is_some() {
@@ -384,7 +423,27 @@ where
                 sum.toggled.extend(out.toggled);
                 to_tree |= !by_pointer(by);
             }
+            // A control that had the focus is gone, with its node or by itself: back to the tree.
+            let focus = ctx.memory(|m| m.focused());
+            to_tree |= mem.inside.is_some() && focus.is_some_and(|f| mem.controls.contains(&f) && !pass.controls.contains(&f));
+            mem.controls = pass.controls;
+            let was = std::mem::replace(&mut mem.inside, pass.inside);
+            if let Some(key) = &mem.inside {
+                mem.tree.activate(&props, key);
+            }
+            // Escape goes back too, unless the control used it; so does Enter that ends a field.
+            // egui drops the focus of a field by itself.
+            if mem.inside.is_some() || (was.is_some() && focus.is_none()) {
+                let enter = mem.inside.is_none() && ctx.input(|i| i.key_pressed(Key::Enter));
+                if enter || ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, Key::Escape)) {
+                    to_tree = true;
+                }
+            }
+            if was != mem.inside {
+                ctx.request_repaint();
+            }
             if to_tree {
+                mem.inside = mem.inside.take().or(was);
                 ctx.memory_mut(|m| m.request_focus(id));
                 ctx.request_repaint();
             }
@@ -428,8 +487,15 @@ fn group_id<K: Hash + std::fmt::Debug>(tree: Id, key: &K) -> Id {
 }
 
 /// This frame's keys, in the order they came; what the tree uses is taken out of the input.
-fn keys<K>(ctx: &Context, tree: &mut machine::Tree<K>, props: &Props<'_, K>, selection: &mut Selection<K>, expanded: &mut Expanded<K>, sum: &mut Outcome<K>)
-where
+fn keys<K>(
+    ctx: &Context,
+    tree: &mut machine::Tree<K>,
+    props: &Props<'_, K>,
+    selection: &mut Selection<K>,
+    expanded: &mut Expanded<K>,
+    escape: bool,
+    sum: &mut Outcome<K>,
+) where
     K: Clone + Eq + Hash,
 {
     let rtl = crate::locale(ctx).is_rtl();
@@ -465,7 +531,7 @@ where
                 Key::Space => TKey::List(LKey::Space),
                 Key::Enter => TKey::List(LKey::Enter),
                 Key::A if m.command && !m.shift => TKey::List(LKey::SelectAll),
-                Key::Escape => TKey::List(LKey::Escape),
+                Key::Escape if escape => TKey::List(LKey::Escape),
                 _ => return true,
             };
             if *repeat && matches!(k, TKey::List(LKey::Space | LKey::Enter | LKey::SelectAll | LKey::Escape)) {
@@ -615,7 +681,9 @@ fn node<K>(
             ui.set_min_size(rect.size());
         }
         let response = ui.response();
-        let press = crate::press::drive(&response, PressConfig::BUTTON.disabled(disabled));
+        // A press on a control in it is the control's, but not a screen reader's click.
+        let at_click = env.ctx.input(|i| i.has_accesskit_action_request(id, accesskit::Action::Click));
+        let press = crate::press::drive(&response, PressConfig::BUTTON.disabled(disabled || (env.on_control && !at_click)));
         if let Some(how) = press.activated {
             pass.pressed = Some((item.key.clone(), how));
         }
@@ -627,6 +695,7 @@ fn node<K>(
             expanded: open,
             active: is_active && env.focused,
             focus_visible: is_active && env.ring,
+            entered: is_active && env.inside && !env.focused,
             selected: env.selection.is_selected(env.data.items(), &env.config, &item.key),
             hovered: crate::press::is_over(&response),
             pressed: press.is_pressed,
@@ -634,11 +703,22 @@ fn node<K>(
             id,
             toggle: &mut toggle,
         };
+        let layer = ui.layer_id();
+        let before = env.ctx.viewport(|v| v.this_pass.widgets.get_layer(layer).count());
+        crate::rove::push_cell(&env.ctx, id.with("bisque::controls"), is_active && env.near);
         match rect {
             Some(rect) => crate::in_place(ui, rect, |ui| content(ui, item, &mut look)),
             None => content(ui, item, &mut look),
         }
-        pass.over_toggle |= toggle.over;
+        let entries = crate::rove::pop(&env.ctx);
+        // A field isn't one of the entries, so ask egui which widgets the node has added.
+        if let Some(f) = env.ctx.memory(|m| m.focused()).filter(|f| *f != env.id) {
+            if env.ctx.viewport(|v| v.this_pass.widgets.get_layer(layer).skip(before).any(|w| w.id == f)) {
+                pass.inside = Some(item.key.clone());
+                pass.controls.push(f);
+            }
+        }
+        pass.controls.extend(entries.into_iter().flat_map(|e| e.ids));
         // Two presses in one slow frame cancel out.
         if toggle.presses.is_some_and(|(_, times)| times % 2 == 1) {
             pass.set_open = Some((item.key.clone(), open == Some(false)));

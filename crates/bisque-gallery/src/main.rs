@@ -1,5 +1,8 @@
 //! The Bisque gallery: every component with its variants, to try by mouse, keyboard and screen
-//! reader. Run it with `gallery.cmd` (its own build folder, so it never waits on other builds).
+//! reader. `gallery.cmd` downloads and runs the one GitHub built from `main`.
+
+// No console window beside the released one.
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 struct App(bisque_gallery::Gallery);
 

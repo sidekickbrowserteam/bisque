@@ -1,0 +1,178 @@
+library	file	group	test	verdict
+React Aria	Autocomplete.test.tsx	Autocomplete	should prevent key presses from leaking out of the Autocomplete	n/a a field over a list that always shows (a command palette) is not built
+React Aria	Autocomplete.test.tsx	Autocomplete	should clear the input field when clicking on the clear button	test base_ui_the_clear_button_clears_the_text
+React Aria	Autocomplete.test.tsx	Autocomplete	should apply focusVisible/focused to virtually focused menu items when keyboard navigating	n/a a field over a list that always shows (a command palette) is not built
+React Aria	Autocomplete.test.tsx	Autocomplete	should restore focused styles to the input when clicking it after hovering an option	n/a a field over a list that always shows (a command palette) is not built
+React Aria	Autocomplete.test.tsx	Autocomplete	should restore the input state after clicking outside the autocomplete and then back into the input	n/a a field over a list that always shows (a command palette) is not built
+React Aria	Autocomplete.test.tsx	Autocomplete	should restore focused styles to the input when clicking it after keyboard focusing an option	n/a a field over a list that always shows (a command palette) is not built
+React Aria	Autocomplete.test.tsx	Autocomplete	should not display focus in the virtually focused menu if focus isn't in the autocomplete input	n/a a field over a list that always shows (a command palette) is not built
+React Aria	Autocomplete.test.tsx	Autocomplete	should restore focus visible styles back to the input when typing forward results in only disabled items	test react_aria_only_disabled_matches_highlight_nothing
+React Aria	Autocomplete.test.tsx	Autocomplete	should maintain focus styles on the input if typing forward results in an completely empty collection	test react_aria_only_disabled_matches_highlight_nothing
+React Aria	Autocomplete.test.tsx	Autocomplete	should restore focus visible styles back to the input if the user types forward and backspaces in quick succession	test react_aria_only_disabled_matches_highlight_nothing
+React Aria	Autocomplete.test.tsx	Autocomplete	should not move focus to the input field if tapping on a menu item via touch	test react_aria_a_press_a_tap_and_a_screen_reader_choose
+React Aria	Autocomplete.test.tsx	Autocomplete	should move focus to the input field if clicking on a menu item via mouse	test react_aria_a_press_a_tap_and_a_screen_reader_choose
+React Aria	Autocomplete.test.tsx	Autocomplete	should work inside a Select	n/a a field over a list that always shows (a command palette) is not built
+React Aria	Autocomplete.test.tsx	Autocomplete	should be able to tab inside a focus scope that contains	n/a a field over a list that always shows (a command palette) is not built
+React Aria	Autocomplete.test.tsx	Autocomplete	should be able to tab inside a focus scope that contains with buttons after the autocomplete	n/a a field over a list that always shows (a command palette) is not built
+React Aria	Autocomplete.test.tsx	Autocomplete	should not auto focus first item when disableAutoFocusFirst is true	n/a a field over a list that always shows (a command palette) is not built
+React Aria	Autocomplete.test.tsx	Autocomplete	should close the Dialog on the second press of Escape if the inner ListBox has escapeKeyBehavior: "none" 	n/a a field over a list that always shows (a command palette) is not built
+React Aria	Autocomplete.test.tsx	Autocomplete	should allow user to filter by node information	n/a a field over a list that always shows (a command palette) is not built
+React Aria	Autocomplete.test.tsx	Autocomplete	shouldnt prevent default on keyboard interactions if somehow the active descendant doesnt exist in the DOM	n/a a field over a list that always shows (a command palette) is not built
+React Aria	Autocomplete.test.tsx	Autocomplete	should preserve select all selection when toggling an item in a filtered collection	n/a several values: Combobox
+React Aria	Autocomplete.test.tsx	Autocomplete	should keep filtered-out items selected when all are selected and filter is applied	n/a several values: Combobox
+React Aria	Autocomplete.test.tsx	Autocomplete	should deselect the only visible item during filter and preserve other selections	n/a several values: Combobox
+React Aria	Autocomplete.test.tsx	Autocomplete	should preserve select all selection with sections when toggling an item in a filtered collection	n/a several values: Combobox
+React Aria	Autocomplete.test.tsx	Autocomplete	should handle multiple filter-toggle-clear cycles correctly	n/a several values: Combobox
+React Aria	Autocomplete.test.tsx	Autocomplete	should lose track of filtered-out items when filtering is handled externally via controlled items	n/a several values: Combobox
+React Aria	Autocomplete.test.tsx	Autocomplete	should handle select all with disabled keys in filtered collection	n/a several values: Combobox
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > default text filtering	should support filtering	test react_aria_typing_opens_the_matches_and_choosing_fills_the_input
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > standard interactions	has default behavior (input field renders with expected attributes)	test it_is_an_editable_combobox_without_a_trigger
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > standard interactions	should support keyboard navigation	test react_aria_typing_opens_the_matches_and_choosing_fills_the_input
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > standard interactions	should clear the focused key when using ArrowLeft and ArrowRight but preserves it internally for future keyboard operations	test react_aria_a_caret_key_leaves_the_list_and_editing_starts_it_afresh
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > standard interactions	should completely clear the focused key when Backspacing	test react_aria_a_caret_key_leaves_the_list_and_editing_starts_it_afresh
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > standard interactions	should completely clear the focused key when pasting	test react_aria_a_caret_key_leaves_the_list_and_editing_starts_it_afresh
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > standard interactions	should delay the aria-activedescendant being set when autofocusing the first option	test base_ui_auto_highlight_makes_enter_choose_the_first
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > standard interactions	should maintain the newest focused item as the activescendant if set after autofocusing the first option	test base_ui_auto_highlight_makes_enter_choose_the_first
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > standard interactions	should not move the text input cursor when using Home/End/ArrowUp/ArrowDown	test react_aria_arrows_open_the_whole_list
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > standard interactions	should focus the input when clicking on an item	test react_aria_a_press_a_tap_and_a_screen_reader_choose
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > standard interactions	should update the aria-activedescendant when hovering over an item	test base_ui_the_highlight_stays_when_the_pointer_leaves
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > no virtual focus	should not support virtual focus navigation from the input	n/a a field over a list that always shows (a command palette) is not built
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > no virtual focus	should properly filter the wrapper collection component when typing in the autocomplete	n/a a field over a list that always shows (a command palette) is not built
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > default text value	should support default value	test base_ui_a_value_set_by_the_app_replaces_the_suggestion
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > item actions	should trigger the wrapped element's actionListener when hitting Enter	test react_aria_typing_opens_the_matches_and_choosing_fills_the_input
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > item actions	should not trigger the wrapped element's actionListener when hitting Space	n/a a field over a list that always shows (a command palette) is not built
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > supports multiple selection	should trigger the wrapped element's onSelectionChange when hitting Enter	n/a several values: Combobox
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > supports multiple selection	should clear the wrapped element's selection when hitting Escape	n/a a field over a list that always shows (a command palette) is not built
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > disabled items	should properly skip over disabled items	test react_aria_only_disabled_matches_highlight_nothing
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time)	should not autofocus the first item if backspacing from a list state where there are only disabled items	test react_aria_only_disabled_matches_highlight_nothing
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > async filtering performed outside the autocomplete	should properly filter and autofocus the first item when typing forward	test react_aria_typing_opens_the_matches_and_choosing_fills_the_input
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > with sections	should properly skip over sections when keyboard navigating	test sections_group_the_suggestions
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > with sections	should omit section titles and dividers when filtering	test sections_group_the_suggestions
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > with links	should trigger the link option when hitting Enter	n/a suggestions are no links: `chosen` tells the app
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > with submenus	should open a submenu when pressing the autocomplete wrapped submenu trigger	n/a suggestions with submenus or dialogs are not built
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > with submenus > pointer events	should close the menu when hovering an adjacent menu item in the virtual focus list	n/a suggestions with submenus or dialogs are not built
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > with submenus	should not clear the focused key when using arrowRight to open a submenu	n/a suggestions with submenus or dialogs are not built
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > with submenus	should only close a single level when hitting Escape and focus should be moved back to the input	n/a suggestions with submenus or dialogs are not built
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > with submenus	should close all menus when clicking on the body	n/a suggestions with submenus or dialogs are not built
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > with submenus	should close the current submenu when clicking the dismiss button	n/a suggestions with submenus or dialogs are not built
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > with subdialogs	should open a subdialog when pressing the autocomplete wrapped subdialog triggers	n/a suggestions with submenus or dialogs are not built
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > with subdialogs	should close the subdialog when hovering an adjacent menu item in the virtual focus list	n/a suggestions with submenus or dialogs are not built
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > with subdialogs	should contain focus even for virtual focus	n/a suggestions with submenus or dialogs are not built
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > with subdialogs	should only close a single level when hitting Escape and focus should be moved back to the input	n/a suggestions with submenus or dialogs are not built
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > with subdialogs	should close the current subdialog when clicking the dismiss button	n/a suggestions with submenus or dialogs are not built
+React Aria	AriaAutocomplete.test-util.tsx	(name built at run time) > with subdialogs and menus mixed	should allow opening a subdialog from menu and vice versa	n/a suggestions with submenus or dialogs are not built
+React Aria	useSearchAutocomplete.test.js	useSearchAutocomplete	should return default props for all the elements	test it_is_an_editable_combobox_without_a_trigger
+React Aria	useSearchAutocomplete.test.js	useSearchAutocomplete	calls open and toggle with the expected parameters when arrow down/up is pressed	test react_aria_arrows_open_the_whole_list
+Base UI	AutocompleteItem.test.tsx	<Autocomplete.Item /> > prop: onClick	calls onClick when clicked with a pointer	test react_aria_a_press_a_tap_and_a_screen_reader_choose
+Base UI	AutocompleteItem.test.tsx	<Autocomplete.Item /> > prop: onClick	calls onClick when selected with Enter key (via root interaction)	test react_aria_typing_opens_the_matches_and_choosing_fills_the_input
+Base UI	AutocompleteItem.test.tsx	<Autocomplete.Item />	does not expose data-selected when reopening after a value is chosen	test base_ui_choosing_and_typing_again
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root />	exposes the orientation attribute rendered by Separator	n/a DOM or React: slots, refs, classes, attributes, elements, server rendering
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > manual unmount lifecycle	automatically unmounts with an actions ref and completes closing once	n/a React mounting and closing actions
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > manual unmount lifecycle	keeps the popup mounted until the unmount action completes closing	n/a React mounting and closing actions
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > manual unmount lifecycle	clears the opt-out when a controlled reopen interrupts a pending unmount	n/a React mounting and closing actions
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > manual unmount lifecycle	ignores an opt-out on a canceled close	n/a React mounting and closing actions
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > manual unmount lifecycle	keeps the opt-out when a controlled close is applied in a transition	n/a React mounting and closing actions
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > manual unmount lifecycle	closes through the `close` action so `onOpenChange` can opt out	n/a React mounting and closing actions
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > manual unmount lifecycle	ignores `unmount` while the popup is open	n/a React mounting and closing actions
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > manual unmount lifecycle	unmounts when `close` and `unmount` are called in one batch	n/a React mounting and closing actions
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > manual unmount lifecycle	still unmounts on a later close after `unmount` was called while open	n/a React mounting and closing actions
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > manual unmount lifecycle	still unmounts on a later close after `unmount` and a reopen in one batch	n/a React mounting and closing actions
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > manual unmount lifecycle	does not call `onOpenChange` when the `close` action is called while closed	n/a React mounting and closing actions
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > manual unmount lifecycle	completes closing once when `unmount` is called twice in one batch	n/a React mounting and closing actions
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > keyboard interactions	does not fill the input with the highlighted item on an Enter that commits IME text	test base_ui_enter_that_commits_ime_text_neither_chooses_nor_submits
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > keyboard interactions	closes popup on Tab after selecting with Enter and typing again	test base_ui_choosing_and_typing_again
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > keyboard interactions	fills the input with the highlighted item on Space while the input is empty	differs Space is typed: it fills in nothing
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > input inside popup composition	commits a keyboard selection, restores trigger focus, and preserves it on reopen	n/a the field in a popup: Combobox with a trigger
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > input inside popup composition	preserves the typed value when the popup is dismissed with Escape	n/a the field in a popup: Combobox with a trigger
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root />	applies hidden-input autofill to the popup input value	n/a the field in a popup: Combobox with a trigger
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root />	ignores hidden-input autofill when the visible input owns the form value	n/a the field in a popup: Combobox with a trigger
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root />	(name built at run time)	test base_ui_read_only_takes_nothing
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root />	opens the list with the arrow keys but does not commit on item press when readOnly	test base_ui_read_only_takes_nothing
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root />	does not fill the input with the highlighted item when readOnly	test base_ui_read_only_takes_nothing
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root />	drops a pending inline completion when readOnly is turned on	test base_ui_read_only_takes_nothing
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root />	exposes aria-autocomplete="none" when readOnly	test base_ui_read_only_takes_nothing
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root />	should pass autoComplete to the visible input	n/a DOM or React: slots, refs, classes, attributes, elements, server rendering
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root />	does not expose data-placeholder on Trigger or InputGroup	n/a DOM or React: slots, refs, classes, attributes, elements, server rendering
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > highlight when items change	(name built at run time)	test base_ui_a_highlight_goes_with_its_item
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > highlight when items change	(name built at run time)	test base_ui_a_highlight_goes_with_its_item
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > highlight when items change	(name built at run time)	test base_ui_a_highlight_goes_with_its_item
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > highlight when items change	resets a keyboard highlight when typing restarts autoHighlight under the same trimmed query	test base_ui_a_highlight_goes_with_its_item
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > highlight when items change	(name built at run time)	test base_ui_a_highlight_goes_with_its_item
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > prop: onItemHighlighted	passes native mouse and pointer events for pointer highlights	test base_ui_the_highlight_stays_when_the_pointer_leaves
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > prop: autoHighlight	calls onItemHighlighted when the popup auto highlights on open	test base_ui_auto_highlight_makes_enter_choose_the_first
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > prop: autoHighlight	highlights the first item when typing and keeps it during filtering	test base_ui_auto_highlight_makes_enter_choose_the_first
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > prop: autoHighlight	does not highlight on open via click or when pressing arrow keys initially	test react_aria_arrows_open_the_whole_list
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > prop: autoHighlight	highlights the first item when opening via ArrowDown	test react_aria_arrows_open_the_whole_list
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > prop: autoHighlight	links aria-activedescendant to the highlighted item after filtering	test base_ui_auto_highlight_makes_enter_choose_the_first
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > prop: autoHighlight	does not highlight first/last item when pressing ArrowDown/ArrowUp initially	test react_aria_arrows_open_the_whole_list
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > prop: autoHighlight	retains highlight when clearing the query with autoHighlight enabled	test base_ui_auto_highlight_with_nothing_typed
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > prop: autoHighlight	highlights the first item immediately when behavior is "always"	test base_ui_auto_highlight_with_nothing_typed
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > prop: autoHighlight	keeps the latest pointer highlight on outside blur when behavior is "always"	test base_ui_the_highlight_stays_when_the_pointer_leaves
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > prop: autoHighlight > asynchronous items	highlights a candidate arriving after typing	test base_ui_suggestions_that_arrive_later_open_the_list
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > prop: autoHighlight > asynchronous items	highlights asynchronous results while an inline input stays focused	test base_ui_suggestions_that_arrive_later_open_the_list
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > prop: autoHighlight > asynchronous items	(name built at run time)	test base_ui_suggestions_that_arrive_later_open_the_list
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > prop: autoHighlight > asynchronous items	discards the request when the clear button clears the query	test base_ui_the_clear_button_clears_the_text
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > prop: autoHighlight > asynchronous items	discards the request when closing with keepMounted=%s	test base_ui_tab_and_leaving_keep_the_typed_text
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > prop: autoHighlight > asynchronous items	discards the request when a controlled popup closes	test base_ui_tab_and_leaving_keep_the_typed_text
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > prop: keepHighlight	keeps the current highlight when the pointer leaves the list	test base_ui_the_highlight_stays_when_the_pointer_leaves
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > prop: keepHighlight	clears the highlight when the pointer leaves the list without keepHighlight	differs the highlight stays when the pointer leaves, as with `keepHighlight`
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > prop: keepHighlight	continues keyboard navigation from the kept highlight after pointer leave	test base_ui_the_highlight_stays_when_the_pointer_leaves
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > prop: mode	(name built at run time)	test aria_autocomplete_says_what_it_does
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > prop: mode	mode="list" (default): no inline overlay, consumer handles filtering	test react_aria_typing_opens_the_matches_and_choosing_fills_the_input
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > prop: mode	mode="both": inline overlay + autocomplete handles filtering	test base_ui_inline_shows_the_highlight_and_the_value_stays_what_was_typed
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > prop: mode	mode="both": hovering items should not change the inline overlay (preserve temporary value)	test base_ui_inline_shows_the_highlight_and_the_value_stays_what_was_typed
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > prop: mode	mode="both": external controlled updates replace the temporary inline value	test base_ui_a_value_set_by_the_app_replaces_the_suggestion
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > prop: mode	mode="both": a completion queued after a pointer highlight does not replace an external controlled update	test base_ui_a_value_set_by_the_app_replaces_the_suggestion
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > prop: mode	mode="inline": static items with inline overlay	test base_ui_inline_shows_the_highlight_and_the_value_stays_what_was_typed
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > prop: mode	mode="none": static items without inline overlay	test aria_autocomplete_says_what_it_does
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > scroll reset on input value change	resets the list scroll position to the top when typing	test base_ui_typing_scrolls_the_list_to_its_top
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > scroll reset on input value change	mode="both": inline navigation does not reset the scroll to the top	test base_ui_typing_scrolls_the_list_to_its_top
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > prop: filter	mode="both": keeps filtering against the typed query during inline completion	test base_ui_inline_shows_the_highlight_and_the_value_stays_what_was_typed
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > prop: filter	mode="inline": does not call a custom filter	test completion_waits_for_suggestions_that_arrive_later
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > prop: filter	(name built at run time)	test base_ui_inline_typing_goes_on_after_the_suggestion
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > prop: filter	(name built at run time)	test base_ui_inline_typing_goes_on_after_the_suggestion
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > prop: value	treats a controlled null value as an empty query	test base_ui_a_value_set_by_the_app_replaces_the_suggestion
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > prop: value	(name built at run time)	test base_ui_a_value_set_by_the_app_replaces_the_suggestion
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > prop: submitOnItemClick	prevents submit on Enter when an item is highlighted by default (false)	n/a there are no HTML forms: `submitted` and `chosen` tell the app
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > prop: submitOnItemClick	when true, clicking with pointer submits the owning form	n/a there are no HTML forms: `submitted` and `chosen` tell the app
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > prop: submitOnItemClick	submits the form of the input when only the input is inside the form	n/a there are no HTML forms: `submitted` and `chosen` tell the app
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > prop: submitOnItemClick	submits its own form when an unscoped control in another form owns the validation ref	n/a there are no HTML forms: `submitted` and `chosen` tell the app
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > prop: submitOnItemClick	when true, pressing Enter in the Input submits the owning form when an item is highlighted	n/a there are no HTML forms: `submitted` and `chosen` tell the app
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > prop: submitOnItemClick	when true, clicking with pointer submits an associated external form when `form` is provided	n/a there are no HTML forms: `submitted` and `chosen` tell the app
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > prop: submitOnItemClick	focusing the listbox should keep the input focused and maintain functionality	n/a the list takes no focus: it stays in the field
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > Form	submits the typed input value when wrapped in Field.Root	n/a there are no HTML forms: `submitted` and `chosen` tell the app
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > Form	submits the typed input value when name is provided on Autocomplete.Root	n/a there are no HTML forms: `submitted` and `chosen` tell the app
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > Form	submits the popup input value through native FormData when rendering a field-aware input	n/a there are no HTML forms: `submitted` and `chosen` tell the app
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > Form	submits the inline input value through native FormData	n/a there are no HTML forms: `submitted` and `chosen` tell the app
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > Form	server-renders only the inline input name for native FormData	n/a DOM or React: slots, refs, classes, attributes, elements, server rendering
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > Form	server-renders only the outside-popup input name for native FormData	n/a DOM or React: slots, refs, classes, attributes, elements, server rendering
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > Form	submits a default popup input value through native FormData before the popup opens	n/a DOM or React: slots, refs, classes, attributes, elements, server rendering
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > Form	server-renders the default popup input value without a form name before hydration	n/a DOM or React: slots, refs, classes, attributes, elements, server rendering
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > Form	submits to an external form when `form` is provided	n/a DOM or React: slots, refs, classes, attributes, elements, server rendering
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > Form	triggers native validation when required and empty	n/a there are no HTML forms: `submitted` and `chosen` tell the app
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > Form	clears external errors on change	n/a there are no HTML forms: `submitted` and `chosen` tell the app
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > Form	submits the input value directly (not selection value)	n/a there are no HTML forms: `submitted` and `chosen` tell the app
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > Form	Enter submits when no item is highlighted	test base_ui_enter_without_a_highlight_submits_the_text
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > Form	pressing Enter in the Input submits the owning form when no item is highlighted	test base_ui_enter_without_a_highlight_submits_the_text
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > Form	pressing Enter in the List when it has focus submits the owning form	n/a there are no HTML forms: `submitted` and `chosen` tell the app
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > object item stringification	filters and displays using label for {label} objects	n/a an item has its label and the app its key
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > object item stringification	uses itemToStringValue when object lacks label	n/a an item has its label and the app its key
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > object item stringification	filters and displays using value for {value} objects	n/a an item has its label and the app its key
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > Field	sets `required` on the visible input	n/a the app keeps the state of its form
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > Field	[data-touched]	n/a the app keeps the state of its form
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > Field	[data-dirty]	n/a the app keeps the state of its form
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > Field > [data-filled]	adds [data-filled] attribute when input has content	n/a the app keeps the state of its form
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > Field > [data-filled]	adds [data-filled] attribute when already filled with defaultValue	n/a the app keeps the state of its form
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > Field	[data-focused]	n/a the app keeps the state of its form
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > Field	[data-invalid]	n/a the app keeps the state of its form
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > Field	[data-valid]	n/a the app keeps the state of its form
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > Field	prop: validate	n/a the app keeps the state of its form
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > Field	prop: validationMode=onSubmit	n/a the app keeps the state of its form
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > Field	prop: validationMode=onChange	n/a the app keeps the state of its form
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > Field	prop: validationMode=onBlur	n/a the app keeps the state of its form
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > Field	Field.Label	test it_is_an_editable_combobox_without_a_trigger
+Base UI	AutocompleteRoot.test.tsx	<Autocomplete.Root /> > Field	Field.Description	test it_is_an_editable_combobox_without_a_trigger
+Base UI	AutocompleteValue.test.tsx	<Autocomplete.Value /> > prop: children	renders current input value via function child	n/a the value is the text: the app has it
+Base UI	AutocompleteValue.test.tsx	<Autocomplete.Value /> > prop: children	renders function child with empty string when no value typed	n/a the value is the text: the app has it
+Base UI	AutocompleteValue.test.tsx	<Autocomplete.Value /> > prop: children	overrides the display when children is a static ReactNode	n/a the value is the text: the app has it
+Base UI	AutocompleteValue.test.tsx	<Autocomplete.Value /> > prop: children	renders complex ReactNode children	n/a the value is the text: the app has it

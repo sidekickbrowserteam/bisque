@@ -11,12 +11,18 @@ SPIKE.md and docs/changes/.
 - **Before every commit:** `.\vc.cmd cargo xtask check` (fmt, clippy with warnings as errors, all
   tests, docs with warnings as errors, and the docs consistency check). It must pass.
 - **At the end of every step:** `.\vc.cmd cargo xtask check --full`, which also runs the mutants, in three private copies of the
-  workspace at once (`target/mutants/`), so the working tree isn't touched. Time-budget tests are only
-  trustworthy on an idle machine: rerun one that fails while the mutants run.
+  workspace at once (`target/mutants/`), so the working tree isn't touched. A test with a time limit
+  has a name that starts with `speed_`: the gate runs those alone, and they never judge a planted bug.
 - **Planted bugs live in `xtask/mutants.txt`**, never in throwaway scripts. Add the step's plants
   there; `cargo xtask mutants --group G[,G2]` runs those groups (`--jobs N` in N copies at once); a mutant
   first meets the target that caught it last time (`target/mutants-first.txt`), then its whole group; a stale mutant fails the run (and the
   `xtask` unit tests), so update it with the code.
+- **On GitHub:** `.github/workflows/check.yml` runs the gate and the planted bugs in the public repository
+  `sidekickbrowserteam/bisque`, started by hand (`gh workflow run`). Everything pushed is public: no personal details, paths or keys. Pass that
+  account's token per command (`GH_TOKEN`), don't switch accounts. No reports to other projects.
+  At the end of every step run all planted bugs there: `gh workflow run check.yml --ref BRANCH -f shards=16` (about 14 minutes).
+  Work goes through a branch and a pull request; update the roadmap issue (18) with it.
+  One lasting branch, `main`; names and releases are in CONTRIBUTING.md. Builds of the gallery come from `gallery.yml`.
 - **L2 platform probe:** `.\vc.cmd cargo run -p bisque-probe --profile fast` opens a window and checks it
   through UI Automation. It writes `target/probe-report.txt`. The agent runs it, at the end of every step
   (the user asked for that on 2026-12-22; it sends no system-wide keys or clicks), with a time limit, and reads the report.

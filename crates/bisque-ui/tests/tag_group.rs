@@ -667,7 +667,7 @@ fn a_storm_of_input_keeps_the_tree_valid() {
 }
 
 #[test]
-fn three_hundred_tags_stay_fast() {
+fn speed_three_hundred_tags_stay_fast() {
     let mut h = harness(S { tags: numbered(300), ..S::default() });
     h.key_press(Key::Tab);
     h.key_press(Key::Tab);

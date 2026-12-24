@@ -407,7 +407,12 @@ impl<K: Clone + PartialEq> Combobox<K> {
                 self.enter(props, entry, out);
             }
         }
-        self.complete_typed(props);
+        if props.read_only {
+            // Turned on while a completion shows that nobody has accepted.
+            self.drop_completion();
+        } else {
+            self.complete_typed(props);
+        }
 
         if self.is_open() {
             // While loading, the count isn't the answer yet.

@@ -70,7 +70,7 @@ Files: `bp` = `bisque-ui/tests/battle_press.rs`, `bc` = `bisque-ui/tests/battle_
 | C19 | Held arrows / PgDn mashing stay in range, many repeats per frame all count | own | st `many_repeats_in_one_frame…`, `page_down_mashing…` |
 | C20 | Fast typing keeps the list consistent; open/close spam settles | own | st `fast_typing…`, `opening_and_closing_spam…` |
 | C21 | Active descendant exists even when scrolled out of the virtualized view | APG, RA | bc `scrolling_the_list…` (lint) |
-| C22 | 10k items: frame < 8 ms with the list open, < 40 ms while typing | own | st `a_frame_with_an_open_ten_thousand…`, `typing_into…` |
+| C22 | 10k items: frame < 8 ms with the list open, < 40 ms while typing | own | st `speed_a_frame_with_an_open_ten_thousand…`, `typing_into…` |
 
 ## Positioning, typeahead, selection, layers, focus scopes (core)
 
@@ -108,13 +108,13 @@ Files: `h` = `bisque-core/src/hover/tests.rs`, `bh` = `bisque-core/tests/battle_
 | H16 | A frame that jumps past the trigger's edge uses the crossing point | egui | h `a_frame_that_jumps_past_the_edge…` |
 | H17 | Deadlines always in the future (no busy repaint loop), none when idle; effects alternate; settles closed when the pointer leaves | own | h `deadlines_are_cleared…`, bh `storms_keep_the_machine_sane` |
 | H18 | Delay group: instant while warm, previous closes at once, at most one open; timeout window | FUI, Base UI, RA | h `floating_ui_*`, bh `a_delay_group…`, `sweeping_across_a_toolbar…` |
-| H19 | Update cost < 2 µs (measured ~70 ns) | own | bh `hover_updates_are_cheap` |
+| H19 | Update cost < 2 µs (measured ~70 ns) | own | bh `speed_hover_updates_are_cheap` |
 | H20 | A popup overlapping its trigger doesn't flicker (every side) | Floating UI #1910 | bh `floating_ui_a_popup_overlapping_its_trigger…` |
 | H21 | The pointer leaving the window cancels a pending open | Floating UI | bh `floating_ui_the_pointer_leaving_the_window…` |
 | A1 | Polite and assertive regions; cleared after 7 s | RA LiveAnnouncer | an `announces_into…`, `react_aria_clears…` |
 | A2 | The same message twice is spoken twice (the name changes) | AccessKit | an `the_same_message_twice…` |
 | A3 | Only the latest batch is shown: nothing read twice; same-frame messages together | AccessKit | an `a_later_message_replaces…`, `messages_in_one_frame…` |
-| A4 | Floods bounded (last 3), 200k announcements < 500 ms | own | an `a_flood…`, bh `announcing_is_cheap…` |
+| A4 | Floods bounded (last 3), 200k announcements < 500 ms | own | an `a_flood…`, bh `speed_announcing_is_cheap…` |
 | A5 | Never stale text, revision bumps with every change, deadlines in the future | own | bh `the_announcer_stays_clean` |
 
 ## Overlay host, focus manager, announcer, AT actions (egui, step 5)
@@ -146,7 +146,7 @@ File: `bisque-ui/tests/battle_overlay.rs`. Every step runs the accessibility lin
 | O21 | Exit animation: inert, AT-hidden, not modal, then unmounted; reopen during exit | Radix Presence, Base UI | `radix_presence_an_exiting_dialog…`, `reopening_during_the_exit…` |
 | O22 | Multi-pass frames: open, trap and close once | egui | `multi_pass_frames_open_trap_and_close_cleanly` |
 | O23 | Stress: 200 open/close rounds; 40 random storms × 60 steps with invariants (stack = app state, no orphan child, focus kept in the dialog), page usable after | own | `open_close_spam…`, `random_storms_over_nested_overlays…` |
-| O24 | 50 nested popovers < 8 ms per frame (measured 1.1 ms); 50 Escapes close one each | own | `a_frame_with_fifty_nested_popovers_stays_fast` |
+| O24 | 50 nested popovers < 8 ms per frame (measured 1.1 ms); 50 Escapes close one each | own | `speed_a_frame_with_fifty_nested_popovers_stays_fast` |
 | A6 | Live regions exist (empty) before the first announcement | RA LiveAnnouncer | `react_aria_live_regions_exist…` |
 | A7 | Through egui: a repeat changes the name; text clears after 7 s | AccessKit | `announcements_go_out_are_repeated…` |
 | T1 | AT actions per node: counts, `SetValue` data, NaN ignored | AccessKit | `at_actions_are_read_per_node…` |
@@ -210,7 +210,7 @@ Files: `lt` = `bisque-core/src/locale/tests.rs`, `bl` = `bisque-core/tests/battl
 | L9 | Live regions carry language and text direction | AccessKit, WCAG 3.1.2 | ul `live_regions_carry…`, `an_explicit_direction_overrides…` |
 | L10 | "Start" placements align to the right edge in RTL | Floating UI | ul `floating_ui_start_aligns_…` (2) |
 | L11 | Locale switches apply immediately; switching every frame while typing never mixes or goes stale | own | ul `switching_the_locale…`, `switching_locales_every_frame…` |
-| L12 | Direction + plural lookup < 2 µs, no allocation (measured ~150 ns) | own | bl `locale_lookups_are_cheap` |
+| L12 | Direction + plural lookup < 2 µs, no allocation (measured ~150 ns) | own | bl `speed_locale_lookups_are_cheap` |
 | L13 | Home/End/PageUp/PageDown never flip in RTL | React Spectrum Slider | ul `react_spectrum_home_end_and_page_keys…` |
 
 ## Test kit (`bisque-test`, step 7)
@@ -251,7 +251,7 @@ Every frame of every battle test runs the lint, and so does every `User` call.
 | SR9 | Hidden live regions are silent; assertive is read before polite | ARIA 1.2 | `hidden_live_regions_are_silent`, `assertive_regions_are_read_before_polite_ones` |
 | SR10 | `read_all`: reading order, hidden and empty containers skipped, button text not read twice (presentational children) | ARIA 1.2 | `read_all_walks_in_order…`, `the_page_reads_in_order` |
 | SR11 | Storm: 4 seeds × 250 random driver steps (keys, typing, clicks, taps, AT clicks) with the reader listening. Every phrase is well formed, and focus never sits on the page under the modal | own | `a_random_storm_with_the_screen_reader_listening…` |
-| SR12 | Cost: `observe` under 5 ms and `read_all` under 20 ms on a 10,000-item list (measured 6 µs and 42 µs) | own | `listening_to_a_big_open_list_is_cheap` |
+| SR12 | Cost: `observe` under 5 ms and `read_all` under 20 ms on a 10,000-item list (measured 6 µs and 42 µs) | own | `speed_listening_to_a_big_open_list_is_cheap` |
 
 ### Sessions with real widgets
 
@@ -403,7 +403,7 @@ Base UI. See the record for where they disagree and which way we went.
 | RG29 | An empty group is valid and skipped | ours | `an_empty_group_is_valid_and_skipped` |
 | RG30 | A value that isn't an item checks nothing | ours | `a_value_that_is_not_an_item_checks_nothing` |
 | RG31 | 100 arrow presses at once land exactly | ours | `a_hundred_arrow_presses_in_one_frame_land_exactly` |
-| RG32 | 1000 radios stay cheap | ours | `a_thousand_radios_stay_cheap` |
+| RG32 | 1000 radios stay cheap | ours | `speed_a_thousand_radios_stay_cheap` |
 | RG33 | Random arrows, Space, clicks and disabling against a hand-written model (12 seeds × 40 steps): value, focus, checked states, Tab re-entry | ours | `random_use_matches_a_model` |
 
 ### ToggleButton, Switch, Link
@@ -1047,7 +1047,7 @@ Tests: `crates/bisque-ui/tests/listbox.rs`, `crates/bisque-core/src/listbox/test
 | LB29 | Many keys in one frame; held keys | egui | `many_keys_in_one_frame_all_count_in_order`, `held_keys_move_on_but_select_once` |
 | LB30 | Random keys on random lists match a model | ours | `keys_on_random_lists_match_the_model` |
 | LB31 | A storm of every input and changing items | ours | `a_storm_of_input_keeps_the_tree_valid_and_the_selection_legal` |
-| LB32 | 10,000 rows, all selected, under 8 ms a frame | ours | `a_ten_thousand_row_list_stays_fast` |
+| LB32 | 10,000 rows, all selected, under 8 ms a frame | ours | `speed_a_ten_thousand_row_list_stays_fast` |
 | LB33 | How it was pressed is reported | RS | `how_it_was_pressed_is_reported` |
 | LB34 | Every frame is a valid tree while rows come and go | 0014 | `a_virtualized_grouped_listbox_is_valid_on_every_frame` |
 | LB35 | Core: 2000 random sessions keep the current option usable and the selection legal | ours | `the_current_option_is_always_usable_and_the_selection_always_legal` |
@@ -1086,7 +1086,7 @@ Tests: `crates/bisque-ui/tests/select.rs`; snapshots `sr_*` and `tree_*` in `tes
 | SE20 | Screen readers open, choose, close | UIA | `a_screen_reader_can_open_choose_and_close` |
 | SE21 | Heard | APG, ARIA-AT | `apg_select_session` |
 | SE22 | As wide as the trigger; flips, shrinks to the room | Floating UI | `the_popup_is_as_wide_as_the_trigger_and_fits_the_window` |
-| SE23 | 10,000 options: opens with the chosen one in view; under 8 ms a frame | ours | `a_long_list_opens_with_the_chosen_option_in_view`, `a_ten_thousand_option_select_stays_fast_open_and_closed` |
+| SE23 | 10,000 options: opens with the chosen one in view; under 8 ms a frame | ours | `a_long_list_opens_with_the_chosen_option_in_view`, `speed_a_ten_thousand_option_select_stays_fast_open_and_closed` |
 | SE24 | It disappears, or its options change, while open | RS | `a_select_that_disappears_while_open_leaves_nothing_behind`, `options_that_change_while_open_keep_the_list_usable` |
 | SE25 | In a dialog, in a toolbar | Base UI | `base_ui_in_a_dialog_escape_closes_the_list_first`, `in_a_toolbar_it_is_one_item` |
 | SE26 | Random keys match a model; focus is never lost | ours | `random_keys_match_the_model` |
@@ -1126,7 +1126,7 @@ Planted bugs: group `set-position` in `xtask/mutants.txt` (16).
 | CM13 | What a screen reader hears; the tree | own | `screen_reader_hears_the_choice_and_the_groups`, `the_open_tree_with_sections` |
 | CM14 | Any input: the choice only changes by toggles of enabled options; sections cover the options shown | own | fz `multiple_combobox_invariants`, `a_storm_of_input_only_changes_the_choice_by_toggles` |
 | CM15 | Valid on every frame | egui | `a_multiple_combobox_with_sections_is_valid_on_every_frame` |
-| CM16 | 10k options in 100 sections, none or all chosen: < 8 ms moving, < 40 ms typing | own | st `a_multiple_combobox_with_ten_thousand_options_in_sections_stays_fast` |
+| CM16 | 10k options in 100 sections, none or all chosen: < 8 ms moving, < 40 ms typing | own | st `speed_a_multiple_combobox_with_ten_thousand_options_in_sections_stays_fast` |
 | CM17 | The gallery page | own | `the_combobox_page_chooses_in_sections_and_several` |
 
 Planted bugs: group `phase2-combobox` (22).
@@ -1151,7 +1151,7 @@ Planted bugs: group `phase2-combobox` (22).
 | AC14 | Enter that commits IME text neither chooses nor submits | Base UI | `base_ui_enter_that_commits_ime_text_neither_chooses_nor_submits` |
 | AC15 | Disabled; sections; what a screen reader hears | RA, own | `react_aria_disabled_takes_nothing`, `sections_group_the_suggestions`, `screen_reader_hears_an_autocomplete` |
 | AC16 | Any input: the value changes only as above, and every change is reported | own | fz `free_text_invariants`, `a_storm_of_input_reports_every_change` |
-| AC17 | Valid on every frame; 10k suggestions: < 8 ms moving, < 40 ms typing; the gallery cards | egui, own | `an_autocomplete_is_valid_on_every_frame`, st `an_autocomplete_over_ten_thousand_suggestions_stays_fast`, `the_autocompletes_suggest_complete_and_search` |
+| AC17 | Valid on every frame; 10k suggestions: < 8 ms moving, < 40 ms typing; the gallery cards | egui, own | `an_autocomplete_is_valid_on_every_frame`, st `speed_an_autocomplete_over_ten_thousand_suggestions_stays_fast`, `the_autocompletes_suggest_complete_and_search` |
 | C31 | Combobox and Autocomplete: typing goes on at the end of a text that was filled in | egui | `typing_goes_on_at_the_end_after_a_choice`, `typing_goes_on_at_the_end_of_a_suggestion` |
 | C32 | Combobox: Backspace and Delete in an empty input do nothing | egui | `backspace_and_delete_in_an_empty_input_do_nothing` |
 
@@ -1182,7 +1182,7 @@ Planted bugs: group `phase2-autocomplete` (30).
 | SA19 | An item beyond the edge can be brought into view | UIA ScrollItem | `a_screen_reader_brings_an_item_into_view` |
 | SA20 | Below the fold of another scroll area it keeps its height | egui | `below_the_fold_of_another_area_it_keeps_its_height` |
 | SA21 | Any input: offset and thumb in range | own | `a_storm_of_input_never_leaves_the_range` |
-| SA22 | Only rows in view are laid out; 10k rows: < 8 ms per frame; valid on every frame; the gallery page | egui, own | `rows_out_of_view_are_not_laid_out`, st `scrolling_ten_thousand_rows_stays_fast`, `a_scroll_area_is_valid_on_every_frame`, `the_scroll_area_page_scrolls_by_keyboard` |
+| SA22 | Only rows in view are laid out; 10k rows: < 8 ms per frame; valid on every frame; the gallery page | egui, own | `rows_out_of_view_are_not_laid_out`, st `speed_scrolling_ten_thousand_rows_stays_fast`, `a_scroll_area_is_valid_on_every_frame`, `the_scroll_area_page_scrolls_by_keyboard` |
 
 Planted bugs: group `phase2-scroll-area` (38).
 
@@ -1225,7 +1225,7 @@ Planted bugs: group `phase2-slow-frames` (6).
 | TR23 | Two trees with one name; a tree in a toolbar | own | `two_trees_with_one_name_and_a_tree_in_a_toolbar_stay_apart` |
 | TR24 | Several keys or toggle clicks in one slow frame; held keys | browsers | `many_keys_in_one_frame_all_count_in_order`, `two_clicks_on_a_toggle_in_one_frame_cancel_out`, `held_keys_walk_in_and_out_but_select_once` |
 | TR25 | Random trees match a model; any input keeps it consistent and valid | own | `keys_on_random_trees_match_the_model`, core pp `any_keys_keep_the_tree_consistent`, st `a_storm_of_input_keeps_the_tree_valid_and_the_selection_legal` |
-| TR26 | Valid on every frame; 10k nodes < 8 ms per frame; 100k levels deep; the gallery page | egui, own | `a_tree_is_valid_on_every_frame`, st `a_ten_thousand_node_tree_stays_fast`, core `a_very_deep_tree_is_fine`, `the_tree_page_opens_selects_and_runs` |
+| TR26 | Valid on every frame; 10k nodes < 8 ms per frame; 100k levels deep; the gallery page | egui, own | `a_tree_is_valid_on_every_frame`, st `speed_a_ten_thousand_node_tree_stays_fast`, core `a_very_deep_tree_is_fine`, `the_tree_page_opens_selects_and_runs` |
 
 Planted bugs: group `phase2-tree` (45).
 
@@ -1259,7 +1259,7 @@ Planted bugs: group `phase2-tree` (45).
 | GR24 | Two grids with one name; a grid in a toolbar | own | `two_grids_with_one_name_and_a_grid_in_a_toolbar_stay_apart` |
 | GR25 | Several keys or clicks in one slow frame; held keys | browsers | `many_keys_in_one_frame_all_count_in_order`, `two_clicks_on_a_header_in_one_frame_both_count`, `held_keys_move_on_but_act_once` |
 | GR26 | Random grids match a model; any input keeps it valid | own | `keys_on_random_grids_match_the_model`, core pp `any_keys_keep_a_usable_current_cell`, st `a_storm_of_input_keeps_the_tree_valid_and_the_selection_legal` |
-| GR27 | Valid on every frame; 100k rows < 8 ms per frame; the gallery page | egui, own | `a_grid_is_valid_on_every_frame`, st `a_hundred_thousand_row_grid_stays_fast`, `the_grid_page_sorts_selects_edits_and_prints` |
+| GR27 | Valid on every frame; 100k rows < 8 ms per frame; the gallery page | egui, own | `a_grid_is_valid_on_every_frame`, `only_the_rows_in_view_are_laid_out`, st `speed_a_hundred_thousand_row_grid_stays_fast`, `the_grid_page_sorts_selects_edits_and_prints` |
 
 Planted bugs: group `phase2-grid` (63).
 
@@ -1283,7 +1283,7 @@ Planted bugs: group `phase2-grid` (63).
 | TG14 | Wrapping, both directions; never a frame in the wrong place | egui | `tags_wrap_and_are_never_shown_in_the_wrong_place` |
 | TG15 | In a toolbar; two groups with one name | own | `a_group_in_a_toolbar_is_one_of_its_items_and_two_with_one_name_stay_apart` |
 | TG16 | Random keys match a model; any input keeps it valid | own | `keys_on_random_tags_match_the_model`, core property test, st `a_storm_of_input_keeps_the_tree_valid` |
-| TG17 | Valid on every frame; 300 tags < 16 ms per frame; the gallery page | egui, own | `tags_and_chips_are_valid_on_every_frame`, st `three_hundred_tags_stay_fast`, `the_tags_page_removes_chooses_and_acts` |
+| TG17 | Valid on every frame; 300 tags < 16 ms per frame; the gallery page | egui, own | `tags_and_chips_are_valid_on_every_frame`, st `speed_three_hundred_tags_stay_fast`, `the_tags_page_removes_chooses_and_acts` |
 | CH1 | Arrows from the input through the chips and back, RTL | Base UI | `base_ui_arrows_go_to_the_chips_through_them_and_back`, `base_ui_the_arrows_are_mirrored_in_rtl` |
 | CH2 | Only from the start of the text | Base UI | `base_ui_only_from_the_start_of_the_text` |
 | CH3 | Backspace in the empty input | Base UI | `base_ui_backspace_in_the_empty_input_removes_the_last_chip` |
@@ -1394,7 +1394,7 @@ Planted bugs: group `ledger-combobox` (7).
 | CL18 | Enter without a highlight closes; arrows with modifiers don't | AK, BU | `ariakit_enter_without_a_highlight_closes_and_chooses_nothing`, `base_ui_arrows_with_modifiers_leave_it_open` |
 | CL19 | Hovering doesn't scroll, opening doesn't scroll the page | AK | `ariakit_hovering_highlights_without_scrolling_and_the_highlight_stays_when_the_pointer_leaves`, `ariakit_opening_does_not_scroll_the_page` |
 | CL20 | Focus moved by the app, a press beside the text, the list's width | AK, BU | `ariakit_focus_moved_by_the_app_closes_it_and_focus_alone_does_not_open_it`, `base_ui_a_press_beside_the_text_focuses_the_input`, `base_ui_the_list_is_as_wide_as_the_field` |
-| CL21 | Typing over 10,000 accented options stays fast; plain text is found the same way | ours | `typing_into_ten_thousand_accented_options_stays_fast`, `the_filter_finds_the_same_with_and_without_other_letters` |
+| CL21 | Typing over 10,000 accented options stays fast; plain text is found the same way | ours | `speed_typing_into_ten_thousand_accented_options_stays_fast`, `the_filter_finds_the_same_with_and_without_other_letters` |
 
 Planted bugs: 3 more in `ledger-combobox`.
 
@@ -1429,7 +1429,7 @@ On the bench as `combobox clearable`. Planted bugs: group `combobox-states` (20)
 | SS9 | Closed: typing chooses. Press, drag and release chooses | BU | `base_ui_typing_on_the_closed_trigger_chooses`, `base_ui_press_drag_and_release_on_an_option_chooses_it` |
 | SS10 | A screen reader opens, moves, chooses and closes it | ours | `an_assistive_technology_can_do_all_of_it` |
 | SS11 | The field stays where it is while the list gets shorter, below and above the trigger; both fit in a low window, under the trigger (a plain Select too) | ours | `the_field_does_not_move_while_the_list_gets_shorter`, `the_field_and_the_list_both_fit_in_a_low_window`, `the_popup_is_as_wide_as_the_trigger_and_fits_the_window` |
-| SS12 | 10,000 options within a frame; random input | ours | `ten_thousand_options_are_searched_within_a_frame`, `a_storm_of_input_keeps_what_is_shown_and_chosen_right` |
+| SS12 | 10,000 options within a frame; random input | ours | `speed_ten_thousand_options_are_searched_within_a_frame`, `a_storm_of_input_keeps_what_is_shown_and_chosen_right` |
 | SS13 | A list, tree, grid or combobox that grows and is scrolled in one frame stays there | egui hazard | `it_stays_at_the_end_it_was_sent_to_while_growing` |
 | SS14 | Tab brings what it focuses into view: every gallery page, both ways, in three window sizes | user report | `tab_brings_what_it_focuses_into_view` |
 
@@ -1803,3 +1803,76 @@ Ledger: `spec/ported/listbox.tsv` (210 reference tests, none open). Tests: `test
 | LC6 | What is typed elsewhere counts first; choosing and acting | ours, React Aria | `what_is_typed_elsewhere_counts_before_a_press_on_an_option`, `react_aria_with_actions_every_way_to_choose_and_to_act` |
 
 Planted bugs: group `listbox-cases` (3).
+
+## Coverage plan step 2: Tree (0066)
+
+Ledger: `spec/ported/tree.tsv` (230 reference tests, none open). Tests: `tests/tree_cases.rs`, beside `tree.rs`.
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| TC1 | Tab goes through the current node's controls only, and back | React Aria | `react_aria_tab_goes_through_the_current_nodes_controls_only`, `react_aria_the_focus_comes_back_to_the_node_not_to_the_selected_one` |
+| TC2 | A press on a control, also a disabled one, isn't the node's | React Aria | `react_aria_a_press_on_a_control_neither_selects_nor_opens` |
+| TC3 | A field in a node: its keys, Enter, Escape | React Aria, ours | `react_aria_keys_in_a_field_in_a_node_are_the_fields`, `escape_in_a_field_in_a_node_closes_no_dialog` |
+| TC4 | The focused control goes | ours | `a_control_that_goes_gives_the_focus_to_the_tree` |
+| TC5 | Escape kept from clearing; an empty tree; a description | React Aria | `react_aria_escape_can_be_kept_from_clearing`, `react_aria_an_empty_tree_is_a_tab_stop_and_takes_nodes_that_arrive`, `react_aria_a_node_is_described_and_what_appears_above_takes_no_focus` |
+| TC6 | The current node is disabled; hovering and pressing | React Spectrum, React Aria | `react_aria_a_current_node_that_is_disabled_hands_over`, `hovering_and_pressing_say_what_the_node_does` |
+
+Planted bugs: group `tree-cases` (7).
+
+## Coverage plan step 2: TagGroup (0067)
+
+Ledger: `spec/ported/taggroup.tsv` (75 reference tests, none open). Tests: `tests/tag_cases.rs`, beside `tag_group.rs`.
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| TG1 | New tags come in order; the current one stays | React Aria | `react_aria_new_tags_come_in_order_and_the_current_one_stays` |
+| TG2 | The group remembers its tag and is reached both ways | React Spectrum | `spectrum_the_group_remembers_its_tag_and_is_reached_both_ways` |
+| TG3 | Space removes nothing; the last tag gone | React Spectrum, React Aria | `spectrum_space_removes_nothing_and_selects`, `react_aria_the_last_tag_gone_the_one_before_it_is_current` |
+| TG4 | Escape kept from clearing, also in a grid | React Aria | `react_aria_escape_can_be_kept_from_clearing_in_tags_and_in_a_grid` |
+| TG5 | Descriptions; what is typed elsewhere; a banner | ours | `a_tag_and_a_row_are_described`, `what_is_typed_elsewhere_counts_before_a_press_on_a_tag_and_nothing_takes_the_focus` |
+
+Planted bugs: group `tag-cases` (2).
+
+## Coverage plan step 2: Autocomplete (0068)
+
+Ledger: `spec/ported/autocomplete.tsv` (177 reference tests, none open). Tests: `tests/autocomplete_cases.rs`, beside `autocomplete.rs`.
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| AC1 | Read-only, also turned on while a completion shows | Base UI | `base_ui_read_only_takes_nothing` |
+| AC2 | A highlight goes with its item; the pointer leaves | Base UI | `base_ui_a_highlight_goes_with_its_item`, `base_ui_the_highlight_stays_when_the_pointer_leaves` |
+| AC3 | Editing starts afresh; only disabled matches | React Aria | `react_aria_a_caret_key_leaves_the_list_and_editing_starts_it_afresh`, `react_aria_only_disabled_matches_highlight_nothing` |
+| AC4 | Typing scrolls the list to its top | Base UI | `base_ui_typing_scrolls_the_list_to_its_top` |
+| AC5 | The clear button; choosing and typing again; nothing typed | Base UI | `base_ui_the_clear_button_clears_the_text`, `base_ui_choosing_and_typing_again`, `base_ui_auto_highlight_with_nothing_typed` |
+
+Planted bugs: group `autocomplete-cases` (2). The ids in this file are unique within a section only.
+
+## Coverage plan step 3: overlays and room (0069)
+
+Tests: `tests/overlay_layout.rs`. Dialogs, popovers, tooltips, hover cards and toasts float over the page, so the bench of 0040 didn't have them.
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| OL1 | Four windows, nine places, four texts: in the window, not over the trigger | WCAG 1.4.10, Floating UI | `overlays_stay_in_the_window_with_every_text_at_every_corner`, `a_hover_card_at_the_edge_stays_in_the_window` |
+| OL2 | Whatever is in a tall one can be reached and seen; it leaves its trigger free | WCAG 2.4.11, React Aria | `a_large_popover_scrolls_beside_its_trigger`, `what_is_in_a_tall_overlay_can_be_reached_and_seen` |
+| OL3 | It grows and shrinks, the window changes, and back | plan P12, P15 | `an_overlay_that_grows_shrinks_or_whose_window_changes_stays_in_it` |
+| OL4 | A stack of toasts, in the window and apart | plan | `toasts_stay_in_the_window_and_apart` |
+| OL5 | Page Up and Down | WCAG 2.1.1 | `page_keys_scroll_a_tall_dialog_and_are_left_alone_in_a_short_one` |
+
+Planted bugs: group `overlay-layout` (6).
+
+## Coverage plan step 3: single components (0070)
+
+Tests: `tests/own_cases.rs`.
+
+| ID | Case | Test |
+|---|---|---|
+| OC1 | A panel that grows moves only what is below it | `a_panel_that_grows_moves_only_what_is_below_it` |
+| OC2 | A tag wider than its group; the group resized | `a_tag_wider_than_the_group_keeps_its_button_in_it` |
+| OC3 | Options of different heights | `rows_of_different_heights_stay_apart_and_answer_where_they_are` |
+| OC4 | A deep tree with a long name in a narrow place, both directions | `a_deep_tree_in_a_narrow_place_keeps_its_rows_and_answers` |
+| OC5 | A number longer than its field | `a_number_longer_than_its_field_moves_nothing` |
+| OC6 | Chips that wrap take the list along | `the_list_follows_a_field_whose_chips_wrap` |
+| OC7 | A submenu without room at either side | `a_submenu_without_room_at_either_side_stays_in_the_window` |
+
+Planted bugs: group `own-cases` (3).

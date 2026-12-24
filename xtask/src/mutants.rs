@@ -23,6 +23,8 @@ pub struct Filter {
     pub list: bool,
     /// Only every `n`th mutant, starting at the `i`th (from 0).
     pub shard: Option<(usize, usize)>,
+    /// Only mutants in files that differ from this commit, and mutants it doesn't have.
+    pub changed: Option<String>,
 }
 
 /// Parse `--shard I/N` (I from 1).
@@ -141,6 +143,37 @@ fn hints_path() -> std::path::PathBuf {
     std::env::var_os(HINTS).map_or_else(|| crate::root().join("target").join("mutants-first.txt"), Into::into)
 }
 
+/// The same notes, kept in the repository, so a fresh checkout (GitHub, a new contributor) starts with them.
+/// `mutants --save-hints` brings them up to date. A wrong or missing one only costs time.
+fn saved_hints_path() -> std::path::PathBuf {
+    crate::root().join("xtask").join("mutants-first.txt")
+}
+
+fn read_hints() -> std::collections::HashMap<String, Vec<String>> {
+    let mut hints = std::collections::HashMap::new();
+    for path in [saved_hints_path(), hints_path()] {
+        hints.extend(parse_hints(&fs::read_to_string(path).unwrap_or_default()));
+    }
+    hints
+}
+
+/// The hints of the mutants there are, one per line in the file's own order, so that diffs stay small.
+fn hint_lines(all: &[Mutant], hints: &std::collections::HashMap<String, Vec<String>>) -> String {
+    all.iter().filter_map(|m| Some(format!("{}\t{}\n", m.name, hints.get(&m.name)?.join(" ")))).collect()
+}
+
+/// Write what this machine learnt into the repository's file.
+pub fn save_hints() -> bool {
+    let all = fs::read_to_string(crate::root().join("xtask").join("mutants.txt")).map_err(|e| e.to_string()).and_then(|t| parse(&t));
+    match all.and_then(|all| fs::write(saved_hints_path(), hint_lines(&all, &read_hints())).map_err(|e| e.to_string())) {
+        Ok(()) => true,
+        Err(e) => {
+            eprintln!("{e}");
+            false
+        }
+    }
+}
+
 fn parse_hints(text: &str) -> std::collections::HashMap<String, Vec<String>> {
     text.lines().filter_map(|l| l.split_once('\t')).map(|(name, args)| (name.to_owned(), args.split_whitespace().map(str::to_owned).collect())).collect()
 }
@@ -195,6 +228,7 @@ fn run_one(m: &Mutant, first: Option<&Vec<String>>) -> Outcome {
 fn test(root: &Path, m: &Mutant, tests: &[String]) -> Outcome {
     let mut args = vec!["test".to_owned(), "--offline".into(), "--no-fail-fast".into(), "--profile".into(), "fast".into()];
     args.extend(tests.iter().cloned());
+    args.extend(["--".to_owned(), "--skip".to_owned(), crate::SPEED.to_owned()]);
     let out = Command::new(std::env::var("CARGO").unwrap_or_else(|_| "cargo".into())).args(&args).current_dir(root).output();
     let out = match out {
         Ok(out) => out,
@@ -231,6 +265,26 @@ fn unknown_group<'a>(all: &[Mutant], groups: &'a str) -> Option<&'a str> {
     groups.split(',').find(|g| !all.iter().any(|m| m.group == *g))
 }
 
+/// The files that differ between `base` and what is checked out, and the names of the mutants `base` has.
+fn changed_since(base: &str) -> Result<(Vec<String>, Vec<String>), String> {
+    let git = |args: &[&str]| -> Result<String, String> {
+        let out = Command::new("git").args(args).current_dir(crate::root()).output().map_err(|e| format!("git: {e}"))?;
+        if !out.status.success() {
+            return Err(format!("git {}: {}", args.join(" "), String::from_utf8_lossy(&out.stderr).trim()));
+        }
+        Ok(String::from_utf8_lossy(&out.stdout).into_owned())
+    };
+    let files = git(&["diff", "--name-only", base, "--"])?.lines().map(str::to_owned).collect();
+    let known = parse(&git(&["show", &format!("{base}:xtask/mutants.txt")])?)?.into_iter().map(|m| m.name).collect();
+    Ok((files, known))
+}
+
+/// Can a change to `files` alter what this mutant's tests say? Its own file, one of its test files, or it is new.
+fn is_affected(m: &Mutant, files: &[String], known: &[String]) -> bool {
+    let test_file = |f: &String| m.tests.windows(2).any(|w| w[0] == "--test" && f.ends_with(&format!("/tests/{}.rs", w[1])));
+    !known.contains(&m.name) || files.iter().any(|f| *f == m.file || test_file(f))
+}
+
 /// Plant every selected mutant; true if all are caught.
 pub fn run(filter: &Filter) -> bool {
     let file = crate::root().join("xtask").join("mutants.txt");
@@ -245,8 +299,16 @@ pub fn run(filter: &Filter) -> bool {
         eprintln!("no group {g:?} in {}", file.display());
         return false;
     }
+    let (files, known) = match filter.changed.as_deref().map(changed_since).transpose() {
+        Ok(c) => c.unwrap_or_default(),
+        Err(e) => {
+            eprintln!("{e}");
+            return false;
+        }
+    };
     let chosen: Vec<&Mutant> = all
         .iter()
+        .filter(|m| filter.changed.is_none() || is_affected(m, &files, &known))
         .filter(|m| filter.group.as_ref().is_none_or(|g| g.split(',').any(|g| m.group == g)))
         .filter(|m| filter.name.as_ref().is_none_or(|n| m.name.contains(n.as_str())))
         .enumerate()
@@ -260,7 +322,7 @@ pub fn run(filter: &Filter) -> bool {
         }
         return chosen.iter().all(|m| fs::read_to_string(crate::root().join(&m.file)).map(|s| find(&s, &m.old).len() == 1).unwrap_or(false));
     }
-    let hints = fs::read_to_string(hints_path()).map(|t| parse_hints(&t)).unwrap_or_default();
+    let hints = read_hints();
     let start = Instant::now();
     let (mut caught, mut bad) = (0, Vec::new());
     for (i, m) in chosen.iter().enumerate() {
@@ -401,6 +463,24 @@ mod tests {
         assert_eq!(unknown_group(&all, "xtask,overlay"), None);
         assert_eq!(unknown_group(&all, "xtask,overlays"), Some("overlays"));
         assert_eq!(unknown_group(&all, ""), Some(""));
+    }
+
+    #[test]
+    fn only_mutants_a_change_can_affect_are_chosen() {
+        let all = parse("## group: g\n## tests: -p a --test b\n\n### one\nfile: src/f.rs\n--- old\nx\n--- new\ny\n").unwrap();
+        let known = vec!["one".to_owned()];
+        let affected = |file: &str, known: &[String]| is_affected(&all[0], &[file.to_owned()], known);
+        assert!(affected("src/f.rs", &known), "its own file");
+        assert!(affected("crates/a/tests/b.rs", &known), "a test that should catch it");
+        assert!(!affected("crates/a/tests/c.rs", &known) && !affected("README.md", &known), "anything else");
+        assert!(affected("README.md", &[]), "it is new");
+    }
+
+    #[test]
+    fn saved_hints_keep_the_order_of_the_mutants_and_drop_old_names() {
+        let all = parse("## group: g\n## tests: -p a\n\n### one\nfile: f\n--- old\nx\n--- new\ny\n\n### two\nfile: f\n--- old\nx\n--- new\ny\n").unwrap();
+        let hints = parse_hints("two\t-p a --test b\ngone\t-p a --lib\none\t-p a --lib\n");
+        assert_eq!(hint_lines(&all, &hints), "one\t-p a --lib\ntwo\t-p a --test b\n");
     }
 
     #[test]

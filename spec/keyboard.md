@@ -62,7 +62,7 @@ Up/Down: ± step. Shift+Up/Down and Page Up/Down: ± a page (a tenth of the rang
 No keys: not focusable (APG meter; ARIA progressbar). Read by a screen reader in reading order: name, role, value text (a percentage by default).
 
 ### Dialog / Alert dialog ✅
-Tab/Shift+Tab: cycle **inside** the dialog (trap). Escape: close (alert dialogs too, as in APG, Radix, Base UI and Ariakit; a press outside closes a dialog but not an alert dialog, and a right click outside closes neither). On open, focus goes to the first focusable part (Radix, Base UI), the cancel part of an alert dialog (APG, Radix, Ariakit), or the dialog itself when nothing inside can take focus. On close, focus returns where it came from, or to the trigger when nothing was focused (a screen reader's click). The trigger: `haspopup=dialog`, expanded, `controls` while open.
+Tab/Shift+Tab: cycle **inside** the dialog (trap). Escape: close (alert dialogs too, as in APG, Radix, Base UI and Ariakit; a press outside closes a dialog but not an alert dialog, and a right click outside closes neither). On open, focus goes to the first focusable part (Radix, Base UI), the cancel part of an alert dialog (APG, Radix, Ariakit), or the dialog itself when nothing inside can take focus. On close, focus returns where it came from, or to the trigger when nothing was focused (a screen reader's click). The trigger: `haspopup=dialog`, expanded, `controls` while open. Page Up/Page Down: scroll it when it is higher than the window and nothing inside used the key (popovers too).
 
 ### Popover ✅
 Enter/Space on the trigger: toggle (a press on the trigger while open closes it). Focus moves to its first part. Escape: close, focus returns to the trigger. Tab: moves through its content; Tab past the end closes a non-modal popover and focus goes to what follows the trigger. A press outside closes it. Modal popovers trap Tab like a dialog.
@@ -200,6 +200,8 @@ One Tab stop: the tree. It enters on the selected node, or the closed one around
 
 - Closing a parent around the current node makes the parent current, also when the app closes it.
 - The toggle opens and closes with the pointer. It is no Tab stop and isn't in the tree: the node says it is expanded.
+- Controls in the current node are the next Tab stops; those in other nodes are none. Shift+Tab from the first of them, Escape, and Enter that ends a field go back to the node.
+- `keep_on_escape(true)` leaves Escape for what is around the tree (also in Listbox, Grid and TagGroup).
 
 ### TagGroup ✅
 React Aria; there is no APG pattern. The first Tab stop is the group, on the selected tag or the first; the second is the current tag's remove button. The current tag is the group's `aria-activedescendant`. An empty group is no Tab stop.

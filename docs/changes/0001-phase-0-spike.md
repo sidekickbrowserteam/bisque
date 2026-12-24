@@ -3,7 +3,7 @@
 - **Date:** 2026-12-21
 - **Phase:** 0
 - **Status:** done (manual screen-reader check pending, see SPIKE.md)
-- **Commits:** ddcc27a
+- **Commits:** see `git log -- docs/changes/0001-*`
 
 ## What
 - Workspace with three crates on egui 0.38.1 / AccessKit 0.25:

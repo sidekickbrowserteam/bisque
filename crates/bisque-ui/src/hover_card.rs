@@ -194,6 +194,7 @@ impl HoverCard {
 
         let mut overlay_open = m.open;
         let overlay = Overlay::popover(id, &mut overlay_open)
+            .scrolls(true)
             .label(label)
             .layer(LayerConfig { focus_outside: false, ..LayerConfig::POPUP })
             .focus(FocusScopeConfig { auto_focus: false, ..FocusScopeConfig::POPUP })

@@ -14,6 +14,9 @@
 //!   stays mounted while it animates out, but is hidden from assistive technology, can't be
 //!   focused or clicked, and no longer traps focus or blocks the page.
 //! - **Positioning**: anchored to a rectangle with the Floating UI port, or centered.
+//! - **Room**: a dialog or popover higher than the room there is scrolls, so that whatever is in
+//!   it can be reached (React Aria popovers; Page Up and Down work too). To keep a title or
+//!   buttons in place, scroll the part between them within [`OverlayState::max_size`].
 //!
 //! Overlays shown inside an overlay's content are its children (submenus, a popover in a
 //! dialog), and egui keeps them drawn above it.
@@ -21,7 +24,7 @@
 use bisque_core::focus_scope::{FocusScope, FocusScopeConfig};
 use bisque_core::geometry::Side;
 use bisque_core::layer::{DismissReason, LayerConfig};
-use bisque_core::position::{Config, Placement};
+use bisque_core::position::{Config, Placement, POPUP_PADDING};
 use egui::accesskit::Role;
 use egui::{Area, Context, Id, Key, LayerId, Modifiers, Order, Pos2, Rect, Response, Ui, UiBuilder, Vec2};
 
@@ -44,6 +47,8 @@ pub struct OverlayState {
     pub presence: f32,
     /// The side of the anchor it ended up on (after flipping), for anchored overlays.
     pub side: Option<Side>,
+    /// The most it can be without scrolling.
+    pub max_size: Vec2,
 }
 
 /// The result of [`Overlay::show`].
@@ -78,6 +83,7 @@ pub struct Overlay<'a> {
     keeps_focus: bool,
     back_to_trigger: bool,
     tab_into: bool,
+    scrolls: bool,
     trigger: Option<(Id, Rect)>,
     /// The trigger is scrolled out of view.
     trigger_hidden: bool,
@@ -104,6 +110,7 @@ impl<'a> Overlay<'a> {
             keeps_focus: false,
             back_to_trigger: false,
             tab_into: false,
+            scrolls: false,
             trigger: None,
             trigger_hidden: false,
             animation: 0.0,
@@ -170,6 +177,12 @@ impl<'a> Overlay<'a> {
     /// Tab from its trigger goes into it.
     pub(crate) fn tab_into(mut self, tab_into: bool) -> Self {
         self.tab_into = tab_into;
+        self
+    }
+
+    /// It scrolls when it is higher than the room there is.
+    pub(crate) fn scrolls(mut self, scrolls: bool) -> Self {
+        self.scrolls = scrolls;
         self
     }
 
@@ -256,6 +269,7 @@ impl<'a> Overlay<'a> {
             keeps_focus,
             back_to_trigger,
             tab_into,
+            scrolls,
             trigger,
             trigger_hidden,
             animation,
@@ -465,6 +479,12 @@ impl<'a> Overlay<'a> {
         // Position from last frame's size (egui sizes a new area invisibly first).
         let size = lock(&host).recs.get(&id).map(|r| r.rect.size()).filter(|s| s.x > 0.0).unwrap_or(Vec2::ZERO);
         let screen = ctx.content_rect();
+        let room = crate::position::room(ctx);
+        // All of it, also what is scrolled out of view.
+        let high_id = id.with("bisque::high");
+        let mut high = if scrolls { ctx.data(|d| d.get_temp::<f32>(high_id)).unwrap_or(size.y) } else { size.y };
+        let mut limit = room.y;
+        let size = if scrolls { Vec2::new(size.x, high.min(limit)) } else { size };
         let (pos, side) = match place {
             Place::Centered => (screen.center() - size / 2.0, None),
             Place::At(p) => (p, None),
@@ -473,11 +493,26 @@ impl<'a> Overlay<'a> {
                 let mut config = Config::popup(placement, crate::position::boundary(ctx), gap);
                 // "Start" is the right edge in right-to-left layouts.
                 config.rtl = crate::locale::locale(ctx).is_rtl();
-                let p = crate::position::place(anchor, size, &config);
-                (crate::position::from_core(p.rect()).min, Some(p.placement.side))
+                let mut p = crate::position::place(anchor, size, &config);
+                let mut pos = crate::position::from_core(p.rect()).min;
+                let inner = screen.shrink(POPUP_PADDING);
+                let outside = |pos: Pos2| pos.y < inner.top() - 0.5 || pos.y + size.y > inner.bottom() + 0.5;
+                if scrolls && outside(pos) {
+                    // No side has room for all of it: scroll beside the anchor, or if there is
+                    // hardly any room there either, over it.
+                    let beside = (anchor.top() - inner.top()).max(inner.bottom() - anchor.bottom()) - gap;
+                    if beside >= LEAST_HEIGHT {
+                        limit = beside;
+                        p = crate::position::place(anchor, Vec2::new(size.x, limit), &config);
+                        pos = crate::position::from_core(p.rect()).min;
+                    } else {
+                        pos.y = pos.y.min(inner.bottom() - size.y).max(inner.top());
+                    }
+                }
+                (pos, Some(p.placement.side))
             }
         };
-        let state = OverlayState { open: *open, presence, side };
+        let state = OverlayState { open: *open, presence, side, max_size: Vec2::new(room.x, limit) };
 
         // Children find their parent while this content runs.
         lock(&host).showing.push(id);
@@ -492,10 +527,11 @@ impl<'a> Overlay<'a> {
         let mut content_id = None;
         let mut visible = false;
         // Text wraps before the overlay is wider than the window.
-        let room = crate::position::room(ctx);
         let response = Area::new(id).order(Order::Foreground).fixed_pos(pos).constrain(false).interactable(*open).show(ctx, |ui| {
             ui.set_max_width(ui.max_rect().width().min(room.x));
-            let mut builder = UiBuilder::new().id_salt("bisque::overlay::content").accessibility_role(role);
+            let scrolled = scrolls && high > limit + 0.5;
+            // (An id of its own: the same with and without a scroll area around it.)
+            let mut builder = UiBuilder::new().scope_id(id.with("bisque::overlay::content")).accessibility_role(role);
             if let Some(l) = &label_text {
                 builder = builder.accessibility_label(l.clone());
             }
@@ -506,20 +542,33 @@ impl<'a> Overlay<'a> {
             } else if self_focus {
                 builder = builder.sense(egui::Sense::focusable_noninteractive());
             }
-            ui.scope_builder(builder, |ui| {
-                content_id = Some(ui.unique_id());
-                visible = ui.is_visible();
-                let inner = content(ui, &state);
-                // Bounds too: screen readers highlight and hit-test the dialog by them.
-                let mut node = A11y::new(ui.unique_id());
-                if let Some(d) = description {
-                    node = node.description(d);
-                }
-                node.modal(config.modal && *open).hidden(!*open).bounds(ui.min_rect()).write(ui.ctx());
-                inner
-            })
-            .inner
+            let add = |ui: &mut Ui| {
+                ui.scope_builder(builder, |ui| {
+                    content_id = Some(ui.unique_id());
+                    visible = ui.is_visible();
+                    let inner = content(ui, &state);
+                    // Bounds too: screen readers highlight and hit-test the dialog by them.
+                    let mut node = A11y::new(ui.unique_id());
+                    if let Some(d) = description {
+                        node = node.description(d);
+                    }
+                    node.modal(config.modal && *open)
+                        .hidden(!*open)
+                        .bounds(if scrolled { ui.min_rect().intersect(ui.clip_rect()) } else { ui.min_rect() })
+                        .write(ui.ctx());
+                    inner
+                })
+                .inner
+            };
+            if scrolls {
+                fit(ui, limit, &mut high, *open, add)
+            } else {
+                add(ui)
+            }
         });
+        if scrolls {
+            ctx.data_mut(|d| d.insert_temp(high_id, high));
+        }
         crate::rove::resume(ctx);
         {
             let mut h = lock(&host);
@@ -568,6 +617,39 @@ impl<'a> Overlay<'a> {
         let node_id = content_id.filter(|_| visible && *open);
         OverlayOutput { inner: Some(response.inner), dismissed, rect: Some(response.response.rect), node_id, layer }
     }
+}
+
+/// Below this many points beside its anchor, a scrolling overlay goes over the anchor instead.
+const LEAST_HEIGHT: f32 = 120.0;
+
+/// Content that scrolls when it is higher than `limit`, and is left alone otherwise (a scroll area
+/// would cut off its shadow). `high` is its height, from the last frame and for the next. With
+/// `keys`, Page Up and Down scroll it if nothing inside used them.
+pub(crate) fn fit<R>(ui: &mut Ui, limit: f32, high: &mut f32, keys: bool, add: impl FnOnce(&mut Ui) -> R) -> R {
+    let scrolls = *high > limit + 0.5;
+    let inner = if scrolls {
+        let area = egui::ScrollArea::vertical().id_salt("bisque::fit").max_height(limit).min_scrolled_height(limit);
+        let out = area.show(ui, |ui| {
+            let inner = add(ui);
+            let press = |key| keys && ui.input_mut(|i| i.consume_key(Modifiers::NONE, key));
+            let pages = f32::from(i8::from(press(Key::PageUp)) - i8::from(press(Key::PageDown)));
+            if pages != 0.0 {
+                ui.scroll_with_delta(Vec2::new(0.0, pages * limit * 0.9));
+            }
+            inner
+        });
+        *high = out.content_size.y;
+        out.inner
+    } else {
+        let top = ui.cursor().top();
+        let inner = add(ui);
+        *high = ui.min_rect().bottom() - top;
+        inner
+    };
+    if (*high > limit + 0.5) != scrolls {
+        ui.ctx().request_repaint();
+    }
+    inner
 }
 
 /// Give focus back to `target` now and once more at the start of the next frame (if focus

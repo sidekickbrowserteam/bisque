@@ -422,7 +422,7 @@ fn time_frames(h: &mut Harness<'_, S>, frames: usize, mut each: impl FnMut(&mut 
 }
 
 #[test]
-fn a_frame_with_an_open_ten_thousand_item_list_stays_fast() {
+fn speed_a_frame_with_an_open_ten_thousand_item_list_stays_fast() {
     let mut h = harness(10_000);
     input_focus(&mut h);
     h.key_press(Key::ArrowDown);
@@ -434,7 +434,7 @@ fn a_frame_with_an_open_ten_thousand_item_list_stays_fast() {
 }
 
 #[test]
-fn typing_into_a_ten_thousand_item_list_stays_fast() {
+fn speed_typing_into_a_ten_thousand_item_list_stays_fast() {
     let mut h = harness(10_000);
     input_focus(&mut h);
     let per_frame = time_frames(&mut h, 30, |h| h.event(Event::Text("1".into())));
@@ -444,7 +444,7 @@ fn typing_into_a_ten_thousand_item_list_stays_fast() {
 
 /// Ten thousand options in 100 sections, multiple selection, none or all of them chosen.
 #[test]
-fn a_multiple_combobox_with_ten_thousand_options_in_sections_stays_fast() {
+fn speed_a_multiple_combobox_with_ten_thousand_options_in_sections_stays_fast() {
     use bisque_ui::core::{Collection, Selection};
     for all in [false, true] {
         let part = |n: usize| (n * 100..n * 100 + 100).map(|i| Item::new(i, format!("Item {i}"))).collect::<Vec<_>>();
@@ -476,7 +476,7 @@ fn a_multiple_combobox_with_ten_thousand_options_in_sections_stays_fast() {
 }
 
 #[test]
-fn an_autocomplete_over_ten_thousand_suggestions_stays_fast() {
+fn speed_an_autocomplete_over_ten_thousand_suggestions_stays_fast() {
     let items = items(10_000);
     let mut h = Harness::builder().with_size(egui::vec2(400.0, 400.0)).build_ui_state(
         move |ui, text: &mut String| drop(bisque_ui::Autocomplete::new("Items", &items, text).inline(true).show(ui, &mut Wireframe)),
@@ -502,7 +502,7 @@ fn an_autocomplete_over_ten_thousand_suggestions_stays_fast() {
 }
 
 #[test]
-fn scrolling_ten_thousand_rows_stays_fast() {
+fn speed_scrolling_ten_thousand_rows_stays_fast() {
     use bisque_ui::ScrollArea;
     let mut h = Harness::builder().with_size(egui::vec2(400.0, 400.0)).build_ui_state(
         |ui, offset: &mut f32| {
@@ -532,7 +532,7 @@ fn scrolling_ten_thousand_rows_stays_fast() {
 }
 
 #[test]
-fn an_idle_frame_is_cheap() {
+fn speed_an_idle_frame_is_cheap() {
     let mut h = harness(100);
     let per_frame = time_frames(&mut h, 200, |h| h.event(Event::PointerMoved(Pos2::new(250.0, 250.0))));
     eprintln!("idle frame: {per_frame:?}");
@@ -541,7 +541,7 @@ fn an_idle_frame_is_cheap() {
 
 /// The filter copies a label with accents, so it is slower than a plain one.
 #[test]
-fn typing_into_ten_thousand_accented_options_stays_fast() {
+fn speed_typing_into_ten_thousand_accented_options_stays_fast() {
     let items: Vec<Item<usize>> = (0..10_000).map(|i| Item::new(i, format!("Crème brûlée à la carte {i}"))).collect();
     let mut h = Harness::new_ui_state(
         |ui, (items, one): &mut (Vec<Item<usize>>, Option<usize>)| drop(Combobox::new("Combo", &*items, one).show(ui, &mut Wireframe)),
