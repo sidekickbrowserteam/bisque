@@ -285,7 +285,8 @@ where
     }
 
     /// Draw the headings of a collection with sections (default: a weak label). Screen readers
-    /// get the title as the name of the options' group.
+    /// get the title as the name of the options' group. In [`ListBox::show_rows`] one that is wider
+    /// than the list scrolls into view, as options do.
     pub fn heading(mut self, heading: impl FnMut(&mut Ui, &str) + 'a) -> Self {
         self.heading = Some(Box::new(heading));
         self
@@ -360,6 +361,11 @@ where
             let keys = env.sideways && wide.is_some();
             let in_list = std::mem::take(&mut mem.keep) || reveal;
             let mut widest: Option<Wide> = None;
+            let mut note = |is: f32, row: usize| {
+                if is > width + 0.5 && widest.is_none_or(|w| w.width < is) {
+                    widest = Some(Wide { width: is, row });
+                }
+            };
             let mut in_view = 0..0;
             let active_at = env.active.as_ref().and_then(|k| items.index_of(k));
             if let Some(at) = active_at.filter(|_| in_list) {
@@ -421,16 +427,22 @@ where
                         for (row, rect) in list {
                             match row {
                                 Row::Heading(n) => {
-                                    ui.scope_builder(UiBuilder::new().max_rect(rect), |ui| {
+                                    let is = ui.scope_builder(UiBuilder::new().max_rect(rect), |ui| {
                                         ui.set_min_size(rect.size());
-                                        crate::in_place(ui, rect, |ui| draw_heading(ui, env, n, &items.sections()[n].title, true, heading));
+                                        let across = across.unwrap_or(rect.x_range());
+                                        ui.expand_to_include_rect(Rect::from_x_y_ranges(across, rect.y_range()));
+                                        crate::in_place_to(ui, rect, across, |ui| {
+                                            draw_heading(ui, env, n, &items.sections()[n].title, true, heading);
+                                            ui.min_rect().width()
+                                        })
                                     });
+                                    note(is.inner, rows.heading_row(n));
                                 }
                                 Row::Option(at) => {
                                     let is = option(ui, env, &mut pass, at, Some((rect, across.unwrap_or(rect.x_range()))), &mut content);
                                     let row = rows.row_of(at);
-                                    if is > width + 0.5 && in_view.contains(&row) && widest.is_none_or(|w| w.width < is) {
-                                        widest = Some(Wide { width: is, row });
+                                    if in_view.contains(&row) {
+                                        note(is, row);
                                     }
                                 }
                             }
@@ -931,7 +943,8 @@ fn draw_heading<K: Eq + Hash>(ui: &mut Ui, env: &Env<'_, K>, n: usize, title: &s
             Some(draw) => draw(ui, title),
             None if in_row => {
                 let side = ui.layout().horizontal_align();
-                ui.with_layout(egui::Layout::bottom_up(side), |ui| ui.weak(title));
+                let title = egui::Label::new(egui::RichText::new(title).weak()).extend();
+                ui.with_layout(egui::Layout::bottom_up(side), |ui| ui.add(title));
             }
             None => drop(ui.weak(title)),
         }
@@ -978,6 +991,11 @@ impl<'s> Rows<'s> {
             Some(n) => self.starts[n] + usize::from(!self.sections[n].title.is_empty()) + at - self.sections[n].range.start,
             None => at,
         }
+    }
+
+    /// The row of a section's heading.
+    fn heading_row(&self, n: usize) -> usize {
+        self.starts[n]
     }
 
     pub(crate) fn heading_above(&self, at: usize) -> bool {

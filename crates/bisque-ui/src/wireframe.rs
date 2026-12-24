@@ -98,6 +98,11 @@ impl<K> ComboboxLook<K> for Wireframe {
         ui.painter().rect(rect, RADIUS, v.window_fill, v.window_stroke, StrokeKind::Outside);
     }
 
+    fn option_width(&self, ui: &Ui, item: &Item<K>) -> Option<f32> {
+        // From the start of the text to after the mark at the end.
+        Some(8.0 + crate::combobox::text_width(ui, &item.label, FontId::proportional(14.0)) + 20.0)
+    }
+
     fn option(&mut self, ui: &Ui, rect: Rect, item: &Item<K>, s: &OptionState) {
         let v = ui.visuals();
         let painter = ui.painter();

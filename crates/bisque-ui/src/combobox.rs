@@ -19,6 +19,8 @@
 //! - The list can be the app's answer to [`ComboboxOutput::query`] ([`Combobox::filtered`]).
 //! - **Mouse**: the trigger opens the list on the way down, so press, drag to an option and release
 //!   chooses it; released away from both closes it again (Base UI).
+//! - The popup is as wide as the field, or as its widest option if your look says how wide they are
+//!   ([`ComboboxLook::option_width`]) and the window has room. What is wider scrolls sideways.
 //! - A polite live region announces how many options are available.
 
 use std::hash::Hash;
@@ -124,6 +126,19 @@ pub trait ComboboxLook<K> {
     fn option_height(&self, ui: &Ui) -> f32 {
         ui.spacing().interact_size.y.max(ui.text_style_height(&egui::TextStyle::Body)) + 4.0
     }
+    /// How wide one option is as [`ComboboxLook::option`] paints it, with the space at its ends and for
+    /// a mark that it may have. The popup is as wide as its input, and as its widest option if the window
+    /// has room for that; else it scrolls sideways. `None` (default): what is wider than the popup is
+    /// cut off.
+    fn option_width(&self, ui: &Ui, item: &Item<K>) -> Option<f32> {
+        let _ = (ui, item);
+        None
+    }
+    /// How wide a section's heading is, as [`ComboboxLook::option_width`]. Give your own if you paint
+    /// your own [`ComboboxLook::heading`].
+    fn heading_width(&self, ui: &Ui, title: &str) -> Option<f32> {
+        Some(text_width(ui, title, egui::TextStyle::Small.resolve(ui.style())) + 2.0 * self.text_margin().x)
+    }
     /// The popup scrolls beyond this height.
     fn max_popup_height(&self) -> f32 {
         240.0
@@ -194,6 +209,7 @@ struct Memory {
     /// The app's text as we last left it ([`Combobox::input_text`]).
     bound: Option<String>,
     popup_rect: Option<Rect>,
+    widths: Widths,
     /// An input method (IME) composition is in progress: its keys aren't ours.
     composing: bool,
     /// The list's scroll offset last frame (to scroll a row into view without laying it out).
@@ -208,6 +224,64 @@ struct Memory {
     shown: String,
     /// When it was last shown.
     frame: u64,
+}
+
+/// How wide the options of an open list are.
+#[derive(Clone, Copy, Default)]
+struct Widths {
+    /// Stands for the options that were measured.
+    of: Option<u64>,
+    /// The widest of them.
+    widest: f32,
+    /// The widest there was since the list opened. The popup is as wide: only other options change
+    /// that, and only to more. Not the rows in view: it would change while it is scrolled.
+    popup: f32,
+    /// The widest that was in view, if none like it was measured. The list scrolls that far.
+    seen: f32,
+    /// How wide the rows were when it scrolled sideways, and how far it was scrolled from where text starts.
+    rows: f32,
+    side: f32,
+}
+
+/// So many of the options with the longest names are measured, and as many by name and description.
+const MEASURED: usize = 100;
+
+impl Widths {
+    /// Measure if these aren't the options of the last frame.
+    fn measure<K>(&mut self, ui: &Ui, look: &impl ComboboxLook<K>, items: &[Item<K>], sections: &[Section]) {
+        let texts = items.iter().map(|i| (&i.label, i.description.len())).chain(sections.iter().map(|s| (&s.title, usize::MAX)));
+        // Not all of what they say: this is every frame, and one that is missed still scrolls.
+        let of = texts.fold(0_u64, |h, (label, more)| {
+            let ends = [label.as_bytes().first(), label.as_bytes().last()].map(|b| u64::from(b.copied().unwrap_or(0)));
+            (h.rotate_left(5) ^ (label.len() as u64) ^ (more as u64) << 20 ^ ends[0] << 40 ^ ends[1] << 48).wrapping_mul(0x9E37_79B9_7F4A_7C15)
+        });
+        if self.of.replace(of) == Some(of) {
+            return;
+        }
+        let long = |s: &str| s.chars().map(|c| 1 + usize::from(c >= '\u{1100}')).sum::<usize>();
+        let names = longest(items, |i| long(&i.label));
+        let all = if items.len() > MEASURED { longest(items, |i| long(&i.label) + long(&i.description)) } else { Vec::new() };
+        let options = names.into_iter().chain(all).filter_map(|i| look.option_width(ui, i));
+        let headings = longest(sections, |s| long(&s.title)).into_iter().filter(|s| !s.title.is_empty()).filter_map(|s| look.heading_width(ui, &s.title));
+        self.widest = options.chain(headings).fold(0.0, f32::max);
+        self.popup = self.popup.max(self.widest);
+        (self.seen, self.side, self.rows) = (0.0, 0.0, 0.0);
+    }
+}
+
+/// Those with the highest `size`, at most [`MEASURED`].
+fn longest<T>(all: &[T], size: impl Fn(&T) -> usize) -> Vec<&T> {
+    if all.len() <= MEASURED {
+        return all.iter().collect();
+    }
+    let mut by: Vec<(usize, usize)> = all.iter().map(&size).zip(0..).collect();
+    by.select_nth_unstable_by(MEASURED, |a, b| b.cmp(a));
+    by[..MEASURED].iter().map(|&(_, i)| &all[i]).collect()
+}
+
+/// How wide a text in one line is.
+pub(crate) fn text_width(ui: &Ui, text: &str, font: egui::FontId) -> f32 {
+    ui.painter().layout_no_wrap(text.to_owned(), font, egui::Color32::PLACEHOLDER).size().x
 }
 
 /// The options of a [`Combobox`]: a list of items, or a [`Collection`] with its sections.
@@ -875,19 +949,35 @@ where
             let visible = m.visible().to_vec();
             let shown_sections = m.visible_sections(&props);
             let rows = Rows::new(&shown_sections, visible.len());
-            let content_height = (rows.count.max(1) as f32 * option_height).min(look.max_popup_height());
+            // As wide as its options, in the window; those that are wider scroll sideways too. (Bars that
+            // take room are beside and below the rows.)
+            let widths = &mut mem.widths;
+            if items.first().is_some_and(|i| look.option_width(ui, i).is_some()) || !sections.is_empty() || widths.of.is_some() {
+                widths.measure(ui, &*look, items, sections);
+            }
+            if opening || edited {
+                (widths.side, widths.rows) = (0.0, 0.0);
+            }
+            let bar = ui.spacing().scroll.allocated_width();
+            let need = if widths.popup > 0.0 { (widths.popup + bar).ceil() } else { 0.0 };
+            let popup_width = rect.width().max(need).min(crate::position::room(&ctx).x);
+            let across = widths.widest.max(widths.seen);
+            let sideways = !visible.is_empty() && across > 0.0 && across + bar > popup_width + 0.5;
+            let row_width = if sideways { across.max(popup_width) } else { popup_width };
+            let (bar, most) = if sideways { (bar, (look.max_popup_height() - bar).max(option_height)) } else { (0.0, look.max_popup_height()) };
+            let content_height = (rows.count.max(1) as f32 * option_height).min(most) + bar;
             // Floating UI port, Base UI defaults: below, start-aligned; flips up when there's no
             // room; the list shrinks to the room left (and scrolls).
             let mut config = bisque_core::position::Config::popup(bisque_core::position::Placement::BOTTOM_START, crate::position::boundary(&ctx), 2.0);
             config.rtl = locale.is_rtl();
             // Without room for a row it is over its field, but no more than one row of it.
-            let size = Vec2::new(rect.width().min(crate::position::room(&ctx).x), content_height);
-            let placed = crate::position::place_list(rect, size, crate::position::dropdown(config), option_height, option_height);
+            let size = Vec2::new(popup_width, content_height);
+            let placed = crate::position::place_list(rect, size, crate::position::dropdown(config), option_height + bar, option_height + bar);
             let popup_rect = crate::position::from_core(placed.rect());
             // On whole pixels, where egui puts the area.
             let popup_rect = popup_rect.translate(popup_rect.min.round_to_pixels(ctx.pixels_per_point()) - popup_rect.min);
             mem.side = Some(placed.placement.side);
-            let content_height = popup_rect.height();
+            let content_height = popup_rect.height() - bar;
             let pos = popup_rect.min;
             mem.popup_rect = Some(popup_rect);
             let highlighted = m.highlighted().cloned();
@@ -898,6 +988,7 @@ where
             let label = &self.label;
             let scroll_offset = mem.scroll_offset;
             let mut new_offset = None;
+            let mut seen = 0.0_f32;
             let nothing = if self.loading { locale.text().loading() } else { locale.text().no_results() };
 
             // A layer opened from the enclosing overlay (if any): a press in the list isn't
@@ -925,7 +1016,7 @@ where
                     }
                     n.set_bounds(crate::bounds(listbox.rect));
                 });
-                // Options wider than the popup are cut off at its edge.
+                // Options wider than the popup are cut off at its edge, until they are scrolled to.
                 ui.set_clip_rect(ui.clip_rect().intersect(popup_rect));
                 ui.spacing_mut().item_spacing.y = 0.0;
                 if visible.is_empty() {
@@ -937,7 +1028,22 @@ where
                 // virtualizer does); every option still reports its place as "N of M". Scrolling a
                 // row into view is computed from its index, since it may not be laid out.
                 // (egui makes no scroll area lower than 64 points by itself: the rest would be cut off.)
-                let mut area = ScrollArea::vertical().max_height(content_height).min_scrolled_height(content_height).auto_shrink([false, true]);
+                let mut area =
+                    ScrollArea::new([sideways, true]).max_height(content_height + bar).min_scrolled_height(content_height).auto_shrink([false, true]);
+                // How far it can be scrolled sideways.
+                let beside = if rows.count as f32 * option_height > content_height + 0.5 { bar } else { 0.0 };
+                let end = row_width + beside - popup_width;
+                let mut wanted = None;
+                if sideways {
+                    area = area.max_width(popup_width).min_scrolled_width(popup_width - beside);
+                    if mem.widths.rows != row_width {
+                        // From where the text starts, or what is seen stays there.
+                        let to = if rtl { end - mem.widths.side } else { mem.widths.side };
+                        area = area.horizontal_scroll_offset(to);
+                        wanted = Some(to);
+                        crate::no_bounce(ui);
+                    }
+                }
                 if let Some(at) = scroll_to.as_ref().and_then(|k| visible.iter().position(|&i| &items[i].key == k)) {
                     // The first option of a section brings its heading along.
                     let row = rows.row_of(at);
@@ -969,7 +1075,7 @@ where
                         let (origin, first) = (ui.max_rect().min, range.start);
                         let rect_of = |row: usize| {
                             let y = (row as f32 - first as f32) * option_height;
-                            Rect::from_min_size(origin + Vec2::new(0.0, y), Vec2::new(popup_rect.width(), option_height))
+                            Rect::from_min_size(origin + Vec2::new(0.0, y), Vec2::new(row_width, option_height))
                         };
                         // Runs of rows by section: each becomes a group.
                         let mut runs: Vec<Run> = Vec::new();
@@ -1000,6 +1106,7 @@ where
                                     let position = match row {
                                         Row::Heading(n) => {
                                             // For the eye only: the group's name says it.
+                                            seen = look.heading_width(ui, &shown_sections[n].title).map_or(seen, |w| seen.max(w));
                                             look.heading(ui, orect, &shown_sections[n].title);
                                             ui.advance_cursor_after_rect(orect);
                                             continue;
@@ -1035,6 +1142,7 @@ where
                                         disabled: item.disabled,
                                         pressed: press.is_pressed,
                                     };
+                                    seen = look.option_width(ui, item).map_or(seen, |w| seen.max(w));
                                     look.option(ui, orect, item, &state);
                                     option_node(&ctx, option_id, item, said(selected), position, orect);
                                 }
@@ -1051,13 +1159,31 @@ where
                         }
                     });
                 });
-                new_offset = Some(output.state.clamped_offset().y);
+                let offset = output.state.clamped_offset();
+                new_offset = Some(offset.y);
+                if ctx.current_pass_index() == 0 && wanted.is_some_and(|to| (to - offset.x).abs() > 0.5) {
+                    // egui knows of a bar beside the rows only once it was there.
+                    ctx.request_discard("the list scrolls further with its bar");
+                } else {
+                    mem.widths.rows = if sideways { row_width } else { 0.0 };
+                    mem.widths.side = if rtl { end - offset.x } else { offset.x };
+                }
             });
+            if seen > across + 0.5 {
+                // None like it was measured.
+                mem.widths.seen = seen;
+                if ctx.current_pass_index() == 0 {
+                    ctx.request_discard("an option is wider than its list");
+                } else {
+                    ctx.request_repaint();
+                }
+            }
             if let Some(offset) = new_offset {
                 mem.scroll_offset = offset;
             }
         } else {
             mem.popup_rect = None;
+            mem.widths = Widths::default();
             mem.scroll_offset = 0.0;
             mem.side = None;
             mem.highlight_at = None;
