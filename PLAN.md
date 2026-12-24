@@ -13,6 +13,7 @@ Sources: everything here comes from the five reports in [`research/`](research/)
 | [R3 `03-ariakit-zag-apg.md`](research/03-ariakit-zag-apg.md) | Ariakit composite/virtual focus, Zag state machines, **the APG spec tables**, Downshift |
 | [R4 `04-egui-accesskit.md`](research/04-egui-accesskit.md) | What egui 0.36–0.38 and AccessKit actually give us, the platform status, upstream PR list |
 | [R5 `05-testing.md`](research/05-testing.md) | Test pyramid, virtual screen reader, a11y lint, platform tree probes, CI matrix, manual protocol |
+| [R6 `06-web.md`](research/06-web.md) | Bisque in a browser: `egui-web-accesskit`, how others do it, an experiment, a proposal for D7 |
 
 ---
 
@@ -163,7 +164,7 @@ Each decision has the recommended option first.
 | **D4** | Controlled model | **`Controllable<T>` + `Change{reason}` + reducer** | Combines Zag, Base UI and Downshift |
 | **D5** | Focus modes | **Roving by default; virtual only for Combobox-style inputs** | APG + ARIA-AT results; virtual focus must be checked on every adapter |
 | **D6** | Tab order | **Call order (egui's model), documented**; scopes add trap and wrap | Fighting egui here costs a lot and gains little |
-| **D7** | **Web accessibility** | **v1: Bisque produces a correct tree that a DOM mirror can consume. Evaluate `egui-web-accesskit` in Phase 3 and either adopt and contribute or build `bisque-web`, coordinating with the AccessKit maintainers.** | This is the biggest gap in the ecosystem and possibly Bisque's most valuable contribution *(R4 §7, R5 §0)* |
+| **D7** | **Web accessibility** | **Adopt `egui-web-accesskit` (pinned) with a crate of our own, `bisque-web`, that gives it what Bisque's tree says and it leaves out: keys, active descendant, selected, set sizes, live regions. Offer the general fixes upstream if the owner agrees; move to an AccessKit web adapter if there is one. "Supported" only after a person has tried it with NVDA, VoiceOver and TalkBack.** (Decided 2026-12-24, 0100) | An experiment passes all 20 checks this way and 5 without the companion; writing our own DOM would repeat 6,500 lines *(R6)* |
 | **D8** | Android | **Experimental tier**: sample GameActivity app, manual TalkBack checks every release | Adapter is not wired by default, and crashes have been reported |
 | **D9** | Spec source | **APG tables + ARIA-AT assertions + our own touch/TalkBack spec** in `spec/` | APG says nothing about touch *(R3 Part E.8)* |
 | **D10** | License | **MIT OR Apache-2.0**, a `NOTICE` for Adobe-derived code, `PORTED.md` mapping each ported test to its source@sha | React Aria is Apache-2.0; Radix, Base UI, Zag and Ariakit are MIT *(R1 §5.5)* |
