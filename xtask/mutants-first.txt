@@ -1108,3 +1108,7 @@ toast: F6 to a group that empties meanwhile loses the focus	-p bisque-ui --test 
 toast: a dialog pulls the focus out of the second group	-p bisque-ui --test toast_cases
 overlay: once narrow, it stays narrow in a wide window	-p bisque-ui --test overlay_layout
 overlay: a line across makes it as wide as may be	-p bisque-ui --test overlay_layout
+overlay: longer text wraps in the width of the old one	-p bisque-ui --test overlay_layout
+overlay: the frame it is measured in is shown	-p bisque-ui --test overlay_layout
+overlay: it is measured for ever	-p bisque-ui --test overlay_layout
+overlay: the focus is decided again in a second pass	-p bisque-ui --test overlay_layout
