@@ -1100,3 +1100,4 @@ slider: a drag goes on after the window lost the focus	-p bisque-ui --test slide
 listbox: an option is not described	-p bisque-ui --test listbox_cases
 listbox: Escape clears what was to be kept	-p bisque-ui --test listbox_cases
 listbox: Escape never clears	-p bisque-ui --test listbox_cases
+tooltip: with no room on any side it is cut off	-p bisque-ui --test overlay_layout

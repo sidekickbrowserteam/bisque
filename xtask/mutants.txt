@@ -8760,6 +8760,12 @@ file: crates/bisque-ui/src/toast.rs
         mem.high = high;
 --- new
 
+### tooltip: with no room on any side it is cut off
+file: crates/bisque-ui/src/tooltip.rs
+--- old
+pos.y = pos.y.min(window.bottom() - size.y).max(window.top());
+--- new
+
 
 ## group: own-cases
 ## about: Layout cases of single components (0070)

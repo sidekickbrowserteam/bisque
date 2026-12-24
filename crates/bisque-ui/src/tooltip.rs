@@ -180,7 +180,10 @@ impl Tooltip {
             let mut cfg = Config::popup(placement, crate::position::boundary(ctx), gap);
             cfg.rtl = crate::locale::locale(ctx).is_rtl();
             let placed = crate::position::place(trigger.rect, size, &cfg);
-            let pos: Pos2 = crate::position::from_core(placed.rect()).min;
+            let mut pos: Pos2 = crate::position::from_core(placed.rect()).min;
+            // No side has room for it: over its trigger rather than cut off. Clicks go through it.
+            let window = ctx.content_rect();
+            pos.y = pos.y.min(window.bottom() - size.y).max(window.top());
             let state = TooltipState { side: placed.placement.side, anchor: trigger.rect };
             let mut node = None;
             let shown = Area::new(id).order(Order::Tooltip).fixed_pos(pos).constrain(false).interactable(false).show(ctx, |ui| {

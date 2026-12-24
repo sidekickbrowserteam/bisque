@@ -1858,6 +1858,7 @@ Tests: `tests/overlay_layout.rs`. Dialogs, popovers, tooltips, hover cards and t
 | OL3 | It grows and shrinks, the window changes, and back | plan P12, P15 | `an_overlay_that_grows_shrinks_or_whose_window_changes_stays_in_it` |
 | OL4 | A stack of toasts, in the window and apart | plan | `toasts_stay_in_the_window_and_apart` |
 | OL5 | Page Up and Down | WCAG 2.1.1 | `page_keys_scroll_a_tall_dialog_and_are_left_alone_in_a_short_one` |
+| OL6 | A tooltip with no room on any side: over its button, whole, and the button still works | WCAG 1.4.10, 1.4.13 | `a_tooltip_over_its_button_lets_the_pointer_through`, `overlays_stay_in_the_window_with_every_text_at_every_corner` |
 
 Planted bugs: group `overlay-layout` (6).
 
