@@ -1509,7 +1509,7 @@ Planted bugs: group `select-states` (45).
 | ID | Requirement | Source | Test |
 |---|---|---|---|
 | MX1 | Focus stays on its item while others come, go, move and change | Ariakit | `ariakit_focus_stays_on_its_item_when_others_come_go_and_change` |
-| MX2 | The current item goes or is disabled: its neighbour takes over; focus elsewhere is left alone | Ariakit (which takes the first) | `ariakit_when_the_focused_item_goes_or_is_disabled_another_takes_the_focus`, `an_item_that_just_got_the_focus_can_go_or_be_disabled_at_once`, `the_keys_work_at_once_after_the_current_item_moved_or_was_replaced`, `focus_that_went_elsewhere_is_not_pulled_back` |
+| MX2 | The current item goes or is disabled: its neighbour takes over; focus elsewhere is left alone | Ariakit (which takes the first) | `ariakit_when_the_focused_item_goes_or_is_disabled_another_takes_the_focus`, `an_item_that_just_got_the_focus_can_go_or_be_disabled_at_once`, `the_keys_work_at_once_after_the_current_item_moved_or_was_replaced`, `the_keys_work_at_once_after_the_only_item_changed_places`, `focus_that_went_elsewhere_is_not_pulled_back` |
 | MX3 | Loading or empty: the first item that comes gets the focus; Escape and Tab leave | Ariakit, Base UI | `ariakit_the_first_item_that_arrives_gets_the_focus`, `an_empty_menu_can_be_left` |
 | MX4 | The same in submenus and context menus | Ariakit | `ariakit_a_submenu_keeps_the_focus_when_its_parent_changes`, `a_context_menu_whose_items_change_keeps_a_focus_too` |
 | MX5 | Longer than the window: every item is reached and seen by keys, typing and the wheel | Zag | `zag_every_item_of_a_long_menu_can_be_reached_and_seen`, `a_long_menu_scrolls_with_the_wheel`, `a_menu_longer_than_the_window_reaches_its_last_item` |
