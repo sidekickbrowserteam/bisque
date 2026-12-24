@@ -7788,6 +7788,41 @@ h.composing || h.visit.is_some()
 --- new
 h.composing
 
+### toast: F6 never gets to the second group
+file: crates/bisque-ui/src/toast.rs
+--- old
+.nth(1).filter(|_| focus_inside);
+--- new
+.nth(1).filter(|_| false);
+
+### toast: the first group takes F6 from the others
+file: crates/bisque-ui/src/toast.rs
+--- old
+if !self.queue.is_empty() && !in_another && ctx
+--- new
+if !self.queue.is_empty() && ctx
+
+### toast: the last group gives the focus back to the one before it
+file: crates/bisque-ui/src/toast.rs
+--- old
+(theirs.before, theirs.inside) = (before, true);
+--- new
+theirs.inside = true;
+
+### toast: F6 to a group that empties meanwhile loses the focus
+file: crates/bisque-ui/src/toast.rs
+--- old
+(theirs.before, theirs.inside) = (before, true);
+--- new
+theirs.before = before;
+
+### toast: a dialog pulls the focus out of the second group
+file: crates/bisque-ui/src/toast.rs
+--- old
+visit(ctx, before.map(|f| (*next, f)));
+--- new
+
+
 ## group: slider-cases
 ## about: Slider's reference tests (0056)
 ## tests: -p bisque-core -p bisque-ui --lib --test slider --test slider_cases

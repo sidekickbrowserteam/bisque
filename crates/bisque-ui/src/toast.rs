@@ -5,7 +5,8 @@
 //! - **Speech:** each toast is announced when added, politely, or assertively for
 //!   [`Priority::High`] (Base UI priority; errors), through the shared live regions.
 //! - **Region:** a `region` landmark named "Notifications" (Base UI), shown while there are
-//!   toasts. **F6** moves focus to it and, from inside, back where it was (React Aria, Base UI).
+//!   toasts. **F6** moves focus to it and, from inside, back where it was (React Aria, Base UI);
+//!   with several groups of toasts, through them in the order they are shown, then back.
 //!   Each toast is a non-modal `dialog` (`alertdialog` for high priority) that can take focus
 //!   (React Aria).
 //! - **Timers** pause while the pointer is over the region, focus is in it, or the window is in
@@ -230,9 +231,21 @@ impl<T> Toasts<T> {
             i.focused && !mem.blurred
         });
 
-        // F6: into the region, and back.
-        if !self.queue.is_empty() && ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::F6)) {
-            if focus_inside {
+        // F6: into the region, on to the next group of toasts, and back.
+        let groups = crate::host::lock(&crate::host::host(ctx)).toasts_prev.clone();
+        let in_another = !focus_inside && focused.and_then(|f| crate::host::layer_of(ctx, f)).is_some_and(|l| groups.contains(&l));
+        if !self.queue.is_empty() && !in_another && ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::F6)) {
+            let next = groups.iter().skip_while(|l| **l != layer).nth(1).filter(|_| focus_inside);
+            if let Some(next) = next {
+                // It gives the focus back to where it was before the first group.
+                let before = mem.before;
+                visit(ctx, before.map(|f| (*next, f)));
+                ctx.data_mut(|d| {
+                    let theirs = d.get_temp_mut_or_default::<Mem>(next.id.with("mem"));
+                    (theirs.before, theirs.inside) = (before, true);
+                });
+                ctx.memory_mut(|m| m.request_focus(next.id.with("region")));
+            } else if focus_inside {
                 if let Some(back) = mem.before.filter(|b| crate::host::widget_exists(ctx, *b)) {
                     ctx.memory_mut(|m| m.request_focus(back));
                 } else {
@@ -284,6 +297,7 @@ impl<T> Toasts<T> {
         }
 
         crate::host::keep_overlays_open_on(ctx, layer);
+        crate::host::lock(&crate::host::host(ctx)).toasts.push(layer);
         let close_label = strings.text().close().into_owned();
         let region_label = self.label.clone().unwrap_or_else(|| strings.text().notifications().into_owned());
         let region_id = self.id.with("region");
