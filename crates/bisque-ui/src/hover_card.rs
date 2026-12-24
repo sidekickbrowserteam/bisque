@@ -50,6 +50,10 @@ struct Mem {
     quiet: bool,
     /// The focus was in the card last: coming back to the trigger opens nothing.
     from_card: bool,
+    /// Text in it was pressed: it stays while the pointer is there. By a finger?
+    pressed: Option<bool>,
+    /// When the pointer has been away from there for long enough.
+    leaves_at: Option<f64>,
     rect: Option<Rect>,
     side: Option<Side>,
     /// When it was last run: a trigger that wasn't there for a frame starts anew.
@@ -142,7 +146,9 @@ impl HoverCard {
         let on_trigger = focused == Some(trigger.id);
         let in_card = focused.and_then(|f| layer_of(ctx, f)).is_some_and(|l| l == layer);
         let inside = m.open && in_card;
-        m.quiet = on_trigger && (m.quiet || !crate::modality::focus_visible(ctx));
+        // (A finger may come down a frame before the press it makes: the card is still there for that one.)
+        let finger = m.by_focus && ctx.input(|i| i.any_touches());
+        m.quiet = on_trigger && !finger && (m.quiet || !crate::modality::focus_visible(ctx));
         let focus = on_trigger && !m.quiet;
         let window = ctx.input(|i| i.focused);
         let mut traversing = false;
@@ -181,9 +187,28 @@ impl HoverCard {
             }
             // A drag that started in the card (a resize grip) may leave it.
             let held = was_open && ctx.input(|i| i.pointer.any_down() && i.pointer.press_origin().is_some_and(|p| m.rect.is_some_and(|r| r.contains(p))));
-            m.open = h.open || m.by_focus || inside || child || held;
+            // A press on text in it leaves the focus nowhere, and it may have been open for the focus.
+            let (at, press, touch) = ctx.input(|i| (i.pointer.latest_pos(), i.pointer.any_pressed(), i.any_touches()));
+            let over = was_open && at.is_some_and(|p| m.rect.is_some_and(|r| r.contains(p)) && ctx.layer_id_at(p) == Some(layer));
+            if over && press {
+                m.pressed = Some(touch);
+            }
+            if over || trigger.contains_pointer() || m.pressed == Some(true) && at.is_none() {
+                m.leaves_at = None;
+            } else if m.pressed.is_some() {
+                let at = *m.leaves_at.get_or_insert(now + config.close_delay);
+                if now >= at {
+                    (m.pressed, m.leaves_at) = (None, None);
+                } else {
+                    ctx.request_repaint_after(std::time::Duration::from_secs_f64(at - now));
+                }
+            }
+            m.open = h.open || m.by_focus || inside || child || held || m.pressed.is_some();
             waits = m.open && !was_open && other.is_some();
             m.open &= !waits;
+        }
+        if !m.open {
+            (m.pressed, m.leaves_at) = (None, None);
         }
         m.was_focused = focus;
         if in_card {
@@ -214,6 +239,7 @@ impl HoverCard {
             // Escape, a press outside, or the trigger was scrolled away.
             hover.set_open(ctx, false);
             (m.open, m.by_focus, m.focus_at) = (false, false, None);
+            (m.pressed, m.leaves_at) = (None, None);
         }
         m.rect = out.rect;
         m.side = side.or(m.side);

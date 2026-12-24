@@ -585,3 +585,82 @@ fn tab_from_the_end_of_a_card_in_a_card_goes_on_from_the_outer_trigger() {
     // The focus is on the next trigger, whose card follows at once.
     assert_eq!(u.state().open, ["Bob"]);
 }
+
+/// Its text takes no focus: egui drops the focus on such a press, and the card was open for the focus.
+/// (Ariakit and Base UI focus the card; Radix keeps it open while it is pressed and under the pointer.)
+#[test]
+fn radix_a_press_on_text_in_a_card_the_focus_opened_keeps_it_until_the_pointer_leaves() {
+    // The focus on the trigger, or in the card.
+    for inside in [false, true] {
+        let pressed = || {
+            let mut u = user(|_| {});
+            u.tab_to("Ada");
+            u.frames(20);
+            if inside {
+                u.tab();
+                assert_eq!(u.focused().as_deref(), Some("Follow"));
+            }
+            let text = u.query_all_by_label("Wrote the first program.").next().unwrap().rect().center();
+            u.click_at(text);
+            u.frames(20);
+            assert_eq!((u.state().open.as_slice(), u.focused()), (&["Ada"][..], None), "inside {inside}");
+            assert!(!u.output().viewport_output[&egui::ViewportId::ROOT].repaint_delay.is_zero(), "inside {inside}: asks for frames for ever");
+            u
+        };
+        // Leaving closes it after the delay, coming back meanwhile keeps it.
+        let mut u = pressed();
+        let c = card(&u, "Ada");
+        to(&mut u, AWAY);
+        u.frames(3);
+        assert_eq!(u.state().open, ["Ada"], "inside {inside}");
+        to(&mut u, c.center());
+        u.frames(20);
+        assert_eq!(u.state().open, ["Ada"], "inside {inside}");
+        to(&mut u, AWAY);
+        // Without input: it asks for the frame itself.
+        u.settle();
+        u.frames(8);
+        assert!(u.state().open.is_empty(), "inside {inside}");
+        // It was one press: the next time the focus opens and closes it as ever.
+        u.tab_to("Ada");
+        u.frames(20);
+        assert_eq!(u.state().open, ["Ada"], "inside {inside}");
+        u.at("Before", egui::accesskit::Action::Focus);
+        u.frames(2);
+        assert!(u.state().open.is_empty(), "inside {inside}");
+
+        let mut u = pressed();
+        u.key(Key::Escape);
+        u.frames(2);
+        assert!(u.state().open.is_empty(), "inside {inside}");
+        u.frames(20);
+        assert!(u.state().open.is_empty(), "inside {inside}: and stays closed");
+
+        let mut u = pressed();
+        u.click_at(AWAY);
+        u.frames(2);
+        assert!(u.state().open.is_empty(), "inside {inside}: a press outside");
+
+        let mut u = pressed();
+        u.state_mut().disabled = true;
+        u.frames(2);
+        u.state_mut().disabled = false;
+        u.frames(2);
+        assert!(u.state().open.is_empty(), "inside {inside}: disabled meanwhile");
+    }
+}
+
+/// A finger that is lifted is not a pointer that leaves.
+#[test]
+fn a_finger_on_text_in_a_card_keeps_it_until_a_press_outside() {
+    let mut u = user(|_| {});
+    u.tab_to("Ada");
+    u.frames(20);
+    let text = u.query_all_by_label("Wrote the first program.").next().unwrap().rect().center();
+    u.tap_at(text);
+    u.frames(40);
+    assert_eq!((u.state().open.as_slice(), u.focused()), (&["Ada"][..], None));
+    u.tap_at(AWAY);
+    u.frames(20);
+    assert!(u.state().open.is_empty());
+}

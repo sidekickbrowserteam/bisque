@@ -112,6 +112,13 @@ impl<K: Clone + Eq + Hash> Value<'_, K> {
     }
 }
 
+/// A row wider than its list.
+#[derive(Clone, Copy, PartialEq)]
+struct Wide {
+    width: f32,
+    row: usize,
+}
+
 /// Draws a section's heading from its title.
 pub(crate) type Heading<'a> = Box<dyn FnMut(&mut Ui, &str) + 'a>;
 
@@ -137,6 +144,13 @@ struct Mem<K> {
     focused: bool,
     page: usize,
     scroll: f32,
+    /// The widest row, if it is wider than the list, and how far the list is scrolled sideways.
+    wide: Option<Wide>,
+    side: f32,
+    /// Scroll there.
+    to_side: bool,
+    /// The bar for it comes or goes: the current option stays in view.
+    keep: bool,
     /// See [`crate::hold_scroll`].
     hold: bool,
     /// The finger on the list moved: it scrolls, and lifting it selects nothing.
@@ -176,6 +190,8 @@ struct Env<'e, K: Eq + Hash> {
     opening: bool,
     /// Hovering moves the current option, and the pointer moved.
     follow_pointer: bool,
+    /// Left and Right are free to scroll it sideways.
+    sideways: bool,
 }
 
 impl<'a, K> ListBox<'a, K>
@@ -313,13 +329,32 @@ where
             let rows = Rows::new(items.sections(), items.len());
             let row_height = row_height.max(1.0);
             let width = ui.available_width();
-            let height = max_height.min(rows.count as f32 * row_height).max(row_height);
+            // A row with a width of its own, wider than the list: it scrolls sideways too. The rows are laid
+            // out as wide as the list all the same. (A bar that takes room is below the last row in view.)
+            let rtl = crate::locale(&env.ctx).is_rtl();
+            let wide = mem.wide.map(|w| w.width).filter(|w| *w > width + 0.5);
+            let bar = if wide.is_some() { ui.spacing().scroll.allocated_width() } else { 0.0 };
+            let height = (max_height - bar).min(rows.count as f32 * row_height).max(row_height);
             mem.page = ((height / row_height) as usize).max(1);
             ui.spacing_mut().item_spacing.y = 0.0;
             // Its own height: egui would shrink it to what is left of the window or line here.
-            let mut area = ScrollArea::vertical().id_salt("bisque::rows").max_height(height).auto_shrink([false, true]).min_scrolled_height(height);
+            let mut area = ScrollArea::new([wide.is_some(), true]).id_salt("bisque::rows").max_height(height + bar);
+            area = area.auto_shrink([false, true]).min_scrolled_height(height);
+            if let Some(wide) = wide {
+                area = area.max_width(width).min_scrolled_width(width);
+                if env.opening || std::mem::take(&mut mem.to_side) {
+                    // It starts where its text does.
+                    let start = if rtl { wide - width } else { 0.0 };
+                    area = area.horizontal_scroll_offset(if env.opening { start } else { mem.side });
+                    crate::no_bounce(ui);
+                }
+            }
+            let keys = env.sideways && wide.is_some();
+            let in_list = std::mem::take(&mut mem.keep) || reveal;
+            let mut widest: Option<Wide> = None;
+            let mut in_view = 0..0;
             let active_at = env.active.as_ref().and_then(|k| items.index_of(k));
-            if let Some(at) = active_at.filter(|_| reveal) {
+            if let Some(at) = active_at.filter(|_| in_list) {
                 // The first option of a section brings its heading along.
                 let row = rows.row_of(at);
                 let top = if rows.heading_above(at) { row - 1 } else { row } as f32 * row_height;
@@ -338,7 +373,19 @@ where
                 }
             }
             let out = area.show_rows(ui, row_height, rows.count, |ui, range| {
-                let origin = ui.max_rect().min;
+                if keys {
+                    let press = |key| ui.input_mut(|i| i.consume_key(Modifiers::NONE, key));
+                    let steps = f32::from(i8::from(press(Key::ArrowLeft)) - i8::from(press(Key::ArrowRight)));
+                    if steps != 0.0 {
+                        ui.scroll_with_delta(Vec2::new(steps * width * 0.25, 0.0));
+                    }
+                }
+                let mut origin = ui.max_rect().min;
+                let across = wide.map(|w| egui::Rangef::new(origin.x, origin.x + w));
+                if let Some(wide) = wide.filter(|_| rtl) {
+                    origin.x += wide - width;
+                }
+                in_view = range.clone();
                 let first = range.start;
                 let rect_of = |row: usize| {
                     Rect::from_min_size(
@@ -371,7 +418,13 @@ where
                                         crate::in_place(ui, rect, |ui| draw_heading(ui, env, n, &items.sections()[n].title, true, heading));
                                     });
                                 }
-                                Row::Option(at) => option(ui, env, &mut pass, at, Some(rect), &mut content),
+                                Row::Option(at) => {
+                                    let is = option(ui, env, &mut pass, at, Some((rect, across.unwrap_or(rect.x_range()))), &mut content);
+                                    let row = rows.row_of(at);
+                                    if is > width + 0.5 && in_view.contains(&row) && widest.is_none_or(|w| w.width < is) {
+                                        widest = Some(Wide { width: is, row });
+                                    }
+                                }
                             }
                         }
                     };
@@ -382,6 +435,28 @@ where
                 }
             });
             mem.scroll = out.state.clamped_offset().y;
+            mem.side = out.state.clamped_offset().x;
+            // One that was scrolled out of view counts on: the bar for it would come and go.
+            let still = mem.wide.filter(|w| w.row < rows.count && !in_view.contains(&w.row) && widest.is_none_or(|is| is.width < w.width));
+            let widest = still.or(widest);
+            if widest != mem.wide {
+                let by = |w: Option<Wide>| w.map_or(width, |w| w.width.max(width));
+                if rtl {
+                    // What is seen stays there.
+                    (mem.side, mem.to_side) = (mem.side + by(widest) - by(mem.wide), true);
+                }
+                let other = (by(widest) - by(mem.wide)).abs() > 0.5;
+                mem.keep = active_at.is_some_and(|at| {
+                    let top = rows.row_of(at) as f32 * row_height;
+                    top > mem.scroll - 0.5 && top + row_height < mem.scroll + height + 0.5
+                });
+                mem.wide = widest;
+                if other && ui.is_visible() && env.ctx.current_pass_index() == 0 {
+                    env.ctx.request_discard("a row is wider than its list");
+                } else if other {
+                    env.ctx.request_repaint();
+                }
+            }
             if let Some(at) = active_at.filter(|_| reveal) {
                 let top = out.inner_rect.top() + rows.row_of(at) as f32 * row_height - mem.scroll;
                 let row = Rect::from_min_size(egui::pos2(out.inner_rect.left(), top), Vec2::new(width, row_height));
@@ -402,8 +477,18 @@ where
         let id = crate::control::stable_id(ui, ("bisque::listbox", &label));
         let mem_id = id.with("memory");
         let disabled = disabled || !ui.is_enabled();
-        let mut mem: Mem<K> =
-            ctx.data(|d| d.get_temp(mem_id)).unwrap_or(Mem { list: Default::default(), focused: false, page: 10, scroll: 0.0, hold: false, dragged: false });
+        let mut mem: Mem<K> = ctx.data(|d| d.get_temp(mem_id)).unwrap_or(Mem {
+            list: Default::default(),
+            focused: false,
+            page: 10,
+            scroll: 0.0,
+            wide: None,
+            side: 0.0,
+            to_side: false,
+            keep: false,
+            hold: false,
+            dragged: false,
+        });
 
         let mode = value.mode();
         let config = SelectionConfig { mode, behavior, disallow_empty };
@@ -508,6 +593,7 @@ where
                 disabled,
                 opening: popup.is_some_and(|p| p.entry.is_some()),
                 armed: popup.is_some_and(|p| p.armed) && ctx.input(|i| i.pointer.primary_released()),
+                sideways: focused && field.is_none() && slot.is_none() && orientation == Orientation::Vertical,
                 follow_pointer: popup.is_some() && ctx.input(|i| i.pointer.delta() != Vec2::ZERO),
             };
             crate::hold_scroll(&ctx, &mut mem.hold, reveal);
@@ -708,8 +794,16 @@ where
     sum
 }
 
-/// One option: a press target that isn't focusable, with its semantics. `rect` for a row.
-fn option<K>(ui: &mut Ui, env: &Env<'_, K>, pass: &mut Pass<K>, at: usize, rect: Option<Rect>, content: &mut impl FnMut(&mut Ui, &Item<K>, &ListOptionState))
+/// One option: a press target that isn't focusable, with its semantics. For a row its place, and from where
+/// to where it can be seen and pressed when the list scrolls sideways. How wide its content is.
+fn option<K>(
+    ui: &mut Ui,
+    env: &Env<'_, K>,
+    pass: &mut Pass<K>,
+    at: usize,
+    row: Option<(Rect, egui::Rangef)>,
+    content: &mut impl FnMut(&mut Ui, &Item<K>, &ListOptionState),
+) -> f32
 where
     K: Clone + Eq + Hash + std::fmt::Debug,
 {
@@ -719,17 +813,19 @@ where
     let is_active = env.active.as_ref() == Some(&item.key);
     let selected = env.selection.is_selected(env.items, &env.config, &item.key);
     let mut builder = UiBuilder::new().scope_id(id).sense(Sense::CLICK);
-    if let Some(rect) = rect {
+    if let Some((rect, _)) = row {
         builder = builder.max_rect(rect);
     }
+    let mut width = 0.0;
     if disabled {
         builder = builder.disabled();
     }
     let shown = ui.scope_builder(builder, |ui| {
         ui.style_mut().interaction.selectable_labels = false;
         ui.spacing_mut().item_spacing = env.spacing;
-        if let Some(rect) = rect {
+        if let Some((rect, across)) = row {
             ui.set_min_size(rect.size());
+            ui.expand_to_include_rect(Rect::from_x_y_ranges(across, rect.y_range()));
         }
         let response = ui.response();
         let press = crate::press::drive(&response, PressConfig::BUTTON.disabled(disabled));
@@ -771,8 +867,13 @@ where
                 n.add_action(accesskit::Action::Focus);
             }
         });
-        match rect {
-            Some(rect) => crate::in_place(ui, rect, |ui| content(ui, item, &state)),
+        match row {
+            Some((rect, across)) => {
+                width = crate::in_place_to(ui, rect, across, |ui| {
+                    content(ui, item, &state);
+                    ui.min_rect().width()
+                });
+            }
             None => content(ui, item, &state),
         }
     });
@@ -784,6 +885,7 @@ where
     if ui.clip_rect().intersects(drawn) {
         pass.in_view += 1;
     }
+    width
 }
 
 /// A section's group, named by its title (ARIA: options may sit in a `group` in the listbox).

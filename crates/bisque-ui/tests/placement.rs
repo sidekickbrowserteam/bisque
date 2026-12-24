@@ -12,7 +12,8 @@ use bisque_ui::core::position::{Align, Placement};
 use bisque_ui::core::Direction;
 use bisque_ui::core::Side;
 use bisque_ui::{
-    Autocomplete, Button, Collection, Combobox, ComboboxLook, ContextMenu, Dialog, HoverCard, Item, Locale, MenuButton, MenuParts, Menubar, Select, Tooltip,
+    Autocomplete, Button, Collection, Combobox, ComboboxLook, ContextMenu, Dialog, HoverCard, Item, ListBox, ListOptionState, Locale, MenuButton, MenuParts,
+    Menubar, Select, Toolbar, Tooltip,
 };
 use egui::accesskit::Role;
 use egui::{pos2, vec2, Align2, Event, Key, Modifiers, Rect, Sense, Ui, Vec2};
@@ -860,5 +861,234 @@ fn a_dialog_with_a_wide_picture_scrolls_sideways_by_key() {
         let d = u.state();
         assert!(d.clip.contains_rect(Rect::from_min_size(egui::Pos2::ZERO, SMALL)), "{:?}", d.clip);
         assert_eq!(d.picture.width(), 200.0);
+    }
+}
+
+/// A list with rows that have a width of their own.
+struct W {
+    kind: &'static str,
+    rtl: bool,
+    items: Collection<usize>,
+    /// How wide which row is.
+    wide: Vec<(usize, f32)>,
+    chosen: Option<usize>,
+    /// The rows drawn this frame: where, and what is cut off.
+    seen: Vec<(usize, Rect, Rect)>,
+    /// How high the list is, with its bar.
+    height: f32,
+}
+
+const LIST: f32 = 200.0;
+
+fn wide_scene(ui: &mut Ui, w: &mut W) {
+    bisque_ui::set_locale(ui.ctx(), Locale::new("en").direction(if w.rtl { Direction::Rtl } else { Direction::Ltr }));
+    let W { kind, items, wide, chosen, seen, height, .. } = w;
+    seen.clear();
+    let mut row = |ui: &mut Ui, i: &Item<usize>, _: &ListOptionState| {
+        let width = wide.iter().find(|(k, _)| *k == i.key).map_or(60.0, |(_, w)| *w);
+        let r = ui.allocate_exact_size(vec2(width, 14.0), Sense::hover()).0;
+        // (Those kept for a screen reader are out of view.)
+        if ui.is_visible() {
+            seen.push((i.key, r, ui.clip_rect()));
+        }
+    };
+    let high = 6.0 * ROW;
+    match *kind {
+        "select" => drop(Select::single("List", items, chosen).rows(ROW, high).width(LIST).show(ui, |ui, _| space(ui, TRIGGER), &mut row)),
+        "listbox" => {
+            ui.set_max_width(LIST);
+            ListBox::single("List", items, chosen).show_rows(ui, ROW, high, &mut row);
+            *height = ui.min_rect().height();
+        }
+        "toolbar" => drop(Toolbar::new("Bar").show(ui, |ui| {
+            ui.set_max_width(LIST);
+            ListBox::single("List", items, chosen).show_rows(ui, ROW, high, &mut row);
+            Button::new("After").show(ui, |ui, _| space(ui, TRIGGER));
+        })),
+        other => panic!("{other}"),
+    }
+}
+
+fn wide_list(kind: &'static str, rtl: bool, rows: usize, wide: &[(usize, f32)]) -> User<'static, W> {
+    let items = Collection::new((0..rows).map(|i| Item::new(i, row_name(i))).collect());
+    let w = W { kind, rtl, items, wide: wide.to_vec(), chosen: None, seen: vec![], height: 0.0 };
+    let h = Harness::builder().with_size(vec2(400.0, 300.0)).with_step_dt(1.0 / 20.0).build_ui_state(wide_scene, w);
+    bisque_ui::install(&h.ctx);
+    let mut u = User::new_unchecked(h);
+    u.tab_to("List");
+    if kind == "select" {
+        u.key(Key::Enter);
+    }
+    u.settle();
+    u
+}
+
+fn list_rect(u: &User<'static, W>) -> Rect {
+    u.query_all_by_role(Role::ListBox).next().unwrap().rect()
+}
+
+fn drawn(u: &User<'static, W>, row: usize) -> Rect {
+    u.state().seen.iter().find(|(k, ..)| *k == row).unwrap_or_else(|| panic!("row {row} in {:?}", u.state().seen)).1
+}
+
+/// No frame is laid out again, and none is asked for.
+fn rests<T>(u: &mut User<'static, T>) -> bool {
+    u.frames(20);
+    let out = u.output();
+    !out.viewport_output[&egui::ViewportId::ROOT].repaint_delay.is_zero() && out.platform_output.num_completed_passes == 1
+}
+
+/// WCAG 1.4.10: an option wider than its list scrolls sideways, by the wheel, and with Left and Right,
+/// which such a list has no other use for.
+#[test]
+fn an_option_wider_than_its_list_can_be_reached() {
+    for kind in ["select", "listbox"] {
+        for rtl in [false, true] {
+            for (rows, at) in [(4, 1), (10_000, 5000)] {
+                let case = format!("{kind}, rtl {rtl}, {rows} rows");
+                let mut u = wide_list(kind, rtl, rows, &[(at, 500.0)]);
+                // Rows out of view are not measured: it has to come into view first.
+                if u.state().seen.iter().all(|(k, ..)| *k != at) {
+                    let list = list_rect(&u);
+                    let down = (at as f32 - 2.0) * ROW - (u.state().seen[0].0 as f32) * ROW;
+                    u.wheel_at(list.center(), vec2(0.0, -down));
+                    u.settle();
+                }
+                let list = list_rect(&u);
+                assert!((list.width() - LIST).abs() < 0.6, "{case}: {list:?}");
+                assert!(u.state().seen.len() < 12, "{case}: {} rows laid out", u.state().seen.len());
+                let r = drawn(&u, at);
+                assert_eq!(r.width(), 500.0, "{case}");
+                let start = |r: Rect| if rtl { r.right() - list.right() } else { r.left() - list.left() };
+                let end = |r: Rect| if rtl { r.left() - list.left() } else { r.right() - list.right() };
+                let other = drawn(&u, at + 1);
+                assert!(start(r).abs() < 0.6 && start(other).abs() < 0.6, "{case}: they start at {r:?}, {other:?} in {list:?}");
+                assert!(rests(&mut u), "{case}");
+
+                let to_end = if rtl { 600.0 } else { -600.0 };
+                u.wheel_at(list.center(), vec2(to_end, 0.0));
+                u.frames(20);
+                assert!(end(drawn(&u, at)).abs() < 0.6, "{case}: by the wheel, {:?} in {list:?}", drawn(&u, at));
+                let clip = u.state().seen.iter().find(|(k, ..)| *k == at).unwrap().2;
+                assert!(clip.x_range().contains(list.left() + 1.0) && clip.x_range().contains(list.right() - 1.0), "{case}: cut off at {clip:?}");
+                // The part that came into view is the option too.
+                let p = pos2(list.center().x, drawn(&u, at).center().y);
+                let row = u.get_by_label(&row_name(at)).rect();
+                assert!(row.contains(p) && row.width() > 499.0, "{case}: {row:?}");
+                u.wheel_at(list.center(), vec2(-to_end, 0.0));
+                u.frames(20);
+                assert!(start(drawn(&u, at)).abs() < 0.6, "{case}: back by the wheel");
+
+                let (there, back) = if rtl { (Key::ArrowLeft, Key::ArrowRight) } else { (Key::ArrowRight, Key::ArrowLeft) };
+                for _ in 0..10 {
+                    u.key(there);
+                    u.frames(8);
+                }
+                assert!(end(drawn(&u, at)).abs() < 0.6, "{case}: by key, {:?} in {list:?}", drawn(&u, at));
+                u.click_at(p);
+                u.settle();
+                assert_eq!(u.state().chosen, Some(at), "{case}: a press on its other end");
+                if kind == "select" {
+                    // It opens at the start again.
+                    u.key(Key::Enter);
+                    u.settle();
+                    assert!(start(drawn(&u, at)).abs() < 0.6, "{case}: opened again, {:?}", drawn(&u, at));
+                } else {
+                    for _ in 0..10 {
+                        u.key(back);
+                        u.frames(8);
+                    }
+                    assert!(start(drawn(&u, at)).abs() < 0.6, "{case}: back by key");
+                }
+                assert!(rests(&mut u), "{case}");
+
+                // It fits again: as if it had always.
+                u.state_mut().wide.clear();
+                u.settle();
+                let was = drawn(&u, at);
+                u.wheel_at(list.center(), vec2(to_end, 0.0));
+                u.frames(20);
+                assert_eq!(drawn(&u, at), was, "{case}: nothing to scroll");
+                assert!((u.get_by_label(&row_name(at)).rect().width() - LIST).abs() < 0.6, "{case}");
+                assert!(rests(&mut u), "{case}");
+            }
+        }
+    }
+}
+
+/// It is where it stays from the first frame on, all of it, also right-to-left. (The list keeps its size,
+/// so nothing else lays that frame out again.)
+#[test]
+fn a_wide_option_is_in_place_on_the_first_frame() {
+    for rtl in [false, true] {
+        let mut u = wide_list("listbox", rtl, 20, &[]);
+        let height = u.state().height;
+        u.state_mut().wide = vec![(1, 500.0)];
+        let mut seen = vec![];
+        for _ in 0..6 {
+            u.frames(1);
+            assert_eq!(u.state().height, height, "rtl {rtl}");
+            seen.push((drawn(&u, 1), drawn(&u, 2), u.get_by_label(&row_name(1)).rect()));
+        }
+        assert!(seen[0].2.width() > 499.0, "rtl {rtl}: {seen:?}");
+        assert!(seen.iter().all(|s| *s == seen[5]), "rtl {rtl}: {seen:?}");
+    }
+}
+
+/// A bar that takes room hides no row, and doesn't come and go with the row it is there for.
+#[test]
+fn a_solid_bar_under_a_wide_option_hides_no_row() {
+    for kind in ["select", "listbox"] {
+        for at in 0..12 {
+            let mut u = wide_list(kind, false, 12, &[]);
+            u.ctx.all_styles_mut(|s| s.spacing.scroll = egui::style::ScrollStyle::solid());
+            u.state_mut().wide = vec![(at, 500.0)];
+            u.settle();
+            assert!(rests(&mut u), "{kind}, {at}");
+            assert!(u.state().height < 6.0 * ROW + 0.6, "{kind}, wide {at}: {} high", u.state().height);
+            for i in 0..12 {
+                let clip = u.state().seen.iter().find(|(k, ..)| *k == i).unwrap().2;
+                assert!((clip.height() - ROW).abs() < 0.6, "{kind}, wide {at}: all that shows of row {i} is {clip:?}");
+                assert!(rests(&mut u), "{kind}, wide {at}, row {i}");
+                u.key(Key::ArrowDown);
+                u.settle();
+            }
+        }
+    }
+}
+
+#[test]
+fn left_and_right_stay_the_toolbars_beside_a_wide_option() {
+    let mut u = wide_list("toolbar", false, 4, &[(1, 500.0)]);
+    let was = drawn(&u, 1);
+    u.key(Key::ArrowRight);
+    u.settle();
+    assert_eq!((u.focused().as_deref(), drawn(&u, 1)), (Some("After"), was));
+}
+
+/// Its items are seen from where their text starts, also when it was scrolled before it closed. Going
+/// through them leaves it there: Left and Right are for submenus, and the wheel shows the rest.
+#[test]
+fn a_menu_wider_than_the_window_opens_where_its_items_start() {
+    for kind in ["menu", "menubar", "vertical menubar", "submenu", "context", "menu with search"] {
+        for rtl in [false, true] {
+            let mut u = user(kind, SMALL, rtl);
+            for again in [false, true] {
+                let case = format!("{kind}, rtl {rtl}, again {again}");
+                let (r, _) = open(&mut u, |s| (s.at, s.size) = (Align2::CENTER_TOP, vec2(500.0, 3.0 * ROW)));
+                let r = r.expect(kind);
+                let start = |row: Rect| if rtl { row.right() - r.right() } else { row.left() - r.left() };
+                assert!(start(u.rect("Row 0")).abs() < 0.6, "{case}: {:?} in {r:?}", u.rect("Row 0"));
+                for _ in 0..3 {
+                    u.key(Key::ArrowDown);
+                    u.settle();
+                    assert!(start(u.rect("Row 1")).abs() < 0.6, "{case}: {:?} in {r:?}", u.rect("Row 1"));
+                }
+                assert!(rests(&mut u), "{case}");
+                u.wheel_at(r.center(), vec2(if rtl { 600.0 } else { -600.0 }, 0.0));
+                u.frames(20);
+                assert!(start(u.rect("Row 0")).abs() > 100.0, "{case}: the wheel scrolls it");
+            }
+        }
     }
 }

@@ -2668,7 +2668,7 @@ file: crates/bisque-ui/src/listbox.rs
 ### listbox: no scrolling to the current row
 file: crates/bisque-ui/src/listbox.rs
 --- old
-if let Some(at) = active_at.filter(|_| reveal) {
+if let Some(at) = active_at.filter(|_| in_list) {
 // The first option
 --- new
 if let Some(at) = active_at.filter(|_| false) {
@@ -5380,9 +5380,13 @@ file: crates/bisque-ui/src/combobox.rs
 ### bench: a tall option grows over the next one
 file: crates/bisque-ui/src/listbox.rs
 --- old
-Some(rect) => crate::in_place(ui, rect, |ui| content(ui, item, &state)),
+                width = crate::in_place_to(ui, rect, across, |ui| {
+                    content(ui, item, &state);
+                    ui.min_rect().width()
+                });
 --- new
-Some(_) => content(ui, item, &state),
+                content(ui, item, &state);
+                (_, width) = ((rect, across), 0.0);
 
 ### bench: a tall node grows over the next one
 file: crates/bisque-ui/src/tree.rs
@@ -5394,8 +5398,9 @@ Some(_) => content(ui, item, &mut look),
 ### bench: text in a row isn't cut off
 file: crates/bisque-ui/src/lib.rs
 --- old
-inner.set_clip_rect(ui.clip_rect().intersect(rect));
+inner.set_clip_rect(ui.clip_rect().intersect(egui::Rect::from_x_y_ranges(across, rect.y_range())));
 --- new
+let _ = across;
 
 
 ### bench: wide content shows beside its scroll area
@@ -7557,9 +7562,9 @@ let focus = on_trigger;
 ### hover card: a key after a click opens it
 file: crates/bisque-ui/src/hover_card.rs
 --- old
-m.quiet = on_trigger && (m.quiet ||
+m.quiet = on_trigger && !finger && (m.quiet ||
 --- new
-m.quiet = on_trigger && (false ||
+m.quiet = on_trigger && !finger && (false ||
 
 ### hover card: focus back from it opens it again
 file: crates/bisque-ui/src/hover_card.rs
@@ -7616,9 +7621,9 @@ m.by_focus || inside || child
 ### hover card: any held button keeps it
 file: crates/bisque-ui/src/hover_card.rs
 --- old
-m.rect.is_some_and(|r| r.contains(p))
+i.pointer.press_origin().is_some_and(|p| m.rect.is_some_and(|r| r.contains(p)))
 --- new
-m.rect.is_some()
+i.pointer.press_origin().is_some_and(|_| m.rect.is_some())
 
 ### hover card: Escape is forgotten while the pointer rests
 file: crates/bisque-ui/src/hover_card.rs
@@ -7731,6 +7736,52 @@ file: crates/bisque-ui/src/overlay.rs
 crate::press::hold_focus(&ui.response());
 --- new
 
+### hover card: a press on text in it closes it
+file: crates/bisque-ui/src/hover_card.rs
+--- old
+|| m.pressed.is_some();
+--- new
+;
+
+### hover card: after a press on text in it the pointer can't leave it
+file: crates/bisque-ui/src/hover_card.rs
+--- old
+if now >= at {
+                    (m.pressed
+--- new
+if false {
+                    (m.pressed
+
+### hover card: a finger that is lifted closes it
+file: crates/bisque-ui/src/hover_card.rs
+--- old
+m.pressed == Some(true) && at.is_none()
+--- new
+false
+
+### hover card: it closes as the finger comes down
+file: crates/bisque-ui/src/hover_card.rs
+--- old
+let finger = m.by_focus &&
+--- new
+let finger = false &&
+
+### hover card: one disabled after a press comes back
+file: crates/bisque-ui/src/hover_card.rs
+--- old
+if !m.open {
+            (m.pressed
+--- new
+if false {
+            (m.pressed
+
+### hover card: Escape after a press opens it again
+file: crates/bisque-ui/src/hover_card.rs
+--- old
+(m.open, m.by_focus, m.focus_at) = (false, false, None);
+            (m.pressed, m.leaves_at) = (None, None);
+--- new
+(m.open, m.by_focus, m.focus_at) = (false, false, None);
 
 ## group: dialog-cases
 ## tests: -p bisque-ui --test dialog_cases --test popover_cases --test dialog
@@ -9433,3 +9484,100 @@ file: crates/bisque-ui/src/combobox.rs
 let popup_rect = popup_rect.translate(popup_rect.min.round_to_pixels(ctx.pixels_per_point()) - popup_rect.min);
 --- new
 
+### listbox: a row wider than the list is cut off
+file: crates/bisque-ui/src/listbox.rs
+--- old
+ScrollArea::new([wide.is_some(), true])
+--- new
+ScrollArea::new([false, true])
+
+### listbox: right-to-left the rows start at the left of a wide one
+file: crates/bisque-ui/src/listbox.rs
+--- old
+origin.x += wide - width;
+--- new
+let _ = wide;
+
+### listbox: right-to-left it jumps when a wide row comes
+file: crates/bisque-ui/src/listbox.rs
+--- old
+(mem.side, mem.to_side) = (mem.side + by(widest) - by(mem.wide), true);
+--- new
+let _ = by(widest);
+
+### listbox: the bar for a wide row makes the list higher
+file: crates/bisque-ui/src/listbox.rs
+--- old
+let bar = if wide.is_some() {
+--- new
+let bar = if false {
+
+### listbox: the bar for a wide row covers the current one
+file: crates/bisque-ui/src/listbox.rs
+--- old
+let in_list = std::mem::take(&mut mem.keep) || reveal;
+--- new
+let in_list = !std::mem::take(&mut mem.keep) && reveal;
+
+### listbox: a wide row is complete a frame late
+file: crates/bisque-ui/src/listbox.rs
+--- old
+env.ctx.request_discard("a row is wider than its list");
+--- new
+env.ctx.request_repaint();
+
+### listbox: the bar comes and goes with the wide row
+file: crates/bisque-ui/src/listbox.rs
+--- old
+mem.wide.filter(|w| w.row < rows.count
+--- new
+mem.wide.filter(|w| false && w.row < rows.count
+
+### listbox: no key scrolls a wide row
+file: crates/bisque-ui/src/listbox.rs
+--- old
+sideways: focused && field.is_none()
+--- new
+sideways: false && field.is_none()
+
+### listbox: a wide row takes Left and Right from its toolbar
+file: crates/bisque-ui/src/listbox.rs
+--- old
+field.is_none() && slot.is_none() && orientation
+--- new
+field.is_none() && orientation
+
+### listbox: the end of a wide row can't be pressed
+file: crates/bisque-ui/src/listbox.rs
+--- old
+ui.expand_to_include_rect(Rect::from_x_y_ranges(across, rect.y_range()));
+--- new
+let _ = across;
+
+### listbox: the end of a wide row isn't drawn
+file: crates/bisque-ui/src/lib.rs
+--- old
+egui::Rect::from_x_y_ranges(across, rect.y_range())
+--- new
+egui::Rect::from_x_y_ranges(if true { rect.x_range() } else { across }, rect.y_range())
+
+### select: it opens scrolled sideways, as it closed
+file: crates/bisque-ui/src/listbox.rs
+--- old
+if env.opening { start } else { mem.side }
+--- new
+if false { start } else { mem.side }
+
+### menu: it opens scrolled sideways, as it closed
+file: crates/bisque-ui/src/menu.rs
+--- old
+m.sideways &= out.inner.is_some();
+--- new
+
+
+### menu: right-to-left a wide one starts at the left
+file: crates/bisque-ui/src/menu.rs
+--- old
+if rtl { wide - room } else { 0.0 }
+--- new
+if false { wide - room } else { 0.0 }
