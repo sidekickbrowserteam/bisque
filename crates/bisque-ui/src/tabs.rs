@@ -141,6 +141,12 @@ impl<'a, K: Clone + PartialEq + std::hash::Hash + std::fmt::Debug> Tabs<'a, K> {
                     list.selected = list.tabs.iter().find(|(_, tid, _)| *tid == target).map(|(k, _, _)| k.clone());
                 }
             }
+            crate::rove::leave_heirs(&ctx, &before, &entries);
+            // The selected one is gone, and a popup opened from it has the focus: as if it had it itself.
+            let gone = before.iter().position(|e| Some(e.focus) == selected_tab && !entries.iter().any(|n| n.focus == e.focus));
+            if let Some(t) = gone.filter(|&g| crate::host::has_popup(&ctx, before[g].focus)).and_then(|g| crate::rove::neighbour(&before, g, &entries)) {
+                list.selected = list.tabs.iter().find(|(_, tid, _)| *tid == entries[t].focus).map(|(k, _, _)| k.clone());
+            }
 
             let rover = Roving { orientation, wrap: if wrap { Wrap::Wrap } else { Wrap::Stop }, direction: crate::locale(&ctx).dir() };
             if let Some(t) = crate::rove::navigate(&ctx, &entries, rover) {

@@ -2360,12 +2360,12 @@ file: crates/bisque-ui/src/menu.rs
             open = false;
         }
         if open {
-            self.mem.open = Some(index);
+            (self.mem.open, self.mem.title) = (Some(index), Some(id));
 --- new
         } else {
         }
         if open {
-            self.mem.open = Some(index);
+            (self.mem.open, self.mem.title) = (Some(index), Some(id));
 
 ### menubar: Left inside a top menu goes nowhere
 file: crates/bisque-ui/src/menu.rs
@@ -5221,7 +5221,7 @@ let mut size = tag(ui, &env,
 ### tags: they are lower while an overlay is measured
 file: crates/bisque-ui/src/tag_group.rs
 --- old
-size.y = size.y.max(ui.spacing().interact_size.y);
+size.y = size.y.max(least);
 --- new
 size.y = size.y.max(0.0);
 
@@ -8842,6 +8842,34 @@ Key::Escape if escape =>
 --- new
 Key::Escape =>
 
+### tags: one with a new name keeps its height for a frame
+file: crates/bisque-ui/src/tag_group.rs
+--- old
+(all || known.is_some_and(|k| k.label != label))
+--- new
+all
+
+### tags: with smaller text they keep their height for a frame
+file: crates/bisque-ui/src/tag_group.rs
+--- old
+(std::mem::take(&mut mem.anew) || restyled)
+--- new
+std::mem::take(&mut mem.anew)
+
+### tags: one with less in it keeps its height
+file: crates/bisque-ui/src/tag_group.rs
+--- old
+mem.anew |= first_pass && high
+--- new
+mem.anew |= false && high
+
+### tags: they are measured anew for ever
+file: crates/bisque-ui/src/tag_group.rs
+--- old
+(std::mem::take(&mut mem.anew) || restyled);
+--- new
+!std::mem::take(&mut mem.anew);
+
 ## group: autocomplete-cases
 ## about: Autocomplete: the reference tests (0068)
 ## tests: -p bisque-ui --test autocomplete_cases
@@ -9040,6 +9068,103 @@ file: crates/bisque-ui/src/overlay.rs
 (response.response.rect.size() - was).abs().max_elem() > 0.01
 --- new
 (response.response.rect.size() - size).abs().max_elem() > 0.01
+
+### tabs: the popup of a tab that goes loses the focus
+file: crates/bisque-ui/src/tabs.rs
+--- old
+crate::rove::leave_heirs(&ctx, &before, &entries);
+--- new
+
+
+### tabs: the popup of the selected tab that goes takes the selection with it
+file: crates/bisque-ui/src/tabs.rs
+--- old
+gone.filter(|&g| crate::host::has_popup(&ctx, before[g].focus))
+--- new
+gone.filter(|_| false)
+
+### tabs: any selected tab that goes selects its neighbour
+file: crates/bisque-ui/src/tabs.rs
+--- old
+gone.filter(|&g| crate::host::has_popup(&ctx, before[g].focus))
+--- new
+gone
+
+### host: only a popup opened from the tab itself counts
+file: crates/bisque-ui/src/host.rs
+--- old
+            (to, layer) = next;
+        }
+        false
+--- new
+            let _ = next;
+            return false;
+        }
+        false
+
+### group: the popup of a toggle that goes loses the focus
+file: crates/bisque-ui/src/toggle_group.rs
+--- old
+crate::rove::leave_heirs(&ctx, &before, &entries);
+--- new
+
+
+### radio: one that goes loses the focus
+file: crates/bisque-ui/src/radio.rs
+--- old
+crate::rove::follow(&ctx, group_id, entries);
+--- new
+let _: Vec<crate::rove::Entry> = entries;
+
+### disclosure: a header that goes loses the focus
+file: crates/bisque-ui/src/disclosure.rs
+--- old
+crate::rove::follow(ui.ctx(), id, items.headers);
+--- new
+
+
+### rove: the popup of a radio or header that goes loses the focus
+file: crates/bisque-ui/src/rove.rs
+--- old
+    leave_heirs(ctx, &before, &now);
+    if let Some(t)
+--- new
+    if let Some(t)
+
+### rove: a radio that goes from a toolbar leaves the focus to the next control
+file: crates/bisque-ui/src/rove.rs
+--- old
+if now.iter().any(|n| !n.disabled && n.ids.iter().any(|id| entry.ids.contains(id))) {
+--- new
+if false {
+
+### menubar: a title that goes loses the focus
+file: crates/bisque-ui/src/menu.rs
+--- old
+let mut heir = crate::rove::heir(&ctx, &before, &entries);
+--- new
+let mut heir: Option<usize> = None;
+
+### menubar: the open menu is the one at its place
+file: crates/bisque-ui/src/menu.rs
+--- old
+mem.open.is_some() && mem.title == Some(id);
+--- new
+mem.open == Some(index);
+
+### menubar: a menu opened with Left or Right gives the focus back to where it began
+file: crates/bisque-ui/src/menu.rs
+--- old
+heir = heir.or(gone.and_then(|g| crate::rove::neighbour(&before, g, &entries)));
+--- new
+let _ = gone;
+
+### tags: the menu of a tag that goes loses the focus
+file: crates/bisque-ui/src/tag_group.rs
+--- old
+crate::host::inherit_focus(&ctx, mem.buttons.iter().copied().filter(|b| !pass.buttons.contains(b)), id);
+--- new
+
 
 ## group: targets
 ## about: Every target in the gallery is large enough to press (0085)

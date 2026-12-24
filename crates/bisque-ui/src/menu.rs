@@ -898,8 +898,9 @@ pub struct MenubarMenuOutput<R> {
 
 #[derive(Clone, Debug, Default)]
 struct BarMem {
-    /// The open menu's index.
+    /// The open menu's index, and its title: others may come or go before it.
     open: Option<usize>,
+    title: Option<Id>,
     /// The mouse press that opened a menu is still down.
     armed: bool,
     /// The item that is the bar's Tab stop.
@@ -972,6 +973,7 @@ impl Menubar {
                 n.set_orientation(if vertical { accesskit::Orientation::Vertical } else { accesskit::Orientation::Horizontal });
             });
             let last = mem.last;
+            let before = crate::rove::previous(&ctx, id);
             crate::rove::push(&ctx, id, orientation, |prev| last.filter(|&i| i < prev.len()));
             let mut parts = MenubarParts { ctx: ctx.clone(), bar_layer: ui.layer_id(), mem, index: 0, step: None, vertical, disabled };
             let r = if vertical { ui.vertical(|ui| content(ui, &mut parts)).inner } else { ui.horizontal(|ui| content(ui, &mut parts)).inner };
@@ -979,6 +981,22 @@ impl Menubar {
             let mut mem = parts.mem;
             let count = entries.len();
             let flags: Vec<bool> = entries.iter().map(|e| e.disabled).collect();
+
+            // The one with the focus, or whose menu has it, is gone: the next one takes the focus. (The menu
+            // would give it back to where it was when it opened: another title, after Left or Right.)
+            crate::rove::leave_heirs(&ctx, &before, &entries);
+            let mut heir = crate::rove::heir(&ctx, &before, &entries);
+            if mem.open.is_some() && !entries.iter().any(|e| Some(e.focus) == mem.title) {
+                mem.open = None;
+                let off_bar = ctx.memory(|m| m.focused()).and_then(|f| crate::host::layer_of(&ctx, f)).is_some_and(|l| l != parts.bar_layer);
+                let gone = before.iter().position(|e| Some(e.focus) == mem.title).filter(|_| off_bar);
+                heir = heir.or(gone.and_then(|g| crate::rove::neighbour(&before, g, &entries)));
+            }
+            if let Some(t) = heir {
+                ctx.memory_mut(|m| m.request_focus(entries[t].focus));
+                mem.last = Some(t);
+                ctx.request_repaint();
+            }
 
             // Arrows on the bar: move; with a menu open, open the one moved to (APG).
             let rover = Roving { orientation, wrap: if wrap { Wrap::Wrap } else { Wrap::Stop }, direction: crate::locale(&ctx).dir() };
@@ -1059,7 +1077,7 @@ impl MenubarParts {
         let rtl = crate::locale(&ctx).is_rtl();
         let inline_end = if rtl { Key::ArrowLeft } else { Key::ArrowRight };
         if let Some((i, strategy)) = self.mem.switch.filter(|(i, _)| *i == index) {
-            self.mem.open = Some(i);
+            (self.mem.open, self.mem.title) = (Some(i), Some(id));
             self.mem.switch = None;
             m.pending = Some(strategy);
             m.typeahead.reset();
@@ -1067,7 +1085,8 @@ impl MenubarParts {
                 ctx.memory_mut(|mm| mm.request_focus(id));
             }
         }
-        let was_open = self.mem.open == Some(index);
+        let is_open = |mem: &BarMem| mem.open.is_some() && mem.title == Some(id);
+        let was_open = is_open(&self.mem);
 
         let state = |c: crate::ControlState, _| MenuButtonState {
             open: was_open,
@@ -1111,8 +1130,8 @@ impl MenubarParts {
             open = false;
         }
         if open {
-            self.mem.open = Some(index);
-        } else if self.mem.open == Some(index) {
+            (self.mem.open, self.mem.title) = (Some(index), Some(id));
+        } else if is_open(&self.mem) {
             self.mem.open = None;
         }
         if open != was_open {
@@ -1158,7 +1177,7 @@ impl MenubarParts {
         }
         if !open {
             m.pending = None;
-            if self.mem.open == Some(index) {
+            if is_open(&self.mem) {
                 self.mem.open = None;
             }
         }

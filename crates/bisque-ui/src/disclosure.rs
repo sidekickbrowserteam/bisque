@@ -252,6 +252,7 @@ pub struct AccordionItems<'a, K> {
     collapsible: bool,
     disabled: bool,
     level: usize,
+    headers: Vec<crate::rove::Entry>,
     /// Changed this frame: the item and whether it opened.
     pub changed: Option<(K, bool, PointerType)>,
 }
@@ -296,9 +297,12 @@ impl<'a, K: Clone + PartialEq + std::hash::Hash + std::fmt::Debug> Accordion<'a,
             collapsible: self.collapsible,
             disabled: self.disabled,
             level: self.level,
+            headers: Vec::new(),
             changed: None,
         };
         let r = add(&mut items, ui);
+        // A header that goes leaves the focus to the next one, or the one before.
+        crate::rove::follow(ui.ctx(), id, items.headers);
         (r, items.changed)
     }
 }
@@ -311,6 +315,7 @@ impl<K: Clone + PartialEq + std::hash::Hash + std::fmt::Debug> AccordionItems<'_
         let mut open = self.open.contains(&key);
         let can_close = self.multiple || self.collapsible;
         let t = trigger(ui, self.id, id, &label, &mut open, self.disabled || disabled, can_close, Some(self.level), accesskit::Role::Region, content);
+        self.headers.push(crate::rove::Entry { focus: id, ids: vec![id], disabled: !t.response.enabled() });
         if let Some(how) = t.toggled {
             if open {
                 if !self.multiple {

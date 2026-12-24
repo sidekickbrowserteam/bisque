@@ -1147,3 +1147,20 @@ tooltip: seen for a frame where it was measured	-p bisque-ui --test placement
 combobox: a list opens where it was scrolled to when it closed	-p bisque-ui --test placement
 combobox: a list lower than 64 points cuts its end off	-p bisque-ui --test placement
 hover card: it is always below	-p bisque-ui --test placement
+tabs: the popup of a tab that goes loses the focus	-p bisque-ui --test anchor_cases
+tabs: the popup of the selected tab that goes takes the selection with it	-p bisque-ui --test anchor_cases
+tabs: any selected tab that goes selects its neighbour	-p bisque-ui --test anchor_cases
+host: only a popup opened from the tab itself counts	-p bisque-ui --test anchor_cases
+group: the popup of a toggle that goes loses the focus	-p bisque-ui --test anchor_cases
+radio: one that goes loses the focus	-p bisque-ui --test anchor_cases
+disclosure: a header that goes loses the focus	-p bisque-ui --test anchor_cases
+rove: the popup of a radio or header that goes loses the focus	-p bisque-ui --test anchor_cases
+rove: a radio that goes from a toolbar leaves the focus to the next control	-p bisque-ui --test anchor_cases
+menubar: a title that goes loses the focus	-p bisque-ui --test anchor_cases
+menubar: the open menu is the one at its place	-p bisque-ui --test anchor_cases
+menubar: a menu opened with Left or Right gives the focus back to where it began	-p bisque-ui --test anchor_cases
+tags: the menu of a tag that goes loses the focus	-p bisque-ui --test anchor_cases
+tags: one with a new name keeps its height for a frame	-p bisque-ui --test tag_cases
+tags: with smaller text they keep their height for a frame	-p bisque-ui --test tag_cases
+tags: one with less in it keeps its height	-p bisque-ui --test tag_cases
+tags: they are measured anew for ever	-p bisque-ui --test tag_cases

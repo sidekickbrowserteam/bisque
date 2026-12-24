@@ -187,3 +187,90 @@ fn what_is_typed_elsewhere_counts_before_a_press_on_a_tag_and_nothing_takes_the_
     u.settle();
     assert_eq!((focus(&u).as_str(), at(&u).as_deref()), ("Animals", Some("Dog")));
 }
+
+/// Tags are placed by the height they had, to be centered in it: it has to follow the text down too.
+#[test]
+fn a_tag_is_as_high_as_one_that_was_always_so() {
+    #[derive(Clone, Default)]
+    struct P {
+        label: &'static str,
+        /// Text that isn't the tag's name.
+        extra: &'static str,
+        size: f32,
+        framed: bool,
+        dialog: bool,
+    }
+    fn draw(ui: &mut egui::Ui, (p, seen): &mut (P, Vec<egui::Rect>)) {
+        let tags = Collection::new(vec![Item::new(0, p.label), Item::new(1, "Dog")]);
+        let show = |ui: &mut egui::Ui| {
+            let out = TagGroup::new("Animals", &tags).show(ui, |ui, item, _| {
+                let say = |ui: &mut egui::Ui| {
+                    ui.label(egui::RichText::new(&item.label).size(ui.text_style_height(&egui::TextStyle::Body)));
+                    if item.key == 0 && !p.extra.is_empty() {
+                        ui.label(p.extra);
+                    }
+                };
+                if p.framed {
+                    egui::Frame::new().inner_margin(2).show(ui, say);
+                } else {
+                    say(ui);
+                }
+            });
+            out.response.rect
+        };
+        let (dialog, size) = (p.dialog, p.size);
+        let styled = |ui: &mut egui::Ui| {
+            ui.style_mut().text_styles.get_mut(&egui::TextStyle::Body).unwrap().size = size;
+            show(ui)
+        };
+        let rect = if dialog { Dialog::new("d", &mut true).label("D").show(ui.ctx(), |ui, _| styled(ui)).inner } else { Some(ui.scope(styled).inner) };
+        seen.extend(rect);
+    }
+    let start = |p: P| {
+        let mut h = Harness::builder().with_size(egui::vec2(500.0, 300.0)).build_ui_state(draw, (p, vec![]));
+        bisque_ui::install(&h.ctx);
+        h.run_steps(6);
+        h
+    };
+    let small = P { label: "Cat", size: 13.0, ..P::default() };
+    let high = [
+        ("the name", P { label: "Cat\nand\nkittens", ..small.clone() }, 0),
+        ("larger text", P { size: 40.0, ..small.clone() }, 0),
+        // (Seen by the width, which is known when the frame is drawn: one frame later.)
+        ("other text", P { extra: "two\nlines\nmore", ..small.clone() }, 1),
+    ];
+    let mut problems = vec![];
+    for (framed, dialog) in [(false, false), (true, false), (false, true), (true, true)] {
+        for (case, from, late) in &high {
+            let case = format!("{case}, framed {framed}, in a dialog {dialog}");
+            let set = |p: &P| P { framed, dialog, ..p.clone() };
+            let (want, tall) = (start(set(&small)).state().1.last().copied().unwrap(), start(set(from)).state().1.last().copied().unwrap());
+            assert!(tall.height() > want.height() + 10.0, "{case}: {tall:?}, {want:?}");
+            let mut h = start(set(from));
+            // Down, up and down again.
+            for (to, want) in [(&small, want), (from, tall), (&small, want)] {
+                h.state_mut().0 = set(to);
+                let mut settled = None;
+                for frame in 0..6 {
+                    h.step();
+                    let is = h.state().1.last().copied().unwrap();
+                    if (is.size() - want.size()).abs().max_elem() < 0.6 {
+                        settled = settled.or(Some(frame));
+                    } else {
+                        settled = None;
+                    }
+                }
+                // (A dialog that gets wider is measured on the next frame.)
+                if settled.is_none_or(|f| f > (*late).max(usize::from(dialog))) {
+                    problems.push(format!("{case}: {:?}, not {:?} (right from frame {settled:?})", h.state().1.last().unwrap().size(), want.size()));
+                }
+                let out = h.output();
+                let asks = out.viewport_output[&egui::ViewportId::ROOT].repaint_delay.is_zero();
+                if asks || out.platform_output.num_completed_passes > 1 {
+                    problems.push(format!("{case}: goes on for ever"));
+                }
+            }
+        }
+    }
+    assert!(problems.is_empty(), "{}", problems.join("\n"));
+}

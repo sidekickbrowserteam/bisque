@@ -147,6 +147,7 @@ impl<'a, K: Clone + PartialEq + std::hash::Hash + std::fmt::Debug> ToggleGroup<'
             if own {
                 let entries = crate::rove::pop(&ctx);
                 let rover = Roving { orientation, wrap: if wrap { Wrap::Wrap } else { Wrap::Stop }, direction: crate::locale(&ctx).dir() };
+                crate::rove::leave_heirs(&ctx, &before, &entries);
                 let to = crate::rove::heir(&ctx, &before, &entries).or_else(|| crate::rove::navigate(&ctx, &entries, rover));
                 if let Some(t) = to {
                     ctx.memory_mut(|m| m.request_focus(entries[t].focus));

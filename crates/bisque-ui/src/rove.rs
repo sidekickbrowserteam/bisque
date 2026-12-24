@@ -197,7 +197,7 @@ pub(crate) fn heir(ctx: &Context, before: &[Entry], now: &[Entry]) -> Option<usi
 }
 
 /// Which of `now` stands in for the item `gone` of `before`.
-fn neighbour(before: &[Entry], gone: usize, now: &[Entry]) -> Option<usize> {
+pub(crate) fn neighbour(before: &[Entry], gone: usize, now: &[Entry]) -> Option<usize> {
     let near = before[gone + 1..].iter().chain(before[..gone].iter().rev());
     near.filter_map(|e| now.iter().position(|n| n.focus == e.focus && !n.disabled)).next()
 }
@@ -209,11 +209,30 @@ pub(crate) fn leave_heirs(ctx: &Context, before: &[Entry], now: &[Entry]) {
         return;
     }
     for (at, entry) in before.iter().enumerate() {
+        // Only a part of it went: what it is made of sees to that (a radio group in a toolbar).
+        if now.iter().any(|n| !n.disabled && n.ids.iter().any(|id| entry.ids.contains(id))) {
+            continue;
+        }
         let gone = entry.ids.iter().copied().filter(|id| !now.iter().any(|n| n.ids.contains(id)));
         if let Some(heir) = neighbour(before, at, now) {
             crate::host::inherit_focus(ctx, gone, now[heir].focus);
         }
     }
+}
+
+/// The items of a list that is no scope, such as the headers of an accordion, are `now`: what [`heir`] and
+/// [`leave_heirs`] do.
+pub(crate) fn follow(ctx: &Context, list: Id, now: Vec<Entry>) {
+    let before = previous(ctx, list);
+    if before == now {
+        return;
+    }
+    leave_heirs(ctx, &before, &now);
+    if let Some(t) = heir(ctx, &before, &now) {
+        ctx.memory_mut(|m| m.request_focus(now[t].focus));
+        ctx.request_repaint();
+    }
+    ctx.data_mut(|d| d.insert_temp(list.with("bisque::rove-entries"), now));
 }
 
 /// Navigation keys pressed this frame, without Ctrl, Alt or Cmd (those are shortcuts). Shift
