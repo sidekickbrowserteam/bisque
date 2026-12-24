@@ -614,3 +614,36 @@ fn f6_to_a_group_that_empties_in_the_same_frame_gives_the_focus_back() {
     u.settle();
     assert_eq!(u.focused().as_deref(), Some("Work"));
 }
+
+/// React Aria `useLandmark`: Shift+F6 goes to the one before.
+#[test]
+fn react_aria_shift_f6_goes_through_the_groups_backwards() {
+    for dialog in [false, true] {
+        let mut u = groups(3, dialog);
+        let from = if dialog { "Yes" } else { "Work" };
+        u.at(from, egui::accesskit::Action::Focus);
+        u.settle();
+        for to in ["Third", "Second", "First", from, "Third"] {
+            u.chord(egui::Modifiers::SHIFT, Key::F6);
+            u.settle();
+            assert_eq!(u.focused().as_deref(), Some(to), "dialog: {dialog}");
+        }
+        // The two undo each other.
+        u.chord(egui::Modifiers::SHIFT, Key::F6);
+        u.settle();
+        u.key(Key::F6);
+        u.settle();
+        assert_eq!(u.focused().as_deref(), Some("Third"), "dialog: {dialog}");
+        u.key(Key::F6);
+        u.settle();
+        assert_eq!(u.focused().as_deref(), Some(from), "dialog: {dialog}");
+    }
+    // One group: there and back, as F6 does.
+    let mut u = groups(1, false);
+    u.tab_to("Work");
+    for to in ["First", "Work"] {
+        u.chord(egui::Modifiers::SHIFT, Key::F6);
+        u.settle();
+        assert_eq!(u.focused().as_deref(), Some(to));
+    }
+}
