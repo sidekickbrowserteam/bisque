@@ -40,6 +40,10 @@ pub fn root() -> std::path::PathBuf {
     std::path::Path::new(env!("CARGO_MANIFEST_DIR")).parent().expect("xtask sits in the workspace").to_path_buf()
 }
 
+/// Tests with a time limit have names that start with this. They run alone, one by one, and never judge a planted bug:
+/// on a busy machine they fail with nothing wrong.
+pub const SPEED: &str = "speed_";
+
 /// Copies `check --full` runs the mutants in at once: each needs about 4 threads and 1.5 GB.
 const FULL_JOBS: usize = 3;
 
@@ -64,7 +68,8 @@ fn check(part: Part) -> ExitCode {
         step("clippy", &mut || cargo(&["clippy", "--offline", "--workspace", "--all-targets", "--profile", "fast", "--", "-D", "warnings"], &[]));
     }
     if tests {
-        step("tests", &mut || cargo(&["test", "--offline", "--workspace", "--profile", "fast"], &[]));
+        step("tests", &mut || cargo(&["test", "--offline", "--workspace", "--profile", "fast", "--", "--skip", SPEED], &[]));
+        step("speed", &mut || cargo(&["test", "--offline", "--workspace", "--profile", "fast", "--tests", "--", SPEED, "--test-threads=1"], &[]));
     }
     if lint {
         step("docs", &mut || cargo(&["doc", "--offline", "--workspace", "--no-deps", "--profile", "fast"], &[("RUSTDOCFLAGS", "-D warnings")]));

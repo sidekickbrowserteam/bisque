@@ -102,7 +102,7 @@ fn rtl_mirrors_ltr_exactly_along_rows_and_never_along_columns() {
 }
 
 #[test]
-fn locale_lookups_are_cheap() {
+fn speed_locale_lookups_are_cheap() {
     let tags = ["en-US", "ar-EG", "zh-Hant-TW", "pa-PK", "sr-Latn-RS", "he", "az-Arab-IR", "de-CH-u-nu-latn"];
     let n = 200_000;
     let start = Instant::now();

@@ -825,7 +825,7 @@ fn a_storm_of_input_keeps_the_tree_valid_and_the_selection_legal() {
 }
 
 #[test]
-fn a_ten_thousand_node_tree_stays_fast() {
+fn speed_a_ten_thousand_node_tree_stays_fast() {
     let open = Expanded::from_keys((0..100).map(|r| r * 100));
     let mut h =
         harness(S { data: numbered(100, 99), open, rows: Some(200.0), mode: SelectionMode::Multiple, many: Selection::from_keys(0..10_000), ..S::default() });

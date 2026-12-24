@@ -462,7 +462,7 @@ fn a_hundred_arrow_presses_in_one_frame_land_exactly() {
 }
 
 #[test]
-fn a_thousand_radios_stay_cheap() {
+fn speed_a_thousand_radios_stay_cheap() {
     let items: Vec<_> = (0..1000).map(|i| Item::new(Box::leak(format!("k{i}").into_boxed_str()) as &str, format!("Option {i}"))).collect();
     let mut u = user(S { items, ..S::default() });
     u.tab_to("Before");

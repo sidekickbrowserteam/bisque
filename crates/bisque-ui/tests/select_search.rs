@@ -533,7 +533,7 @@ fn the_field_and_the_list_both_fit_in_a_low_window() {
 // --- stress ---------------------------------------------------------------------------------
 
 #[test]
-fn ten_thousand_options_are_searched_within_a_frame() {
+fn speed_ten_thousand_options_are_searched_within_a_frame() {
     let mut u = opened(|s| s.items = numbered(10_000));
     let start = std::time::Instant::now();
     let mut frames = 0;
