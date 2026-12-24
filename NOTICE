@@ -16,3 +16,8 @@ notices apply to the parts ported from them, as listed in PORTED.md.
 
 WAI-ARIA Authoring Practices Guide (https://www.w3.org/WAI/ARIA/apg/)
 Copyright W3C. Used under the W3C Document License as a behavioral specification.
+
+The gallery (a demo app, not the library) bundles the fonts Inter (Copyright The Inter Project Authors,
+https://github.com/rsms/inter) and Geist Mono (Copyright The Geist Project Authors,
+https://github.com/vercel/geist-font), both under the SIL Open Font License 1.1; the licenses are next to
+the fonts in crates/bisque-gallery/assets.

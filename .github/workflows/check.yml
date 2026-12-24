@@ -2,6 +2,7 @@
 #   gh workflow run check.yml --ref phase-1 -f mutants=false            the gate
 #   gh workflow run check.yml --ref phase-1 -f refs="abc123 def456"     the gate on several commits, side by side
 #   gh workflow run check.yml --ref phase-1 -f gate=false -f shards=16  the planted bugs, if the gate has passed there
+# Standard machines cost nothing here: the repository is public. Larger ones would.
 name: check
 
 on:

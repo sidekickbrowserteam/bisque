@@ -6,7 +6,7 @@ They work like React Aria and Base UI, in Rust, for desktop, Android and web.
 *Bisque* is pottery that has been fired but not glazed: solid and complete, waiting for its look.
 The styled layer that goes on top will be called **Gesso**.
 
-**Status: Phase 0 spike done (see SPIKE.md); Phase 1 (foundations) in progress, see docs/changes/0003-phase-1-plan.md. Plan: PLAN.md; research: research/; keyboard spec: spec/keyboard.md; test matrix: spec/test-matrix.md.
+**Status:** early work, not published to crates.io; the API still changes. The unstyled components and their tests come first (Phases 1 and 2), then Gesso. Not yet tried with a real screen reader. Plan: PLAN.md; research: research/; keyboard: spec/keyboard.md; tests: spec/test-matrix.md; every change: docs/changes/.
 
 ## Working on it
 

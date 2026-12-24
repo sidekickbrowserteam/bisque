@@ -23,7 +23,7 @@
 ## Why
 - AccessKit differs from ARIA here, and documents it: `aria-setsize` is on each item, `size_of_set` on the container; `aria-posinset` is from 1, `position_in_set` from 0. The Windows and AT-SPI adapters add the 1 and look for the size on an ancestor.
 - Bisque's tests, lint and virtual screen reader read the raw properties with ARIA's meaning, so code and tests agreed with each other and were both wrong.
-- The full mutant run on `36eede2` was cut off with its session and then listed every remaining mutant as `NOT CAUGHT (0 s)`.
+- The full mutant run of that day was cut off with its session and then listed every remaining mutant as `NOT CAUGHT (0 s)`.
 
 ## How
 - `set_position` walks up from the item's parent to the first node with a set size, as `size_of_set_from_container` does in `accesskit_consumer`.
