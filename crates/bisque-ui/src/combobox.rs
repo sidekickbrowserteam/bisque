@@ -205,6 +205,8 @@ struct Memory {
     reveal: bool,
     /// The text the field had last frame. Another one was put there by us or by the app.
     shown: String,
+    /// When it was last shown.
+    frame: u64,
 }
 
 /// The options of a [`Combobox`]: a list of items, or a [`Collection`] with its sections.
@@ -578,6 +580,11 @@ where
             }
         }
         m.sync(&props, &mut fx);
+        // Not shown last frame: whatever it is in went away, and the list with it.
+        let frame = ctx.cumulative_frame_nr();
+        if std::mem::replace(&mut mem.frame, frame) + 1 < frame && m.is_open() {
+            m.send(&props, Event::Collapse, &mut fx);
+        }
         if leave == Some(Leave::Open) {
             m.send(&props, Event::Key(CKey::Down), &mut fx);
         }

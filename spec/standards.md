@@ -25,7 +25,7 @@ it. Test IDs are rows in `spec/test-matrix.md`.
 | 2.1.2 No Keyboard Trap | Escape and Tab leave every non-modal layer; a modal releases on close | ✅ | O3, O9, O17, O23 (storms: never stuck) |
 | 2.4.3 Focus Order | Focus moves into overlays, wraps in a modal, returns to the trigger; a popover sits after its trigger in Tab order | ✅ | O1, O2, O3, O13, O17, O29–O33 |
 | 2.4.7 Focus Visible | Restored focus shows the ring after keyboard use, not after the mouse | ✅ | O28 |
-| 2.4.11 Focus Not Obscured (Minimum) | Focus is never left on the page under a modal; a focused control scrolls into view | ✅ | O5, O25, O26, SA12 |
+| 2.4.11 Focus Not Obscured (Minimum) | Focus is never left on the page under a modal; a focused control scrolls into view; a popup that stays without its anchor stays in the window | ✅ | O5, O25, O26, SA12, AN6 |
 | 2.5.8 Target Size (Minimum) | Hit targets of at least 24×24, or spaced so the 24 circles don't intersect | ✅ lint rule (opt-in: `Lint::target_size(24.0)`) · ➖ sizes are Gesso's | LT7–LT11 |
 | 3.1.2 Language of Parts | Announcements carry their language | ✅ | L9 |
 | 4.1.2 Name, Role, Value | Dialogs named; alert dialogs described; combobox and listbox semantics | ✅ | O7, O27, C15, lint |
@@ -55,7 +55,7 @@ it. Test IDs are rows in `spec/test-matrix.md`.
 | Tab / Shift+Tab cycle inside and wrap; disabled widgets are skipped | ✅ | O2, O31 |
 | Escape closes | ✅ | O3, O9 |
 | On close, focus returns to the invoking element (Escape, close button, app close, outside press) | ✅ | O3, O13, O32 |
-| If the invoking element is gone, focus goes to a logical place (the chain of overlays, or nowhere, without breaking anything) | ✅ | O33, O34 |
+| If the invoking element is gone, focus goes to a logical place (the chain of overlays, the grid or tree whose row it was in, or nowhere, without breaking anything) | ✅ | O33, O34, AN8 |
 | Focus doesn't fall onto the page when the focused element inside goes away | ✅ | O35 |
 | `role=dialog`, name, `aria-modal` | ✅ | O7 |
 | Optional `aria-describedby` (`Overlay::description`) | ✅ | O27 |
@@ -261,6 +261,7 @@ With `Select::search` (Base UI's Combobox with its input in the popup):
 | An overlay open on the first frame, or opened while nothing has focus, behaves | React Aria | ✅ | O58, O59 |
 | Two modals closed out of order: the page stays inert until both are gone | React Aria ariaHideOutside | ✅ | O60 |
 | A popup overlapping its trigger doesn't flicker; leaving the window cancels a pending open | Floating UI | ✅ | H20, H21 |
+| A popup follows its anchor, and closes when that is scrolled out of view or gone | React Aria, Floating UI | ✅ | CL8, CL9, AN1–AN5 |
 
 ## What is heard (virtual screen reader)
 

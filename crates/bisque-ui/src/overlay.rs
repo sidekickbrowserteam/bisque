@@ -516,6 +516,14 @@ impl<'a> Overlay<'a> {
                 (pos, Some(p.placement.side))
             }
         };
+        // It stays without its anchor (modal, vetoed, or opened out of view): not out of the window too.
+        let pos = match place {
+            Place::Anchored { anchor, .. } if *open && !anchor.intersects(screen) => {
+                let inner = screen.shrink(POPUP_PADDING);
+                pos.min(inner.max - size).max(inner.min)
+            }
+            _ => pos,
+        };
         let state = OverlayState { open: *open, presence, side, max_size: Vec2::new(room.x, limit) };
 
         // Children find their parent while this content runs.

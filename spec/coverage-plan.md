@@ -44,7 +44,7 @@ Every component goes through all of these that apply to it.
 | P12 | Change | content grows, shrinks or is replaced while shown or open | Base UI tabs, toast, select | tested |
 | P13 | Amount | 0, 1, 2 and 100,000 items | React Aria | tested in lists |
 | P14 | Popup room | each side and alignment, too little room on all sides, larger than the window | Floating UI | tested in the core, partly in egui |
-| P15 | Popup anchor | moves, scrolls away, disappears, window resized | Floating UI `autoUpdate`, `hide` | tested, except an anchor that scrolls away or disappears |
+| P15 | Popup anchor | moves, scrolls away, disappears, window resized | Floating UI `autoUpdate`, `hide` | tested |
 | P16 | Look | high contrast, no motion, dark and light | S2 | Phase 3 |
 
 P1 to P15 are one shared test bench: a component is added once and gets every case. A new component without an entry fails the check.

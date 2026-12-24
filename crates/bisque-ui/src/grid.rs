@@ -630,6 +630,7 @@ where
             // A control that had focus is gone, with its row or by itself: back to the grid.
             let lost = |f: &Id| mem.controls.contains(f) && !pass.controls.contains(f);
             to_grid |= mem.entered.is_some() && ctx.memory(|m| m.focused()).is_some_and(|f| lost(&f));
+            crate::host::inherit_focus(&ctx, mem.controls.iter().copied().filter(|c| !pass.controls.contains(c)), id);
             mem.controls = pass.controls;
             mem.enterable = pass.enterable;
             mem.pressing = pass.pressing;
