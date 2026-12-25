@@ -1,0 +1,85 @@
+# Much more random input to a whole app than the gate has time for (crates/bisque-ui/tests/combined.rs, docs/changes/0104).
+#   gh workflow run storms.yml --ref BRANCH -f seeds=20000 -f steps=80    more storms, or longer ones
+#   gh workflow run storms.yml --ref BRANCH -f from=4711 -f seeds=1       one again
+# By hand only, and not a required check. What it finds is in the log of the step "Storms": the shortest steps that show each
+# fault, as code for a case there.
+name: storms
+
+on:
+  workflow_dispatch:
+    inputs:
+      seeds:
+        description: How many storms on each machine
+        type: string
+        default: "5000"
+      steps:
+        description: How many steps each has
+        type: string
+        default: "80"
+      from:
+        description: The seed of the first
+        type: string
+        default: "0"
+      machines:
+        description: Machines side by side, each with seeds of its own (1 to 8)
+        type: string
+        default: "1"
+
+permissions:
+  contents: read
+
+env:
+  RUSTUP_TOOLCHAIN: "1.98.1"
+  CARGO_TERM_COLOR: never
+  CARGO_INCREMENTAL: "0"
+  CARGO_PROFILE_FAST_DEBUG: "0"
+
+jobs:
+  split:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      machines: ${{ steps.split.outputs.machines }}
+    steps:
+      - id: split
+        env:
+          N: ${{ inputs.machines }}
+          SEEDS: ${{ inputs.seeds }}
+          STEPS: ${{ inputs.steps }}
+          FROM: ${{ inputs.from }}
+        run: |
+          [[ "$N" =~ ^[1-8]$ ]] || { echo "machines must be 1 to 8"; exit 1; }
+          for n in "$SEEDS" "$STEPS" "$FROM"; do [[ "$n" =~ ^[0-9]{1,9}$ ]] || { echo "not a number: $n"; exit 1; }; done
+          echo "machines=[$(seq -s, 0 $((N - 1)))]" >> "$GITHUB_OUTPUT"
+
+  storms:
+    needs: split
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults: { run: { shell: bash } }
+    strategy:
+      fail-fast: false
+      matrix:
+        machine: ${{ fromJSON(needs.split.outputs.machines) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+      - run: sudo apt-get update -q && sudo apt-get install -qy --no-install-recommends libwayland-dev libxkbcommon-dev
+      # What the gate built of others' crates.
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/cache
+            ~/.cargo/registry/index
+            target
+          key: v2-${{ runner.os }}-1.98.1-tests-${{ hashFiles('Cargo.lock', 'Cargo.toml') }}
+          restore-keys: v2-${{ runner.os }}-1.98.1-tests-
+      - name: Storms
+        env:
+          STORM_STEPS: ${{ inputs.steps }}
+          STORM_SEEDS: ${{ inputs.seeds }}
+          FROM: ${{ inputs.from }}
+          MACHINE: ${{ matrix.machine }}
+        run: |
+          export STORM_FROM=$((10#$FROM + MACHINE * 10#$STORM_SEEDS))
+          cargo test --locked --profile fast -p bisque-ui --test combined storm -- --nocapture

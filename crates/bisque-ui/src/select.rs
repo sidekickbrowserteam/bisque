@@ -416,7 +416,9 @@ where
         // Nothing to choose from: nothing to open (React Aria).
         let given = given && search.is_some();
         let can_open = enabled && (!items.is_empty() || loading || given);
-        let mut open = m.open && can_open;
+        // Under a modal dialog the app opened over it, the list would still have the keys.
+        let inert = !crate::host::at_actions_allowed(&ctx, ui.layer_id());
+        let mut open = m.open && can_open && !inert;
         if let Some(asked) = bound.as_deref().copied().filter(|b| *b != m.open) {
             open = asked && can_open;
             if open {

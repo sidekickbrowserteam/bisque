@@ -511,7 +511,8 @@ impl Parts<'_> {
         }
 
         let label = format!("{} {}", if up { "Increase" } else { "Decrease" }, self.field.label);
-        let rect = r.rect;
+        // (`r` still is where it was in the last frame.)
+        let rect = inner.response.rect;
         crate::a11y(&ctx, sid, |node| {
             node.set_role(accesskit::Role::Button);
             node.set_label(label);

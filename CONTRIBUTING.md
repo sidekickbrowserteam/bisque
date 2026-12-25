@@ -39,6 +39,9 @@ it: through UI Automation on Windows, through AT-SPI on Linux. It runs on `main`
 "NOT CHECKED", the machine didn't let the probe look, most often because another window had the focus: run it again. On your
 own computer, `cargo run -p bisque-probe --profile fast` takes the focus for a few seconds.
 
+**More storms** (`.github/workflows/storms.yml`): the gate plays a little random input to a whole app; this plays much more, by
+hand: `gh workflow run storms.yml --ref BRANCH -f seeds=20000`. A fault is in the log as the fewest steps that show it.
+
 A check that fails belongs in a comment on its pull request. A bug you find while using Bisque is a new issue.
 
 ## Branches and releases

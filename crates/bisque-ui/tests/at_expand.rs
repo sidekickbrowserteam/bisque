@@ -5,8 +5,8 @@
 use bisque_test::User;
 use bisque_ui::wireframe::Wireframe;
 use bisque_ui::{Button, Combobox, ContextMenu, Dialog, Item, MenuButton, Menubar};
-use egui::accesskit::{Action, Role};
-use egui::Key;
+use egui::accesskit::{Action, ActionRequest, Role};
+use egui::{Event, Key};
 use egui_kittest::kittest::{NodeT, Queryable};
 use egui_kittest::Harness;
 
@@ -162,10 +162,16 @@ fn nothing_on_the_page_expands_under_a_modal_dialog() {
         ("Settings", Action::Collapse),
         ("Canvas", Action::ShowContextMenu),
     ] {
-        u.at(name, action);
+        // Frame by frame: a list that opens would close again when the dialog takes the focus back.
+        let (target_node, target_tree) = u.find(name).accesskit_node().locate();
+        u.harness().event(Event::AccessKitActionRequest(ActionRequest { action, target_node, target_tree, data: None }));
+        for frame in 0..6 {
+            u.harness().step();
+            assert!(u.state().dialog, "{name}, frame {frame}: the dialog stays");
+            assert!(u.query_by_role(Role::Menu).is_none() && u.query_by_role(Role::ListBox).is_none(), "{name}, frame {frame}: inert");
+            assert_eq!(u.focused().as_deref(), Some("Close"), "{name}, frame {frame}");
+        }
         u.settle();
-        assert!(u.state().dialog, "{name}: the dialog stays");
-        assert!(u.query_by_role(Role::Menu).is_none() && u.query_by_role(Role::ListBox).is_none(), "{name} is inert");
     }
 }
 

@@ -41,13 +41,8 @@ file: crates/bisque-ui/src/overlay.rs
 ### no modal layer
 file: crates/bisque-ui/src/overlay.rs
 --- old
-        if *open && config.modal {
-            ctx.memory_mut(|m| m.set_modal_layer(layer));
-        }
-
-        let node_id
+ctx.memory_mut(|m| m.set_modal_layer(layer));
 --- new
-        let node_id
 
 ### no sublayer
 file: crates/bisque-ui/src/overlay.rs
@@ -159,20 +154,6 @@ file: crates/bisque-ui/src/combobox.rs
 ## group: hardening
 ## about: Standards hardening (0011)
 ## tests: -p bisque-ui -p bisque-test
-
-### AT click not gated
-file: crates/bisque-ui/src/press.rs
---- old
-accesskit::Action::Click) && at_allowed {
---- new
-accesskit::Action::Click) {
-
-### AtActions not gated
-file: crates/bisque-ui/src/a11y.rs
---- old
-if crate::host::layer_of(ctx, id).is_some_and(|l| !crate::host::at_actions_allowed(ctx, l)) {
---- new
-if false {
 
 ### empty dialog never self-focuses
 file: crates/bisque-ui/src/overlay.rs
@@ -1642,11 +1623,11 @@ file: crates/bisque-ui/src/toast.rs
 ### toast: F6 doesn't go back
 file: crates/bisque-ui/src/toast.rs
 --- old
-            if focus_inside {
-                if let Some(back)
+            } else if focus_inside {
+                give_back(
 --- new
-            if false {
-                if let Some(back)
+            } else if false {
+                give_back(
 
 ### tooltip: focus that stays reopens it
 file: crates/bisque-core/src/tooltip.rs
@@ -2526,21 +2507,6 @@ file: crates/bisque-ui/src/combobox.rs
 --- new
 
 
-### expand: a combobox under a modal still opens
-file: crates/bisque-ui/src/combobox.rs
---- old
-            let at = crate::AtActions::read(&ctx, input_id);
---- new
-            let mut at = crate::AtActions::default();
-            at.expand = ctx.input(|i| i.has_accesskit_action_request(input_id, accesskit::Action::Expand));
-
-### expand: a context menu under a modal still opens
-file: crates/bisque-ui/src/menu.rs
---- old
-            let at_action = crate::AtActions::read(&ctx, target.id).show_context_menu;
---- new
-            let at_action = ctx.input(|i| i.has_accesskit_action_request(target.id, accesskit::Action::ShowContextMenu));
-
 ### long press: doesn't open a context menu
 file: crates/bisque-ui/src/menu.rs
 --- old
@@ -3411,9 +3377,9 @@ let can_open = enabled;
 ### select: stays open when disabled
 file: crates/bisque-ui/src/select.rs
 --- old
-let mut open = m.open && can_open;
+let mut open = m.open && can_open && !inert;
 --- new
-let mut open = m.open && (!items.is_empty() || loading || given);
+let mut open = m.open && (!items.is_empty() || loading || given) && !inert;
 
 ### select: comes back open after it was hidden
 file: crates/bisque-ui/src/select.rs
@@ -3658,17 +3624,9 @@ crate::hold_scroll(&ctx, &mut mem.hold, to != [None; 2]);
 ### scroll area: a screen reader's request scrolls another area too
 file: crates/bisque-ui/src/scroll_area.rs
 --- old
-self.at_requests(&ctx, id, &mem, &axes, &scrolls.map(|s| s && allowed), &mut to);
+self.at_requests(&ctx, id, &mem, &axes, &scrolls.map(|s| s && enabled), &mut to);
 --- new
-if allowed { self.at_requests(&ctx, id, &mem, &axes, &scrolls, &mut to); }
-
-
-### scroll area: a screen reader scrolls it under a modal dialog
-file: crates/bisque-ui/src/scroll_area.rs
---- old
-let allowed = enabled && crate::host::at_actions_allowed(&ctx, ui.layer_id());
---- new
-let allowed = enabled;
+if enabled { self.at_requests(&ctx, id, &mem, &axes, &scrolls, &mut to); }
 
 
 ### scroll area: a line is a page to a screen reader
@@ -5163,11 +5121,9 @@ file: crates/bisque-ui/src/combobox.rs
 ### tags: a press on the chips closes the list
 file: crates/bisque-ui/src/combobox.rs
 --- old
-if on_chips {
- input.request_focus();
- } else if !ours
+if on_chips || (ours
 --- new
-if !ours
+if (ours
 
 ### tags: a disabled combobox has live chips
 file: crates/bisque-ui/src/combobox.rs
@@ -8632,7 +8588,7 @@ let _ = &parts.descriptions;
 ### host: a dialog takes the focus back only with the next input
 file: crates/bisque-ui/src/host.rs
 --- old
-if h.recs.values().any(|r| r.contain && r.last_focus.is_some_and(|f| lost(&ctx, f))) {
+if h.recs.iter().any(|(id, r)| r.contain && h.stack.contains(*id) && r.last_focus.is_some_and(|f| lost(&ctx, f))) {
 --- new
 if false {
 
@@ -8785,16 +8741,16 @@ if !self.queue.is_empty() && mine
 ### toast: the last group gives the focus back to the one before it
 file: crates/bisque-ui/src/toast.rs
 --- old
-(theirs.before, theirs.inside) = (before, true);
+(theirs.before, theirs.before_layer, theirs.inside) = (before, layer, true);
 --- new
 theirs.inside = true;
 
 ### toast: F6 to a group that empties meanwhile loses the focus
 file: crates/bisque-ui/src/toast.rs
 --- old
-(theirs.before, theirs.inside) = (before, true);
+(theirs.before, theirs.before_layer, theirs.inside) = (before, layer, true);
 --- new
-theirs.before = before;
+(theirs.before, theirs.before_layer) = (before, layer);
 
 ### toast: a dialog pulls the focus out of the second group
 file: crates/bisque-ui/src/toast.rs
@@ -9643,7 +9599,7 @@ i.pointer.primary_down()
 ### slider: a drag goes on after the window lost the focus
 file: crates/bisque-ui/src/slider.rs
 --- old
-(crate::press::primary_held(&ctx), ctx.input(|i| i.pointer.interact_pos()))
+(crate::press::primary_held(&ctx, ui.layer_id()), ctx.input(|i| i.pointer.interact_pos()))
 --- new
 ctx.input(|i| (i.pointer.primary_down(), i.pointer.interact_pos()))
 
@@ -9931,9 +9887,9 @@ Some(_) => content(ui, item, &mut look),
 ### combobox: its list is open again when its field comes back
 file: crates/bisque-ui/src/combobox.rs
 --- old
-if std::mem::replace(&mut mem.frame, frame) + 1 < frame && m.is_open() {
+std::mem::replace(&mut mem.frame, frame) + 1 < frame || disabled
 --- new
-if false {
+disabled
 
 ### overlay: one that stays without its anchor leaves the window
 file: crates/bisque-ui/src/overlay.rs
@@ -10086,6 +10042,142 @@ file: crates/bisque-ui/src/checkbox.rs
 if !crate::rove::inside(&ctx) {
 --- new
 if true {
+
+## group: combined
+## about: Components together (docs/changes/0104)
+## tests: -p bisque-ui --test combined
+
+### toast: focus given back to a closing dialog ends there
+file: crates/bisque-ui/src/host.rs
+--- old
+h.resolve_restore(ctx, Some(t), layer)
+--- new
+h.resolve_restore(ctx, Some(t), None)
+
+### toast: a dialog that closed meanwhile is forgotten
+file: crates/bisque-ui/src/toast.rs
+--- old
+h.resolve_restore(ctx, mem.before, mem.before_layer)
+--- new
+h.resolve_restore(ctx, mem.before, None)
+
+### toast: reached with Tab it comes from nowhere
+file: crates/bisque-ui/src/toast.rs
+--- old
+mem.before = focused.or(from);
+--- new
+mem.before = focused;
+
+### press: a drag goes on under a modal dialog
+file: crates/bisque-ui/src/press.rs
+--- old
+allowed && ctx.input(
+--- new
+(allowed || true) && ctx.input(
+
+### host: a closed dialog asks for frames for ever
+file: crates/bisque-ui/src/host.rs
+--- old
+r.contain && h.stack.contains(*id) && r.last_focus
+--- new
+r.contain && r.last_focus
+
+### host: two dialogs take the focus from each other
+file: crates/bisque-ui/src/overlay.rs
+--- old
+(h.visit.is_some() || h.is_under_a_trap(id))
+--- new
+h.visit.is_some()
+
+### combobox: a disabled one keeps its list
+file: crates/bisque-ui/src/combobox.rs
+--- old
+std::mem::replace(&mut mem.frame, frame) + 1 < frame || disabled
+--- new
+std::mem::replace(&mut mem.frame, frame) + 1 < frame
+
+### combobox: left with the pointer over its list it stays open
+file: crates/bisque-ui/src/combobox.rs
+--- old
+on_it && !elsewhere && !inert
+--- new
+on_it && !inert
+
+### combobox: its list stays under a dialog the pointer is not in
+file: crates/bisque-ui/src/combobox.rs
+--- old
+on_it && !elsewhere && !inert
+--- new
+on_it && !elsewhere
+
+### combobox: the right button on an option takes the focus
+file: crates/bisque-ui/src/combobox.rs
+--- old
+if on_chips || (ours && ctx.input(|i| i.pointer.any_click())) {
+--- new
+if on_chips {
+
+### combobox: expanded by a screen reader it has no focus
+file: crates/bisque-ui/src/combobox.rs
+--- old
+m.send(&props, Event::Expand, &mut fx);
+                // An open list has the focus in its field, whose keys it needs.
+                fx.push(Effect::FocusInput);
+--- new
+m.send(&props, Event::Expand, &mut fx);
+
+### tooltip: two under the pointer open in turns
+file: crates/bisque-ui/src/tooltip.rs
+--- old
+mem.machine.close();
+            // The pointer isn't on it any more, or it would open again at once, in turns with the other.
+            mem.rect = None;
+--- new
+mem.machine.close();
+
+### overlay: egui widgets on the page react under a modal dialog
+file: crates/bisque-ui/src/overlay.rs
+--- old
+if *open && config.modal {
+                // egui's modal layer
+--- new
+if false {
+                // egui's modal layer
+
+### host: a screen reader presses egui widgets under a modal dialog
+file: crates/bisque-ui/src/host.rs
+--- old
+if inert.contains(&r.target_node)
+--- new
+if false && inert.contains(&r.target_node)
+
+### select: its list stays open under a modal dialog
+file: crates/bisque-ui/src/select.rs
+--- old
+m.open && can_open && !inert;
+--- new
+m.open && can_open && (true || inert);
+
+### overlay: a dialog is under the popover that opened it
+file: crates/bisque-ui/src/overlay.rs
+--- old
+any(|l| below.contains(&l))
+--- new
+any(|l| false && below.contains(&l))
+
+### overlay: a drag in an egui field goes on under a modal dialog
+file: crates/bisque-ui/src/overlay.rs
+--- old
+ctx.stop_dragging();
+--- new
+let _ = ctx;
+
+### number: its buttons are said to be where they were
+file: crates/bisque-ui/src/numberfield.rs
+--- old
+let rect = inner.response.rect;
+--- new
+let rect = r.rect;
 
 ## group: targets
 ## about: Every target in the gallery is large enough to press (0085)

@@ -455,6 +455,9 @@ struct Loss {
     /// Another popover is open from "Two", or a dialog that stays without it ("closing": the app closes it).
     inner: Option<&'static str>,
     inner_gone: bool,
+    /// The app gives "Two" the focus in the frame it goes.
+    late: bool,
+    two: Option<egui::Id>,
 }
 
 fn loss_scene(ui: &mut egui::Ui, s: &mut Loss) {
@@ -479,6 +482,7 @@ fn loss_scene(ui: &mut egui::Ui, s: &mut Loss) {
                 if out.pressed.is_some() && s2.press {
                     s2.gone.push("Two");
                 }
+                s2.two = Some(out.response.id);
                 two = Some(out.response);
             }
         }
@@ -498,6 +502,10 @@ fn loss_scene(ui: &mut egui::Ui, s: &mut Loss) {
         "card" => drop(HoverCard::new("P").show(&ctx, &trigger, |ui, _| content(ui))),
         "modeless" => drop(Dialog::new("p", &mut open).modal(false).label("P").trigger(&trigger).show(&ctx, |ui, _| content(ui))),
         _ => drop(Dialog::popover("p", &mut open).label("P").trigger(&trigger).show(&ctx, |ui, _| content(ui))),
+    }
+    if let Some(two) = s.two.filter(|_| s.late && s.gone.contains(&"Two")) {
+        s2.late = false;
+        ctx.memory_mut(|m| m.request_focus(two));
     }
     if s.moves && s.gone.contains(&"Two") {
         s2.moves = false;
@@ -535,6 +543,19 @@ fn quiet<T>(u: &mut User<'static, T>) -> bool {
 }
 
 const LOSSES: [&str; 3] = ["popover", "modeless", "card"];
+
+#[test]
+fn a_control_that_goes_as_it_gets_the_focus_leaves_it_to_the_popover() {
+    for kind in LOSSES {
+        let mut u = loss(kind);
+        u.shift_tab();
+        assert_eq!(u.focused().as_deref(), Some("One"), "{kind}");
+        u.state_mut().late = true;
+        u.state_mut().gone = vec!["Two"];
+        u.settle();
+        assert_eq!((u.focused().as_deref(), loss_open(&u)), (Some("P"), true), "{kind}");
+    }
+}
 
 /// Base UI `restoreFocus="popup"`; Escape and Tab go on from there.
 #[test]
