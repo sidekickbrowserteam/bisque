@@ -596,6 +596,7 @@ fn the_look_of_a_day_follows_its_state() {
     }
     let mut u = user(S { min: Some(d(2026, 12, 3)), taken: vec![d(2026, 12, 25)], ..S::default() });
     let none: [u8; 0] = [];
+    assert_eq!((of(&u, |d| d.in_range), of(&u, |d| d.range_start && d.range_end), of(&u, |d| d.preview)), (vec![10], vec![10], none.to_vec()));
     assert_eq!((of(&u, |d| d.selected), of(&u, |d| d.today), of(&u, |d| d.unavailable)), (vec![10], vec![24], vec![25]));
     assert_eq!((of(&u, |d| d.disabled), of(&u, |d| d.hovered)), (vec![1, 2], none.to_vec()));
     for (day, hovered) in [(15, vec![15]), (25, none.to_vec()), (2, none.to_vec())] {

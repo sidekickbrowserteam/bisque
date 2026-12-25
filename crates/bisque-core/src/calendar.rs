@@ -8,9 +8,12 @@
 //!   nobody has to wonder where they went, but not chosen.
 //! - **The day of the month is remembered** while moving by months and years, as in the APG's example:
 //!   from January 31 to February 28 and on to March 31.
-//! - It keeps no value. Choosing reports a date; a range of dates is two of them.
+//! - It keeps no value. Choosing reports a date. For a range of dates see [`RangeCalendar`].
 
 use crate::date::{Date, Weekday};
+
+mod range;
+pub use range::{EndRule, RangeCalendar, RangeProps};
 
 /// Rows of days in a month at most.
 pub const MAX_WEEKS: usize = 6;
@@ -134,8 +137,16 @@ impl Calendar {
         (self.value, self.chosen) = (value, None);
         match new {
             Some(date) => self.go(props, date),
-            None if props.in_range(self.current) => self.show_current(props),
-            None => self.go(props, self.current),
+            None => self.stay(props),
+        }
+    }
+
+    /// Where it is, unless the limits are others now.
+    fn stay(&mut self, props: &Props<'_>) {
+        if props.in_range(self.current) {
+            self.show_current(props);
+        } else {
+            self.go(props, self.current);
         }
     }
 

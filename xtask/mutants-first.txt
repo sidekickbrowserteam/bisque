@@ -1391,3 +1391,50 @@ web: Enter doesn't break a line	-p bisque-web
 web: reloading the page is blocked	-p bisque-web
 web: the browser's shortcuts are blocked	-p bisque-web
 web: Alt+Down also acts in the browser	-p bisque-web
+calendar-range: a range begun stays on its first day	-p bisque-core --lib
+calendar-range: a range only begins forward	-p bisque-core --lib
+calendar-range: an unavailable day gets into a range	-p bisque-core --lib
+calendar-range: a range never goes across unavailable days	-p bisque-core --lib
+calendar-range: the app's rule for the end is ignored	-p bisque-core --lib
+calendar-range: the ends can't be dragged	-p bisque-core --lib
+calendar-range: the end that is dragged stays	-p bisque-core --lib
+calendar-range: a click on an end does nothing	-p bisque-core --lib
+calendar-range: one click is a range	-p bisque-core --lib
+calendar-range: a lost pointer leaves the end in the hand	-p bisque-core --lib
+calendar-range: a value from the app is written over	-p bisque-core --lib
+calendar-range: the range chosen is gone back to	-p bisque-core --lib
+calendar-range: a first day that can't be chosen now stays	-p bisque-core --lib
+calendar-range: leaving looks for a free day outside	-p bisque-core --lib
+calendar-range: the limits of now move the months	-p bisque-core --lib
+calendar-range: turning goes past what can be chosen	-p bisque-core --lib
+calendar-range: a range that fits starts with the first month	-p bisque-core --lib
+calendar-range: the limit is the unavailable day itself	-p bisque-core --lib
+calendar-range: the pointer takes it to any day	-p bisque-core --lib
+calendar-range: a range can be back to front	-p bisque-core --lib
+calendar-range: a range of one day has none	-p bisque-core --lib
+calendar-range: Escape's repeats go to the app	-p bisque-ui --test range_calendar
+calendar-range: Escape on a button is not heard	-p bisque-ui --test range_calendar
+calendar-range: giving up is not said	-p bisque-ui --test range_calendar
+calendar-range: the range chosen is not said	-p bisque-ui --test range_calendar
+calendar-range: the ends and the prompt are mixed up	-p bisque-ui --test range_calendar
+calendar-range: a finger chooses at once	-p bisque-ui --test range_calendar
+calendar-range: no frame comes for a finger that is held	-p bisque-ui --test range_calendar
+calendar-range: a finger that scrolls chooses a range	-p bisque-ui --test range_calendar
+calendar-range: what is around moves along	-p bisque-ui --test range_calendar
+calendar-range: a drag counts as a click too	-p bisque-ui --test range_calendar
+calendar-range: leaving chooses nothing	-p bisque-ui --test range_calendar
+calendar-range: leaving always chooses	-p bisque-ui --test range_calendar
+calendar-range: a popup over it is elsewhere	-p bisque-ui --test range_calendar
+calendar-range: a click beside it isn't leaving	-p bisque-ui --test range_calendar
+calendar-range: right-to-left days are found mirrored	-p bisque-ui --test range_calendar
+calendar-range: week numbers move what is under the pointer	-p bisque-ui --test range_calendar
+calendar-range: the grid is not multiselectable	-p bisque-ui --test range_calendar
+calendar-range: an unavailable day in a range is selected	-p bisque-ui --test range_calendar
+calendar-range: a disabled calendar goes on choosing	-p bisque-ui --test range_calendar
+calendar-range: a mouse that leaves the window lets go	-p bisque-ui --test range_calendar
+calendar-range: a window that goes keeps the press	-p bisque-ui --test range_calendar
+calendar-range: a range being chosen looks chosen	-p bisque-ui --test range_calendar
+calendar-range: a finger is told as a mouse	-p bisque-ui --test range_calendar
+calendar-range: a value that the app takes away is not noticed	-p bisque-core --lib
+calendar-range: months go back where the range can't go on	-p bisque-core --lib
+calendar-range: a month that doesn't fit runs out of the row	-p bisque-ui --test range_calendar

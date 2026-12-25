@@ -284,6 +284,15 @@ One Tab stop for the days, also of several months: the first month's grid. It en
 | Others, and with Alt or Ctrl | Pass through. |
 | AT actions | Focus on days, Click on days that can be chosen. |
 
+A range (`Calendar::range`), where that is different:
+
+| Key | Behavior |
+|---|---|
+| Space, Enter | Begin a range on the current day and go to the next one, else the one before; the second time finish it. Held down: once. |
+| The others above | Extend what was begun, up to the next unavailable day. |
+| Escape | Give up what was begun, also on the calendar's buttons, with its repeats. Else: pass through. |
+| Tab / Shift+Tab out of the calendar | Choose what is shown, or give it up (`give_up_on_leave`). |
+
 ### Toast ✅
 Announced without taking focus: politely, or assertively for high priority. F6: move to the "Notifications" region; F6 inside it: the next group of toasts if there are several, then back where focus was (ignored with no toasts). Shift+F6: the same the other way round. Tab from the region: each toast (focusable), then its buttons. Escape: close the focused toast; focus moves to the toast now in its place, or back where it was when none is left (closed with the mouse: back at once). Shift+Tab from the region: back where F6 came from; Tab past the last part: on from there. All of it also while a modal dialog is open, whose own Tab passes the toasts. Timers pause while the pointer is over the toasts, focus is in them, or the window is in the background.
 

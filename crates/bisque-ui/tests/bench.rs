@@ -280,7 +280,8 @@ fn every_component_is_on_the_bench() {
                 let rest = if rest.starts_with('<') { rest.split_once("> ").map_or("", |r| r.1) } else { rest.trim_start() };
                 name = rest.chars().take_while(|c| c.is_alphanumeric()).collect();
             }
-            let shows = line.starts_with("    pub fn show") || line.starts_with("    pub fn trigger<");
+            let shows =
+                ["(", "<"].iter().any(|c| line.strip_prefix("    pub fn show").is_some_and(|l| l.starts_with(c))) || line.starts_with("    pub fn trigger<");
             if shows && !scene.contains(&format!("{name}::")) && !elsewhere.contains(&name.as_str()) && !missing.contains(&name) {
                 missing.push(name.clone());
             }

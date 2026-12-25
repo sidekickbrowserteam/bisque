@@ -1142,6 +1142,48 @@ fn a_grid_is_valid_on_every_frame() {
 }
 
 /// Turning pages, going past the months shown, limits and months that come and go: valid on each frame.
+/// Between two frames of a range that is begun, dragged, given up and left.
+#[test]
+fn a_range_calendar_is_valid_on_every_frame() {
+    use bisque_ui::core::{Date, DateRange};
+    use bisque_ui::Calendar;
+    let today = Date::new(2026, 12, 24).unwrap();
+    let scene = move |ui: &mut egui::Ui, (value, months): &mut (Option<DateRange>, usize)| {
+        let months = *months;
+        Calendar::range("Stay", value, today).months(months).page(1).unavailable(|d| d.day() == 28).show(ui, |ui, cal| {
+            cal.next(ui, |ui, _| ui.label(">"));
+            for month in 0..months {
+                cal.month(ui, month, |ui, h| drop(ui.label(&*h.text)), |ui, d| drop(ui.label(d.date.day().to_string())));
+            }
+        });
+        let _ = ui.button("After");
+    };
+    let mut h = Harness::builder().with_size(egui::vec2(400.0, 600.0)).build_ui_state(scene, (None, 1));
+    bisque_ui::install(&h.ctx);
+    let frames = |h: &mut Harness<'_, _>, what: &str| {
+        for f in 0..4 {
+            h.step();
+            let problems = bisque_test::Lint::default().check(&h.root().accesskit_node());
+            assert!(problems.is_empty(), "{what}, frame {f}: {:?}", problems.iter().map(ToString::to_string).collect::<Vec<_>>());
+        }
+    };
+    frames(&mut h, "start");
+    let keys = [Key::Tab, Key::Tab, Key::Enter, Key::ArrowDown, Key::PageDown, Key::Escape, Key::Space, Key::ArrowUp, Key::Space, Key::Enter, Key::Tab];
+    for months in [1, 2, 1] {
+        h.state_mut().1 = months;
+        for key in keys {
+            h.key_press(key);
+            frames(&mut h, &format!("{key:?} with {months} months"));
+        }
+        let button = |pos, pressed| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: egui::Modifiers::NONE };
+        let (from, to) = (egui::pos2(60.0, 80.0), egui::pos2(150.0, 140.0));
+        for event in [egui::Event::PointerMoved(from), button(from, true), egui::Event::PointerMoved(to), button(to, false)] {
+            h.event(event);
+            frames(&mut h, &format!("a drag with {months} months"));
+        }
+    }
+}
+
 #[test]
 fn a_calendar_is_valid_on_every_frame() {
     use bisque_ui::core::Date;

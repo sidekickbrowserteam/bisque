@@ -68,7 +68,7 @@ fn check(part: Part) -> ExitCode {
         step("clippy", &mut || cargo(&["clippy", "--offline", "--workspace", "--all-targets", "--profile", "fast", "--", "-D", "warnings"], &[]));
     }
     if tests {
-        step("tests", &mut || cargo(&["test", "--offline", "--workspace", "--profile", "fast", "--", "--skip", SPEED], &[]));
+        step("tests", &mut || cargo(&["test", "--offline", "--workspace", "--no-fail-fast", "--profile", "fast", "--", "--skip", SPEED], &[]));
         step("speed", &mut || cargo(&["test", "--offline", "--workspace", "--profile", "fast", "--tests", "--", SPEED, "--test-threads=1"], &[]));
     }
     if lint {

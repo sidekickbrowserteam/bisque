@@ -309,7 +309,7 @@ fn the_grid_page_sorts_selects_edits_and_prints() {
 fn the_calendar_page_chooses_dates() {
     let mut u = user();
     go(&mut u, Page::Calendars);
-    for name in ["Meeting", "Delivery", "Departure"] {
+    for name in ["Meeting", "Delivery", "Departure", "Stay"] {
         // Out of the last one, and on to the next.
         while u.focused_role() == Some(Role::Grid) {
             u.tab();

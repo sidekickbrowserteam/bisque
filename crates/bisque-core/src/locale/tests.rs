@@ -217,6 +217,19 @@ fn react_aria_calendar_words() {
     assert_eq!((English.month_name(0), English.month_name(200)), ("January".into(), "December".into()), "no panic");
 }
 
+/// React Aria `intl/calendar/en-US.json`: "selectedRangeDescription", "startRangeSelectionPrompt",
+/// "finishRangeSelectionPrompt".
+#[test]
+fn react_aria_range_words() {
+    let day = |d| Date::new(2019, 6, d).unwrap();
+    let range = English.selected_range(DateRange::new(day(17), day(10))).into_owned();
+    assert_eq!(range, "Selected Range: Monday, June 10, 2019 to Monday, June 17, 2019");
+    assert_eq!(English.selected_range(DateRange::new(day(10), day(10))), "Selected Date: Monday, June 10, 2019");
+    assert_eq!(English.begin_range(), "Click to start selecting date range");
+    assert_eq!(English.finish_range(), "Click to finish selecting date range");
+    assert_eq!(English.range_canceled(), "Date range selection canceled");
+}
+
 /// A translation of the names alone is used in everything made of them.
 #[test]
 fn translated_names_are_used_in_dates() {
