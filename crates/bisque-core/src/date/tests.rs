@@ -168,6 +168,18 @@ fn a_date_is_small() {
     assert_eq!(std::mem::size_of::<Date>(), 4);
 }
 
+#[test]
+fn a_range_is_in_order_and_has_both_its_ends() {
+    let (a, b) = (Date::new(2026, 12, 24).unwrap(), Date::new(2027, 1, 2).unwrap());
+    for range in [DateRange::new(a, b), DateRange::new(b, a)] {
+        assert_eq!((range.start(), range.end(), range.days()), (a, b, 10));
+        assert!(range.contains(a) && range.contains(b) && !range.contains(a.plus_days(-1)) && !range.contains(b.plus_days(1)));
+        assert_eq!(range.to_string(), "2026-12-24/2027-01-02");
+    }
+    assert_eq!(DateRange::new(a, a).days(), 1);
+    assert_eq!(DateRange::new(Date::MIN, Date::MAX).days(), 3_652_059);
+}
+
 proptest! {
     #[test]
     fn days_add_up(date in any_date(), a in -40_000i32..40_000, b in -40_000i32..40_000) {

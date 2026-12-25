@@ -13,7 +13,7 @@
 //!   most apps ship, so a [`Strings`] implementation can say "1 option" / "2 options" right.
 //! - **Weeks** ([`first_day_of_week`]): the day a calendar's weeks start with (CLDR week data).
 
-use crate::date::{Date, Weekday};
+use crate::date::{Date, DateRange, Weekday};
 use crate::geometry::Axis;
 use std::borrow::Cow;
 
@@ -509,6 +509,27 @@ pub trait Strings: Send + Sync + 'static {
     /// Said of the last one (React Aria).
     fn last_available(&self) -> Cow<'_, str> {
         Cow::Borrowed("Last available date")
+    }
+
+    /// Said of both ends of a range of dates in a calendar, and when one was chosen (React Aria).
+    fn selected_range(&self, range: DateRange) -> Cow<'_, str> {
+        let (start, end) = (self.full_date(range.start()), self.full_date(range.end()));
+        Cow::Owned(if start == end { format!("Selected Date: {start}") } else { format!("Selected Range: {start} to {end}") })
+    }
+
+    /// Said of a day in a calendar that a range can begin with (React Aria).
+    fn begin_range(&self) -> Cow<'_, str> {
+        Cow::Borrowed("Click to start selecting date range")
+    }
+
+    /// Said of a day that the range being chosen can be finished with (React Aria).
+    fn finish_range(&self) -> Cow<'_, str> {
+        Cow::Borrowed("Click to finish selecting date range")
+    }
+
+    /// A range that was begun was given up with Escape.
+    fn range_canceled(&self) -> Cow<'_, str> {
+        Cow::Borrowed("Date range selection canceled")
     }
 
     /// The accessible name of a calendar's button that goes back by this many months.

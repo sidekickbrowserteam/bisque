@@ -1,5 +1,5 @@
-//! Calendar: one month, or several side by side, to choose a date from (APG date picker dialog and
-//! date grid; React Aria `useCalendar`).
+//! Calendar: one month, or several side by side, to choose a date or a range of dates from (APG date
+//! picker dialog and date grid; React Aria `useCalendar`, `useRangeCalendar`).
 //!
 //! - **One Tab stop for the days**, however many months there are. Arrows go from day to day across
 //!   months, Home and End along the week, Page Up and Page Down by months and with Shift by years.
@@ -10,6 +10,11 @@
 //! - **Screen readers** get a grid named after the month, columns with the full names of the
 //!   weekdays, and each day once, by its date in full. When a button shows other months, their title
 //!   is said.
+//! - **A range** ([`Calendar::range`]) begins with one day and is finished with another; in between it goes
+//!   to the current day, which is also the one the mouse is over. Dragging does both at once, and moves an
+//!   end of the range there is; a finger holds a day first, as otherwise it scrolls. Escape gives up what
+//!   was begun. Going elsewhere chooses it as it is shown, unless [`Calendar::give_up_on_leave`] says
+//!   not to; a calendar that goes away with its popup chooses nothing.
 //!
 //! The app says which day today is, and draws the title, the buttons and every day. The words come
 //! from [`crate::Locale`], and so does the first day of the week.
@@ -30,14 +35,30 @@
 //! if out.changed.is_some() { /* `date` is another one */ }
 //! # });
 //! ```
+//!
+//! A range is the same with another value. A look that only knows `selected` works for it too:
+//!
+//! ```no_run
+//! # egui::__run_test_ui(|ui| {
+//! # let today = bisque_ui::core::Date::MIN;
+//! let mut stay = None;
+//! let nights = |from: bisque_ui::core::Date, to: bisque_ui::core::Date| from.number().abs_diff(to.number());
+//! bisque_ui::Calendar::range("Stay", &mut stay, today).can_end(move |from, to| (1..=14).contains(&nights(from, to))).show(ui, |ui, cal| {
+//!     cal.month(ui, 0, |ui, h| drop(ui.label(&*h.text)), |ui, day| {
+//!         let ends = if day.range_start || day.range_end { "*" } else { "" };
+//!         ui.label(format!("{}{ends}", day.date.day()));
+//!     });
+//! });
+//! # });
+//! ```
 
 use std::borrow::Cow;
 
-use bisque_core::calendar::{self as machine, day_at, weeks_in_month, Key as CKey, Props, MAX_MONTHS, MAX_WEEKS};
+use bisque_core::calendar::{self as machine, day_at, weeks_in_month, EndRule, Key as CKey, Props, RangeCalendar, RangeProps, MAX_MONTHS, MAX_WEEKS};
 use bisque_core::locale::first_day_of_week;
 use bisque_core::press::PressConfig;
-use bisque_core::{Date, PointerType, Politeness, Weekday};
-use egui::{accesskit, Context, Event, Id, Key, PointerButton, Rect, Response, Sense, Ui, UiBuilder, Vec2};
+use bisque_core::{Date, DateRange, PointerType, Politeness, Weekday};
+use egui::{accesskit, Context, Event, Id, Key, LayerId, Order, PointerButton, Pos2, Rect, Response, Sense, TouchPhase, Ui, UiBuilder, Vec2};
 
 use crate::button::{Button, ButtonOutput, ButtonState};
 use crate::listbox::note_drag;
@@ -52,11 +73,21 @@ pub struct CalendarDay {
     pub outside: bool,
     /// It is today.
     pub today: bool,
-    /// It is the chosen one.
+    /// It is the chosen one, or one of the range that is shown. Unavailable days in a range aren't.
     pub selected: bool,
-    /// It can be gone to, but not chosen.
+    /// It is in the range that is shown, both ends included, also when it is unavailable. The date of a
+    /// calendar for one date is a range of one day.
+    pub in_range: bool,
+    /// That range starts here.
+    pub range_start: bool,
+    /// It ends here. A range of one day also starts here.
+    pub range_end: bool,
+    /// The range is still being chosen: this isn't the app's value yet.
+    pub preview: bool,
+    /// It can be gone to, but not chosen, or a range that was begun can't be finished with it.
     pub unavailable: bool,
-    /// It is before the minimum or after the maximum, or the calendar is disabled.
+    /// It is before the minimum or after the maximum, or the calendar is disabled. While a range is being
+    /// chosen also where an unavailable day is in between.
     pub disabled: bool,
     /// The keys act on it: the calendar has the focus and this is the current day.
     pub active: bool,
@@ -79,15 +110,17 @@ pub struct CalendarHeading<'h> {
     pub week: Option<u8>,
 }
 
-/// What [`Calendar::show`] returns.
+/// What `show` returns: for one date, or a [`DateRange`].
 #[derive(Debug)]
-pub struct CalendarOutput<R> {
+pub struct CalendarOutput<R, V = Date> {
     /// The whole calendar's response.
     pub response: Response,
-    /// The date is another one now, and how it was chosen.
+    /// The date or range is another one now, and how it was chosen.
     pub changed: Option<PointerType>,
     /// A date was chosen, also when it is the one there was: a popup with the calendar closes.
-    pub chosen: Option<Date>,
+    pub chosen: Option<V>,
+    /// The day that a range began with which isn't finished yet.
+    pub began: Option<Date>,
     /// The day the keys act on.
     pub current: Date,
     /// What takes the focus, for [`crate::Dialog::initial_focus`]. It is always the same, so keep it from
@@ -97,10 +130,16 @@ pub struct CalendarOutput<R> {
     pub inner: R,
 }
 
-/// A headless calendar to choose one date from. See the [module docs](self).
-pub struct Calendar<'a> {
+/// A headless calendar to choose one date from ([`Calendar::new`]), or a [`DateRange`]
+/// ([`Calendar::range`]). See the [module docs](self).
+pub struct Calendar<'a, V = Date> {
+    value: &'a mut Option<V>,
+    options: Options<'a>,
+}
+
+/// All but the value, which is drawn alike.
+struct Options<'a> {
     label: String,
-    value: &'a mut Option<Date>,
     today: Date,
     months: usize,
     page: Option<usize>,
@@ -115,13 +154,125 @@ pub struct Calendar<'a> {
     start_at: Option<Date>,
     day: Vec2,
     heading: f32,
+    can_end: Option<Box<dyn Fn(Date, Date) -> bool + 'a>>,
+    across: bool,
+    give_up: bool,
+}
+
+/// The app's value.
+enum Value<'v> {
+    One(&'v mut Option<Date>),
+    Range(&'v mut Option<DateRange>),
+}
+
+impl Value<'_> {
+    /// One date is a range of one day.
+    fn get(&self) -> Option<DateRange> {
+        match self {
+            Value::One(date) => date.map(|d| DateRange::new(d, d)),
+            Value::Range(range) => **range,
+        }
+    }
+
+    fn set(&mut self, to: DateRange) {
+        match self {
+            Value::One(date) => **date = Some(to.start()),
+            Value::Range(range) => **range = Some(to),
+        }
+    }
+}
+
+#[derive(Clone, PartialEq)]
+enum Machine {
+    One(machine::Calendar),
+    Range(RangeCalendar),
+}
+
+impl Machine {
+    fn new(props: &RangeProps<'_>, value: &Value<'_>, start: Date) -> Self {
+        match value {
+            Value::One(date) => Machine::One(machine::Calendar::new(&props.calendar, **date, start)),
+            Value::Range(range) => Machine::Range(RangeCalendar::new(props, **range, start)),
+        }
+    }
+
+    fn sync(&mut self, props: &RangeProps<'_>, value: &Value<'_>) {
+        match self {
+            Machine::One(m) => m.sync(&props.calendar, value.get().map(DateRange::start)),
+            Machine::Range(m) => m.sync(props, value.get()),
+        }
+    }
+
+    fn calendar(&self) -> &machine::Calendar {
+        match self {
+            Machine::One(m) => m,
+            Machine::Range(m) => m.calendar(),
+        }
+    }
+
+    fn month(&self, index: usize) -> Date {
+        self.calendar().month(index)
+    }
+
+    fn current(&self) -> Date {
+        self.calendar().current()
+    }
+
+    fn began(&self) -> Option<Date> {
+        match self {
+            Machine::One(_) => None,
+            Machine::Range(m) => m.began(),
+        }
+    }
+
+    fn give_up(&mut self) -> bool {
+        match self {
+            Machine::One(_) => false,
+            Machine::Range(m) => m.give_up(),
+        }
+    }
+
+    fn key(&mut self, props: &RangeProps<'_>, key: CKey) -> Option<DateRange> {
+        match self {
+            Machine::One(m) => m.key(&props.calendar, key).map(|d| DateRange::new(d, d)),
+            Machine::Range(m) => m.key(props, key),
+        }
+    }
+
+    fn press(&mut self, props: &RangeProps<'_>, date: Date) -> Option<DateRange> {
+        match self {
+            Machine::One(m) => m.press(&props.calendar, date).map(|d| DateRange::new(d, d)),
+            Machine::Range(m) => m.press(props, date),
+        }
+    }
+
+    fn turn(&mut self, props: &RangeProps<'_>, times: i32) {
+        match self {
+            Machine::One(m) => m.turn(&props.calendar, times),
+            Machine::Range(m) => m.turn(props, times),
+        };
+    }
+
+    fn go(&mut self, props: &RangeProps<'_>, date: Date) {
+        match self {
+            Machine::One(m) => m.go(&props.calendar, date),
+            Machine::Range(m) => m.go(props, date),
+        }
+    }
 }
 
 #[derive(Clone)]
 struct Mem {
-    machine: machine::Calendar,
+    machine: Machine,
     /// The finger that is down has moved: it scrolls.
     dragged: bool,
+    /// The day that the pointer was on last, and the finger that went down on one, with the time.
+    over: Option<Date>,
+    held: Option<(Date, f64)>,
+    /// The pointer is a finger. egui forgets it in the frame it is lifted.
+    finger: bool,
+    /// The Escape that gave up a range is still down: its repeats go nowhere.
+    escaped: bool,
 }
 
 /// What was pressed while it was drawn. It takes effect when all is drawn.
@@ -135,6 +286,16 @@ struct Pass {
     exposed: bool,
     /// The days were drawn as having the focus.
     focused: bool,
+    /// Where the months are, if days are found by the pointer: for a range.
+    places: Vec<Place>,
+}
+
+struct Place {
+    month: Date,
+    layer: LayerId,
+    /// All of it, and what of that can be seen.
+    all: Rect,
+    seen: Rect,
 }
 
 struct Env<'e> {
@@ -145,7 +306,13 @@ struct Env<'e> {
     focus_id: Id,
     props: Props<'e>,
     machine: &'e machine::Calendar,
-    value: Option<Date>,
+    /// The range to draw: for one date the value.
+    range: Option<DateRange>,
+    /// It is a calendar for ranges.
+    ranges: bool,
+    /// The day that the range began with which is being chosen, and which days may finish it.
+    began: Option<Date>,
+    can_end: Option<EndRule<'e>>,
     today: Date,
     outside: bool,
     week_numbers: bool,
@@ -154,6 +321,13 @@ struct Env<'e> {
     disabled: bool,
     focusable: bool,
     keep_focus: bool,
+}
+
+impl Env<'_> {
+    fn is_unavailable(&self, date: Date) -> bool {
+        let cannot_end = || self.began.zip(self.can_end).is_some_and(|(began, rule)| !rule.0(began, date));
+        self.props.unavailable.is_some_and(|f| f(date)) || cannot_end()
+    }
 }
 
 /// The parts of a calendar, for [`Calendar::show`].
@@ -166,9 +340,54 @@ pub struct CalendarParts<'e> {
 impl<'a> Calendar<'a> {
     /// A calendar named `label`. `today` is marked, and is where it starts without a date.
     pub fn new(label: impl Into<String>, value: &'a mut Option<Date>, today: Date) -> Self {
+        Self { value, options: Options::new(label.into(), today) }
+    }
+
+    /// Show it: `content` lays out its parts.
+    pub fn show<R>(self, ui: &mut Ui, content: impl FnOnce(&mut Ui, &mut CalendarParts<'_>) -> R) -> CalendarOutput<R> {
+        let CalendarOutput { response, changed, chosen, began, current, grid, inner } = self.options.show(ui, Value::One(self.value), content);
+        CalendarOutput { response, changed, chosen: chosen.map(DateRange::start), began, current, grid, inner }
+    }
+}
+
+impl<'a> Calendar<'a, DateRange> {
+    /// A calendar to choose a range of dates from, otherwise like [`Calendar::new`].
+    pub fn range(label: impl Into<String>, value: &'a mut Option<DateRange>, today: Date) -> Self {
+        Self { value, options: Options::new(label.into(), today) }
+    }
+
+    /// Which day (the second) may finish a range that began on the first of the two, which can be
+    /// before or after it: at least three nights, or at most fourteen. The others are unavailable while
+    /// a range is being chosen. It is asked for every day shown on every frame then.
+    pub fn can_end(mut self, can_end: impl Fn(Date, Date) -> bool + 'a) -> Self {
+        self.options.can_end = Some(Box::new(can_end));
+        self
+    }
+
+    /// A range may have unavailable days in it, but not at its ends (default: it can't, and days behind
+    /// them are disabled as soon as a range is begun).
+    pub fn across_unavailable(mut self, across: bool) -> Self {
+        self.options.across = across;
+        self
+    }
+
+    /// A range that was begun is given up when the focus goes elsewhere (default: it is chosen as it is
+    /// shown, as in React Aria).
+    pub fn give_up_on_leave(mut self, give_up: bool) -> Self {
+        self.options.give_up = give_up;
+        self
+    }
+
+    /// Show it: `content` lays out its parts.
+    pub fn show<R>(self, ui: &mut Ui, content: impl FnOnce(&mut Ui, &mut CalendarParts<'_>) -> R) -> CalendarOutput<R, DateRange> {
+        self.options.show(ui, Value::Range(self.value), content)
+    }
+}
+
+impl Options<'_> {
+    fn new(label: String, today: Date) -> Self {
         Self {
-            label: label.into(),
-            value,
+            label,
             today,
             months: 1,
             page: None,
@@ -183,55 +402,60 @@ impl<'a> Calendar<'a> {
             start_at: None,
             day: Vec2::new(32.0, 28.0),
             heading: 24.0,
+            can_end: None,
+            across: false,
+            give_up: false,
         }
     }
+}
 
+impl<'a, V> Calendar<'a, V> {
     /// How many months are shown (default 1, at most 12). Draw each with [`CalendarParts::month`].
     pub fn months(mut self, months: usize) -> Self {
-        self.months = months.clamp(1, MAX_MONTHS);
+        self.options.months = months.clamp(1, MAX_MONTHS);
         self
     }
 
     /// How many months the previous and next buttons go (default: as many as are shown).
     pub fn page(mut self, months: usize) -> Self {
-        self.page = Some(months.clamp(1, MAX_MONTHS));
+        self.options.page = Some(months.clamp(1, MAX_MONTHS));
         self
     }
 
     /// The first day that isn't disabled.
     pub fn min(mut self, date: impl Into<Option<Date>>) -> Self {
-        self.min = date.into();
+        self.options.min = date.into();
         self
     }
 
     /// The last day that isn't disabled.
     pub fn max(mut self, date: impl Into<Option<Date>>) -> Self {
-        self.max = date.into();
+        self.options.max = date.into();
         self
     }
 
     /// Days that can't be chosen, such as those that are booked. It is asked for every day shown on
-    /// every frame.
+    /// every frame, and while a range is being chosen for all days since it began.
     pub fn unavailable(mut self, unavailable: impl Fn(Date) -> bool + 'a) -> Self {
-        self.unavailable = Some(Box::new(unavailable));
+        self.options.unavailable = Some(Box::new(unavailable));
         self
     }
 
     /// It can be looked through, but nothing can be chosen.
     pub fn read_only(mut self, read_only: bool) -> Self {
-        self.read_only = read_only;
+        self.options.read_only = read_only;
         self
     }
 
     /// Disable all of it.
     pub fn disabled(mut self, disabled: bool) -> Self {
-        self.disabled = disabled;
+        self.options.disabled = disabled;
         self
     }
 
     /// The day weeks start with (default: that of the [`Locale`]'s tag).
     pub fn first_day(mut self, day: Weekday) -> Self {
-        self.first_day = Some(day);
+        self.options.first_day = Some(day);
         self
     }
 
@@ -239,19 +463,19 @@ impl<'a> Calendar<'a> {
     /// only, as with several each of them would be there twice). They are for the pointer; keys and
     /// screen readers get to them in their own month.
     pub fn outside_days(mut self, show: bool) -> Self {
-        self.outside = Some(show);
+        self.options.outside = Some(show);
         self
     }
 
     /// A column with the number of each week, by ISO 8601: the week of its Thursday.
     pub fn week_numbers(mut self, show: bool) -> Self {
-        self.week_numbers = show;
+        self.options.week_numbers = show;
         self
     }
 
     /// Where it starts without a date (default: today).
     pub fn start_at(mut self, date: Date) -> Self {
-        self.start_at = Some(date);
+        self.options.start_at = Some(date);
         self
     }
 
@@ -259,21 +483,21 @@ impl<'a> Calendar<'a> {
     /// what you say wherever the calendar is: in a narrow place give less, but 24 at least, so that
     /// each day can be pressed (WCAG 2.5.8).
     pub fn day_size(mut self, size: Vec2) -> Self {
-        self.day = size.max(Vec2::splat(1.0));
+        self.options.day = size.max(Vec2::splat(1.0));
         self
     }
 
     /// How high the row of weekdays is (default 24).
     pub fn heading_height(mut self, points: f32) -> Self {
-        self.heading = points.max(1.0);
+        self.options.heading = points.max(1.0);
         self
     }
+}
 
-    /// Show it: `content` lays out its parts.
-    pub fn show<R>(self, ui: &mut Ui, content: impl FnOnce(&mut Ui, &mut CalendarParts<'_>) -> R) -> CalendarOutput<R> {
-        let Calendar {
+impl Options<'_> {
+    fn show<R>(self, ui: &mut Ui, mut value: Value<'_>, content: impl FnOnce(&mut Ui, &mut CalendarParts<'_>) -> R) -> CalendarOutput<R, DateRange> {
+        let Options {
             label,
-            value,
             today,
             months,
             page,
@@ -288,6 +512,9 @@ impl<'a> Calendar<'a> {
             start_at,
             day,
             heading,
+            can_end,
+            across,
+            give_up,
         } = self;
         let ctx = ui.ctx().clone();
         let id = crate::control::stable_id(ui, ("bisque::calendar", &label));
@@ -306,10 +533,17 @@ impl<'a> Calendar<'a> {
             unavailable: unavailable.as_deref(),
             read_only,
         };
+        let props = RangeProps { calendar: props, can_end: can_end.as_deref().map(EndRule), across };
         // One that wasn't there last frame starts anew: a popup opens at the date.
         let known: Option<Mem> = ctx.data(|d| d.get_temp(mem_id)).filter(|_| crate::host::widget_exists(&ctx, focus_id));
-        let mut mem = known.unwrap_or_else(|| Mem { machine: machine::Calendar::new(&props, *value, start_at.unwrap_or(today)), dragged: false });
-        mem.machine.sync(&props, *value);
+        let mut mem = known.unwrap_or_else(|| {
+            let machine = Machine::new(&props, &value, start_at.unwrap_or(today));
+            Mem { machine, dragged: false, over: None, held: None, finger: false, escaped: false }
+        });
+        mem.machine.sync(&props, &value);
+        if disabled {
+            mem.machine.give_up();
+        }
 
         // A pointer that goes down on a month focuses the days, and egui takes the focus away again on
         // the click, as what is under the pointer isn't what has it.
@@ -326,10 +560,18 @@ impl<'a> Calendar<'a> {
         }
 
         // Before anything is drawn: the title comes before the days.
-        let before = *value;
+        let before = value.get();
         let mut how = PointerType::Keyboard;
-        let mut chosen = if !disabled && ctx.memory(|m| m.has_focus(focus_id)) { keys(&ctx, &mut mem.machine, &props, locale.is_rtl()) } else { None };
-        *value = chosen.or(*value);
+        let (mut chosen, mut given_up) = (None, false);
+        if !disabled && ctx.memory(|m| m.has_focus(focus_id)) {
+            (chosen, given_up) = keys(&ctx, &mut mem, &props, locale.is_rtl());
+        } else if (mem.machine.began().is_some() || mem.escaped) && ctx.memory(|m| m.focused()).is_none_or(|f| is_inside(&ctx, f, id)) {
+            // On a button of it, or on something there that lost it to this very Escape.
+            given_up = escape(&ctx, &mut mem);
+        }
+        if let Some(range) = chosen {
+            value.set(range);
+        }
 
         let slot = crate::rove::begin_item(&ctx, disabled);
         crate::rove::suspend(&ctx);
@@ -338,9 +580,18 @@ impl<'a> Calendar<'a> {
             spacing: ui.spacing().item_spacing,
             id,
             focus_id,
-            props,
-            machine: &mem.machine,
-            value: *value,
+            props: match &mem.machine {
+                Machine::One(_) => props.calendar,
+                Machine::Range(m) => m.limits(&props, 0),
+            },
+            machine: mem.machine.calendar(),
+            range: match &mem.machine {
+                Machine::Range(m) if m.began().is_some() => m.shown(),
+                _ => value.get(),
+            },
+            ranges: matches!(mem.machine, Machine::Range(_)),
+            began: mem.machine.began(),
+            can_end: props.can_end,
             today,
             outside: outside.unwrap_or(months == 1),
             week_numbers,
@@ -389,9 +640,20 @@ impl<'a> Calendar<'a> {
         if let Some(date) = pass.at_focus {
             mem.machine.go(&props, date);
         }
-        if let Some((date, by)) = pass.pressed.filter(|p| !(p.1 == PointerType::Touch && mem.dragged)) {
-            if let Some(date) = mem.machine.press(&props, date) {
-                (chosen, how, *value) = (Some(date), by, Some(date));
+        let mut let_go = false;
+        if !disabled && !read_only {
+            let under = |pos| day_under(&ctx, &pass.places, pos, (props.calendar.first_day, usize::from(week_numbers), locale.is_rtl()), (day, heading));
+            let done = pointer(&ctx, &mut mem, &props, focus_id, under);
+            let_go = done.let_go;
+            if done.chosen.is_some() {
+                (chosen, how) = (done.chosen, done.by);
+            }
+        }
+        // What the pointer did above is no click as well.
+        let pressed = pass.pressed.filter(|p| !(let_go && p.1 != PointerType::Virtual));
+        if let Some((date, by)) = pressed.filter(|p| !(p.1 == PointerType::Touch && mem.dragged)) {
+            if let Some(range) = mem.machine.press(&props, date) {
+                (chosen, how) = (Some(range), by);
             }
             to_grid |= by == PointerType::Virtual;
         }
@@ -404,10 +666,28 @@ impl<'a> Calendar<'a> {
         }
         // Someone on the days hears the day they are on, which says its month.
         if mem.machine.month(0) != first && !to_grid && !focused {
-            crate::announce(&ctx, title(&locale, &mem.machine, months), Politeness::Polite);
+            crate::announce(&ctx, title(&locale, mem.machine.calendar(), months), Politeness::Polite);
         }
         if to_grid {
             ctx.memory_mut(|m| m.request_focus(focus_id));
+        }
+        if let Machine::Range(m) = &mut mem.machine {
+            if m.began().is_some() && !m.is_pressed() && !to_grid && has_left(&ctx, id, rect) {
+                let range = if give_up { None } else { m.leave(&props) };
+                given_up |= m.give_up();
+                if range.is_some() {
+                    let keys = crate::modality::focus_visible(&ctx);
+                    (chosen, how) = (range, if keys { PointerType::Keyboard } else { PointerType::Mouse });
+                }
+            }
+            let words = locale.text();
+            let said = chosen.map(|range| words.selected_range(range)).or(given_up.then(|| words.range_canceled()));
+            if let Some(said) = said {
+                crate::announce(&ctx, said, Politeness::Polite);
+            }
+        }
+        if let Some(range) = chosen {
+            value.set(range);
         }
         if to_grid || mem.machine != drawn || (pass.exposed && pass.focused != focused) {
             ctx.request_repaint();
@@ -416,9 +696,9 @@ impl<'a> Calendar<'a> {
         if changed.is_some() {
             response.mark_changed();
         }
-        let current = mem.machine.current();
+        let (began, current) = (mem.machine.began(), mem.machine.current());
         ctx.data_mut(|d| d.insert_temp(mem_id, mem));
-        CalendarOutput { response, changed, chosen, current, grid: focus_id, inner: shown.inner }
+        CalendarOutput { response, changed, chosen, began, current, grid: focus_id, inner: shown.inner }
     }
 }
 
@@ -442,6 +722,16 @@ impl CalendarParts<'_> {
     /// The day the keys act on. It is always in a month that is shown.
     pub fn current(&self) -> Date {
         self.env.machine.current()
+    }
+
+    /// The day that a range began with which is being chosen: for a hint to choose the other end.
+    pub fn began(&self) -> Option<Date> {
+        self.env.began
+    }
+
+    /// The range that is shown: the one being chosen, else the value.
+    pub fn shown_range(&self) -> Option<DateRange> {
+        self.env.range
     }
 
     /// Go to this day, or the nearest one that isn't disabled, without choosing it: for a list of
@@ -490,6 +780,11 @@ impl CalendarParts<'_> {
         let told = ctx.accesskit_node_builder(grid, |_| ()).is_some();
         let name = if told { words.month_and_year(month.year(), month.month()) } else { Cow::Borrowed("") };
         let sense = if grid == env.focus_id && env.focusable { Sense::focusable_noninteractive() } else { Sense::hover() };
+        let size = Vec2::new(columns as f32 * env.day.x, env.heading + MAX_WEEKS as f32 * env.day.y);
+        // A row that wraps goes on in the next line only for what is allocated in one piece.
+        if ui.layout().is_horizontal() && ui.layout().main_wrap() && ui.available_size_before_wrap().x < size.x && !at_start(ui) {
+            ui.end_row();
+        }
         let builder = UiBuilder::new().scope_id(grid).sense(sense).layout(crate::column(ctx));
         let out = ui.scope_builder(builder, |ui| {
             if grid == env.focus_id {
@@ -503,7 +798,6 @@ impl CalendarParts<'_> {
             // Not before: Tab gives the focus to a widget when it is made.
             let focused = !env.disabled && ctx.memory(|m| m.has_focus(env.focus_id));
             pass.focused = focused;
-            let size = Vec2::new(columns as f32 * env.day.x, env.heading + MAX_WEEKS as f32 * env.day.y);
             let (all, _) = ui.allocate_exact_size(size, Sense::hover());
             crate::a11y(ctx, grid, |n| {
                 n.set_role(accesskit::Role::Grid);
@@ -515,10 +809,16 @@ impl CalendarParts<'_> {
                 if env.props.read_only {
                     n.set_read_only();
                 }
+                if env.ranges {
+                    n.set_multiselectable();
+                }
                 if env.disabled {
                     n.set_disabled();
                 }
             });
+            if env.ranges {
+                pass.places.push(Place { month, layer: ui.layer_id(), all, seen: ui.clip_rect().intersect(all) });
+            }
             let rtl = locale.is_rtl();
             let place = |row: usize, column: usize| {
                 let column = (if rtl { columns - 1 - column } else { column }) as f32;
@@ -573,7 +873,7 @@ impl CalendarParts<'_> {
                         } else if let Some(date) = date {
                             let own = date.month() == month.month();
                             let id = if own { day_id(env.id, date) } else { row_id.with(("bisque::outside", date)) };
-                            let name = if told && own { day_name(locale, env, date) } else { (String::new(), String::new()) };
+                            let name = if told && own { day_name(locale, env, date, focused) } else { (String::new(), String::new()) };
                             one_day(ui, env, pass, (id, row_id), (row, column), rect, date, own, name, &mut day);
                         }
                     }
@@ -609,14 +909,15 @@ fn title(locale: &Locale, machine: &machine::Calendar, months: usize) -> String 
 }
 
 /// What a day is called, and what else there is to say about it.
-fn day_name(locale: &Locale, env: &Env<'_>, date: Date) -> (String, String) {
+fn day_name(locale: &Locale, env: &Env<'_>, date: Date, focused: bool) -> (String, String) {
     let words = locale.text();
     let mut name = words.full_date(date).into_owned();
     if date == env.today {
         name = words.today(&name).into_owned();
     }
     let mut more = Vec::new();
-    if env.props.in_range(date) && env.props.unavailable.is_some_and(|f| f(date)) {
+    let unavailable = env.props.in_range(date) && env.is_unavailable(date);
+    if unavailable {
         more.push(words.unavailable());
     }
     if date == env.props.min && date != Date::MIN {
@@ -625,17 +926,161 @@ fn day_name(locale: &Locale, env: &Env<'_>, date: Date) -> (String, String) {
     if date == env.props.max && date != Date::MAX {
         more.push(words.last_available());
     }
+    if env.ranges {
+        // The ends say the whole range, and the day with the focus what a press does (React Aria).
+        if let Some(range) = env.range.filter(|r| env.began.is_none() && (date == r.start() || date == r.end())) {
+            more.push(words.selected_range(range));
+        }
+        if focused && date == env.machine.current() && !unavailable && !env.props.read_only {
+            more.push(if env.began.is_some() { words.finish_range() } else { words.begin_range() });
+        }
+    }
     (name, more.join(", "))
 }
 
+/// Is this widget one of the calendar's, or drawn by the app among them? What has opened over it is not.
+fn is_inside(ctx: &Context, widget: Id, calendar: Id) -> bool {
+    let of = |id| ctx.viewport(|v| v.this_pass.widgets.get(id).or_else(|| v.prev_pass.widgets.get(id)).map(|w| (w.layer_id, w.rect)));
+    of(widget).zip(of(calendar)).is_some_and(|((layer, w), (own, c))| layer == own && c.contains(w.center()))
+}
+
+/// The focus went from the calendar to something else on the page, or a click beside it took it. From a
+/// popup over it, such as a list of months, it comes back.
+fn has_left(ctx: &Context, calendar: Id, rect: Rect) -> bool {
+    match ctx.memory(|m| m.focused()) {
+        Some(focus) => {
+            let layer = |id| ctx.viewport(|v| v.this_pass.widgets.get(id).or_else(|| v.prev_pass.widgets.get(id)).map(|w| w.layer_id));
+            layer(focus).is_some_and(|l| l.order <= Order::Middle || Some(l) == layer(calendar)) && !is_inside(ctx, focus, calendar)
+        }
+        None => ctx.input(|i| i.pointer.any_click() && i.pointer.interact_pos().is_some_and(|p| !rect.contains(p))),
+    }
+}
+
+/// The day at a position on the screen, if it is one of the month it stands in.
+fn day_under(ctx: &Context, places: &[Place], pos: Pos2, order: (Weekday, usize, bool), size: (Vec2, f32)) -> Option<Date> {
+    let ((first_day, before, rtl), (day, heading)) = (order, size);
+    let layer = ctx.layer_id_at(pos)?;
+    let pos = ctx.layer_transform_from_global(layer).map_or(pos, |t| t * pos);
+    let place = places.iter().find(|p| p.layer == layer && p.seen.contains(pos))?;
+    let (x, y) = (pos.x - place.all.left(), pos.y - place.all.top() - heading);
+    if y < 0.0 {
+        return None;
+    }
+    let (column, row) = (((x / day.x) as usize).min(before + 6), ((y / day.y) as usize).min(MAX_WEEKS - 1));
+    let column = if rtl { before + 6 - column } else { column }.checked_sub(before)?;
+    day_at(place.month, first_day, row * 7 + column).filter(|d| (d.year(), d.month()) == (place.month.year(), place.month.month()))
+}
+
+/// How long a finger is held on a day before it chooses a range instead of scrolling (React Aria).
+const HOLD: f64 = 0.2;
+
+/// What the pointer did on the days.
+struct Pointed {
+    chosen: Option<DateRange>,
+    by: PointerType,
+    /// A press that did something here was let go.
+    let_go: bool,
+}
+
+/// The mouse, and a finger that is held, for a range: event by event, as a slow frame can hold a whole
+/// drag.
+fn pointer(ctx: &Context, mem: &mut Mem, props: &RangeProps<'_>, grid: Id, under: impl Fn(Pos2) -> Option<Date>) -> Pointed {
+    let mut out = Pointed { chosen: None, by: PointerType::Mouse, let_go: false };
+    let Machine::Range(range) = &mut mem.machine else { return out };
+    let is_pointer = |e: &&Event| {
+        matches!(
+            e,
+            Event::PointerMoved(_)
+                | Event::PointerButton { button: PointerButton::Primary, .. }
+                | Event::PointerGone
+                | Event::Touch { phase: TouchPhase::Start, .. }
+                | Event::WindowFocused(false)
+        )
+    };
+    let (events, now) = ctx.input(|i| (i.events.iter().filter(is_pointer).cloned().collect::<Vec<_>>(), i.time));
+    // What is around the calendar, a window or a scroll area, doesn't move along.
+    let claim = || ctx.set_dragged_id(grid);
+    for event in events {
+        match event {
+            Event::Touch { .. } => mem.finger = true,
+            Event::PointerButton { pos, pressed: true, .. } => {
+                mem.over = under(pos);
+                if mem.finger {
+                    mem.held = mem.over.map(|date| (date, now));
+                } else if mem.over.is_some_and(|date| range.down(props, date)) {
+                    claim();
+                }
+            }
+            Event::PointerMoved(pos) => {
+                let over = under(pos);
+                if over != mem.over && (!mem.finger || range.is_pressed()) {
+                    if let Some(date) = over {
+                        range.over(props, date);
+                    }
+                }
+                mem.over = over;
+            }
+            Event::PointerButton { .. } => {
+                let by = if std::mem::take(&mut mem.finger) { PointerType::Touch } else { PointerType::Mouse };
+                mem.held = None;
+                if range.is_pressed() {
+                    out = Pointed { chosen: range.up(props).or(out.chosen), by, let_go: true };
+                }
+            }
+            // The mouse can leave the window with its button down, and come back.
+            Event::PointerGone if !mem.finger => mem.over = None,
+            _ => {
+                (mem.over, mem.held, mem.finger) = (None, None, false);
+                range.lost();
+            }
+        }
+    }
+    if let Some((date, since)) = mem.held.filter(|h| !mem.dragged && mem.over == Some(h.0)) {
+        if now - since < HOLD {
+            ctx.request_repaint_after_secs((HOLD - (now - since)) as f32);
+        } else {
+            mem.held = None;
+            if range.down(props, date) {
+                claim();
+            }
+        }
+    }
+    out
+}
+
+/// Escape: without a range to give up it is left for what is around the calendar. Returns whether this
+/// event is used up, and notes whether a range was given up.
+fn give_up(mem: &mut Mem, repeat: bool, given_up: &mut bool) -> bool {
+    if !repeat {
+        mem.escaped = mem.machine.give_up();
+        *given_up |= mem.escaped;
+    }
+    mem.escaped
+}
+
+/// Only this frame's Escape, for when the focus is on something else in the calendar.
+fn escape(ctx: &Context, mem: &mut Mem) -> bool {
+    let mut given_up = false;
+    ctx.input_mut(|i| {
+        i.events.retain(|event| match event {
+            Event::Key { key: Key::Escape, pressed: true, repeat, modifiers, .. } if modifiers.is_none() => !give_up(mem, *repeat, &mut given_up),
+            _ => true,
+        });
+    });
+    given_up
+}
+
 /// This frame's keys, in the order they came; what the calendar uses is taken out of the input.
-/// Returns the date that was chosen last.
-fn keys(ctx: &Context, calendar: &mut machine::Calendar, props: &Props<'_>, rtl: bool) -> Option<Date> {
+/// Returns what was chosen last, and whether a range was given up.
+fn keys(ctx: &Context, mem: &mut Mem, props: &RangeProps<'_>, rtl: bool) -> (Option<DateRange>, bool) {
     let mut events = ctx.input(|i| i.events.clone());
     let before = events.len();
-    let mut chosen = None;
+    let (mut chosen, mut given_up) = (None, false);
     events.retain(|event| {
         let Event::Key { key, pressed: true, repeat, modifiers: m, .. } = event else { return true };
+        if *key == Key::Escape && m.is_none() {
+            return !give_up(mem, *repeat, &mut given_up);
+        }
         let ctrl = m.ctrl || m.command || m.mac_cmd;
         // Alt belongs to the window and the app, and Ctrl with anything but Home and End.
         if m.alt || (ctrl && !matches!(key, Key::Home | Key::End)) {
@@ -657,13 +1102,23 @@ fn keys(ctx: &Context, calendar: &mut machine::Calendar, props: &Props<'_>, rtl:
             Key::Enter | Key::Space => CKey::Choose,
             _ => return true,
         };
-        chosen = calendar.key(props, k).or(chosen);
+        chosen = mem.machine.key(props, k).or(chosen);
         false
     });
     if events.len() != before {
         ctx.input_mut(|i| i.events = events);
     }
-    chosen
+    (chosen, given_up)
+}
+
+/// Nothing is in this line yet.
+fn at_start(ui: &Ui) -> bool {
+    let (cursor, line) = (ui.cursor(), ui.max_rect());
+    if ui.layout().prefer_right_to_left() {
+        cursor.max.x > line.max.x - 1.0
+    } else {
+        cursor.min.x < line.min.x + 1.0
+    }
 }
 
 /// Something at `rect` with a node of its own under `parent`.
@@ -724,10 +1179,11 @@ fn one_day(
 ) {
     let ctx = &env.ctx;
     let disabled = env.disabled || !env.props.in_range(date);
-    let unavailable = env.props.unavailable.is_some_and(|f| f(date));
+    let unavailable = env.is_unavailable(date);
     let can_choose = !disabled && !unavailable && !env.props.read_only;
     let current = own && date == env.machine.current();
-    let selected = env.value == Some(date);
+    let in_range = env.range.is_some_and(|r| r.contains(date));
+    let selected = in_range && (!env.ranges || (env.props.in_range(date) && !unavailable));
     let sense = if can_choose { Sense::CLICK } else { Sense::hover() };
     part(ui, id, parent, rect, sense, disabled, |ui| {
         let response = ui.response();
@@ -769,6 +1225,10 @@ fn one_day(
             outside: !own,
             today: date == env.today,
             selected,
+            in_range,
+            range_start: env.range.is_some_and(|r| r.start() == date),
+            range_end: env.range.is_some_and(|r| r.end() == date),
+            preview: in_range && env.began.is_some(),
             unavailable,
             disabled,
             active: current && pass.focused,

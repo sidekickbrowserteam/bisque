@@ -13,7 +13,7 @@ use bisque_ui::core::hover::HoverConfig;
 use bisque_ui::core::locale::Direction;
 use bisque_ui::core::position::Placement;
 use bisque_ui::core::toggle::Checked;
-use bisque_ui::core::{Date, Weekday};
+use bisque_ui::core::{Date, DateRange, Weekday};
 use bisque_ui::wireframe::{self, Wireframe};
 use bisque_ui::{
     Accordion, Autocomplete, Button, ButtonState, Calendar, CalendarDay, CalendarHeading, CalendarParts, CheckAll, Checkbox, CheckboxGroup, ClearState,
@@ -349,6 +349,7 @@ struct Dates {
     meeting: Option<Date>,
     departure: Option<Date>,
     delivery: Option<Date>,
+    stay: Option<DateRange>,
 }
 
 impl Default for Dates {
@@ -356,7 +357,7 @@ impl Default for Dates {
         // An app asks the library that it has for dates; this is the date in UTC.
         let days = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |t| t.as_secs() / 86_400);
         let epoch = Date::new(1970, 1, 1).unwrap_or(Date::MIN);
-        Self { today: epoch.plus_days(days as i32), meeting: None, departure: None, delivery: None }
+        Self { today: epoch.plus_days(days as i32), meeting: None, departure: None, delivery: None, stay: None }
     }
 }
 
@@ -1800,11 +1801,11 @@ impl Gallery {
     }
 
     fn calendars(&mut self, ui: &mut Ui, log: &mut Vec<String>) {
-        let Dates { today, meeting, departure, delivery } = &mut self.dates;
+        let Dates { today, meeting, departure, delivery, stay } = &mut self.dates;
         let today = *today;
         cards(ui, |ui| {
             card(ui, "One month", "Arrows move by day and week, Page Up and Page Down by month, with Shift by year.", |ui| {
-                let out = Calendar::new("Meeting", meeting, today).show(ui, |ui, cal| {
+                let out = Calendar::new("Meeting", meeting, today).day_size(day_size(ui, 7.0)).show(ui, |ui, cal| {
                     calendar_bar(ui, cal);
                     cal.month(ui, 0, calendar_heading, calendar_day);
                     ui.add_space(6.0);
@@ -1817,7 +1818,7 @@ impl Gallery {
                 }
             });
             card(ui, "Limits and week numbers", "Not in the past, nor more than 90 days ahead. Weekends can be gone to, but not chosen.", |ui| {
-                let calendar = Calendar::new("Delivery", delivery, today).min(today).max(today.plus_days(90)).week_numbers(true);
+                let calendar = Calendar::new("Delivery", delivery, today).min(today).max(today.plus_days(90)).week_numbers(true).day_size(day_size(ui, 8.0));
                 let weekend = |d: Date| matches!(d.weekday(), Weekday::Saturday | Weekday::Sunday);
                 let out = calendar.unavailable(weekend).outside_days(false).show(ui, |ui, cal| {
                     calendar_bar(ui, cal);
@@ -1828,7 +1829,7 @@ impl Gallery {
                 }
             });
             card_of(ui, 2.0 * CARD_WIDTH, "Two months", "One Tab stop: the arrows go from one month to the other.", |ui| {
-                let out = Calendar::new("Departure", departure, today).months(2).page(1).show(ui, |ui, cal| {
+                let out = Calendar::new("Departure", departure, today).months(2).page(1).day_size(day_size(ui, 7.0)).show(ui, |ui, cal| {
                     calendar_bar(ui, cal);
                     ui.horizontal_wrapped(|ui| {
                         ui.spacing_mut().item_spacing.x = 24.0;
@@ -1839,6 +1840,22 @@ impl Gallery {
                 });
                 if out.changed.is_some() {
                     log.push(format!("Departure: {}", departure.map_or(String::new(), |d| d.to_string())));
+                }
+            });
+            card_of(ui, 2.0 * CARD_WIDTH, "A range", "Two clicks, or a drag; the ends can be dragged. At most 14 nights, and one day is booked.", |ui| {
+                let nights = |from: Date, to: Date| (1..=14).contains(&from.number().abs_diff(to.number()));
+                let calendar = Calendar::range("Stay", stay, today).months(2).page(1).unavailable(|d| d == today.plus_days(20)).can_end(nights);
+                let out = calendar.day_size(day_size(ui, 7.0)).show(ui, |ui, cal| {
+                    calendar_bar(ui, cal);
+                    ui.horizontal_wrapped(|ui| {
+                        ui.spacing_mut().item_spacing.x = 24.0;
+                        for month in 0..2 {
+                            cal.month(ui, month, calendar_heading, calendar_day);
+                        }
+                    });
+                });
+                if out.changed.is_some() {
+                    log.push(format!("Stay: {}", stay.map_or(String::new(), |r| r.to_string())));
                 }
             });
         });
@@ -2300,6 +2317,11 @@ fn tag_face(ui: &mut Ui, item: &Item<u32>, tag: &mut Tag) {
     });
 }
 
+/// Days of the usual size, or narrower ones in a narrow card.
+fn day_size(ui: &Ui, columns: f32) -> Vec2 {
+    Vec2::new((ui.available_width() / columns).floor().clamp(24.0, 32.0), 28.0)
+}
+
 /// The buttons and the title above the days.
 fn calendar_bar(ui: &mut Ui, cal: &mut CalendarParts<'_>) {
     ui.horizontal(|ui| {
@@ -2329,6 +2351,10 @@ fn calendar_heading(ui: &mut Ui, h: &CalendarHeading<'_>) {
 fn calendar_day(ui: &mut Ui, day: &CalendarDay) {
     let v = ui.visuals().clone();
     let (fill, color) = match day {
+        // Between the ends of a range, and all of one that isn't chosen yet.
+        CalendarDay { in_range: true, range_start: false, range_end: false, .. } | CalendarDay { preview: true, .. } => {
+            (v.selection.bg_fill.gamma_multiply(0.35), v.text_color())
+        }
         CalendarDay { selected: true, .. } => (v.selection.bg_fill, v.selection.stroke.color),
         CalendarDay { disabled: true, .. } | CalendarDay { unavailable: true, .. } => (Color32::TRANSPARENT, v.weak_text_color()),
         CalendarDay { pressed: true, .. } => (v.widgets.active.weak_bg_fill, v.text_color()),

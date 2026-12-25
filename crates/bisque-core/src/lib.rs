@@ -47,7 +47,7 @@ pub mod typeahead;
 pub use announce::{Announcer, Politeness};
 pub use change::Change;
 pub use collection::{Collection, Item, Section};
-pub use date::{Date, Weekday};
+pub use date::{Date, DateRange, Weekday};
 pub use focus_scope::{FocusScope, FocusScopeConfig};
 pub use geometry::{Axis, Point, Rect, Side, Sides};
 pub use hover::{DelayGroup, HoverConfig, HoverIntent};

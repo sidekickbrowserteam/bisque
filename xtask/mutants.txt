@@ -7716,9 +7716,9 @@ hovered: !disabled &&
 ### calendar: the same date again closes no popup
 file: crates/bisque-ui/src/calendar.rs
 --- old
-CalendarOutput { response, changed, chosen, current,
+CalendarOutput { response, changed, chosen, began, current, grid: focus_id,
 --- new
-CalendarOutput { response, changed, chosen: chosen.filter(|_| changed.is_some()), current,
+CalendarOutput { response, changed, chosen: chosen.filter(|_| changed.is_some()), began, current, grid: focus_id,
 
 ## group: number-cases
 ## about: NumberField: scripts, separators, percents, any number, what is typed, fingers on the buttons (docs/changes/0051)
@@ -11122,3 +11122,346 @@ crate::in_place_to(ui, rect, across, |ui| {
 --- new
 crate::in_place_to(ui, rect, rect.x_range(), |ui| {
                                             draw_heading
+
+## group: calendar-range
+## about: DateRange, the machine for a range and Calendar::range (docs/changes/0106)
+## tests: -p bisque-core -p bisque-ui --lib --test range_calendar --test every_frame
+
+### calendar-range: a range begun stays on its first day
+file: crates/bisque-core/src/calendar/range.rs
+--- old
+[1, -1].map(|n| at.plus_days(n))
+--- new
+[0, 0].map(|n| at.plus_days(n))
+
+### calendar-range: a range only begins forward
+file: crates/bisque-core/src/calendar/range.rs
+--- old
+[1, -1].map(|n| at.plus_days(n))
+--- new
+[1, 1].map(|n| at.plus_days(n))
+
+### calendar-range: an unavailable day gets into a range
+file: crates/bisque-core/src/calendar/range.rs
+--- old
+(self.began, near.unavailable, props.across)
+--- new
+(self.began, near.unavailable, true)
+
+### calendar-range: a range never goes across unavailable days
+file: crates/bisque-core/src/calendar/range.rs
+--- old
+(self.began, near.unavailable, props.across)
+--- new
+(self.began, near.unavailable, false)
+
+### calendar-range: the app's rule for the end is ignored
+file: crates/bisque-core/src/calendar/range.rs
+--- old
+props.can_end.is_none_or(|rule| rule.0(began, date))
+--- new
+props.can_end.is_none_or(|rule| rule.0(began, date) || true)
+
+### calendar-range: the ends can't be dragged
+file: crates/bisque-core/src/calendar/range.rs
+--- old
+let other = self.other_end(props, date);
+--- new
+let other = self.other_end(props, date).filter(|_| false);
+
+### calendar-range: the end that is dragged stays
+file: crates/bisque-core/src/calendar/range.rs
+--- old
+if date == range.start() { range.end() } else { range.start() }
+--- new
+if date == range.start() { range.start() } else { range.end() }
+
+### calendar-range: a click on an end does nothing
+file: crates/bisque-core/src/calendar/range.rs
+--- old
+self.began = Some(self.calendar.current);
+--- new
+self.began = None;
+
+### calendar-range: one click is a range
+file: crates/bisque-core/src/calendar/range.rs
+--- old
+Press::None | Press::Began => None,
+--- new
+Press::None => None,
+            Press::Began => self.finish(props, self.calendar.current),
+
+### calendar-range: a lost pointer leaves the end in the hand
+file: crates/bisque-core/src/calendar/range.rs
+--- old
+std::mem::replace(&mut self.press, Press::None) == Press::Edge
+--- new
+std::mem::replace(&mut self.press, Press::None) == Press::None
+
+### calendar-range: a value from the app is written over
+file: crates/bisque-core/src/calendar/range.rs
+--- old
+if other || self.began
+--- new
+if self.began
+
+### calendar-range: the range chosen is gone back to
+file: crates/bisque-core/src/calendar/range.rs
+--- old
+value != self.value && (value.is_none() || value != self.chosen)
+--- new
+value != self.value
+
+### calendar-range: a value that the app takes away is not noticed
+file: crates/bisque-core/src/calendar/range.rs
+--- old
+(value.is_none() || value != self.chosen)
+--- new
+value != self.chosen
+
+### calendar-range: months go back where the range can't go on
+file: crates/bisque-core/src/calendar/range.rs
+--- old
+calendar.first = if by > 0 { calendar.first.max(was) } else { calendar.first.min(was) };
+--- new
+
+
+### calendar-range: a first day that can't be chosen now stays
+file: crates/bisque-core/src/calendar/range.rs
+--- old
+ || self.began.is_some_and(|d| !props.calendar.can_choose(d))
+--- new
+
+
+### calendar-range: leaving looks for a free day outside
+file: crates/bisque-core/src/calendar/range.rs
+--- old
+if at < began { 1 } else { -1 }
+--- new
+if at < began { -1 } else { 1 }
+
+### calendar-range: the limits of now move the months
+file: crates/bisque-core/src/calendar/range.rs
+--- old
+self.calendar.first = first;
+        self.calendar.show_current
+--- new
+self.calendar.show_current
+
+### calendar-range: turning goes past what can be chosen
+file: crates/bisque-core/src/calendar/range.rs
+--- old
+calendar.move_months(&near, by)
+--- new
+calendar.move_months(&props.calendar, by)
+
+### calendar-range: a range that fits starts with the first month
+file: crates/bisque-core/src/calendar/range.rs
+--- old
+> calendar.first + p.more()
+--- new
+>= calendar.first + p.more()
+
+### calendar-range: the limit is the unavailable day itself
+file: crates/bisque-core/src/calendar/range.rs
+--- old
+.map(|(n, _)| day.plus_days(n * step))
+--- new
+.map(|(n, _)| day.plus_days((n + 1) * step))
+
+### calendar-range: the pointer takes it to any day
+file: crates/bisque-core/src/calendar/range.rs
+--- old
+ || date == self.calendar.current || !self.can_choose(props, &self.limits(props, 0), date) {
+--- new
+ || date == self.calendar.current {
+
+### calendar-range: a range can be back to front
+file: crates/bisque-core/src/date.rs
+--- old
+Self { start: a.min(b), end: a.max(b) }
+--- new
+Self { start: a, end: b }
+
+### calendar-range: a range of one day has none
+file: crates/bisque-core/src/date.rs
+--- old
+self.end.number().abs_diff(self.start.number()) + 1
+--- new
+self.end.number().abs_diff(self.start.number())
+
+### calendar-range: Escape's repeats go to the app
+file: crates/bisque-ui/src/calendar.rs
+--- old
+if !repeat {
+        mem.escaped
+--- new
+if !repeat || true {
+        mem.escaped
+
+### calendar-range: Escape on a button is not heard
+file: crates/bisque-ui/src/calendar.rs
+--- old
+} else if (mem.machine.began().is_some() || mem.escaped) &&
+--- new
+} else if false &&
+
+### calendar-range: giving up is not said
+file: crates/bisque-ui/src/calendar.rs
+--- old
+.or(given_up.then(|| words.range_canceled()))
+--- new
+
+
+### calendar-range: the range chosen is not said
+file: crates/bisque-ui/src/calendar.rs
+--- old
+let said = chosen.map(
+--- new
+let said = chosen.filter(|_| false).map(
+
+### calendar-range: the ends and the prompt are mixed up
+file: crates/bisque-ui/src/calendar.rs
+--- old
+if env.began.is_some() { words.finish_range() } else { words.begin_range() }
+--- new
+if env.began.is_none() { words.finish_range() } else { words.begin_range() }
+
+### calendar-range: a finger chooses at once
+file: crates/bisque-ui/src/calendar.rs
+--- old
+const HOLD: f64 = 0.2;
+--- new
+const HOLD: f64 = 0.0;
+
+### calendar-range: no frame comes for a finger that is held
+file: crates/bisque-ui/src/calendar.rs
+--- old
+ctx.request_repaint_after_secs((HOLD - (now - since)) as f32);
+--- new
+
+
+### calendar-range: a finger that scrolls chooses a range
+file: crates/bisque-ui/src/calendar.rs
+--- old
+.filter(|h| !mem.dragged && mem.over == Some(h.0))
+--- new
+
+
+### calendar-range: what is around moves along
+file: crates/bisque-ui/src/calendar.rs
+--- old
+let claim = || ctx.set_dragged_id(grid);
+--- new
+let claim = || ();
+
+### calendar-range: a drag counts as a click too
+file: crates/bisque-ui/src/calendar.rs
+--- old
+pass.pressed.filter(|p| !(let_go && p.1 != PointerType::Virtual))
+--- new
+pass.pressed.filter(|p| !(let_go && p.1 == PointerType::Virtual))
+
+### calendar-range: leaving chooses nothing
+file: crates/bisque-ui/src/calendar.rs
+--- old
+let range = if give_up { None } else { m.leave(&props) };
+--- new
+let range: Option<DateRange> = None;
+
+### calendar-range: leaving always chooses
+file: crates/bisque-ui/src/calendar.rs
+--- old
+let range = if give_up { None } else { m.leave(&props) };
+--- new
+let range = m.leave(&props);
+
+### calendar-range: a popup over it is elsewhere
+file: crates/bisque-ui/src/calendar.rs
+--- old
+layer(focus).is_some_and(|l| l.order <= Order::Middle || Some(l) == layer(calendar))
+--- new
+layer(focus).is_some()
+
+### calendar-range: a click beside it isn't leaving
+file: crates/bisque-ui/src/calendar.rs
+--- old
+None => ctx.input(|i| i.pointer.any_click() &&
+--- new
+None => ctx.input(|i| false &&
+
+### calendar-range: right-to-left days are found mirrored
+file: crates/bisque-ui/src/calendar.rs
+--- old
+if rtl { before + 6 - column } else { column }.checked_sub(before)?
+--- new
+column.checked_sub(before)?
+
+### calendar-range: week numbers move what is under the pointer
+file: crates/bisque-ui/src/calendar.rs
+--- old
+(props.calendar.first_day, usize::from(week_numbers), locale.is_rtl())
+--- new
+(props.calendar.first_day, 0, locale.is_rtl())
+
+### calendar-range: a month that doesn't fit runs out of the row
+file: crates/bisque-ui/src/calendar.rs
+--- old
+&& !at_start(ui) {
+            ui.end_row();
+--- new
+&& !at_start(ui) {
+
+### calendar-range: the grid is not multiselectable
+file: crates/bisque-ui/src/calendar.rs
+--- old
+if env.ranges {
+                    n.set_multiselectable();
+--- new
+if false {
+                    n.set_multiselectable();
+
+### calendar-range: an unavailable day in a range is selected
+file: crates/bisque-ui/src/calendar.rs
+--- old
+ && (!env.ranges || (env.props.in_range(date) && !unavailable))
+--- new
+
+
+### calendar-range: a disabled calendar goes on choosing
+file: crates/bisque-ui/src/calendar.rs
+--- old
+if disabled {
+            mem.machine.give_up();
+--- new
+if false {
+            mem.machine.give_up();
+
+### calendar-range: a mouse that leaves the window lets go
+file: crates/bisque-ui/src/calendar.rs
+--- old
+Event::PointerGone if !mem.finger => mem.over = None,
+--- new
+
+
+### calendar-range: a window that goes keeps the press
+file: crates/bisque-ui/src/calendar.rs
+--- old
+
+                | Event::WindowFocused(false)
+--- new
+
+
+### calendar-range: a range being chosen looks chosen
+file: crates/bisque-ui/src/calendar.rs
+--- old
+preview: in_range && env.began.is_some(),
+--- new
+preview: false,
+
+### calendar-range: a finger is told as a mouse
+file: crates/bisque-ui/src/calendar.rs
+--- old
+if std::mem::take(&mut mem.finger) { PointerType::Touch } else { PointerType::Mouse }
+--- new
+if std::mem::take(&mut mem.finger) { PointerType::Mouse } else { PointerType::Mouse }

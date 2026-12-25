@@ -219,5 +219,46 @@ impl fmt::Debug for Date {
     }
 }
 
+/// A range of dates, with both its ends. The start is never after the end.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct DateRange {
+    start: Date,
+    end: Date,
+}
+
+impl DateRange {
+    /// From one day to another, whichever is first.
+    pub fn new(a: Date, b: Date) -> Self {
+        Self { start: a.min(b), end: a.max(b) }
+    }
+
+    /// The first day.
+    pub fn start(self) -> Date {
+        self.start
+    }
+
+    /// The last day.
+    pub fn end(self) -> Date {
+        self.end
+    }
+
+    /// Is this day in it?
+    pub fn contains(self, date: Date) -> bool {
+        self.start <= date && date <= self.end
+    }
+
+    /// How many days it has, with both ends: 1 or more. Nights are one less.
+    pub fn days(self) -> u32 {
+        self.end.number().abs_diff(self.start.number()) + 1
+    }
+}
+
+/// As in ISO 8601: `2026-12-24/2026-12-31`.
+impl fmt::Display for DateRange {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{}/{}", self.start, self.end)
+    }
+}
+
 #[cfg(test)]
 mod tests;

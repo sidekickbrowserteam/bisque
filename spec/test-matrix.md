@@ -2054,6 +2054,34 @@ Files: `crates/bisque-web/src/tests.rs`; what a browser shows is checked by `cra
 
 Planted bugs: group `web` (39).
 
+## Calendar for a range (0106)
+
+Tests: `tests/range_calendar.rs`, on the bench as "calendar range"; `calendar/range/tests.rs`, `date/tests.rs` and `locale/tests.rs` in `bisque-core`. The verdicts are in `spec/ported/calendar.tsv`.
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| RCA1 | A range with the keys: begun, extended, finished; one that is there is begun anew | React Aria, Zag | `react_aria_keys_choose_a_range`, `zag_enter_on_a_range_begins_another`, `react_aria_keys_begin_extend_and_finish` |
+| RCA2 | Escape gives up what was begun, with its repeats, also on a button of the calendar; else it is the app's | React Aria, own | `escape_gives_up_what_was_begun_and_nothing_else`, `escape_on_a_button_of_the_calendar_gives_up_too`, `escape_gives_up_once` |
+| RCA3 | Two clicks in either order, a range of one day; a press in the middle or a click on an end begins anew | React Aria | `react_aria_two_clicks_choose_a_range`, `react_aria_a_press_in_the_middle_begins_anew`, `react_aria_a_click_on_an_end_begins_anew`, `it_can_go_backwards_and_be_one_day` |
+| RCA4 | A drag: a new range, either end, let go elsewhere, in one frame, out of the window and back | React Aria, own | `react_aria_dragging_chooses_a_range`, `react_aria_the_ends_can_be_dragged`, `react_aria_a_drag_let_go_elsewhere_chooses`, `a_drag_in_one_frame_counts`, `a_mouse_that_leaves_and_a_window_that_does`, `react_aria_dragging`, `a_click_begins_and_a_drag_finishes`, `a_pointer_that_is_lost_chooses_nothing` |
+| RCA5 | The day under the pointer is the one drawn there: scale, right-to-left, week numbers, months, first day of the week | own | `every_day_can_be_dragged_from`, `a_week_can_start_on_any_day` |
+| RCA6 | What is around it doesn't move along | own | `a_window_around_it_stays_where_it_is` |
+| RCA7 | Fingers: two taps; one that moves scrolls; one that is held chooses, in time | React Aria | `react_aria_two_taps_choose_a_range`, `a_finger_that_scrolls_changes_nothing`, `react_aria_a_finger_that_is_held_drags`, `a_finger_that_is_held_is_seen_in_time` |
+| RCA8 | Going elsewhere chooses what is shown, or gives it up; its buttons and a popup over it aren't elsewhere | React Aria | `react_aria_going_elsewhere_chooses_what_is_shown`, `react_aria_a_click_elsewhere_chooses`, `react_aria_the_buttons_go_on_with_it`, `react_aria_a_popup_over_it_is_not_elsewhere`, `going_elsewhere_chooses_what_is_shown` |
+| RCA9 | Days behind an unavailable one are disabled, unless the app allows it | React Aria | `react_aria_days_behind_an_unavailable_one_are_disabled`, `react_aria_a_range_across_unavailable_days`, `react_aria_nothing_unavailable_gets_in`, `react_aria_unless_the_app_allows_it`, `react_aria_it_begins_toward_a_free_day` |
+| RCA10 | Which days can finish it is the app's rule | React Aria | `react_aria_the_least_number_of_nights`, `which_days_can_end_it_is_up_to_the_app` |
+| RCA11 | Read-only and disabled, also in the middle; ends of a range that couldn't be chosen | React Aria | `read_only_and_disabled_choose_nothing`, `react_aria_an_end_of_an_invalid_range_begins_a_new_one` |
+| RCA12 | The app's value changes in the middle, or it refuses the range | React Aria, own | `react_aria_the_app_changes_the_value_in_the_middle`, `an_app_can_refuse_a_range`, `the_app_changes_things_in_the_middle`, `what_was_chosen_is_not_gone_to` |
+| RCA13 | The look of the days, also of the next month | React Aria | `react_aria_the_look_of_the_days`, `a_range_goes_on_into_the_next_month` |
+| RCA14 | What is heard; an assistive technology chooses one | React Aria | `react_aria_what_a_screen_reader_says`, `react_aria_a_screen_reader_can_choose_a_range` |
+| RCA15 | In a dialog: one Escape each, and closed in the middle nothing is chosen | own | `a_range_calendar_in_a_dialog` |
+| RCA16 | Several keys in one frame, held keys | own | `many_keys_in_one_frame_count_in_order`, `a_held_key_begins_and_does_not_finish` |
+| RCA17 | The months shown: at the start, and while the limits of now hold; the ends of time | React Aria, own | `react_aria_where_it_starts`, `the_months_stay_when_a_range_begins`, `turning_goes_on_as_far_as_the_range_can`, `the_ends_of_time` |
+| RCA18 | Any input follows a plain model and gives only legal ranges; valid on every frame | own | `keys_and_clicks_match_the_model`, `a_storm_of_input_keeps_the_tree_valid_and_the_range_legal`, `whatever_is_done_the_range_is_legal`, `a_range_calendar_is_valid_on_every_frame` |
+| RCA19 | Nothing moves, it rests, twelve months stay fast | own | `a_month_that_does_not_fit_goes_below`, `nothing_moves_while_a_range_is_chosen`, `it_rests_when_nothing_happens`, `speed_a_range_over_twelve_months_stays_fast` |
+
+Planted bugs: group `calendar-range` (47).
+
 ## Components used together (0104)
 
 Tests: `tests/combined.rs`; the app and what plays input to it are in `tests/storm_app`. `storms.yml` runs more storms, by hand.
