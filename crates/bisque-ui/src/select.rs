@@ -919,12 +919,9 @@ fn search_field<K>(ui: &mut Ui, id: Id, find: &mut Find<K>, home: bool, field: S
 /// A field that searches a list, named `name`, laid out with `field`. Enter, the arrows and Escape
 /// leave the focus in it.
 pub(crate) fn search_edit(ui: &mut Ui, id: Id, name: String, text: &mut String, field: impl FnOnce(&mut Ui, TextEdit<'_>) -> Response) -> Response {
-    let edit = TextEdit::singleline(text).id(id).return_key(None::<egui::KeyboardShortcut>).desired_width(f32::INFINITY).event_filter(EventFilter {
-        horizontal_arrows: true,
-        vertical_arrows: true,
-        escape: true,
-        ..Default::default()
-    });
+    let keys = EventFilter { horizontal_arrows: true, vertical_arrows: true, escape: true, ..Default::default() };
+    crate::host::keep_keys(ui.ctx(), id, keys);
+    let edit = TextEdit::singleline(text).id(id).return_key(None::<egui::KeyboardShortcut>).desired_width(f32::INFINITY).event_filter(keys);
     let response = field(ui, edit);
     crate::a11y(ui.ctx(), id, |n| {
         n.set_role(Role::SearchInput);

@@ -21,7 +21,7 @@ it. Test IDs are rows in `spec/test-matrix.md`.
 |---|---|---|---|
 | 1.3.1 Info and Relationships | Roles, names, states and relations in the tree (`controls`, `active_descendant`, `described_by`, position in set) | ✅ | A11y builder (U1–U5); lint on every battle-test frame; C15, C21, O7, O27 |
 | 1.4.13 Content on Hover or Focus | Dismissable (Escape), hoverable, persistent | ✅ | H12, H13; matrix "Tooltip" (0018), HC1 to HC4 (0053) |
-| 2.1.1 Keyboard | Everything works by keyboard | ✅ | P*, C*, O1–O3, O17, SA9 |
+| 2.1.1 Keyboard | Everything works by keyboard | ✅ | P*, C*, O1–O3, O17, SA9, FK* |
 | 2.1.2 No Keyboard Trap | Escape and Tab leave every non-modal layer; a modal releases on close | ✅ | O3, O9, O17, O23 (storms: never stuck) |
 | 2.4.3 Focus Order | Focus moves into overlays, wraps in a modal, returns to the trigger; a popover sits after its trigger in Tab order | ✅ | O1, O2, O3, O13, O17, O29–O33 |
 | 2.4.7 Focus Visible | Restored focus shows the ring after keyboard use, not after the mouse | ✅ | O28 |

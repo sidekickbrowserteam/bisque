@@ -6684,14 +6684,14 @@ file: crates/bisque-ui/src/overlay.rs
 --- new
         crate::rove::push_focused_only(ctx, id, bisque_core::roving::Orientation::Vertical);
 
-### menu changes: an arrow right after the current item moved leaves the menu
+### menu changes: the current item isn't drawn with the focus after it moved
 file: crates/bisque-ui/src/rove.rs
 --- old
-            // Until it was drawn with the focus, egui takes the arrow keys for its own.
+            // It is drawn already, without the focus.
             ctx.request_repaint();
 --- new
 
-### menu changes: an arrow right after another item took over leaves the menu
+### menu changes: the item that took over isn't drawn with the focus
 file: crates/bisque-ui/src/menu.rs
 --- old
     ctx.memory_mut(|mm| mm.request_focus(id));
@@ -7293,13 +7293,6 @@ file: crates/bisque-ui/src/grid.rs
 --- new
 (key == Key::F2)
 
-### grid resize: Escape right after F2 loses the focus
-file: crates/bisque-ui/src/grid.rs
---- old
-(dropped || focus == Some(handle_id(c)))
---- new
-(focus == Some(handle_id(c)))
-
 ### grid resize: the keys go on with the column that took the place
 file: crates/bisque-ui/src/grid.rs
 --- old
@@ -7398,13 +7391,6 @@ self.resizer.leave(given);
 file: crates/bisque-ui/src/grid_resize.rs
 --- old
 Key::Space | Key::Enter | Key::F2 | Key::Escape if *repeat => return false,
---- new
-
-
-### grid resize: an arrow right after F2 moves the focus away
-file: crates/bisque-ui/src/grid_resize.rs
---- old
-ctx.memory_mut(|m| m.move_focus(FocusDirection::None));
 --- new
 
 
@@ -8376,6 +8362,199 @@ file: crates/bisque-ui/src/hover_card.rs
             (m.pressed, m.leaves_at) = (None, None);
 --- new
 (m.open, m.by_focus, m.focus_at) = (false, false, None);
+
+## group: first-key
+## about: The first key after the focus came (docs/changes/0103)
+## tests: -p bisque-ui --test first_key
+
+### first key: nothing is corrected before drawing
+file: crates/bisque-ui/src/host.rs
+--- old
+before_drawing(ui.ctx());
+--- new
+
+
+### first key: nothing is corrected after drawing
+file: crates/bisque-ui/src/host.rs
+--- old
+after_drawing(&ctx);
+--- new
+
+
+### first key: the keys of an older pass count
+file: crates/bisque-ui/src/host.rs
+--- old
+self.by.get(&id).copied().filter(|_| self.pass == pass)
+--- new
+self.by.get(&id).copied().filter(|_| self.pass != pass)
+
+### first key: only the last component of a pass is known
+file: crates/bisque-ui/src/host.rs
+--- old
+let first = k.pass != pass || k.by.is_empty();
+--- new
+let first = true;
+
+### first key: every arrow is the component's, also of a plain widget
+file: crates/bisque-ui/src/host.rs
+--- old
+if filter.is_some() { ctx.memory_mut(|m| m.move_focus(to)); }
+--- new
+ctx.memory_mut(|m| m.move_focus(FocusDirection::None));
+
+### first key: Tab is taken too
+file: crates/bisque-ui/src/host.rs
+--- old
+ctx.memory_mut(|m| m.move_focus(to));
+--- new
+ctx.memory_mut(|m| m.move_focus(FocusDirection::None));
+
+### first key: Escape still drops the focus
+file: crates/bisque-ui/src/host.rs
+--- old
+ctx.memory_mut(|m| m.request_focus(from)); now = Some(from);
+--- new
+now = Some(from);
+
+### first key: a plain widget keeps the focus on Escape
+file: crates/bisque-ui/src/host.rs
+--- old
+if keys(ctx, viewport, |k| k.of(from, last)).is_some_and(|f| f.escape) {
+--- new
+if true {
+
+### first key: Escape after Shift+Tab goes back to where it was
+file: crates/bisque-ui/src/host.rs
+--- old
+going_back.and_then(|f| before_in_order(ctx, f)).unwrap_or(before)
+--- new
+before
+
+### first key: Shift+Tab is not remembered
+file: crates/bisque-ui/src/host.rs
+--- old
+FocusDirection::Previous => k.going_back = now,
+--- new
+FocusDirection::Previous => {}
+
+### first key: a new one loses the focus to Escape
+file: crates/bisque-ui/src/host.rs
+--- old
+keys(ctx, viewport, |k| k.dropped = Some(from));
+--- new
+
+
+### first key: what Escape dropped comes back, whatever has the focus
+file: crates/bisque-ui/src/host.rs
+--- old
+k.dropped.take().filter(|_| now.is_none())
+--- new
+k.dropped.take()
+
+### first key: also one that lets Escape go comes back
+file: crates/bisque-ui/src/host.rs
+--- old
+dropped.filter(|id| k.of(*id, pass).is_some_and(|f| f.escape))
+--- new
+dropped
+
+### first key: an arrow leaves one that got the focus while drawing
+file: crates/bisque-ui/src/host.rs
+--- old
+if arrow.is_some() { ctx.memory_mut(|m| m.move_focus(FocusDirection::None)); }
+--- new
+
+
+### first key: an arrow never leaves a plain widget
+file: crates/bisque-ui/src/host.rs
+--- old
+_ => filter.is_some_and(|f| f.horizontal_arrows),
+--- new
+_ => true,
+
+### first key: Shift with an arrow counts
+file: crates/bisque-ui/src/host.rs
+--- old
+_ if modifiers.any() => continue,
+--- new
+_ if modifiers.ctrl => continue,
+
+### first key: the first of two keys counts
+file: crates/bisque-ui/src/host.rs
+--- old
+to = if kept { to.or(Some(FocusDirection::None)) } else { Some(direction) };
+--- new
+to = to.or(if kept { Some(FocusDirection::None) } else { Some(direction) });
+
+### first key: a component's own key undoes a Tab
+file: crates/bisque-ui/src/host.rs
+--- old
+if kept { to.or(Some(FocusDirection::None)) }
+--- new
+if kept { Some(FocusDirection::None) }
+
+### first key: focus the app gave between frames is not seen
+file: crates/bisque-ui/src/host.rs
+--- old
+keys(ctx, input.viewport_id, |k| k.before = focused);
+--- new
+
+
+### first key: only with install
+file: crates/bisque-ui/src/host.rs
+--- old
+if first { // The plugin does the rest. host(ctx); }
+--- new
+
+
+### first key: only once it has the focus
+file: crates/bisque-ui/src/press.rs
+--- old
+crate::host::keep_keys(&response.ctx, response.id, filter); if response.has_focus() {
+--- new
+if response.has_focus() { crate::host::keep_keys(&response.ctx, response.id, filter);
+
+### first key: not in a Combobox
+file: crates/bisque-ui/src/combobox.rs
+--- old
+crate::host::keep_keys(&ctx, input_id, keys);
+--- new
+
+
+### first key: not in a search field
+file: crates/bisque-ui/src/select.rs
+--- old
+crate::host::keep_keys(ui.ctx(), id, keys);
+--- new
+
+
+### first key: not in a NumberField
+file: crates/bisque-ui/src/numberfield.rs
+--- old
+crate::host::keep_keys(&ctx, input_id, keys);
+--- new
+
+
+### first key: not in a menu's search field
+file: crates/bisque-ui/src/menu.rs
+--- old
+crate::host::keep_keys(&ctx, id, keys);
+--- new
+
+
+### first key: an arrow while the focus is nowhere is forgotten
+file: crates/bisque-ui/src/host.rs
+--- old
+arrow => k.arrow = Some(arrow),
+--- new
+arrow => k.arrow = now.map(|_| arrow),
+
+### first key: a key undoes the focus a screen reader gave
+file: crates/bisque-ui/src/host.rs
+--- old
+if now.is_some_and(|id| ctx.input(|i| i.has_accesskit_action_request(id, egui::accesskit::Action::Focus))) { return; }
+--- new
+
 
 ## group: dialog-cases
 ## tests: -p bisque-ui --test dialog_cases --test popover_cases --test dialog

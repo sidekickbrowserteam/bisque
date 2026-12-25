@@ -44,7 +44,7 @@
 ## Follow-ups
 
 - NSAccessibility on macOS.
-- To decide: whether Bisque keeps an arrow key from egui in the frame after the focus came (see above).
+- To decide: whether Bisque keeps an arrow key from egui in the frame after the focus came (see above). It does: 0103.
 
 ## References
 

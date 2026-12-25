@@ -363,6 +363,11 @@ impl Parts<'_> {
         }
 
         // The text field.
+        if !self.disabled {
+            // As egui's text field has it by itself.
+            let keys = egui::EventFilter { horizontal_arrows: true, vertical_arrows: true, ..Default::default() };
+            crate::host::keep_keys(&ctx, input_id, keys);
+        }
         let before = (self.mem.text.clone(), TextEdit::load_state(&ctx, input_id));
         let response = if self.field.read_only || self.disabled {
             let mut shown = self.mem.text.as_str();

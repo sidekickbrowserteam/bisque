@@ -7,6 +7,9 @@
 //! - send Tab out of a non-trapping popup as if the popup followed its trigger;
 //! - drop overlays whose owner stopped showing them (and give focus back).
 //!
+//! egui's focus logic doesn't know in the first pass with the focus which keys a component wants
+//! (`keep_keys`). The plugin puts that right after egui has read the keys, before anything is drawn.
+//!
 //! It is installed on first use; [`install`] does it up front.
 
 use std::sync::{Arc, Mutex, MutexGuard};
@@ -15,7 +18,7 @@ use bisque_core::announce::{Announcer, Politeness};
 use bisque_core::focus_scope::FocusScope;
 use bisque_core::layer::{DismissReason, LayerConfig, LayerStack};
 use egui::accesskit::{Live, Role};
-use egui::{Context, Event, Id, IdMap, Key, LayerId, RawInput, Rect};
+use egui::{Context, Event, EventFilter, FocusDirection, Id, IdMap, Key, LayerId, RawInput, Rect, ViewportId};
 
 use crate::a11y::A11y;
 
@@ -310,6 +313,151 @@ fn lost(ctx: &Context, id: Id) -> bool {
     widget_exists(ctx, id) && ctx.memory(|m| m.focused()).is_none_or(|f| f == id && !there)
 }
 
+/// Which keys are whose, in one viewport.
+#[derive(Clone, Default)]
+struct Keys {
+    /// What each component wanted in pass `pass`.
+    pass: u64,
+    by: IdMap<EventFilter>,
+    /// What had the focus just before egui read the keys.
+    before: Option<Id>,
+    /// Shift+Tab was pressed on this one: egui moves the focus when the next pass begins.
+    going_back: Option<Id>,
+    /// Escape took the focus from this one. It gets it back if it turns out to want that key: it is new.
+    dropped: Option<Id>,
+    /// Where an arrow key moves the focus at the end of this pass.
+    arrow: Option<FocusDirection>,
+}
+
+impl Keys {
+    /// What `id` wanted in pass `pass`, if that was the last one anything was drawn in.
+    fn of(&self, id: Id, pass: u64) -> Option<EventFilter> {
+        self.by.get(&id).copied().filter(|_| self.pass == pass)
+    }
+}
+
+/// The [`Keys`] of `viewport`. (Not `ctx` in `f`: it is locked.)
+fn keys<R>(ctx: &Context, viewport: ViewportId, f: impl FnOnce(&mut Keys) -> R) -> R {
+    let id = Id::unique("bisque::keys").with(viewport);
+    ctx.data_mut(|d| f(d.get_temp_mut_or_default::<Keys>(id)))
+}
+
+/// While `id` has the focus the keys of `filter` are its own: egui doesn't move the focus with them, nor
+/// drop it. Call in every pass, whatever has the focus. egui's `set_focus_lock_filter` alone does nothing in the
+/// first pass with the focus, and the next pass reads its keys before anything is drawn (0103).
+pub(crate) fn keep_keys(ctx: &Context, id: Id, filter: EventFilter) {
+    let pass = ctx.cumulative_pass_nr();
+    let first = keys(ctx, ctx.viewport_id(), |k| {
+        let first = k.pass != pass || k.by.is_empty();
+        if first {
+            k.pass = pass;
+            k.by.clear();
+        }
+        k.by.insert(id, filter);
+        first
+    });
+    if first {
+        // The plugin does the rest.
+        host(ctx);
+    }
+}
+
+/// Where egui moves the focus for the keys of this pass, if `filter` keeps some of them (as egui's
+/// `Focus::begin_pass`). `None`: there is no such key.
+fn direction(ctx: &Context, filter: Option<EventFilter>) -> Option<FocusDirection> {
+    ctx.input(|i| {
+        let mut to = None;
+        for event in &i.events {
+            let Event::Key { key, pressed: true, modifiers, .. } = event else { continue };
+            let direction = match key {
+                Key::Tab if modifiers.shift_only() => FocusDirection::Previous,
+                _ if modifiers.any() => continue,
+                Key::ArrowUp => FocusDirection::Up,
+                Key::ArrowRight => FocusDirection::Right,
+                Key::ArrowDown => FocusDirection::Down,
+                Key::ArrowLeft => FocusDirection::Left,
+                Key::Tab => FocusDirection::Next,
+                Key::Escape => FocusDirection::None,
+                _ => continue,
+            };
+            let kept = filter.is_some_and(|f| f.matches(event));
+            to = if kept { to.or(Some(FocusDirection::None)) } else { Some(direction) };
+        }
+        to
+    })
+}
+
+/// egui has read the keys. What had the focus only since the last pass keeps those it wants.
+fn before_drawing(ctx: &Context) {
+    let viewport = ctx.viewport_id();
+    let last = ctx.cumulative_pass_nr().wrapping_sub(1);
+    let (before, going_back) = keys(ctx, viewport, |k| {
+        (k.dropped, k.arrow) = (None, None);
+        (k.before, k.going_back.take())
+    });
+    if direction(ctx, None).is_none() {
+        return;
+    }
+    let mut now = ctx.memory(|m| m.focused());
+    if let (None, Some(before)) = (now, before) {
+        // Only Escape does that.
+        let from = going_back.and_then(|f| before_in_order(ctx, f)).unwrap_or(before);
+        if keys(ctx, viewport, |k| k.of(from, last)).is_some_and(|f| f.escape) {
+            ctx.memory_mut(|m| m.request_focus(from));
+            now = Some(from);
+        } else {
+            keys(ctx, viewport, |k| k.dropped = Some(from));
+        }
+    }
+    // A screen reader gave it the focus in this pass: egui forgets the keys then.
+    if now.is_some_and(|id| ctx.input(|i| i.has_accesskit_action_request(id, egui::accesskit::Action::Focus))) {
+        return;
+    }
+    let filter = now.and_then(|id| keys(ctx, viewport, |k| k.of(id, last)));
+    let to = direction(ctx, filter).unwrap_or_default();
+    if filter.is_some() {
+        ctx.memory_mut(|m| m.move_focus(to));
+    }
+    keys(ctx, viewport, |k| match to {
+        FocusDirection::Previous => k.going_back = now,
+        FocusDirection::Next | FocusDirection::None => {}
+        // Also with the focus nowhere: a dialog that opens is about to take it.
+        arrow => k.arrow = Some(arrow),
+    });
+}
+
+/// The control that Shift+Tab goes to from `id`.
+fn before_in_order(ctx: &Context, id: Id) -> Option<Id> {
+    let order = focusables(ctx, layer_of(ctx, id)?);
+    let at = order.iter().position(|i| *i == id)?;
+    at.checked_sub(1).map_or(order.last(), |i| order.get(i)).copied()
+}
+
+/// egui moves the focus with an arrow after everything is drawn: not from a component that got it
+/// while that was going on.
+fn after_drawing(ctx: &Context) {
+    let (viewport, pass) = (ctx.viewport_id(), ctx.cumulative_pass_nr());
+    let now = ctx.memory(|m| m.focused());
+    let (arrow, back) = keys(ctx, viewport, |k| {
+        let filter = now.and_then(|id| k.of(id, pass));
+        let arrow = k.arrow.take().filter(|a| match a {
+            FocusDirection::Up | FocusDirection::Down => filter.is_some_and(|f| f.vertical_arrows),
+            _ => filter.is_some_and(|f| f.horizontal_arrows),
+        });
+        let dropped = k.dropped.take().filter(|_| now.is_none());
+        let back = dropped.filter(|id| k.of(*id, pass).is_some_and(|f| f.escape));
+        k.before = now.or(back);
+        (arrow, back)
+    });
+    if arrow.is_some() {
+        ctx.memory_mut(|m| m.move_focus(FocusDirection::None));
+    }
+    if let Some(id) = back {
+        ctx.memory_mut(|m| m.request_focus(id));
+        ctx.request_repaint();
+    }
+}
+
 pub(crate) fn polite_id() -> Id {
     Id::unique("bisque::live::polite")
 }
@@ -328,6 +476,7 @@ impl egui::Plugin for BisquePlugin {
     }
 
     fn on_begin_pass(&mut self, ui: &mut egui::Ui) {
+        before_drawing(ui.ctx());
         // Before any component uses up the keys it tells a keyboard user by.
         crate::modality::current(ui.ctx());
         crate::forget_revealed(ui.ctx());
@@ -509,10 +658,16 @@ impl egui::Plugin for BisquePlugin {
                 input.events.retain(|e| !matches!(e, Event::Key { key: Key::Tab, pressed: true, .. }));
             }
         }
+        // (`ctx` is still in the viewport around it, if there is one: there `before` is from the last pass.)
+        if input.viewport_id == ctx.viewport_id() {
+            let focused = ctx.memory(|m| m.focused());
+            keys(ctx, input.viewport_id, |k| k.before = focused);
+        }
     }
 
     fn on_end_pass(&mut self, ui: &mut egui::Ui) {
         let ctx = ui.ctx().clone();
+        after_drawing(&ctx);
         let now = ctx.input(|i| i.time);
         let host = host(&ctx);
         let (polite, assertive, deadline) = {

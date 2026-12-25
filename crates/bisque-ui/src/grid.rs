@@ -559,10 +559,8 @@ where
                 resized.add(mem.resize.assistive(&ctx, &shape, given, handle_id));
                 let resizer = &mut mem.resize.resizer;
                 let focus = ctx.memory(|m| m.focused());
-                // On Escape egui drops the focus of a handle that wasn't drawn with it yet.
-                let dropped = focus.is_none() && resizer.is_entered() && ctx.input(|i| i.key_pressed(Key::Escape));
                 let at = mem.entered.as_ref().filter(|c| c.row.is_none()).map(|c| c.column);
-                on_handle = at.filter(|&c| resizable.get(c) == Some(&true) && !resized.held && (dropped || focus == Some(handle_id(c))));
+                on_handle = at.filter(|&c| resizable.get(c) == Some(&true) && !resized.held && focus == Some(handle_id(c)));
                 match on_handle {
                     // Another column took the place of the one that was resized: the keys must not
                     // go on with that.

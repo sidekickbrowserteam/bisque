@@ -809,6 +809,17 @@ where
         } else {
             TextEdit::singleline(&mut m.text)
         };
+        let keys = EventFilter {
+            horizontal_arrows: true,
+            vertical_arrows: true,
+            // Always: egui would otherwise drop focus on Escape (browsers keep it in the input).
+            // The key itself still reaches the app when we don't use it.
+            escape: true,
+            ..Default::default()
+        };
+        if !disabled {
+            crate::host::keep_keys(&ctx, input_id, keys);
+        }
         let mut edit = edit
             .id(input_id)
             .frame(Frame::NONE)
@@ -816,14 +827,7 @@ where
             .desired_width(text_rect.width())
             .align(if rtl { egui::Align2::RIGHT_CENTER } else { egui::Align2::LEFT_CENTER })
             .interactive(!disabled)
-            .event_filter(EventFilter {
-                horizontal_arrows: true,
-                vertical_arrows: true,
-                // Always: egui would otherwise drop focus on Escape (browsers keep it in the input).
-                // The key itself still reaches the app when we don't use it.
-                escape: true,
-                ..Default::default()
-            });
+            .event_filter(keys);
         if let Some(placeholder) = &self.placeholder {
             edit = edit.hint_text(placeholder.as_str());
         }

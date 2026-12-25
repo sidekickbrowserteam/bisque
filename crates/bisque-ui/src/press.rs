@@ -43,10 +43,12 @@ pub(crate) fn on_part(response: &Response) -> bool {
 
 /// Keep focus on a standalone control: egui would otherwise move focus to the nearest widget on an
 /// arrow key (APG: arrows do nothing on a lone button or checkbox; one Tab stop each) and drop it
-/// on Escape (browsers keep it; a dialog may still close on that Escape). Call every frame.
+/// on Escape (browsers keep it; a dialog may still close on that Escape). Call every frame, also
+/// without the focus: so it holds from the first key on (0103).
 pub fn hold_focus(response: &Response) {
+    let filter = egui::EventFilter { horizontal_arrows: true, vertical_arrows: true, escape: true, tab: false };
+    crate::host::keep_keys(&response.ctx, response.id, filter);
     if response.has_focus() {
-        let filter = egui::EventFilter { horizontal_arrows: true, vertical_arrows: true, escape: true, tab: false };
         response.ctx.memory_mut(|m| m.set_focus_lock_filter(response.id, filter));
     }
 }
