@@ -2054,6 +2054,37 @@ Files: `crates/bisque-web/src/tests.rs`; what a browser shows is checked by `cra
 
 Planted bugs: group `web` (39).
 
+## Date field (0107)
+
+Tests: `tests/date_field.rs`, on the bench as "date field"; `datefield/tests.rs` and `datepattern/tests.rs` in `bisque-core`. The verdicts for 200 reference tests are in `spec/ported/datefield.tsv`.
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| DF1 | Three spin buttons in a group: names, values, limits, what is said once | APG, React Aria | `apg_three_named_spin_buttons_in_a_group`, `react_aria_an_empty_field_says_so`, `what_a_screen_reader_says` |
+| DF2 | The order, separators and zeros of 766 locales of CLDR, and of the app | CLDR, React Aria | `cldr_every_locale_has_its_pattern`, `tags_that_cldr_has_no_file_for`, `an_app_can_write_its_own`, `react_aria_the_order_is_that_of_the_language` |
+| DF3 | Right-to-left as the date is written: Arabic, not Hebrew or Persian | CLDR | `cldr_only_arabic_dates_go_from_right_to_left`, `react_aria_right_to_left_by_the_pattern` |
+| DF4 | Each part is a Tab stop; the arrows go between them | React Aria | `react_aria_each_part_is_a_tab_stop_and_arrows_go_between`, `the_parts_go_in_the_order_of_the_pattern` |
+| DF5 | Up, Down, Page Up, Page Down, Home, End; an empty part starts at the placeholder | APG, React Aria | `apg_the_keys_of_a_spin_button`, `react_aria_keys_step_and_wrap`, `react_aria_an_empty_part_starts_at_the_placeholder` |
+| DF6 | Digits go in and on, in any script; a separator goes on | React Aria | `react_aria_digits_go_in_and_on`, `react_aria_a_date_is_typed_from_the_first_part_to_the_last`, `a_separator_goes_on_only_after_a_digit`, `a_separator_goes_to_the_next_part`, `typing_starts_anew_on_another_part_and_after_a_step` |
+| DF7 | A year half typed is the value, but nothing is judged by it yet | React Aria, own | `react_aria_a_year_half_typed_is_the_value_but_not_settled`, `retyping_a_part_keeps_the_settled_date_until_it_is_done` |
+| DF8 | February 30 and a zero wait until the field is left | React Aria | `react_aria_february_30_waits_until_the_field_is_left`, `react_aria_february_30_ends_with_the_focus`, `react_aria_a_zero_is_shown_and_becomes_one` |
+| DF9 | Backspace takes a digit away, then goes back | React Aria, Zag | `react_aria_backspace_takes_a_digit_then_goes_back`, `react_aria_backspace_takes_digits_and_goes_back`, `after_backspace_typing_goes_on_where_it_was` |
+| DF10 | Too early, too late, unavailable, half filled, or as the app says | React Aria, own | `react_aria_dates_that_are_not_allowed`, `a_field_left_half_filled_is_invalid`, `a_part_left_empty_is_no_date`, `the_app_can_say_that_it_is_invalid` |
+| DF11 | The app changes, refuses or resets the value | React Aria, own | `react_aria_the_app_changes_the_value`, `an_app_can_refuse_a_date`, `a_value_from_the_app_is_shown_and_its_own_isnt_taken_for_one` |
+| DF12 | Read-only and disabled | React Aria | `react_aria_read_only_and_disabled`, `react_aria_read_only_changes_nothing_but_can_be_gone_through` |
+| DF13 | Copy, cut and paste a whole date; what is no date is not guessed at | own | `a_whole_date_is_copied_cut_and_pasted`, `a_date_is_pasted_whole_and_digits_into_the_part`, `dates_are_read_in_iso_8601_and_in_the_locales_order`, `what_is_no_date_is_not_guessed_at` |
+| DF14 | An input method, and its keys while it composes | own | `an_input_method_can_type_it` |
+| DF15 | A press on a part, or beside it; a finger | React Aria | `react_aria_a_press_on_a_part_or_beside_it` |
+| DF16 | An assistive technology changes any part, with or without the focus | own | `a_screen_reader_can_change_every_part`, `a_number_from_outside_is_made_to_fit` |
+| DF17 | What the app is told to draw | React Aria | `react_aria_the_look_follows_the_state`, `the_pattern_knows_its_parts` |
+| DF18 | In a dialog, and gone while it has the focus | React Aria, own | `two_fields_in_a_dialog`, `react_aria_a_field_can_go_while_it_has_the_focus` |
+| DF19 | A whole date in one frame, a key that is held | own | `everything_in_one_frame_counts_in_order`, `a_held_arrow_goes_on_and_nothing_is_said_wrong` |
+| DF20 | Any input leaves a field that makes sense; any text is read or refused; valid on every frame | own | `any_input_leaves_a_field_that_makes_sense`, `any_text_is_read_or_refused`, `what_is_written_is_read_again`, `a_storm_of_input_keeps_the_field_sound`, `a_date_field_is_valid_on_every_frame` |
+| DF21 | Nothing moves, it rests, 200 fields stay fast | own | `nothing_moves_while_it_is_typed`, `it_rests_when_nothing_happens`, `speed_two_hundred_fields` |
+| DF22 | The gallery's page | own | `the_date_field_page_takes_dates` |
+
+Planted bugs: group `date-field` (67).
+
 ## Calendar for a range (0106)
 
 Tests: `tests/range_calendar.rs`, on the bench as "calendar range"; `calendar/range/tests.rs`, `date/tests.rs` and `locale/tests.rs` in `bisque-core`. The verdicts are in `spec/ported/calendar.tsv`.

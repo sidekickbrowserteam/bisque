@@ -11465,3 +11465,506 @@ file: crates/bisque-ui/src/calendar.rs
 if std::mem::take(&mut mem.finger) { PointerType::Touch } else { PointerType::Mouse }
 --- new
 if std::mem::take(&mut mem.finger) { PointerType::Mouse } else { PointerType::Mouse }
+
+
+
+
+
+## group: date-field
+## about: A date typed part by part (docs/changes/0107)
+## tests: -p bisque-core -p bisque-ui --lib --test date_field --test every_frame
+
+### date field: a year half typed is settled
+file: crates/bisque-core/src/datefield.rs
+--- old
+self.typed.is_some() || (self.date().is_none()
+--- new
+false || (self.date().is_none()
+
+### date field: February 30 stays when the field is left
+file: crates/bisque-core/src/datefield.rs
+--- old
+*self = Self::new(date);
+        } else {
+--- new
+_ = date;
+        } else {
+
+### date field: a lone 0 stays
+file: crates/bisque-core/src/datefield.rs
+--- old
+self.parts = self.parts.map(|p| p.filter(|n| *n > 0));
+--- new
+
+
+### date field: a part left empty keeps the old date
+file: crates/bisque-core/src/datefield.rs
+--- old
+self.parts = self.parts.map(|p| p.filter(|n| *n > 0));
+            self.settled = self.value;
+--- new
+self.parts = self.parts.map(|p| p.filter(|n| *n > 0));
+
+### date field: Page Up in a year goes by five from anywhere
+file: crates/bisque-core/src/datefield.rs
+--- old
+Some(year) if part == DatePart::Year && by.abs() > 1 =>
+--- new
+Some(year) if false && part == DatePart::Year && by.abs() > 1 =>
+
+### date field: Down from 0 stays out of range
+file: crates/bisque-core/src/datefield.rs
+--- old
+if by < 0 { number.max(1) } else { number }
+--- new
+number
+
+### date field: an empty part starts at 1
+file: crates/bisque-core/src/datefield.rs
+--- old
+None => i32::from(part.of(props.placeholder)),
+--- new
+None => 1,
+
+### date field: read-only steps
+file: crates/bisque-core/src/datefield.rs
+--- old
+if props.editable {
+            if self.current == Some(part)
+--- new
+if true {
+            if self.current == Some(part)
+
+### date field: typing goes on in the next part too late
+file: crates/bisque-core/src/datefield.rs
+--- old
+number * 10 > max || digits + 1 >= part.digits()
+--- new
+digits + 1 >= part.digits()
+
+### date field: a zero in front doesn't count as a digit
+file: crates/bisque-core/src/datefield.rs
+--- old
+number * 10 > max || digits + 1 >= part.digits()
+--- new
+number * 10 > max
+
+### date field: a number that is too large is cut off
+file: crates/bisque-core/src/datefield.rs
+--- old
+if number > max { digit } else { number as u16 }
+--- new
+number.min(max) as u16
+
+### date field: a separator goes on from an untouched part
+file: crates/bisque-core/src/datefield.rs
+--- old
+self.typed.is_some() && props.pattern.is_separator(c)
+--- new
+props.pattern.is_separator(c)
+
+### date field: a separator does nothing
+file: crates/bisque-core/src/datefield.rs
+--- old
+self.typed.is_some() && props.pattern.is_separator(c)
+--- new
+false
+
+### date field: typing goes on where it was on another part
+file: crates/bisque-core/src/datefield.rs
+--- old
+(self.current, self.typed) = (part, None);
+--- new
+self.current = part;
+
+### date field: a step doesn't end the typing
+file: crates/bisque-core/src/datefield.rs
+--- old
+if self.current == Some(part) {
+                self.typed = None;
+            }
+--- new
+
+
+### date field: backspace empties the part
+file: crates/bisque-core/src/datefield.rs
+--- old
+Some(number / 10).filter(|n| *n > 0)
+--- new
+None::<u16>
+
+### date field: backspace ends the typing
+file: crates/bisque-core/src/datefield.rs
+--- old
+self.typed = rest.map(|n| (n, n.to_string().len()));
+--- new
+self.typed = None;
+
+### date field: backspace stays on an empty part
+file: crates/bisque-core/src/datefield.rs
+--- old
+None => _ = self.go(props, -1),
+--- new
+None => {}
+
+### date field: a day that doesn't exist takes the date away
+file: crates/bisque-core/src/datefield.rs
+--- old
+self.date().or(self.settled)
+--- new
+self.date()
+
+### date field: text that is no date changes the part
+file: crates/bisque-core/src/datefield.rs
+--- old
+!fits || !text.chars().all(|c| digit(c).is_some())
+--- new
+!fits
+
+### date field: a number that is too long is pasted
+file: crates/bisque-core/src/datefield.rs
+--- old
+(1..=p.digits()).contains(&text.chars().count())
+--- new
+true
+
+### date field: what was typed is taken for the app's value
+file: crates/bisque-core/src/datefield.rs
+--- old
+if value != self.value {
+            *self
+--- new
+if true {
+            *self
+
+### date field: the app's value moves the focus
+file: crates/bisque-core/src/datefield.rs
+--- old
+*self = Self { current: self.current, ..Self::new(value) };
+--- new
+*self = Self::new(value);
+
+### date field: the region doesn't matter
+file: crates/bisque-core/src/datepattern.rs
+--- old
+subs.split(',').any(|s| s == region) => 3
+--- new
+subs.split(',').any(|s| s == region) => 0
+
+### date field: the script doesn't matter
+file: crates/bisque-core/src/datepattern.rs
+--- old
+subs.split(',').any(|s| s == script) => 2
+--- new
+subs.split(',').any(|s| s == script) => 0
+
+### date field: Arabic dates go from left to right
+file: crates/bisque-core/src/datepattern.rs
+--- old
+out.rtl |= out.after[i].len() < end;
+--- new
+
+
+### date field: a separator can have digits
+file: crates/bisque-core/src/datepattern.rs
+--- old
+ || text[..end].chars().any(|c| digit(c).is_some())
+--- new
+
+
+### date field: a year of two digits is read
+file: crates/bisque-core/src/datepattern.rs
+--- old
+if part == DatePart::Year { digits == 4 }
+--- new
+if part == DatePart::Year { digits >= 2 }
+
+### date field: words are skipped
+file: crates/bisque-core/src/datepattern.rs
+--- old
+c.is_alphanumeric() && !self.is_separator(c)
+--- new
+false && !self.is_separator(c)
+
+### date field: the time is read as a part of the date
+file: crates/bisque-core/src/datepattern.rs
+--- old
+day.filter(|_| timed).unwrap_or(text)
+--- new
+text
+
+### date field: a pattern can have a part twice
+file: crates/bisque-core/src/datepattern.rs
+--- old
+out.parts[..i].contains(&part) || 
+--- new
+
+
+### date field: years are written short
+file: crates/bisque-core/src/datepattern.rs
+--- old
+format!("{:04}", date.year())
+--- new
+format!("{}", date.year())
+
+### date field: nothing is taken out of the input
+file: crates/bisque-ui/src/datefield.rs
+--- old
+_ => return true,
+                };
+                field.key(props, key);
+                false
+--- new
+_ => return true,
+                };
+                field.key(props, key);
+                true
+
+### date field: the arrows don't follow the pattern
+file: crates/bisque-ui/src/datefield.rs
+--- old
+let rtl = props.pattern.is_rtl();
+    let mut away
+--- new
+let rtl = false;
+    let mut away
+
+### date field: the parts are always laid out from left to right
+file: crates/bisque-ui/src/datefield.rs
+--- old
+let rtl = self.pattern.is_rtl();
+        let mut place
+--- new
+let rtl = false;
+        let mut place
+
+### date field: Tab at the end stays
+file: crates/bisque-ui/src/datefield.rs
+--- old
+away = Some(if m.shift { FocusDirection::Previous } else { FocusDirection::Next });
+--- new
+
+
+### date field: what comes after Tab still goes into the field
+file: crates/bisque-ui/src/datefield.rs
+--- old
+if away.is_some() {
+            return true;
+        }
+--- new
+
+
+### date field: keys act while an input method composes
+file: crates/bisque-ui/src/datefield.rs
+--- old
+Event::Key { key, pressed: true, modifiers: m, .. } if !composing && m.is_none()
+--- new
+Event::Key { key, pressed: true, modifiers: m, .. } if m.is_none()
+
+### date field: keys with Alt and Ctrl are taken
+file: crates/bisque-ui/src/datefield.rs
+--- old
+Event::Key { key, pressed: true, modifiers: m, .. } if !composing && m.is_none()
+--- new
+Event::Key { key, pressed: true, modifiers: _, .. } if !composing
+
+### date field: an input method types nothing
+file: crates/bisque-ui/src/datefield.rs
+--- old
+Event::Text(text) | Event::Ime(ImeEvent::Commit(text)) =>
+--- new
+Event::Text(text) =>
+
+### date field: Cut only copies
+file: crates/bisque-ui/src/datefield.rs
+--- old
+if matches!(event, Event::Cut) {
+--- new
+if false {
+
+### date field: paste does nothing
+file: crates/bisque-ui/src/datefield.rs
+--- old
+Event::Paste(text) => !field.paste(props, text),
+--- new
+Event::Paste(_) => true,
+
+### date field: egui moves the focus with the arrows
+file: crates/bisque-ui/src/datefield.rs
+--- old
+EventFilter { tab: true, horizontal_arrows: true, vertical_arrows: true, escape: true }
+--- new
+EventFilter { tab: true, horizontal_arrows: false, vertical_arrows: false, escape: true }
+
+### date field: Escape loses the focus
+file: crates/bisque-ui/src/datefield.rs
+--- old
+vertical_arrows: true, escape: true }
+--- new
+vertical_arrows: true, escape: false }
+
+### date field: a click beside the parts does nothing
+file: crates/bisque-ui/src/datefield.rs
+--- old
+if pressed && !disabled && beside(&response) {
+--- new
+if false {
+
+### date field: a click beside the parts loses the focus
+file: crates/bisque-ui/src/datefield.rs
+--- old
+let kept = self.keep == Some(part);
+--- new
+let kept = false;
+
+### date field: a click near a part is taken for one on it
+file: crates/bisque-ui/src/datefield.rs
+--- old
+(!ours || ctx.rect_contains_pointer(w.layer_id, w.interact_rect))
+--- new
+true
+
+### date field: a click beside empty parts goes to the last
+file: crates/bisque-ui/src/datefield.rs
+--- old
+while at > 0 && field.part(order[at]).is_none()
+--- new
+while false && field.part(order[at]).is_none()
+
+### date field: a year half typed is judged
+file: crates/bisque-ui/src/datefield.rs
+--- old
+let date = mem.machine.settled()?;
+        let text
+--- new
+let date = mem.machine.value()?;
+        let text
+
+### date field: the first date isn't allowed itself
+file: crates/bisque-ui/src/datefield.rs
+--- old
+date < min
+--- new
+date <= min
+
+### date field: any date is available
+file: crates/bisque-ui/src/datefield.rs
+--- old
+_ if self.unavailable.as_ref().is_some_and(|f| f(date)) => words.date_unavailable(),
+--- new
+
+
+### date field: half filled is fine
+file: crates/bisque-ui/src/datefield.rs
+--- old
+mem.left_incomplete = mem.machine.is_incomplete();
+                ctx.request_repaint();
+--- new
+ctx.request_repaint();
+
+### date field: the date that February 30 became isn't said
+file: crates/bisque-ui/src/datefield.rs
+--- old
+crate::announce(&ctx, words.selected_date(&words.full_date(date)).into_owned(), Politeness::Polite);
+--- new
+_ = (words, date);
+
+### date field: every key commits
+file: crates/bisque-ui/src/datefield.rs
+--- old
+let committed = now.is_none() && value != mem.saved;
+--- new
+let committed = value != mem.saved;
+
+### date field: each time it is left commits
+file: crates/bisque-ui/src/datefield.rs
+--- old
+if committed {
+            mem.saved = value;
+        }
+--- new
+
+
+### date field: a reset does nothing
+file: crates/bisque-ui/src/datefield.rs
+--- old
+filter(|_| !self.reset && 
+--- new
+filter(|_| 
+
+### date field: one that went goes on where it was
+file: crates/bisque-ui/src/datefield.rs
+--- old
+&& crate::host::widget_exists(&ctx, part_id(id, order[0]))
+--- new
+
+
+### date field: the app's value isn't shown
+file: crates/bisque-ui/src/datefield.rs
+--- old
+if mem.machine.value() != *self.value {
+--- new
+if false {
+
+### date field: a refused date is committed later
+file: crates/bisque-ui/src/datefield.rs
+--- old
+(mem.saved, mem.left_incomplete) = (*self.value, false);
+--- new
+mem.left_incomplete = false;
+
+### date field: the parts are as wide as their number
+file: crates/bisque-ui/src/datefield.rs
+--- old
+let numbers = digit * part.digits() as f32;
+--- new
+let numbers = digit * self.machine.part(part).map_or(1, |n| n.to_string().len()) as f32 * 3.0;
+
+### date field: the description is said of every part
+file: crates/bisque-ui/src/datefield.rs
+--- old
+(first || state.invalid) && !self.about
+--- new
+!self.about
+
+### date field: the error is said only once
+file: crates/bisque-ui/src/datefield.rs
+--- old
+(first || state.invalid) && !self.about
+--- new
+first && !self.about
+
+### date field: the month has no name
+file: crates/bisque-ui/src/datefield.rs
+--- old
+Some(n @ 1..) if part == DatePart::Month =>
+--- new
+Some(n @ 1..) if false =>
+
+### date field: a screen reader's change is told as a key
+file: crates/bisque-ui/src/datefield.rs
+--- old
+how = PointerType::Virtual;
+--- new
+
+
+### date field: the number an assistive technology sets is ignored
+file: crates/bisque-ui/src/datefield.rs
+--- old
+Some(SetValue::Number(number)) => field.set(props, part, number.round() as u16),
+--- new
+Some(SetValue::Number(_)) => {}
+
+### date field: two digits aren't asked for
+file: crates/bisque-ui/src/datefield.rs
+--- old
+pattern = pattern.leading_zeros(zeros);
+--- new
+_ = zeros;
+
+### date field: a disabled field has focus
+file: crates/bisque-ui/src/datefield.rs
+--- old
+!disabled && ctx.memory(|m| m.has_focus(part_id(id, *p)))
+--- new
+ctx.memory(|m| m.has_focus(part_id(id, *p)))

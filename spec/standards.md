@@ -160,6 +160,16 @@ it. Test IDs are rows in `spec/test-matrix.md`.
 | A range of dates (not in the APG) | ✅ as React Aria; the grid is `aria-multiselectable` | RCA1–RCA19 |
 | The dialog, its button, OK and Cancel | ➖ DatePicker, later; a calendar works in Dialog | CAL17 |
 
+## APG: Date Picker Spin Button (DateField)
+
+| Requirement | Status | Tests |
+|---|---|---|
+| `role=group` with a name around the spin buttons | ✅ its first part is described by the date in full | DF1 |
+| `role=spinbutton` with `aria-valuenow`, `-valuemin`, `-valuemax`, `-valuetext` | ✅ a month also with its name | DF1 |
+| Up, Down, Page Up, Page Down, Home, End | ✅ Page Up and Page Down by React Aria's steps, not the APG's five | DF5 |
+| The buttons to go up and down are not Tab stops | ➖ there are none; an app can add them | — |
+| Digits can be typed (not in the APG) | ✅ as React Aria | DF6 |
+
 ## TagGroup (React Aria; no APG pattern)
 
 | Requirement | Status | Tests |
@@ -316,4 +326,5 @@ The virtual screen reader is not a real screen reader. The platform adapters and
 - **Calendar, Home and End** go along the week, as in the APG; React Aria goes along the month, here Ctrl+Home and Ctrl+End. See 0101.
 - **Calendar, a range:** a day that an unavailable one is in front of is disabled only while a range is being chosen, and a range that is given up is said to be; the first is React Aria's, the second our own. See 0106.
 - **Calendar, the previous and next buttons** keep the focus at the ends of what can be shown, disabled only for assistive technology; React Aria moves the focus to the days. See 0101.
+- **Date field:** the years are 1 to 9999 and go round, React Aria goes on to the years before Christ. Digits are shown in ASCII, whatever was typed. A field that is left half filled is invalid; React Aria leaves that to the form. See 0107.
 - **Combobox `aria-controls`** is set only while the list is open, so it never points at a node that doesn't exist.

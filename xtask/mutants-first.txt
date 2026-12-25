@@ -1438,3 +1438,70 @@ calendar-range: a finger is told as a mouse	-p bisque-ui --test range_calendar
 calendar-range: a value that the app takes away is not noticed	-p bisque-core --lib
 calendar-range: months go back where the range can't go on	-p bisque-core --lib
 calendar-range: a month that doesn't fit runs out of the row	-p bisque-ui --test range_calendar
+date field: a year half typed is settled	-p bisque-core --lib
+date field: February 30 stays when the field is left	-p bisque-core --lib
+date field: a lone 0 stays	-p bisque-core --lib
+date field: a part left empty keeps the old date	-p bisque-core --lib
+date field: Page Up in a year goes by five from anywhere	-p bisque-core --lib
+date field: Down from 0 stays out of range	-p bisque-core --lib
+date field: an empty part starts at 1	-p bisque-core --lib
+date field: read-only steps	-p bisque-core --lib
+date field: typing goes on in the next part too late	-p bisque-core --lib
+date field: a zero in front doesn't count as a digit	-p bisque-core --lib
+date field: a number that is too large is cut off	-p bisque-core --lib
+date field: a separator goes on from an untouched part	-p bisque-core --lib
+date field: a separator does nothing	-p bisque-core --lib
+date field: typing goes on where it was on another part	-p bisque-core --lib
+date field: a step doesn't end the typing	-p bisque-core --lib
+date field: backspace empties the part	-p bisque-core --lib
+date field: backspace ends the typing	-p bisque-core --lib
+date field: backspace stays on an empty part	-p bisque-core --lib
+date field: a day that doesn't exist takes the date away	-p bisque-core --lib
+date field: text that is no date changes the part	-p bisque-core --lib
+date field: a number that is too long is pasted	-p bisque-core --lib
+date field: what was typed is taken for the app's value	-p bisque-core --lib
+date field: the app's value moves the focus	-p bisque-core --lib
+date field: the region doesn't matter	-p bisque-core --lib
+date field: the script doesn't matter	-p bisque-core --lib
+date field: Arabic dates go from left to right	-p bisque-core --lib
+date field: a separator can have digits	-p bisque-core --lib
+date field: a year of two digits is read	-p bisque-core --lib
+date field: words are skipped	-p bisque-core --lib
+date field: the time is read as a part of the date	-p bisque-core --lib
+date field: a pattern can have a part twice	-p bisque-core --lib
+date field: years are written short	-p bisque-core --lib
+date field: nothing is taken out of the input	-p bisque-ui --test date_field
+date field: the arrows don't follow the pattern	-p bisque-ui --test date_field
+date field: the parts are always laid out from left to right	-p bisque-ui --test date_field
+date field: Tab at the end stays	-p bisque-ui --test date_field
+date field: what comes after Tab still goes into the field	-p bisque-ui --test date_field
+date field: keys act while an input method composes	-p bisque-ui --test date_field
+date field: keys with Alt and Ctrl are taken	-p bisque-ui --test date_field
+date field: an input method types nothing	-p bisque-ui --test date_field
+date field: Cut only copies	-p bisque-ui --test date_field
+date field: paste does nothing	-p bisque-ui --test date_field
+date field: egui moves the focus with the arrows	-p bisque-ui --test date_field
+date field: Escape loses the focus	-p bisque-ui --test date_field
+date field: a click beside the parts does nothing	-p bisque-ui --test date_field
+date field: a click beside the parts loses the focus	-p bisque-ui --test date_field
+date field: a click near a part is taken for one on it	-p bisque-ui --test date_field
+date field: a click beside empty parts goes to the last	-p bisque-ui --test date_field
+date field: a year half typed is judged	-p bisque-ui --test date_field
+date field: the first date isn't allowed itself	-p bisque-ui --test date_field
+date field: any date is available	-p bisque-ui --test date_field
+date field: half filled is fine	-p bisque-ui --test date_field
+date field: the date that February 30 became isn't said	-p bisque-ui --test date_field
+date field: every key commits	-p bisque-ui --test date_field
+date field: each time it is left commits	-p bisque-ui --test date_field
+date field: a reset does nothing	-p bisque-ui --test date_field
+date field: one that went goes on where it was	-p bisque-ui --test date_field
+date field: the app's value isn't shown	-p bisque-ui --test date_field
+date field: a refused date is committed later	-p bisque-ui --test date_field
+date field: the parts are as wide as their number	-p bisque-ui --test date_field
+date field: the description is said of every part	-p bisque-ui --test date_field
+date field: the error is said only once	-p bisque-ui --test date_field
+date field: the month has no name	-p bisque-ui --test date_field
+date field: a screen reader's change is told as a key	-p bisque-ui --test date_field
+date field: the number an assistive technology sets is ignored	-p bisque-ui --test date_field
+date field: two digits aren't asked for	-p bisque-ui --test date_field
+date field: a disabled field has focus	-p bisque-ui --test date_field

@@ -1141,6 +1141,61 @@ fn a_grid_is_valid_on_every_frame() {
     }
 }
 
+/// A date that is typed, emptied, left half filled, refused and replaced: the focus and the tree are right on each frame.
+#[test]
+fn a_date_field_is_valid_on_every_frame() {
+    use bisque_ui::core::Date;
+    use bisque_ui::DateField;
+    #[derive(Default)]
+    struct S {
+        value: Option<Date>,
+        max: Option<Date>,
+        read_only: bool,
+        disabled: bool,
+        gone: bool,
+    }
+    let today = Date::new(2026, 12, 24).unwrap();
+    let scene = move |ui: &mut egui::Ui, s: &mut S| {
+        if !s.gone {
+            let field = DateField::new("Date", &mut s.value, today).max(s.max).read_only(s.read_only).disabled(s.disabled);
+            field.show(ui, |ui, f| f.segments(ui, |ui, p| drop(ui.label(&*p.text)), |ui, t| drop(ui.label(t))));
+        }
+        let _ = ui.button("After");
+    };
+    let mut h = Harness::builder().with_size(egui::vec2(400.0, 200.0)).build_ui_state(scene, S::default());
+    bisque_ui::install(&h.ctx);
+    let frames = |h: &mut Harness<'_, S>, what: &str| {
+        for f in 0..4 {
+            h.step();
+            let problems = bisque_test::Lint::default().check(&h.root().accesskit_node());
+            assert!(problems.is_empty(), "{what}, frame {f}: {:?}", problems.iter().map(ToString::to_string).collect::<Vec<_>>());
+            // From one part to the next, the focus is never nowhere in between.
+            assert!(what == "start" || h.state().disabled || h.state().gone || h.ctx.memory(|m| m.focused()).is_some(), "{what}, frame {f}: no focus");
+        }
+    };
+    frames(&mut h, "start");
+    let changes: [fn(&mut S); 6] = [
+        |s| s.max = Date::new(2020, 1, 1),
+        |s| s.value = Some(Date::MAX),
+        |s| s.read_only = true,
+        |s| (s.read_only, s.value) = (false, None),
+        |s| s.disabled = true,
+        |s| s.gone = true,
+    ];
+    for (n, change) in changes.into_iter().enumerate() {
+        for key in [Key::Tab, Key::Tab, Key::ArrowRight, Key::ArrowUp, Key::ArrowLeft, Key::Backspace, Key::End] {
+            h.key_press(key);
+            frames(&mut h, &format!("{key:?} before change {n}"));
+        }
+        for text in ["1", "23", "1/2", "0", "99999"] {
+            h.event(egui::Event::Text(text.to_owned()));
+            frames(&mut h, &format!("{text} before change {n}"));
+        }
+        change(h.state_mut());
+        frames(&mut h, &format!("change {n}"));
+    }
+}
+
 /// Turning pages, going past the months shown, limits and months that come and go: valid on each frame.
 /// Between two frames of a range that is begun, dragged, given up and left.
 #[test]

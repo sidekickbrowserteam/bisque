@@ -485,8 +485,19 @@ fn moved(old: &[(String, Rect)], new: &[(String, Rect)]) -> Option<String> {
     (old.len() != new.len()).then(|| format!("{} parts, then {}", old.len(), new.len()))
 }
 
-const CAN_BE_INVALID: [&str; 10] =
-    ["checkbox", "checkbox group", "radio", "select", "select search", "combobox", "combobox several", "combobox clearable", "chips", "autocomplete"];
+const CAN_BE_INVALID: [&str; 11] = [
+    "checkbox",
+    "checkbox group",
+    "radio",
+    "select",
+    "select search",
+    "combobox",
+    "combobox several",
+    "combobox clearable",
+    "chips",
+    "autocomplete",
+    "date field",
+];
 const CAN_WAIT: [&str; 9] = ["button", "select", "select search", "combobox", "combobox several", "combobox clearable", "chips", "autocomplete", "search list"];
 
 const INVALID: (&str, &[&str], fn(&mut V, bool)) = ("invalid", &CAN_BE_INVALID, |v, on| v.invalid = on);
@@ -514,6 +525,7 @@ fn every_component_with_a_state_is_tried_in_it() {
         "checkbox invalid", // a group of them
         "combobox invalid",
         "combobox loading",
+        "datefield invalid",
         "radio invalid",
         "search_list loading",
         "select invalid",

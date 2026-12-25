@@ -94,6 +94,12 @@ fn normalize_char(c: char, s: Separators) -> Option<char> {
     }
 }
 
+/// The digit that `c` is, in any of the scripts that are read.
+pub(crate) fn digit(c: char) -> Option<u8> {
+    let ascii = normalize_char(c, Separators { decimal: '.', group: ',', percent: ("", "%") });
+    ascii.and_then(|c| c.to_digit(10)).map(|d| d as u8)
+}
+
 /// `text` with ASCII digits, signs and percent signs, and this locale's separators.
 fn normalize(text: &str, s: Separators) -> String {
     text.chars().filter_map(|c| normalize_char(c, s)).collect()

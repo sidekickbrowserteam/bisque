@@ -306,6 +306,28 @@ fn the_grid_page_sorts_selects_edits_and_prints() {
 }
 
 #[test]
+fn the_date_field_page_takes_dates() {
+    let mut u = user();
+    go(&mut u, Page::DateFields);
+    u.tab_to("month, Birth date");
+    u.type_text("451990");
+    u.tab();
+    u.tab();
+    assert_eq!(u.state().log.front().map(String::as_str), Some("Birth date: 1990-04-05"));
+    // Tomorrow's year is allowed, the year 1990 isn't: that is said below the field, and nothing moves.
+    let below = u.rect("year, Due");
+    u.tab_to("month, Pick-up");
+    u.type_text("451990");
+    u.tab();
+    assert!(u.query_all_by_label_contains("or later.").next().is_some());
+    assert_eq!(u.rect("year, Due"), below);
+    u.tab_to("year, Due");
+    u.type_text("20260203");
+    u.tab();
+    assert_eq!(u.state().log.front().map(String::as_str), Some("Due: 2026-02-03"));
+}
+
+#[test]
 fn the_calendar_page_chooses_dates() {
     let mut u = user();
     go(&mut u, Page::Calendars);

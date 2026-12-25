@@ -84,7 +84,7 @@ pub enum Room {
     AmongRtl,
 }
 
-pub const ALL: [&str; 39] = [
+pub const ALL: [&str; 40] = [
     "button",
     "toggle",
     "toggle group",
@@ -124,6 +124,7 @@ pub const ALL: [&str; 39] = [
     "calendar",
     "calendar months",
     "calendar range",
+    "date field",
 ];
 
 pub const SPACING: Vec2 = Vec2::new(9.0, 5.0);
@@ -264,6 +265,13 @@ pub fn draw(ui: &mut egui::Ui, v: &mut V) {
         "search list" => {
             let list = SearchList::new("Search", &lots, &mut v.text).rows(24.0, 120.0).loading(busy);
             list.show(ui, |ui, edit| ui.add(edit), |ui, i, _| f(ui, &i.label));
+        }
+        "date field" => {
+            let today = bisque_ui::core::Date::new(2026, 12, 24).unwrap();
+            let mut date = Some(today);
+            DateField::new("Date", &mut date, today).invalid(invalid).show(ui, |ui, field| {
+                field.segments(ui, |ui, part| f(ui, &part.text), |ui, between| f(ui, between));
+            });
         }
         "calendar range" => {
             let today = bisque_ui::core::Date::new(2026, 12, 24).unwrap();
