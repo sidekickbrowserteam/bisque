@@ -17,10 +17,11 @@ use bisque_ui::core::{Date, DateRange, Weekday};
 use bisque_ui::wireframe::{self, Wireframe};
 use bisque_ui::{
     Accordion, Autocomplete, Button, ButtonState, Calendar, CalendarDay, CalendarHeading, CalendarParts, CheckAll, Checkbox, CheckboxGroup, ClearState,
-    Collection, Column, ColumnWidths, Combobox, ContextMenu, DateField, DateFieldParts, DatePattern, Dialog, Disclosure, Expanded, Grid, GridCell, GridHeader,
-    HoverCard, Item, Link, ListBox, ListOptionState, Locale, MenuButton, MenuButtonState, MenuItemState, Menubar, Meter, MeterState, NumberField, Orientation,
-    Priority, ProgressBar, RadioGroup, ScrollArea, ScrollBar, SearchList, Select, SelectState, Selection, Separator, ShowBars, Slider, SliderState, Sort,
-    StepperState, Switch, TabState, Tabs, Tag, TagGroup, ToastOptions, Toasts, ToggleButton, ToggleGroup, Toolbar, Tooltip, Tree, TreeData, TreeNode, TreeRow,
+    Collection, Column, ColumnWidths, Combobox, ContextMenu, DateField, DateFieldParts, DatePattern, DatePicker, DatePickerParts, Dialog, Disclosure, Expanded,
+    Grid, GridCell, GridHeader, HoverCard, Item, Link, ListBox, ListOptionState, Locale, MenuButton, MenuButtonState, MenuItemState, Menubar, Meter,
+    MeterState, NumberField, Orientation, Priority, ProgressBar, RadioGroup, ScrollArea, ScrollBar, SearchList, Select, SelectState, Selection, Separator,
+    ShowBars, Slider, SliderState, Sort, StepperState, Switch, TabState, Tabs, Tag, TagGroup, ToastOptions, Toasts, ToggleButton, ToggleGroup, Toolbar,
+    Tooltip, Tree, TreeData, TreeNode, TreeRow,
 };
 use egui::{Color32, CornerRadius, Margin, Pos2, RichText, Sense, Stroke, Ui, Vec2};
 
@@ -63,7 +64,7 @@ pub enum Page {
     Grids,
     /// Calendar.
     Calendars,
-    /// DateField.
+    /// DateField, DatePicker.
     DateFields,
     /// Select.
     Select,
@@ -124,7 +125,7 @@ impl Page {
             Page::Trees => "Tree",
             Page::Grids => "Grid",
             Page::Calendars => "Calendar",
-            Page::DateFields => "Date field",
+            Page::DateFields => "Date field and picker",
             Page::Select => "Select",
             Page::Combobox => "Combobox",
             Page::SearchList => "Search list",
@@ -357,6 +358,8 @@ struct Dates {
     born: Option<Date>,
     pickup: Option<Date>,
     due: Option<Date>,
+    trip: Option<Date>,
+    visit: Option<Date>,
 }
 
 impl Default for Dates {
@@ -364,7 +367,18 @@ impl Default for Dates {
         // An app asks the library that it has for dates; this is the date in UTC.
         let days = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |t| t.as_secs() / 86_400);
         let epoch = Date::new(1970, 1, 1).unwrap_or(Date::MIN);
-        Self { today: epoch.plus_days(days as i32), meeting: None, departure: None, delivery: None, stay: None, born: None, pickup: None, due: None }
+        Self {
+            today: epoch.plus_days(days as i32),
+            meeting: None,
+            departure: None,
+            delivery: None,
+            stay: None,
+            born: None,
+            pickup: None,
+            due: None,
+            trip: None,
+            visit: None,
+        }
     }
 }
 
@@ -1870,7 +1884,7 @@ impl Gallery {
     }
 
     fn date_fields(&mut self, ui: &mut Ui, log: &mut Vec<String>) {
-        let Dates { today, born, pickup, due, .. } = &mut self.dates;
+        let Dates { today, born, pickup, due, trip, visit, .. } = &mut self.dates;
         let today = *today;
         let mut said = |label: &str, date: Option<Date>| log.push(format!("{label}: {}", date.map_or("empty".to_owned(), |d| d.to_string())));
         cards(ui, |ui| {
@@ -1883,6 +1897,17 @@ impl Gallery {
                 let field = DateField::new("Pick-up", pickup, today).min(today).max(today.plus_days(90)).required(true);
                 if field.unavailable(|d| d.weekday() == Weekday::Sunday).show(ui, date_look).committed {
                     said("Pick-up", *pickup);
+                }
+            });
+            card(ui, "With a calendar", "The button opens it, and Alt+Down in the field.", |ui| {
+                if DatePicker::new("Trip", trip, today).show(ui, picker_look, picker_month).committed {
+                    said("Trip", *trip);
+                }
+            });
+            card(ui, "A calendar with limits", "From today and up to 90 days ahead, not on Sundays.", |ui| {
+                let picker = DatePicker::new("Visit", visit, today).min(today).max(today.plus_days(90)).unavailable(|d| d.weekday() == Weekday::Sunday);
+                if picker.calendar(|c| c.week_numbers(true)).show(ui, picker_look, picker_month).committed {
+                    said("Visit", *visit);
                 }
             });
             card(ui, "The app's own order", "The year first, whatever the language.", |ui| {
@@ -2298,31 +2323,66 @@ fn date_look(ui: &mut Ui, field: &mut DateFieldParts<'_>) {
     let v = ui.visuals().clone();
     let st = field.state();
     let line = if st.invalid { Stroke::new(1.0, v.error_fg_color) } else { v.widgets.inactive.bg_stroke };
-    let color = if st.disabled { v.weak_text_color() } else { v.text_color() };
-    egui::Frame::new().fill(v.widgets.inactive.weak_bg_fill).stroke(line).corner_radius(6).inner_margin(Margin::symmetric(8, 3)).show(ui, |ui| {
-        field.segments(
-            ui,
-            |ui, part| {
-                let rect = ui.max_rect();
-                if part.focused {
-                    ui.painter().rect_filled(rect, 4.0, v.selection.bg_fill);
-                } else if part.hovered {
-                    ui.painter().rect_filled(rect, 4.0, v.widgets.hovered.weak_bg_fill);
-                }
-                if part.focus_visible {
-                    ui.painter().rect_stroke(rect, 4.0, Stroke::new(2.0, v.strong_text_color()), egui::StrokeKind::Inside);
-                }
-                let color = match part.number {
-                    _ if part.focused => v.selection.stroke.color,
-                    Some(_) => color,
-                    None => v.weak_text_color(),
-                };
-                ui.label(RichText::new(&*part.text).color(color));
-            },
-            |ui, between| drop(ui.label(RichText::new(between).color(v.weak_text_color()))),
-        );
-    });
+    let frame = egui::Frame::new().fill(v.widgets.inactive.weak_bg_fill).stroke(line).corner_radius(6).inner_margin(Margin::symmetric(8, 3));
+    frame.show(ui, |ui| date_parts(ui, field));
     ui.label(RichText::new(field.error().unwrap_or(" ")).small().color(v.error_fg_color));
+}
+
+/// The button is beside the box, and what is wrong is below both.
+fn picker_look(ui: &mut Ui, picker: &mut DatePickerParts<'_, '_>) {
+    let v = ui.visuals().clone();
+    let st = picker.field.state();
+    let line = if st.invalid { Stroke::new(1.0, v.error_fg_color) } else { v.widgets.inactive.bg_stroke };
+    let frame = egui::Frame::new().fill(v.widgets.inactive.weak_bg_fill).stroke(line).corner_radius(6).inner_margin(Margin::symmetric(8, 3));
+    ui.horizontal(|ui| {
+        frame.show(ui, |ui| date_parts(ui, picker.field));
+        picker.button(ui, |ui, st| {
+            face(ui, st.hovered, st.pressed, st.focused, st.focus_visible, st.disabled, false).show(ui, |ui| {
+                let (r, _) = ui.allocate_exact_size(Vec2::new(14.0, 14.0), Sense::hover());
+                let color = if st.disabled { ui.visuals().weak_text_color() } else { ui.visuals().text_color() };
+                let line = Stroke::new(1.4, color);
+                ui.painter().rect_stroke(r.shrink(1.0), 2.0, line, egui::StrokeKind::Inside);
+                ui.painter().hline(r.x_range().shrink(1.0), r.top() + 5.0, line);
+            });
+        });
+    });
+    ui.label(RichText::new(picker.field.error().unwrap_or(" ")).small().color(v.error_fg_color));
+}
+
+/// The calendar of a picker, in its popup.
+fn picker_month(ui: &mut Ui, cal: &mut CalendarParts<'_>) {
+    theme::popup_frame(ui).inner_margin(Margin::same(10)).show(ui, |ui| {
+        ui.vertical(|ui| {
+            calendar_bar(ui, cal);
+            cal.month(ui, 0, calendar_heading, calendar_day);
+        });
+    });
+}
+
+fn date_parts(ui: &mut Ui, field: &mut DateFieldParts<'_>) {
+    let v = ui.visuals().clone();
+    let color = if field.state().disabled { v.weak_text_color() } else { v.text_color() };
+    field.segments(
+        ui,
+        |ui, part| {
+            let rect = ui.max_rect();
+            if part.focused {
+                ui.painter().rect_filled(rect, 4.0, v.selection.bg_fill);
+            } else if part.hovered {
+                ui.painter().rect_filled(rect, 4.0, v.widgets.hovered.weak_bg_fill);
+            }
+            if part.focus_visible {
+                ui.painter().rect_stroke(rect, 4.0, Stroke::new(2.0, v.strong_text_color()), egui::StrokeKind::Inside);
+            }
+            let color = match part.number {
+                _ if part.focused => v.selection.stroke.color,
+                Some(_) => color,
+                None => v.weak_text_color(),
+            };
+            ui.label(RichText::new(&*part.text).color(color));
+        },
+        |ui, between| drop(ui.label(RichText::new(between).color(v.weak_text_color()))),
+    );
 }
 
 /// One node of a tree: an option's row, indented, with a chevron that opens and closes it.

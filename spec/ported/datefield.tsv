@@ -37,19 +37,19 @@ React Aria	DatePicker.test.js	basics	should support focusing via a ref	n/a React
 React Aria	DatePicker.test.js	basics	should support autoFocus	test two_fields_in_a_dialog
 React Aria	DatePicker.test.js	basics	should pass through data attributes	n/a React
 React Aria	DatePicker.test.js	basics	should return the outer most DOM element from the ref	n/a React
-React Aria	DatePicker.test.js	events	should focus field, move a segment, and open popover and does not blur	n/a the button and the calendar are DatePicker (issue 13, later)
+React Aria	DatePicker.test.js	events	should focus field, move a segment, and open popover and does not blur	test typing_and_choosing_go_together
 React Aria	DatePicker.test.js	events	should focus field and leave to blur	test react_aria_a_date_is_typed_from_the_first_part_to_the_last
-React Aria	DatePicker.test.js	events	should open popover and call picker onFocus	n/a the button and the calendar are DatePicker (issue 13, later)
-React Aria	DatePicker.test.js	events	should open and close popover and only call blur when focus leaves picker	n/a the button and the calendar are DatePicker (issue 13, later)
+React Aria	DatePicker.test.js	events	should open popover and call picker onFocus	test typing_and_choosing_go_together
+React Aria	DatePicker.test.js	events	should open and close popover and only call blur when focus leaves picker	test typing_and_choosing_go_together
 React Aria	DatePicker.test.js	events	should trigger right arrow key event for segment navigation	test react_aria_each_part_is_a_tab_stop_and_arrows_go_between
-React Aria	DatePicker.test.js	events	should trigger key event in popover and focus/blur/key events are not called	n/a the button and the calendar are DatePicker (issue 13, later)
-React Aria	DatePicker.test.js	calendar popover	should emit onChange when selecting a date in the calendar in controlled mode	n/a the button and the calendar are DatePicker (issue 13, later)
-React Aria	DatePicker.test.js	calendar popover	should emit onChange when selecting a date in the calendar in uncontrolled mode	n/a the button and the calendar are DatePicker (issue 13, later)
+React Aria	DatePicker.test.js	events	should trigger key event in popover and focus/blur/key events are not called	test typing_and_choosing_go_together
+React Aria	DatePicker.test.js	calendar popover	should emit onChange when selecting a date in the calendar in controlled mode	test react_aria_choosing_a_day_closes_it
+React Aria	DatePicker.test.js	calendar popover	should emit onChange when selecting a date in the calendar in uncontrolled mode	test react_aria_choosing_a_day_closes_it
 React Aria	DatePicker.test.js	calendar popover	should display a time field when a CalendarDateTime value is used	n/a no times and no time zones
 React Aria	DatePicker.test.js	calendar popover	should not throw error when deleting values from time field when CalendarDateTime value is used	n/a no times and no time zones
 React Aria	DatePicker.test.js	calendar popover	should fire onChange until both date and time are selected	n/a no times and no time zones
 React Aria	DatePicker.test.js	calendar popover	should confirm time placeholder on blur if date is selected	n/a no times and no time zones
-React Aria	DatePicker.test.js	calendar popover	should not confirm on blur if date is not selected	n/a the button and the calendar are DatePicker (issue 13, later)
+React Aria	DatePicker.test.js	calendar popover	should not confirm on blur if date is not selected	n/a no times and no time zones
 React Aria	DatePicker.test.js	calendar popover	should confirm valid date time on dialog close	n/a no times and no time zones
 React Aria	DatePicker.test.js	calendar popover	should clear date and time when controlled value is set to null	n/a no times and no time zones
 React Aria	DatePicker.test.js	labeling	should support labeling	test apg_three_named_spin_buttons_in_a_group
@@ -143,7 +143,7 @@ React Aria	DatePicker.test.js	forms / validation / validationBehavior=native	sup
 React Aria	DatePicker.test.js	forms / validation / validationBehavior=native	supports server validation	n/a no forms in egui: the app checks the value, and `invalid` shows it
 React Aria	DatePicker.test.js	forms / validation / validationBehavior=native	supports customizing native error messages	n/a no forms in egui: the app checks the value, and `invalid` shows it
 React Aria	DatePicker.test.js	forms / validation / validationBehavior=native	clears validation on form reset	test react_aria_the_app_changes_the_value
-React Aria	DatePicker.test.js	forms / validation / validationBehavior=native	updates when selecting a date with the calendar	n/a the button and the calendar are DatePicker (issue 13, later)
+React Aria	DatePicker.test.js	forms / validation / validationBehavior=native	updates when selecting a date with the calendar	test react_aria_the_limits_are_for_both
 React Aria	DatePicker.test.js	forms / validation / validationBehavior=aria	supports minValue and maxValue	test react_aria_dates_that_are_not_allowed
 React Aria	DatePicker.test.js	forms / validation / validationBehavior=aria	supports validate function	n/a no forms in egui: the app checks the value, and `invalid` shows it
 React Aria	DatePicker.test.js	forms / validation / validationBehavior=aria	supports server validation	n/a no forms in egui: the app checks the value, and `invalid` shows it
@@ -153,20 +153,20 @@ React Aria	DatePickerBase.test.js	basics	$Name should set aria-readonly when isR
 React Aria	DatePickerBase.test.js	basics	$Name should set aria-required when isRequired	test apg_three_named_spin_buttons_in_a_group
 React Aria	DatePickerBase.test.js	basics	$Name should set aria-invalid when validationState="invalid"	test the_app_can_say_that_it_is_invalid
 React Aria	DatePickerBase.test.js	basics	$Name should set aria-readonly on non-editable segments	test react_aria_read_only_and_disabled
-React Aria	DatePickerBase.test.js	basics	$Name should focus placeholderValue in calendar	n/a the button and the calendar are DatePicker (issue 13, later)
-React Aria	DatePickerBase.test.js	basics	$Name should focus selected date over placeholderValue	n/a the button and the calendar are DatePicker (issue 13, later)
+React Aria	DatePickerBase.test.js	basics	$Name should focus placeholderValue in calendar	test react_aria_where_the_calendar_starts
+React Aria	DatePickerBase.test.js	basics	$Name should focus selected date over placeholderValue	test react_aria_where_the_calendar_starts
 React Aria	DatePickerBase.test.js	basics	$Name should respond to provider props	test react_aria_read_only_and_disabled
 React Aria	DatePickerBase.test.js	basics	$Name should support shouldForceLeadingZeros	test react_aria_the_look_follows_the_state
-React Aria	DatePickerBase.test.js	calendar popover	$Name should open a calendar popover when clicking the button	n/a the button and the calendar are DatePicker (issue 13, later)
-React Aria	DatePickerBase.test.js	calendar popover	$Name should open a calendar popover pressing Alt + ArrowDown on the keyboard	n/a the button and the calendar are DatePicker (issue 13, later)
-React Aria	DatePickerBase.test.js	calendar popover	$Name should open a calendar popover when tapping on the date field with a touch device	n/a the button and the calendar are DatePicker (issue 13, later)
-React Aria	DatePickerBase.test.js	calendar popover	$Name should pass validationState and errorMessage to calendar	n/a the button and the calendar are DatePicker (issue 13, later)
+React Aria	DatePickerBase.test.js	calendar popover	$Name should open a calendar popover when clicking the button	test react_aria_the_button_opens_the_calendar
+React Aria	DatePickerBase.test.js	calendar popover	$Name should open a calendar popover pressing Alt + ArrowDown on the keyboard	test react_aria_alt_down_opens_it_from_every_part
+React Aria	DatePickerBase.test.js	calendar popover	$Name should open a calendar popover when tapping on the date field with a touch device	n/a skipped there
+React Aria	DatePickerBase.test.js	calendar popover	$Name should pass validationState and errorMessage to calendar	n/a the calendar has no invalid state (0101)
 React Aria	DatePickerBase.test.js	focus management	$Name should support arrow keys to move between segments	test react_aria_each_part_is_a_tab_stop_and_arrows_go_between
 React Aria	DatePickerBase.test.js	focus management	$Name should focus the previous segment on mouse down on a literal segment	test react_aria_a_press_on_a_part_or_beside_it
 React Aria	DatePickerBase.test.js	focus management	$Name should not be focusable when isDisabled	test react_aria_read_only_and_disabled
 React Aria	DatePickerBase.test.js	focus management	$Name should focus the first segment by default if autoFocus is set	test two_fields_in_a_dialog
 React Aria	DatePickerBase.test.js	focus management / RTL focus management	DatePicker should support arrow keys to move between segments in an RTL locale	test react_aria_right_to_left_by_the_pattern
-React Aria	DatePickerBase.test.js	focus management / RTL focus management	DateRangePicker should support arrow keys to move between segments in an RTL locale	test react_aria_right_to_left_by_the_pattern
+React Aria	DatePickerBase.test.js	focus management / RTL focus management	DateRangePicker should support arrow keys to move between segments in an RTL locale	n/a a picker for a range is not built yet (issue 13)
 React Aria	DatePickerBase.test.js	validation	$Name should display an error icon when validationState="invalid"	test the_app_can_say_that_it_is_invalid
 React Aria	DatePickerBase.test.js	validation	$Name should display an checkmark icon when validationState="valid"	n/a the look is the app's
 React Aria	react-aria-components DateField.test.js		provides slots	n/a React
@@ -199,3 +199,20 @@ React Aria	react-aria-components DateField.test.js		should support autofill	n/a 
 React Aria	react-aria-components DateField.test.js		should reset to placeholders when deleting a partially filled DateField	test react_aria_the_app_changes_the_value
 React Aria	react-aria-components DateField.test.js		keeps the wall-clock time when arrow keys move the month or day across a DST change	n/a no times and no time zones
 React Aria	react-aria-components DateField.test.js		does not collapse the selection onto a segment while another element is focused	n/a React
+React Aria	react-aria-components DatePicker.test.js		provides slots	n/a React
+React Aria	react-aria-components DatePicker.test.js		should support the slot prop	n/a React
+React Aria	react-aria-components DatePicker.test.js		should support custom render function	n/a React
+React Aria	react-aria-components DatePicker.test.js		should apply isPressed state to button when expanded	test react_aria_the_button_opens_the_calendar
+React Aria	react-aria-components DatePicker.test.js		should support data-open state	test react_aria_the_button_opens_the_calendar
+React Aria	react-aria-components DatePicker.test.js		should support render props	n/a React
+React Aria	react-aria-components DatePicker.test.js		should support required render prop	test react_aria_the_look_follows_the_state
+React Aria	react-aria-components DatePicker.test.js		should support required state	test react_aria_the_look_follows_the_state
+React Aria	react-aria-components DatePicker.test.js		should support form value	n/a no forms in egui: the app checks the value, and `invalid` shows it
+React Aria	react-aria-components DatePicker.test.js		should render data- attributes only on the outer element	n/a React
+React Aria	react-aria-components DatePicker.test.js		supports validation errors	n/a no forms in egui: the app checks the value, and `invalid` shows it
+React Aria	react-aria-components DatePicker.test.js		should support close on select = true	test react_aria_choosing_a_day_closes_it
+React Aria	react-aria-components DatePicker.test.js		should support close on select = false	test react_aria_choosing_a_day_closes_it
+React Aria	react-aria-components DatePicker.test.js		should disable button and date input when DatePicker is disabled	test react_aria_disabled_and_read_only_do_not_open
+React Aria	react-aria-components DatePicker.test.js		should clear contexts inside popover	n/a React
+React Aria	react-aria-components DatePicker.test.js		should support autofill	n/a no autofill in egui
+React Aria	react-aria-components DatePicker.test.js		does not crash for locales whose 12-hour time has no day period	n/a no times and no time zones

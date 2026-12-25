@@ -185,9 +185,9 @@ fn table(name: &str, room: Room, twice: bool, ways: &[Way], keys: &[Key]) {
                 p.give(way, i, with);
                 p
             };
-            if way == Way::Click && [("tabs", 3), ("scroll", 2), ("select", 2), ("select search", 2)].contains(&(what, i)) {
+            if way == Way::Click && [("tabs", 3), ("scroll", 2), ("select", 2), ("select search", 2), ("date picker", 5)].contains(&(what, i)) {
                 // A tab's panel takes no click. A scroll area takes the focus while the button is down: not here,
-                // where it goes up in the same frame. A Select opens, and its list has the focus: see the popups below.
+                // where it goes up in the same frame. A Select or a date picker opens, and what is in it has the focus.
                 continue;
             }
             let mut alone = given(&[]);

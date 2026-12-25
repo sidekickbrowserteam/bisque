@@ -84,7 +84,7 @@ pub enum Room {
     AmongRtl,
 }
 
-pub const ALL: [&str; 40] = [
+pub const ALL: [&str; 41] = [
     "button",
     "toggle",
     "toggle group",
@@ -125,6 +125,7 @@ pub const ALL: [&str; 40] = [
     "calendar months",
     "calendar range",
     "date field",
+    "date picker",
 ];
 
 pub const SPACING: Vec2 = Vec2::new(9.0, 5.0);
@@ -272,6 +273,19 @@ pub fn draw(ui: &mut egui::Ui, v: &mut V) {
             DateField::new("Date", &mut date, today).invalid(invalid).show(ui, |ui, field| {
                 field.segments(ui, |ui, part| f(ui, &part.text), |ui, between| f(ui, between));
             });
+        }
+        "date picker" => {
+            let today = bisque_ui::core::Date::new(2026, 12, 24).unwrap();
+            let mut date = Some(today);
+            let picker = DatePicker::new("Date", &mut date, today).field(|field| field.invalid(invalid));
+            picker.show(
+                ui,
+                |ui, p| {
+                    p.field.segments(ui, |ui, part| f(ui, &part.text), |ui, between| f(ui, between));
+                    p.button(ui, |ui, _| f(ui, "v"));
+                },
+                |ui, cal| drop(cal.month(ui, 0, |ui, h| f(ui, &h.text), |ui, d| f(ui, &d.date.day().to_string()))),
+            );
         }
         "calendar range" => {
             let today = bisque_ui::core::Date::new(2026, 12, 24).unwrap();

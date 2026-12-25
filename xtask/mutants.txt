@@ -11968,3 +11968,226 @@ file: crates/bisque-ui/src/datefield.rs
 !disabled && ctx.memory(|m| m.has_focus(part_id(id, *p)))
 --- new
 ctx.memory(|m| m.has_focus(part_id(id, *p)))
+
+
+
+## group: date-picker
+## about: A date field with a calendar (docs/changes/0108)
+## tests: -p bisque-ui --test date_picker
+
+### date picker: the first date isn't for the field
+file: crates/bisque-ui/src/datepicker.rs
+--- old
+field = field.min(self.min).max(self.max)
+--- new
+field = field.max(self.max)
+
+### date picker: the last date isn't for the field
+file: crates/bisque-ui/src/datepicker.rs
+--- old
+field = field.min(self.min).max(self.max)
+--- new
+field = field.min(self.min)
+
+### date picker: the limits aren't for the calendar
+file: crates/bisque-ui/src/datepicker.rs
+--- old
+days = days.min(self.min).max(self.max).start_at
+--- new
+days = days.start_at
+
+### date picker: a taken date can be typed
+file: crates/bisque-ui/src/datepicker.rs
+--- old
+field = field.unavailable(taken);
+--- new
+_ = taken;
+
+### date picker: a taken date can be chosen
+file: crates/bisque-ui/src/datepicker.rs
+--- old
+days = days.unavailable(taken);
+--- new
+_ = taken;
+
+### date picker: the calendar doesn't start at the placeholder
+file: crates/bisque-ui/src/datepicker.rs
+--- old
+.max(self.max).start_at(self.placeholder);
+--- new
+.max(self.max);
+
+### date picker: the field isn't set up
+file: crates/bisque-ui/src/datepicker.rs
+--- old
+field = set_up(field);
+--- new
+_ = set_up;
+
+### date picker: the calendar isn't set up
+file: crates/bisque-ui/src/datepicker.rs
+--- old
+days = set_up(days);
+--- new
+_ = set_up;
+
+### date picker: read-only opens it
+file: crates/bisque-ui/src/datepicker.rs
+--- old
+let usable = !self.disabled && !self.read_only && ui.is_enabled();
+--- new
+let usable = !self.disabled && ui.is_enabled();
+
+### date picker: disabled opens it
+file: crates/bisque-ui/src/datepicker.rs
+--- old
+let usable = !self.disabled && !self.read_only && ui.is_enabled();
+--- new
+let usable = !self.read_only && ui.is_enabled();
+
+### date picker: the field isn't read-only
+file: crates/bisque-ui/src/datepicker.rs
+--- old
+.read_only(self.read_only).disabled(self.disabled);
+--- new
+.disabled(self.disabled);
+
+### date picker: the field isn't disabled
+file: crates/bisque-ui/src/datepicker.rs
+--- old
+.read_only(self.read_only).disabled(self.disabled);
+--- new
+.read_only(self.read_only);
+
+### date picker: it stays open when it is disabled
+file: crates/bisque-ui/src/datepicker.rs
+--- old
+mem.open &= usable && button.is_some();
+--- new
+mem.open &= button.is_some();
+
+### date picker: Alt+Down does nothing on the button
+file: crates/bisque-ui/src/datepicker.rs
+--- old
+(in_field || on_button) && alt_arrow
+--- new
+in_field && alt_arrow
+
+### date picker: Alt+Down does nothing in the field
+file: crates/bisque-ui/src/datepicker.rs
+--- old
+(in_field || on_button) && alt_arrow
+--- new
+on_button && alt_arrow
+
+### date picker: Alt+Down opens it from anywhere
+file: crates/bisque-ui/src/datepicker.rs
+--- old
+(in_field || on_button) && alt_arrow
+--- new
+alt_arrow
+
+### date picker: Alt+Up does nothing
+file: crates/bisque-ui/src/datepicker.rs
+--- old
+ | i.consume_key(Modifiers::ALT, Key::ArrowUp)
+--- new
+
+
+### date picker: it opens without a button
+file: crates/bisque-ui/src/datepicker.rs
+--- old
+mem.open &= usable && button.is_some();
+--- new
+mem.open &= usable;
+
+### date picker: the page behind it isn't inert
+file: crates/bisque-ui/src/datepicker.rs
+--- old
+.modal(true).animation
+--- new
+.animation
+
+### date picker: the button isn't its trigger
+file: crates/bisque-ui/src/datepicker.rs
+--- old
+dialog = dialog.trigger(button);
+--- new
+_ = button;
+
+### date picker: the focus starts on the first button
+file: crates/bisque-ui/src/datepicker.rs
+--- old
+dialog = dialog.initial_focus(grid);
+--- new
+_ = grid;
+
+### date picker: the calendar has no date
+file: crates/bisque-ui/src/datepicker.rs
+--- old
+let mut shown = settled;
+--- new
+let mut shown = settled.filter(|_| false);
+
+### date picker: choosing leaves it open
+file: crates/bisque-ui/src/datepicker.rs
+--- old
+if out.chosen.is_some() && !self.keep_open {
+--- new
+if false {
+
+### date picker: it closes when it should stay open
+file: crates/bisque-ui/src/datepicker.rs
+--- old
+if out.chosen.is_some() && !self.keep_open {
+--- new
+if out.chosen.is_some() {
+
+### date picker: the date chosen isn't the value
+file: crates/bisque-ui/src/datepicker.rs
+--- old
+*self.value = chosen;
+--- new
+
+
+### date picker: the same day is a change
+file: crates/bisque-ui/src/datepicker.rs
+--- old
+if chosen.is_some() && chosen != *self.value {
+--- new
+if chosen.is_some() {
+
+### date picker: choosing isn't saved
+file: crates/bisque-ui/src/datepicker.rs
+--- old
+(changed, committed) = (how.or(Some(PointerType::Keyboard)), true);
+--- new
+changed = how;
+
+### date picker: the old error stays for a frame
+file: crates/bisque-ui/src/datepicker.rs
+--- old
+(settled, error) = (chosen, None);
+--- new
+settled = chosen;
+
+### date picker: the button doesn't say the date
+file: crates/bisque-ui/src/datepicker.rs
+--- old
+.description(self.about.as_str())
+--- new
+
+
+### date picker: the button can be pressed when disabled
+file: crates/bisque-ui/src/datepicker.rs
+--- old
+Button::new(self.name.as_str()).disabled(!self.usable)
+--- new
+Button::new(self.name.as_str())
+
+### date picker: the days are not in the dialog for a screen reader
+file: crates/bisque-ui/src/calendar.rs
+--- old
+ctx.accesskit_node_builder(env.id, |_| ()).is_some()
+--- new
+ctx.accesskit_node_builder(grid, |_| ()).is_some()

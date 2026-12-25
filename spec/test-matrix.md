@@ -2054,9 +2054,34 @@ Files: `crates/bisque-web/src/tests.rs`; what a browser shows is checked by `cra
 
 Planted bugs: group `web` (39).
 
+## Date picker (0108)
+
+Tests: `tests/date_picker.rs`, on the bench as "date picker". The verdicts are in `spec/ported/datefield.tsv`.
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| DP1 | The button opens it on the date, with the focus on the days; names, states, the date said on the button | React Aria, APG | `react_aria_the_button_opens_the_calendar` |
+| DP2 | Alt+Down and Alt+Up from every part; the focus goes back there | React Aria | `react_aria_alt_down_opens_it_from_every_part` |
+| DP3 | Choosing closes it, saves and is told once; the same day changes nothing; it can stay open | React Aria | `react_aria_choosing_a_day_closes_it` |
+| DP4 | Where it starts: the date, the placeholder, today; again so after it was closed | React Aria | `react_aria_where_the_calendar_starts` |
+| DP5 | Half a date is typed, then one is chosen, and typed on | own | `typing_and_choosing_go_together` |
+| DP6 | Limits and taken dates are for both | React Aria | `react_aria_the_limits_are_for_both` |
+| DP7 | Disabled and read-only, also while it is open | React Aria | `react_aria_disabled_and_read_only_do_not_open` |
+| DP8 | A modal dialog: Tab goes round, a press beside it and Escape close it | APG | `apg_it_is_a_modal_dialog` |
+| DP9 | The app refuses the date | own | `an_app_can_refuse_what_was_chosen` |
+| DP10 | A screen reader opens it and chooses | own | `a_screen_reader_opens_it_and_chooses` |
+| DP11 | In a dialog: one Escape each | own | `a_picker_in_a_dialog` |
+| DP12 | Nothing moves, it rests, fifty stay fast | own | `nothing_moves_when_it_opens`, `speed_fifty_pickers` |
+| DP13 | Any input | own | `a_storm_of_input_keeps_the_picker_sound` |
+| DP14 | The gallery's pickers | own | `the_date_pickers_open_and_choose` |
+| DP15 | Every component in a dialog belongs to the dialog in the accessibility tree | own | `all_of_a_component_in_a_dialog_belongs_to_the_dialog` |
+| DP16 | Without its button it doesn't open | own | `without_its_button_it_does_not_open` |
+
+Planted bugs: group `date-picker` (31).
+
 ## Date field (0107)
 
-Tests: `tests/date_field.rs`, on the bench as "date field"; `datefield/tests.rs` and `datepattern/tests.rs` in `bisque-core`. The verdicts for 200 reference tests are in `spec/ported/datefield.tsv`.
+Tests: `tests/date_field.rs`, on the bench as "date field"; `datefield/tests.rs` and `datepattern/tests.rs` in `bisque-core`. The verdicts for 217 reference tests, those of the picker too, are in `spec/ported/datefield.tsv`.
 
 | ID | Case | Source | Test |
 |---|---|---|---|

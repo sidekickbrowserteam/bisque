@@ -266,6 +266,39 @@ fn what_is_disabled_from_outside_says_so_on_the_same_frame() {
 }
 
 /// A component that isn't on the bench isn't tested: every public one has to be.
+/// egui puts a node that is asked for before its `Ui` is there into the window itself: a screen reader then
+/// doesn't say the dialog, and may not find what is in it (0108).
+#[test]
+fn all_of_a_component_in_a_dialog_belongs_to_the_dialog() {
+    let (mut problems, mut checked) = (vec![], 0);
+    for what in ALL {
+        let mut h = harness(what, Room::Dialog);
+        h.run_steps(4);
+        let ids: Vec<_> = h.ctx.viewport(|v| {
+            let widgets = &v.prev_pass.widgets;
+            let above = widgets.layer_ids().filter(|l| l.order == egui::Order::Foreground);
+            above.flat_map(|l| widgets.get_layer(l)).map(|w| w.id.accesskit_id()).collect()
+        });
+        for node in h.root().children_recursive() {
+            let mut at = Some(node.accesskit_node());
+            // (The frame around the dialog and its scroll bar are outside of it.)
+            let frame = matches!(node.accesskit_node().role(), Role::GenericContainer | Role::ScrollBar);
+            if frame || !ids.contains(&node.accesskit_node().locate().0) {
+                continue;
+            }
+            checked += 1;
+            while let Some(n) = at.filter(|n| n.role() != Role::Dialog) {
+                at = n.parent();
+            }
+            if at.is_none() {
+                problems.push(format!("{what}: {}", bisque_test::describe(&node.accesskit_node())));
+            }
+        }
+    }
+    assert!(checked > 3 * ALL.len(), "{checked}");
+    report("in a dialog", &problems);
+}
+
 #[test]
 fn every_component_is_on_the_bench() {
     let scene = include_str!("bench_scene/mod.rs");
@@ -485,7 +518,7 @@ fn moved(old: &[(String, Rect)], new: &[(String, Rect)]) -> Option<String> {
     (old.len() != new.len()).then(|| format!("{} parts, then {}", old.len(), new.len()))
 }
 
-const CAN_BE_INVALID: [&str; 11] = [
+const CAN_BE_INVALID: [&str; 12] = [
     "checkbox",
     "checkbox group",
     "radio",
@@ -497,6 +530,7 @@ const CAN_BE_INVALID: [&str; 11] = [
     "chips",
     "autocomplete",
     "date field",
+    "date picker",
 ];
 const CAN_WAIT: [&str; 9] = ["button", "select", "select search", "combobox", "combobox several", "combobox clearable", "chips", "autocomplete", "search list"];
 

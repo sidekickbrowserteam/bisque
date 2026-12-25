@@ -776,8 +776,9 @@ impl CalendarParts<'_> {
         let weeks = weeks_in_month(month, env.props.first_day);
         let before = usize::from(env.week_numbers);
         let columns = before + 7;
-        // Words are made only if someone listens, and outside of egui's lock.
-        let told = ctx.accesskit_node_builder(grid, |_| ()).is_some();
+        // Words are made only if someone listens, and outside of egui's lock. (Not asked of the grid: before its
+        // `Ui` is there egui would put its node into the window, out of the dialog it is in.)
+        let told = ctx.accesskit_node_builder(env.id, |_| ()).is_some();
         let name = if told { words.month_and_year(month.year(), month.month()) } else { Cow::Borrowed("") };
         let sense = if grid == env.focus_id && env.focusable { Sense::focusable_noninteractive() } else { Sense::hover() };
         let size = Vec2::new(columns as f32 * env.day.x, env.heading + MAX_WEEKS as f32 * env.day.y);
