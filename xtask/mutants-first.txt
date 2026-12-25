@@ -1505,3 +1505,34 @@ date field: a screen reader's change is told as a key	-p bisque-ui --test date_f
 date field: the number an assistive technology sets is ignored	-p bisque-ui --test date_field
 date field: two digits aren't asked for	-p bisque-ui --test date_field
 date field: a disabled field has focus	-p bisque-ui --test date_field
+date picker: the first date isn't for the field	-p bisque-ui --test date_picker
+date picker: the last date isn't for the field	-p bisque-ui --test date_picker
+date picker: the limits aren't for the calendar	-p bisque-ui --test date_picker
+date picker: a taken date can be typed	-p bisque-ui --test date_picker
+date picker: a taken date can be chosen	-p bisque-ui --test date_picker
+date picker: the calendar doesn't start at the placeholder	-p bisque-ui --test date_picker
+date picker: the field isn't set up	-p bisque-ui --test date_picker
+date picker: the calendar isn't set up	-p bisque-ui --test date_picker
+date picker: read-only opens it	-p bisque-ui --test date_picker
+date picker: disabled opens it	-p bisque-ui --test date_picker
+date picker: the field isn't read-only	-p bisque-ui --test date_picker
+date picker: the field isn't disabled	-p bisque-ui --test date_picker
+date picker: it stays open when it is disabled	-p bisque-ui --test date_picker
+date picker: Alt+Down does nothing on the button	-p bisque-ui --test date_picker
+date picker: Alt+Down does nothing in the field	-p bisque-ui --test date_picker
+date picker: Alt+Down opens it from anywhere	-p bisque-ui --test date_picker
+date picker: Alt+Up does nothing	-p bisque-ui --test date_picker
+date picker: it opens without a button	-p bisque-ui --test date_picker
+date picker: the page behind it isn't inert	-p bisque-ui --test date_picker
+date picker: the button isn't its trigger	-p bisque-ui --test date_picker
+date picker: the focus starts on the first button	-p bisque-ui --test date_picker
+date picker: the calendar has no date	-p bisque-ui --test date_picker
+date picker: choosing leaves it open	-p bisque-ui --test date_picker
+date picker: it closes when it should stay open	-p bisque-ui --test date_picker
+date picker: the date chosen isn't the value	-p bisque-ui --test date_picker
+date picker: the same day is a change	-p bisque-ui --test date_picker
+date picker: choosing isn't saved	-p bisque-ui --test date_picker
+date picker: the old error stays for a frame	-p bisque-ui --test date_picker
+date picker: the button doesn't say the date	-p bisque-ui --test date_picker
+date picker: the button can be pressed when disabled	-p bisque-ui --test date_picker
+date picker: the days are not in the dialog for a screen reader	-p bisque-ui --test date_picker

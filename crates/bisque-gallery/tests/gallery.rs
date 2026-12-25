@@ -328,6 +328,27 @@ fn the_date_field_page_takes_dates() {
 }
 
 #[test]
+fn the_date_pickers_open_and_choose() {
+    let mut u = user();
+    go(&mut u, Page::DateFields);
+    for name in ["Trip", "Visit"] {
+        u.click(&format!("Calendar, {name}"));
+        u.settle();
+        assert_eq!(u.focused_role(), Some(Role::Grid), "{name}");
+        // Seven days in a row: one of them is no Sunday, and choosing closes it.
+        for _ in 0..7 {
+            if u.focused_role() == Some(Role::Grid) {
+                u.key(Key::ArrowRight);
+                u.key(Key::Enter);
+            }
+        }
+        let start = format!("{name}: ");
+        assert!(u.state().log.front().is_some_and(|l| l.starts_with(&start)), "{name}: {:?}", u.state().log);
+        assert_eq!(u.focused(), Some(format!("Calendar, {name}")));
+    }
+}
+
+#[test]
 fn the_calendar_page_chooses_dates() {
     let mut u = user();
     go(&mut u, Page::Calendars);

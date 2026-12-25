@@ -309,6 +309,17 @@ Each part, month, day and year in the order of the language, is a Tab stop and a
 | Enter, Escape, and with Alt or Ctrl | Pass through. |
 | AT actions | Focus, Increment, Decrement, SetValue on each part; Click focuses it. |
 
+### Date picker ✅
+A Date field, then the button that opens the calendar. In the calendar the keys are those of Calendar.
+
+| Key | Behavior |
+|---|---|
+| Alt+Down, Alt+Up in the field or on the button | Open the calendar, with the focus on the days. |
+| Enter, Space on the button | Open it. |
+| Enter, Space on a day | Choose it and close. The focus goes back to where it was. |
+| Tab / Shift+Tab in the calendar | Round: the previous and next buttons, the days. |
+| Escape | Close it. The next one is for a dialog around it. |
+
 ### Toast ✅
 Announced without taking focus: politely, or assertively for high priority. F6: move to the "Notifications" region; F6 inside it: the next group of toasts if there are several, then back where focus was (ignored with no toasts). Shift+F6: the same the other way round. Tab from the region: each toast (focusable), then its buttons. Escape: close the focused toast; focus moves to the toast now in its place, or back where it was when none is left (closed with the mouse: back at once). Shift+Tab from the region: back where F6 came from; Tab past the last part: on from there. All of it also while a modal dialog is open, whose own Tab passes the toasts. Timers pause while the pointer is over the toasts, focus is in them, or the window is in the background.
 

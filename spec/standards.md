@@ -158,7 +158,8 @@ it. Test IDs are rows in `spec/test-matrix.md`.
 | The heading is a live region | ✅ the month is announced when a button or the app turns the page; with keys the day's name says it | CAL9 |
 | Days of other months are disabled | ➖ pressing one goes there; screen readers don't get it, as it is in its own month | CAL2, CAL8 |
 | A range of dates (not in the APG) | ✅ as React Aria; the grid is `aria-multiselectable` | RCA1–RCA19 |
-| The dialog, its button, OK and Cancel | ➖ DatePicker, later; a calendar works in Dialog | CAL17 |
+| The dialog and its button, which says the date | ✅ DatePicker | DP1, DP8 |
+| OK and Cancel | ➖ choosing a day closes it, as in React Aria; an app can build it with Calendar in Dialog | CAL17 |
 
 ## APG: Date Picker Spin Button (DateField)
 

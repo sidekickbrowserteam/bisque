@@ -579,6 +579,11 @@ pub trait Strings: Send + Sync + 'static {
         Cow::Owned(format!("Selected date: {date}"))
     }
 
+    /// The button of a date picker, and the popup with its calendar; `label` is the picker's (React Aria).
+    fn calendar_of(&self, label: &str) -> Cow<'_, str> {
+        Cow::Owned(format!("Calendar, {label}"))
+    }
+
     /// The date in a date field is before the first one allowed (React Aria).
     fn date_too_early(&self, first: &str) -> Cow<'_, str> {
         Cow::Owned(format!("Value must be {first} or later."))
