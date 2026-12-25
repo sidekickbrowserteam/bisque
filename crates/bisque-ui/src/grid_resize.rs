@@ -4,7 +4,7 @@
 use bisque_core::grid::resize::{self as machine, handle_at, Columns, Resizer, Step, LARGE_STEP, STEP};
 use bisque_core::grid::ColumnWidths;
 use bisque_core::number::{self, Separators};
-use egui::{accesskit, Context, CursorIcon, Event, FocusDirection, Id, Key, LayerId, PointerButton, Pos2, Rect, Response, Sense, Ui, UiBuilder};
+use egui::{accesskit, Context, CursorIcon, Event, Id, Key, LayerId, PointerButton, Pos2, Rect, Response, Sense, Ui, UiBuilder};
 
 /// The handle at the end of a header while you draw it ([`crate::Column::resizable`]).
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -157,7 +157,6 @@ impl Memory {
         let mut did = Did::default();
         let mut events = ctx.input(|i| i.events.clone());
         let before = events.len();
-        let mut arrows = false;
         events.retain(|event| {
             let Event::Key { key, pressed: true, repeat, modifiers: m, .. } = event else { return true };
             if did.left || m.alt || m.ctrl || m.command || m.mac_cmd {
@@ -191,16 +190,11 @@ impl Memory {
                 }
                 _ => return true,
             };
-            arrows = true;
             self.reveal |= columns.step(given, column, step);
             false
         });
         if events.len() != before {
             ctx.input_mut(|i| i.events = events);
-        }
-        if arrows && !ctx.input(|i| i.key_pressed(Key::Tab)) {
-            // Until the handle was drawn with the focus, egui takes the arrows for its own.
-            ctx.memory_mut(|m| m.move_focus(FocusDirection::None));
         }
         did
     }

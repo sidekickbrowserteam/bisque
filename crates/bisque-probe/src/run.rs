@@ -54,12 +54,7 @@ impl Page {
     }
 
     /// The app receives this key, as if it was pressed: no accessibility API here can send one to a window of its own.
-    ///
-    /// Not in the first frame after something got the focus: egui moves the focus with an arrow key then, whatever the widget
-    /// wants with it (0099). The probe is that fast, a person isn't.
     pub fn press(&self, modifiers: egui::Modifiers, key: egui::Key) -> R<()> {
-        let frame = self.ctx.cumulative_frame_nr();
-        poll(&self.ctx, || if self.ctx.cumulative_frame_nr() >= frame + 2 { Ok(()) } else { Err("the window isn't drawn any more".into()) })?;
         self.shared.lock().unwrap().press = Some((modifiers, key));
         self.wait_state(&format!("the key {key:?}"), |s| s.press.is_none())
     }

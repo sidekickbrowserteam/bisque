@@ -30,6 +30,8 @@ pub struct V {
     pub scale: f32,
     /// Room above everything.
     pub push: f32,
+    /// The app gives this the focus just before it draws the component, once.
+    pub focus: Option<egui::Id>,
     /// Each frame: before it, the component, after it.
     pub places: Vec<(u64, [Rect; 3])>,
     /// Room there was for it, and the spacing the app chose.
@@ -76,6 +78,10 @@ pub enum Room {
     Popover,
     /// In a hover card. The test has to point at `ABOUT`.
     Card,
+    /// Between plain egui buttons, where an arrow key has somewhere to go: above, left, right, below.
+    /// Not `shown`: only the buttons.
+    Among,
+    AmongRtl,
 }
 
 pub const ALL: [&str; 38] = [
@@ -307,12 +313,15 @@ pub fn scene(ui: &mut egui::Ui, v: &mut V) {
     if v.room == Room::Solid {
         ui.spacing_mut().scroll = egui::style::ScrollStyle::solid();
     }
-    let dir = if v.room == Room::Rtl { Direction::Rtl } else { Direction::Ltr };
+    let dir = if matches!(v.room, Room::Rtl | Room::AmongRtl) { Direction::Rtl } else { Direction::Ltr };
     bisque_ui::set_locale(ui.ctx(), Locale::new("en").direction(dir));
     let body = |ui: &mut egui::Ui, v: &mut V| {
         // An overlay is measured before it is shown.
         let seen = ui.is_visible();
         ui.add_space(v.push);
+        if let Some(id) = v.focus.take() {
+            ui.ctx().memory_mut(|m| m.request_focus(id));
+        }
         let before = ui.label("before").rect;
         v.room_for = ui.available_rect_before_wrap();
         let part = ui
@@ -356,6 +365,22 @@ pub fn scene(ui: &mut egui::Ui, v: &mut V) {
             ui.end_row();
         })),
         Room::Line => drop(ui.horizontal(|ui| body(ui, v))),
+        Room::Among | Room::AmongRtl => {
+            let layout = egui::Layout::top_down(if v.room == Room::Among { egui::Align::Min } else { egui::Align::Max });
+            ui.with_layout(layout, |ui| {
+                _ = ui.button("above");
+                ui.horizontal(|ui| {
+                    _ = ui.button("left");
+                    ui.allocate_ui_with_layout(egui::vec2(200.0, 0.0), layout, |ui| {
+                        if v.shown {
+                            body(ui, v);
+                        }
+                    });
+                    _ = ui.button("right");
+                });
+                _ = ui.button("below");
+            });
+        }
         Room::Dialog | Room::Popover | Room::Card => {
             let ctx = ui.ctx().clone();
             let about = ui.scope_builder(egui::UiBuilder::new().max_rect(ABOUT), |ui| {
@@ -404,6 +429,7 @@ pub fn harness_with(what: &'static str, room: Room, set: impl FnOnce(&mut V)) ->
         text_size: 1.0,
         scale: 1.0,
         push: 0.0,
+        focus: None,
         places: vec![],
         room_for: Rect::NOTHING,
         spacing: vec![],

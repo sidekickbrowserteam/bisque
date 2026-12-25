@@ -541,8 +541,7 @@ fn by_pointer(ctx: &Context, set: Option<bool>) -> bool {
     })
 }
 
-/// Move the focus to `id`, and draw once more: until an item was drawn with the focus, egui takes
-/// the arrow keys for its own.
+/// Move the focus to `id`, and draw once more: it may be drawn already, without the focus.
 fn focus(ctx: &Context, id: Id) {
     ctx.memory_mut(|mm| mm.request_focus(id));
     ctx.request_repaint();
@@ -1598,11 +1597,9 @@ impl MenuParts {
         }
         let before = self.find.query.trim().to_owned();
         let in_text = focused && !crate::combobox::caret_at(&ctx, id, self.find.query.chars().count());
-        let edit = TextEdit::singleline(&mut self.find.query)
-            .id(id)
-            .return_key(None::<egui::KeyboardShortcut>)
-            .desired_width(f32::INFINITY)
-            .event_filter(EventFilter { horizontal_arrows: true, vertical_arrows: true, escape: true, ..Default::default() });
+        let keys = EventFilter { horizontal_arrows: true, vertical_arrows: true, escape: true, ..Default::default() };
+        crate::host::keep_keys(&ctx, id, keys);
+        let edit = TextEdit::singleline(&mut self.find.query).id(id).return_key(None::<egui::KeyboardShortcut>).desired_width(f32::INFINITY).event_filter(keys);
         let response = field(ui, edit);
         if in_text {
             // It moved the caret: not on to the next menu of a menubar as well.

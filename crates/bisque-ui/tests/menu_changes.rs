@@ -230,6 +230,41 @@ fn the_keys_work_at_once_after_the_only_item_changed_places() {
     assert_eq!(focused(&u), "Two", "around, not out of the menu");
 }
 
+/// Whatever gives an item the focus, it is drawn with it before all is still.
+#[test]
+fn the_item_that_gets_the_focus_is_drawn_with_it() {
+    type Drawn = (Vec<(String, bool)>, Vec<String>);
+    let cases: [(&[&str], &[&str]); 3] = [(&["-Loading"], &["Loading"]), (&["-One", "Two"], &["Two", "-One"]), (&["Cut", "Copy"], &["Copy", "Cut"])];
+    for (first, then) in cases {
+        let scene = |ui: &mut egui::Ui, (items, lit): &mut Drawn| {
+            lit.clear();
+            let list = |ui: &mut egui::Ui, m: &mut MenuParts| {
+                for (name, disabled) in items.iter() {
+                    m.item(ui, name.as_str(), *disabled, |ui, st| {
+                        row(ui, name);
+                        if st.highlighted {
+                            lit.push(name.clone());
+                        }
+                    });
+                }
+            };
+            MenuButton::new("Edit").show(ui, |ui, _| row(ui, "Edit"), list);
+        };
+        let h = Harness::builder().with_size(egui::vec2(500.0, 400.0)).build_ui_state(scene, (items(first), vec![]));
+        bisque_ui::install(&h.ctx);
+        let mut u = User::new(h);
+        u.settle();
+        u.tab_to("Edit");
+        u.key(Key::Enter);
+        u.key(Key::End);
+        u.state_mut().0 = items(then);
+        u.settle();
+        let focused = u.focused().unwrap_or_default();
+        assert!(then.contains(&focused.as_str()), "{focused}");
+        assert_eq!(u.state().1, [focused], "{first:?} to {then:?}");
+    }
+}
+
 #[test]
 fn typing_passes_a_disabled_item_to_the_next_that_fits() {
     let mut u = opened(&["Cut", "-Paste", "Print"]);

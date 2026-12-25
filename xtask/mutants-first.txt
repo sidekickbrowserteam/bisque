@@ -838,8 +838,8 @@ menu changes: a long menu runs out of the window	-p bisque-ui --test menu_change
 menu changes: a long menu covers its button	-p bisque-ui --test menu_changes
 menu changes: a menu that grows is cut for a frame, which closes its submenu	-p bisque-ui --test menu_changes
 menu changes: controls of a popup shown from a menu are its items	-p bisque-ui --test menu_changes
-menu changes: an arrow right after the current item moved leaves the menu	-p bisque-ui --test menu_changes
-menu changes: an arrow right after another item took over leaves the menu	-p bisque-ui --test menu_changes
+menu changes: the current item isn't drawn with the focus after it moved	-p bisque-ui --test menu_changes
+menu changes: the item that took over isn't drawn with the focus	-p bisque-ui --test menu_changes
 menu cases: the app can't open it	-p bisque-ui --test menu_cases
 menu cases: opened by the app it has no focus	-p bisque-ui --test menu_cases
 menu cases: the app isn't told that it closed	-p bisque-ui --test menu_cases
@@ -919,7 +919,6 @@ grid resize: the right-to-left view moves with the width	-p bisque-ui --test gri
 grid resize: a handle out of view stays there	-p bisque-ui --test grid_resize
 grid resize: Enter on a header that sorts goes to its handle	-p bisque-ui --test grid_resize
 grid resize: Enter on a header that does not sort does nothing	-p bisque-ui --test grid_resize
-grid resize: Escape right after F2 loses the focus	-p bisque-ui --test grid_resize
 grid resize: the keys go on with the column that took the place	-p bisque-ui --test grid_resize
 grid resize: what the app knows of all rows is ignored	-p bisque-ui --test grid_resize
 grid resize: a header does not count when its column is fitted	-p bisque-ui --test grid_resize
@@ -934,7 +933,6 @@ grid resize: Escape does not end a drag	-p bisque-ui --test grid_resize
 grid resize: right-to-left the arrows go the other way	-p bisque-ui --test grid_resize
 grid resize: Escape on the handle keeps the width	-p bisque-ui --test grid_resize
 grid resize: holding Enter goes in and out	-p bisque-ui --test grid_resize
-grid resize: an arrow right after F2 moves the focus away	-p bisque-ui --test grid_resize
 grid resize: a screen reader is not told of the width	-p bisque-ui --test grid_resize
 grid resize: no limit is a limit of nothing	-p bisque-ui --test grid_resize
 grid resize: a step of a screen reader is never saved	-p bisque-ui --test grid_resize

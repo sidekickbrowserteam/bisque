@@ -431,6 +431,18 @@ fn a_must_answer_alert_dialog_keeps_escape_and_pulls_focus_back_in() {
     assert!(focused_label(&h).is_some_and(|l| ["First", "More", "Close"].contains(&l.as_str())), "focus pulled back in: {:?}", focused_label(&h));
 }
 
+#[test]
+fn focus_that_is_lost_in_a_dialog_comes_back_to_where_it_was() {
+    let mut h = harness(|_| {});
+    open_dialog_by_keyboard(&mut h);
+    key(&mut h, Key::Tab);
+    let at = focused_label(&h);
+    assert_ne!(at.as_deref(), Some("First"));
+    h.ctx.memory_mut(|m| m.surrender_focus(m.focused().unwrap_or(egui::Id::NULL)));
+    run(&mut h);
+    assert_eq!(focused_label(&h), at, "not to the first one");
+}
+
 // --- nesting: Escape and presses go to the right layer ----------------------------------------------------
 
 fn open_nested(h: &mut Harness<'_, S>) {

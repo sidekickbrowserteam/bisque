@@ -2036,6 +2036,27 @@ Tests: `tests/combobox_wide.rs`, and WO8 in `tests/placement.rs`. For options of
 
 Planted bugs: group `wide-options` (21).
 
+## The first key after the focus came (0103)
+
+Every component of the bench that takes the focus, each of its Tab stops, between plain egui buttons. Each case must end as if the key had come five frames later: the focus and the whole tree.
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| FK1 | Arrows and Escape right after a screen reader's Focus, Tab, Shift+Tab, a click, the app's `request_focus` while it draws and between frames, and in a component that appears with the focus; in the next frame, the one after, and the same | ours, egui (`Focus::begin_pass`) | `the_first_key_after_a_screen_reader_gave_the_focus`, `the_first_key_after_tab`, `the_first_key_after_shift_tab`, `the_first_key_after_a_click`, `the_first_key_after_the_app_asked`, `the_first_key_after_the_app_asked_between_frames`, `the_first_key_of_one_that_appears_with_the_focus` |
+| FK2 | Right to left | ours | `the_first_key_right_to_left` |
+| FK3 | With every frame laid out twice | egui (`request_discard`) | `the_first_key_when_every_frame_is_laid_out_twice` |
+| FK4 | A key on any frame while a popup, a dialog or a popover opens or closes never ends on a widget around it | ours | `a_key_at_any_moment_while_a_popup_opens_or_closes`, `a_key_at_any_moment_while_a_dialog_opens_or_closes` |
+| FK5 | A menu or Select that opens in its search field | ours | `the_first_key_in_a_search_field_that_just_opened` |
+| FK6 | Plain egui widgets move the focus to the frame as without Bisque: 8 times 600 random frames, up to 3 events each | egui | `plain_widgets_move_the_focus_as_egui_does` |
+| FK7 | Random input on a page of both: no arrow and no Escape takes the focus out of a component | ours | `no_arrow_ever_leaves_a_component` |
+| FK8 | The app still sees the key, its shortcuts too | ours | `the_app_still_sees_the_first_key` |
+| FK9 | No more frames than for a later key, and at rest after it | ours | `the_first_key_asks_for_no_more_frames` |
+| FK10 | Without `install` | ours | `the_first_key_of_all_without_install` |
+| FK11 | 2000 controls and an arrow in every frame | own | `speed_two_thousand_controls_with_a_key_in_every_frame` |
+| FK12 | A new component with the focus and Escape in one frame; the app moves the focus on in that frame; two Tabs in one; Shift+Escape beside a Tab; a screen reader's Focus and Tab in one frame | egui (`Focus::begin_pass`) | `escape_in_the_first_frame_of_a_new_one`, `several_keys_in_one_frame_count_as_in_egui`, `a_screen_readers_focus_wins_over_a_tab` |
+
+Planted bugs: group `first-key` (27).
+
 ## Resizing the columns of a Grid (0102)
 
 Tests: `tests/grid_resize.rs`, and `grid/resize/tests.rs` in `bisque-core` (bc).
@@ -2066,7 +2087,7 @@ Tests: `tests/grid_resize.rs`, and `grid/resize/tests.rs` in `bisque-core` (bc).
 | COL22 | The grid and what is below it keep their size and place on every frame, also against a grid without handles | own | `nothing_around_the_grid_moves` |
 | COL23 | A drag in 10,000 rows lays out only the rows in view | own | `speed_dragging_in_ten_thousand_rows_costs_no_more_than_the_rows_in_view` |
 
-Planted bugs: group `grid-resize` (38).
+Planted bugs: group `grid-resize` (36; two more went with what 0103 made unneeded).
 
 ## Calendar (0101)
 
