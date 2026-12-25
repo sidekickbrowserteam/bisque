@@ -33,7 +33,7 @@ impl T {
     }
     fn with<R>(&mut self, f: impl FnOnce(&mut Grid<usize>, &Props<'_, usize>, &mut Selection<usize>) -> R) -> R {
         let selection = SelectionConfig { mode: self.mode, ..SelectionConfig::MULTIPLE };
-        let props = Props { rows: &self.rows, sortable: &self.sortable, selection, page: 3, actions: self.actions };
+        let props = Props { rows: &self.rows, sortable: &self.sortable, enter_header: false, selection, page: 3, actions: self.actions };
         f(&mut self.grid, &props, &mut self.selection)
     }
     fn focus_in(&mut self) {

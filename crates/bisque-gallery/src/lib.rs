@@ -17,10 +17,10 @@ use bisque_ui::core::{Date, Weekday};
 use bisque_ui::wireframe::{self, Wireframe};
 use bisque_ui::{
     Accordion, Autocomplete, Button, ButtonState, Calendar, CalendarDay, CalendarHeading, CalendarParts, CheckAll, Checkbox, CheckboxGroup, ClearState,
-    Collection, Column, Combobox, ContextMenu, Dialog, Disclosure, Expanded, Grid, GridCell, GridHeader, HoverCard, Item, Link, ListBox, ListOptionState,
-    Locale, MenuButton, MenuButtonState, MenuItemState, Menubar, Meter, MeterState, NumberField, Orientation, Priority, ProgressBar, RadioGroup, ScrollArea,
-    ScrollBar, SearchList, Select, SelectState, Selection, Separator, ShowBars, Slider, SliderState, Sort, StepperState, Switch, TabState, Tabs, Tag, TagGroup,
-    ToastOptions, Toasts, ToggleButton, ToggleGroup, Toolbar, Tooltip, Tree, TreeData, TreeNode, TreeRow,
+    Collection, Column, ColumnWidths, Combobox, ContextMenu, Dialog, Disclosure, Expanded, Grid, GridCell, GridHeader, HoverCard, Item, Link, ListBox,
+    ListOptionState, Locale, MenuButton, MenuButtonState, MenuItemState, Menubar, Meter, MeterState, NumberField, Orientation, Priority, ProgressBar,
+    RadioGroup, ScrollArea, ScrollBar, SearchList, Select, SelectState, Selection, Separator, ShowBars, Slider, SliderState, Sort, StepperState, Switch,
+    TabState, Tabs, Tag, TagGroup, ToastOptions, Toasts, ToggleButton, ToggleGroup, Toolbar, Tooltip, Tree, TreeData, TreeNode, TreeRow,
 };
 use egui::{Color32, CornerRadius, Margin, Pos2, RichText, Sense, Stroke, Ui, Vec2};
 
@@ -372,6 +372,7 @@ struct Tables {
     order_columns: Vec<Column>,
     big: Collection<u32>,
     big_columns: Vec<Column>,
+    big_widths: ColumnWidths,
     entry: Option<u32>,
 }
 
@@ -399,7 +400,8 @@ impl Default for Tables {
             marked: Selection::new(),
             order_columns: vec![Column::new("Name"), Column::new("Copies").width(72.0), Column::new("Tools").width(84.0)],
             big: Collection::new((0..10_000).map(|i| Item::new(i, format!("Row {}", i + 1))).collect()),
-            big_columns: std::iter::once(Column::new("Row")).chain((1..12).map(|c| Column::new(format!("Column {c}")))).collect(),
+            big_columns: std::iter::once(Column::new("Row")).chain((1..12).map(|c| Column::new(format!("Column {c}")))).map(|c| c.resizable(true)).collect(),
+            big_widths: ColumnWidths::new(),
             entry: None,
         }
     }
@@ -1843,7 +1845,7 @@ impl Gallery {
     }
 
     fn grids(&mut self, ui: &mut Ui, log: &mut Vec<String>) {
-        let Tables { data, files, columns, sort, file, marked, order_columns, big, big_columns, entry } = &mut self.tables;
+        let Tables { data, files, columns, sort, file, marked, order_columns, big, big_columns, big_widths, entry } = &mut self.tables;
         let name = |rows: &Collection<u32>, k: Option<&u32>| k.and_then(|k| rows.item(k)).map_or("none".to_owned(), |i| i.label.clone());
         cards(ui, |ui| {
             let mut sorted = false;
@@ -1898,14 +1900,17 @@ impl Gallery {
                     }
                 });
             });
-            card(ui, "Ten thousand rows", "Twelve columns that scroll sideways with their headers. Only the rows in view are laid out.", |ui| {
-                let grid = Grid::single("Big grid", big_columns, big, entry).max_height(196.0);
+            card(ui, "Ten thousand rows", "Drag the end of a header to resize its column, or press it twice to fit it; F2 on a header does it by keys. Only the rows in view are laid out.", |ui| {
+                let grid = Grid::single("Big grid", big_columns, big, entry).widths(big_widths).max_height(196.0);
                 let out = grid.show(ui, header_cell, |ui, c| {
                     let text = if c.column == 0 { c.row.label.clone() } else { (c.row.key as usize * c.column).to_string() };
                     grid_cell(ui, c, text);
                 });
                 if out.changed.is_some() {
                     log.push(format!("Big grid: {}", name(big, entry.as_ref())));
+                }
+                if out.resized {
+                    log.push("Big grid: resized".to_owned());
                 }
             });
             if let Some(by) = sort.filter(|_| sorted) {
@@ -2380,12 +2385,19 @@ fn header_cell(ui: &mut Ui, h: &GridHeader<'_>) {
         ui.painter().rect_stroke(rect.shrink(1.0), 3.0, Stroke::new(2.0, v.strong_text_color()), egui::StrokeKind::Inside);
     }
     ui.add_space(8.0);
-    ui.label(theme::strong(h.label));
+    let title = h.text(ui, theme::strong(h.label));
     if let Some(descending) = h.sorted {
         let (r, _) = ui.allocate_exact_size(Vec2::splat(12.0), Sense::hover());
         let y = if descending { 2.0 } else { -2.0 };
         let points = [(-4.0, -y), (0.0, y), (4.0, -y)].map(|(x, y)| r.center() + Vec2::new(x, y));
         ui.painter().line(points.to_vec(), Stroke::new(1.6, v.text_color()));
+        h.needs(8.0 + title.intrinsic_size().map_or(0.0, |size| size.x) + 12.0 + 2.0 * ui.spacing().item_spacing.x);
+    }
+    if let Some(handle) = h.handle {
+        // A line at the edge; thick and in the text's colour while it can be moved.
+        let line = if handle.hovered || handle.dragged || handle.focused { Stroke::new(3.0, v.text_color()) } else { v.widgets.noninteractive.bg_stroke };
+        let x = if ui.layout().prefer_right_to_left() { rect.left() + 1.5 } else { rect.right() - 1.5 };
+        ui.painter().vline(x, rect.y_range(), line);
     }
 }
 

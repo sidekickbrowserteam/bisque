@@ -6,8 +6,8 @@
 //!
 //! - **Left and Right, Home and End** move along the row and select nothing. **Ctrl+Home and
 //!   Ctrl+End** go to the first and last cell of the grid.
-//! - **Up from the first row** goes to the column's header, if any column can be sorted. A header
-//!   that does nothing needs no focus (APG).
+//! - **Up from the first row** goes to the column's header, if any column can be sorted or resized
+//!   ([`resize`]). A header that does nothing needs no focus (APG).
 //! - **Space or Enter on a header** sorts by its column; again, the other way round.
 
 use std::hash::Hash;
@@ -17,6 +17,10 @@ use crate::listbox::{self, ListBox};
 use crate::modality::PointerType;
 use crate::navigation::{self, Wrap};
 use crate::selection::{Modifiers, Selection, SelectionConfig};
+
+pub mod resize;
+
+pub use resize::ColumnWidths;
 
 /// What the rows are sorted by. The app sorts them.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -42,6 +46,8 @@ pub struct Props<'a, K> {
     pub rows: &'a Collection<K>,
     /// For each column, whether its header sorts.
     pub sortable: &'a [bool],
+    /// Headers do something else than sort, so they can be entered also if none sorts.
+    pub enter_header: bool,
     /// How rows are selected.
     pub selection: SelectionConfig,
     /// How many rows Page Up and Page Down move by.
@@ -52,7 +58,7 @@ pub struct Props<'a, K> {
 
 impl<K> Props<'_, K> {
     fn header(&self) -> bool {
-        self.sortable.contains(&true)
+        self.enter_header || self.sortable.contains(&true)
     }
 
     fn list(&self) -> listbox::Props<'_, K> {

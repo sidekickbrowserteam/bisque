@@ -239,7 +239,7 @@ One Tab stop: the grid. It enters on the selected row (single selection), else w
 | Key | Behavior |
 |---|---|
 | Right / Left (swapped in RTL) | The next / previous cell; stops at the edges. |
-| Down / Up, Page Down / Page Up, typing | As Listbox, by row; the column stays. Up from the first row goes to the header if a column sorts; Down comes back. |
+| Down / Up, Page Down / Page Up, typing | As Listbox, by row; the column stays. Up from the first row goes to the header if a column sorts or can be resized; Down comes back. |
 | Home / End | The first / last cell of the row. With Ctrl: of the grid's first / last row. |
 | Space, Enter in the header | Sort by the column; again: the other way round. A column that doesn't sort: nothing. |
 | Space, Shift+Space, Shift+Up / Down, Ctrl+Shift+Home / End, Ctrl+A, Escape, `follow_focus` | As Listbox, on rows. Moving sideways never selects. |
@@ -255,6 +255,19 @@ In a cell:
 | F2 | Back to the cell; an edit is kept. |
 | Escape | Back to the cell; an edit is given up. |
 | Everything else | The control's. |
+
+Resizing a column (`Column::resizable` with `Grid::widths`): F2 on its header goes to its handle, Enter too if the column doesn't sort. A header with controls of its own: to those first, Tab goes on to the handle. On the handle:
+
+| Key | Behavior |
+|---|---|
+| Right / Left (swapped in RTL), Up / Down | The edge moves by 10 points; Up makes the column wider. |
+| Shift with an arrow, Page Up / Page Down | By 50 points. |
+| Home / End | The least / the most width; End does nothing if there is none. |
+| Space | Fit the column to its header and the rows in view (and to `content_width`). |
+| Enter, F2 | Back to the header; the width is kept. |
+| Escape | Back to the header with the widths from before. During a drag: give the drag up. |
+| Tab / Shift+Tab | The width is kept, the focus goes on. |
+| AT actions | Focus, Increment, Decrement, SetValue; Click fits. |
 
 ### Calendar ✅
 One Tab stop for the days, also of several months: the first month's grid. It enters on the chosen date, else where it was, else on today, or the nearest day within the limits. The current day is the grid's `aria-activedescendant`. The previous and next buttons are Buttons.

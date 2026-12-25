@@ -7177,6 +7177,281 @@ self.all || self.keys.len() > 1
 --- new
 self.all || !self.keys.is_empty()
 
+## group: grid-resize
+## about: Grid: resizing columns by pointer, keys and assistive technology (docs/changes/0102)
+## tests: -p bisque-core -p bisque-ui --lib --test grid_resize
+
+### grid resize: columns before the resized one share again
+file: crates/bisque-core/src/grid/resize.rs
+--- old
+if self.sizes[before].0.is_none() && given.get(self.keys[before]).is_none() {
+--- new
+if false {
+
+### grid resize: a dragged edge jumps to the pointer
+file: crates/bisque-core/src/grid/resize.rs
+--- old
+grab: x - edge
+--- new
+grab: 0.0
+
+### grid resize: a click on a handle resizes
+file: crates/bisque-core/src/grid/resize.rs
+--- old
+drag.moved |= x != drag.from;
+--- new
+drag.moved = true;
+
+### grid resize: a cancelled drag keeps the width
+file: crates/bisque-core/src/grid/resize.rs
+--- old
+*given = drag.of.before;
+--- new
+
+
+### grid resize: a dragged column is known by its place
+file: crates/bisque-core/src/grid/resize.rs
+--- old
+columns.resizable.get(column) == Some(&true) && columns.keys[column] == self.key
+--- new
+columns.resizable.get(column) == Some(&true)
+
+### grid resize: a closed column can not be opened again
+file: crates/bisque-core/src/grid/resize.rs
+--- old
+.then(b.cmp(&a))
+--- new
+
+
+### grid resize: the handle of the last column is cut off
+file: crates/bisque-core/src/grid/resize.rs
+--- old
+(edge + PAST).min(end)
+--- new
+(edge + PAST)
+
+### grid resize: the most width stops nothing
+file: crates/bisque-core/src/grid/resize.rs
+--- old
+points.round().min(most).max(least)
+--- new
+points.round().max(least)
+
+### grid resize: a press on a handle also sorts
+file: crates/bisque-ui/src/grid.rs
+--- old
+PressConfig::BUTTON.disabled(env.disabled || !sortable || on_handle)
+--- new
+PressConfig::BUTTON.disabled(env.disabled || !sortable)
+
+### grid resize: a press on a handle leaves the focus where it was
+file: crates/bisque-ui/src/grid.rs
+--- old
+let on_control = !busy &&
+--- new
+let on_control =
+
+### grid resize: columns that can be resized are as narrow as the app says
+file: crates/bisque-ui/src/grid.rs
+--- old
+limit.1 = limit.1.max(MIN_RESIZED.min(column.most));
+--- new
+
+
+### grid resize: narrowing at the end of the scrolling runs away
+file: crates/bisque-ui/src/grid.rs
+--- old
+content = content.max(mem.resize.from_start + width);
+--- new
+
+
+### grid resize: the right-to-left view moves with the width
+file: crates/bisque-ui/src/grid.rs
+--- old
+if rtl { end - mem.resize.from_start } else { mem.scroll.x }.clamp(0.0, end)
+--- new
+mem.scroll.x.clamp(0.0, end)
+
+### grid resize: a handle out of view stays there
+file: crates/bisque-ui/src/grid.rs
+--- old
+x = into_view(x, width, if rtl { content - to } else { from }, to - from).unwrap_or(x);
+--- new
+
+
+### grid resize: Enter on a header that sorts goes to its handle
+file: crates/bisque-ui/src/grid.rs
+--- old
+(key == Key::F2 || !sortable[cell.column])
+--- new
+true
+
+### grid resize: Enter on a header that does not sort does nothing
+file: crates/bisque-ui/src/grid.rs
+--- old
+(key == Key::F2 || !sortable[cell.column])
+--- new
+(key == Key::F2)
+
+### grid resize: Escape right after F2 loses the focus
+file: crates/bisque-ui/src/grid.rs
+--- old
+(dropped || focus == Some(handle_id(c)))
+--- new
+(focus == Some(handle_id(c)))
+
+### grid resize: the keys go on with the column that took the place
+file: crates/bisque-ui/src/grid.rs
+--- old
+Some(column) if resizer.is_entered() && !resizer.entered(&shape, column) => {
+--- new
+Some(column) if false && !resizer.entered(&shape, column) => {
+
+### grid resize: what the app knows of all rows is ignored
+file: crates/bisque-ui/src/grid.rs
+--- old
+of(column).max(pass.needs)
+--- new
+pass.needs
+
+### grid resize: a header does not count when its column is fitted
+file: crates/bisque-ui/src/grid.rs
+--- old
+pass.needs = pass.needs.max(needs.get());
+--- new
+
+
+### grid resize: the cells do not count when their column is fitted
+file: crates/bisque-ui/src/grid.rs
+--- old
+pass.needs = pass.needs.max(cell.needs);
+--- new
+
+
+### grid resize: a disabled grid goes on resizing
+file: crates/bisque-ui/src/grid.rs
+--- old
+mem.resize.resizer = machine::resize::Resizer::default();
+--- new
+
+
+### grid resize: rows are pointed at during a drag
+file: crates/bisque-ui/src/grid.rs
+--- old
+!disabled && !dragged && crate::press::is_over(&ui.response())
+--- new
+!disabled && crate::press::is_over(&ui.response())
+
+### grid resize: what is over the header is pressed through
+file: crates/bisque-ui/src/grid_resize.rs
+--- old
+&& ctx.layer_id_at(at) == Some(self.layer)
+--- new
+
+
+### grid resize: right-to-left the pointer counts from the left
+file: crates/bisque-ui/src/grid_resize.rs
+--- old
+if self.rtl { self.header.right() - x } else { x - self.header.left() }
+--- new
+x - self.header.left()
+
+### grid resize: a drag goes on when the window loses the focus
+file: crates/bisque-ui/src/grid_resize.rs
+--- old
+Event::WindowFocused(false) => true,
+--- new
+
+
+### grid resize: a mouse that leaves the window lets go
+file: crates/bisque-ui/src/grid_resize.rs
+--- old
+Event::PointerGone => self.touch,
+--- new
+Event::PointerGone => true,
+
+### grid resize: Escape does not end a drag
+file: crates/bisque-ui/src/grid_resize.rs
+--- old
+self.resizer.cancel(given);
+                    return false;
+--- new
+return false;
+
+### grid resize: right-to-left the arrows go the other way
+file: crates/bisque-ui/src/grid_resize.rs
+--- old
+Key::ArrowRight => Step::By(if rtl { -by } else { by }),
+--- new
+Key::ArrowRight => Step::By(by),
+
+### grid resize: Escape on the handle keeps the width
+file: crates/bisque-ui/src/grid_resize.rs
+--- old
+self.resizer.give_up(given);
+                    (did.left
+--- new
+self.resizer.leave(given);
+                    (did.left
+
+### grid resize: holding Enter goes in and out
+file: crates/bisque-ui/src/grid_resize.rs
+--- old
+Key::Space | Key::Enter | Key::F2 | Key::Escape if *repeat => return false,
+--- new
+
+
+### grid resize: an arrow right after F2 moves the focus away
+file: crates/bisque-ui/src/grid_resize.rs
+--- old
+ctx.memory_mut(|m| m.move_focus(FocusDirection::None));
+--- new
+
+
+### grid resize: a screen reader is not told of the width
+file: crates/bisque-ui/src/grid_resize.rs
+--- old
+n.set_value(locale.text().column_width(points as u32));
+--- new
+
+
+### grid resize: no limit is a limit of nothing
+file: crates/bisque-ui/src/grid_resize.rs
+--- old
+if most.is_finite() { most.into() } else { 9_007_199_254_740_991.0 }
+--- new
+if most.is_finite() { most.into() } else { 0.0 }
+
+### grid resize: a step of a screen reader is never saved
+file: crates/bisque-ui/src/grid_resize.rs
+--- old
+did.resized |= changed && !self.resizer.entered(columns, column);
+--- new
+
+
+### grid resize: the cursor says the other way at a limit
+file: crates/bisque-ui/src/grid_resize.rs
+--- old
+(false, true) => sides[usize::from(self.place.rtl)],
+--- new
+(false, true) => sides[usize::from(!self.place.rtl)],
+
+### grid resize: right-to-left the rows are beside their headers
+file: crates/bisque-ui/src/grid.rs
+--- old
+let origin = ui.max_rect().min;
+                ui.expand_to_include_rect(Rect::from_min_size(origin, total));
+--- new
+ui.set_min_size(total);
+                let origin = ui.max_rect().min;
+
+### grid resize: a fitted text is cut off
+file: crates/bisque-ui/src/grid_resize.rs
+--- old
++ shown.intrinsic_size().unwrap_or(shown.rect.size()).x +
+--- new
++ shown.rect.width() +
+
 ## group: calendar
 ## about: Date, the calendar machine and Calendar (docs/changes/0101)
 ## tests: -p bisque-core -p bisque-ui --lib --test calendar --test every_frame

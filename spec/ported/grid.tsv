@@ -495,15 +495,15 @@ RS	TableSizing.test.tsx	TableViewSizing > layout > column widths	should support 
 RS	TableSizing.test.tsx	TableViewSizing > layout > column widths > bounded constraint on columns where dynamic columns exist before the bounded columns	should fulfill the constraints of the static columns and give remaining width to previously defined dynamic columns	test columns_share_the_room_within_their_limits
 RS	TableSizing.test.tsx	TableViewSizing > layout > column widths > multiple columns are bounded but earlier columns are 'less bounded' than future columns	should satisfy the conditions of all columns but also allocate remaining space to the 'less bounded' previous columns	test columns_share_the_room_within_their_limits
 RS	TableSizing.test.tsx	TableViewSizing > layout > column widths	should compute the correct widths for tiered headings with selection	differs not built: cells that span columns, grouped and nested headers
-RS	TableSizing.test.tsx	TableViewSizing > resizing columns > pointer	dragging the resizer works - desktop	differs not built: resizing columns by hand
-RS	TableSizing.test.tsx	TableViewSizing > resizing columns > pointer	dragging the resizer works - mobile	differs not built: resizing columns by hand
-RS	TableSizing.test.tsx	TableViewSizing > resizing columns > touch	dragging the resizer works - desktop	differs not built: resizing columns by hand
-RS	TableSizing.test.tsx	TableViewSizing > resizing columns > touch	dragging the resizer works - mobile	differs not built: resizing columns by hand
-RS	TableSizing.test.tsx	TableViewSizing > resizing columns > keyboard	arrow keys the resizer works - desktop $Name	differs not built: resizing columns by hand
-RS	TableSizing.test.tsx	TableViewSizing > resizing columns > keyboard	arrow keys the resizer works - mobile	differs not built: resizing columns by hand
-RS	TableSizing.test.tsx	TableViewSizing > resizing columns > keyboard	can exit resize via Enter	differs not built: resizing columns by hand
-RS	TableSizing.test.tsx	TableViewSizing > resizing columns > keyboard	can exit resize via Tab	differs not built: resizing columns by hand
-RS	TableSizing.test.tsx	TableViewSizing > resizing columns > keyboard	can exit resize via shift Tab	differs not built: resizing columns by hand
+RS	TableSizing.test.tsx	TableViewSizing > resizing columns > pointer	dragging the resizer works - desktop	test react_aria_a_drag_moves_the_edge_with_the_pointer
+RS	TableSizing.test.tsx	TableViewSizing > resizing columns > pointer	dragging the resizer works - mobile	test react_aria_a_drag_moves_the_edge_with_the_pointer
+RS	TableSizing.test.tsx	TableViewSizing > resizing columns > touch	dragging the resizer works - desktop	test react_spectrum_a_finger_drags_it
+RS	TableSizing.test.tsx	TableViewSizing > resizing columns > touch	dragging the resizer works - mobile	test react_spectrum_a_finger_drags_it
+RS	TableSizing.test.tsx	TableViewSizing > resizing columns > keyboard	arrow keys the resizer works - desktop $Name	test react_spectrum_the_arrows_resize_and_enter_keeps_it
+RS	TableSizing.test.tsx	TableViewSizing > resizing columns > keyboard	arrow keys the resizer works - mobile	test react_spectrum_the_arrows_resize_and_enter_keeps_it
+RS	TableSizing.test.tsx	TableViewSizing > resizing columns > keyboard	can exit resize via Enter	test react_spectrum_the_arrows_resize_and_enter_keeps_it
+RS	TableSizing.test.tsx	TableViewSizing > resizing columns > keyboard	can exit resize via Tab	test react_spectrum_tab_keeps_the_width
+RS	TableSizing.test.tsx	TableViewSizing > resizing columns > keyboard	can exit resize via shift Tab	test react_spectrum_tab_keeps_the_width
 RS	TableSizing.test.tsx	TableViewSizing > resizing columns	should prevent columns with child columns from being resizable	differs not built: cells that span columns, grouped and nested headers
 RS	TableSizing.test.tsx	TableViewSizing > updating columns	should support removing columns	test spectrum_columns_come_and_go
 RS	TableSizing.test.tsx	TableViewSizing > updating columns	should support adding columns	test spectrum_columns_come_and_go
@@ -676,37 +676,37 @@ RSt	TableUtils.test.js	TableUtils > column building	defaultWidths	test spectrum_
 RSt	TableUtils.test.js	TableUtils > column building	keeps columns flush with a fractional table width	test spectrum_columns_stay_flush_at_any_width
 RSt	TableUtils.test.js	TableUtils > column building	handles js fp rounding errors	test spectrum_columns_stay_flush_at_any_width
 RSt	TableUtils.test.js	TableUtils > table column layout	should generate column widths with defaults if none are provided	test spectrum_columns_share_the_room_within_their_limits
-RSt	TableUtils.test.js	TableUtils > resizing	can resize both controlled and uncontrolled columns	differs not built: resizing columns by hand
-RSt	TableUtils.test.js	TableUtils > resizing	can resize to bigger than the table	differs not built: resizing columns by hand
-RSt	TableUtils.test.js	TableUtils > resizing	can resize a later column smaller	differs not built: resizing columns by hand
-RA	tableResizingTests.tsx	Resizing > initial column sizes allowsResizing=$allowsResizing	should handle no value if table was written with default widths	differs not built: resizing columns by hand
-RA	tableResizingTests.tsx	Resizing > initial column sizes allowsResizing=$allowsResizing	should handle default pixel widths	differs not built: resizing columns by hand
-RA	tableResizingTests.tsx	Resizing > initial column sizes allowsResizing=$allowsResizing	should handle default percent widths	differs not built: resizing columns by hand
-RA	tableResizingTests.tsx	Resizing > initial column sizes allowsResizing=$allowsResizing	should handle default fr widths	differs not built: resizing columns by hand
-RA	tableResizingTests.tsx	Resizing > initial column sizes allowsResizing=$allowsResizing	should handle a mix of default widths	differs not built: resizing columns by hand
-RA	tableResizingTests.tsx	Resizing > initial column sizes allowsResizing=$allowsResizing	any single remaining column with an FR will take the remaining space, regardless of how many FRs it is "worth"	differs not built: resizing columns by hand
-RA	tableResizingTests.tsx	Resizing > initial column sizes allowsResizing=$allowsResizing	cannot size less than the minWidth	differs not built: resizing columns by hand
-RA	tableResizingTests.tsx	Resizing > initial column sizes allowsResizing=$allowsResizing	cannot size more than the maxWidth	differs not built: resizing columns by hand
-RA	tableResizingTests.tsx	Resizing > initial column sizes allowsResizing=$allowsResizing	minWidth can be a percent	differs not built: resizing columns by hand
-RA	tableResizingTests.tsx	Resizing > initial column sizes allowsResizing=$allowsResizing	maxWidth can be a percent	differs not built: resizing columns by hand
-RA	tableResizingTests.tsx	Resizing > interactions	can resize $col to be $delta px different	differs not built: resizing columns by hand
-RA	tableResizingTests.tsx	Resizing > interactions	cannot resize to be less than a minWidth, from start to end	differs not built: resizing columns by hand
-RA	tableResizingTests.tsx	Resizing > interactions	cannot resize to be less than a minWidth, from end to start	differs not built: resizing columns by hand
-RA	tableResizingTests.tsx	Resizing > interactions	cannot resize to be more than a maxWidth, from start to end	differs not built: resizing columns by hand
-RA	tableResizingTests.tsx	Resizing > interactions	cannot resize to be more than a maxWidth, from end to start	differs not built: resizing columns by hand
-RA	tableResizingTests.tsx	Resizing > interactions	resizing the starter column will preserve fr column ratios to the right	differs not built: resizing columns by hand
-RA	tableResizingTests.tsx	Resizing > interactions	resizing the last column will lock columns to pixels to the left	differs not built: resizing columns by hand
-RA	tableResizingTests.tsx	Resizing > interactions	can handle removing a column	differs not built: resizing columns by hand
-RA	tableResizingTests.tsx	Resizing > interactions	can handle adding a column	differs not built: resizing columns by hand
-RA	tableResizingTests.tsx	Resizing > interactions	can handle resizing, then removing an uncontrolled column, then adding the column again	differs not built: resizing columns by hand
-RA	tableResizingTests.tsx	Resizing > interactions	can handle resizing, then removing an controlled column, then adding the column again	differs not built: resizing columns by hand
-RA	tableResizingTests.tsx	Resizing > interactions	can add new columns after resizing	differs not built: resizing columns by hand
-RA	tableResizingTests.tsx	Resizing > interactions	can remove and re-add the resized column	differs not built: resizing columns by hand
-RA	tableResizingTests.tsx	Resizing > interactions	can resize smaller if the minWidth gets smaller	differs not built: resizing columns by hand
-RA	tableResizingTests.tsx	Resizing > interactions	onResize end called with values even if no resizing took place	differs not built: resizing columns by hand
-RA	tableResizingTests.tsx	Resizing > interactions	onResize end called with values even if no resizing took place uncontrolled	differs not built: resizing columns by hand
-RA	tableResizingTests.tsx	Resizing > interactions	onResizeStart called with expected values	differs not built: resizing columns by hand
-RA	tableResizingTests.tsx	Resizing > resizing table	will not affect pixel widths	differs not built: resizing columns by hand
-RA	tableResizingTests.tsx	Resizing > resizing table	will resize all percent columns	differs not built: resizing columns by hand
-RA	tableResizingTests.tsx	Resizing > resizing table	will resize all fr columns	differs not built: resizing columns by hand
-RA	tableResizingTests.tsx	Resizing > resizing table	will resize all fr columns only after percent columns	differs not built: resizing columns by hand
+RSt	TableUtils.test.js	TableUtils > resizing	can resize both controlled and uncontrolled columns	test react_aria_columns_before_it_keep_their_width_and_those_after_it_share_the_rest
+RSt	TableUtils.test.js	TableUtils > resizing	can resize to bigger than the table	test a_pointer_that_leaves_the_window_still_drags_and_a_lost_one_ends_it
+RSt	TableUtils.test.js	TableUtils > resizing	can resize a later column smaller	test react_aria_a_drag_moves_the_edge_with_the_pointer
+RA	tableResizingTests.tsx	Resizing > initial column sizes allowsResizing=$allowsResizing	should handle no value if table was written with default widths	test spectrum_columns_share_the_room_within_their_limits
+RA	tableResizingTests.tsx	Resizing > initial column sizes allowsResizing=$allowsResizing	should handle default pixel widths	test saved_widths_are_put_back_by_the_columns_keys
+RA	tableResizingTests.tsx	Resizing > initial column sizes allowsResizing=$allowsResizing	should handle default percent widths	differs widths are points; the app works out a percentage itself
+RA	tableResizingTests.tsx	Resizing > initial column sizes allowsResizing=$allowsResizing	should handle default fr widths	differs columns without a width share the rest equally, there are no weights
+RA	tableResizingTests.tsx	Resizing > initial column sizes allowsResizing=$allowsResizing	should handle a mix of default widths	differs widths are points; the app works out a percentage itself
+RA	tableResizingTests.tsx	Resizing > initial column sizes allowsResizing=$allowsResizing	any single remaining column with an FR will take the remaining space, regardless of how many FRs it is "worth"	test saved_widths_are_put_back_by_the_columns_keys
+RA	tableResizingTests.tsx	Resizing > initial column sizes allowsResizing=$allowsResizing	cannot size less than the minWidth	test react_aria_it_keeps_to_the_limits_and_the_cursor_says_which_way
+RA	tableResizingTests.tsx	Resizing > initial column sizes allowsResizing=$allowsResizing	cannot size more than the maxWidth	test react_aria_it_keeps_to_the_limits_and_the_cursor_says_which_way
+RA	tableResizingTests.tsx	Resizing > initial column sizes allowsResizing=$allowsResizing	minWidth can be a percent	differs widths are points; the app works out a percentage itself
+RA	tableResizingTests.tsx	Resizing > initial column sizes allowsResizing=$allowsResizing	maxWidth can be a percent	differs widths are points; the app works out a percentage itself
+RA	tableResizingTests.tsx	Resizing > interactions	can resize $col to be $delta px different	test react_aria_a_drag_moves_the_edge_with_the_pointer
+RA	tableResizingTests.tsx	Resizing > interactions	cannot resize to be less than a minWidth, from start to end	test react_aria_it_keeps_to_the_limits_and_the_cursor_says_which_way
+RA	tableResizingTests.tsx	Resizing > interactions	cannot resize to be less than a minWidth, from end to start	test react_aria_it_keeps_to_the_limits_and_the_cursor_says_which_way
+RA	tableResizingTests.tsx	Resizing > interactions	cannot resize to be more than a maxWidth, from start to end	test react_aria_it_keeps_to_the_limits_and_the_cursor_says_which_way
+RA	tableResizingTests.tsx	Resizing > interactions	cannot resize to be more than a maxWidth, from end to start	test react_aria_it_keeps_to_the_limits_and_the_cursor_says_which_way
+RA	tableResizingTests.tsx	Resizing > interactions	resizing the starter column will preserve fr column ratios to the right	test react_aria_columns_before_it_keep_their_width_and_those_after_it_share_the_rest
+RA	tableResizingTests.tsx	Resizing > interactions	resizing the last column will lock columns to pixels to the left	test react_aria_columns_before_it_keep_their_width_and_those_after_it_share_the_rest
+RA	tableResizingTests.tsx	Resizing > interactions	can handle removing a column	test react_aria_columns_come_and_go
+RA	tableResizingTests.tsx	Resizing > interactions	can handle adding a column	test react_aria_columns_come_and_go
+RA	tableResizingTests.tsx	Resizing > interactions	can handle resizing, then removing an uncontrolled column, then adding the column again	test react_aria_columns_come_and_go
+RA	tableResizingTests.tsx	Resizing > interactions	can handle resizing, then removing an controlled column, then adding the column again	test react_aria_columns_come_and_go
+RA	tableResizingTests.tsx	Resizing > interactions	can add new columns after resizing	test react_aria_columns_come_and_go
+RA	tableResizingTests.tsx	Resizing > interactions	can remove and re-add the resized column	test react_aria_columns_come_and_go
+RA	tableResizingTests.tsx	Resizing > interactions	can resize smaller if the minWidth gets smaller	test widths_keep_to_the_limits_and_nonsense_is_ignored
+RA	tableResizingTests.tsx	Resizing > interactions	onResize end called with values even if no resizing took place	differs `GridOutput::resized` is true only when a resize ends with other widths: there is something to save
+RA	tableResizingTests.tsx	Resizing > interactions	onResize end called with values even if no resizing took place uncontrolled	differs `GridOutput::resized` is true only when a resize ends with other widths: there is something to save
+RA	tableResizingTests.tsx	Resizing > interactions	onResizeStart called with expected values	differs `GridOutput::resizing` says which column; its widths are the app's own
+RA	tableResizingTests.tsx	Resizing > resizing table	will not affect pixel widths	test react_aria_columns_before_it_keep_their_width_and_those_after_it_share_the_rest
+RA	tableResizingTests.tsx	Resizing > resizing table	will resize all percent columns	differs widths are points; the app works out a percentage itself
+RA	tableResizingTests.tsx	Resizing > resizing table	will resize all fr columns	test react_aria_columns_before_it_keep_their_width_and_those_after_it_share_the_rest
+RA	tableResizingTests.tsx	Resizing > resizing table	will resize all fr columns only after percent columns	differs widths are points; the app works out a percentage itself
