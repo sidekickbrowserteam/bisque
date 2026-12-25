@@ -3,7 +3,7 @@
 //! `web-lab DIR`: `DIR` has `lab.js` and `lab_bg.wasm`. Needs `chromedriver` ($CHROMEWEBDRIVER, or in the path). The keys
 //! are the browser's (WebDriver actions), not made-up events, so focus, text and default actions are real.
 //!
-//! Every check runs with `egui-web-accesskit` alone and with the companion around it. [`CHECKS`] says what is
+//! Every check runs with `egui-web-accesskit` alone and with `bisque-web`. [`CHECKS`] says what is
 //! expected of each. It ends with 1 if one differs, also when something works that didn't: then the research is out of date.
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -24,30 +24,40 @@ mod lab {
     use serde_json::{json, Value};
 
     type Outcome = Result<(), String>;
-    type Check = (&'static str, bool, bool, fn(&Page) -> Outcome);
+    /// What is checked, more options for the page, whether the crate alone passes, whether bisque-web does, and how.
+    type Check = (&'static str, &'static str, bool, bool, fn(&Page) -> Outcome);
 
-    /// What is checked, whether the crate alone passes, whether it does with the companion, and how.
     const CHECKS: &[Check] = &[
-        ("a button has its role and name, and no state", false, true, button),
-        ("Enter and Space press a button once each", true, true, button_keys),
-        ("a click by assistive technology presses it once", true, true, button_click),
-        ("a checkbox says its state, and Space changes it", true, true, checkbox),
-        ("the first Tab brings the browser's focus to the first control", false, true, first_tab),
-        ("Tab goes the way egui goes, past the options of a list", false, true, tab_order),
-        ("nothing without a name can have the focus", false, true, no_stray),
-        ("a closed Select: value, collapsed, opens a listbox", false, true, select_closed),
-        ("a Select by keyboard: opens, moves, chooses", false, true, select_keys),
-        ("an open Select says which option is selected", false, true, select_selected),
-        ("typing into a SearchList filters it, and the focus stays", false, true, search_types),
-        ("arrow keys move its current option, which the field points at", false, true, search_arrows),
-        ("its options say their place among all 10,000", false, true, search_places),
-        ("Enter chooses its current option", false, true, search_enter),
-        ("an input method's composition arrives as one text", false, true, search_ime),
-        ("the number of results is said in a live region", false, true, live),
-        ("a dialog: modal, named, described, the page behind it gone", true, true, dialog_opens),
-        ("Tab stays in a dialog, Escape closes it, the focus returns", true, true, dialog_keys),
-        ("what a dialog announces isn't inert", false, true, dialog_live),
-        ("elements lie where egui draws, scrolled, and after the scale changes", false, true, places),
+        ("a button has its role and name, and no state", "", false, true, button),
+        ("Enter and Space press a button once each", "", true, true, button_keys),
+        ("a click by assistive technology presses it once", "", true, true, button_click),
+        ("a checkbox says its state, and Space changes it", "", true, true, checkbox),
+        ("the first Tab brings the browser's focus to the first control", "", false, true, first_tab),
+        ("Tab goes the way egui goes, past the options of a list", "", false, true, tab_order),
+        ("nothing without a name can have the focus", "", false, true, no_stray),
+        ("a closed Select: value, collapsed, opens a listbox", "", false, true, select_closed),
+        ("a Select by keyboard: opens, moves, chooses", "", false, true, select_keys),
+        ("an open Select says which option is selected", "", false, true, select_selected),
+        ("typing into a SearchList filters it, and the focus stays", "", false, true, search_types),
+        ("arrow keys move its current option, which the field points at", "", false, true, search_arrows),
+        ("its options say their place among all 10,000", "", false, true, search_places),
+        ("Enter chooses its current option", "", false, true, search_enter),
+        ("an input method's composition arrives as one text", "", false, true, search_ime),
+        ("the number of results is said in a live region", "", false, true, live),
+        ("a dialog: modal, named, described, the page behind it gone", "", true, true, dialog_opens),
+        ("Tab stays in a dialog, Escape closes it, the focus returns", "", true, true, dialog_keys),
+        ("what a dialog announces isn't inert", "", false, true, dialog_live),
+        ("elements lie where egui draws, scrolled, and after the scale changes", "", false, true, places),
+        ("a password field: what is typed arrives, and isn't told", "&scene=hazards", true, true, password),
+        ("a control that vanishes when pressed leaves the focus in the app", "&scene=hazards", true, true, vanish),
+        ("one that vanishes with its key down leaves no key stuck", "&scene=hazards", false, true, flee),
+        ("another window in front: a key that was down presses nothing", "", false, true, blur),
+        ("two apps on a page: each has its own keys, focus and messages", "&page=two", false, true, two_apps),
+        ("an app that starts in an element that isn't shown", "&page=hidden", true, true, hidden),
+        ("an app in a shadow root", "&page=shadow", false, true, shadow),
+        ("the page is asked to close, and stays", "", false, true, stays),
+        ("without AccessKit's tree the console says so", "&scene=hazards", false, true, no_tree),
+        ("install says what is wrong, and remove leaves nothing", "", true, true, errors),
     ];
 
     pub fn main() -> ExitCode {
@@ -69,12 +79,12 @@ mod lab {
         let site = serve(dir)?;
         let driver = Driver::start()?;
         let mut as_expected = true;
-        println!("| Check | Alone | With the companion |\n|---|---|---|");
+        println!("| Check | egui-web-accesskit alone | bisque-web |\n|---|---|---|");
         let mut notes = Vec::new();
-        for (name, alone, with, check) in CHECKS {
+        for (name, options, alone, with, check) in CHECKS {
             let mut cells = Vec::new();
-            for (mode, expected) in [("alone", alone), ("companion", with)] {
-                let outcome = Page::open(&driver, &format!("{site}?{mode}")).and_then(|page| check(&page));
+            for (mode, expected) in [("alone", alone), ("bisque", with)] {
+                let outcome = Page::open(&driver, &format!("{site}?{mode}{options}")).and_then(|page| check(&page));
                 if outcome.is_ok() != *expected {
                     as_expected = false;
                     notes.push(format!("NOT AS EXPECTED, {mode}: {name}"));
@@ -87,11 +97,15 @@ mod lab {
             println!("| {name} | {} |", cells.join(" | "));
         }
         println!("\n{}", notes.join("\n"));
-        println!("\n| Buttons | Mode | Nodes in the tree | Elements | First update, ms | Update of a frame where nothing changed, ms: all | the crate |\n|---|---|---|---|---|---|---|");
+        println!("\n| Buttons | Mode | Nodes in the tree | Elements | First update, ms | Nothing changed, ms |\n|---|---|---|---|---|---|");
         for buttons in [0, 100, 1000, 3000] {
-            for mode in ["alone", "companion"] {
+            for mode in ["alone", "bisque"] {
                 println!("{}", cost(&driver, &site, mode, buttons)?);
             }
+        }
+        println!("\n| 1,000 rows, all with another text in each frame | ms |\n|---|---|");
+        for mode in ["alone", "bisque"] {
+            println!("{}", changing(&driver, &site, mode)?);
         }
         Ok(as_expected)
     }
@@ -120,7 +134,7 @@ mod lab {
     }
 
     fn button_click(p: &Page) -> Outcome {
-        p.js("document.querySelector('[data-egui-accesskit] [aria-label=\"Save\"]').click()")?;
+        p.js("D.querySelector('[data-egui-accesskit] [aria-label=\"Save\"]').click()")?;
         p.until("a press", |s| s["saves"] == 1)?;
         p.rest()?;
         need(p.state()?["saves"] == 1, || "pressed more than once".into())
@@ -185,7 +199,7 @@ mod lab {
     }
 
     fn select_selected(p: &Page) -> Outcome {
-        p.js("document.querySelector('[data-egui-accesskit] [role=combobox]').click()")?;
+        p.js("D.querySelector('[data-egui-accesskit] [role=combobox]').click()")?;
         p.rest()?;
         let selected = p.node("option", "Banana")?.prop("selected");
         let other = p.node("option", "Apple")?.prop("selected");
@@ -203,7 +217,7 @@ mod lab {
 
     /// The name of the option the focused element points at.
     fn pointed_at(p: &Page) -> Result<String, String> {
-        let name = p.js("const id = document.activeElement.getAttribute('aria-activedescendant'); const e = id && document.getElementById(id); return e ? e.getAttribute('aria-label') : ''")?;
+        let name = p.js("const id = D.activeElement.getAttribute('aria-activedescendant'); const e = id && D.getElementById(id); return e ? e.getAttribute('aria-label') : ''")?;
         Ok(name.as_str().unwrap_or_default().to_owned())
     }
 
@@ -221,7 +235,7 @@ mod lab {
     }
 
     fn search_places(p: &Page) -> Outcome {
-        let place = p.js("const e = document.querySelector('[data-egui-accesskit] [role=option][aria-label=\"Apricot 1\"]'); return [e.getAttribute('aria-posinset'), e.getAttribute('aria-setsize')]")?;
+        let place = p.js("const e = D.querySelector('[data-egui-accesskit] [role=option][aria-label=\"Apricot 1\"]'); return [e.getAttribute('aria-posinset'), e.getAttribute('aria-setsize')]")?;
         need(place == json!(["2", "10000"]), || format!("position and size: {place}"))
     }
 
@@ -246,8 +260,7 @@ mod lab {
     }
 
     /// The live regions a screen reader listens to: their text, unless they are inert or hidden.
-    const HEARD: &str =
-        "return [...document.querySelectorAll('[aria-live]')].filter(e => !e.closest('[inert], [aria-hidden=true]')).map(e => e.textContent).join('')";
+    const HEARD: &str = "return [...D.querySelectorAll('[aria-live]')].filter(e => !e.closest('[inert], [aria-hidden=true]')).map(e => e.textContent).join('')";
 
     fn heard(p: &Page, what: &str) -> Outcome {
         let mut last = Value::Null;
@@ -258,7 +271,7 @@ mod lab {
             }
             std::thread::sleep(Duration::from_millis(50));
         }
-        let named = p.js("return [...document.querySelectorAll('[aria-live]')].map(e => (e.closest('[inert]') ? 'inert ' : '') + 'name=' + e.getAttribute('aria-label') + ' text=' + e.textContent)")?;
+        let named = p.js("return [...D.querySelectorAll('[aria-live]')].map(e => (e.closest('[inert]') ? 'inert ' : '') + 'name=' + e.getAttribute('aria-label') + ' text=' + e.textContent)")?;
         Err(format!("the text of the live regions: {last}; all of them now: {named}"))
     }
 
@@ -282,7 +295,7 @@ mod lab {
         need(d.prop("modal").as_deref() == Some("true"), || "not modal".into())?;
         need(d.description == "The old name is lost.", || format!("its description: {:?}", d.description))?;
         need(p.node("button", "Save").is_err(), || "the page behind it is still there".into())?;
-        let inside = p.js("return !!document.activeElement.closest('[role=dialog]')")?;
+        let inside = p.js("return !!D.activeElement.closest('[role=dialog]')")?;
         need(inside == true, || format!("the focus is on {:?}", p.active().unwrap_or_default()))
     }
 
@@ -302,9 +315,17 @@ mod lab {
 
     fn dialog_live(p: &Page) -> Outcome {
         open_dialog(p)?;
-        p.js("document.querySelector('[data-egui-accesskit] [aria-label=\"Do it\"]').click()")?;
+        p.js("D.querySelector('[data-egui-accesskit] [aria-label=\"Do it\"]').click()")?;
         p.until("the press", |s| s["renamed"] == 1)?;
         heard(p, "Renamed.")
+    }
+
+    /// Is Save where egui drew it?
+    fn placed(p: &Page, when: &str) -> Outcome {
+        let of = |v: &Value| -> Vec<f64> { v.as_array().into_iter().flatten().filter_map(Value::as_f64).collect() };
+        let at = of(&p.js("const c = D.querySelector('canvas').getBoundingClientRect(); const e = D.querySelector('[data-egui-accesskit] [aria-label=\"Save\"]').getBoundingClientRect(); return [e.x - c.x, e.y - c.y, e.width, e.height]")?);
+        let drawn = of(&p.state()?["save"]);
+        need(at.len() == 4 && at.iter().zip(&drawn).all(|(a, d)| (a - d).abs() < 1.0), || format!("{when}: {at:?}, drawn at {drawn:?}"))
     }
 
     fn places(p: &Page) -> Outcome {
@@ -313,12 +334,7 @@ mod lab {
             p.js(&format!("window.scrollTo(0, {scrolled})"))?;
             std::thread::sleep(Duration::from_millis(300));
             p.nudge()?;
-            let of = |v: &Value| -> Vec<f64> { v.as_array().into_iter().flatten().filter_map(Value::as_f64).collect() };
-            let at = of(&p.js("const c = document.querySelector('canvas').getBoundingClientRect(); const e = document.querySelector('[data-egui-accesskit] [aria-label=\"Save\"]').getBoundingClientRect(); return [e.x - c.x, e.y - c.y, e.width, e.height]")?);
-            let drawn = of(&p.state()?["save"]);
-            need(at.len() == 4 && at.iter().zip(&drawn).all(|(a, d)| (a - d).abs() < 1.0), || {
-                format!("scale {scale}, scrolled {scrolled}: {at:?}, drawn at {drawn:?}")
-            })?;
+            placed(p, &format!("scale {scale}, scrolled {scrolled}"))?;
         }
         Ok(())
     }
@@ -328,20 +344,161 @@ mod lab {
         let mut all = Vec::new();
         for _ in 0..15 {
             p.nudge()?;
-            let s = p.state()?;
-            all.push((s["update_ms"].as_f64().unwrap_or(f64::NAN), s["mirror_ms"].as_f64().unwrap_or(f64::NAN)));
+            all.push(p.state()?["update_ms"].as_f64().unwrap_or(f64::NAN));
         }
-        all.sort_by(|a, b| a.0.total_cmp(&b.0));
-        let (update, mirror) = all[all.len() / 2];
-        let elements = p.js("return document.querySelectorAll('[data-accesskit-id]').length")?;
+        all.sort_by(f64::total_cmp);
+        let update = all[all.len() / 2];
+        let elements = p.js("return D.querySelectorAll('[data-accesskit-id]').length")?;
         let s = p.state()?;
-        Ok(format!("| {buttons} | {mode} | {} | {elements} | {:.1} | {update:.2} | {mirror:.2} |", s["nodes"], s["first_ms"].as_f64().unwrap_or(f64::NAN)))
+        Ok(format!("| {buttons} | {mode} | {} | {elements} | {:.1} | {update:.2} |", s["nodes"], s["first_ms"].as_f64().unwrap_or(f64::NAN)))
+    }
+
+    /// Everything changes in each frame.
+    fn changing(driver: &Driver, site: &str, mode: &str) -> Result<String, String> {
+        let p = Page::open(driver, &format!("{site}?{mode}&scene=hazards"))?;
+        p.click("Change all")?;
+        p.rest()?;
+        let mut all = Vec::new();
+        for _ in 0..15 {
+            p.nudge()?;
+            all.push(p.state()?["update_ms"].as_f64().unwrap_or(f64::NAN));
+        }
+        all.sort_by(f64::total_cmp);
+        Ok(format!("| {mode} | {:.2} |", all[all.len() / 2]))
+    }
+
+    // What can go wrong around the components.
+
+    fn password(p: &Page) -> Outcome {
+        let field = "D.querySelector('[data-egui-accesskit] input[type=password]')";
+        p.js(&format!("{field}.focus()"))?;
+        p.rest()?;
+        p.type_text("s3cret")?;
+        p.until("the password", |s| s["secret"] == "s3cret")?;
+        p.keys(&[BACKSPACE])?;
+        p.until("one letter less", |s| s["secret"] == "s3cre")?;
+        p.rest()?;
+        need(p.js(&format!("return {field} === D.activeElement"))? == true, || "the focus left it".into())?;
+        let told: Vec<String> = p.tree()?.into_iter().filter(|n| n.name.contains("s3c") || n.value.contains("s3c")).map(|n| n.role).collect();
+        need(told.is_empty(), || format!("read out by {told:?}"))
+    }
+
+    fn vanish(p: &Page) -> Outcome {
+        p.focus("Vanish")?;
+        p.keys(&[ENTER])?;
+        p.until("it gone", |s| s["vanished"] == true)?;
+        p.rest()?;
+        let at = p.active()?;
+        need(at != "<body>", || "the focus is lost to the page".into())?;
+        p.keys(&[TAB])?;
+        p.rest()?;
+        let then = p.active()?;
+        need(["Before", "Flee", "After"].contains(&then.as_str()), || format!("the focus was on {at:?}, and Tab went to {then:?}"))
+    }
+
+    fn flee(p: &Page) -> Outcome {
+        p.focus("Flee")?;
+        p.keys(&[ENTER])?;
+        p.until("it gone", |s| s["fled"] == true)?;
+        p.rest()?;
+        need(p.state()?["after"] == 0, || "the key pressed the next one".into())?;
+        p.focus("After")?;
+        p.keys(&[ENTER])?;
+        p.until("a press of the next one", |s| s["after"] == 1)
+    }
+
+    fn blur(p: &Page) -> Outcome {
+        p.focus("Save")?;
+        p.key_actions(json!([{"type": "keyDown", "value": ENTER}]))?;
+        std::thread::sleep(Duration::from_millis(100));
+        p.js("window.dispatchEvent(new Event('blur'))")?;
+        std::thread::sleep(Duration::from_millis(100));
+        p.key_actions(json!([{"type": "keyUp", "value": ENTER}]))?;
+        p.rest()?;
+        need(p.state()?["saves"] == 0, || "it was pressed".into())?;
+        p.keys(&[ENTER])?;
+        p.until("a press after that", |s| s["saves"] == 1)
+    }
+
+    fn two_apps(p: &Page) -> Outcome {
+        let second = |what: &str| {
+            let state = p.js("return window.lab2")?;
+            let state: Value = serde_json::from_str(state.as_str().unwrap_or_default()).map_err(|e| e.to_string())?;
+            Ok::<Value, String>(state[what].clone())
+        };
+        let focus = |app: usize, name: &str| {
+            p.js(&format!("D.querySelectorAll('[data-egui-accesskit]')[{app}].querySelector('[aria-label=\"{name}\"]').focus()"))?;
+            p.rest()
+        };
+        let app = || p.js("return [...D.querySelectorAll('[data-egui-accesskit]')].findIndex(e => e.contains(D.activeElement))");
+        focus(1, "Save")?;
+        p.keys(&[ENTER])?;
+        p.rest()?;
+        need(p.state()?["saves"] == 0 && second("saves")? == 1, || "the wrong one was pressed".into())?;
+        focus(1, "Commands")?;
+        p.keys(&[DOWN])?;
+        p.rest()?;
+        need(second("active")? == 1 && p.state()?["active"] == 0, || "Down moved the wrong option".into())?;
+        need(app()? == 1 && pointed_at(p)? == "Apricot 1", || format!("the field points at {:?}", pointed_at(p).unwrap_or_default()))?;
+        focus(0, "Commands")?;
+        need(app()? == 0 && pointed_at(p)? == "Apple 0", || format!("the first app's field points at {:?}", pointed_at(p).unwrap_or_default()))?;
+        focus(1, "Commands")?;
+        p.type_text("grape 12")?;
+        p.rest()?;
+        std::thread::sleep(Duration::from_millis(500));
+        let said = p.js("return [...D.querySelectorAll('[data-egui-accesskit]')].map(e => e.nextElementSibling.textContent)")?;
+        need(said[0] == "" && said[1].as_str().is_some_and(|s| s.contains("options available")), || format!("the apps said {said}"))?;
+        // Side by side, not one over the other.
+        let tops = p.js("return [...D.querySelectorAll('[data-egui-accesskit] [aria-label=\"Save\"]')].map(e => Math.round(e.getBoundingClientRect().y))")?;
+        need(tops[1].as_i64() > tops[0].as_i64().map(|y| y + 600), || format!("they lie at {tops}"))
+    }
+
+    fn hidden(p: &Page) -> Outcome {
+        p.js("document.getElementById('host').style.display = ''")?;
+        std::thread::sleep(Duration::from_millis(300));
+        p.nudge()?;
+        placed(p, "shown")?;
+        p.focus("Save")?;
+        p.keys(&[ENTER])?;
+        p.until("a press", |s| s["saves"] == 1)
+    }
+
+    fn shadow(p: &Page) -> Outcome {
+        placed(p, "in the shadow root")?;
+        p.keys(&[TAB])?;
+        p.rest()?;
+        need(p.active()? == "Save", || format!("Tab went to {:?}", p.active().unwrap_or_default()))?;
+        search_arrows(p)
+    }
+
+    fn stays(p: &Page) -> Outcome {
+        p.js("window.dispatchEvent(new Event('beforeunload'))")?;
+        std::thread::sleep(Duration::from_millis(100));
+        p.focus("Save")?;
+        p.keys(&[ENTER])?;
+        p.until("a press", |s| s["saves"] == 1)
+    }
+
+    fn no_tree(p: &Page) -> Outcome {
+        need(p.js("return window.errors.length")? == 0, || "it complains before".into())?;
+        p.click("Break")?;
+        p.nudge()?;
+        p.nudge()?;
+        let said = p.js("return window.errors.filter(e => e.includes('AccessKit'))")?;
+        need(said.as_array().is_some_and(|s| s.len() == 1), || format!("the console: {said}"))
+    }
+
+    fn errors(p: &Page) -> Outcome {
+        let is = p.js("const c = document.createElement('canvas'), d = document.createElement('canvas'); d.id = 'x'; const at = document.createElement('p'); at.append(d); document.body.append(at); const said = window.labModule.install_errors(c, d); return [said, at.innerHTML]")?;
+        let want = json!(["Err(CanvasNotInPage) Ok(()) Err(AlreadyInstalled) Ok(())", "<canvas id=\"x\"></canvas>"]);
+        need(is == want, || format!("{is}"))
     }
 
     // The browser.
 
     const TAB: &str = "\u{e004}";
     const ENTER: &str = "\u{e007}";
+    const BACKSPACE: &str = "\u{e003}";
     const SHIFT: &str = "\u{e008}";
     const ESCAPE: &str = "\u{e00c}";
     const DOWN: &str = "\u{e015}";
@@ -378,8 +535,13 @@ mod lab {
             let page = Self { driver };
             page.cdp("Emulation.clearDeviceMetricsOverride", json!({}))?;
             driver.post("url", json!({ "url": url }))?;
+            if url.contains("page=hidden") {
+                // Nothing is drawn yet.
+                std::thread::sleep(Duration::from_millis(1500));
+                return Ok(page);
+            }
             for _ in 0..200 {
-                if page.js("return !!window.lab && !!document.querySelector('[data-accesskit-id]')")? == true {
+                if page.js("return !!window.lab && !!D.querySelector('[data-accesskit-id]')")? == true {
                     page.rest()?;
                     return Ok(page);
                 }
@@ -389,7 +551,7 @@ mod lab {
         }
 
         fn js(&self, script: &str) -> Result<Value, String> {
-            self.driver.post("execute/sync", json!({"script": script, "args": []}))
+            self.driver.post("execute/sync", json!({"script": format!("const D = window.labRoot || document; {script}"), "args": []}))
         }
 
         fn cdp(&self, cmd: &str, params: Value) -> Result<Value, String> {
@@ -443,7 +605,7 @@ mod lab {
 
         /// Put the browser's focus on a control, as a screen reader does.
         fn focus(&self, name: &str) -> Outcome {
-            self.js(&format!("document.querySelector('[data-egui-accesskit] [aria-label=\"{name}\"]').focus()"))?;
+            self.js(&format!("D.querySelector('[data-egui-accesskit] [aria-label=\"{name}\"]').focus()"))?;
             self.rest()?;
             let at = self.active()?;
             need(at == name, || format!("focusing {name:?} put the focus on {at:?}"))
@@ -451,7 +613,7 @@ mod lab {
 
         /// The name of what has the browser's focus.
         fn active(&self) -> Result<String, String> {
-            let name = self.js("const e = document.activeElement; return e.getAttribute('aria-label') || '<' + e.tagName.toLowerCase() + '>'")?;
+            let name = self.js("const e = D.activeElement; return e.getAttribute('aria-label') || '<' + e.tagName.toLowerCase() + '>'")?;
             Ok(name.as_str().unwrap_or_default().to_owned())
         }
 
@@ -461,7 +623,17 @@ mod lab {
             let up = keys.iter().rev().map(|k| json!({"type": "keyUp", "value": k}));
             // Long enough for a frame in between.
             let actions: Vec<Value> = down.chain([json!({"type": "pause", "duration": 40})]).chain(up).collect();
+            self.key_actions(json!(actions))
+        }
+
+        fn key_actions(&self, actions: Value) -> Outcome {
             self.driver.post("actions", json!({"actions": [{"type": "key", "id": "keyboard", "actions": actions}]})).map(drop)
+        }
+
+        /// As a screen reader does it.
+        fn click(&self, name: &str) -> Outcome {
+            self.js(&format!("D.querySelector('[data-egui-accesskit] [aria-label=\"{name}\"]').click()"))?;
+            self.rest()
         }
 
         fn type_text(&self, text: &str) -> Outcome {

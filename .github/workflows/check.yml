@@ -105,7 +105,7 @@ jobs:
       # Kept for the next run, also when a test failed: what our crates need, not our crates themselves.
       - if: ${{ !cancelled() && steps.cache.outputs.cache-hit != 'true' }}
         run: |
-          cargo clean --offline --profile fast -p bisque-core -p bisque-ui -p bisque-test -p bisque-probe -p bisque-gallery -p xtask
+          cargo clean --offline --profile fast -p bisque-core -p bisque-ui -p bisque-test -p bisque-probe -p bisque-gallery -p bisque-web -p xtask
           rm -rf target/doc target/fast/incremental
           du -sh target
       - if: ${{ !cancelled() && steps.cache.outputs.cache-hit != 'true' }}

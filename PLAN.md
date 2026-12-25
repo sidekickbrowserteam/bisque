@@ -77,7 +77,7 @@ bisque/
 │  ├─ bisque-ui        # Headless egui layer. Pins egui 0.38. Draws nothing.
 │  ├─ bisque-test      # Published test kit: user-event driver, virtual screen reader,
 │  │                   #   a11y lint, tree snapshot format, conformance suites, pattern testers
-│  └─ bisque-web       # (later, if D7 = yes) AccessKit → hidden ARIA DOM for wasm
+│  └─ bisque-web       # For browsers (D7): egui-web-accesskit, and what it leaves out
 ├─ stories/            # One story corpus feeding every test tier and the demo app
 ├─ examples/           # desktop, android (GameActivity), web
 ├─ spec/               # APG tables + our touch/TalkBack spec, one file per pattern

@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/bisque-core", "crates/bisque-ui", "crates/bisque-test", "crates/bisque-probe", "crates/bisque-gallery", "xtask"]
+members = ["crates/bisque-core", "crates/bisque-ui", "crates/bisque-test", "crates/bisque-probe", "crates/bisque-gallery", "crates/bisque-web", "xtask"]
 
 [workspace.package]
 version = "0.0.1"

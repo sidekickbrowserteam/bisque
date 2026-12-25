@@ -1,12 +1,13 @@
-# Bisque in a browser (research/06-web.md).
-#   compile  bisque-core and bisque-ui build for WebAssembly: on every pull request that could break it
-#   lab      the experiment crates/bisque-web-lab: a page in Chrome, read through the browser's accessibility tree.
-#            By hand: gh workflow run web.yml --ref BRANCH
+# Bisque in a browser (docs/changes/0100, 0105). Not a required check.
+#   compile  the library and bisque-web build for WebAssembly: on every pull request that could break it
+#   lab      crates/bisque-web-lab: a page in Chrome, used with real keys and read through the browser's accessibility
+#            tree. On pull requests that change bisque-web or the lab, and by hand:
+#            gh workflow run web.yml --ref BRANCH
 name: web
 
 on:
   pull_request:
-    paths: [".github/workflows/web.yml", "Cargo.lock", "Cargo.toml", "crates/bisque-core/**", "crates/bisque-ui/**"]
+    paths: [".github/workflows/web.yml", "Cargo.lock", "Cargo.toml", "crates/bisque-core/**", "crates/bisque-ui/**", "crates/bisque-web/**", "crates/bisque-web-lab/**"]
   workflow_dispatch:
 
 permissions:
@@ -25,13 +26,27 @@ jobs:
   compile:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      lab: ${{ steps.changed.outputs.lab }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --target wasm32-unknown-unknown
-      - run: cargo check --locked --target wasm32-unknown-unknown -p bisque-core -p bisque-ui
+        with:
+          fetch-depth: 2
+      # The gate checks the half of bisque-web that needs no browser. This is the other one.
+      - run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --component clippy --target wasm32-unknown-unknown
+      - run: cargo clippy --locked --target wasm32-unknown-unknown -p bisque-core -p bisque-ui -p bisque-web -- -D warnings
+      - id: changed
+        if: ${{ !cancelled() }}
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" != pull_request ] || git diff --name-only HEAD^1 | grep -qE '^(crates/bisque-web|\.github/workflows/web\.yml)'; then
+            echo "lab=true" >> "$GITHUB_OUTPUT"
+          fi
 
   lab:
-    if: github.event_name != 'pull_request'
+    needs: compile
+    if: ${{ !cancelled() && needs.compile.outputs.lab == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     defaults: { run: { working-directory: crates/bisque-web-lab } }

@@ -1,15 +1,13 @@
-//! An experiment, not part of Bisque: what does a screen reader get of Bisque's components in a browser?
+//! The page that `src/main.rs` opens in a browser, to see what a screen reader gets of Bisque there.
 //!
-//! eframe draws on a `<canvas>` and drops AccessKit's output there. `egui-web-accesskit` turns that output into a
-//! hidden ARIA DOM over the canvas. This page shows five components (Button, Checkbox, Select, SearchList, Dialog)
-//! - `?alone`: with that crate as it is,
-//! - `?companion`: with [`companion`] around it, which adds what Bisque writes and the crate leaves out.
+//! - `?alone`: with `egui-web-accesskit` as it is,
+//! - `?bisque`: with `bisque-web`, which has that crate inside.
 //!
-//! `src/main.rs` opens both in a real browser, presses real keys and reads the browser's own accessibility tree.
-//! The results are in `research/06-web.md`.
+//! Then `&scene=NAME`: other things to show than the five components, and `&page=NAME`: where the canvas is (`index.html`).
 #![cfg(target_arch = "wasm32")]
 
-mod companion;
+mod costs;
+mod hazards;
 
 use bisque_ui::{Button, Checkbox, Collection, Dialog, Item, SearchList, Select};
 use wasm_bindgen::prelude::*;
@@ -17,6 +15,9 @@ use wasm_bindgen::prelude::*;
 const FRUIT: [&str; 6] = ["Apple", "Apricot", "Banana", "Cherry", "Grape", "Mango"];
 
 struct Lab {
+    /// `window[name]` tells the state.
+    name: String,
+    hazards: Option<hazards::Hazards>,
     fruit: Collection<usize>,
     commands: Collection<usize>,
     /// Instead of the components: this many buttons.
@@ -42,9 +43,11 @@ fn button(ui: &mut egui::Ui, label: &str) -> (egui::Response, bool) {
 }
 
 impl Lab {
-    fn new(buttons: usize) -> Self {
+    fn new(name: String, scene: &str, buttons: usize) -> Self {
         let commands = (0..10_000).map(|i| Item::new(i, format!("{} {i}", FRUIT[i % FRUIT.len()])));
         Self {
+            name,
+            hazards: (scene == "hazards").then(hazards::Hazards::default),
             fruit: Collection::new(FRUIT.iter().enumerate().map(|(i, name)| Item::new(i, *name)).collect()),
             commands: Collection::new(commands.collect()),
             buttons,
@@ -105,11 +108,12 @@ impl Lab {
     fn publish(&self, ctx: &egui::Context) {
         let number = |n: Option<usize>| n.map_or("null".to_owned(), |n| n.to_string());
         let focus = ctx.memory(|m| m.focused()).map_or("null".to_owned(), |id| format!("\"{}\"", id.accesskit_id().0));
-        let [update, mirror, nodes, first] = companion::costs();
+        let [update, first, nodes] = costs::costs();
+        let hazards = self.hazards.as_ref().map_or(String::new(), hazards::Hazards::json);
         let s = self.save;
         let json = format!(
             "{{\"frames\":{},\"saves\":{},\"wifi\":{},\"choice\":{},\"text\":{:?},\"active\":{},\"chosen\":{},\"dialog\":{},\"renamed\":{},\"focus\":{focus},\
-             \"save\":[{},{},{},{}],\"update_ms\":{update},\"mirror_ms\":{mirror},\"nodes\":{nodes},\"first_ms\":{first}}}",
+             \"save\":[{},{},{},{}],\"update_ms\":{update},\"nodes\":{nodes},\"first_ms\":{first}{hazards}}}",
             self.frames,
             self.saves,
             self.wifi,
@@ -125,7 +129,7 @@ impl Lab {
             s.height(),
         );
         if let Some(window) = web_sys::window() {
-            drop(js_sys::Reflect::set(&window, &"lab".into(), &json.into()));
+            drop(js_sys::Reflect::set(&window, &(&self.name).into(), &json.into()));
         }
     }
 }
@@ -134,7 +138,9 @@ impl eframe::App for Lab {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         self.frames += 1;
         egui::CentralPanel::default().show(ui, |ui| {
-            if self.buttons > 0 {
+            if let Some(h) = &mut self.hazards {
+                h.show(ui);
+            } else if self.buttons > 0 {
                 egui::ScrollArea::vertical().show(ui, |ui| {
                     for i in 0..self.buttons {
                         self.saves += u32::from(button(ui, &format!("Button {i}")).1);
@@ -148,18 +154,27 @@ impl eframe::App for Lab {
     }
 }
 
-/// Show the page on `canvas`. `options`: `alone` or `companion`, then `&buttons=N` for a long page.
+/// Show the page on `canvas`, whose id is where its state goes. `options`: `alone` or `bisque`, then others after `&`.
 #[wasm_bindgen]
-pub fn start(canvas: web_sys::HtmlCanvasElement, options: &str) {
-    let fix = options.starts_with("companion");
-    let buttons = options.split("buttons=").nth(1).and_then(|n| n.parse().ok()).unwrap_or(0);
+pub fn start(canvas: web_sys::HtmlCanvasElement, options: String) {
+    let option = |name: &str| options.split('&').find_map(|o| o.strip_prefix(name)).unwrap_or_default().to_owned();
+    let alone = options.starts_with("alone");
+    let (scene, buttons) = (option("scene="), option("buttons=").parse().unwrap_or(0));
     let runner = eframe::WebRunner::new();
     wasm_bindgen_futures::spawn_local(async move {
         let mirrored = canvas.clone();
         let app: eframe::AppCreator<'static> = Box::new(move |cc| {
-            bisque_ui::install(&cc.egui_ctx);
-            companion::install(&cc.egui_ctx, mirrored, fix);
-            Ok(Box::new(Lab::new(buttons)))
+            let ctx = &cc.egui_ctx;
+            let name = mirrored.id();
+            bisque_ui::install(ctx);
+            costs::before(ctx);
+            if alone {
+                ctx.add_plugin(egui_web_accesskit::WebAccessKitPlugin::from_canvas(mirrored));
+            } else {
+                bisque_web::install(ctx, mirrored)?;
+            }
+            costs::after(ctx);
+            Ok(Box::new(Lab::new(name, &scene, buttons)))
         });
         let started = runner.start(canvas, eframe::WebOptions::default(), app).await;
         if let (Err(e), Some(window)) = (started, web_sys::window()) {
@@ -168,4 +183,17 @@ pub fn start(canvas: web_sys::HtmlCanvasElement, options: &str) {
         // It runs as long as the page.
         std::mem::forget(runner);
     });
+}
+
+/// What `install` says about a canvas that isn't in the page, and when it is called again.
+#[wasm_bindgen]
+pub fn install_errors(outside: web_sys::HtmlCanvasElement, inside: web_sys::HtmlCanvasElement) -> String {
+    let ctx = egui::Context::default();
+    let first = bisque_web::install(&ctx, outside);
+    let second = bisque_web::install(&ctx, inside.clone());
+    let third = bisque_web::install(&ctx, inside.clone());
+    bisque_web::remove(&ctx);
+    let fourth = bisque_web::install(&ctx, inside);
+    bisque_web::remove(&ctx);
+    format!("{first:?} {second:?} {third:?} {fourth:?}")
 }

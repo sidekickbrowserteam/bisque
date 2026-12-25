@@ -10543,6 +10543,312 @@ file: crates/bisque-probe/src/at_spi.rs
 --- new
 .skip_while(|_| from.path.is_empty())
 
+## group: web
+## about: What a browser's screen reader is told: the tree before `egui-web-accesskit`, and whose the keys are (docs/changes/0105)
+## tests: -p bisque-web
+
+### web: a button's text stays in it
+file: crates/bisque-web/src/tree.rs
+--- old
+gone.extend(&inside);
+            nodes[i].1.clear_children();
+--- new
+let _ = &mut gone;
+
+### web: children stay named that are gone
+file: crates/bisque-web/src/tree.rs
+--- old
+nodes[i].1.clear_children();
+        }
+--- new
+}
+
+### web: a field in a button is left out
+file: crates/bisque-web/src/tree.rs
+--- old
+if inside.iter().all(plain) {
+--- new
+if inside.iter().any(plain) {
+
+### web: a label that something points at is left out
+file: crates/bisque-web/src/tree.rs
+--- old
+!named.contains(id) && at.get
+--- new
+at.get
+
+### web: a focused label is left out
+file: crates/bisque-web/src/tree.rs
+--- old
+.copied()).chain(focus).collect()
+--- new
+.copied()).chain(focus.filter(|_| false)).collect()
+
+### web: only the first level in a button is looked at
+file: crates/bisque-web/src/tree.rs
+--- old
+inside.extend(nodes[*c].1.children());
+        }
+--- new
+}
+
+### web: the set size stays on the container
+file: crates/bisque-web/src/tree.rs
+--- old
+None => n.clear_size_of_set(),
+--- new
+None => {}
+
+### web: a set size without items stays
+file: crates/bisque-web/src/tree.rs
+--- old
+nodes.iter_mut().for_each(|(_, n)| n.clear_size_of_set());
+        return;
+--- new
+return;
+
+### web: an item takes its own size
+file: crates/bisque-web/src/tree.rs
+--- old
+let mut up = parent[i];
+--- new
+let mut up = Some(i);
+
+### web: the size of the outermost set
+file: crates/bisque-web/src/tree.rs
+--- old
+let mut up = parent[i];
+        while let Some(p) = up {
+            if let Some(size) = nodes[p].1.size_of_set() {
+                return Some(size);
+            }
+            up = parent[p];
+        }
+        None
+--- new
+let mut up = parent[i];
+        let mut found = None;
+        while let Some(p) = up {
+            if let Some(size) = nodes[p].1.size_of_set() {
+                found = Some(size);
+            }
+            up = parent[p];
+        }
+        found
+
+### web: the scale stays on the root
+file: crates/bisque-web/src/tree.rs
+--- old
+        n.clear_transform();
+        t
+--- new
+        t.filter(|_| false)
+
+### web: the scale counts twice
+file: crates/bisque-web/src/tree.rs
+--- old
+n.clear_transform();
+        t
+--- new
+t
+
+### web: every transform goes
+file: crates/bisque-web/src/tree.rs
+--- old
+attributes(*id, n, &there, &mut rest);
+    }
+--- new
+attributes(*id, n, &there, &mut rest);
+        n.clear_transform();
+    }
+
+### web: the root has the focus
+file: crates/bisque-web/src/tree.rs
+--- old
+Some(update.focus).filter(|f| Some(*f) != root)
+--- new
+Some(update.focus)
+
+### web: selected isn't told
+file: crates/bisque-web/src/tree.rs
+--- old
+n.set_toggled(if selected { Toggled::True } else { Toggled::False });
+--- new
+let _ = selected;
+
+### web: not selected isn't told
+file: crates/bisque-web/src/tree.rs
+--- old
+n.set_toggled(if selected { Toggled::True } else { Toggled::False });
+--- new
+if selected { n.set_toggled(Toggled::True); }
+
+### web: a selected button is pressed
+file: crates/bisque-web/src/tree.rs
+--- old
+Role::ListBoxOption | Role::Tab | Role::TreeItem | Role::GridCell | Role::Row)
+--- new
+_)
+
+### web: the crate moves the focus to the option
+file: crates/bisque-web/src/tree.rs
+--- old
+        n.clear_active_descendant();
+--- new
+
+
+### web: the option isn't pointed at
+file: crates/bisque-web/src/tree.rs
+--- old
+add("aria-activedescendant", Value::Nodes(vec![to]));
+--- new
+
+
+### web: an option that isn't there is pointed at
+file: crates/bisque-web/src/tree.rs
+--- old
+if there.contains(&to) {
+--- new
+if true {
+
+### web: a list that isn't there is pointed at
+file: crates/bisque-web/src/tree.rs
+--- old
+n.controls().iter().filter(|c| there.contains(c)).copied()
+--- new
+n.controls().iter().copied()
+
+### web: a message is also in the tree
+file: crates/bisque-web/src/tree.rs
+--- old
+        n.clear_live();
+        n.clear_label();
+--- new
+        n.clear_live();
+
+### web: a message is said twice
+file: crates/bisque-web/src/tree.rs
+--- old
+        n.clear_live();
+        n.clear_label();
+--- new
+        n.clear_label();
+
+### web: urgent messages wait
+file: crates/bisque-web/src/tree.rs
+--- old
+Some(Live::Assertive) => Some(1),
+--- new
+Some(Live::Assertive) => Some(0),
+
+### web: a toast with a button is hidden
+file: crates/bisque-web/src/tree.rs
+--- old
+n.role(), n.children()) {
+--- new
+n.role(), &[] as &[NodeId]) {
+
+### web: of two messages the last stays
+file: crates/bisque-web/src/tree.rs
+--- old
+say.text.push_str(text);
+--- new
+say.text = text.to_owned();
+
+### web: the language of messages is lost
+file: crates/bisque-web/src/tree.rs
+--- old
+say.language = n.language().unwrap_or_default().to_owned();
+--- new
+
+
+### web: hidden isn't told
+file: crates/bisque-web/src/tree.rs
+--- old
+} else if n.is_hidden() {
+--- new
+} else if false {
+
+### web: descending is ascending
+file: crates/bisque-web/src/tree.rs
+--- old
+SortDirection::Descending => "descending"
+--- new
+SortDirection::Descending => "ascending"
+
+### web: Tab stays in a text field
+file: crates/bisque-web/src/keys.rs
+--- old
+Key::Tab | Key::Escape => false,
+--- new
+Key::Escape => false,
+
+### web: Down in a list's field stays there
+file: crates/bisque-web/src/keys.rs
+--- old
+=> !list && !m.alt,
+--- new
+=> !m.alt,
+
+### web: Alt+Down doesn't open a list
+file: crates/bisque-web/src/keys.rs
+--- old
+if m.alt && !matches!(key, Key::ArrowUp | Key::ArrowDown) {
+--- new
+if m.alt {
+
+### web: AltGr doesn't write
+file: crates/bisque-web/src/keys.rs
+--- old
+if m.alt && !matches!(key, Key::ArrowUp | Key::ArrowDown) {
+--- new
+if false {
+
+### web: copy goes to egui too
+file: crates/bisque-web/src/keys.rs
+--- old
+Key::A | Key::C | Key::V
+--- new
+Key::A | Key::V
+
+### web: shortcuts of the app stay in the field
+file: crates/bisque-web/src/keys.rs
+--- old
+Key::Insert => true,
+        _ => false,
+--- new
+Key::Insert => true,
+        _ => true,
+
+### web: Enter doesn't break a line
+file: crates/bisque-web/src/keys.rs
+--- old
+field == Field::Lines && !m.command
+--- new
+false
+
+### web: reloading the page is blocked
+file: crates/bisque-web/src/keys.rs
+--- old
+Some(key) if is_function_key(key) => false,
+        Some(
+--- new
+Some(
+
+### web: the browser's shortcuts are blocked
+file: crates/bisque-web/src/keys.rs
+--- old
+_ => !m.command && !m.alt,
+--- new
+_ => true,
+
+### web: Alt+Down also acts in the browser
+file: crates/bisque-web/src/keys.rs
+--- old
+Some(Key::ArrowUp | Key::ArrowDown) => !m.command,
+--- new
+
+
 ## group: search-list
 ## about: a search field over a list that is always there (docs/changes/0096)
 ## tests: -p bisque-ui --test search_list
