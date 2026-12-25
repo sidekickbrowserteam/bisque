@@ -1,0 +1,26 @@
+# Unicode CLDR 48, dateFormats-short of every locale, with the whole year. See NOTICE.
+y-MM-dd|aa aa-DJ aa-ER ab af af-NA an ann apc arn az-Arab az-Arab-IQ az-Arab-TR bal bal-Arab bew bgc bgn bgn-AE bgn-AF bgn-IR bgn-OM bho blt bm-Nkoo bo bo-IN bqi bss bua byn cad cch ce cho cic ckb ckb-IR co cop csw cu dv dz en-CA en-Dsrt en-SE en-Shaw eo fr-CA frr gaa gez gez-ER gn gv ha-Arab ha-Arab-SD hnj hnj-Hmnp ii io iu-Latn jbo jgo kaa kaa-Cyrl kaa-Latn kaj kcg kek ken kl kpe kpe-GN ku-Arab ku-Arab-IR kw la lij lmo lrc lrc-IQ lt ltg lzz mdf mg mgo mhn mic mn-Mong mni-Mtei moh mus mww mww-Hmnp myv mzn nds nds-NL nqo nr nso nv ny oc oc-ES oka oka-US osa pap pap-AW pi pi-Latn pis pms prg quc raj rhg rhg-Rohg rhg-Rohg-BD rif rw sat-Deva sd sd-Arab sdh sdh-IQ se se-SE sgs shn shn-TH si sid skr sma sma-NO smj smj-NO sms sn ss ss-SZ ssy st st-LS suz suz-Deva suz-Sunu sv szl tig tn tn-BW tok tpi trv trw ts tyv ug und uz-Arab ve vmw vo wa wae wal wbp za zh-Latn
+d/M/y|agq ak ast bal-Latn bas bm bn bn-IN ca ca-AD ca-ES-valencia ca-FR ca-IT ccp ccp-IN dje doi dua dyo el el-CY el-polyton en-AU en-HK en-SG en-ZW es es-419 es-AR es-BO es-BR es-BZ es-CR es-CU es-DO es-EA es-EC es-GQ es-HN es-IC es-NI es-PH es-PY es-SV es-US es-UY es-VE ewo ff ff-Latn ff-Latn-BF ff-Latn-CM ff-Latn-GH ff-Latn-GM ff-Latn-GN ff-Latn-GW ff-Latn-LR ff-Latn-MR ff-Latn-NE ff-Latn-NG ff-Latn-SL ga ga-GB gu ha ha-GH ha-NE haw hi ig kab khq km kn ks-Deva ksf kxv kxv-Deva kxv-Latn kxv-Orya kxv-Telu ky ln ln-AO ln-CF ln-CG lo lu mai mfe ml mni mni-Beng mr mua my nmg pa pa-Guru qu qu-BO qu-EC rn sa sat sat-Olck scn seh ses sg shi shi-Latn shi-Tfng su su-Latn ta ta-LK ta-MY ta-SG th to twq ur ur-IN vi xnr yav yo yo-BJ zgh zh-Hans-HK zh-Hans-MO zh-Hant-HK zh-Hant-MO
+dd/MM/y|am asa bem bez br cgg cy dav ebu en-001 en-150 en-AE en-AG en-AI en-AT en-BB en-BE en-BM en-BS en-BW en-BZ en-CC en-CK en-CM en-CX en-CY en-CZ en-DE en-DG en-DK en-DM en-EE en-ER en-ES en-FI en-FJ en-FK en-FM en-FR en-GB en-GD en-GE en-GG en-GH en-GI en-GM en-GS en-GY en-HU en-ID en-IE en-IL en-IM en-IN en-IO en-IT en-JE en-JM en-KE en-KI en-KN en-KY en-LC en-LR en-LS en-LT en-LV en-MG en-MO en-MS en-MT en-MU en-MW en-MY en-NA en-NF en-NG en-NL en-NO en-NR en-NU en-NZ en-PG en-PK en-PL en-PN en-PT en-PW en-RO en-RW en-SB en-SC en-SD en-SH en-SI en-SK en-SL en-SS en-SX en-SZ en-TC en-TK en-TO en-TT en-TV en-TZ en-UA en-UG en-VC en-VG en-VU en-WS en-ZM es-MX fr fr-BF fr-BI fr-BJ fr-BL fr-CD fr-CF fr-CG fr-CI fr-CM fr-DJ fr-DZ fr-GA fr-GF fr-GN fr-GP fr-GQ fr-HT fr-KM fr-LU fr-MA fr-MC fr-MF fr-MG fr-ML fr-MQ fr-MR fr-MU fr-NC fr-NE fr-PF fr-PM fr-RE fr-RW fr-SC fr-SN fr-SY fr-TD fr-TG fr-TN fr-VU fr-WF fr-YT fur gd gl guz hi-Latn ht id it it-SM it-VA jmc kam kde kea kgp ki kln ksb lag lg luo luy mas mas-TZ mer mgh ms-ID mt naq nd nnh nyn pa-Arab pcm pt pt-AO pt-CH pt-CV pt-GQ pt-GW pt-LU pt-MO pt-MZ pt-PT pt-ST pt-TL rof rwk saq sbp sc so so-DJ so-ET so-KE sw sw-CD sw-KE sw-UG teo teo-KE tg tzm uz uz-Cyrl uz-Latn vai vai-Latn vai-Vaii vec vun xog yi yrl yrl-CO yrl-VE zh-Hans-SG
+d‏/M‏/y|ar ar-AE ar-BH ar-DJ ar-DZ ar-EG ar-EH ar-ER ar-IL ar-IQ ar-JO ar-KM ar-KW ar-LB ar-LY ar-MA ar-MR ar-OM ar-PS ar-QA ar-SA ar-SD ar-SO ar-SS ar-SY ar-TD ar-TN ar-YE
+d-M-y|as en-MV ff-Adlm ff-Adlm-BF ff-Adlm-CM ff-Adlm-GH ff-Adlm-GM ff-Adlm-GW ff-Adlm-LR ff-Adlm-MR ff-Adlm-NE ff-Adlm-NG ff-Adlm-SL ff-Adlm-SN kok kok-Deva kok-Latn
+dd.MM.y|az az-Cyrl az-Latn ba cs da da-GL de de-AT de-BE de-CH de-IT de-LI de-LU en-CH et fo fo-DK fr-CH gsw gsw-FR gsw-LI hy it-CH ka kk kk-Cyrl kk-KZ ku ku-Latn ku-Latn-IQ ku-Latn-SY ku-TR lb lld lv nb nb-SJ nn no os os-RU ro ro-MD ru ru-BY ru-KG ru-KZ ru-MD ru-UA se-FI tk tt uk
+d.MM.y|be be-tarask pl tr tr-CY
+d.MM.y г.|bg
+M/d/y|blo ceb chr ee ee-TG en en-AS en-BI en-GU en-MH en-MP en-PH en-PR en-UM en-VI fil ks ks-Arab lkt om om-KE or sd-Deva ti ti-ER xh zu
+dd-MM-y|brx es-CL fy ia jv kk-Arab mi nl nl-AW nl-BQ nl-CW nl-SR nl-SX rm te wo
+d. M. y.|bs bs-Latn hr-BA sr sr-Cyrl sr-Cyrl-BA sr-Cyrl-ME sr-Cyrl-XK sr-Latn sr-Latn-BA sr-Latn-ME sr-Latn-XK
+d.M.y.|bs-Cyrl
+y.MM.dd|cv mn mn-Mong-MN
+d.M.y|dsb fi he hsb ie is smn sq sq-MK sq-XK sv-AX sv-FI
+y/MM/dd|en-JP en-ZA ja
+d/MM/y|es-CO es-GT es-PE fr-BE ms ms-Arab ms-Arab-BN ms-BN ms-SG nl-BE nus
+MM/dd/y|es-PA es-PR iu
+y/M/d|eu fa fa-AF ne ne-IN ps ps-PK sah yue yue-Hans yue-Hant yue-Hant-CN yue-Hant-MO zh zh-Hans zh-Hans-MY zh-Hant zh-Hant-MY
+dd. MM. y.|hr
+y. MM. dd.|hu
+dd/MM y|kkj
+y. M. d.|ko ko-CN ko-KP
+d. M. y|ksh sk sl
+d.M.y г.|mk
+d-MM-y|syr syr-SY

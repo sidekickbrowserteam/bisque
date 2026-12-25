@@ -293,6 +293,22 @@ A range (`Calendar::range`), where that is different:
 | Escape | Give up what was begun, also on the calendar's buttons, with its repeats. Else: pass through. |
 | Tab / Shift+Tab out of the calendar | Choose what is shown, or give it up (`give_up_on_leave`). |
 
+### Date field ✅
+Each part, month, day and year in the order of the language, is a Tab stop and a spin button.
+
+| Key | Behavior |
+|---|---|
+| Tab / Shift+Tab | The next / previous part, then out of the field. |
+| Right / Left (swapped where the date is written from right to left, as in Arabic) | The part beside. At the ends: nothing. |
+| Up / Down | One more / one less; from the last number to the first. An empty part becomes that of the placeholder. |
+| Page Up / Page Down | Two months, seven days, or to the next year that can be divided by five. |
+| Home / End | The smallest / the largest number. |
+| Digits | Go in; to the next part when no further one fits. A separator goes there earlier. |
+| Backspace, Delete | Take the last digit away; in an empty part, go to the one before. |
+| Ctrl+C, X, V | The whole date. Digits are pasted into the part. |
+| Enter, Escape, and with Alt or Ctrl | Pass through. |
+| AT actions | Focus, Increment, Decrement, SetValue on each part; Click focuses it. |
+
 ### Toast ✅
 Announced without taking focus: politely, or assertively for high priority. F6: move to the "Notifications" region; F6 inside it: the next group of toasts if there are several, then back where focus was (ignored with no toasts). Shift+F6: the same the other way round. Tab from the region: each toast (focusable), then its buttons. Escape: close the focused toast; focus moves to the toast now in its place, or back where it was when none is left (closed with the mouse: back at once). Shift+Tab from the region: back where F6 came from; Tab past the last part: on from there. All of it also while a modal dialog is open, whose own Tab passes the toasts. Timers pause while the pointer is over the toasts, focus is in them, or the window is in the background.
 

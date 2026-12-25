@@ -17,10 +17,10 @@ use bisque_ui::core::{Date, DateRange, Weekday};
 use bisque_ui::wireframe::{self, Wireframe};
 use bisque_ui::{
     Accordion, Autocomplete, Button, ButtonState, Calendar, CalendarDay, CalendarHeading, CalendarParts, CheckAll, Checkbox, CheckboxGroup, ClearState,
-    Collection, Column, ColumnWidths, Combobox, ContextMenu, Dialog, Disclosure, Expanded, Grid, GridCell, GridHeader, HoverCard, Item, Link, ListBox,
-    ListOptionState, Locale, MenuButton, MenuButtonState, MenuItemState, Menubar, Meter, MeterState, NumberField, Orientation, Priority, ProgressBar,
-    RadioGroup, ScrollArea, ScrollBar, SearchList, Select, SelectState, Selection, Separator, ShowBars, Slider, SliderState, Sort, StepperState, Switch,
-    TabState, Tabs, Tag, TagGroup, ToastOptions, Toasts, ToggleButton, ToggleGroup, Toolbar, Tooltip, Tree, TreeData, TreeNode, TreeRow,
+    Collection, Column, ColumnWidths, Combobox, ContextMenu, DateField, DateFieldParts, DatePattern, Dialog, Disclosure, Expanded, Grid, GridCell, GridHeader,
+    HoverCard, Item, Link, ListBox, ListOptionState, Locale, MenuButton, MenuButtonState, MenuItemState, Menubar, Meter, MeterState, NumberField, Orientation,
+    Priority, ProgressBar, RadioGroup, ScrollArea, ScrollBar, SearchList, Select, SelectState, Selection, Separator, ShowBars, Slider, SliderState, Sort,
+    StepperState, Switch, TabState, Tabs, Tag, TagGroup, ToastOptions, Toasts, ToggleButton, ToggleGroup, Toolbar, Tooltip, Tree, TreeData, TreeNode, TreeRow,
 };
 use egui::{Color32, CornerRadius, Margin, Pos2, RichText, Sense, Stroke, Ui, Vec2};
 
@@ -63,6 +63,8 @@ pub enum Page {
     Grids,
     /// Calendar.
     Calendars,
+    /// DateField.
+    DateFields,
     /// Select.
     Select,
     /// Combobox.
@@ -75,7 +77,7 @@ pub enum Page {
 
 impl Page {
     /// Every page, in sidebar order.
-    pub const ALL: [Page; 22] = [
+    pub const ALL: [Page; 23] = [
         Page::Buttons,
         Page::Choices,
         Page::Radio,
@@ -94,6 +96,7 @@ impl Page {
         Page::Trees,
         Page::Grids,
         Page::Calendars,
+        Page::DateFields,
         Page::Select,
         Page::Combobox,
         Page::SearchList,
@@ -121,6 +124,7 @@ impl Page {
             Page::Trees => "Tree",
             Page::Grids => "Grid",
             Page::Calendars => "Calendar",
+            Page::DateFields => "Date field",
             Page::Select => "Select",
             Page::Combobox => "Combobox",
             Page::SearchList => "Search list",
@@ -350,6 +354,9 @@ struct Dates {
     departure: Option<Date>,
     delivery: Option<Date>,
     stay: Option<DateRange>,
+    born: Option<Date>,
+    pickup: Option<Date>,
+    due: Option<Date>,
 }
 
 impl Default for Dates {
@@ -357,7 +364,7 @@ impl Default for Dates {
         // An app asks the library that it has for dates; this is the date in UTC.
         let days = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |t| t.as_secs() / 86_400);
         let epoch = Date::new(1970, 1, 1).unwrap_or(Date::MIN);
-        Self { today: epoch.plus_days(days as i32), meeting: None, departure: None, delivery: None, stay: None }
+        Self { today: epoch.plus_days(days as i32), meeting: None, departure: None, delivery: None, stay: None, born: None, pickup: None, due: None }
     }
 }
 
@@ -622,6 +629,7 @@ impl Gallery {
                         Page::Grids => self.grids(ui, &mut log),
                         Page::Tags => self.tags(ui, &mut log),
                         Page::Calendars => self.calendars(ui, &mut log),
+                        Page::DateFields => self.date_fields(ui, &mut log),
                         Page::Select => self.select(ui, &mut log),
                         Page::Combobox => self.combobox(ui, &mut log),
                         Page::SearchList => self.search_list(ui, &mut log),
@@ -1801,7 +1809,7 @@ impl Gallery {
     }
 
     fn calendars(&mut self, ui: &mut Ui, log: &mut Vec<String>) {
-        let Dates { today, meeting, departure, delivery, stay } = &mut self.dates;
+        let Dates { today, meeting, departure, delivery, stay, .. } = &mut self.dates;
         let today = *today;
         cards(ui, |ui| {
             card(ui, "One month", "Arrows move by day and week, Page Up and Page Down by month, with Shift by year.", |ui| {
@@ -1858,6 +1866,36 @@ impl Gallery {
                     log.push(format!("Stay: {}", stay.map_or(String::new(), |r| r.to_string())));
                 }
             });
+        });
+    }
+
+    fn date_fields(&mut self, ui: &mut Ui, log: &mut Vec<String>) {
+        let Dates { today, born, pickup, due, .. } = &mut self.dates;
+        let today = *today;
+        let mut said = |label: &str, date: Option<Date>| log.push(format!("{label}: {}", date.map_or("empty".to_owned(), |d| d.to_string())));
+        cards(ui, |ui| {
+            card(ui, "Birth date", "Type 4 5 1990, or paste a date. Up and Down step, Backspace goes back.", |ui| {
+                if DateField::new("Birth date", born, today).max(today).show(ui, date_look).committed {
+                    said("Birth date", *born);
+                }
+            });
+            card(ui, "Limits", "From today and up to 90 days ahead, not on Sundays. It is judged when it is typed.", |ui| {
+                let field = DateField::new("Pick-up", pickup, today).min(today).max(today.plus_days(90)).required(true);
+                if field.unavailable(|d| d.weekday() == Weekday::Sunday).show(ui, date_look).committed {
+                    said("Pick-up", *pickup);
+                }
+            });
+            card(ui, "The app's own order", "The year first, whatever the language.", |ui| {
+                let field = DateField::new("Due", due, today);
+                let field = if let Some(pattern) = DatePattern::new("y-MM-dd") { field.pattern(pattern) } else { field };
+                if field.show(ui, date_look).committed {
+                    said("Due", *due);
+                }
+            });
+            card(ui, "Read-only", "Focusable and can be copied.", |ui| {
+                drop(DateField::new("Opened", &mut Some(today), today).read_only(true).show(ui, date_look))
+            });
+            card(ui, "Disabled", "", |ui| drop(DateField::new("Closed", &mut Some(today), today).disabled(true).show(ui, date_look)));
         });
     }
 
@@ -2253,6 +2291,38 @@ fn select_button(ui: &mut Ui, st: &SelectState) {
     p.galley(Pos2::new(rect.left() + 10.0, rect.center().y - galley.size().y / 2.0), galley, color);
     let c = rect.right_center() - Vec2::new(16.0, 0.0);
     p.line(vec![c + Vec2::new(-4.0, -2.0), c + Vec2::new(0.0, 2.0), c + Vec2::new(4.0, -2.0)], Stroke::new(1.6, color));
+}
+
+/// A date field: a box around its parts, and below it what is wrong, for which there is always room.
+fn date_look(ui: &mut Ui, field: &mut DateFieldParts<'_>) {
+    let v = ui.visuals().clone();
+    let st = field.state();
+    let line = if st.invalid { Stroke::new(1.0, v.error_fg_color) } else { v.widgets.inactive.bg_stroke };
+    let color = if st.disabled { v.weak_text_color() } else { v.text_color() };
+    egui::Frame::new().fill(v.widgets.inactive.weak_bg_fill).stroke(line).corner_radius(6).inner_margin(Margin::symmetric(8, 3)).show(ui, |ui| {
+        field.segments(
+            ui,
+            |ui, part| {
+                let rect = ui.max_rect();
+                if part.focused {
+                    ui.painter().rect_filled(rect, 4.0, v.selection.bg_fill);
+                } else if part.hovered {
+                    ui.painter().rect_filled(rect, 4.0, v.widgets.hovered.weak_bg_fill);
+                }
+                if part.focus_visible {
+                    ui.painter().rect_stroke(rect, 4.0, Stroke::new(2.0, v.strong_text_color()), egui::StrokeKind::Inside);
+                }
+                let color = match part.number {
+                    _ if part.focused => v.selection.stroke.color,
+                    Some(_) => color,
+                    None => v.weak_text_color(),
+                };
+                ui.label(RichText::new(&*part.text).color(color));
+            },
+            |ui, between| drop(ui.label(RichText::new(between).color(v.weak_text_color()))),
+        );
+    });
+    ui.label(RichText::new(field.error().unwrap_or(" ")).small().color(v.error_fg_color));
 }
 
 /// One node of a tree: an option's row, indented, with a chevron that opens and closes it.

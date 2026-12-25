@@ -14,6 +14,7 @@
 //! - **Weeks** ([`first_day_of_week`]): the day a calendar's weeks start with (CLDR week data).
 
 use crate::date::{Date, DateRange, Weekday};
+use crate::datepattern::DatePart;
 use crate::geometry::Axis;
 use std::borrow::Cow;
 
@@ -48,7 +49,7 @@ const LTR_LANG_REGIONS: [(&str, &str); 1] = [("sd", "in")];
 
 /// A subtag, lowercased into a fixed buffer (no allocation). Longer than 8 bytes: empty.
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
-struct Sub {
+pub(crate) struct Sub {
     buf: [u8; 8],
     len: u8,
 }
@@ -65,14 +66,14 @@ impl Sub {
         Self { buf, len: s.len() as u8 }
     }
 
-    fn as_str(&self) -> &str {
+    pub(crate) fn as_str(&self) -> &str {
         // Only ASCII is ever stored.
         std::str::from_utf8(&self.buf[..self.len as usize]).unwrap_or("")
     }
 }
 
 /// The parts of a BCP 47 tag we need: language, script, region (lowercase).
-fn subtags(tag: &str) -> (Sub, Option<Sub>, Option<Sub>) {
+pub(crate) fn subtags(tag: &str) -> (Sub, Option<Sub>, Option<Sub>) {
     let mut parts = tag.split(['-', '_']).filter(|p| !p.is_empty());
     let lang = Sub::new(parts.next().unwrap_or(""));
     let (mut script, mut region) = (None, None);
@@ -556,6 +557,46 @@ pub trait Strings: Send + Sync + 'static {
     /// The accessible name of a week in it.
     fn week_number(&self, number: u8) -> Cow<'_, str> {
         Cow::Owned(format!("Week {number}"))
+    }
+
+    /// What a part of a date field is called (CLDR).
+    fn date_part(&self, part: DatePart) -> Cow<'_, str> {
+        Cow::Borrowed(["year", "month", "day"][part as usize])
+    }
+
+    /// What an empty part of a date field shows (React Aria).
+    fn date_placeholder(&self, part: DatePart) -> Cow<'_, str> {
+        Cow::Borrowed(["yyyy", "mm", "dd"][part as usize])
+    }
+
+    /// Said of a part of a date field that is empty (React Aria).
+    fn empty(&self) -> Cow<'_, str> {
+        Cow::Borrowed("Empty")
+    }
+
+    /// The date in a date field; `date` is its [`Strings::full_date`] (React Aria).
+    fn selected_date(&self, date: &str) -> Cow<'_, str> {
+        Cow::Owned(format!("Selected date: {date}"))
+    }
+
+    /// The date in a date field is before the first one allowed (React Aria).
+    fn date_too_early(&self, first: &str) -> Cow<'_, str> {
+        Cow::Owned(format!("Value must be {first} or later."))
+    }
+
+    /// It is after the last one allowed (React Aria).
+    fn date_too_late(&self, last: &str) -> Cow<'_, str> {
+        Cow::Owned(format!("Value must be {last} or earlier."))
+    }
+
+    /// It is one that can't be chosen (React Aria).
+    fn date_unavailable(&self) -> Cow<'_, str> {
+        Cow::Borrowed("Selected date unavailable.")
+    }
+
+    /// A date field was left with some of its parts empty.
+    fn date_incomplete(&self) -> Cow<'_, str> {
+        Cow::Borrowed("Enter the whole date.")
     }
 }
 
