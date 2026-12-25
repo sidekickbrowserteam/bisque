@@ -13,13 +13,14 @@ use bisque_ui::core::hover::HoverConfig;
 use bisque_ui::core::locale::Direction;
 use bisque_ui::core::position::Placement;
 use bisque_ui::core::toggle::Checked;
+use bisque_ui::core::{Date, Weekday};
 use bisque_ui::wireframe::{self, Wireframe};
 use bisque_ui::{
-    Accordion, Autocomplete, Button, ButtonState, CheckAll, Checkbox, CheckboxGroup, ClearState, Collection, Column, Combobox, ContextMenu, Dialog, Disclosure,
-    Expanded, Grid, GridCell, GridHeader, HoverCard, Item, Link, ListBox, ListOptionState, Locale, MenuButton, MenuButtonState, MenuItemState, Menubar, Meter,
-    MeterState, NumberField, Orientation, Priority, ProgressBar, RadioGroup, ScrollArea, ScrollBar, SearchList, Select, SelectState, Selection, Separator,
-    ShowBars, Slider, SliderState, Sort, StepperState, Switch, TabState, Tabs, Tag, TagGroup, ToastOptions, Toasts, ToggleButton, ToggleGroup, Toolbar,
-    Tooltip, Tree, TreeData, TreeNode, TreeRow,
+    Accordion, Autocomplete, Button, ButtonState, Calendar, CalendarDay, CalendarHeading, CalendarParts, CheckAll, Checkbox, CheckboxGroup, ClearState,
+    Collection, Column, Combobox, ContextMenu, Dialog, Disclosure, Expanded, Grid, GridCell, GridHeader, HoverCard, Item, Link, ListBox, ListOptionState,
+    Locale, MenuButton, MenuButtonState, MenuItemState, Menubar, Meter, MeterState, NumberField, Orientation, Priority, ProgressBar, RadioGroup, ScrollArea,
+    ScrollBar, SearchList, Select, SelectState, Selection, Separator, ShowBars, Slider, SliderState, Sort, StepperState, Switch, TabState, Tabs, Tag, TagGroup,
+    ToastOptions, Toasts, ToggleButton, ToggleGroup, Toolbar, Tooltip, Tree, TreeData, TreeNode, TreeRow,
 };
 use egui::{Color32, CornerRadius, Margin, Pos2, RichText, Sense, Stroke, Ui, Vec2};
 
@@ -60,6 +61,8 @@ pub enum Page {
     Trees,
     /// Grid.
     Grids,
+    /// Calendar.
+    Calendars,
     /// Select.
     Select,
     /// Combobox.
@@ -72,7 +75,7 @@ pub enum Page {
 
 impl Page {
     /// Every page, in sidebar order.
-    pub const ALL: [Page; 21] = [
+    pub const ALL: [Page; 22] = [
         Page::Buttons,
         Page::Choices,
         Page::Radio,
@@ -90,6 +93,7 @@ impl Page {
         Page::Tags,
         Page::Trees,
         Page::Grids,
+        Page::Calendars,
         Page::Select,
         Page::Combobox,
         Page::SearchList,
@@ -116,6 +120,7 @@ impl Page {
             Page::Tags => "Tags",
             Page::Trees => "Tree",
             Page::Grids => "Grid",
+            Page::Calendars => "Calendar",
             Page::Select => "Select",
             Page::Combobox => "Combobox",
             Page::SearchList => "Search list",
@@ -202,6 +207,7 @@ pub struct Gallery {
     forest: Forest,
     tables: Tables,
     labels: Labels,
+    dates: Dates,
     // Combobox.
     fruit: Option<u32>,
     city: Option<u32>,
@@ -334,6 +340,23 @@ impl Default for Labels {
             size: Some(1),
             sizes: list(&["Small", "Medium", "Large"]),
         }
+    }
+}
+
+/// What the Calendar page shows.
+struct Dates {
+    today: Date,
+    meeting: Option<Date>,
+    departure: Option<Date>,
+    delivery: Option<Date>,
+}
+
+impl Default for Dates {
+    fn default() -> Self {
+        // An app asks the library that it has for dates; this is the date in UTC.
+        let days = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |t| t.as_secs() / 86_400);
+        let epoch = Date::new(1970, 1, 1).unwrap_or(Date::MIN);
+        Self { today: epoch.plus_days(days as i32), meeting: None, departure: None, delivery: None }
     }
 }
 
@@ -487,6 +510,7 @@ impl Default for Gallery {
             sort: "name",
             forest: Forest::default(),
             tables: Tables::default(),
+            dates: Dates::default(),
             labels: Labels::default(),
             lists: Lists::default(),
             fruit: None,
@@ -594,6 +618,7 @@ impl Gallery {
                         Page::Trees => self.trees(ui, &mut log),
                         Page::Grids => self.grids(ui, &mut log),
                         Page::Tags => self.tags(ui, &mut log),
+                        Page::Calendars => self.calendars(ui, &mut log),
                         Page::Select => self.select(ui, &mut log),
                         Page::Combobox => self.combobox(ui, &mut log),
                         Page::SearchList => self.search_list(ui, &mut log),
@@ -1772,6 +1797,51 @@ impl Gallery {
         });
     }
 
+    fn calendars(&mut self, ui: &mut Ui, log: &mut Vec<String>) {
+        let Dates { today, meeting, departure, delivery } = &mut self.dates;
+        let today = *today;
+        cards(ui, |ui| {
+            card(ui, "One month", "Arrows move by day and week, Page Up and Page Down by month, with Shift by year.", |ui| {
+                let out = Calendar::new("Meeting", meeting, today).show(ui, |ui, cal| {
+                    calendar_bar(ui, cal);
+                    cal.month(ui, 0, calendar_heading, calendar_day);
+                    ui.add_space(6.0);
+                    if button(ui, "Today", false).is_some() {
+                        cal.go_to(today);
+                    }
+                });
+                if out.changed.is_some() {
+                    log.push(format!("Meeting: {}", meeting.map_or(String::new(), |d| d.to_string())));
+                }
+            });
+            card(ui, "Limits and week numbers", "Not in the past, nor more than 90 days ahead. Weekends can be gone to, but not chosen.", |ui| {
+                let calendar = Calendar::new("Delivery", delivery, today).min(today).max(today.plus_days(90)).week_numbers(true);
+                let weekend = |d: Date| matches!(d.weekday(), Weekday::Saturday | Weekday::Sunday);
+                let out = calendar.unavailable(weekend).outside_days(false).show(ui, |ui, cal| {
+                    calendar_bar(ui, cal);
+                    cal.month(ui, 0, calendar_heading, calendar_day);
+                });
+                if out.changed.is_some() {
+                    log.push(format!("Delivery: {}", delivery.map_or(String::new(), |d| d.to_string())));
+                }
+            });
+            card_of(ui, 2.0 * CARD_WIDTH, "Two months", "One Tab stop: the arrows go from one month to the other.", |ui| {
+                let out = Calendar::new("Departure", departure, today).months(2).page(1).show(ui, |ui, cal| {
+                    calendar_bar(ui, cal);
+                    ui.horizontal_wrapped(|ui| {
+                        ui.spacing_mut().item_spacing.x = 24.0;
+                        for month in 0..2 {
+                            cal.month(ui, month, calendar_heading, calendar_day);
+                        }
+                    });
+                });
+                if out.changed.is_some() {
+                    log.push(format!("Departure: {}", departure.map_or(String::new(), |d| d.to_string())));
+                }
+            });
+        });
+    }
+
     fn grids(&mut self, ui: &mut Ui, log: &mut Vec<String>) {
         let Tables { data, files, columns, sort, file, marked, order_columns, big, big_columns, entry } = &mut self.tables;
         let name = |rows: &Collection<u32>, k: Option<&u32>| k.and_then(|k| rows.item(k)).map_or("none".to_owned(), |i| i.label.clone());
@@ -2225,6 +2295,55 @@ fn tag_face(ui: &mut Ui, item: &Item<u32>, tag: &mut Tag) {
     });
 }
 
+/// The buttons and the title above the days.
+fn calendar_bar(ui: &mut Ui, cal: &mut CalendarParts<'_>) {
+    ui.horizontal(|ui| {
+        cal.previous(ui, |ui, st| chevron(ui, st, false));
+        cal.next(ui, |ui, st| chevron(ui, st, true));
+        ui.label(theme::strong(cal.title()));
+    });
+    ui.add_space(4.0);
+}
+
+/// A button's arrow, toward the end or the start of the line.
+fn chevron(ui: &mut Ui, st: &ButtonState, on: bool) {
+    face(ui, st.hovered, st.pressed, st.focused, st.focus_visible, st.disabled, false).show(ui, |ui| {
+        let (r, _) = ui.allocate_exact_size(Vec2::new(8.0, 12.0), Sense::hover());
+        let x = if on == bisque_ui::locale(ui.ctx()).is_rtl() { -2.0 } else { 2.0 };
+        let color = if st.disabled { ui.visuals().weak_text_color() } else { ui.visuals().text_color() };
+        let points = [(-x, -4.0), (x, 0.0), (-x, 4.0)].map(|(x, y)| r.center() + Vec2::new(x, y));
+        ui.painter().line(points.to_vec(), Stroke::new(1.6, color));
+    });
+}
+
+fn calendar_heading(ui: &mut Ui, h: &CalendarHeading<'_>) {
+    ui.label(RichText::new(&*h.text).small().weak());
+}
+
+/// A day: filled when it is chosen, with a line below for today, struck out when it can't be chosen.
+fn calendar_day(ui: &mut Ui, day: &CalendarDay) {
+    let v = ui.visuals().clone();
+    let (fill, color) = match day {
+        CalendarDay { selected: true, .. } => (v.selection.bg_fill, v.selection.stroke.color),
+        CalendarDay { disabled: true, .. } | CalendarDay { unavailable: true, .. } => (Color32::TRANSPARENT, v.weak_text_color()),
+        CalendarDay { pressed: true, .. } => (v.widgets.active.weak_bg_fill, v.text_color()),
+        CalendarDay { hovered: true, .. } => (v.widgets.hovered.weak_bg_fill, v.text_color()),
+        CalendarDay { outside: true, .. } => (Color32::TRANSPARENT, v.weak_text_color()),
+        _ => (Color32::TRANSPARENT, v.text_color()),
+    };
+    let rect = ui.max_rect().shrink(1.0);
+    ui.painter().rect_filled(rect, 5.0, fill);
+    if day.focus_visible {
+        ui.painter().rect_stroke(rect, 5.0, Stroke::new(2.0, v.strong_text_color()), egui::StrokeKind::Inside);
+    }
+    if day.today {
+        let x = egui::Rangef::new(rect.center().x - 6.0, rect.center().x + 6.0);
+        ui.painter().hline(x, rect.bottom() - 4.0, Stroke::new(2.0, color));
+    }
+    let text = RichText::new(day.date.day().to_string()).color(color);
+    ui.label(if day.unavailable { text.strikethrough() } else { text });
+}
+
 /// A cell of a grid: its text on the row's background, a ring when keys act on it.
 fn grid_cell(ui: &mut Ui, cell: &mut GridCell<'_, u32>, text: String) {
     let color = cell_face(ui, cell);
@@ -2332,11 +2451,15 @@ fn rows_touch(ui: &mut Ui) {
 const CARD_WIDTH: f32 = 270.0;
 
 fn card(ui: &mut Ui, title: &str, note: &str, add: impl FnOnce(&mut Ui)) {
+    card_of(ui, CARD_WIDTH, title, note, add);
+}
+
+fn card_of(ui: &mut Ui, width: f32, title: &str, note: &str, add: impl FnOnce(&mut Ui)) {
     // A wrapping layout wraps only after an item is drawn, so a card would overflow the panel:
     // start a new row first when this one won't fit (width + margins + stroke).
     // In a narrow window a card shrinks to the column instead.
     let chrome = 2.0 * 16.0 + 2.0;
-    let width = CARD_WIDTH.min(ui.max_rect().width() - chrome).max(120.0);
+    let width = width.min(ui.max_rect().width() - chrome).max(120.0);
     if ui.available_size_before_wrap().x < width + chrome && ui.cursor().min.x > ui.max_rect().left() + 1.0 {
         ui.end_row();
     }

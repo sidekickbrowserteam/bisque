@@ -1258,3 +1258,48 @@ wireframe: no room for the mark of a wide option	-p bisque-ui --test combobox_wi
 listbox: a heading wider than the list is cut off	-p bisque-ui --test combobox_wide
 listbox: a long heading wraps under its row	-p bisque-ui --test combobox_wide
 listbox: the end of a wide heading isn't drawn	-p bisque-ui --test combobox_wide
+calendar: a century is a leap year	-p bisque-core --lib
+calendar: a year divisible by 400 is no leap year	-p bisque-core --lib
+calendar: the last day of 400 years begins a fifth century	-p bisque-core --lib
+calendar: the last day of a leap year is in the next one	-p bisque-core --lib
+calendar: a week of the year is counted from its Monday	-p bisque-core --lib
+calendar: a month later overflows	-p bisque-core --lib
+calendar: before the first date it ends at the last	-p bisque-core --lib
+calendar: the day isn't cut to the length of the month	-p bisque-core --lib
+calendar: a tag's own first day of the week is ignored	-p bisque-core --lib
+calendar: a region doesn't decide the week	-p bisque-core --lib
+calendar: the day of the month is forgotten	-p bisque-core --lib
+calendar: an arrow keeps the remembered day	-p bisque-core --lib
+calendar: keys go past the maximum	-p bisque-core --lib
+calendar: a minimum after the maximum loses	-p bisque-core --lib
+calendar: read-only can be chosen from	-p bisque-core --lib
+calendar: an unavailable day is chosen	-p bisque-core --lib
+calendar: going back shows the month at the start	-p bisque-core --lib
+calendar: the first months are not around the date	-p bisque-core --lib
+calendar: months without a day to choose are shown	-p bisque-core --lib
+calendar: the current day stays when the page turns	-p bisque-core --lib
+calendar: the back button works at the minimum	-p bisque-core --lib
+calendar: the date chosen is gone back to	-p bisque-core --lib
+calendar: a value from the app is not gone to	-p bisque-core --lib
+calendar: the focus goes on the click	-p bisque-ui --test calendar
+calendar: right-to-left arrows aren't mirrored	-p bisque-ui --test calendar
+calendar: right-to-left columns aren't mirrored	-p bisque-ui --test calendar
+calendar: Alt and an arrow move	-p bisque-ui --test calendar
+calendar: Ctrl and Page Down are taken from the app	-p bisque-ui --test calendar
+calendar: a held Space chooses again and again	-p bisque-ui --test calendar
+calendar: a used key goes on to the app	-p bisque-ui --test calendar
+calendar: a finger that scrolls chooses	-p bisque-ui --test calendar
+calendar: a month a button shows is not said	-p bisque-ui --test calendar
+calendar: a month is said twice with keys	-p bisque-ui --test calendar
+calendar: a popup opens where it was left	-p bisque-ui --test calendar
+calendar: the number of a day is read too	-p bisque-ui --test calendar
+calendar: days of other months are read	-p bisque-ui --test calendar
+calendar: today isn't marked	-p bisque-ui --test calendar
+calendar: a day that can't be chosen offers a click	-p bisque-ui --test calendar
+calendar: a month is as high as its weeks	-p bisque-ui --test calendar
+calendar: a week has the number of its first day	-p bisque-ui --test calendar
+calendar: one click counts of two	-p bisque-ui --test calendar
+calendar: the ring is shown for the pointer	-p bisque-ui --test calendar
+calendar: the current day isn't scrolled into view	-p bisque-ui --test calendar
+calendar: an unavailable day looks hovered	-p bisque-ui --test calendar
+calendar: the same date again closes no popup	-p bisque-ui --test calendar

@@ -142,6 +142,20 @@ it. Test IDs are rows in `spec/test-matrix.md`.
 | Ctrl+Space selects the column; selecting cells | ➖ not offered | — |
 | `aria-readonly` on cells that can't be edited | ➖ not set | — |
 
+## APG: Date Picker Dialog, its date grid (Calendar)
+
+| Requirement | Status | Tests |
+|---|---|---|
+| `role=grid`, named by the month; `row`, `columnheader`, `gridcell` | ✅ | CAL1 |
+| Column headers with the full name of the weekday (`abbr`) | ✅ | CAL1 |
+| `aria-selected` on the chosen date; `aria-current=date` on today | ✅ | CAL1, CAL6 |
+| One Tab stop, on the chosen date or today | ✅ an active descendant, not a roving `tabindex` | CAL5 |
+| Arrows, Home, End, Page Up / Down, with Shift | ✅ | CAL5 |
+| Space and Enter choose | ✅ | CAL6 |
+| The heading is a live region | ✅ the month is announced when a button or the app turns the page; with keys the day's name says it | CAL9 |
+| Days of other months are disabled | ➖ pressing one goes there; screen readers don't get it, as it is in its own month | CAL2, CAL8 |
+| The dialog, its button, OK and Cancel | ➖ DatePicker, later; a calendar works in Dialog | CAL17 |
+
 ## TagGroup (React Aria; no APG pattern)
 
 | Requirement | Status | Tests |
@@ -295,4 +309,6 @@ The virtual screen reader is not a real screen reader. The platform adapters and
 - **`ku` (Kurdish) is LTR:** CLDR and browsers say Latin script; React Aria's fallback list says RTL. See 0010.
 - **The safe hover area** is a convex hull around the exit point, not Base UI's quadrilateral: every straight path into the popup is safe. See 0008.
 - **Unrelated non-modal popups all close on an outside press**, as in Radix and Floating UI; React Aria closes only the top one. See X5.
+- **Calendar, Home and End** go along the week, as in the APG; React Aria goes along the month, here Ctrl+Home and Ctrl+End. See 0101.
+- **Calendar, the previous and next buttons** keep the focus at the ends of what can be shown, disabled only for assistive technology; React Aria moves the focus to the days. See 0101.
 - **Combobox `aria-controls`** is set only while the list is open, so it never points at a node that doesn't exist.

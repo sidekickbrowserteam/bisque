@@ -1118,3 +1118,62 @@ fn a_grid_is_valid_on_every_frame() {
         frames(&mut h, &format!("{rows} rows of {columns}"));
     }
 }
+
+/// Turning pages, going past the months shown, limits and months that come and go: valid on each frame.
+#[test]
+fn a_calendar_is_valid_on_every_frame() {
+    use bisque_ui::core::Date;
+    use bisque_ui::Calendar;
+    struct S {
+        months: usize,
+        value: Option<Date>,
+        min: Option<Date>,
+        outside: bool,
+        disabled: bool,
+    }
+    let today = Date::new(2026, 12, 24).unwrap();
+    let scene = move |ui: &mut egui::Ui, s: &mut S| {
+        let months = s.months;
+        let calendar = Calendar::new("Date", &mut s.value, today).months(months).page(1).min(s.min).outside_days(s.outside).week_numbers(true);
+        calendar.unavailable(|d| d.day() == 25).disabled(s.disabled).show(ui, |ui, cal| {
+            cal.previous(ui, |ui, _| ui.label("<"));
+            cal.next(ui, |ui, _| ui.label(">"));
+            // The app may leave out a month, also the one with the current day.
+            for month in 0..months.min(2) {
+                cal.month(ui, month, |ui, h| drop(ui.label(&*h.text)), |ui, d| drop(ui.label(d.date.day().to_string())));
+            }
+        });
+    };
+    let start = S { months: 1, value: None, min: None, outside: true, disabled: false };
+    let mut h = Harness::builder().with_size(egui::vec2(400.0, 600.0)).build_ui_state(scene, start);
+    bisque_ui::install(&h.ctx);
+    let frames = |h: &mut Harness<'_, _>, what: &str| {
+        for f in 0..4 {
+            h.step();
+            let problems = bisque_test::Lint::default().check(&h.root().accesskit_node());
+            assert!(problems.is_empty(), "{what}, frame {f}: {:?}", problems.iter().map(ToString::to_string).collect::<Vec<_>>());
+        }
+    };
+    frames(&mut h, "start");
+    let keys = [Key::Tab, Key::Enter, Key::Tab, Key::Space, Key::Tab, Key::ArrowRight, Key::Space, Key::PageDown, Key::Home, Key::PageUp, Key::PageUp];
+    for months in [1, 2, 3, 1] {
+        h.state_mut().months = months;
+        frames(&mut h, &format!("{months} months"));
+        for key in keys {
+            h.key_press(key);
+            frames(&mut h, &format!("{key:?} with {months} months"));
+        }
+    }
+    let changes: [fn(&mut S); 6] = [
+        |s| s.min = Date::new(2027, 6, 10),
+        |s| s.value = Date::new(2030, 1, 1),
+        |s| s.outside = false,
+        |s| s.disabled = true,
+        |s| s.disabled = false,
+        |s| s.value = Some(Date::MAX),
+    ];
+    for (n, change) in changes.into_iter().enumerate() {
+        change(h.state_mut());
+        frames(&mut h, &format!("change {n}"));
+    }
+}

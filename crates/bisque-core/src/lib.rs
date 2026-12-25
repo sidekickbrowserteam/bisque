@@ -12,9 +12,11 @@
 #![warn(missing_docs)]
 
 pub mod announce;
+pub mod calendar;
 pub mod change;
 pub mod collection;
 pub mod combobox;
+pub mod date;
 pub mod focus_scope;
 pub mod geometry;
 pub mod grid;
@@ -45,6 +47,7 @@ pub mod typeahead;
 pub use announce::{Announcer, Politeness};
 pub use change::Change;
 pub use collection::{Collection, Item, Section};
+pub use date::{Date, Weekday};
 pub use focus_scope::{FocusScope, FocusScopeConfig};
 pub use geometry::{Axis, Point, Rect, Side, Sides};
 pub use hover::{DelayGroup, HoverConfig, HoverIntent};

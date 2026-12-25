@@ -298,6 +298,28 @@ fn the_grid_page_sorts_selects_edits_and_prints() {
 }
 
 #[test]
+fn the_calendar_page_chooses_dates() {
+    let mut u = user();
+    go(&mut u, Page::Calendars);
+    for name in ["Meeting", "Delivery", "Departure"] {
+        // Out of the last one, and on to the next.
+        while u.focused_role() == Some(Role::Grid) {
+            u.tab();
+        }
+        while u.focused_role() != Some(Role::Grid) {
+            u.tab();
+        }
+        // Seven days in a row: one of them is no weekend.
+        for _ in 0..7 {
+            u.key(Key::Enter);
+            u.key(Key::ArrowRight);
+        }
+        let start = format!("{name}: ");
+        assert!(u.state().log.iter().any(|l| l.starts_with(&start)), "{name}: {:?}", u.state().log);
+    }
+}
+
+#[test]
 fn the_tags_page_removes_chooses_and_acts() {
     let mut u = user();
     go(&mut u, Page::Tags);

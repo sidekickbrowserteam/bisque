@@ -17,6 +17,10 @@ notices apply to the parts ported from them, as listed in PORTED.md.
 cmdk (https://github.com/pacocoursey/cmdk), Copyright (c) 2022 Paco Coursey, is licensed under the MIT
 license.
 
+Unicode CLDR (https://cldr.unicode.org), Copyright (c) 1991-2025 Unicode, Inc., is used under the Unicode
+License v3 (https://www.unicode.org/license.txt) for locale data: writing directions, first days of the week,
+English names of months and weekdays.
+
 WAI-ARIA Authoring Practices Guide (https://www.w3.org/WAI/ARIA/apg/)
 Copyright W3C. Used under the W3C Document License as a behavioral specification.
 

@@ -2035,3 +2035,38 @@ Tests: `tests/combobox_wide.rs`, and WO8 in `tests/placement.rs`. For options of
 | WO10 | Opening 10,000 options costs less than 8 ms more, a frame less than 2 ms more | own | `speed_the_width_of_ten_thousand_options_is_not_felt` |
 
 Planted bugs: group `wide-options` (21).
+
+## Calendar (0101)
+
+Tests: `tests/calendar.rs`, on the bench as "calendar" and "calendar months"; `date/tests.rs`, `calendar/tests.rs` and `locale/tests.rs` in `bisque-core`. Every reference test: `spec/ported/calendar.tsv`.
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| CAL1 | What a screen reader gets: a grid named by its month, full names of weekdays and days, selected, today | APG, React Aria | `apg_the_grid_its_headings_and_days_say_what_they_are` |
+| CAL2 | Each day is read once: not its number again, nor the days of the months around | own | `a_day_is_read_once`, `a_day_shown_twice_has_two_nodes` |
+| CAL3 | Read-only, disabled, minimum and maximum, unavailable days | React Aria | `react_aria_read_only_is_gone_through_and_nothing_is_chosen`, `react_aria_disabled_is_no_tab_stop_and_ignores_everything`, `react_aria_days_outside_the_minimum_and_maximum_are_disabled`, `react_aria_unavailable_days_are_reachable_but_not_chosen` |
+| CAL4 | Words, first day of the week, week numbers | React Aria, CLDR, ISO 8601 | `the_words_come_from_the_locale`, `react_aria_the_first_day_of_the_week`, `week_numbers_are_those_of_iso_8601` |
+| CAL5 | One Tab stop; every key | APG | `apg_the_days_are_one_tab_stop`, `apg_keys_of_the_date_grid` |
+| CAL6 | Enter and Space choose; how is reported | React Aria | `react_aria_enter_and_space_choose`, `how_it_was_chosen_is_reported` |
+| CAL7 | Right-to-left; keys that aren't the calendar's; several keys in one frame; held keys | React Aria, own | `react_aria_right_to_left_mirrors_the_arrows_and_the_columns`, `keys_the_calendar_does_not_use_reach_the_app`, `many_keys_in_one_frame_all_count_in_order`, `held_keys_move_on_but_choose_once` |
+| CAL8 | Mouse and touch; how a day looks | React Aria, own | `react_aria_a_click_chooses_and_focuses_the_days`, `a_press_on_a_day_outside_the_month_goes_there`, `a_finger_that_scrolls_chooses_nothing`, `a_press_let_go_elsewhere_chooses_nothing`, `the_look_of_a_day_follows_its_state` |
+| CAL9 | The buttons turn the page, say the month, keep the focus at the ends | React Aria | `react_aria_the_buttons_turn_the_month_and_say_it`, `two_clicks_on_next_in_one_frame_turn_two_months` |
+| CAL10 | The app goes to a date, or changes the value | React Aria | `an_app_can_go_to_a_date`, `a_value_that_the_app_changes_is_shown` |
+| CAL11 | Several months | React Aria | `react_aria_three_months` |
+| CAL12 | The first and last date there is | own | `the_ends_of_the_calendar` |
+| CAL13 | Nothing moves: months of 4, 5 and 6 weeks; sizes at a scale of 1 and 2 | own | `nothing_moves_when_the_month_changes`, `days_are_as_large_as_the_app_says_and_side_by_side` |
+| CAL14 | The current day is scrolled into view | own | `the_current_day_is_scrolled_into_view` |
+| CAL15 | An assistive technology's actions; what is heard | APG, own | `a_screen_reader_can_focus_choose_and_turn`, `apg_calendar_session` |
+| CAL16 | Two with one name; one in a toolbar | own | `two_calendars_with_one_name_and_one_in_a_toolbar_stay_apart` |
+| CAL17 | In a dialog: starts on the date, closes on a choice | APG | `apg_a_calendar_in_a_dialog` |
+| CAL18 | Random calendars and keys follow a plain model; any input; valid on every frame | own | `keys_on_random_calendars_match_the_model`, `a_storm_of_input_keeps_the_tree_valid_and_the_choice_legal`, `a_calendar_is_valid_on_every_frame` |
+| CAL19 | At rest; twelve months with an arrow held down: below 40 ms a frame in a debug build | own | `it_rests_when_nothing_happens`, `speed_twelve_months_stay_fast` |
+| CAL20 | Date: every day of 9999 years against counting one by one; known days; months and leap years; the ends | React Aria, own | `battle_every_day_of_9999_years_follows_the_one_before`, `known_days`, `only_days_that_exist`, `react_aria_adds_and_subtracts`, `arithmetic_stops_at_the_ends`, `days_add_up`, `months_are_counted_one_by_one`, `numbers_in_and_out`, `iso_text`, `a_date_is_small` |
+| CAL21 | Weeks of a month and of the year | React Aria, Zag | `react_aria_weeks`, `a_week_holds_its_day`, `zag_iso_weeks`, `battle_iso_weeks_count_up_and_start_again`, `rows_of_a_month`, `a_month_is_laid_out_by_weekday` |
+| CAL22 | Machine: keys, the remembered day, limits, unavailable days | APG | `apg_keys`, `arrows_go_across_months`, `the_day_of_the_month_is_remembered`, `nothing_goes_past_the_minimum_and_maximum`, `the_ends_of_the_calendar_are_no_trouble`, `unavailable_days_can_be_gone_to_but_not_chosen`, `a_press_on_a_disabled_day_does_nothing` |
+| CAL23 | Machine: which months are shown, turning pages | React Aria | `react_aria_the_first_months`, `react_aria_the_months_turn_by_as_many_as_are_shown`, `react_aria_turning_pages`, `react_aria_the_buttons_at_the_ends`, `a_page_past_the_maximum_stops_at_it` |
+| CAL24 | Machine: value and limits that change; any input | own | `a_value_from_the_app_is_gone_to_and_the_same_one_is_not`, `what_was_chosen_is_not_gone_back_to`, `limits_that_change_move_the_current_day`, `the_current_day_is_always_allowed_and_shown` |
+| CAL25 | Locale: first day of the week by region, language and `-u-fw-`; words, and those of a translation | CLDR, React Aria | `weeks_start_where_the_locale_says`, `a_tag_can_say_its_first_day_of_the_week`, `react_aria_calendar_words`, `translated_names_are_used_in_dates` |
+| CAL26 | The gallery's page | own | `the_calendar_page_chooses_dates` |
+
+Planted bugs: group `calendar` (45).

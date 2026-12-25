@@ -1,0 +1,410 @@
+library	file	group	test	verdict
+APG	dialog-modal_datepicker.js		"aria-label" attribute on button	n/a the button and the dialog are DatePicker (issue 13, later); a calendar in a dialog: apg_a_calendar_in_a_dialog
+APG	dialog-modal_datepicker.js		role="dialog" attribute on div	n/a the button and the dialog are DatePicker (issue 13, later); a calendar in a dialog: apg_a_calendar_in_a_dialog
+APG	dialog-modal_datepicker.js		aria-modal="true" on modal	n/a the button and the dialog are DatePicker (issue 13, later); a calendar in a dialog: apg_a_calendar_in_a_dialog
+APG	dialog-modal_datepicker.js		aria-label exist on dialog	n/a the button and the dialog are DatePicker (issue 13, later); a calendar in a dialog: apg_a_calendar_in_a_dialog
+APG	dialog-modal_datepicker.js		aria-live="polite" on keyboard support message	differs no message about keys; an app shows its own
+APG	dialog-modal_datepicker.js		"aria-label" exists on control buttons	test react_aria_the_buttons_turn_the_month_and_say_it
+APG	dialog-modal_datepicker.js		aria-live="polite" on dialog header	test react_aria_the_buttons_turn_the_month_and_say_it
+APG	dialog-modal_datepicker.js		grid role on table element	test apg_the_grid_its_headings_and_days_say_what_they_are
+APG	dialog-modal_datepicker.js		aria-labelledby on grid element	test apg_the_grid_its_headings_and_days_say_what_they_are
+APG	dialog-modal_datepicker.js		Roving tab index on dates in gridcell	test apg_the_days_are_one_tab_stop
+APG	dialog-modal_datepicker.js		aria-selected on selected date	test react_aria_enter_and_space_choose
+APG	dialog-modal_datepicker.js		ENTER to open datepicker	n/a the button and the dialog are DatePicker (issue 13, later); a calendar in a dialog: apg_a_calendar_in_a_dialog
+APG	dialog-modal_datepicker.js		SPACE to open datepicker	n/a the button and the dialog are DatePicker (issue 13, later); a calendar in a dialog: apg_a_calendar_in_a_dialog
+APG	dialog-modal_datepicker.js		Sending key ESC when focus is in dialog closes dialog	n/a the button and the dialog are DatePicker (issue 13, later); a calendar in a dialog: apg_a_calendar_in_a_dialog
+APG	dialog-modal_datepicker.js		Tab should go through all tabbable items, then loop	test apg_the_days_are_one_tab_stop
+APG	dialog-modal_datepicker.js		Shift+tab should send focus backwards through dialog, then loop	test apg_the_days_are_one_tab_stop
+APG	dialog-modal_datepicker.js		ENTER to buttons change calendar and date in focus	differs a button goes by the months shown; an app has go_to for years: an_app_can_go_to_a_date
+APG	dialog-modal_datepicker.js		SPACE to buttons change calendar and date in focus	differs a button goes by the months shown; an app has go_to for years: an_app_can_go_to_a_date
+APG	dialog-modal_datepicker.js		SPACE or RETURN selects date in focus	test react_aria_enter_and_space_choose
+APG	dialog-modal_datepicker.js		UP ARROW moves date up by week	test apg_keys_of_the_date_grid
+APG	dialog-modal_datepicker.js		DOWN ARROW moves date down by week	test apg_keys_of_the_date_grid
+APG	dialog-modal_datepicker.js		RIGHT ARROW moves date greater by one	test apg_keys_of_the_date_grid
+APG	dialog-modal_datepicker.js		LEFT ARROW moves date previous one	test apg_keys_of_the_date_grid
+APG	dialog-modal_datepicker.js		Key HOME sends focus to beginning of row	test apg_keys_of_the_date_grid
+APG	dialog-modal_datepicker.js		Key END sends focus to end of row	test apg_keys_of_the_date_grid
+APG	dialog-modal_datepicker.js		Sending PAGE UP moves focus by back month	test apg_keys_of_the_date_grid
+APG	dialog-modal_datepicker.js		Sending SHIFT+PAGE UP moves focus back by year	test apg_keys_of_the_date_grid
+APG	dialog-modal_datepicker.js		Sending PAGE DOWN moves focus back by month	test apg_keys_of_the_date_grid
+APG	dialog-modal_datepicker.js		Sending SHIFT+PAGE DOWN moves focus back by year	test apg_keys_of_the_date_grid
+APG	dialog-modal_datepicker.js		ENTER on cancel button does not select date	n/a buttons of the example
+APG	dialog-modal_datepicker.js		SPACE on cancel button does not select date	n/a buttons of the example
+APG	dialog-modal_datepicker.js		ENTER on ok button does selects date	n/a buttons of the example
+APG	dialog-modal_datepicker.js		SPACE on ok button does selects date	n/a buttons of the example
+APG	combobox_datepicker.js		Combobox: has role	n/a the button and the dialog are DatePicker (issue 13, later); a calendar in a dialog: apg_a_calendar_in_a_dialog
+APG	combobox_datepicker.js		Combobox: has aria-haspopup set to "dialog"	n/a the button and the dialog are DatePicker (issue 13, later); a calendar in a dialog: apg_a_calendar_in_a_dialog
+APG	combobox_datepicker.js		Combobox: has aria-controls set to "id-dialog-1"	n/a the button and the dialog are DatePicker (issue 13, later); a calendar in a dialog: apg_a_calendar_in_a_dialog
+APG	combobox_datepicker.js		Combobox: has aria-controls set to "id-description-1"	n/a the button and the dialog are DatePicker (issue 13, later); a calendar in a dialog: apg_a_calendar_in_a_dialog
+APG	combobox_datepicker.js		Combobox: Initially aria-expanded set to "false"	n/a the button and the dialog are DatePicker (issue 13, later); a calendar in a dialog: apg_a_calendar_in_a_dialog
+APG	combobox_datepicker.js		Combobox: aria-expanded set to "true" when dialog is open	n/a the button and the dialog are DatePicker (issue 13, later); a calendar in a dialog: apg_a_calendar_in_a_dialog
+APG	combobox_datepicker.js		Button: "aria-label" attribute	n/a the button and the dialog are DatePicker (issue 13, later); a calendar in a dialog: apg_a_calendar_in_a_dialog
+APG	combobox_datepicker.js		Button: "tabindex" is set to -1	n/a the button and the dialog are DatePicker (issue 13, later); a calendar in a dialog: apg_a_calendar_in_a_dialog
+APG	combobox_datepicker.js		role="dialog" attribute on div	n/a the button and the dialog are DatePicker (issue 13, later); a calendar in a dialog: apg_a_calendar_in_a_dialog
+APG	combobox_datepicker.js		aria-modal="true" on modal	n/a the button and the dialog are DatePicker (issue 13, later); a calendar in a dialog: apg_a_calendar_in_a_dialog
+APG	combobox_datepicker.js		aria-label exist on dialog	n/a the button and the dialog are DatePicker (issue 13, later); a calendar in a dialog: apg_a_calendar_in_a_dialog
+APG	combobox_datepicker.js		aria-autocomplete="none" on textbox	n/a the button and the dialog are DatePicker (issue 13, later); a calendar in a dialog: apg_a_calendar_in_a_dialog
+APG	combobox_datepicker.js		"aria-label" exists on control buttons	test react_aria_the_buttons_turn_the_month_and_say_it
+APG	combobox_datepicker.js		aria-live="polite" on dialog header	test react_aria_the_buttons_turn_the_month_and_say_it
+APG	combobox_datepicker.js		aria-live="polite" on keyboard support message	differs no message about keys; an app shows its own
+APG	combobox_datepicker.js		grid role on table element	test apg_the_grid_its_headings_and_days_say_what_they_are
+APG	combobox_datepicker.js		aria-labelledby on grid element	test apg_the_grid_its_headings_and_days_say_what_they_are
+APG	combobox_datepicker.js		Roving tab index on dates in gridcell	test apg_the_days_are_one_tab_stop
+APG	combobox_datepicker.js		aria-selected on selected date	test react_aria_enter_and_space_choose
+APG	combobox_datepicker.js		DOWN ARROW, ALT plus DOWN ARROW and ENTER to open datepicker	n/a the button and the dialog are DatePicker (issue 13, later); a calendar in a dialog: apg_a_calendar_in_a_dialog
+APG	combobox_datepicker.js		Sending key ESC when focus is in dialog closes dialog	n/a the button and the dialog are DatePicker (issue 13, later); a calendar in a dialog: apg_a_calendar_in_a_dialog
+APG	combobox_datepicker.js		ENTER on previous year or month and SPACE on next year or month changes the year or month	differs a button goes by the months shown; an app has go_to for years: an_app_can_go_to_a_date
+APG	combobox_datepicker.js		Tab should go through all tabbable items, then repeat	test apg_the_days_are_one_tab_stop
+APG	combobox_datepicker.js		Shift-tab should move focus backwards	test apg_the_days_are_one_tab_stop
+APG	combobox_datepicker.js		ENTER selects date in focus and closes dialog box	test react_aria_enter_and_space_choose
+APG	combobox_datepicker.js		SPACE selects date in focus	test react_aria_enter_and_space_choose
+React Aria	CalendarBase.test.js	basics	shows the current month by default	test apg_the_grid_its_headings_and_days_say_what_they_are
+React Aria	CalendarBase.test.js	basics	should set aria-disabled when isDisabled	test react_aria_disabled_is_no_tab_stop_and_ignores_everything
+React Aria	CalendarBase.test.js	basics	should set aria-readonly when isReadOnly	test react_aria_read_only_is_gone_through_and_nothing_is_chosen
+React Aria	CalendarBase.test.js	basics	should focus today if autoFocus is set and there is no selected value	test apg_the_days_are_one_tab_stop
+React Aria	CalendarBase.test.js	basics	should set aria-disabled on cells outside the valid date range	test react_aria_days_outside_the_minimum_and_maximum_are_disabled
+React Aria	CalendarBase.test.js	basics	should disable the previous button if outside valid date range	test react_aria_the_buttons_at_the_ends
+React Aria	CalendarBase.test.js	basics	should disable the next button if outside valid date range	test react_aria_the_buttons_at_the_ends
+React Aria	CalendarBase.test.js	basics	should disable both the next and previous buttons if outside valid date range	test react_aria_the_buttons_at_the_ends
+React Aria	CalendarBase.test.js	basics	should change the month when previous or next buttons are clicked	test react_aria_the_buttons_turn_the_month_and_say_it
+React Aria	CalendarBase.test.js	basics	should change the month when previous or next buttons are clicked and multiple months are visible	test react_aria_three_months
+React Aria	CalendarBase.test.js	basics	should move focus when the previous or next buttons become disabled	differs the button stays focusable and keeps the focus: react_aria_the_buttons_turn_the_month_and_say_it
+React Aria	CalendarBase.test.js	basics	should handle minimum dates in a calendar system	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	CalendarBase.test.js	basics	should handle maximum dates in a calendar system	test the_ends_of_the_calendar
+React Aria	CalendarBase.test.js	basics	should show era for BC dates	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	CalendarBase.test.js	basics	should change the month when keyboard navigating and multiple months are visible	test react_aria_three_months
+React Aria	CalendarBase.test.js	basics	should set aria-disabled on cells for which isDateUnavailable returns true	test react_aria_unavailable_days_are_reachable_but_not_chosen
+React Aria	CalendarBase.test.js	basics	should support defaultFocusedValue	test apg_the_days_are_one_tab_stop
+React Aria	CalendarBase.test.js	basics	should support controlled focusedValue	differs the current day is the calendar's; an app has go_to: an_app_can_go_to_a_date
+React Aria	CalendarBase.test.js	basics	should constrain defaultFocusedValue	test apg_the_days_are_one_tab_stop
+React Aria	CalendarBase.test.js	basics	should constrain focusedValue	differs the current day is the calendar's; an app has go_to: an_app_can_go_to_a_date
+React Aria	CalendarBase.test.js	basics	should support focusing via a ref	n/a React
+React Aria	CalendarBase.test.js	basics	should pass through data attributes	n/a React
+React Aria	CalendarBase.test.js	basics	should return the outer most DOM element from the ref	n/a React
+React Aria	CalendarBase.test.js	basics	should respond to provider props	test react_aria_disabled_is_no_tab_stop_and_ignores_everything
+React Aria	CalendarBase.test.js	labeling	should be labeled by month heading by default	test apg_the_grid_its_headings_and_days_say_what_they_are
+React Aria	CalendarBase.test.js	labeling	should support labeling with aria-label	differs always named by the label of new
+React Aria	CalendarBase.test.js	labeling	should support labeling with aria-labelledby	differs always named by the label of new
+React Aria	CalendarBase.test.js	labeling	should support labeling with aria-labelledby and aria-label	differs always named by the label of new
+React Aria	CalendarBase.test.js	labeling	should support labeling with a custom id	differs always named by the label of new
+React Aria	CalendarBase.test.js	labeling	should support labeling with multiple visible months	test react_aria_three_months
+React Aria	CalendarBase.test.js	keyboard navigation	should move the focused date by one day with the left/right arrows	test apg_keys_of_the_date_grid
+React Aria	CalendarBase.test.js	keyboard navigation	should move the focused date by one week with the up/down arrows	test apg_keys_of_the_date_grid
+React Aria	CalendarBase.test.js	keyboard navigation	should move the focused date to the start or end of the month with the home/end keys	test apg_keys_of_the_date_grid
+React Aria	CalendarBase.test.js	keyboard navigation	should move the focused date to the start or end of the month with the home/end keys when multiple months are visible	test apg_keys_of_the_date_grid
+React Aria	CalendarBase.test.js	keyboard navigation	should move the focused date by one month with the page up/page down keys	test apg_keys_of_the_date_grid
+React Aria	CalendarBase.test.js	keyboard navigation	should move the focused date by one month with the page up/page down keys when multiple months are visible	test apg_keys_of_the_date_grid
+React Aria	CalendarBase.test.js	keyboard navigation	should move the focused date by one year with the shift + page up/shift + page down keys	test apg_keys_of_the_date_grid
+React Aria	CalendarBase.test.js	keyboard navigation	should not move the focused date outside the valid range	test apg_keys_of_the_date_grid
+React Aria	CalendarBase.test.js	internationalization	should change the week start day based on the locale	test react_aria_the_first_day_of_the_week
+React Aria	CalendarBase.test.js	internationalization	should mirror arrow key movement in an RTL locale	test react_aria_right_to_left_mirrors_the_arrows_and_the_columns
+React Aria	CalendarBase.test.js	internationalization	should override start of week with firstDayOfWeek="mon" (en-US)	test react_aria_the_first_day_of_the_week
+React Aria	CalendarBase.test.js	internationalization	should override start of week with firstDayOfWeek="sat" (en-US)	test react_aria_the_first_day_of_the_week
+React Aria	CalendarBase.test.js	internationalization	should override start of week with firstDayOfWeek="mon" (fr-FR)	test react_aria_the_first_day_of_the_week
+React Aria	CalendarBase.test.js	internationalization	should override start of week with firstDayOfWeek="sat" (fr-FR)	test react_aria_the_first_day_of_the_week
+React Aria	CalendarBase.test.js	internationalization	should render enough weeks to display all days in month for firstDayOfWeek	test rows_of_a_month
+React Aria	Calendar.test.js	basics	should render a calendar with a defaultValue	test apg_the_grid_its_headings_and_days_say_what_they_are
+React Aria	Calendar.test.js	basics	should render a calendar with a value	test apg_the_grid_its_headings_and_days_say_what_they_are
+React Aria	Calendar.test.js	basics	should focus the selected date if autoFocus is set	test apg_the_days_are_one_tab_stop
+React Aria	Calendar.test.js	basics	should center the selected date if multiple months are visible	test react_aria_the_first_months
+React Aria	Calendar.test.js	basics	should align the initial value $name	differs always in the middle: react_aria_the_first_months
+React Aria	Calendar.test.js	basics	should constrain the visible region depending on the minValue	test react_aria_the_first_months
+React Aria	Calendar.test.js	basics	should show era for BC dates	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	Calendar.test.js	selection	selects a date on keyDown Enter/Space (uncontrolled)	test react_aria_enter_and_space_choose
+React Aria	Calendar.test.js	selection	selects a date on keyDown Enter/Space (controlled)	test react_aria_enter_and_space_choose
+React Aria	Calendar.test.js	selection	does not select a date on keyDown Enter/Space if isReadOnly	test react_aria_read_only_is_gone_through_and_nothing_is_chosen
+React Aria	Calendar.test.js	selection	selects a date on click (uncontrolled)	test react_aria_a_click_chooses_and_focuses_the_days
+React Aria	Calendar.test.js	selection	selects a date on click (controlled)	test react_aria_a_click_chooses_and_focuses_the_days
+React Aria	Calendar.test.js	selection	does not select a date on click if isDisabled	test react_aria_disabled_is_no_tab_stop_and_ignores_everything
+React Aria	Calendar.test.js	selection	does not select a date on click if isReadOnly	test react_aria_read_only_is_gone_through_and_nothing_is_chosen
+React Aria	Calendar.test.js	selection	does not select a date on click if outside the valid date range	test react_aria_days_outside_the_minimum_and_maximum_are_disabled
+React Aria	Calendar.test.js	selection	should support invalid state	open no invalid state: say it beside the calendar
+React Aria	Calendar.test.js	selection	should support a custom errorMessage	open no invalid state: say it beside the calendar
+React Aria	Calendar.test.js	selection	does not show error message without isInvalid	open no invalid state: say it beside the calendar
+React Aria	Calendar.test.js	selection	automatically marks selection as invalid using isDateUnavailable	open no invalid state: say it beside the calendar
+React Aria	Calendar.test.js	announcing	announces when the current month changes	test react_aria_the_buttons_turn_the_month_and_say_it
+React Aria	Calendar.test.js	announcing	announces when the selected date changes	differs the selected state of the current day is said, no message besides: apg_calendar_session
+React Aria	Calendar.test.js	announcing	ensures that the active descendant is announced when the focused date changes	test apg_calendar_session
+React Aria	Calendar.test.js	announcing	includes era in BC dates	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	useCalendar.test.js	visibleDuration: 3 days	should move the focused date by one day with the left/right arrows	n/a shows whole months only, no days or weeks
+React Aria	useCalendar.test.js	visibleDuration: 3 days	should move the focused date by one row with the up/down arrows	n/a shows whole months only, no days or weeks
+React Aria	useCalendar.test.js	visibleDuration: 3 days	should move the focused date by one row with the page up/page down arrows	n/a shows whole months only, no days or weeks
+React Aria	useCalendar.test.js	visibleDuration: 3 days	should move the focused date by one row with the shift + page up/page down arrows	n/a shows whole months only, no days or weeks
+React Aria	useCalendar.test.js	visibleDuration: 3 days	should move the focused date to the start/end of the visible range with the home/end keys	n/a shows whole months only, no days or weeks
+React Aria	useCalendar.test.js	visibleDuration: 1 week	should move the focused date by one day with the left/right arrows	n/a shows whole months only, no days or weeks
+React Aria	useCalendar.test.js	visibleDuration: 1 week	should move the focused date by one week with the up/down arrows	n/a shows whole months only, no days or weeks
+React Aria	useCalendar.test.js	visibleDuration: 1 week	should move the focused date by one week with the page up/page down arrows	n/a shows whole months only, no days or weeks
+React Aria	useCalendar.test.js	visibleDuration: 1 week	should move the focused date by one month with the shift + page up/page down arrows	n/a shows whole months only, no days or weeks
+React Aria	useCalendar.test.js	visibleDuration: 1 week	should move the focused date to the start/end of the week with the home/end keys	n/a shows whole months only, no days or weeks
+React Aria	useCalendar.test.js	visibleDuration: 2 weeks	should move the focused date by one day with the left/right arrows	n/a shows whole months only, no days or weeks
+React Aria	useCalendar.test.js	visibleDuration: 2 weeks	should move the focused date by one week with the up/down arrows	n/a shows whole months only, no days or weeks
+React Aria	useCalendar.test.js	visibleDuration: 2 weeks	should move the focused date by one week with the page up/page down arrows	n/a shows whole months only, no days or weeks
+React Aria	useCalendar.test.js	visibleDuration: 2 weeks	should move the focused date by one month with the shift + page up/page down arrows	n/a shows whole months only, no days or weeks
+React Aria	useCalendar.test.js	visibleDuration: 2 weeks	should move the focused date to the start/end of the visible range with the home/end keys	n/a shows whole months only, no days or weeks
+React Aria	useCalendar.test.js	pagination	should use visible as default value $Name	test react_aria_turning_pages
+React Aria	useCalendar.test.js	pagination	should use pageBehavior single $Name	test react_aria_turning_pages
+React Aria	useCalendar.test.js	pagination	should use visible as default $Name	n/a shows whole months only, no days or weeks
+React Aria	useCalendar.test.js	firstDayOfWeek	should use firstDayOfWeek $Name	test react_aria_the_first_day_of_the_week
+React Aria	useCalendar.test.js	custom calendar visible range description	the $name should be formatted as $expected when there is only one month visible	n/a no other calendar systems, days or weeks
+React Aria	useCalendar.test.js	custom calendar visible range description	should format the visible range for $name	n/a no other calendar systems, days or weeks
+React Aria	react-aria-components Calendar.test.js		should render with default classes	n/a React
+React Aria	react-aria-components Calendar.test.js		should render with custom classes	n/a React
+React Aria	react-aria-components Calendar.test.js		should support DOM props	n/a React
+React Aria	react-aria-components Calendar.test.js		should support custom render function	n/a React
+React Aria	react-aria-components Calendar.test.js		should support aria props on the Calendar	n/a React
+React Aria	react-aria-components Calendar.test.js		should support custom CalendarGridHeader	n/a React
+React Aria	react-aria-components Calendar.test.js		should support slot	n/a React
+React Aria	react-aria-components Calendar.test.js		should support multi-month calendars	test react_aria_three_months
+React Aria	react-aria-components Calendar.test.js		should align the initial value $name	differs always in the middle: react_aria_the_first_months
+React Aria	react-aria-components Calendar.test.js		should support hover	test the_look_of_a_day_follows_its_state
+React Aria	react-aria-components Calendar.test.js		should support focus ring	test react_aria_a_click_chooses_and_focuses_the_days
+React Aria	react-aria-components Calendar.test.js		should support press state	test the_look_of_a_day_follows_its_state
+React Aria	react-aria-components Calendar.test.js		should support selected state	test the_look_of_a_day_follows_its_state
+React Aria	react-aria-components Calendar.test.js		should support unavailable state	test the_look_of_a_day_follows_its_state
+React Aria	react-aria-components Calendar.test.js		should support disabled state	test the_look_of_a_day_follows_its_state
+React Aria	react-aria-components Calendar.test.js		should support invalid state	open no invalid state: say it beside the calendar
+React Aria	react-aria-components Calendar.test.js		should support render props	n/a React
+React Aria	react-aria-components Calendar.test.js		should support weekdayStyle	n/a React
+React Aria	react-aria-components Calendar.test.js		should support setting "null" for method setValue	test a_value_that_the_app_changes_is_shown
+React Aria	react-aria-components Calendar.test.js	selectDate	selects a date before the visible range when isDateUnavailable is provided	n/a a method of React Aria's state for its DateField; to be looked at with that
+React Aria	react-aria-components Calendar.test.js	selectDate	selects a date after the visible range when isDateUnavailable is provided	n/a a method of React Aria's state for its DateField; to be looked at with that
+React Aria	react-aria-components Calendar.test.js	selectDate	selects the nearest earlier available date when the focused date is unavailable	n/a a method of React Aria's state for its DateField; to be looked at with that
+React Aria	react-aria-components Calendar.test.js	selectDate	does not select anything when the focused date is unavailable and no earlier date in the visible range is available	n/a a method of React Aria's state for its DateField; to be looked at with that
+React Aria	react-aria-components Calendar.test.js		should not modify selection when trying to select an unavailable date by keyboard	test react_aria_unavailable_days_are_reachable_but_not_chosen
+React Aria	react-aria-components Calendar.test.js	selectDate	should support repeat keydown events when holding an arrow key	test held_keys_move_on_but_choose_once
+React Aria	react-aria-components Calendar.test.js		should not become focused just by setting the focused date	test an_app_can_go_to_a_date
+React Aria	react-aria-components Calendar.test.js		should support multiple selection	n/a one date; several are not planned
+React Aria	react-aria-components Calendar.test.js		should support month and year dropdowns	differs an app builds them with go_to: an_app_can_go_to_a_date
+React Aria	react-aria-components Calendar.test.js		should support weeksInMonth prop	differs always as high as six weeks: nothing_moves_when_the_month_changes
+React Aria	react-aria-components Calendar.test.js		should support week view	n/a shows whole months only, no days or weeks
+React Aria	react-aria-components Calendar.test.js		should support day view	n/a shows whole months only, no days or weeks
+React Aria	react-aria-components Calendar.test.js		should handle changing the visible duration	n/a shows whole months only, no days or weeks
+React Aria	react-aria-components Calendar.test.js		should use getFormattableMonth for CalendarHeading with a custom calendar	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	react-aria-components Calendar.test.js		should use getFormattableMonth for CalendarMonthPicker with a custom calendar	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	react-aria-components Calendar.test.js		supports minValue and maxValue	test react_aria_days_outside_the_minimum_and_maximum_are_disabled
+React Aria	react-aria-components Calendar.test.js		should render the final supported year once	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	react-aria-components Calendar.test.js	timeZone	should mark the current date in %s as today	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / add	should add years	test react_aria_adds_and_subtracts
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / add	should add months	test react_aria_adds_and_subtracts
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / add	should add months across years	test react_aria_adds_and_subtracts
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / add	should add months across multiple years	test react_aria_adds_and_subtracts
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / add	should add months and constrain days	test react_aria_adds_and_subtracts
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / add	should add days	test react_aria_adds_and_subtracts
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / add	should add days across months	test react_aria_adds_and_subtracts
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / add	should add days across multiple months	test react_aria_adds_and_subtracts
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / add	should add days across years	test react_aria_adds_and_subtracts
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / add	should add days across multiple years	test react_aria_adds_and_subtracts
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / add	should handle leap years	test react_aria_adds_and_subtracts
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / add	should handle non-leap years	test react_aria_adds_and_subtracts
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / add	should add weeks	test react_aria_adds_and_subtracts
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / add	should add years, months, and days together	n/a one unit at a time
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / add	should ignore time when adding to a date	n/a no times and no time zones
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / add	should add in BC	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / add	should use proleptic leap years in BC	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / add	should add between BC and AD	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / add	should constrain when hitting the maximum year	test arithmetic_stops_at_the_ends
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / add	should constrain when hitting the minimum year	test arithmetic_stops_at_the_ends
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / add / Japanese calendar	should add years and rebalance era	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / add / Japanese calendar	should add months and rebalance era	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / add / Japanese calendar	should add days and rebalance era	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / add / Japanese calendar	should contstrain when reaching begining of meiji era	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / add / Japanese calendar	should constrain when reaching 7981 reiwa	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / add / Taiwan calendar	should add years and rebalance era	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / add / Taiwan calendar	should add years in before_minguo era	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / add / Taiwan calendar	should add months and rebalance era	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / add / Taiwan calendar	should add days and rebalance era	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / add / Taiwan calendar	should constrain when reaching year 8088	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / add / Taiwan calendar	should constrain when reaching year 8088 before minguo	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / add / Hebrew calendar	should add months in a non-leap year	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / add / Hebrew calendar	should add months in a leap year	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / add / Hebrew calendar	should add years in a leap year	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / add / Hebrew calendar	should constrain when reaching year 1	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / add / Hebrew calendar	should constrain when reaching year 9999	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / add / IndianCalendar	should constrain when reaching year 1	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / add / IndianCalendar	should constrain when reaching year 9919	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / add / PersianCalendar	should constrain when reaching year 1	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / add / PersianCalendar	should constrain when reaching year 9377	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / add / BuddhistCalendar	should constrain when reaching year 1	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / add / BuddhistCalendar	should constrain when reaching year 9999	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / add / CopticCalendar	should rebalance era when subtracting	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / add / CopticCalendar	should rebalance era when adding	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / add / CopticCalendar	should constrain when reaching year 9715 CE	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / add / CopticCalendar	should constrain when reaching year 9999 BCE	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / add / EthiopicCalendar	should constrain when reaching year 9991 AM	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / add / EthiopicCalendar	should constrain when reaching year 9999 AA	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / add / EthiopicAmeteAlemCalendar	should constrain when reaching year 9999 AA	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / add / IslamicCivilCalendar	should constrain when reaching year 9995	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / add / IslamicTabularCalendar	should constrain when reaching year 9995	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / add / IslamicUmalquraCalendar	should constrain when reaching year 9995	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / add / Custom calendar	should add months	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / add / Custom calendar	should add multiple months correctly	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / subtract	should subtract years	test react_aria_adds_and_subtracts
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / subtract	should subtract months	test react_aria_adds_and_subtracts
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / subtract	should subtract months across years	test react_aria_adds_and_subtracts
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / subtract	should subtract months across multiple years	test react_aria_adds_and_subtracts
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / subtract	should subtract months and constrain days	test react_aria_adds_and_subtracts
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / subtract	should subtract days	test react_aria_adds_and_subtracts
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / subtract	should subtract days across months	test react_aria_adds_and_subtracts
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / subtract	should subtract days across multiple months	test react_aria_adds_and_subtracts
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / subtract	should subtract days across years	test react_aria_adds_and_subtracts
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / subtract	should subtract days across multiple years	test react_aria_adds_and_subtracts
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / subtract	should handle leap years	test react_aria_adds_and_subtracts
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / subtract	should handle non-leap years	test react_aria_adds_and_subtracts
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / subtract	should subtract weeks	test react_aria_adds_and_subtracts
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / subtract	should ignore time when subtracting from a date	n/a no times and no time zones
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / subtract	should subtract in BC	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / subtract	should subtract between AD and BC	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / subtract / Japanese calendar	should subtract years and rebalance era	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / subtract / Japanese calendar	should subtract months and rebalance era	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / subtract / Japanese calendar	should subtract days and rebalance era	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / subtract / Japanese calendar	should constrain when reaching the minimum supported era	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / subtract / Taiwan calendar	should subtract years and rebalance era	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / subtract / Taiwan calendar	should subtract years in before_minguo era	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / subtract / Taiwan calendar	should subtract months and rebalance era	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / subtract / Taiwan calendar	should subtract days and rebalance era	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / subtract / Hebrew calendar	should subtract months in a non-leap year	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / subtract / Hebrew calendar	should subtract months in a leap year	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / subtract / Hebrew calendar	should subtract years in a leap year	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / subtract / Custom calendar	should subtract the number of days from the previous month from the provided day	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / subtract / Custom calendar	should subtract multiple months correctly	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / set	should set year	n/a for DateField (issue 13, later)
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / set	should set month	n/a for DateField (issue 13, later)
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / set	should constrain month	n/a for DateField (issue 13, later)
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / set	should set month and constrain day	n/a for DateField (issue 13, later)
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / set	should set day	n/a for DateField (issue 13, later)
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / set	should constrain day	n/a for DateField (issue 13, later)
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / set	should constrain day on leap years	test react_aria_adds_and_subtracts
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / set / Japanese calendar	should constrain date in era	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / set / Taiwan calendar	should constrain year in era	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / cycle / era	should cycle the era	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / cycle / era	should constrain the date within the era	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / cycle / year	should cycle the year	n/a for DateField (issue 13, later)
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / cycle / year	should cycle the year with rounding	n/a for DateField (issue 13, later)
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / cycle / year	should constrain the day on leap years	test react_aria_adds_and_subtracts
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / cycle / year	should adjust the era	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / cycle / month	should cycle the month	n/a for DateField (issue 13, later)
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / cycle / month	should cycle the month with rounding	n/a for DateField (issue 13, later)
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / cycle / month	should constrain the day	n/a for DateField (issue 13, later)
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / cycle / month	should adjust the era	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / cycle / day	should cycle the day	n/a for DateField (issue 13, later)
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / cycle / day	should cycle the day with rounding	n/a for DateField (issue 13, later)
+React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / cycle / day	should adjust the era	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date manipulation.test.js	CalendarDateTime manipulation / add	should add $Unit	n/a no times and no time zones
+React Aria	@internationalized/date manipulation.test.js	CalendarDateTime manipulation / subtract	should subtract $Unit	n/a no times and no time zones
+React Aria	@internationalized/date manipulation.test.js	ZonedDateTime manipulation / add	should add $Unit	n/a no times and no time zones
+React Aria	@internationalized/date manipulation.test.js	ZonedDateTime manipulation / subtract	should subtract $Unit	n/a no times and no time zones
+React Aria	@internationalized/date manipulation.test.js	Time manipulation	should clamp an out of range millisecond to 999	n/a no times and no time zones
+React Aria	@internationalized/date manipulation.test.js	Time manipulation	should leave a valid millisecond unchanged	n/a no times and no time zones
+React Aria	@internationalized/date manipulation.test.js	Time manipulation	should clamp an out of range second to 59	n/a no times and no time zones
+React Aria	@internationalized/date manipulation.test.js	Time manipulation	should clamp an out of range minute to 59	n/a no times and no time zones
+React Aria	@internationalized/date manipulation.test.js	Time manipulation	should clamp an out of range hour to 23	n/a no times and no time zones
+React Aria	@internationalized/date manipulation.test.js	Time manipulation	should clamp negative fields to 0	n/a no times and no time zones
+React Aria	@internationalized/date queries.test.js	isSameDay	works with two dates in the same calendar	n/a dates are compared with ==
+React Aria	@internationalized/date queries.test.js	isSameDay	works with two dates in different calendars	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date queries.test.js	isSameDay	works in Persian calendar	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date queries.test.js	isSameMonth	works with two dates in the same calendar	n/a dates are compared with ==
+React Aria	@internationalized/date queries.test.js	isSameMonth	works with two dates in different calendars	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date queries.test.js	isSameMonth	works with months that span different eras	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date queries.test.js	isSameYear	works with two dates in the same calendar	n/a dates are compared with ==
+React Aria	@internationalized/date queries.test.js	isSameYear	works with two dates in different calendars	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date queries.test.js	isSameYear	works with months that span different eras	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date queries.test.js	isEqualDay	works with two dates in the same calendar	n/a dates are compared with ==
+React Aria	@internationalized/date queries.test.js	isEqualDay	does not work with two dates in different calendars	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date queries.test.js	isEqualMonth	works with two dates in the same calendar	n/a dates are compared with ==
+React Aria	@internationalized/date queries.test.js	isEqualMonth	does not work with two dates in different calendars	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date queries.test.js	isEqualMonth	works with months that span different eras	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date queries.test.js	isEqualYear	works with two dates in the same calendar	n/a dates are compared with ==
+React Aria	@internationalized/date queries.test.js	isEqualYear	does not work with two dates in different calendars	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date queries.test.js	isEqualYear	works with months that span different eras	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date queries.test.js	startOfMonth	moves the day to the first of the month	test react_aria_weeks
+React Aria	@internationalized/date queries.test.js	startOfMonth	works in months that span eras	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date queries.test.js	startOfMonth	works with zoned date times	n/a no times and no time zones
+React Aria	@internationalized/date queries.test.js	endOfMonth	moves the day to the last day of the month	test react_aria_weeks
+React Aria	@internationalized/date queries.test.js	endOfMonth	works in years that span eras	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date queries.test.js	endOfMonth	works with zoned date times	n/a no times and no time zones
+React Aria	@internationalized/date queries.test.js	startOfYear	moves the day to the first of the year	n/a not offered: the calendar has no use for it
+React Aria	@internationalized/date queries.test.js	startOfYear	works in years that span eras	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date queries.test.js	startOfYear	works with zoned date times	n/a no times and no time zones
+React Aria	@internationalized/date queries.test.js	endOfYear	moves the day to the last day of the year	n/a not offered: the calendar has no use for it
+React Aria	@internationalized/date queries.test.js	endOfYear	works in years that span eras	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date queries.test.js	endOfYear	works with zoned date times	n/a no times and no time zones
+React Aria	@internationalized/date queries.test.js	getDayOfWeek	should return the day of week in en-US	test react_aria_weeks
+React Aria	@internationalized/date queries.test.js	getDayOfWeek	should return the day of week in fr-CA	test react_aria_weeks
+React Aria	@internationalized/date queries.test.js	getDayOfWeek	should return the day of week in fr-FR	test react_aria_weeks
+React Aria	@internationalized/date queries.test.js	getDayOfWeek	should return the day of week in fr	test react_aria_weeks
+React Aria	@internationalized/date queries.test.js	getDayOfWeek	should return the day of the week with a custom firstDayOfWeek	test react_aria_weeks
+React Aria	@internationalized/date queries.test.js	isWeekend	should treat Saturday and Sunday as the weekend in the US	n/a not offered: the calendar has no use for it
+React Aria	@internationalized/date queries.test.js	isWeekend	should treat Saturday and Sunday as the weekend in the UAE	n/a not offered: the calendar has no use for it
+React Aria	@internationalized/date queries.test.js	isWeekend	should treat Friday and Saturday as the weekend in Saudi Arabia	n/a not offered: the calendar has no use for it
+React Aria	@internationalized/date queries.test.js	startOfWeek	should return the start of week in en-US	test react_aria_weeks
+React Aria	@internationalized/date queries.test.js	startOfWeek	should return the start of week in fr-FR	test react_aria_weeks
+React Aria	@internationalized/date queries.test.js	startOfWeek	should return the start of the week with a custom firstDayOfWeek	test react_aria_weeks
+React Aria	@internationalized/date queries.test.js	startOfWeek	should return the start of the week in en-US-u-ca-iso8601	differs only -u-fw- in the tag: a_tag_can_say_its_first_day_of_the_week
+React Aria	@internationalized/date queries.test.js	endOfWeek	should return the end of week in en-US	test react_aria_weeks
+React Aria	@internationalized/date queries.test.js	endOfWeek	should return the end of week in fr-FR	test react_aria_weeks
+React Aria	@internationalized/date queries.test.js	endOfWeek	should return the end of the week with a custom firstDayOfWeek	test react_aria_weeks
+React Aria	@internationalized/date queries.test.js	getWeeksInMonth	should work for months starting at the beginning of the week	test rows_of_a_month
+React Aria	@internationalized/date queries.test.js	getWeeksInMonth	should work for months starting at the end of the week	test rows_of_a_month
+React Aria	@internationalized/date queries.test.js	getWeeksInMonth	should work for other calendars	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date queries.test.js	getWeeksInMonth	should support custom firstDayOfWeek	test react_aria_weeks
+React Aria	@internationalized/date queries.test.js	getMinimumMonthInYear	returns the minimum month of the year	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date queries.test.js	getMinimumDayInMonth	returns the minimum day in a month	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date queries.test.js	minDate	should return the minimum date	n/a clamp of the standard library
+React Aria	@internationalized/date queries.test.js	maxDate	should return the maximum date	n/a clamp of the standard library
+React Aria	@internationalized/date queries.test.js	compare	works with dates in different eras	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	@internationalized/date queries.test.js	getLocalTimeZone	gets local time zone	n/a no times and no time zones
+React Aria	@internationalized/date queries.test.js	isLocalTimeZoneOverridden	returns false by default	n/a no times and no time zones
+React Aria	@internationalized/date queries.test.js	isLocalTimeZoneOverridden	returns true after setLocalTimeZone	n/a no times and no time zones
+React Aria	@internationalized/date queries.test.js	isLocalTimeZoneOverridden	returns false after resetLocalTimeZone	n/a no times and no time zones
+Zag	get-month-days.test.ts		en / returns the list of month dates	test rows_of_a_month
+Zag	get-month-days.test.ts		en / returns correct month dates for custom firstDayOfWeek	test rows_of_a_month
+Zag	get-start-of-week.test.ts		en locale	test react_aria_weeks
+Zag	get-start-of-week.test.ts		fr locale	test react_aria_weeks
+Zag	get-week-days.test.ts		should get week dates	test apg_the_grid_its_headings_and_days_say_what_they_are
+Zag	get-week-of-year.test.ts		returns 1 for Jan 4 (always in week 1 per ISO 8601)	test zag_iso_weeks
+Zag	get-week-of-year.test.ts		returns week 1 for a date in the first week of the year	test zag_iso_weeks
+Zag	get-week-of-year.test.ts		returns 52 or 53 for last days of December	test zag_iso_weeks
+Zag	get-week-of-year.test.ts		returns 1 for a week that starts in December but has its Thursday in January	test zag_iso_weeks
+Zag	date-picker.e2e.ts		should have no accessibility violation	test a_storm_of_input_keeps_the_tree_valid_and_the_choice_legal
+Zag	date-picker.e2e.ts		opens the calendar on click trigger and focus on current date	test apg_a_calendar_in_a_dialog
+Zag	date-picker.e2e.ts		closes the calendar on esc	test apg_a_calendar_in_a_dialog
+Zag	date-picker.e2e.ts		selecting a date with pointer	test react_aria_a_click_chooses_and_focuses_the_days
+Zag	date-picker.e2e.ts		selecting a date with Space key	test react_aria_enter_and_space_choose
+Zag	date-picker.e2e.ts		navigates to next day on ArrowRight key press	test apg_keys_of_the_date_grid
+Zag	date-picker.e2e.ts		navigates to previous day on ArrowLeft key press	test apg_keys_of_the_date_grid
+Zag	date-picker.e2e.ts		navigates to previous week on ArrowUp key press	test apg_keys_of_the_date_grid
+Zag	date-picker.e2e.ts		navigates to next week on ArrowDown key press	test apg_keys_of_the_date_grid
+Zag	date-picker.e2e.ts		navigates to first day of the month on Home key press	differs Ctrl+Home and Ctrl+End, as Home and End go along the week (APG): apg_keys_of_the_date_grid
+Zag	date-picker.e2e.ts		navigates to last day of the month on End key press	differs Ctrl+Home and Ctrl+End, as Home and End go along the week (APG): apg_keys_of_the_date_grid
+Zag	date-picker.e2e.ts		should close datepicker popup upon click on a date	test apg_a_calendar_in_a_dialog
+Zag	date-picker.e2e.ts		keyboard selection	test react_aria_enter_and_space_choose
+Zag	date-picker.e2e.ts		cs-CZ locale: typing date with dot separators commits correctly	n/a the field (issue 13, later)
+Zag	date-picker.e2e.ts		names the grid with the visible month	test apg_the_grid_its_headings_and_days_say_what_they_are
+Zag	date-picker.e2e.ts		localizes the grid name	test the_words_come_from_the_locale
+Zag	date-picker.e2e.ts		keyboard selection + re-selection	test react_aria_enter_and_space_choose
+Zag	date-picker.e2e.ts		clearing input field should clear the date picker value	n/a the field (issue 13, later)
+Zag	date-picker.e2e.ts		entering invalid date should not crash the datepicker	n/a the field (issue 13, later)
+Zag	date-picker.e2e.ts		constrains date to max value on blur when out-of-range date entered	n/a the field (issue 13, later)
+Zag	date-picker.e2e.ts		constrains date to min value on blur when out-of-range date entered	n/a the field (issue 13, later)
+Zag	date-picker.e2e.ts		constrains date to max value on Enter when out-of-range date entered	n/a the field (issue 13, later)
+Zag	date-picker.e2e.ts		constrains date to min value on Enter when out-of-range date entered	n/a the field (issue 13, later)
+Zag	date-picker.e2e.ts		allows valid dates within range	n/a range selection comes later (issue 13)
+Zag	date-picker.e2e.ts		should not crash when typing end date first	n/a range selection comes later (issue 13)
+Zag	date-picker.e2e.ts		should allow selecting dates after typing end date first	n/a range selection comes later (issue 13)
+Zag	date-picker.e2e.ts		should not crash when blurring end date input twice after typing end date first	n/a range selection comes later (issue 13)
+Zag	date-picker.e2e.ts		should not crash when changing end date after typing end date first	n/a range selection comes later (issue 13)
+Zag	date-picker.e2e.ts		normalizes reversed range dates entered via input on blur	n/a range selection comes later (issue 13)
+Zag	date-picker.e2e.ts		Enter on a completed range starts a new range instead of keeping the old end	n/a range selection comes later (issue 13)
+Zag	date-picker.e2e.ts		selecting a range start with Enter previews the range band	n/a range selection comes later (issue 13)
+Zag	date-picker.e2e.ts		reopening with only a start date resumes range selection	n/a range selection comes later (issue 13)
+Zag	date-picker.e2e.ts		re-committing the start date formats it in place when focus moves to the end input right away	n/a range selection comes later (issue 13)
+Zag	date-picker.e2e.ts		accepts the locale's native numerals typed into the input	n/a the field (issue 13, later)
+Zag	date-picker.e2e.ts		calendar cells are removed from the tab order	test react_aria_disabled_is_no_tab_stop_and_ignores_everything
+Zag	date-picker.e2e.ts		clicking a day does not change the value	test react_aria_read_only_is_gone_through_and_nothing_is_chosen
+Zag	date-picker.e2e.ts		arrow keys still move focus (calendar stays navigable)	test react_aria_read_only_is_gone_through_and_nothing_is_chosen
+Zag	date-picker.e2e.ts		Enter does not select the focused date	test react_aria_read_only_is_gone_through_and_nothing_is_chosen
+Zag	date-picker.e2e.ts		clear trigger does not clear the value when readOnly	n/a the field (issue 13, later)
+Zag	date-picker.e2e.ts		controlled open={false} wins over defaultOpen	n/a the field (issue 13, later)
+Zag	date-picker.e2e.ts		defaults to the month view when minView is month	n/a no months or years to choose from: an app has go_to
+Zag	date-picker.e2e.ts		selecting beyond the max does not crash	n/a clamping of typed dates
+Zag	date-picker.e2e.ts		should keep focus where onValueChange moved it	test apg_a_calendar_in_a_dialog
