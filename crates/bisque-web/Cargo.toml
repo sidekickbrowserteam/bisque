@@ -1,0 +1,38 @@
+[package]
+name = "bisque-web"
+description = "Bisque for screen readers in a browser: the AccessKit tree of an egui app as hidden ARIA elements"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+# egui-web-accesskit's, which only a build for WebAssembly needs. The rest of Bisque keeps its own.
+rust-version = "1.95"
+
+[dependencies]
+egui.workspace = true
+
+# On other systems the crate is empty, and its tests are of the half that needs no browser.
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+# Exactly this one: `dom.rs` finds its elements by their attributes. `crates/bisque-web-lab` tells whether a newer one fits.
+egui-web-accesskit = "=0.38.1"
+wasm-bindgen = "0.2"
+web-sys = { version = "0.3", features = [
+    "Document",
+    "DocumentFragment",
+    "Element",
+    "Event",
+    "EventTarget",
+    "FocusEvent",
+    "FocusOptions",
+    "HtmlCanvasElement",
+    "HtmlElement",
+    "HtmlInputElement",
+    "KeyboardEvent",
+    "Node",
+    "ShadowRoot",
+    "Window",
+    "console",
+] }
+
+[dev-dependencies]
+bisque-ui.workspace = true

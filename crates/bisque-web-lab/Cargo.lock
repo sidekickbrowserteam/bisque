@@ -100,10 +100,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "bisque-web"
+version = "0.0.1"
+dependencies = [
+ "egui",
+ "egui-web-accesskit",
+ "wasm-bindgen",
+ "web-sys",
+]
+
+[[package]]
 name = "bisque-web-lab"
 version = "0.0.0"
 dependencies = [
  "bisque-ui",
+ "bisque-web",
  "eframe",
  "egui",
  "egui-web-accesskit",

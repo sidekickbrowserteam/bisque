@@ -411,6 +411,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "bisque-web"
+version = "0.0.1"
+dependencies = [
+ "bisque-ui",
+ "egui",
+ "egui-web-accesskit",
+ "wasm-bindgen",
+ "web-sys",
+]
+
+[[package]]
 name = "bit-set"
 version = "0.10.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -789,6 +800,19 @@ dependencies = [
  "profiling",
  "smallvec",
  "unicode-segmentation",
+ "web-sys",
+]
+
+[[package]]
+name = "egui-web-accesskit"
+version = "0.38.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a463ff194b73c3d9a8787004e1cea256174fd5030ec56e13df44320b538c14d2"
+dependencies = [
+ "accesskit_consumer",
+ "egui",
+ "js-sys",
+ "wasm-bindgen",
  "web-sys",
 ]
 

@@ -1352,3 +1352,42 @@ select: its list stays open under a modal dialog	-p bisque-ui --test combined
 overlay: a dialog is under the popover that opened it	-p bisque-ui --test combined
 overlay: a drag in an egui field goes on under a modal dialog	-p bisque-ui --test combined
 number: its buttons are said to be where they were	-p bisque-ui --test combined
+web: a button's text stays in it	-p bisque-web
+web: children stay named that are gone	-p bisque-web
+web: a field in a button is left out	-p bisque-web
+web: a label that something points at is left out	-p bisque-web
+web: a focused label is left out	-p bisque-web
+web: only the first level in a button is looked at	-p bisque-web
+web: the set size stays on the container	-p bisque-web
+web: a set size without items stays	-p bisque-web
+web: an item takes its own size	-p bisque-web
+web: the size of the outermost set	-p bisque-web
+web: the scale stays on the root	-p bisque-web
+web: the scale counts twice	-p bisque-web
+web: every transform goes	-p bisque-web
+web: the root has the focus	-p bisque-web
+web: selected isn't told	-p bisque-web
+web: not selected isn't told	-p bisque-web
+web: a selected button is pressed	-p bisque-web
+web: the crate moves the focus to the option	-p bisque-web
+web: the option isn't pointed at	-p bisque-web
+web: an option that isn't there is pointed at	-p bisque-web
+web: a list that isn't there is pointed at	-p bisque-web
+web: a message is also in the tree	-p bisque-web
+web: a message is said twice	-p bisque-web
+web: urgent messages wait	-p bisque-web
+web: a toast with a button is hidden	-p bisque-web
+web: of two messages the last stays	-p bisque-web
+web: the language of messages is lost	-p bisque-web
+web: hidden isn't told	-p bisque-web
+web: descending is ascending	-p bisque-web
+web: Tab stays in a text field	-p bisque-web
+web: Down in a list's field stays there	-p bisque-web
+web: Alt+Down doesn't open a list	-p bisque-web
+web: AltGr doesn't write	-p bisque-web
+web: copy goes to egui too	-p bisque-web
+web: shortcuts of the app stay in the field	-p bisque-web
+web: Enter doesn't break a line	-p bisque-web
+web: reloading the page is blocked	-p bisque-web
+web: the browser's shortcuts are blocked	-p bisque-web
+web: Alt+Down also acts in the browser	-p bisque-web

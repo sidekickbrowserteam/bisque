@@ -7,11 +7,32 @@
   canvas { display: block; width: 900px; height: 640px; margin: 40px 0 0 30px }
 </style>
 <body>
-<canvas id="app"></canvas>
+<div id="host"><canvas id="lab"></canvas></div>
 <script type="module">
-  import init, { start } from "./lab.js";
-  await init();
-  start(document.getElementById("app"), location.search.slice(1));
+  // `page=two`: a second app. `hidden`: in an element that isn't shown at first. `shadow`: in a shadow root.
+  window.errors = [];
+  const error = console.error;
+  console.error = (...all) => { window.errors.push(all.join(" ")); error(...all) };
+  const options = location.search.slice(1);
+  const page = new URLSearchParams(options).get("page");
+  const host = document.getElementById("host");
+  const canvases = [document.getElementById("lab")];
+  if (page === "two") {
+    const second = canvases[0].cloneNode();
+    second.id = "lab2";
+    host.append(second);
+    canvases.push(second);
+  }
+  if (page === "hidden") host.style.display = "none";
+  if (page === "shadow") {
+    window.labRoot = host.attachShadow({ mode: "open" });
+    const style = document.querySelector("style").cloneNode(true);
+    window.labRoot.append(style, canvases[0]);
+  }
+  const lab = await import("./lab.js");
+  await lab.default();
+  window.labModule = lab;
+  for (const canvas of canvases) lab.start(canvas, options);
 </script>
 </body>
 </html>

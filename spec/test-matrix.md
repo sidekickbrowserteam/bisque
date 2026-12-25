@@ -2036,6 +2036,24 @@ Tests: `tests/combobox_wide.rs`, and WO8 in `tests/placement.rs`. For options of
 
 Planted bugs: group `wide-options` (21).
 
+## bisque-web (0105)
+
+Files: `crates/bisque-web/src/tests.rs`; what a browser shows is checked by `crates/bisque-web-lab` in Chrome.
+
+| ID | Requirement | Source | Test |
+|---|---|---|---|
+| WE1 | What is only a button's text is no element of its own; a field, a focused label or one that something points at is | ARIA "children presentational" | `a_buttons_text_is_only_its_name`, `what_is_more_than_text_stays_in_a_button` |
+| WE2 | Each item has the size of its set, that of the nearest container | ARIA `aria-setsize` | `an_items_set_size_is_on_the_item`, `a_nested_set_counts_from_the_nearest` |
+| WE3 | A field with a list keeps the focus and points at the option; nothing points at what isn't there | ARIA `aria-activedescendant`, `aria-controls` | `the_field_points_at_the_option_and_keeps_the_focus`, `nothing_points_at_what_is_not_there` |
+| WE4 | Selected, popup, busy, current, sort, language and direction are told | ARIA | `selected_is_told_as_the_crate_reads_it`, `every_other_attribute_is_noted` |
+| WE5 | Messages are text outside of the elements; one with a button stays an element | ARIA live regions | `messages_are_said_outside_of_the_tree`, `a_message_with_a_button_stays_an_element` |
+| WE6 | Elements lie where egui draws at any scale | WCAG 1.4.4 | `the_scale_is_in_the_bounds` |
+| WE7 | A text field keeps what edits, the browser its shortcuts, egui gets the rest | own | `a_text_field_keeps_what_edits`, `the_browser_keeps_its_own_shortcuts` |
+| WE8 | Any tree stays a valid tree, and every element its node | AccessKit | `random_trees_stay_valid`, `a_screen_readers_click_still_has_its_node` |
+| WE9 | 3,000 buttons | own | `speed_many_nodes` |
+
+Planted bugs: group `web` (39).
+
 ## Components used together (0104)
 
 Tests: `tests/combined.rs`; the app and what plays input to it are in `tests/storm_app`. `storms.yml` runs more storms, by hand.
