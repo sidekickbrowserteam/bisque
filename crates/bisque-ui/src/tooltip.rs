@@ -117,6 +117,8 @@ impl Tooltip {
         // Another tooltip opened: this one closes.
         if mem.machine.is_open() && group.open() != Some(key) {
             mem.machine.close();
+            // The pointer isn't on it any more, or it would open again at once, in turns with the other.
+            mem.rect = None;
         }
 
         let (now, pointer, touch, window_focused) = ctx.input(|i| {

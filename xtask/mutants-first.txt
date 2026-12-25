@@ -14,8 +14,6 @@ NaN set_value accepted	-p bisque-ui --test battle_overlay
 ku treated as RTL	-p bisque-core --lib
 English at the first announce site	-p bisque-ui --test battle_locale
 English at the sync announce site	-p bisque-ui --test battle_locale
-AT click not gated	-p bisque-ui --test battle_overlay
-AtActions not gated	-p bisque-ui --test battle_overlay
 empty dialog never self-focuses	-p bisque-ui --test battle_overlay
 self focus on the sizing pass	-p bisque-ui --test at_expand
 touch not deferred	-p bisque-ui --test battle_overlay
@@ -304,8 +302,6 @@ expand: Expand on an open thing toggles it	-p bisque-ui --test at_expand
 expand: a submenu can't be collapsed	-p bisque-ui --test at_expand
 expand: a disabled dialog trigger expands	-p bisque-ui --test at_expand
 expand: the combobox button ignores Expand	-p bisque-ui --test at_expand
-expand: a combobox under a modal still opens	-p bisque-ui --test at_expand
-expand: a context menu under a modal still opens	-p bisque-ui --test at_expand
 long press: doesn't open a context menu	-p bisque-ui --test submenu
 listbox: entering a single list ignores the selection	-p bisque-core --lib
 listbox: a multiple list forgets the current option	-p bisque-core --lib
@@ -453,7 +449,6 @@ scroll area: the wheel does nothing over the bar	-p bisque-ui --test scroll_area
 scroll area: the wheel over the bar never goes on to the area around	-p bisque-ui --test scroll_area
 scroll area: a key doesn't stop the wheel	-p bisque-ui --test scroll_area
 scroll area: a screen reader's request scrolls another area too	-p bisque-ui --test scroll_area
-scroll area: a screen reader scrolls it under a modal dialog	-p bisque-ui --test scroll_area
 scroll area: a line is a page to a screen reader	-p bisque-ui --test scroll_area
 scroll area: right-to-left starts at the left	-p bisque-ui --test scroll_area
 scroll area: right-to-left it can't leave the right	-p bisque-ui --test scroll_area
@@ -770,7 +765,7 @@ combobox app: a drag does not highlight	-p bisque-ui --test combobox_results
 combobox app: a drag chooses nothing	-p bisque-ui --test combobox_results
 combobox app: a drag away leaves the list open	-p bisque-ui --test combobox_results
 combobox app: a shaky click closes the list	-p bisque-ui --test combobox_results
-combobox app: a click on the button leaves the focus nowhere	-p bisque-ui --test combobox
+combobox app: a click on the button leaves the focus nowhere	-p bisque-ui --test combobox_results
 combobox app: typing is not completed	-p bisque-ui --test autocomplete
 combobox app: deleting completes	-p bisque-ui --test autocomplete
 combobox app: text is completed in its middle	-p bisque-ui --test autocomplete
@@ -1339,3 +1334,21 @@ calendar: the ring is shown for the pointer	-p bisque-ui --test calendar
 calendar: the current day isn't scrolled into view	-p bisque-ui --test calendar
 calendar: an unavailable day looks hovered	-p bisque-ui --test calendar
 calendar: the same date again closes no popup	-p bisque-ui --test calendar
+toast: focus given back to a closing dialog ends there	-p bisque-ui --test combined
+toast: a dialog that closed meanwhile is forgotten	-p bisque-ui --test combined
+toast: reached with Tab it comes from nowhere	-p bisque-ui --test combined
+press: a drag goes on under a modal dialog	-p bisque-ui --test combined
+host: a closed dialog asks for frames for ever	-p bisque-ui --test combined
+host: two dialogs take the focus from each other	-p bisque-ui --test combined
+combobox: a disabled one keeps its list	-p bisque-ui --test combined
+combobox: left with the pointer over its list it stays open	-p bisque-ui --test combined
+combobox: its list stays under a dialog the pointer is not in	-p bisque-ui --test combined
+combobox: the right button on an option takes the focus	-p bisque-ui --test combined
+combobox: expanded by a screen reader it has no focus	-p bisque-ui --test combined
+tooltip: two under the pointer open in turns	-p bisque-ui --test combined
+overlay: egui widgets on the page react under a modal dialog	-p bisque-ui --test combined
+host: a screen reader presses egui widgets under a modal dialog	-p bisque-ui --test combined
+select: its list stays open under a modal dialog	-p bisque-ui --test combined
+overlay: a dialog is under the popover that opened it	-p bisque-ui --test combined
+overlay: a drag in an egui field goes on under a modal dialog	-p bisque-ui --test combined
+number: its buttons are said to be where they were	-p bisque-ui --test combined

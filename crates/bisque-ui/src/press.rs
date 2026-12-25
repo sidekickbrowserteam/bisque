@@ -25,10 +25,12 @@ pub fn is_over(response: &Response) -> bool {
     response.enabled() && response.ctx.rect_contains_pointer(response.layer_id, response.interact_rect)
 }
 
-/// Is the primary button held, for a drag? Not once the window loses the focus: the release may
-/// happen in another window and never reach us.
-pub(crate) fn primary_held(ctx: &egui::Context) -> bool {
-    ctx.input(|i| i.pointer.primary_down() && !i.events.iter().any(|e| matches!(e, Event::WindowFocused(false))))
+/// Is the primary button held, for a drag of something in `layer`? Not once the window loses the focus:
+/// the release may happen in another window and never reach us. Nor under a modal dialog that opened
+/// meanwhile: the page below it is inert.
+pub(crate) fn primary_held(ctx: &egui::Context, layer: egui::LayerId) -> bool {
+    let allowed = crate::host::at_actions_allowed(ctx, layer);
+    allowed && ctx.input(|i| i.pointer.primary_down() && !i.events.iter().any(|e| matches!(e, Event::WindowFocused(false))))
 }
 
 /// Is the pointer on something inside `response` that takes clicks or drags itself (a close mark in a
@@ -72,8 +74,6 @@ pub fn drive(response: &Response, config: PressConfig) -> PressResult {
     // Read outside `ctx.input`: egui's context lock is not re-entrant.
     let focused = response.has_focus();
     let lost_focus = response.lost_focus();
-    // Assistive-technology clicks on a widget under a modal layer are dropped (inert page).
-    let at_allowed = crate::host::at_actions_allowed(ctx, response.layer_id);
     ctx.input(|i| {
         let touch = i.any_touches();
         for event in &i.events {
@@ -112,7 +112,7 @@ pub fn drive(response: &Response, config: PressConfig) -> PressResult {
                 _ => {}
             }
         }
-        if i.has_accesskit_action_request(response.id, accesskit::Action::Click) && at_allowed {
+        if i.has_accesskit_action_request(response.id, accesskit::Action::Click) {
             inputs.push(PressInput::Virtual);
         }
     });

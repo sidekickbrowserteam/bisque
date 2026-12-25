@@ -102,6 +102,8 @@ struct Mem {
     rect: Option<Rect>,
     /// Where focus was before it entered the region.
     before: Option<Id>,
+    /// And that widget's layer: a dialog it is in may close meanwhile.
+    before_layer: Option<LayerId>,
     /// A focused toast closed at this index: focus goes to its replacement.
     refocus: Option<usize>,
     /// Focus goes back to where it was before.
@@ -217,7 +219,11 @@ impl<T> Toasts<T> {
         let hovered = ctx.input(|i| i.pointer.latest_pos()).is_some_and(|p| mem.rect.is_some_and(|r| r.contains(p)) && ctx.layer_id_at(p) == Some(layer));
         // (A press on a toast first takes the focus from a text field.)
         if !focus_inside && (focused.is_some() || !hovered) {
-            mem.before = focused;
+            // (With Tab it is on its way from there to here, and egui says it is nowhere.)
+            let tab = ctx.input(|i| i.key_pressed(Key::Tab));
+            let from = crate::host::lock(&crate::host::host(ctx)).had_focus.filter(|f| tab && crate::host::layer_of(ctx, *f) != Some(layer));
+            mem.before = focused.or(from);
+            mem.before_layer = mem.before.and_then(|f| crate::host::layer_of(ctx, f));
         }
         // The focused toast is gone, or waits (closed or limited by the app).
         if let Some((_, index)) = mem.at.take().filter(|(key, _)| !focus_inside && focused.is_none() || self.queue.visible().iter().all(|t| t.key != *key)) {
@@ -243,19 +249,15 @@ impl<T> Toasts<T> {
             let next = at.and_then(|i| if backwards { i.checked_sub(1) } else { Some(i + 1) }).and_then(|i| groups.get(i));
             if let Some(next) = next {
                 // It gives the focus back to where it was before the first group.
-                let before = mem.before;
+                let (before, layer) = (mem.before, mem.before_layer);
                 visit(ctx, before.map(|f| (*next, f)));
                 ctx.data_mut(|d| {
                     let theirs = d.get_temp_mut_or_default::<Mem>(next.id.with("mem"));
-                    (theirs.before, theirs.inside) = (before, true);
+                    (theirs.before, theirs.before_layer, theirs.inside) = (before, layer, true);
                 });
                 ctx.memory_mut(|m| m.request_focus(next.id.with("region")));
             } else if focus_inside {
-                if let Some(back) = mem.before.filter(|b| crate::host::widget_exists(ctx, *b)) {
-                    ctx.memory_mut(|m| m.request_focus(back));
-                } else {
-                    ctx.memory_mut(|m| m.surrender_focus(focused.unwrap_or(Id::NULL)));
-                }
+                give_back(ctx, &mem);
             } else {
                 visit(ctx, focused.map(|f| (layer, f)));
                 ctx.memory_mut(|m| m.request_focus(self.id.with("region")));
@@ -426,8 +428,15 @@ fn visit(ctx: &Context, from: Option<(LayerId, Id)>) {
     crate::host::lock(&host).visit = from;
 }
 
+/// The focus goes back to where it was; if the dialog it was in is gone, or goes in this frame, to what
+/// opened that.
 fn give_back(ctx: &Context, mem: &Mem) {
-    match mem.before.filter(|b| crate::host::widget_exists(ctx, *b)) {
+    let host = crate::host::host(ctx);
+    let mut h = crate::host::lock(&host);
+    let back = h.resolve_restore(ctx, mem.before, mem.before_layer);
+    h.pending_focus = back.map(|b| (b, crate::host::layer_of(ctx, b)));
+    drop(h);
+    match back {
         Some(b) => ctx.memory_mut(|m| m.request_focus(b)),
         None => ctx.memory_mut(|m| {
             if let Some(f) = m.focused() {

@@ -657,7 +657,8 @@ where
         m.sync(&props, &mut fx);
         // Not shown last frame: whatever it is in went away, and the list with it.
         let frame = ctx.cumulative_frame_nr();
-        if std::mem::replace(&mut mem.frame, frame) + 1 < frame && m.is_open() {
+        // Nor is there a list of a disabled one.
+        if (std::mem::replace(&mut mem.frame, frame) + 1 < frame || disabled) && m.is_open() {
             m.send(&props, Event::Collapse, &mut fx);
         }
         if leave == Some(Leave::Open) {
@@ -739,6 +740,8 @@ where
             let at = crate::AtActions::read(&ctx, input_id);
             if at.expand {
                 m.send(&props, Event::Expand, &mut fx);
+                // An open list has the focus in its field, whose keys it needs.
+                fx.push(Effect::FocusInput);
             }
             if at.collapse {
                 m.send(&props, Event::Collapse, &mut fx);
@@ -859,8 +862,15 @@ where
         if input.lost_focus() {
             // A click on our own trigger or popup takes egui focus away; those clicks give it back.
             let pointer = ctx.input(|i| i.pointer.interact_pos());
-            let ours = pointer.is_some_and(|p| trigger_rect.contains(p) || mem.popup_rect.is_some_and(|r| r.contains(p)));
-            if on_chips {
+            // (Not if something else has the focus, or a modal dialog opened over it: then the pointer only
+            // happens to be there.)
+            let popup = egui::LayerId::new(Order::Foreground, id.with("popup"));
+            let elsewhere = ctx.memory(|m| m.focused()).is_some_and(|f| crate::host::layer_of(&ctx, f) != Some(popup));
+            let inert = !crate::host::at_actions_allowed(&ctx, ui.layer_id());
+            let on_it = pointer.is_some_and(|p| trigger_rect.contains(p) || mem.popup_rect.is_some_and(|r| r.contains(p)));
+            let ours = on_it && !elsewhere && !inert;
+            // (Also with the right button, or on an option that can't be chosen.)
+            if on_chips || (ours && ctx.input(|i| i.pointer.any_click())) {
                 input.request_focus();
             } else if !ours && !mem.armed {
                 m.send(&props, Event::Blur, &mut fx);

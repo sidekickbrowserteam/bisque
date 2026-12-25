@@ -61,7 +61,7 @@ it. Test IDs are rows in `spec/test-matrix.md`.
 | Focus doesn't fall onto the page when the focused element inside goes away; a popover that isn't modal takes it itself | ✅ | O35, DG20, PP5 to PP7 |
 | `role=dialog`, name, `aria-modal` | ✅ | O7 |
 | Optional `aria-describedby` (`Overlay::description`) | ✅ | O27 |
-| The page below is inert to pointer, keyboard, wheel and assistive technology | ✅ | O5, O26, O38, O39 |
+| The page below is inert to pointer, keyboard, wheel and assistive technology, egui's own widgets on it too | ✅ but what egui's widget was pressed on before the dialog opened hears of the release | O5, O26, O38, O39, CO3, CO15, CO16 |
 
 ## APG: Alert Dialog
 

@@ -804,6 +804,21 @@ fn base_ui_released_near_the_button_the_list_stays_and_farther_it_closes() {
     }
 }
 
+/// Quick, and let go three points beside the button: a click for egui, which takes the focus from the field.
+#[test]
+fn a_shaky_click_on_the_edge_of_the_button_keeps_the_focus() {
+    let mut u = user(|_| {});
+    let r = u.rect("Show suggestions");
+    let (from, to) = (egui::pos2(r.right() - 1.0, r.center().y), egui::pos2(r.right() + 3.0, r.center().y));
+    for (pos, pressed) in [(from, true), (to, false)] {
+        u.harness().event(Event::PointerMoved(pos));
+        u.harness().event(Event::PointerButton { pos, button: PointerButton::Primary, pressed, modifiers: Modifiers::NONE });
+        u.harness().step();
+    }
+    u.settle();
+    assert_eq!((s(&mut u).open, u.focused_role()), (true, Some(Role::EditableComboBox)));
+}
+
 #[test]
 fn base_ui_a_press_that_never_ended_does_not_spoil_the_next_drag() {
     let mut u = user(|_| {});

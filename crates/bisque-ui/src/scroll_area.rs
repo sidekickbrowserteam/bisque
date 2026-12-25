@@ -10,7 +10,7 @@ use std::ops::Range;
 use bisque_core::scroll::{self, Axis, Bars, Move, ShowBars, Signals};
 use egui::accesskit::{Action, ActionData, ScrollUnit};
 use egui::style::ScrollAnimation;
-use egui::{Context, Event, Id, Key, Modifiers, Rect, Response, Role, Sense, Ui, UiBuilder, Vec2, Vec2b};
+use egui::{Context, Event, Id, Key, LayerId, Modifiers, Rect, Response, Role, Sense, Ui, UiBuilder, Vec2, Vec2b};
 
 /// One scroll bar, for painting.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -244,7 +244,7 @@ impl ScrollArea {
         // What the user asks for, from last frame's layout, so that it shows in this one.
         let mut to = [None; 2];
         if enabled {
-            to = self.bar_input(&ctx, &mut mem, &axes, bar_ids);
+            to = self.bar_input(&ctx, ui.layer_id(), &mut mem, &axes, bar_ids);
             if focusable && ctx.memory(|m| m.has_focus(id)) {
                 self.keys(ui, &mem, &axes, &scrolls, rtl, &mut to);
             }
@@ -252,8 +252,7 @@ impl ScrollArea {
         } else {
             mem.held = None;
         }
-        let allowed = enabled && crate::host::at_actions_allowed(&ctx, ui.layer_id());
-        self.at_requests(&ctx, id, &mem, &axes, &scrolls.map(|s| s && allowed), &mut to);
+        self.at_requests(&ctx, id, &mem, &axes, &scrolls.map(|s| s && enabled), &mut to);
         let by_user = to != [None; 2];
         for (d, to) in to.iter_mut().enumerate() {
             *to = self.scroll_to[d].filter(|_| self.axes[d]).or(*to);
@@ -472,7 +471,7 @@ impl ScrollArea {
     }
 
     /// Presses and drags on the bars.
-    fn bar_input(&self, ctx: &Context, mem: &mut Memory, axes: &[Axis; 2], bar_ids: [Id; 2]) -> [Option<f32>; 2] {
+    fn bar_input(&self, ctx: &Context, layer: LayerId, mem: &mut Memory, axes: &[Axis; 2], bar_ids: [Id; 2]) -> [Option<f32>; 2] {
         let mut to = [None; 2];
         // On a click egui takes focus from whatever isn't under the pointer, part of it only after
         // this: then it is given back in the next frame.
@@ -487,7 +486,7 @@ impl ScrollArea {
             ctx.request_repaint();
         }
         let (pressed, pointer) = ctx.input(|i| (i.pointer.primary_pressed(), i.pointer.interact_pos()));
-        let down = crate::press::primary_held(ctx);
+        let down = crate::press::primary_held(ctx, layer);
         for d in 0..2 {
             let Some((track, bar)) = mem.tracks[d].zip(ctx.read_response(bar_ids[d])) else {
                 continue;

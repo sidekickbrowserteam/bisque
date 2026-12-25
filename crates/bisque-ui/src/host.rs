@@ -73,7 +73,8 @@ pub(crate) struct Host {
     pub showing: Vec<Id>,
     pub announcer: Announcer,
     /// Focus given back by a closing overlay, re-applied next frame if it got lost.
-    pub pending_focus: Option<Id>,
+    /// With that widget's layer: it may close in the same frame, and then what opened it takes the focus.
+    pub pending_focus: Option<(Id, Option<LayerId>)>,
     /// What had the focus at the end of the last pass.
     pub had_focus: Option<Id>,
     /// The focused control of this open popover went or was disabled: the popover takes the focus.
@@ -118,6 +119,20 @@ impl Host {
         if self.closed.len() > 32 {
             self.closed.remove(0);
         }
+    }
+
+    /// Is another overlay that keeps the focus inside open above `id`? The app may open two, neither
+    /// from the other: the one that opened last has the focus.
+    pub fn is_under_a_trap(&self, id: Id) -> bool {
+        self.stack.ids().skip_while(|i| *i != id).skip(1).any(|i| self.recs.get(&i).is_some_and(|r| r.contain))
+    }
+
+    /// The layers of the overlays that opened before `id`, if none that keeps the focus inside is above it.
+    pub fn below(&self, id: Id) -> Vec<LayerId> {
+        if self.is_under_a_trap(id) {
+            return Vec::new();
+        }
+        self.stack.ids().take_while(|i| *i != id).filter_map(|i| self.recs.get(&i)).map(|r| r.layer).collect()
     }
 
     /// Where focus should go for `target` (from `layer`): `target` if it still exists, else
@@ -275,8 +290,8 @@ pub(crate) fn layer_of(ctx: &Context, id: Id) -> Option<LayerId> {
     ctx.viewport(|v| v.prev_pass.widgets.order(id).map(|(layer, _)| layer))
 }
 
-/// May assistive-technology actions on a widget in `layer` act? Not below a modal layer: the
-/// page under a modal dialog is inert for screen readers too (`aria-modal`, `inert`).
+/// May something in `layer` act? Not below a modal layer: the page under a modal dialog is inert
+/// (`aria-modal`, `inert`).
 pub fn at_actions_allowed(ctx: &Context, layer: LayerId) -> bool {
     ctx.memory(|m| m.allows_interaction(layer))
 }
@@ -291,6 +306,13 @@ pub fn keep_overlays_open_on(ctx: &Context, layer: LayerId) {
     if !h.exempt.contains(&layer) {
         h.exempt.push(layer);
     }
+}
+
+/// The nodes of what was drawn below the modal layer.
+fn inert_nodes(ctx: &Context) -> Vec<egui::accesskit::NodeId> {
+    let layers: Vec<LayerId> = ctx.viewport(|v| v.prev_pass.widgets.layer_ids().collect());
+    let below: Vec<LayerId> = ctx.memory(|m| layers.into_iter().filter(|l| !m.is_above_modal_layer(*l)).collect());
+    ctx.viewport(|v| below.iter().flat_map(|l| v.prev_pass.widgets.get_layer(*l)).map(|w| w.id.accesskit_id()).collect())
 }
 
 pub(crate) fn widget_exists(ctx: &Context, id: Id) -> bool {
@@ -493,12 +515,19 @@ impl egui::Plugin for BisquePlugin {
         h.exempt_prev = exempt;
         h.toasts_prev = std::mem::take(&mut h.toasts);
 
+        // The page under a modal dialog is inert for screen readers too, also what isn't ours on it: egui
+        // carries out what it is asked wherever that is.
+        if input.events.iter().any(|e| matches!(e, Event::AccessKitActionRequest(_))) {
+            let inert = inert_nodes(ctx);
+            input.events.retain(|e| !matches!(e, Event::AccessKitActionRequest(r) if inert.contains(&r.target_node)));
+        }
+
         // Overlays not shown last pass are gone: close them (and what was opened from them).
         // Focus given back last frame and then dropped by egui (the trigger was below the closing
         // modal layer when it was drawn): give it again.
         // If it went away meanwhile, what had its row takes it.
-        let pending = h.pending_focus.take().filter(|t| focused.is_none_or(|f| f == *t && !widget_exists(ctx, f)));
-        let mut restore = pending.and_then(|t| h.resolve_restore(ctx, Some(t), None));
+        let pending = h.pending_focus.take().filter(|(t, _)| focused.is_none_or(|f| f == *t && !widget_exists(ctx, f)));
+        let mut restore = pending.and_then(|(t, layer)| h.resolve_restore(ctx, Some(t), layer));
 
         let frame = h.frame;
         let stale: Vec<Id> = h.recs.iter().filter(|(_, r)| r.seen + 1 < frame).map(|(id, _)| *id).collect();
@@ -677,7 +706,7 @@ impl egui::Plugin for BisquePlugin {
                 // One that wasn't shown is gone: the next pass gives its focus back, also without input.
                 ctx.request_repaint();
             }
-            if h.recs.values().any(|r| r.contain && r.last_focus.is_some_and(|f| lost(&ctx, f))) {
+            if h.recs.iter().any(|(id, r)| r.contain && h.stack.contains(*id) && r.last_focus.is_some_and(|f| lost(&ctx, f))) {
                 // The dialog takes the focus back in the next pass, also without input.
                 ctx.request_repaint();
             }

@@ -342,10 +342,7 @@ pub struct AtActions {
 impl AtActions {
     /// Read this frame's requests for `id`.
     pub fn read(ctx: &Context, id: Id) -> Self {
-        // Below a modal layer the widget is inert: its actions are dropped.
-        if crate::host::layer_of(ctx, id).is_some_and(|l| !crate::host::at_actions_allowed(ctx, l)) {
-            return Self::default();
-        }
+        // (What is below a modal layer is inert: the host drops its requests.)
         ctx.input(|i| {
             let count = |action| i.accesskit_action_requests(id, action).count();
             let mut out = Self {

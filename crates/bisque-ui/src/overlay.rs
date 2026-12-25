@@ -26,7 +26,7 @@ use bisque_core::geometry::Side;
 use bisque_core::layer::{DismissReason, LayerConfig};
 use bisque_core::position::{Config, Placement, POPUP_PADDING};
 use egui::accesskit::Role;
-use egui::{Area, Context, Id, Key, LayerId, Modifiers, Order, Pos2, Rect, Response, Ui, UiBuilder, Vec2};
+use egui::{Area, Context, Id, Key, LayerId, Modifiers, Order, Pos2, Rect, Response, Sense, Ui, UiBuilder, Vec2};
 
 use crate::a11y::A11y;
 use crate::host::{self, focusables, layer_of, lock, widget_exists, Rec};
@@ -311,6 +311,10 @@ impl<'a> Overlay<'a> {
             }
             let in_stack = h.stack.contains(id);
             if *open && !in_stack {
+                if config.modal {
+                    // A drag on the page below ends (egui's text field would keep the focus with it).
+                    ctx.stop_dragging();
+                }
                 h.stack.push(id, parent, config);
                 // Nothing focused (a screen reader's click doesn't move focus): focus came from the
                 // trigger, and goes back there (Base UI `finalFocus`; on the web a screen reader's
@@ -427,8 +431,8 @@ impl<'a> Overlay<'a> {
                             request = Some(content);
                         }
                     } else if let Some(scope) = rec2.scope.as_mut() {
-                        if rec.contain && h.visit.is_some() {
-                            // F6 took it to the toasts, and brings it back.
+                        if rec.contain && (h.visit.is_some() || h.is_under_a_trap(id)) {
+                            // F6 took it to the toasts, and brings it back; or the dialog above has it.
                         } else if rec.contain {
                             // Back to where it was; if that widget is gone (it was removed, or became
                             // disabled), the first focusable inside, or the dialog itself.
@@ -568,7 +572,15 @@ impl<'a> Overlay<'a> {
                 // Animating out: inert.
                 builder = builder.disabled();
             } else if self_focus {
-                builder = builder.sense(egui::Sense::focusable_noninteractive());
+                builder = builder.sense(Sense::focusable_noninteractive());
+            }
+            if *open && config.modal {
+                // egui's modal layer keeps the keys from the page, but not the pointer: its own `Modal`
+                // too has a surface below its content that takes all that isn't on it.
+                let clip = ui.clip_rect();
+                ui.set_clip_rect(screen);
+                ui.interact(screen, id.with("bisque::backdrop"), Sense::CLICK | Sense::DRAG);
+                ui.set_clip_rect(clip);
             }
             let add = |ui: &mut Ui| {
                 ui.scope_builder(builder, |ui| {
@@ -651,6 +663,13 @@ impl<'a> Overlay<'a> {
         // over from a closing dialog would make egui drop the focus we just gave back.
         if *open && config.modal {
             ctx.memory_mut(|m| m.set_modal_layer(layer));
+            // A press in a popover raises that. If the press opened this one in the same frame, egui leaves the
+            // two as they were when both were open before.
+            let below = lock(&host).below(id);
+            if ctx.memory(|m| m.layer_ids().skip_while(|l| *l != layer).any(|l| below.contains(&l))) {
+                ctx.move_to_top(layer);
+                ctx.request_repaint();
+            }
         }
 
         let node_id = content_id.filter(|_| visible && *open);
@@ -768,7 +787,7 @@ pub(crate) fn fit<R>(ui: &mut Ui, limit: Vec2, size: &mut Vec2, keys: bool, alon
 /// went nowhere meanwhile): the trigger may be drawn after the overlay, below last frame's modal
 /// layer, where egui drops focus.
 fn restore_focus(ctx: &Context, host: &std::sync::Mutex<host::Host>, target: Id) {
-    lock(host).pending_focus = Some(target);
+    lock(host).pending_focus = Some((target, layer_of(ctx, target)));
     ctx.memory_mut(|m| m.request_focus(target));
     // The second try happens next frame: make sure there is one.
     ctx.request_repaint();

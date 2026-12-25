@@ -1052,7 +1052,7 @@ Tests: `crates/bisque-ui/tests/{menu,submenu,menubar,at_expand}.rs`; snapshots i
 | AE6 | Under a modal dialog the page ignores Expand and ShowContextMenu | ARIA `aria-modal` | `nothing_on_the_page_expands_under_a_modal_dialog` |
 | AE7 | Stress: 100 mixed requests: one menu at most, nothing left | ours | `a_hundred_mixed_expand_and_collapse_requests_leave_nothing_open` |
 
-Planted bugs: group `expand-action` (10).
+Planted bugs: group `expand-action` (8).
 
 ## Phase 2, group 6, step 1: ListBox (0027)
 
@@ -1505,7 +1505,7 @@ On the bench as `select search`. Planted bugs: group `select-search` (20).
 | CR8 | The app reads, sets and empties the text | React Stately, Zag | `react_stately_the_app_can_set_the_text`, `a_text_the_app_starts_with_is_kept_beside_the_name_of_the_choice`, `zag_the_input_can_be_emptied_after_a_choice` |
 | CR9 | The app knows why the list is open, what is highlighted and which options are in view | React Stately, Base UI, Spectrum | `react_stately_the_app_knows_why_the_list_is_open`, `base_ui_the_app_knows_which_option_is_highlighted`, `spectrum_more_options_can_be_loaded_near_the_end` |
 | CR10 | The look knows the list's side and when nothing matches | Base UI | `base_ui_the_look_knows_the_side_of_the_list_and_when_it_is_empty` |
-| CR11 | Press the button, drag to an option, release; near the button and away from it; fingers open on release | Base UI | `base_ui_press_drag_and_release_chooses`, `base_ui_a_drag_keeps_what_was_typed_out_of_the_way_and_a_disabled_option_is_not_chosen`, `base_ui_released_near_the_button_the_list_stays_and_farther_it_closes`, `base_ui_a_press_that_never_ended_does_not_spoil_the_next_drag`, `a_whole_click_on_the_button_in_one_frame_opens_and_the_next_closes` |
+| CR11 | Press the button, drag to an option, release; near the button and away from it; fingers open on release | Base UI | `base_ui_press_drag_and_release_chooses`, `base_ui_a_drag_keeps_what_was_typed_out_of_the_way_and_a_disabled_option_is_not_chosen`, `a_shaky_click_on_the_edge_of_the_button_keeps_the_focus`, `base_ui_released_near_the_button_the_list_stays_and_farther_it_closes`, `base_ui_a_press_that_never_ended_does_not_spoil_the_next_drag`, `a_whole_click_on_the_button_in_one_frame_opens_and_the_next_closes` |
 | CR12 | A press in the text drops the highlight; hovering a cut-off row doesn't scroll; long text; Alt+Down twice | Ariakit, React Aria | `ariakit_a_press_on_the_input_drops_the_highlight`, `hovering_a_row_cut_off_at_the_edge_does_not_scroll_it`, `react_aria_long_text_scrolls_in_the_input_without_closing_the_list`, `ariakit_alt_down_on_an_open_list_does_nothing` |
 | CR13 | In a dialog: one Escape, one layer; it starts afresh; a drag out closes only the list; focus can go elsewhere | Base UI | `base_ui_in_a_dialog_a_choice_keeps_it_and_escape_closes_one_at_a_time`, `base_ui_a_dialog_can_close_with_the_choice_and_starts_afresh`, `base_ui_escape_on_a_closed_empty_multiple_is_left_for_the_dialog`, `a_press_on_the_button_dragged_out_of_a_dialog_only_closes_the_list`, `base_ui_the_app_can_send_the_focus_elsewhere_after_a_choice` |
 | CR14 | `complete_typing`: the rest is selected, typed over, deleted, accepted, dropped (`tests/autocomplete.rs`) | APG, Ariakit | `ariakit_typing_completes_with_the_first_match_and_selects_the_rest`, `ariakit_typing_a_completion_to_its_end_keeps_it`, `ariakit_deleting_takes_the_completion_and_offers_no_new_one`, `ariakit_a_match_that_does_not_start_with_the_text_completes_nothing`, `completing_happens_only_at_the_end_of_the_text`, `completion_leaving_and_caret_keys_accept_escape_does_not`, `ariakit_shift_and_arrows_change_what_typing_replaces`, `ariakit_hovering_another_suggestion_puts_the_typed_text_back`, `completion_waits_for_suggestions_that_arrive_later`, `completion_counts_characters_and_ignores_case`, `fast_typing_several_letters_in_a_frame_completes_the_whole` |
@@ -1673,7 +1673,7 @@ Planted bugs: group `tooltip-cases` (12).
 | HC4 | Escape and presses; the focus or a drag inside keeps it; it moves no focus | Ariakit, WCAG 1.4.13 | `ariakit_escape_closes_it_until_the_pointer_has_left`, `ariakit_a_press_on_the_trigger_leaves_it_open_and_one_outside_closes_it`, `ariakit_a_click_in_the_card_keeps_it_while_the_focus_is_there`, `ariakit_a_drag_that_starts_in_it_keeps_it_until_it_ends` |
 | HC5 | A card in a card; a trigger that goes, is disabled, scrolls away; the window left | Base UI, Ariakit | `base_ui_a_card_in_a_card_keeps_the_outer_one`, `base_ui_the_focus_in_a_card_in_a_card_keeps_both`, `tab_from_the_end_of_a_card_in_a_card_goes_on_from_the_outer_trigger`, `base_ui_a_trigger_that_goes_or_is_disabled_takes_it_along`, `ariakit_it_goes_when_its_trigger_is_scrolled_away`, `base_ui_leaving_the_window_and_coming_back_opens_nothing` |
 | HC6 | Named, controlled by its trigger, animated | ours | `it_is_a_named_dialog_that_its_trigger_controls`, `it_animates_out_and_comes_back_meanwhile` |
-| PP5 | The focused control goes or is disabled, by the app or by its own press: the popover (also a dialog that isn't modal, a hover card) has the focus without input and stays open; Tab, Shift+Tab, Escape and arrows go on from there; it is no Tab stop afterwards; nothing goes on repainting | Base UI `restoreFocus="popup"` | `base_ui_the_focused_control_goes_and_the_popover_has_the_focus_without_input`, `a_tab_right_after_the_focused_control_went_goes_on_from_the_popover`, `base_ui_a_control_that_goes_when_it_is_pressed_leaves_the_popover_open_with_the_focus` |
+| PP5 | The focused control goes or is disabled, by the app or by its own press: the popover (also a dialog that isn't modal, a hover card) has the focus without input and stays open; Tab, Shift+Tab, Escape and arrows go on from there; it is no Tab stop afterwards; nothing goes on repainting | Base UI `restoreFocus="popup"` | `base_ui_the_focused_control_goes_and_the_popover_has_the_focus_without_input`, `a_tab_right_after_the_focused_control_went_goes_on_from_the_popover`, `a_control_that_goes_as_it_gets_the_focus_leaves_it_to_the_popover`, `base_ui_a_control_that_goes_when_it_is_pressed_leaves_the_popover_open_with_the_focus` |
 | PP6 | Focus that the app moved, or that a press on text gave up, is not taken back | Base UI | `focus_that_was_moved_or_given_up_is_not_taken_back` |
 | PP7 | It closes in the frame its control goes, or the next: the trigger has the focus | ours | `a_popover_that_closes_as_its_control_goes_gives_the_focus_to_its_trigger` |
 | PP8 | A popover or dialog in a popover: the innermost takes the focus; when it closes and what opened it is gone, the one around it does | ours | `of_popovers_in_popovers_the_one_that_lost_the_control_has_the_focus` |
@@ -2035,6 +2035,34 @@ Tests: `tests/combobox_wide.rs`, and WO8 in `tests/placement.rs`. For options of
 | WO10 | Opening 10,000 options costs less than 8 ms more, a frame less than 2 ms more | own | `speed_the_width_of_ten_thousand_options_is_not_felt` |
 
 Planted bugs: group `wide-options` (21).
+
+## Components used together (0104)
+
+Tests: `tests/combined.rs`; the app and what plays input to it are in `tests/storm_app`. `storms.yml` runs more storms, by hand.
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| CO1 | What a toast closes gives the focus to what opened it, also if it closed earlier | own | `a_toast_that_closes_the_dialog_gives_the_focus_to_what_opened_it`, `a_toast_left_after_its_dialog_closed_gives_the_focus_to_what_opened_that` |
+| CO2 | A toast reached with Tab gives the focus back | own | `a_toast_reached_with_tab_gives_the_focus_back` |
+| CO3 | A drag held while a dialog opens ends: a Slider, egui's text field | ARIA `aria-modal` | `a_slider_that_is_held_stops_when_a_dialog_opens_over_it`, `a_press_held_in_eguis_text_field_ends_when_a_dialog_opens` |
+| CO4 | A dialog opened by key from a popover gives the focus back into it | APG Dialog | `a_dialog_opened_by_key_from_a_popover_gives_the_focus_back_into_it` |
+| CO5 | A node deleted by its own menu leaves the focus in the tree | own | `a_node_deleted_from_its_menu_leaves_the_focus_in_the_tree` |
+| CO6 | A dialog opened by a menu that goes: a Select in it works, and Tab starts from the top after it | own | `a_command_from_a_menu_that_goes_opens_the_next_dialog` |
+| CO7 | Window, scale, direction and place change: an open Select and menu stay open, on the page and in a dialog | own | `what_is_open_stays_open_when_the_window_the_scale_or_the_direction_changes` |
+| CO8 | Menu, dialog, popover, alert: one Escape each, and the focus back each time | APG Dialog | `each_dialog_over_another_takes_one_escape_and_gives_the_focus_back` |
+| CO9 | Two dialogs of the app: the last one has the focus, and they rest | own | `of_two_dialogs_the_app_opens_the_last_one_has_the_focus` |
+| CO10 | A dialog that closed asks for no more frames | own | `a_dialog_that_closed_lets_the_app_rest` |
+| CO11 | A dialog is above the popover whose press opened it | own | `a_dialog_is_above_the_popover_whose_press_opened_it` |
+| CO12 | An open Combobox list closes when its field is disabled, left, or under a dialog | own | `an_open_list_closes_when_its_field_is_disabled_left_or_under_a_dialog` |
+| CO13 | The right button on an option leaves the focus in the field | own | `the_right_button_on_an_option_leaves_the_focus_in_the_field` |
+| CO14 | Expand gives the Combobox the focus, and with it the keys | APG Combobox | `a_list_a_screen_reader_opens_has_the_keys` |
+| CO15 | A Select open when a dialog opens over it closes and chooses nothing | own | `a_list_under_a_dialog_leaves_the_keys_to_it` |
+| CO16 | egui's own widgets under a dialog: no press, drag, focus or screen reader's request | ARIA `aria-modal`, HTML `inert` | `eguis_own_widgets_are_inert_under_a_modal_dialog_too` |
+| CO17 | Of two tooltips under the pointer one stays | WCAG 1.4.13 | `of_two_tooltips_under_the_pointer_one_stays` |
+| CO18 | A NumberField's buttons tell where they are, also at rest | WCAG 4.1.2 | `a_number_fields_buttons_are_where_they_moved_to` |
+| CO19 | Random input to a whole app: the promises listed in the record, on every frame, at rest and at the end | own | `a_storm_of_input_on_a_whole_app_keeps_its_promises` |
+
+Planted bugs: group `combined` (18).
 
 ## The first key after the focus came (0103)
 
