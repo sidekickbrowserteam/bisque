@@ -3255,7 +3255,7 @@ fn switch_look(ui: &mut Ui, on: bool, c: &bisque_ui::ControlState, label: &str) 
         };
         ui.painter().rect(rect, 9.0, fill, wireframe::stroke(ui, c.hovered, c.focused, c.focus_visible, c.disabled), egui::StrokeKind::Inside);
         let x = if on { rect.right() - 9.0 } else { rect.left() + 9.0 };
-        ui.painter().circle_filled(Pos2::new(x, rect.center().y), 6.0, if c.disabled { v.weak_text_color() } else { v.strong_text_color() });
+        ui.painter().circle_filled(Pos2::new(x, rect.center().y), 6.0, if c.disabled { v.weak_text_color() } else { Color32::WHITE });
         ui.label(text(ui, label, c.disabled));
     });
 }
