@@ -59,6 +59,12 @@ impl Rec {
     fn takes_loss(&self) -> bool {
         !self.contain && self.scope.as_ref().is_some_and(|s| s.config().auto_focus || self.tab_into)
     }
+
+    /// Where the focus goes when this closes: what had it before, or the trigger of one that doesn't see
+    /// to that itself (the list of a select that Tab left).
+    pub fn back(&self) -> Option<Id> {
+        self.scope.as_ref().and_then(|s| s.restore_to().copied()).or(self.trigger.map(|(id, _)| id))
+    }
 }
 
 #[derive(Default)]
@@ -541,9 +547,11 @@ impl egui::Plugin for BisquePlugin {
             for closed in h.stack.remove(id) {
                 if let Some(rec) = h.recs.remove(&closed) {
                     let inside = focused.is_some_and(|f| layer_of(ctx, f) == Some(rec.layer));
+                    // (One that closed before it went has said where its focus goes.)
+                    if rec.scope.is_some() || !h.closed.iter().any(|(l, _, _)| *l == rec.layer) {
+                        h.remember_closed(rec.layer, rec.back(), rec.restore_layer);
+                    }
                     if let Some(scope) = rec.scope {
-                        let back = scope.restore_to().copied();
-                        h.remember_closed(rec.layer, back, rec.restore_layer);
                         if scope.gives_back(focused.as_ref(), inside) {
                             let target = scope.close(focused.as_ref(), inside, |_| true);
                             restore = h.resolve_restore(ctx, rec.final_focus.or(target), rec.restore_layer).or(restore);
@@ -689,6 +697,7 @@ impl egui::Plugin for BisquePlugin {
         if let Some(target) = restore {
             ctx.memory_mut(|m| m.request_focus(target));
             if stop {
+                crate::modality::tab_taken(ctx);
                 // egui, which reads the key after this, would move on from there.
                 input.events.retain(|e| !matches!(e, Event::Key { key: Key::Tab, pressed: true, .. }));
             }

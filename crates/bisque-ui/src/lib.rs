@@ -136,7 +136,29 @@ fn revealed_id() -> egui::Id {
 /// Keyboard focus just came to `id`, drawn at `rect`: the scroll area around it brings it into
 /// view, as a browser does and egui doesn't. Call every frame after drawing something focusable.
 pub(crate) fn reveal_focus(ui: &egui::Ui, id: egui::Id, rect: egui::Rect) {
-    reveal_item(ui, id, id, rect);
+    if ui.ctx().data(|d| d.get_temp(cell_id())) != Some(ui.layer_id()) {
+        reveal_item(ui, id, id, rect);
+    }
+}
+
+fn cell_id() -> egui::Id {
+    egui::Id::unique("bisque::cell")
+}
+
+/// The content of a cell whose grid brings it into view when a control in it gets the focus. egui adds up wrongly how far
+/// to go for a control in rows of which the page shows nothing. (A popup opened from the cell is not in it.)
+pub(crate) fn in_cell<R>(ui: &mut egui::Ui, content: impl FnOnce(&mut egui::Ui) -> R) -> R {
+    let (ctx, layer) = (ui.ctx().clone(), ui.layer_id());
+    let around: Option<egui::LayerId> = ctx.data(|d| d.get_temp(cell_id()));
+    ctx.data_mut(|d| d.insert_temp(cell_id(), layer));
+    let out = content(ui);
+    ctx.data_mut(|d| match around {
+        Some(layer) => {
+            d.insert_temp(cell_id(), layer);
+        }
+        None => d.remove::<egui::LayerId>(cell_id()),
+    });
+    out
 }
 
 /// [`reveal_focus`] for the current `item` of something that holds the focus itself.

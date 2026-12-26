@@ -36,6 +36,13 @@ fn tracker(ctx: &Context) -> ModalityTracker {
     stored.tracker
 }
 
+/// Tab was pressed, and is taken out of the input before anything else hears of it.
+pub(crate) fn tab_taken(ctx: &Context) {
+    let mut stored = ctx.data(|d| d.get_temp::<Stored>(key())).unwrap_or_default();
+    stored.tracker.key(false, false);
+    ctx.data_mut(|d| d.insert_temp(key(), stored));
+}
+
 /// The modality the user last used, if any.
 pub fn current(ctx: &Context) -> Option<Modality> {
     tracker(ctx).current()

@@ -12590,3 +12590,42 @@ file: crates/bisque-ui/src/scroll_area.rs
 (scrolls[0] || scrolls[1] || has_focus)
 --- new
 (scrolls[0] || scrolls[1] || true)
+
+## group: storms
+## about: What the long storms found (docs/changes/0112)
+## tests: -p bisque-ui --test combined
+
+### storms: a Tab that is taken is not the keyboard
+file: crates/bisque-ui/src/host.rs
+--- old
+crate::modality::tab_taken(ctx);
+--- new
+
+
+### storms: a search that has no room above goes there and back
+file: crates/bisque-ui/src/select.rs
+--- old
+if m.find.above && !above {
+--- new
+if false && m.find.above && !above {
+
+### storms: a control in a cell off the page is left there
+file: crates/bisque-ui/src/grid.rs
+--- old
+                mem.reveal = true;
+--- new
+                mem.reveal = false;
+
+### storms: a list that Tab left leads nowhere
+file: crates/bisque-ui/src/host.rs
+--- old
+.or(self.trigger.map(|(id, _)| id))
+--- new
+
+
+### storms: a control in a cell scrolls by itself too
+file: crates/bisque-ui/src/lib.rs
+--- old
+    if ui.ctx().data(|d| d.get_temp(cell_id())) != Some(ui.layer_id()) {
+--- new
+    if true {

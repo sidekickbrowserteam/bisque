@@ -707,7 +707,12 @@ where
         crate::rove::resume(&ctx);
 
         if let Some(rect) = out.rect.filter(|_| searches) {
-            m.find.above = rect.center().y < response.rect.center().y;
+            let above = rect.center().y < response.rect.center().y;
+            if m.find.above && !above {
+                // With that height it had no room above: it would go there and back on every frame.
+                m.find.height = 0.0;
+            }
+            m.find.above = above;
         }
         m.side = out.rect.filter(|_| open).map(|r| side_of(r, response.rect));
         let mut list_id = None;
