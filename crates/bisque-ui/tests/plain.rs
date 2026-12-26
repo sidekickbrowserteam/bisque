@@ -3,8 +3,8 @@
 use bisque_test::{Lint, User};
 use bisque_ui::core::toggle::Checked;
 use bisque_ui::{
-    plain, Button, ButtonGroup, ButtonState, CheckAll, Checkbox, CheckboxGroup, CheckboxState, Collection, Item, ListOptionState, RadioGroup, RadioState,
-    Select, SelectState, Switch, TextField, ToggleState,
+    plain, Button, ButtonGroup, ButtonState, CheckAll, Checkbox, CheckboxGroup, CheckboxState, Collection, Combobox, Item, ListBox, ListOptionState,
+    MenuButton, RadioGroup, RadioState, ScrollArea, Select, SelectState, ShowBars, Switch, TextField, ToggleState, Tree, TreeData, TreeNode,
 };
 use egui::accesskit::Role;
 use egui::{vec2, Color32, Key, Rect, Theme, Ui, Visuals};
@@ -446,6 +446,144 @@ fn nothing_moves_and_nothing_has_a_shadow() {
     let open = u.harness().output().shapes.iter().any(|s| matches!(&s.shape, egui::Shape::Text(t) if t.galley.text() == "Small"));
     assert!(open, "the list is open");
     assert!(!u.harness().output().shapes.iter().any(|s| blurred(&s.shape)), "also around the open list");
+}
+
+/// Where the thumbs of the scroll bars are: narrow and high, at the right edge.
+fn thumbs(h: &Harness<'_, f32>) -> Vec<Rect> {
+    let bar = |r: Rect| r.width() < 20.0 && r.height() >= 24.0 && r.left() > 150.0;
+    let shapes = h.output().shapes.iter();
+    let filled = shapes.filter_map(|s| match &s.shape {
+        egui::Shape::Rect(r) if r.fill.a() > 0 && bar(r.rect) => Some(r.rect),
+        _ => None,
+    });
+    filled.collect()
+}
+
+#[test]
+fn a_scroll_bar_is_beside_the_content_and_stays_as_wide() {
+    for own in [false, true] {
+        let mut h = Harness::builder().with_size(vec2(220.0, 200.0)).build_ui_state(
+            move |ui: &mut Ui, right: &mut f32| {
+                ui.set_max_size(vec2(200.0, 160.0));
+                let lines = |ui: &mut Ui| {
+                    *right = ui.max_rect().right();
+                    for i in 0..40 {
+                        ui.label(format!("Line {i}"));
+                    }
+                };
+                if own {
+                    ScrollArea::vertical("Lines").max_height(160.0).ui(ui, lines);
+                } else {
+                    egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, lines);
+                }
+            },
+            0.0,
+        );
+        bisque_ui::install(&h.ctx);
+        h.ctx.all_styles_mut(|s| s.spacing.scroll = plain::scroll_style(ShowBars::Auto));
+        h.run();
+        let before = thumbs(&h);
+        assert_eq!(before.len(), 1, "{before:?}");
+        assert_eq!(before[0].width(), 6.0);
+        assert!(before[0].left() >= *h.state() + 1.0, "{before:?} over what ends at {}", h.state());
+        // On it, and held.
+        h.hover_at(before[0].center());
+        h.run();
+        assert_eq!(thumbs(&h), before, "pointed at");
+        h.event(egui::Event::PointerButton { pos: before[0].center(), button: egui::PointerButton::Primary, pressed: true, modifiers: egui::Modifiers::NONE });
+        h.run();
+        assert_eq!(thumbs(&h), before, "held");
+    }
+}
+
+/// A bar that takes room takes it from the rows: they are not cut off at its strip, from the first frame on.
+#[test]
+fn rows_end_where_the_strip_of_the_bar_begins() {
+    #[derive(Default)]
+    struct Long {
+        shown: bool,
+        one: Option<u32>,
+        open: bisque_ui::Expanded<u32>,
+        /// A menu item, and what is seen of it.
+        item: Option<(Rect, Rect)>,
+    }
+    let styles = [plain::scroll_style(ShowBars::Auto), plain::scroll_style(ShowBars::Hover), egui::style::ScrollStyle::solid()];
+    for (style, kind) in styles.iter().flat_map(|s| ["combobox", "select", "list", "tree", "menu"].map(|k| (*s, k))) {
+        let items = Collection::new((0..60).map(|i| Item::new(i, format!("Row {i}"))).collect());
+        let data = TreeData::new((0..60).map(|i| TreeNode::new(i, format!("Row {i}"))));
+        let show = move |ui: &mut Ui, s: &mut Long| {
+            ui.set_max_width(200.0);
+            if !s.shown {
+                return;
+            }
+            match kind {
+                "combobox" => drop(Combobox::new("List", &items, &mut s.one).show(ui, &mut bisque_ui::wireframe::Wireframe)),
+                "select" => drop(Select::single("List", &items, &mut s.one).ui(ui)),
+                "list" => drop(ListBox::single("List", &items, &mut s.one).show_rows(ui, 28.0, 140.0, |ui, i, _| drop(ui.label(&i.label)))),
+                "tree" => drop(Tree::single("List", &data, &mut s.open, &mut s.one).show_rows(ui, 28.0, 140.0, |ui, i, _| drop(ui.label(&i.label)))),
+                _ => drop(MenuButton::new("List").show(
+                    ui,
+                    |ui, _| drop(ui.label("List")),
+                    |ui, m| {
+                        for i in 0..60 {
+                            let name = format!("Row {i}");
+                            let out = m.item(ui, name, false, |ui, _| ui.allocate_exact_size(vec2(150.0, 28.0), egui::Sense::hover()).0);
+                            if i == 1 {
+                                s.item = Some((out.inner, ui.clip_rect()));
+                            }
+                        }
+                    },
+                )),
+            }
+        };
+        let h = Harness::builder().with_size(vec2(400.0, 300.0)).build_ui_state(show, Long::default());
+        bisque_ui::install(&h.ctx);
+        h.ctx.all_styles_mut(|s| s.spacing.scroll = style);
+        let mut u = User::new(h);
+        let room = style.allocated_width();
+        assert!(room > 5.0);
+        // It comes only now, so that its first frame is seen.
+        u.state_mut().shown = true;
+        u.frames(1);
+        if !["list", "tree"].contains(&kind) {
+            u.tab_to("List");
+            u.key(Key::ArrowDown);
+        }
+        for frame in 0..3 {
+            if kind == "menu" {
+                let (item, seen) = u.state().item.expect("an open menu");
+                assert!(item.right() <= seen.right() + 0.5, "{kind}, frame {frame}: {item:?} in {seen:?}");
+            } else {
+                let (list, row) = if kind == "tree" { (Role::Tree, Role::TreeItem) } else { (Role::ListBox, Role::ListBoxOption) };
+                let list = u.query_all_by_role(list).next().expect(kind).rect();
+                let rows: Vec<Rect> = u.query_all_by_role(row).map(|n| n.rect()).collect();
+                assert!(rows.len() > 2, "{kind}");
+                for row in rows {
+                    assert!(row.right() <= list.right() - room + 0.5, "{kind}, frame {frame}: {row:?} under the bar of {list:?}");
+                    assert!(row.right() >= list.right() - room - 6.0, "{kind}, frame {frame}: {row:?} is too narrow for {list:?}");
+                }
+            }
+            u.frames(1);
+        }
+    }
+}
+
+#[test]
+fn the_app_says_when_scroll_bars_show() {
+    for bars in [ShowBars::Auto, ShowBars::Hover] {
+        let mut h = Harness::builder().with_size(vec2(220.0, 200.0)).build_ui_state(
+            |ui: &mut Ui, _: &mut f32| {
+                egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| ui.allocate_space(vec2(10.0, 900.0)));
+            },
+            0.0,
+        );
+        h.ctx.all_styles_mut(|s| s.spacing.scroll = plain::scroll_style(bars));
+        h.run();
+        assert_eq!(thumbs(&h).len(), usize::from(bars == ShowBars::Auto), "{bars:?}");
+        h.hover_at(egui::pos2(60.0, 60.0));
+        h.run();
+        assert_eq!(thumbs(&h).len(), 1, "{bars:?}, pointed at");
+    }
 }
 
 #[test]

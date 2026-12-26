@@ -11089,7 +11089,7 @@ if false && wanted
 ### combobox: the bar under a wide list makes it higher
 file: crates/bisque-ui/src/combobox.rs
 --- old
-(look.max_popup_height() - bar).max(option_height)
+(look.max_popup_height() - bar_room).max(option_height)
 --- new
 look.max_popup_height()
 
@@ -13771,4 +13771,54 @@ file: crates/bisque-ui/src/plain.rs
     (letter.size().y, letter.mesh_bounds.center().y)
 --- new
     (letter.size().y, letter.size().y / 2.0)
+
+
+### plain: a scroll bar grows under the pointer
+file: crates/bisque-ui/src/plain.rs
+--- old
+        floating_width: BAR,
+--- new
+        floating_width: 2.0,
+
+
+### plain: a scroll bar lies on the content
+file: crates/bisque-ui/src/plain.rs
+--- old
+        floating_allocated_width: BAR_ROOM,
+--- new
+        floating_allocated_width: 0.0,
+
+
+### plain: scroll bars always show
+file: crates/bisque-ui/src/plain.rs
+--- old
+        dormant_handle_opacity: at_rest,
+--- new
+        dormant_handle_opacity: 0.55 + 0.0 * at_rest,
+
+
+### plain: rows of a combobox go under the bar
+file: crates/bisque-ui/src/combobox.rs
+--- old
+if sideways { row_width } else { row_width - beside };
+--- new
+if sideways { row_width } else { row_width - 0.0 * beside };
+
+
+
+### plain: rows of a list go under the bar
+file: crates/bisque-ui/src/listbox.rs
+--- old
+            let width = room(max_height - bar);
+--- new
+            let width = room(max_height - bar).max(outside);
+
+
+
+### plain: rows of a tree go under the bar
+file: crates/bisque-ui/src/tree.rs
+--- old
+let width = (ui.available_width() - bar).max(1.0);
+--- new
+let width = (ui.available_width() - 0.0 * bar).max(1.0);
 
