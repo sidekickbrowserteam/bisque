@@ -13788,3 +13788,11 @@ file: crates/bisque-ui/src/plain.rs
 --- new
         floating_allocated_width: 0.0,
 
+
+### plain: scroll bars always show
+file: crates/bisque-ui/src/plain.rs
+--- old
+        dormant_handle_opacity: at_rest,
+--- new
+        dormant_handle_opacity: at_rest.max(0.55),
+

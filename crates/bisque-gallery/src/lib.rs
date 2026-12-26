@@ -2065,12 +2065,12 @@ impl Gallery {
             }
         };
         cards(ui, |ui| {
-            card(ui, "The bar has its own place", "Tab to it, then arrows, Page Up/Down, Space, Home and End scroll.", |ui| {
+            card(ui, "The bar has its own place", "ShowBars::Auto. Tab to it, then arrows, Page Up/Down, Space, Home and End scroll.", |ui| {
                 let out = ScrollArea::vertical("Terms").max_height(180.0).show(ui, plain::scroll_bar, |ui| lines(ui, 0..20));
                 focus_ring(ui, out.response.rect, out.focus_visible);
                 ui.label(RichText::new(if out.hidden.bottom > 1.0 { "More below" } else { "You reached the end" }).weak().small());
             });
-            card(ui, "Bars while pointed at", "They lie over the content and go away again. Drag the thumb or press the track.", |ui| {
+            card(ui, "Bars while pointed at", "ShowBars::Hover. They lie over the content and go away again. Drag the thumb or press the track.", |ui| {
                 let out = ScrollArea::both("Map").bars(ShowBars::Hover).max_height(180.0).show(ui, plain::scroll_bar, |ui| {
                     let (rect, _) = ui.allocate_exact_size(Vec2::new(700.0, 500.0), Sense::hover());
                     let v = ui.visuals();
@@ -2090,7 +2090,7 @@ impl Gallery {
                 });
                 focus_ring(ui, out.response.rect, out.focus_visible);
             });
-            card(ui, "Bars while scrolling", "Tab through the buttons: each one scrolls into view.", |ui| {
+            card(ui, "Bars while scrolling", "ShowBars::Scroll. Tab through the buttons: each one scrolls into view.", |ui| {
                 let out = ScrollArea::vertical("Actions list").bars(ShowBars::Scroll).max_height(180.0).show(ui, plain::scroll_bar, |ui| {
                     for i in 1..=15 {
                         let name = format!("Action {i}");
@@ -2890,9 +2890,9 @@ fn calendar_day(ui: &mut Ui, day: &CalendarDay) {
     let (fill, color) = match day {
         // Between the ends of a range, and all of one that isn't chosen yet.
         CalendarDay { in_range: true, range_start: false, range_end: false, .. } | CalendarDay { preview: true, .. } => {
-            (v.selection.bg_fill.gamma_multiply(0.35), v.text_color())
+            (v.selection.bg_fill, v.selection.stroke.color)
         }
-        CalendarDay { selected: true, .. } => (v.selection.bg_fill, v.selection.stroke.color),
+        CalendarDay { selected: true, .. } => (theme::ACCENT, Color32::WHITE),
         CalendarDay { disabled: true, .. } | CalendarDay { unavailable: true, .. } => (Color32::TRANSPARENT, v.weak_text_color()),
         CalendarDay { pressed: true, .. } => (v.widgets.active.weak_bg_fill, v.text_color()),
         CalendarDay { hovered: true, .. } => (v.widgets.hovered.weak_bg_fill, v.text_color()),
@@ -3209,7 +3209,7 @@ fn tab_look(ui: &mut Ui, st: &TabState, label: &str) {
     let r = egui::Frame::new().inner_margin(Margin::symmetric(10, 6)).show(ui, |ui| ui.label(text(ui, label, c.disabled))).response;
     let p = ui.painter();
     if st.selected {
-        p.line_segment([r.rect.left_bottom(), r.rect.right_bottom()], Stroke::new(2.0, ui.visuals().selection.bg_fill));
+        p.line_segment([r.rect.left_bottom(), r.rect.right_bottom()], Stroke::new(2.0, theme::ACCENT));
     } else if c.hovered && !c.disabled {
         p.line_segment([r.rect.left_bottom(), r.rect.right_bottom()], ui.visuals().widgets.hovered.bg_stroke);
     }
@@ -3230,9 +3230,9 @@ fn checkbox_look(ui: &mut Ui, checked: Checked, focus_visible: bool, hovered: bo
         let (rect, _) = ui.allocate_exact_size(Vec2::splat(16.0), Sense::hover());
         let v = ui.visuals();
         let on = checked != Checked::False;
-        let fill = if on && !disabled { v.selection.bg_fill } else { v.extreme_bg_color };
+        let fill = if on && !disabled { theme::ACCENT } else { v.extreme_bg_color };
         ui.painter().rect(rect, 3.0, fill, wireframe::stroke(ui, hovered, focus_visible, focus_visible, disabled), egui::StrokeKind::Inside);
-        let ink = Stroke::new(2.0, if disabled { v.weak_text_color() } else { v.selection.stroke.color });
+        let ink = Stroke::new(2.0, if disabled { v.weak_text_color() } else { Color32::WHITE });
         match checked {
             Checked::True => {
                 let pts = [rect.left_center() + Vec2::new(3.5, 0.0), rect.center_bottom() + Vec2::new(-1.0, -4.0), rect.right_top() + Vec2::new(-3.5, 4.0)];
@@ -3254,7 +3254,7 @@ fn switch_look(ui: &mut Ui, on: bool, c: &bisque_ui::ControlState, label: &str) 
         let fill = if c.disabled {
             v.widgets.noninteractive.weak_bg_fill
         } else if on {
-            v.selection.bg_fill
+            theme::ACCENT
         } else {
             v.widgets.inactive.bg_fill
         };
@@ -3271,7 +3271,7 @@ fn radio_look(ui: &mut Ui, checked: bool, c: &bisque_ui::ControlState, label: &s
         let v = ui.visuals();
         ui.painter().circle(rect.center(), 7.5, v.extreme_bg_color, wireframe::stroke(ui, c.hovered, c.focused, c.focus_visible, c.disabled));
         if checked {
-            ui.painter().circle_filled(rect.center(), 4.0, if c.disabled { v.weak_text_color() } else { v.selection.bg_fill });
+            ui.painter().circle_filled(rect.center(), 4.0, if c.disabled { v.weak_text_color() } else { theme::ACCENT });
         }
         ui.label(text(ui, label, c.disabled));
     });
@@ -3409,7 +3409,7 @@ fn paint_slider(ui: &mut Ui, st: &SliderState) {
         [first, .., last] => (first.fraction, last.fraction),
         [] => (0.0, 0.0),
     };
-    let fill = if st.disabled { v.widgets.noninteractive.bg_stroke.color } else { v.selection.bg_fill };
+    let fill = if st.disabled { v.widgets.noninteractive.bg_stroke.color } else { theme::ACCENT };
     p.line_segment([st.point_at(f0), st.point_at(f1)], Stroke::new(4.0, fill));
     for t in &st.thumbs {
         let ring = wireframe::stroke(ui, t.hovered, t.focused, t.focus_visible, st.disabled);
@@ -3422,7 +3422,7 @@ fn paint_bar(ui: &mut Ui, st: &MeterState, indeterminate: bool, now: f64) {
     let v = ui.visuals();
     let p = ui.painter();
     p.rect_filled(st.rect, 5.0, v.widgets.inactive.bg_fill);
-    let fill = if st.complete { Color32::from_rgb(70, 170, 90) } else { v.selection.bg_fill };
+    let fill = if st.complete { Color32::from_rgb(70, 170, 90) } else { theme::ACCENT };
     if indeterminate {
         let w = st.rect.width() * 0.3;
         let x = st.rect.left() + ((now * 0.8).fract() as f32) * (st.rect.width() + w) - w;

@@ -38,7 +38,7 @@ use std::sync::Arc;
 
 use crate::icon::Icon;
 use crate::textfield::Side;
-use crate::{ButtonState, CheckboxState, ListOptionState, RadioState, ScrollBar, SelectState, TextFieldParts, ToggleState};
+use crate::{ButtonState, CheckboxState, ListOptionState, RadioState, ScrollBar, SelectState, ShowBars, TextFieldParts, ToggleState};
 
 /// The least height of a button, a field and a select. (More if the app's `interact_size` is higher.)
 const HEIGHT: f32 = 32.0;
@@ -170,9 +170,15 @@ const BAR: f32 = 6.0;
 const BAR_ROOM: f32 = 10.0;
 
 /// egui's own scroll bars in the plain look, for the whole app:
-/// `ctx.all_styles_mut(|s| s.spacing.scroll = plain::scroll_style())`. By default egui paints them over the content, and
-/// they grow and go black under the pointer. These have a strip of their own beside it, and only get a bit darker.
-pub fn scroll_style() -> egui::style::ScrollStyle {
+/// `ctx.all_styles_mut(|s| s.spacing.scroll = plain::scroll_style(ShowBars::Hover))`. By default egui paints them over the
+/// content, and they grow and go black under the pointer. These have a strip of their own beside it, and only get a bit
+/// darker. Nothing changes unless the app sets this.
+///
+/// `bars`: when they show. egui knows two ways: while there is something to scroll ([`ShowBars::Auto`], and
+/// [`ShowBars::Always`]), or while the pointer is over the area or it scrolls ([`ShowBars::Hover`], and
+/// [`ShowBars::Scroll`]). A [`ScrollArea`](crate::ScrollArea) knows all four.
+pub fn scroll_style(bars: ShowBars) -> egui::style::ScrollStyle {
+    let at_rest = if bars.is_overlay() { 0.0 } else { 0.55 };
     egui::style::ScrollStyle {
         floating: true,
         bar_width: BAR,
@@ -182,13 +188,15 @@ pub fn scroll_style() -> egui::style::ScrollStyle {
         handle_min_length: 24.0,
         // The colour of an icon, as strong as the edge of a field.
         foreground_color: true,
-        dormant_handle_opacity: 0.55,
+        dormant_handle_opacity: at_rest,
         active_handle_opacity: 0.55,
         interact_handle_opacity: 0.7,
         // No track.
         dormant_background_opacity: 0.0,
         active_background_opacity: 0.0,
         interact_background_opacity: 0.0,
+        // The bar says that there is more; fading what is at the edge would make it harder to read.
+        fade: egui::style::ScrollFadeStyle { strength: 0.0, ..Default::default() },
         ..egui::style::ScrollStyle::floating()
     }
 }
