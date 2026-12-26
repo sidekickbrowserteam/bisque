@@ -34,9 +34,13 @@ Until now nothing could be seen before the app had painted it. Whoever tries a c
 
 ## Tested
 
-`tests/plain.rs` (PK1 to PK7), the gallery's tests with the new page, and 19 planted bugs in group `plain`.
+`tests/plain.rs` (PK1 to PK10), the gallery's tests with the new page, and 19 planted bugs in group `plain`.
 
 ## Learned
+
+The first test of the text in a field compared it to 1.5 points and let through what the owner saw at once. It is now to the pixel, at six scales, five sizes of text and three heights.
+
+A finger that is lifted is over nothing in the same frame: egui has taken the pointer away. Where it was has to be known from the press.
 
 Pictures of the page showed what no test had: a tick that vanished when disabled (it was faded twice), text too high in its field, an error that wasn't red, white text beside a black tick. With `override_text_color`, as the gallery's theme has it, egui puts that colour into text as it is laid out, and the colour given to the painter does nothing.
 
@@ -44,7 +48,7 @@ egui's `error_fg_color` on its light page is about 3.8 to 1, below the 4.5 that 
 
 ## Follow-ups
 
-- The other components, once the look of these four has been seen and agreed on.
+- The other components, once the look of these has been seen and agreed on.
 
 ## References
 
