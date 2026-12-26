@@ -10,6 +10,7 @@
 - `ScrollArea::ui` shows a scroll area with bars of the plain look; `plain::scroll_bar` paints one, for use with `show`.
 - `plain::scroll_style` gives egui's own scroll bars the same look, for the whole app: `ctx.all_styles_mut(|s| s.spacing.scroll = plain::scroll_style(ShowBars::Hover))`. The app says when they show, as with the four ways of `ScrollArea`. Nothing changes for an app that doesn't call it.
 - What is chosen in the gallery's lists, tags and grids can be read: soft blue with dark blue text, and the other way round in the dark. It was dark blue on blue.
+- The rows of a combobox end where the strip of the bar begins. They went under it, and were cut off there. A list and a tree with rows of one height did so for a frame.
 - The gallery uses both, with bars that show while the pointer is over the pane. The bars of its three panes are at the edge of the pane, and the place for them is kept free also when there is none.
 
 ## Why
@@ -27,13 +28,15 @@ The owner saw the gallery's list of pages with a black bar five times as wide as
 - **No fade at the edge.** egui fades what is at the edge of a scroll area, also half of a chosen row.
 - **`selection` of egui's `Visuals` is a pair,** a surface and the text on it, for egui's own widgets and for `Wireframe`. The gallery had its accent there and took the text for a ring.
 
+- **Bars that take room** were thought of only where rows scroll sideways. egui itself tells the width of the strip, so the rows are right from the first frame.
+
 ## Tested
 
-PK12 for when bars show. The gallery's theme is tested for text that can be read on what is chosen. PK11, for egui's own bars and for those of `ScrollArea`: beside the content, and the same place and width when pointed at and when held. Three planted bugs in group `plain`.
+PK13: every list, with three kinds of bars. PK12 for when bars show. The gallery's theme is tested for text that can be read on what is chosen. PK11, for egui's own bars and for those of `ScrollArea`: beside the content, and the same place and width when pointed at and when held. Six planted bugs in group `plain`.
 
 ## Learned
 
-Pictures don't show what is under the pointer. This one was seen by the owner, in use.
+Pictures don't show what is under the pointer. This one was seen by the owner, in use. So were the rows that were cut off: the test for the bars had only looked at a scroll area, not at the lists that have one inside.
 
 ## Follow-ups
 

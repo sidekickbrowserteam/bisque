@@ -250,8 +250,10 @@ where
         self.run(ui, true, |ui, env, pass, mem, reveal| {
             let count = env.visible.nodes.len();
             let row_height = row_height.max(1.0);
-            let width = ui.available_width();
             let height = max_height.min(count as f32 * row_height).max(row_height);
+            // A bar that takes room takes it from the rows.
+            let bar = if count as f32 * row_height > height + 0.5 { ui.spacing().scroll.allocated_width() } else { 0.0 };
+            let width = (ui.available_width() - bar).max(1.0);
             mem.page = ((height / row_height) as usize).max(1);
             ui.spacing_mut().item_spacing.y = 0.0;
             // Its own height: egui would shrink it to what is left of the window or line here.

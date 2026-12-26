@@ -973,13 +973,13 @@ where
             if opening || edited {
                 (widths.side, widths.rows) = (0.0, 0.0);
             }
-            let bar = ui.spacing().scroll.allocated_width();
-            let need = if widths.popup > 0.0 { (widths.popup + bar).ceil() } else { 0.0 };
+            let bar_room = ui.spacing().scroll.allocated_width();
+            let need = if widths.popup > 0.0 { (widths.popup + bar_room).ceil() } else { 0.0 };
             let popup_width = rect.width().max(need).min(crate::position::room(&ctx).x);
             let across = widths.widest.max(widths.seen);
-            let sideways = !visible.is_empty() && across > 0.0 && across + bar > popup_width + 0.5;
+            let sideways = !visible.is_empty() && across > 0.0 && across + bar_room > popup_width + 0.5;
             let row_width = if sideways { across.max(popup_width) } else { popup_width };
-            let (bar, most) = if sideways { (bar, (look.max_popup_height() - bar).max(option_height)) } else { (0.0, look.max_popup_height()) };
+            let (bar, most) = if sideways { (bar_room, (look.max_popup_height() - bar_room).max(option_height)) } else { (0.0, look.max_popup_height()) };
             let content_height = (rows.count.max(1) as f32 * option_height).min(most) + bar;
             // Floating UI port, Base UI defaults: below, start-aligned; flips up when there's no
             // room; the list shrinks to the room left (and scrolls).
@@ -993,6 +993,9 @@ where
             let popup_rect = popup_rect.translate(popup_rect.min.round_to_pixels(ctx.pixels_per_point()) - popup_rect.min);
             mem.side = Some(placed.placement.side);
             let content_height = popup_rect.height() - bar;
+            // How far it can be scrolled sideways; and rows that don't scroll so end where the bar beside them begins.
+            let beside = if rows.count as f32 * option_height > content_height + 0.5 { bar_room } else { 0.0 };
+            let row_width = if sideways { row_width } else { row_width - beside };
             let pos = popup_rect.min;
             mem.popup_rect = Some(popup_rect);
             let highlighted = m.highlighted().cloned();
@@ -1045,8 +1048,6 @@ where
                 // (egui makes no scroll area lower than 64 points by itself: the rest would be cut off.)
                 let mut area =
                     ScrollArea::new([sideways, true]).max_height(content_height + bar).min_scrolled_height(content_height).auto_shrink([false, true]);
-                // How far it can be scrolled sideways.
-                let beside = if rows.count as f32 * option_height > content_height + 0.5 { bar } else { 0.0 };
                 let end = row_width + beside - popup_width;
                 let mut wanted = None;
                 if sideways {
