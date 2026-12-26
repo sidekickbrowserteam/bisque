@@ -1,12 +1,16 @@
-# Draws the pages of the gallery to PNG files, dark and light (crates/bisque-gallery/examples/pictures.rs, docs/changes/0120).
+# Draws the pages of the gallery and their popups to PNG files, dark and light (crates/bisque-gallery/examples/pictures.rs,
+# docs/changes/0120), and compares them with the last ones of main (examples/compare.rs, docs/changes/0126): the summary of
+# the run lists what changed, and the artifact "changed" has it before and after.
 #   gh workflow run pictures.yml --ref BRANCH -f page=plain    the pages with "plain" in their title; without it all
 #   gh run download RUN                                        fetches them
-# A pull request that changes the gallery or a look gets them too. Not a required check.
+# A pull request that changes a crate gets them too. Not a required check: a change may be meant, and somebody looks at it.
 name: pictures
 
 on:
+  push:
+    branches: [main]
   pull_request:
-    paths: [".github/workflows/pictures.yml", "crates/bisque-gallery/**", "crates/bisque-ui/src/plain.rs"]
+    paths: [".github/workflows/pictures.yml", "crates/bisque-gallery/**", "crates/bisque-ui/**", "crates/bisque-core/**", "Cargo.lock"]
   workflow_dispatch:
     inputs:
       page:
@@ -16,6 +20,7 @@ on:
 
 permissions:
   contents: read
+  actions: read # for the pictures of main
 
 concurrency:
   group: pictures-${{ github.ref }}
@@ -52,4 +57,22 @@ jobs:
         with:
           name: pictures
           path: pictures
+          retention-days: ${{ github.ref == 'refs/heads/main' && 90 || 14 }}
+      - id: main
+        if: github.ref != 'refs/heads/main' && inputs.page == ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          run=$(gh run list --workflow pictures.yml --branch main --event push --status success -L 1 --json databaseId --jq '.[].databaseId')
+          if [ -n "$run" ] && gh run download "$run" -n pictures -D before; then echo "there=yes" >> "$GITHUB_OUTPUT"
+          else echo "No pictures of main to compare with." >> "$GITHUB_STEP_SUMMARY"; fi
+      - if: steps.main.outputs.there == 'yes'
+        run: cargo run --locked --profile fast -p bisque-gallery --example compare -- before pictures changed | tee -a "$GITHUB_STEP_SUMMARY"
+      - if: steps.main.outputs.there == 'yes'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: changed
+          path: changed
+          if-no-files-found: ignore
           retention-days: 14
