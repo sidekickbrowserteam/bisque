@@ -2134,15 +2134,15 @@ Tests: `tests/plain.rs`; the gallery's page "Plain look".
 
 | ID | Case | Source | Test |
 |---|---|---|---|
-| PK1 | Text, edges and the ring stand out, dark and light | WCAG 1.4.3, 1.4.11 | `edges_and_text_stand_out_in_both_themes`, `what_is_chosen_can_be_read_whatever_the_theme` |
+| PK1 | Text, edges and the ring stand out, dark and light | WCAG 1.4.3, 1.4.11 | `edges_and_text_stand_out_in_both_themes`, `what_is_chosen_can_be_read_whatever_the_theme`, `what_is_wrong_is_red_in_a_theme_with_one_colour_for_text` |
 | PK2 | No state changes the size; everything is 24 points or more | WCAG 2.5.8, own | `no_state_changes_the_size`, `focus_and_use_move_nothing` |
 | PK3 | By mouse and by keyboard | own | `all_can_be_used`, `the_keyboard_works_as_ever` |
-| PK4 | A click beside the text of a field goes to the text | own | `a_click_on_the_box_of_a_field_goes_to_its_text` |
+| PK4 | A press beside the text of a field goes to the text, which is in the middle | own | `the_text_of_a_field_is_in_the_middle_of_it`, `a_press_on_the_box_of_a_field_goes_to_its_text` |
 | PK5 | Names and descriptions are read once | WCAG 4.1.2 | `it_is_accessible_and_says_nothing_twice` |
-| PK6 | A narrow place; right to left | WCAG 1.4.10, own | `it_stays_in_a_narrow_place_and_wraps`, `right_to_left_the_box_is_on_the_right` |
+| PK6 | A narrow place; right to left | WCAG 1.4.10, own | `it_stays_in_a_narrow_place_and_wraps`, `in_a_row_that_wraps_what_does_not_fit_goes_to_the_next_line`, `right_to_left_the_box_is_on_the_right` |
 | PK7 | A part of it in the app's own look | own | `a_part_can_be_painted_by_the_app` |
 
-Planted bugs: group `plain` (10).
+Planted bugs: group `plain` (14).
 
 ## Drag and drop (0117)
 

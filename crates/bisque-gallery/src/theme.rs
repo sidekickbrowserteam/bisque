@@ -8,8 +8,8 @@ use std::sync::Arc;
 /// The semibold family, for headings and titles.
 pub const SEMIBOLD: &str = "Inter SemiBold";
 
-/// The accent: indigo.
-pub const ACCENT: Color32 = Color32::from_rgb(99, 102, 241);
+/// The accent: indigo, dark enough for white text (4.5 to 1).
+pub const ACCENT: Color32 = Color32::from_rgb(88, 91, 234);
 
 /// Install the fonts, the type scale and both palettes (once; fonts take effect next frame).
 pub fn install(ctx: &Context) {

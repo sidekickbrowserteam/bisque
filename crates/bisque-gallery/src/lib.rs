@@ -341,8 +341,8 @@ impl Default for PlainPage {
 impl PlainPage {
     fn show(&mut self, ui: &mut Ui, log: &mut Vec<String>) {
         cards(ui, |ui| {
-            card(ui, "Button", "Button::new(\"Save\").ui(ui)", |ui| self.buttons(ui, log));
-            card(ui, "Checkbox", "Checkbox::new(&mut on, \"Cheese\").ui(ui)", |ui| {
+            plain_card(ui, "Button", "Button::new(\"Save\").ui(ui)", |ui| self.buttons(ui, log));
+            plain_card(ui, "Checkbox", "Checkbox::new(&mut on, \"Cheese\").ui(ui)", |ui| {
                 let missing = !self.terms;
                 CheckAll::new(&mut self.parts, "All toppings").ui(ui);
                 for (on, name) in self.parts.iter_mut().zip(["Cheese", "Olives", "Basil"]) {
@@ -351,19 +351,19 @@ impl PlainPage {
                 Checkbox::new(&mut self.terms, "I accept the terms, which are long enough to need a second line").invalid(missing).ui(ui);
                 Checkbox::new(&mut true, "Disabled").disabled(true).ui(ui);
             });
-            card(ui, "Text field", "TextField::new(\"Name\", &mut name).ui(ui)", |ui| {
+            plain_card(ui, "Text field", "TextField::new(\"Name\", &mut name).ui(ui)", |ui| {
                 TextField::new("Name", &mut self.name).ui(ui);
                 let wrong = !self.mail.contains('.');
                 let says = if wrong { "Enter a whole address, such as ada@example.com." } else { "We write only if we must." };
                 TextField::new("Mail", &mut self.mail).invalid(wrong).description(says).ui(ui);
                 TextField::new("Disabled", &mut String::from("Can't be changed")).disabled(true).ui(ui);
             });
-            card(ui, "More kinds of text field", "search, password, lines", |ui| {
+            plain_card(ui, "More kinds of text field", "search, password, lines", |ui| {
                 TextField::new("Find", &mut self.find).search().placeholder("A name").ui(ui);
                 TextField::new("Password", &mut self.secret).password(&mut self.shown).ui(ui);
                 TextField::new("Note", &mut self.note).lines(3).ui(ui);
             });
-            card(ui, "Select", "Select::single(\"Size\", &sizes, &mut size).ui(ui)", |ui| {
+            plain_card(ui, "Select", "Select::single(\"Size\", &sizes, &mut size).ui(ui)", |ui| {
                 Select::single("Size", &self.sizes, &mut self.size).ui(ui);
                 let missing = self.font.is_none();
                 let says = if missing { "Choose one." } else { "" };
@@ -371,7 +371,7 @@ impl PlainPage {
                 font.search(plain::search).ui(ui);
                 Select::single("Disabled", &self.sizes, &mut Some(0)).disabled(true).ui(ui);
             });
-            card(ui, "Some of it your own", "plain::check_box, plain::focus_ring", |ui| {
+            plain_card(ui, "Some of it your own", "plain::check_box, plain::focus_ring", |ui| {
                 Checkbox::new(&mut self.terms, "Only the box is the library's").show(ui, |ui, state| {
                     let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 40.0), Sense::hover());
                     ui.painter().rect_filled(rect, 8.0, ui.visuals().faint_bg_color);
@@ -388,7 +388,7 @@ impl PlainPage {
 
     fn buttons(&mut self, ui: &mut Ui, log: &mut Vec<String>) {
         let now = ui.input(|i| i.time);
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             if Button::new("Save").ui(ui).pressed.is_some() {
                 log.push("Save pressed".into());
             }
@@ -400,6 +400,14 @@ impl PlainPage {
         });
         Button::new("A button with so much to say that it does not fit on a single line of this card").ui(ui);
     }
+}
+
+/// A card with its rows closer together, as a form has them.
+fn plain_card(ui: &mut Ui, title: &str, note: &str, add: impl FnOnce(&mut Ui)) {
+    card(ui, title, note, |ui| {
+        ui.spacing_mut().item_spacing = Vec2::splat(8.0);
+        add(ui);
+    });
 }
 
 /// The Tree page's nodes and values.

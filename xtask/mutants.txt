@@ -13656,7 +13656,7 @@ galley.size().y);
 ### plain: a long text goes past the edge
 file: crates/bisque-ui/src/plain.rs
 --- old
-(ui.available_width() - beside).max(0.0)
+(room(ui) - beside).max(0.0)
 --- new
 f32::INFINITY
 
@@ -13677,20 +13677,54 @@ Kind::Password(_) => Side::Reveal,
 Kind::Password(_) => Side::None,
 
 
-### plain: a click beside the text does nothing
+### plain: a press beside the text does nothing
 file: crates/bisque-ui/src/textfield.rs
 --- old
-self.to_input |= around.clicked();
+self.mem.held |= crate::press::primary_down_plain(ctx);
 --- new
 
 
 
-### plain: a press beside the text loses the focus
+### plain: a finger that scrolls goes to the text
 file: crates/bisque-ui/src/textfield.rs
 --- old
-self.mem.held |= self.had_focus && around.is_pointer_button_down_on();
+        if finger {
+            // It may
+--- new
+        if false {
+            // It may
+
+
+### plain: a tap beside the text does nothing
+file: crates/bisque-ui/src/textfield.rs
+--- old
+self.to_input |= clicked;
 --- new
 
+
+
+### plain: the text of a field is at the top
+file: crates/bisque-ui/src/textfield.rs
+--- old
+.vertical_align(egui::Align::Center)
+--- new
+
+
+
+### plain: an error in the theme's colour
+file: crates/bisque-ui/src/plain.rs
+--- old
+galley_with_override_text_color(Pos2::new(left
+--- new
+galley(Pos2::new(left
+
+
+### plain: a row that wraps cuts a button off
+file: crates/bisque-ui/src/plain.rs
+--- old
+if ui.layout().is_horizontal() && ui.layout().main_wrap()
+--- new
+if false
 
 
 ### plain: a pale tick on a pale theme

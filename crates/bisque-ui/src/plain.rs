@@ -32,7 +32,7 @@ use bisque_core::toggle::Checked;
 use egui::epaint::CubicBezierShape;
 use egui::style::WidgetVisuals;
 use egui::{pos2, vec2, Align2, Color32, CornerRadius, Frame, Galley, Margin, Pos2, Rect, Response, Sense, Shape, Stroke, StrokeKind};
-use egui::{TextEdit, TextStyle, Ui, UiBuilder, Vec2, Visuals, WidgetText};
+use egui::{TextEdit, TextStyle, Ui, Vec2, Visuals, WidgetText};
 use std::sync::Arc;
 
 use crate::textfield::Side;
@@ -99,7 +99,7 @@ pub fn on_chosen(v: &Visuals) -> Color32 {
     let (own, fill) = (v.selection.stroke.color, v.selection.bg_fill);
     if contrast(own, fill) >= 4.5 {
         own
-    } else if contrast(Color32::WHITE, fill) >= contrast(Color32::BLACK, fill) {
+    } else if contrast(Color32::WHITE, fill) >= 4.5 {
         Color32::WHITE
     } else {
         Color32::BLACK
@@ -119,9 +119,18 @@ pub fn focus_ring(ui: &Ui, rect: Rect, visible: bool) {
     }
 }
 
+/// The width there is. In a row that wraps it is a whole row: what doesn't fit in the rest goes to the next one.
+fn room(ui: &Ui) -> f32 {
+    if ui.layout().is_horizontal() && ui.layout().main_wrap() {
+        ui.max_rect().width()
+    } else {
+        ui.available_width()
+    }
+}
+
 /// `text` in the width there is, less `beside`.
 fn galley(ui: &Ui, text: impl Into<WidgetText>, beside: f32, style: TextStyle) -> Arc<Galley> {
-    text.into().into_galley(ui, None, (ui.available_width() - beside).max(0.0), style)
+    text.into().into_galley(ui, None, (room(ui) - beside).max(0.0), style)
 }
 
 /// The frame of a popup: a list, a menu, a popover.
@@ -215,34 +224,32 @@ pub fn text_field(ui: &mut Ui, field: &mut TextFieldParts<'_>, width: f32) -> Re
     let inner = (width - 2.0 * PAD - beside).max(TARGET);
     let margin = Margin::symmetric(PAD as i8, ((height(ui) - TARGET) / 2.0) as i8);
     let frame = Frame::new().fill(ui.visuals().extreme_bg_color).corner_radius(radius(ui)).inner_margin(margin);
-    let shown = ui.scope_builder(UiBuilder::new().sense(Sense::CLICK), |ui| {
-        frame.show(ui, |ui| {
-            // The row is as high as its button, so that the text is in the middle of it.
-            ui.spacing_mut().interact_size.y = TARGET;
-            ui.spacing_mut().item_spacing.x = 0.0;
-            ui.visuals_mut().weak_text_color = Some(placeholder(ui.visuals()));
-            ui.horizontal(|ui| {
-                field.input(ui, inner);
-                let place = |ui: &mut Ui| ui.allocate_exact_size(Vec2::splat(TARGET), Sense::hover()).0;
-                match field.side() {
-                    Side::Clear => field.clear(ui, |ui, b| {
-                        let rect = place(ui);
-                        if !state.empty {
-                            cross(ui, rect, b);
-                        }
-                    }),
-                    Side::Reveal => {
-                        field.reveal(ui, |ui, b| {
-                            let rect = place(ui);
-                            eye(ui, rect, b, state.revealed);
-                        });
+    let shown = frame.show(ui, |ui| {
+        // The row is as high as its button, so that the text is in the middle of it.
+        ui.spacing_mut().interact_size.y = TARGET;
+        ui.spacing_mut().item_spacing.x = 0.0;
+        ui.visuals_mut().weak_text_color = Some(placeholder(ui.visuals()));
+        ui.horizontal(|ui| {
+            field.input(ui, inner);
+            let place = |ui: &mut Ui| ui.allocate_exact_size(Vec2::splat(TARGET), Sense::hover()).0;
+            match field.side() {
+                Side::Clear => field.clear(ui, |ui, b| {
+                    let rect = place(ui);
+                    if !state.empty {
+                        cross(ui, rect, b);
                     }
-                    Side::None => {}
+                }),
+                Side::Reveal => {
+                    field.reveal(ui, |ui, b| {
+                        let rect = place(ui);
+                        eye(ui, rect, b, state.revealed);
+                    });
                 }
-            });
+                Side::None => {}
+            }
         });
     });
-    field.click_around(&shown.response);
+    field.press_around(&shown.response);
     let rect = shown.response.rect;
     field_edge(ui, rect, state.disabled, state.invalid, state.focused);
     rect
@@ -296,7 +303,8 @@ fn row_text(ui: &Ui, rect: Rect, text: &str, color: Color32, beside: f32) {
     let room = (rect.width() - beside).max(0.0);
     let galley = WidgetText::from(text).into_galley(ui, Some(egui::TextWrapMode::Truncate), room, TextStyle::Body);
     let align = if crate::locale(ui.ctx()).is_rtl() { Align2::RIGHT_CENTER } else { Align2::LEFT_CENTER };
-    ui.painter().galley(align.align_size_within_rect(galley.size(), rect).min, galley, color);
+    // Also where the theme has one colour for all text.
+    ui.painter().galley_with_override_text_color(align.align_size_within_rect(galley.size(), rect).min, galley, color);
 }
 
 /// An option of a list: `text`, and a tick if it is chosen. It is as wide as the list and `height` high.
@@ -329,7 +337,7 @@ pub fn option(ui: &mut Ui, state: &ListOptionState, text: &str, height: f32) -> 
 pub fn search(ui: &mut Ui, edit: TextEdit<'_>) -> Response {
     let margin = Margin::symmetric(PAD as i8, 5);
     let frame = Frame::new().fill(ui.visuals().extreme_bg_color).corner_radius(radius(ui)).inner_margin(margin);
-    let field = ui.add(edit.frame(frame));
+    let field = ui.add(edit.vertical_align(egui::Align::Center).frame(frame));
     // Inside: the popup ends right beside it.
     let (width, color) = if field.has_focus() { (2.0, ui.visuals().selection.stroke.color) } else { (1.0, edge(ui.visuals(), field.hovered())) };
     ui.painter().rect_stroke(field.rect, radius(ui), Stroke::new(width, color), StrokeKind::Inside);
@@ -339,7 +347,7 @@ pub fn search(ui: &mut Ui, edit: TextEdit<'_>) -> Response {
 
 /// How wide a field is when the app doesn't say: the app's `text_edit_width`, or what there is.
 pub(crate) fn field_width(ui: &Ui) -> f32 {
-    ui.spacing().text_edit_width.min(ui.available_width()).max(HEIGHT + 2.0 * PAD)
+    ui.spacing().text_edit_width.min(room(ui)).max(HEIGHT + 2.0 * PAD)
 }
 
 /// A field with its `label` above it and what it `says` below, both only painted: screen readers have them from the
@@ -363,5 +371,5 @@ fn line(ui: &mut Ui, text: &str, style: TextStyle, color: Color32, width: f32) {
     let galley = WidgetText::from(text).into_galley(ui, Some(egui::TextWrapMode::Wrap), width, style);
     let (rect, _) = ui.allocate_exact_size(vec2(width, galley.size().y), Sense::hover());
     let left = if crate::locale(ui.ctx()).is_rtl() { rect.right() - galley.size().x } else { rect.left() };
-    ui.painter().galley(Pos2::new(left, rect.top()), galley, color);
+    ui.painter().galley_with_override_text_color(Pos2::new(left, rect.top()), galley, color);
 }
