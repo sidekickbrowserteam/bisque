@@ -22,7 +22,7 @@ use bisque_ui::{
     ColorSwatch, ColorWheel, Column, ColumnWidths, Combobox, ContextMenu, DateField, DateFieldParts, DatePattern, DatePicker, DatePickerParts, DateRangePicker,
     DateRangePickerParts, Dialog, Disclosure, Draggable, DropTarget, Expanded, Grid, GridCell, GridHeader, HoverCard, Item, Link, ListBox, ListOptionState,
     Locale, MenuButton, MenuButtonState, MenuItemState, Menubar, Meter, MeterState, NumberField, Orientation, Priority, ProgressBar, RadioGroup, ScrollArea,
-    SearchList, Select, SelectState, Selection, Separator, ShowBars, Slider, SliderState, Sort, Sortable, StepperState, Switch, TabState, Tabs, Tag, TagGroup,
+    SearchList, Select, SelectState, Selection, Separator, ShowBars, Slider, SliderState, Sort, Sortable, Switch, TabState, Tabs, Tag, TagGroup,
     TextField, TextFieldParts, ToastOptions, Toasts, ToggleButton, ToggleGroup, Toolbar, Tooltip, Tree, TreeData, TreeNode, TreeRow,
 };
 use egui::{Align, Color32, CornerRadius, Layout, Margin, Pos2, Rect, RichText, Sense, Stroke, Ui, Vec2};
@@ -319,6 +319,7 @@ struct PlainPage {
     shown: bool,
     note: String,
     busy_until: f64,
+    guests: Option<f64>,
 }
 
 impl Default for PlainPage {
@@ -342,6 +343,7 @@ impl Default for PlainPage {
             shown: false,
             note: String::new(),
             busy_until: 0.0,
+            guests: Some(2.0),
         }
     }
 }
@@ -389,6 +391,11 @@ impl PlainPage {
                 let font = Select::single("Size of the text", &self.sizes, &mut self.font).placeholder("None").invalid(missing).description(says);
                 font.search(plain::search).ui(ui);
                 Select::single("Disabled", &self.sizes, &mut Some(0)).disabled(true).ui(ui);
+            });
+            plain_card(ui, "Number field", "plain::number_field(ui, parts, 160.0)", |ui| {
+                NumberField::new("Guests", &mut self.guests).range(Some(1.0), Some(12.0), None).show(ui, |ui, p| _ = plain::number_field(ui, p, 160.0));
+                let off = &mut Some(3.0);
+                NumberField::new("Disabled number", off).disabled(true).show(ui, |ui, p| _ = plain::number_field(ui, p, 160.0));
             });
             plain_card(ui, "Some of it your own", "plain::check_box, plain::focus_ring", |ui| {
                 Checkbox::new(&mut self.terms, "Only the box is the library's").show(ui, |ui, state| {
@@ -1409,14 +1416,7 @@ impl Gallery {
                         NumberField::new(label, value).range(min, max, step).percent(percent).grouping(grouping).disabled(disabled).read_only(read_only).show(
                             ui,
                             |ui, parts| {
-                                ui.horizontal(|ui| {
-                                    // In a narrow card the field gives way: the buttons, 32 at most, keep their size.
-                                    let buttons = 2.0 * (32.0 + ui.spacing().item_spacing.x);
-                                    let width = (ui.available_width() - buttons).clamp(24.0, 110.0);
-                                    parts.decrement(ui, |ui, st| stepper_look(ui, st, "-"));
-                                    parts.input(ui, width);
-                                    parts.increment(ui, |ui, st| stepper_look(ui, st, "+"));
-                                });
+                                plain::number_field(ui, parts, ui.available_width().min(160.0));
                             },
                         );
                     if out.changed.is_some() {
@@ -3365,10 +3365,6 @@ fn menu_item_look(ui: &mut Ui, st: &MenuItemState, label: &str, shortcut: Option
     });
 }
 
-fn stepper_look(ui: &mut Ui, st: &StepperState, label: &str) {
-    face(ui, st.hovered, st.pressed, false, false, st.disabled, false).show(ui, |ui| ui.add(egui::Label::new(text(ui, label, st.disabled)).extend()));
-}
-
 /// A tooltip's look: the same words as its accessible text.
 fn tip_look(ui: &mut Ui, text: &str) {
     theme::popup_frame(ui).inner_margin(Margin::symmetric(8, 4)).show(ui, |ui| {
@@ -3395,7 +3391,10 @@ fn color_picker(ui: &mut Ui, color: &mut Color) -> bool {
                 checkered(ui, rect);
             }
             ui.painter().rect_filled(rect, COLOR_CORNER, fill);
-            color_edge(ui, rect);
+            // One that is hardly seen on the page has an edge.
+            if plain::contrast(fill, ui.visuals().panel_fill) < 1.5 {
+                ui.painter().rect_stroke(rect, COLOR_CORNER, ui.visuals().widgets.inactive.bg_stroke, egui::StrokeKind::Inside);
+            }
         });
         let field = |ui: &mut Ui, p: &mut TextFieldParts<'_>| _ = plain::text_field(ui, p, PICKER - side - gap);
         done |= ColorField::new("Hex", color).show(ui, field).changed;
@@ -3405,15 +3404,13 @@ fn color_picker(ui: &mut Ui, color: &mut Color) -> bool {
 
 const COLOR_CORNER: f32 = 6.0;
 
-/// A thin line around a colour: it sets a dark one off from the page, and smooths the round corners.
-fn color_edge(ui: &Ui, rect: Rect) {
-    let line = Stroke::new(1.0, ui.visuals().strong_text_color().gamma_multiply(0.25));
-    ui.painter().rect_stroke(rect, COLOR_CORNER, line, egui::StrokeKind::Inside);
+/// A gradient in the shape that all parts of a picker have.
+fn color_ground(ui: &Ui, rect: Rect, columns: u32, rows: u32, color: impl Fn(Pos2) -> Color) {
+    ui.painter().add(bisque_ui::color_gradient_rounded(rect, COLOR_CORNER, 1.0 / ui.pixels_per_point(), columns, rows, color));
 }
 
 fn color_area(ui: &mut Ui, st: &bisque_ui::ColorAreaState) {
-    ui.painter().add(bisque_ui::color_gradient_rounded(st.rect, COLOR_CORNER, 16, 16, |at| st.color_at(at)));
-    color_edge(ui, st.rect);
+    color_ground(ui, st.rect, 16, 16, |at| st.color_at(at));
     color_thumb(ui, st.thumb, &st.color.with(Channel::Alpha, 1.0), st.focus_visible);
 }
 
@@ -3423,8 +3420,7 @@ fn color_slider(ui: &mut Ui, channel: Channel, color: &mut Color) -> bool {
         if channel == Channel::Alpha {
             checkered(ui, track);
         }
-        ui.painter().add(bisque_ui::color_gradient_rounded(track, COLOR_CORNER, 24, 1, |at| st.color_at(at)));
-        color_edge(ui, track);
+        color_ground(ui, track, 24, 1, |at| st.color_at(at));
         for thumb in &st.slider.thumbs {
             color_thumb(ui, thumb.rect, &st.color_at(thumb.rect.center()).with(Channel::Alpha, 1.0), thumb.focus_visible);
         }
@@ -3453,6 +3449,8 @@ fn drag_row(ui: &mut Ui, text: &str, st: &bisque_ui::DragState) {
 
 /// What a transparent colour is shown on: squares of about 6 points, whole ones up to every side.
 fn checkered(ui: &Ui, rect: Rect) {
+    // A pixel smaller than the colour on it: its white would show around that.
+    let rect = rect.shrink(1.0 / ui.pixels_per_point());
     let p = ui.painter();
     p.rect_filled(rect, COLOR_CORNER, Color32::WHITE);
     let count = (rect.size() / 6.0).round().max(Vec2::splat(1.0));

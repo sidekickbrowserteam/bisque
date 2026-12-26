@@ -11,6 +11,8 @@ pub enum Icon {
     Check,
     /// Some of them.
     Minus,
+    /// Two lines across.
+    Plus,
     /// A list opens here.
     ChevronDown,
     /// Empty it, close it.
@@ -29,7 +31,7 @@ pub enum Icon {
 
 impl Icon {
     /// All of them.
-    pub const ALL: [Self; 9] = [Self::Check, Self::Minus, Self::ChevronDown, Self::Close, Self::Eye, Self::EyeOff, Self::Search, Self::Alert, Self::More];
+    pub const ALL: [Self; 10] = [Self::Check, Self::Minus, Self::Plus, Self::ChevronDown, Self::Close, Self::Eye, Self::EyeOff, Self::Search, Self::Alert, Self::More];
 
     /// Paints it in the middle of `rect`, `size` points large. A line 1.5 wide suits 16 points.
     pub fn paint(self, painter: &Painter, rect: Rect, size: f32, line: Stroke) {
@@ -48,6 +50,10 @@ impl Icon {
         match self {
             Self::Check => open(&[(20.0, 6.0), (9.0, 17.0), (4.0, 12.0)]),
             Self::Minus => open(&[(5.0, 12.0), (19.0, 12.0)]),
+            Self::Plus => {
+                open(&[(5.0, 12.0), (19.0, 12.0)]);
+                open(&[(12.0, 5.0), (12.0, 19.0)]);
+            }
             Self::ChevronDown => open(&[(6.0, 9.0), (12.0, 15.0), (18.0, 9.0)]),
             Self::Close => {
                 open(&[(18.0, 6.0), (6.0, 18.0)]);

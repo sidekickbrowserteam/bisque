@@ -33,10 +33,11 @@
 use bisque_core::toggle::Checked;
 use egui::style::WidgetVisuals;
 use egui::{pos2, vec2, Align2, Color32, CornerRadius, Frame, Galley, Margin, Pos2, Rect, Response, Sense, Stroke, StrokeKind};
-use egui::{TextEdit, TextStyle, Ui, Vec2, Visuals, WidgetText};
+use egui::{Align, Layout, TextEdit, TextStyle, Ui, UiBuilder, Vec2, Visuals, WidgetText};
 use std::sync::Arc;
 
 use crate::icon::Icon;
+use crate::numberfield::{Parts as NumberFieldParts, StepperState};
 use crate::textfield::Side;
 use crate::{ButtonState, CheckboxState, ListOptionState, RadioState, ScrollBar, SelectState, ShowBars, TextFieldParts, ToggleState};
 
@@ -442,6 +443,40 @@ pub fn text_field(ui: &mut Ui, field: &mut TextFieldParts<'_>, width: f32) -> Re
     field.press_around(&shown.response);
     let rect = shown.response.rect;
     field_edge(ui, rect, state.disabled, state.invalid, state.focused);
+    rect
+}
+
+/// A number field in a box `width` wide: the number, and at its end the buttons for less and more.
+pub fn number_field(ui: &mut Ui, field: &mut NumberFieldParts<'_>, width: f32) -> Rect {
+    const END: f32 = 4.0;
+    let state = field.state(ui);
+    let inner = (width - PAD - END - 2.0 * TARGET).max(TARGET);
+    let (above, down) = (((height(ui) - TARGET) / 2.0) as i8, lift_input(ui));
+    let (left, right) = if crate::locale(ui.ctx()).is_rtl() { (END, PAD) } else { (PAD, END) };
+    let margin = Margin { left: left as i8, right: right as i8, top: above, bottom: above };
+    let frame = Frame::new().fill(ui.visuals().extreme_bg_color).corner_radius(radius(ui)).inner_margin(margin);
+    let shown = frame.show(ui, |ui| {
+        ui.spacing_mut().interact_size.y = TARGET;
+        ui.spacing_mut().item_spacing.x = 0.0;
+        ui.horizontal(|ui| {
+            // Only the number goes down for its digits to be in the middle, not the buttons.
+            let (place, _) = ui.allocate_exact_size(vec2(inner, TARGET), Sense::hover());
+            let row = Layout::left_to_right(Align::Center);
+            field.input(&mut ui.new_child(UiBuilder::new().max_rect(place.translate(vec2(0.0, f32::from(down)))).layout(row)), inner);
+            let look = |ui: &mut Ui, b: &StepperState, icon: Icon| {
+                let (rect, _) = ui.allocate_exact_size(Vec2::splat(TARGET), Sense::hover());
+                if b.hovered || b.pressed {
+                    let fill = self::look(ui.visuals(), b.hovered, b.pressed, false).weak_bg_fill;
+                    ui.painter().rect_filled(rect, CornerRadius::same(4), fill);
+                }
+                icon.paint(ui.painter(), rect, ICON, sign(ui, b.hovered, b.disabled));
+            };
+            field.decrement(ui, |ui, b| look(ui, b, Icon::Minus));
+            field.increment(ui, |ui, b| look(ui, b, Icon::Plus));
+        });
+    });
+    let rect = shown.response.rect;
+    field_edge(ui, rect, state.disabled, false, state.focused);
     rect
 }
 

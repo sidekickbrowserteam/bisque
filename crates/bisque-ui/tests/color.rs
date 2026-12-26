@@ -749,13 +749,20 @@ fn a_gradient_can_have_round_corners() {
         let sharp = covered(&bisque_ui::color_gradient(rect, 16, rows, color));
         assert!((sharp.0 - rect.area()).abs() < 0.5 && sharp.1 == rect, "{size:?}: {sharp:?}");
         for radius in [6.0, 100.0] {
-            let shape = bisque_ui::color_gradient_rounded(rect, radius, 16, rows, color);
+            let shape = bisque_ui::color_gradient_rounded(rect, radius, 0.0, 16, rows, color);
             let r = radius.min(rect.height() / 2.0);
             let (area, bounds) = covered(&shape);
             let cut = rect.area() - area;
             let round = (4.0 - std::f32::consts::PI) * r * r;
             assert!((cut - round).abs() < round * 0.1, "{size:?}, {radius}: {cut} cut off, not {round}");
             assert!((bounds.min - rect.min).length() < 0.01 && (bounds.max - rect.max).length() < 0.01, "{bounds:?}");
+            // A smooth edge fades over a pixel, half of it outside, where there is no colour.
+            let shape = bisque_ui::color_gradient_rounded(rect, radius, 1.0, 16, rows, color);
+            let (_, bounds) = covered(&shape);
+            let more = [rect.min - bounds.min, bounds.max - rect.max];
+            assert!(more.iter().all(|m| (m.x - 0.5).abs() < 0.05 && (m.y - 0.5).abs() < 0.05), "{size:?}, {radius}: {more:?}");
+            let egui::Shape::Mesh(mesh) = &shape else { panic!("no mesh") };
+            assert!(mesh.is_valid() && mesh.vertices.iter().all(|v| (v.color == egui::Color32::TRANSPARENT) != rect.contains(v.pos)));
         }
     }
 }

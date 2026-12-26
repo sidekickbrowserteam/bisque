@@ -2127,7 +2127,7 @@ Tests: `tests/color.rs` and `bisque-core/src/color/tests.rs`, on the bench as "c
 | CP11 | Any text, any number, any input | own | `battle_any_text_is_read_or_refused_and_any_number_fits`, `a_storm_of_input_keeps_its_promises` |
 | CP13 | A gradient with round corners; the parts of the gallery's picker end in one line | own | `a_gradient_can_have_round_corners`, `the_colour_page_picks_colours` |
 
-Planted bugs: group `color` (34).
+Planted bugs: group `color` (35).
 
 ## The plain look (0119)
 
@@ -2141,6 +2141,7 @@ Tests: `tests/plain.rs`; the gallery's page "Plain look".
 | PK4 | A press beside the text of a field goes to the text | own | `a_press_on_the_box_of_a_field_goes_to_its_text` |
 | PK5 | Names and descriptions are read once | WCAG 4.1.2 | `it_is_accessible_and_says_nothing_twice` |
 | PK6 | A narrow place; right to left | WCAG 1.4.10, own | `it_stays_in_a_narrow_place_and_wraps`, `in_a_row_that_wraps_what_does_not_fit_goes_to_the_next_line`, `right_to_left_the_box_is_on_the_right` |
+| PK14 | A number field is one box, as wide as it was told, with both buttons in it | own | `a_number_field_is_one_box_with_its_buttons_in_it` |
 | PK13 | Rows end where the strip of the bar begins, in every list and with every bar that takes room, from the first frame on | own | `rows_end_where_the_strip_of_the_bar_begins` |
 | PK12 | The app says when egui's scroll bars show: while there is something to scroll, or while pointed at | own | `the_app_says_when_scroll_bars_show` |
 | PK11 | A scroll bar has its own place beside the content and is as wide when pointed at or held: egui's own and those of ScrollArea | own | `a_scroll_bar_is_beside_the_content_and_stays_as_wide` |
@@ -2149,7 +2150,7 @@ Tests: `tests/plain.rs`; the gallery's page "Plain look".
 | PK8 | Nothing moves, nothing has a shadow; the icons are where they should be | own | `nothing_moves_and_nothing_has_a_shadow`, `every_icon_stays_in_its_square` |
 | PK7 | A part of it in the app's own look | own | `a_part_can_be_painted_by_the_app` |
 
-Planted bugs: group `plain` (25).
+Planted bugs: group `plain` (26).
 
 ## Drag and drop (0117)
 
