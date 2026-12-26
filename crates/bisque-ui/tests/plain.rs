@@ -576,7 +576,7 @@ fn a_number_field_is_one_box_with_its_buttons_in_it() {
             bisque_ui::set_locale(ui.ctx(), bisque_ui::Locale::new("en").direction(dir));
             NumberField::new("Guests", &mut s.0).show(ui, |ui, p| s.1 = plain::number_field(ui, p, width));
         };
-        let h = Harness::builder().with_size(vec2(300.0, 100.0)).build_ui_state(show, (Some(2.0), Rect::NOTHING));
+        let h = Harness::builder().with_size(vec2(300.0, 100.0)).with_step_dt(1.0 / 60.0).build_ui_state(show, (Some(2.0), Rect::NOTHING));
         bisque_ui::install(&h.ctx);
         let mut u = User::new(h);
         let (less, more, field) = (u.rect("Decrease Guests"), u.rect("Increase Guests"), u.state().1);

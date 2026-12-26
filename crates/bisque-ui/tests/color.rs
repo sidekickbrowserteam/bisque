@@ -762,7 +762,12 @@ fn a_gradient_can_have_round_corners() {
             let more = [rect.min - bounds.min, bounds.max - rect.max];
             assert!(more.iter().all(|m| (m.x - 0.5).abs() < 0.05 && (m.y - 0.5).abs() < 0.05), "{size:?}, {radius}: {more:?}");
             let egui::Shape::Mesh(mesh) = &shape else { panic!("no mesh") };
-            assert!(mesh.is_valid() && mesh.vertices.iter().all(|v| (v.color == egui::Color32::TRANSPARENT) != rect.contains(v.pos)));
+            assert!(mesh.is_valid());
+            let middle = rect.shrink(r);
+            for v in &mesh.vertices {
+                let outside = (v.pos - middle.clamp(v.pos)).length() > r;
+                assert_eq!(v.color == egui::Color32::TRANSPARENT, outside, "{size:?}, {radius}: {:?}", v.pos);
+            }
         }
     }
 }
