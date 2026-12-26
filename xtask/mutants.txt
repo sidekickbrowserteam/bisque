@@ -13619,7 +13619,7 @@ file: crates/bisque-ui/src/host.rs
 
 ## group: plain
 ## about: The plain look (docs/changes/0119)
-## tests: -p bisque-ui --test plain
+## tests: -p bisque-ui --lib --test plain
 
 ### plain: an edge is hardly seen
 file: crates/bisque-ui/src/plain.rs
@@ -13664,9 +13664,9 @@ f32::INFINITY
 ### plain: right to left the box stays on the left
 file: crates/bisque-ui/src/plain.rs
 --- old
-let (at, text) = if crate::locale(ui.ctx()).is_rtl()
+let (at, left) = if crate::locale(ui.ctx()).is_rtl()
 --- new
-let (at, text) = if false
+let (at, left) = if false
 
 
 ### plain: a password has no eye
@@ -13706,7 +13706,7 @@ self.to_input |= clicked;
 ### plain: the text of a field is at the top
 file: crates/bisque-ui/src/textfield.rs
 --- old
-.vertical_align(egui::Align::Center)
+.align(egui::Align2::LEFT_CENTER)
 --- new
 
 
@@ -13733,4 +13733,28 @@ file: crates/bisque-ui/src/plain.rs
 if contrast(own, fill) >= 4.5 {
 --- new
 if contrast(own, fill) >= 1.0 {
+
+
+### plain: a busy button turns
+file: crates/bisque-ui/src/plain.rs
+--- old
+        Icon::More.paint(ui.painter(), rect, 20.0, Stroke::new(3.0, text));
+--- new
+        egui::Spinner::new().color(text).paint_at(ui, rect);
+
+
+### plain: a list has a shadow
+file: crates/bisque-ui/src/plain.rs
+--- old
+.inner_margin(Margin::same(4))
+--- new
+.inner_margin(Margin::same(4)).shadow(v.popup_shadow)
+
+
+### plain: an icon is drawn beside its place
+file: crates/bisque-ui/src/icon.rs
+--- old
+vec2(x - 12.0, y - 12.0)
+--- new
+vec2(x, y - 12.0)
 

@@ -2,7 +2,9 @@
 
 use bisque_test::{Lint, User};
 use bisque_ui::core::toggle::Checked;
-use bisque_ui::{plain, Button, ButtonState, CheckAll, Checkbox, CheckboxState, Collection, Item, ListOptionState, Select, SelectState, TextField};
+use bisque_ui::{
+    plain, Button, ButtonState, CheckAll, Checkbox, CheckboxState, Collection, Item, ListOptionState, Select, SelectState, Switch, TextField, ToggleState,
+};
 use egui::accesskit::Role;
 use egui::{vec2, Color32, Key, Rect, Theme, Ui, Visuals};
 use egui_kittest::kittest::{NodeT, Queryable};
@@ -21,6 +23,7 @@ struct S {
     secret: String,
     shown: bool,
     note: String,
+    wifi: bool,
     size: Option<u32>,
     disabled: bool,
     invalid: bool,
@@ -37,6 +40,7 @@ fn scene(ui: &mut Ui, s: &mut S) {
     s.saved += save.presses;
     let agree = Checkbox::new(&mut s.agree, "I agree").disabled(s.disabled).invalid(s.invalid).ui(ui);
     CheckAll::new(&mut s.all, "Everything").ui(ui);
+    Switch::new(&mut s.wifi, "Wi-Fi").disabled(s.disabled).ui(ui);
     TextField::new("Name", &mut s.name).disabled(s.disabled).invalid(s.invalid).description(wrong).ui(ui);
     TextField::new("Find", &mut s.find).search().ui(ui);
     TextField::new("Password", &mut s.secret).password(&mut s.shown).ui(ui);
@@ -116,6 +120,11 @@ fn no_state_changes_the_size() {
                     at("checkbox", ui, &mut |ui| plain::checkbox(ui, &st, "I agree"));
                 }
             }
+            for b in every(7) {
+                let control = bisque_ui::ControlState { hovered: b[1], pressed: b[2], focused: b[3], focus_visible: b[4], disabled: b[5] };
+                let st = ToggleState { on: b[0], control, read_only: b[6] };
+                at("switch", ui, &mut |ui| plain::switch(ui, &st, "Wi-Fi"));
+            }
             for b in every(6) {
                 let st = ListOptionState { active: b[0], focus_visible: b[1], selected: b[2], hovered: b[3], pressed: b[4], disabled: b[5] };
                 at("option", ui, &mut |ui| plain::option(ui, &st, "Small", 24.0));
@@ -129,7 +138,7 @@ fn no_state_changes_the_size() {
         Vec::new(),
     );
     h.step();
-    for what in ["button", "checkbox", "option", "select"] {
+    for what in ["button", "checkbox", "switch", "option", "select"] {
         let of: Vec<_> = h.state().iter().filter(|s| s.0 == what).map(|s| s.1).collect();
         assert!(of.len() >= 64, "{what}");
         assert!(of.iter().all(|s| *s == of[0]), "{what}: {of:?}");
@@ -158,7 +167,7 @@ fn blank() -> SelectState {
 fn focus_and_use_move_nothing() {
     let mut u = user_of(S::default(), 400.0);
     let was = u.state().rects.clone();
-    for _ in 0..9 {
+    for _ in 0..10 {
         u.tab();
         assert_eq!(u.state().rects, was, "{:?}", u.focused());
     }
@@ -173,6 +182,8 @@ fn all_can_be_used() {
     u.click("Save");
     u.click("I agree");
     u.click("Everything");
+    u.click("Wi-Fi");
+    assert!(u.state().wifi);
     u.click("Name");
     u.type_text("Ada");
     assert_eq!((u.state().saved, u.state().agree, u.state().all, u.state().name.as_str()), (1, true, [true; 2], "Ada"));
@@ -326,6 +337,26 @@ fn right_to_left_the_box_is_on_the_right() {
         assert_eq!(boxes.len(), 1, "{tag}: {boxes:?}");
         assert_eq!(boxes[0].center().x > whole.center().x, right, "{tag}: {boxes:?} in {whole:?}");
     }
+}
+
+#[test]
+fn nothing_moves_and_nothing_has_a_shadow() {
+    let mut u = user_of(S { busy: true, ..S::default() }, 400.0);
+    u.click("Wi-Fi");
+    let shapes = |u: &mut User<'_, S>| {
+        u.harness().step();
+        format!("{:?}", u.harness().output().shapes)
+    };
+    // Half a second later all is as it was, and nobody has asked for another frame.
+    let first = shapes(&mut u);
+    for _ in 0..8 {
+        assert!(shapes(&mut u) == first);
+    }
+    let wait = u.harness().output().viewport_output[&egui::ViewportId::ROOT].repaint_delay;
+    assert!(wait.as_secs() > 60, "{wait:?}");
+    u.click("Size");
+    let blurred = u.harness().output().shapes.iter().filter(|s| matches!(&s.shape, egui::Shape::Rect(r) if r.blur_width > 0.0)).count();
+    assert_eq!(blurred, 0, "also around the open list");
 }
 
 #[test]

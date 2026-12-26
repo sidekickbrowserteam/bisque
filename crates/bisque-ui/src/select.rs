@@ -376,6 +376,10 @@ where
     /// Show it in the plain look: its name above it, its description below, and a list in a popup
     /// ([`crate::plain::select`], [`crate::plain::option`]). A [`Select::frame`] of yours stays.
     pub fn ui(mut self, ui: &mut Ui) -> SelectOutput<K> {
+        // A bit more air than the least there is; other heights are the app's wish ([`Select::rows`]).
+        if self.row_height == 24.0 {
+            self.row_height = 28.0;
+        }
         let (label, says, invalid, height) = (self.label.clone(), self.description.clone(), self.invalid, self.row_height);
         let width = crate::plain::field_width(ui);
         if self.frame == Frame::NONE {

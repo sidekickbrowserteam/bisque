@@ -7,9 +7,10 @@
 
 ## What
 
-- `Button`, `Checkbox`, `CheckAll`, `TextField` and `Select` have a method `ui` that shows them without any painting by the app: `Button::new("Save").ui(ui)`.
-- The module `plain` has the painter of each part (`button`, `checkbox`, `check_box`, `text_field`, `select`, `option`, `search`, `popup`, `focus_ring`) and its colours (`edge`, `wrong`, `placeholder`, `on_chosen`), for use inside `show`.
+- `Button`, `Checkbox`, `CheckAll`, `Switch`, `TextField` and `Select` have a method `ui` that shows them without any painting by the app: `Button::new("Save").ui(ui)`.
+- The module `plain` has the painter of each part (`button`, `checkbox`, `check_box`, `switch`, `track`, `text_field`, `select`, `option`, `search`, `popup`, `focus_ring`) and its colours (`edge`, `wrong`, `placeholder`, `on_chosen`), for use inside `show`.
 - In a text field in the plain look a press on its box, beside the text, goes to the text.
+- The module `icon` has the nine signs these need, drawn as lines: tick, line, arrow, cross, eye, glass, warning, dots.
 - The gallery has a page "Plain look", painted by the library only.
 
 ## Why
@@ -19,7 +20,11 @@ Until now nothing could be seen before the app had painted it. Whoever tries a c
 ## How
 
 - **From egui's theme.** All colours are the app's `Visuals`, so a theme of the app, dark or light, is followed. Three are mixed from them, as egui's own are too weak: the edge of a field or box (egui's hardly stands out from the page), the red of an error in small letters, and the placeholder. What is on the colour of the selection has the theme's colour for it, or white or black if that can't be read: the gallery's own theme had such a pair.
-- **The size doesn't depend on the state.** The ring is painted outside, the spinner of a busy button in the place of its text, and the button that empties a search keeps its room.
+- **The size doesn't depend on the state.** The ring is painted outside, the dots of a busy button in the place of its text, and the button that empties a search keeps its room.
+- **Nothing moves and nothing has a shadow,** as the owner wants it. A state shows at once, so nothing asks for another frame either. A busy button has three dots that stand still. A list that floats has an edge.
+- **Measures from the libraries that are taken as models.** The box of a checkbox is 16 points with corners of 4 (shadcn). The track of a switch is 36 by 20 (Radix: 1.75 to 1) with a thumb 2 from its edge; off it is filled with the colour of an edge, so that it is seen (3 to 1), and the place of the thumb says the state without colour. The ring is 2 wide and 2 away (Radix). A field with the focus has a thicker edge in the colour of the ring instead of two lines. What is wrong has an icon beside its red text (Carbon).
+- **The chosen option has a tick,** and only the one under the pointer or the keyboard a surface: with both as surfaces one had to guess which was which.
+- **Icons are lines, not letters or pictures:** sharp at every scale, in the colour of the text, no font to load. The shapes are Lucide's. egui's lines have square ends, so round ones are added.
 - **Names are painted, not added.** A field has its label above and its description below as paint only: the field itself says them to a screen reader, and a label of its own would be read twice.
 - **Three ways, no settings.** `ui` for all of it, a painter of `plain` inside `show` for a part of it, `show` alone for none. A setting for each colour and distance would be a second theme beside egui's.
 - **The box of a field** takes no clicks itself: the field looks where the press was, as the date range picker does. A box that takes clicks is something to press for a screen reader, and has no name.
@@ -28,7 +33,7 @@ Until now nothing could be seen before the app had painted it. Whoever tries a c
 
 ## Tested
 
-`tests/plain.rs` (PK1 to PK7), the gallery's tests with the new page, and 14 planted bugs in group `plain`.
+`tests/plain.rs` (PK1 to PK7), the gallery's tests with the new page, and 17 planted bugs in group `plain`.
 
 ## Learned
 
@@ -42,4 +47,6 @@ egui's `error_fg_color` on its light page is about 3.8 to 1, below the 4.5 that 
 
 ## References
 
+- [Lucide](https://lucide.dev), [shadcn/ui](https://github.com/shadcn-ui/ui), [Radix Themes](https://github.com/radix-ui/themes), [Carbon: select](https://www.carbondesignsystem.com/components/select/style)
+- [Primer: toggle switch accessibility](https://primer.style/product/components/toggle-switch/accessibility), [Chrome: styling checkboxes](https://developer.chrome.com/docs/modern-web-guidance/guides/ui-components/checkbox)
 - [WCAG 1.4.11 Non-text Contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html), [2.5.8 Target Size](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html)

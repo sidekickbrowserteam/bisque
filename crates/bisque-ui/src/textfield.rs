@@ -306,7 +306,7 @@ impl TextFieldParts<'_> {
         let edit = match self.field.kind {
             Kind::Lines(rows) => TextEdit::multiline(buffer).desired_rows(rows),
             // In the middle, where egui makes a row higher than its text.
-            _ => TextEdit::singleline(buffer).return_key(None::<egui::KeyboardShortcut>).vertical_align(egui::Align::Center),
+            _ => TextEdit::singleline(buffer).return_key(None::<egui::KeyboardShortcut>).align(egui::Align2::LEFT_CENTER),
         };
         let edit = edit.id(id).frame(Frame::NONE).desired_width(width).event_filter(keys).password(hidden).hint_text(self.field.placeholder.as_str());
         let marked = |ctx: &egui::Context| TextEdit::load_state(ctx, id).and_then(|s| s.cursor.char_range());
