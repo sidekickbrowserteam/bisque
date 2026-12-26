@@ -514,7 +514,7 @@ where
         let mut how = PointerType::Keyboard;
         let mut keep_focus = false;
         let mut builder = UiBuilder::new().scope_id(id).sense(sense).layout(crate::column(&ctx));
-        if disabled {
+        if disabled && ui.is_enabled() {
             builder = builder.disabled();
         }
         let inner = ui.scope_builder(builder, |ui| {
@@ -1063,7 +1063,7 @@ fn cell_ui(ui: &mut Ui, id: Id, parent: Id, rect: Rect, sense: Sense, disabled: 
     let center = egui::Align::Center;
     let layout = if rtl { egui::Layout::right_to_left(center) } else { egui::Layout::left_to_right(center) };
     let mut builder = UiBuilder::new().scope_id(id).sense(sense).accessibility_parent(parent).max_rect(rect).layout(layout);
-    if disabled {
+    if disabled && ui.is_enabled() {
         builder = builder.disabled();
     }
     ui.scope_builder(builder, |ui| {

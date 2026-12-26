@@ -361,7 +361,7 @@ impl<'a> DateField<'a> {
             focused: None,
         };
         let mut builder = UiBuilder::new().scope_id(id);
-        if disabled {
+        if disabled && ui.is_enabled() {
             builder = builder.disabled();
         }
         let shown = ui.scope_builder(builder, |ui| {
@@ -534,7 +534,7 @@ impl DateFieldParts<'_> {
         let state = self.state;
         let sense = if self.focusable { Sense::click() } else { Sense::CLICK };
         let mut builder = UiBuilder::new().scope_id(id).sense(sense).accessibility_parent(self.id).max_rect(rect);
-        if state.disabled {
+        if state.disabled && ui.is_enabled() {
             builder = builder.disabled();
         }
         // egui takes the focus away each time it looks at the part, the last time when its `Ui` ends.

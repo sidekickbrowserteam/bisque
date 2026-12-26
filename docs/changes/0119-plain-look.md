@@ -11,6 +11,7 @@
 - The module `plain` has the painter of each part (`button`, `checkbox`, `check_box`, `switch`, `track`, `text_field`, `select`, `option`, `search`, `popup`, `focus_ring`) and its colours (`edge`, `wrong`, `placeholder`, `on_chosen`), for use inside `show`.
 - In a text field in the plain look a press on its box, beside the text, goes to the text.
 - The module `icon` has the nine signs these need, drawn as lines: tick, line, arrow, cross, eye, glass, warning, dots.
+- What is disabled is faded to one half, in every component. It was a quarter, and an eighth inside a disabled group: hardly to be seen, above all on a light page.
 - The gallery has a page "Plain look", painted by the library only.
 
 ## Why
@@ -33,11 +34,11 @@ Until now nothing could be seen before the app had painted it. Whoever tries a c
 
 ## Tested
 
-`tests/plain.rs` (PK1 to PK7), the gallery's tests with the new page, and 17 planted bugs in group `plain`.
+`tests/plain.rs` (PK1 to PK7), the gallery's tests with the new page, and 18 planted bugs in group `plain`.
 
 ## Learned
 
-Pictures of the page showed what no test had: text too high in its field, an error that wasn't red, white text beside a black tick. With `override_text_color`, as the gallery's theme has it, egui puts that colour into text as it is laid out, and the colour given to the painter does nothing.
+Pictures of the page showed what no test had: a tick that vanished when disabled (it was faded twice), text too high in its field, an error that wasn't red, white text beside a black tick. With `override_text_color`, as the gallery's theme has it, egui puts that colour into text as it is laid out, and the colour given to the painter does nothing.
 
 egui's `error_fg_color` on its light page is about 3.8 to 1, below the 4.5 that small text needs.
 

@@ -603,7 +603,7 @@ impl Options<'_> {
         };
         let mut parts = CalendarParts { env, locale: &locale, pass: Pass::default() };
         let mut builder = UiBuilder::new().scope_id(id).layout(crate::column(&ctx));
-        if disabled {
+        if disabled && ui.is_enabled() {
             builder = builder.disabled();
         }
         let shown = ui.scope_builder(builder, |ui| {
@@ -1125,7 +1125,7 @@ fn at_start(ui: &Ui) -> bool {
 /// Something at `rect` with a node of its own under `parent`.
 fn part(ui: &mut Ui, id: Id, parent: Id, rect: Rect, sense: Sense, disabled: bool, add: impl FnOnce(&mut Ui)) {
     let mut builder = UiBuilder::new().scope_id(id).sense(sense).accessibility_parent(parent).max_rect(rect);
-    if disabled {
+    if disabled && ui.is_enabled() {
         builder = builder.disabled();
     }
     ui.scope_builder(builder, |ui| {

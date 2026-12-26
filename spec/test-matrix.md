@@ -2140,10 +2140,11 @@ Tests: `tests/plain.rs`; the gallery's page "Plain look".
 | PK4 | A press beside the text of a field goes to the text, which is in the middle | own | `the_text_of_a_field_is_in_the_middle_of_it`, `a_press_on_the_box_of_a_field_goes_to_its_text` |
 | PK5 | Names and descriptions are read once | WCAG 4.1.2 | `it_is_accessible_and_says_nothing_twice` |
 | PK6 | A narrow place; right to left | WCAG 1.4.10, own | `it_stays_in_a_narrow_place_and_wraps`, `in_a_row_that_wraps_what_does_not_fit_goes_to_the_next_line`, `right_to_left_the_box_is_on_the_right` |
+| PK9 | What is disabled is faded once, also in a disabled group | own | `what_is_disabled_is_faded_once` |
 | PK8 | Nothing moves, nothing has a shadow; the icons are where they should be | own | `nothing_moves_and_nothing_has_a_shadow`, `every_icon_stays_in_its_square` |
 | PK7 | A part of it in the app's own look | own | `a_part_can_be_painted_by_the_app` |
 
-Planted bugs: group `plain` (17).
+Planted bugs: group `plain` (18).
 
 ## Drag and drop (0117)
 

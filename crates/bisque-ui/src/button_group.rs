@@ -82,7 +82,7 @@ impl ButtonGroup {
                     n.set_disabled();
                 }
             });
-            if disabled {
+            if disabled && ui.is_enabled() {
                 ui.disable();
             }
             // A row that is too wide goes below each other: its text doesn't wrap for that.
