@@ -1,0 +1,274 @@
+library	file	group	test	verdict
+React Spectrum	ColorArea.test.tsx	ColorArea $Name attributes	sets input props	test react_aria_the_area_says_what_it_is
+React Spectrum	ColorArea.test.tsx	ColorArea $Name attributes	disabled	test react_aria_disabled
+React Spectrum	ColorArea.test.tsx	ColorArea $Name attributes labelling	should support a custom aria-label	test react_aria_the_area_says_what_it_is
+React Spectrum	ColorArea.test.tsx	ColorArea $Name attributes labelling	should support a custom aria-labelledby	n/a the label is given as text
+React Spectrum	ColorArea.test.tsx	ColorArea $Name behaviors keyboard events	$Name	test react_spectrum_the_keys_of_the_area
+React Spectrum	ColorArea.test.tsx	ColorArea $Name behaviors keyboard events	$Name RTL	test react_spectrum_the_keys_of_the_area
+React Spectrum	ColorArea.test.tsx	ColorArea $Name behaviors keyboard events	no events when disabled	test react_aria_disabled
+React Spectrum	ColorArea.test.tsx	ColorArea $Name behaviors	clicking on the area chooses the color at that point	test react_spectrum_pressing_and_dragging_the_area
+React Spectrum	ColorArea.test.tsx	ColorArea $Name behaviors	dragging the thumb works	test react_spectrum_the_thumb_is_held_where_it_was_grabbed
+React Spectrum	ColorArea.test.tsx	ColorArea $Name behaviors	dragging the thumb doesn't works when disabled	test react_aria_disabled
+React Spectrum	ColorArea.test.tsx	ColorArea $Name behaviors	clicking and dragging on the track works	test react_spectrum_pressing_and_dragging_the_area
+React Spectrum	ColorArea.test.tsx	ColorArea $Name behaviors	clicking and dragging on the track doesn't work when disabled	test react_aria_disabled
+React Spectrum	ColorArea.test.tsx	ColorArea defaults uncontrolled	sets input props	test react_aria_the_area_says_what_it_is
+React Spectrum	ColorArea.test.tsx	ColorArea defaults uncontrolled	the slider is focusable	test react_aria_the_area_is_one_tab_stop
+React Spectrum	ColorArea.test.tsx	ColorArea full implementation controlled	sets input props rgb	test react_spectrum_other_channels
+React Spectrum	ColorArea.test.tsx	ColorArea full implementation controlled	sets input props hsb	test react_spectrum_other_channels
+React Spectrum	ColorArea.test.tsx	ColorArea full implementation controlled	sets input props hsl	test react_spectrum_other_channels
+React Spectrum	ColorArea.test.tsx	ColorArea full implementation controlled	the slider is focusable	test react_aria_the_area_is_one_tab_stop
+React Spectrum	ColorArea.test.tsx	ColorArea forms	supports form name	n/a no form element: the app has the colour
+React Spectrum	ColorArea.test.tsx	ColorArea forms	supports form reset	n/a no form element: the app has the colour
+React Spectrum	ColorArea.test.tsx	ColorArea forms	resets to defaultValue when submitting form action	n/a no form element: the app has the colour
+React Spectrum	ColorField.test.js	ColorField	should handle defaults	test react_aria_the_field_takes_over_what_was_typed
+React Spectrum	ColorField.test.js	ColorField	should handle aria-label prop	test react_aria_the_field_takes_over_what_was_typed
+React Spectrum	ColorField.test.js	ColorField	should allow placeholder and show warning	n/a a colour is always there and valid: what is typed is taken over or goes back
+React Spectrum	ColorField.test.js	ColorField	should show valid validation state	n/a no form element: the app has the colour
+React Spectrum	ColorField.test.js	ColorField	should show invalid validation state	n/a no form element: the app has the colour
+React Spectrum	ColorField.test.js	ColorField	should be disabled	test react_aria_disabled
+React Spectrum	ColorField.test.js	ColorField	should be readonly	test react_aria_a_field_that_can_only_be_read
+React Spectrum	ColorField.test.js	ColorField	should be required	n/a a colour is always there and valid: what is typed is taken over or goes back
+React Spectrum	ColorField.test.js	ColorField	should be empty when invalid value is provided	differs there is always a colour: an empty field goes back to it (`react_aria_the_field_takes_over_what_was_typed`)
+React Spectrum	ColorField.test.js	ColorField	should accept $Name as value	test react_aria_the_field_takes_over_what_was_typed
+React Spectrum	ColorField.test.js	ColorField	should handle uncontrolled state	test react_aria_the_field_takes_over_what_was_typed
+React Spectrum	ColorField.test.js	ColorField	should handle uncontrolled state typing same value twice	test react_aria_the_field_takes_over_what_was_typed
+React Spectrum	ColorField.test.js	ColorField	should not update value in controlled state	test react_stately_a_new_color_replaces_what_is_typed
+React Spectrum	ColorField.test.js	ColorField	should update value in controlled state when implemented	test react_aria_the_field_takes_over_what_was_typed
+React Spectrum	ColorField.test.js	ColorField	should disallow invalid characters and revert back to last valid value if left incomplete	test react_spectrum_the_field_takes_hex_digits_only
+React Spectrum	ColorField.test.js	ColorField	should handle $Name event	differs the arrows are the text's: counting a hex number up changes the blue
+React Spectrum	ColorField.test.js	ColorField	should handle $Name event	differs the arrows are the text's: counting a hex number up changes the blue
+React Spectrum	ColorField.test.js	ColorField	should $Name	differs the arrows are the text's: counting a hex number up changes the blue
+React Spectrum	ColorField.test.js	ColorField	should $Name	differs the arrows are the text's: counting a hex number up changes the blue
+React Spectrum	ColorField.test.js	ColorField	supports form reset	n/a no form element: the app has the colour
+React Spectrum	ColorField.test.js	ColorField	resets to defaultValue when submitting form action	n/a no form element: the app has the colour
+React Spectrum	ColorField.test.js	ColorField channel	should support the channel prop	n/a a `NumberField` with one number of the colour
+React Spectrum	ColorField.test.js	ColorField channel	should default to empty	n/a a `NumberField` with one number of the colour
+React Spectrum	ColorField.test.js	ColorField channel	should support null value	n/a a `NumberField` with one number of the colour
+React Spectrum	ColorField.test.js	ColorField channel	should support clearing value	n/a a `NumberField` with one number of the colour
+React Spectrum	ColorField.test.js	ColorField channel	supports form reset	n/a no form element: the app has the colour
+React Spectrum	ColorField.test.js	ColorField channel	resets to defaultValue when submitting form action	n/a no form element: the app has the colour
+React Spectrum	ColorField.test.js	ColorField validation validationBehavior=native	supports isRequired	n/a no form element: the app has the colour
+React Spectrum	ColorField.test.js	ColorField validation validationBehavior=native	supports validate function	n/a no form element: the app has the colour
+React Spectrum	ColorField.test.js	ColorField validation validationBehavior=native	supports server validation	n/a no form element: the app has the colour
+React Spectrum	ColorField.test.js	ColorField validation validationBehavior=native	supports customizing native error messages	n/a no form element: the app has the colour
+React Spectrum	ColorField.test.js	ColorField validation validationBehavior=native	only commits on blur if the value changed	n/a no form element: the app has the colour
+React Spectrum	ColorField.test.js	ColorField validation validationBehavior=aria	supports validate function	n/a no form element: the app has the colour
+React Spectrum	ColorField.test.js	ColorField validation validationBehavior=aria	supports server validation	n/a no form element: the app has the colour
+React Spectrum	ColorPicker.test.js	ColorPicker	renders	test react_aria_a_picker_of_all_of_them
+React Spectrum	ColorPicker.test.js	ColorPicker	should have default value of black	test react_aria_a_picker_of_all_of_them
+React Spectrum	ColorPicker.test.js	ColorPicker	allows switching color space	test react_spectrum_other_channels
+React Spectrum	ColorSlider.test.tsx	ColorSlider	sets input props	test react_spectrum_a_slider_for_each_channel
+React Spectrum	ColorSlider.test.tsx	ColorSlider	sets aria-valuetext to formatted value	n/a the DOM or React
+React Spectrum	ColorSlider.test.tsx	ColorSlider labeling	defaults to showing the channel as a label	test react_spectrum_a_slider_for_each_channel
+React Spectrum	ColorSlider.test.tsx	ColorSlider labeling	sets a default aria-label when label={null}	test react_spectrum_a_slider_for_each_channel
+React Spectrum	ColorSlider.test.tsx	ColorSlider labeling	allows a custom label	test react_spectrum_a_slider_for_each_channel
+React Spectrum	ColorSlider.test.tsx	ColorSlider labeling	allows a custom aria-label	test react_spectrum_a_slider_for_each_channel
+React Spectrum	ColorSlider.test.tsx	ColorSlider labeling	allows a custom aria-labelledby	n/a the label is given as text
+React Spectrum	ColorSlider.test.tsx	ColorSlider labeling	clicking on label should focus input	n/a the app shows the label and the value; `channel_text` writes it
+React Spectrum	ColorSlider.test.tsx	ColorSlider labeling	shows value label by default	n/a the app shows the label and the value; `channel_text` writes it
+React Spectrum	ColorSlider.test.tsx	ColorSlider labeling	shows value label with custom label	n/a the app shows the label and the value; `channel_text` writes it
+React Spectrum	ColorSlider.test.tsx	ColorSlider labeling	hides value label with showValueLabel=false	n/a the app shows the label and the value; `channel_text` writes it
+React Spectrum	ColorSlider.test.tsx	ColorSlider labeling	hides value label when no visible label	n/a the app shows the label and the value; `channel_text` writes it
+React Spectrum	ColorSlider.test.tsx	ColorSlider labeling	hides value label when aria-label is specified	n/a the app shows the label and the value; `channel_text` writes it
+React Spectrum	ColorSlider.test.tsx	ColorSlider labeling	hides value label when aria-labelledby is specified	n/a the label is given as text
+React Spectrum	ColorSlider.test.tsx	ColorSlider labeling	hides label and value label and has default aria-label when orientation=vertical	n/a the app shows the label and the value; `channel_text` writes it
+React Spectrum	ColorSlider.test.tsx	ColorSlider labeling	uses custom label as aria-label orientation=vertical	n/a it is a `Slider`, tested there
+React Spectrum	ColorSlider.test.tsx	ColorSlider labeling	supports custom aria-label with orientation=vertical	n/a it is a `Slider`, tested there
+React Spectrum	ColorSlider.test.tsx	ColorSlider labeling	supports custom aria-labelledby with orientation=vertical	n/a the label is given as text
+React Spectrum	ColorSlider.test.tsx	ColorSlider	the slider is focusable	n/a it is a `Slider`, tested there
+React Spectrum	ColorSlider.test.tsx	ColorSlider	disabled	test react_aria_disabled
+React Spectrum	ColorSlider.test.tsx	ColorSlider	supports form name	n/a no form element: the app has the colour
+React Spectrum	ColorSlider.test.tsx	ColorSlider	supports form reset	n/a no form element: the app has the colour
+React Spectrum	ColorSlider.test.tsx	ColorSlider	resets to defaultValue when submitting form action	n/a no form element: the app has the colour
+React Spectrum	ColorSlider.test.tsx	ColorSlider keyboard events	works	test react_spectrum_a_slider_for_each_channel
+React Spectrum	ColorSlider.test.tsx	ColorSlider keyboard events	doesn't work when disabled	test react_aria_disabled
+React Spectrum	ColorSlider.test.tsx	ColorSlider	dragging the thumb works	test a_slider_is_dragged
+React Spectrum	ColorSlider.test.tsx	ColorSlider	dragging the thumb works when vertical	test a_slider_is_dragged
+React Spectrum	ColorSlider.test.tsx	ColorSlider	dragging the thumb doesn't works when disabled	test react_aria_disabled
+React Spectrum	ColorSlider.test.tsx	ColorSlider	clicking and dragging on the track works	test a_slider_is_dragged
+React Spectrum	ColorSlider.test.tsx	ColorSlider	clicking and dragging on the track works when vertical	test a_slider_is_dragged
+React Spectrum	ColorSlider.test.tsx	ColorSlider	clicking and dragging on the track doesn't work when disabled	test react_aria_disabled
+React Spectrum	ColorSwatchPicker.test.js	ColorSwatchPicker	renders a listbox	n/a the options of a `ToggleGroup` or `ListBox`, tested there; the gallery has one
+React Spectrum	ColorSwatchPicker.test.js	ColorSwatchPicker	supports defaultValue	n/a the options of a `ToggleGroup` or `ListBox`, tested there; the gallery has one
+React Spectrum	ColorSwatchPicker.test.js	ColorSwatchPicker	handles keyboard input	n/a the options of a `ToggleGroup` or `ListBox`, tested there; the gallery has one
+React Spectrum	ColorWheel.test.tsx	ColorWheel	sets input props	test react_aria_the_keys_of_the_wheel_go_round
+React Spectrum	ColorWheel.test.tsx	ColorWheel	the slider is focusable	test react_aria_the_keys_of_the_wheel_go_round
+React Spectrum	ColorWheel.test.tsx	ColorWheel	disabled	test react_aria_a_disabled_wheel_and_a_screen_reader
+React Spectrum	ColorWheel.test.tsx	ColorWheel	supports form name	n/a no form element: the app has the colour
+React Spectrum	ColorWheel.test.tsx	ColorWheel	supports form reset	n/a no form element: the app has the colour
+React Spectrum	ColorWheel.test.tsx	ColorWheel	resets to defaultValue when submitting form action	n/a no form element: the app has the colour
+React Spectrum	ColorWheel.test.tsx	ColorWheel labelling	should support a custom aria-label	test react_aria_the_keys_of_the_wheel_go_round
+React Spectrum	ColorWheel.test.tsx	ColorWheel labelling	should support a custom aria-labelledby	n/a the label is given as text
+React Spectrum	ColorWheel.test.tsx	ColorWheel keyboard events	works	test react_aria_the_keys_of_the_wheel_go_round
+React Spectrum	ColorWheel.test.tsx	ColorWheel keyboard events	doesn't work when disabled	test react_aria_a_disabled_wheel_and_a_screen_reader
+React Spectrum	ColorWheel.test.tsx	ColorWheel keyboard events	wraps around	test react_aria_the_keys_of_the_wheel_go_round
+React Spectrum	ColorWheel.test.tsx	ColorWheel keyboard events	respects page steps	test react_aria_the_keys_of_the_wheel_go_round
+React Spectrum	ColorWheel.test.tsx	ColorWheel keyboard events	respects page steps from shift arrow	test react_aria_the_keys_of_the_wheel_go_round
+React Spectrum	ColorWheel.test.tsx	ColorWheel	dragging the thumb works	test react_aria_the_wheel_is_dragged
+React Spectrum	ColorWheel.test.tsx	ColorWheel	dragging the thumb doesn't works when disabled	test react_aria_a_disabled_wheel_and_a_screen_reader
+React Spectrum	ColorWheel.test.tsx	ColorWheel	clicking and dragging on the track works	test react_aria_the_wheel_is_dragged
+React Spectrum	ColorWheel.test.tsx	ColorWheel	clicking and dragging on the track doesn't work when disabled	test react_aria_a_disabled_wheel_and_a_screen_reader
+React Spectrum	ColorWheel.test.tsx	ColorWheel	clicking on the track works	test react_aria_the_wheel_is_dragged
+React Spectrum	ColorWheel.test.tsx	ColorWheel	thumb background color should not include alpha channel	n/a the app lays the parts out and paints them itself
+React Spectrum	ColorField.test.tsx	ColorField	should label the input with the prefix	n/a the app lays the parts out and paints them itself
+React Spectrum	ColorSwatch.test.tsx	ColorSwatch	applies UNSAFE_className and UNSAFE_style while preserving the swatch color	n/a the DOM or React
+React Spectrum	ColorSwatchPicker.test.tsx	ColorSwatchPicker	applies UNSAFE_className and UNSAFE_style to the listbox	n/a the DOM or React
+React Aria	useColorField.test.js	useColorField	handles defaults	test react_aria_the_field_takes_over_what_was_typed
+React Aria	useColorField.test.js	useColorField	should return props for colorValue provided	test react_aria_the_field_takes_over_what_was_typed
+React Aria	useColorField.test.js	useColorField	should return props for label	test react_aria_the_field_takes_over_what_was_typed
+React Aria	useColorField.test.js	useColorField	should return prop for invalid	n/a a colour is always there and valid: what is typed is taken over or goes back
+React Aria	useColorField.test.js	useColorField	should return prop for required	n/a a colour is always there and valid: what is typed is taken over or goes back
+React Aria	useColorField.test.js	useColorField	should return prop for readonly	test react_aria_a_field_that_can_only_be_read
+React Aria	useColorField.test.js	useColorField	should return prop for disabled	test react_aria_disabled
+React Aria	useColorWheel.test.tsx	useColorWheel	sets input props	test react_aria_the_keys_of_the_wheel_go_round
+React Aria	useColorWheel.test.tsx	useColorWheel	the slider is focusable	test react_aria_the_keys_of_the_wheel_go_round
+React Aria	useColorWheel.test.tsx	useColorWheel	disabled	test react_aria_a_disabled_wheel_and_a_screen_reader
+React Aria	useColorWheel.test.tsx	useColorWheel keyboard events	left/right works	test react_aria_the_keys_of_the_wheel_go_round
+React Aria	useColorWheel.test.tsx	useColorWheel keyboard events	up/down works	test react_aria_the_keys_of_the_wheel_go_round
+React Aria	useColorWheel.test.tsx	useColorWheel keyboard events	doesn't work when disabled	test react_aria_a_disabled_wheel_and_a_screen_reader
+React Aria	useColorWheel.test.tsx	useColorWheel keyboard events	wraps around	test react_aria_the_keys_of_the_wheel_go_round
+React Aria	useColorWheel.test.tsx	useColorWheel keyboard events	steps with page up/down	test react_aria_the_keys_of_the_wheel_go_round
+React Aria	useColorWheel.test.tsx	useColorWheel	dragging the thumb works	test react_aria_the_wheel_is_dragged
+React Aria	useColorWheel.test.tsx	useColorWheel	dragging the thumb doesn't work when disabled	test react_aria_a_disabled_wheel_and_a_screen_reader
+React Aria	useColorWheel.test.tsx	useColorWheel	clicking and dragging on the track works	test react_aria_the_wheel_is_dragged
+React Aria	useColorWheel.test.tsx	useColorWheel	clicking and dragging on the track doesn't work when disabled	test react_aria_a_disabled_wheel_and_a_screen_reader
+React Aria	ColorArea.test.js	ColorArea	should render a color area with default class	n/a the app lays the parts out and paints them itself
+React Aria	ColorArea.test.js	ColorArea	should render a slider with custom class	n/a the app lays the parts out and paints them itself
+React Aria	ColorArea.test.js	ColorArea	should support DOM props	n/a the DOM or React
+React Aria	ColorArea.test.js	ColorArea	should support custom render function	n/a the app lays the parts out and paints them itself
+React Aria	ColorArea.test.js	ColorArea	should support render props	n/a the app lays the parts out and paints them itself
+React Aria	ColorArea.test.js	ColorArea	should support slot	n/a the app lays the parts out and paints them itself
+React Aria	ColorArea.test.js	ColorArea	should support focus ring	test react_aria_the_area_is_one_tab_stop
+React Aria	ColorArea.test.js	ColorArea	should support dragging state	test react_spectrum_the_thumb_is_held_where_it_was_grabbed
+React Aria	ColorArea.test.js	ColorArea	should support hover state	test react_aria_disabled
+React Aria	ColorArea.test.js	ColorArea	should support disabled state	test react_aria_disabled
+React Aria	ColorArea.test.js	ColorArea	should support repeat keydown events when holding Page Up/Page Down	test react_spectrum_the_area_stops_at_its_ends
+React Aria	ColorArea.test.js	ColorArea	should support form prop	n/a no form element: the app has the colour
+React Aria	ColorField.test.js	ColorField	provides slots	n/a the app lays the parts out and paints them itself
+React Aria	ColorField.test.js	ColorField	should support slot	n/a the app lays the parts out and paints them itself
+React Aria	ColorField.test.js	ColorField	should support render props	n/a the app lays the parts out and paints them itself
+React Aria	ColorField.test.js	ColorField	should support custom render function	n/a the app lays the parts out and paints them itself
+React Aria	ColorField.test.js	ColorField	should support form value	n/a no form element: the app has the colour
+React Aria	ColorField.test.js	ColorField	should support read-only state	test react_aria_a_field_that_can_only_be_read
+React Aria	ColorField.test.js	ColorField	should support required state	n/a a colour is always there and valid: what is typed is taken over or goes back
+React Aria	ColorField.test.js	ColorField	should render data- attributes only on the outer element	n/a the app lays the parts out and paints them itself
+React Aria	ColorField.test.js	ColorField	should commit the typed value on Enter	test react_aria_the_field_takes_over_what_was_typed
+React Aria	ColorField.test.js	ColorField	should restore the previous value on Enter if the typed value cannot be parsed	test react_aria_the_field_takes_over_what_was_typed
+React Aria	ColorField.test.js	ColorField	should call a user onKeyDown handler exactly once per key press	n/a the DOM or React
+React Aria	ColorField.test.js	ColorField	inherits validationBehavior from Form	n/a no form element: the app has the colour
+React Aria	ColorField.test.js	ColorField	supports validation errors	n/a no form element: the app has the colour
+React Aria	ColorField.test.js	ColorField	should support the channel prop	n/a a `NumberField` with one number of the colour
+React Aria	ColorField.test.js	ColorField	should support form prop	n/a no form element: the app has the colour
+React Aria	ColorPicker.test.js	ColorPicker	renders	test react_aria_a_picker_of_all_of_them
+React Aria	ColorSlider.test.js	ColorSlider	should render a slider with default class	n/a the app lays the parts out and paints them itself
+React Aria	ColorSlider.test.js	ColorSlider	should render a slider with custom class	n/a the app lays the parts out and paints them itself
+React Aria	ColorSlider.test.js	ColorSlider	should support DOM props	n/a the DOM or React
+React Aria	ColorSlider.test.js	ColorSlider	should support custom render function	n/a the app lays the parts out and paints them itself
+React Aria	ColorSlider.test.js	ColorSlider	should support render props	n/a the app lays the parts out and paints them itself
+React Aria	ColorSlider.test.js	ColorSlider	should support slot	n/a the app lays the parts out and paints them itself
+React Aria	ColorSlider.test.js	ColorSlider	should support focus ring	n/a it is a `Slider`, tested there
+React Aria	ColorSlider.test.js	ColorSlider	should support dragging state	test a_slider_is_dragged
+React Aria	ColorSlider.test.js	ColorSlider	should support hover state	n/a it is a `Slider`, tested there
+React Aria	ColorSlider.test.js	ColorSlider	should support disabled state	test react_aria_disabled
+React Aria	ColorSlider.test.js	ColorSlider	should support orientation	n/a it is a `Slider`, tested there
+React Aria	ColorSlider.test.js	ColorSlider	should support form prop	n/a no form element: the app has the colour
+React Aria	ColorSwatch.test.js	ColorSwatch	should render a swatch with default class	n/a the app lays the parts out and paints them itself
+React Aria	ColorSwatch.test.js	ColorSwatch	should render a swatch with custom class	n/a the app lays the parts out and paints them itself
+React Aria	ColorSwatch.test.js	ColorSwatch	should support DOM props	n/a the DOM or React
+React Aria	ColorSwatch.test.js	ColorSwatch	should support custom render function	n/a the app lays the parts out and paints them itself
+React Aria	ColorSwatch.test.js	ColorSwatch	should support render props	n/a the app lays the parts out and paints them itself
+React Aria	ColorSwatch.test.js	ColorSwatch	should support slot	n/a the app lays the parts out and paints them itself
+React Aria	ColorSwatch.test.js	ColorSwatch	should support custom aria-label	test react_aria_a_swatch_has_the_name_of_its_color
+React Aria	ColorSwatch.test.js	ColorSwatch	should support custom aria-labelledby	test react_aria_a_swatch_has_the_name_of_its_color
+React Aria	ColorSwatch.test.js	ColorSwatch	should support custom colorName	test react_aria_a_swatch_has_the_name_of_its_color
+React Aria	ColorSwatchPicker.test.js	ColorSwatchPicker	renders a listbox	n/a the options of a `ToggleGroup` or `ListBox`, tested there; the gallery has one
+React Aria	ColorSwatchPicker.test.js	ColorSwatchPicker	supports custom class	n/a the DOM or React
+React Aria	ColorSwatchPicker.test.js	ColorSwatchPicker	supports custom aria-label	n/a the label is given as text
+React Aria	ColorSwatchPicker.test.js	ColorSwatchPicker	supports custom aria-labelledby	n/a the label is given as text
+React Aria	ColorSwatchPicker.test.js	ColorSwatchPicker	supports defaultValue	n/a the options of a `ToggleGroup` or `ListBox`, tested there; the gallery has one
+React Aria	ColorSwatchPicker.test.js	ColorSwatchPicker	handles keyboard input	n/a the options of a `ToggleGroup` or `ListBox`, tested there; the gallery has one
+React Aria	ColorSwatchPicker.test.js	ColorSwatchPicker item focus events	should report item focus transitions using %s	n/a the options of a `ToggleGroup` or `ListBox`, tested there; the gallery has one
+React Aria	ColorSwatchPicker.test.js	ColorSwatchPicker item focus events	should not report focus changes when a focused item rerenders	n/a the options of a `ToggleGroup` or `ListBox`, tested there; the gallery has one
+React Aria	ColorWheel.test.js	ColorWheel	should render a color wheel with default class	n/a the app lays the parts out and paints them itself
+React Aria	ColorWheel.test.js	ColorWheel	should render a color wheel with custom class	n/a the app lays the parts out and paints them itself
+React Aria	ColorWheel.test.js	ColorWheel	should support DOM props	n/a the DOM or React
+React Aria	ColorWheel.test.js	ColorWheel	should support custom render function	n/a the app lays the parts out and paints them itself
+React Aria	ColorWheel.test.js	ColorWheel	should support render props	n/a the app lays the parts out and paints them itself
+React Aria	ColorWheel.test.js	ColorWheel	should support slot	n/a the app lays the parts out and paints them itself
+React Aria	ColorWheel.test.js	ColorWheel	should support focus ring	test react_aria_the_keys_of_the_wheel_go_round
+React Aria	ColorWheel.test.js	ColorWheel	should support dragging state	test react_aria_the_wheel_is_dragged
+React Aria	ColorWheel.test.js	ColorWheel	should support hover state	n/a the app lays the parts out and paints them itself
+React Aria	ColorWheel.test.js	ColorWheel	should support disabled state	test react_aria_a_disabled_wheel_and_a_screen_reader
+React Aria	ColorWheel.test.js	ColorWheel	should support repeat keydown events when holding Page Up/Page Down	test react_aria_the_keys_of_the_wheel_go_round
+React Aria	ColorWheel.test.js	ColorWheel	should support form prop	n/a no form element: the app has the colour
+React Stately	Color.test.tsx	Color hex	should parse a short hex color	test react_aria_hex_colors
+React Stately	Color.test.tsx	Color hex	should parse a short hexa color	test react_aria_hex_colors
+React Stately	Color.test.tsx	Color hex	should parse a long hex color	test react_aria_hex_colors
+React Stately	Color.test.tsx	Color hex	should parse a long hexa color	test react_aria_hex_colors
+React Stately	Color.test.tsx	Color hex	should throw on invalid hex value	test react_aria_hex_colors
+React Stately	Color.test.tsx	Color	should convert a color to its equivalent hex value in decimal format	n/a the DOM or React
+React Stately	Color.test.tsx	Color rgb	should parse a rgb color	test react_aria_colors_in_brackets
+React Stately	Color.test.tsx	Color rgb	should parse a rgba color	test react_aria_colors_in_brackets
+React Stately	Color.test.tsx	Color rgb	normalizes rgba value by clamping	test react_aria_colors_in_brackets
+React Stately	Color.test.tsx	Color rgb	should throw on non-numeric rgb channels	test react_aria_colors_in_brackets
+React Stately	Color.test.tsx	Color rgb	should throw on a non-numeric rgba alpha	test react_aria_colors_in_brackets
+React Stately	Color.test.tsx	Color rgb	should throw on empty rgb channels	test react_aria_colors_in_brackets
+React Stately	Color.test.tsx	Color hsl	should parse a hsl color	test react_aria_colors_in_brackets
+React Stately	Color.test.tsx	Color hsl	should parse a hsla color	test react_aria_colors_in_brackets
+React Stately	Color.test.tsx	Color hsl	normalizes hsla value by clamping	test react_aria_colors_in_brackets
+React Stately	Color.test.tsx	Color hsl	should allow 360 as a hue value	test react_aria_colors_in_brackets
+React Stately	Color.test.tsx	Color	withChannelValue	test react_aria_one_number_changes
+React Stately	Color.test.tsx	Color hsb	should parse a hsb color	test react_aria_colors_in_brackets
+React Stately	Color.test.tsx	Color hsb	should parse a hsba color	test react_aria_colors_in_brackets
+React Stately	Color.test.tsx	Color hsb	normalizes hsba value by clamping	test react_aria_colors_in_brackets
+React Stately	Color.test.tsx	Color hsb	should allow 360 as a hue value	test react_aria_colors_in_brackets
+React Stately	Color.test.tsx	Color conversions	can perform round trips	n/a no form element: the app has the colour
+React Stately	Color.test.tsx	Color conversions	hsl to rgb	test react_aria_conversions
+React Stately	Color.test.tsx	Color conversions	hsb to rgb	test react_aria_conversions
+React Stately	Color.test.tsx	Color conversions	rgb to hsl	test react_aria_conversions
+React Stately	Color.test.tsx	Color conversions	rgb to hsb	test react_aria_conversions
+React Stately	Color.test.tsx	Color conversions	hsl to hsb	test react_aria_conversions
+React Stately	Color.test.tsx	Color conversions	hsb to hsl	test react_aria_conversions
+React Stately	Color.test.tsx	Color #getColorName	should return localized color name	test react_aria_names
+React Stately	useColor.test.js	useColor tests	should accept string value	test react_aria_hex_colors
+React Stately	useColor.test.js	useColor tests	should return the same Color object if provided as argument	test react_aria_hex_colors
+React Stately	useColor.test.js	useColor tests	should return undefined color and colorInt for invalid color value	test react_aria_hex_colors
+React Stately	useColorFieldState.test.js	useColorFieldState tests	should be in empty state if $Name is provided	differs there is always a colour: an empty field goes back to it (`react_aria_the_field_takes_over_what_was_typed`)
+React Stately	useColorFieldState.test.js	useColorFieldState tests	should accept $Name as value	test react_aria_the_field_takes_over_what_was_typed
+React Stately	useColorFieldState.test.js	useColorFieldState tests	should $action $name	differs the arrows are the text's: counting a hex number up changes the blue
+React Stately	useColorFieldState.test.js	useColorFieldState tests	should $action $name	differs the arrows are the text's: counting a hex number up changes the blue
+React Stately	useColorFieldState.test.js	useColorFieldState tests	should revert to last valid input value	test react_aria_the_field_takes_over_what_was_typed
+React Stately	useColorFieldState.test.js	useColorFieldState tests	should not accept invalid characters	test react_spectrum_the_field_takes_hex_digits_only
+React Stately	useColorFieldState.test.js	useColorFieldState tests	should update colorValue (uncontrolled)	test react_aria_the_field_takes_over_what_was_typed
+React Stately	useColorFieldState.test.js	useColorFieldState tests	should not update colorValue (controlled)	test react_stately_a_new_color_replaces_what_is_typed
+React Stately	useColorFieldState.test.js	useColorFieldState tests	should call onChange when input is cleared	differs there is always a colour: an empty field goes back to it (`react_aria_the_field_takes_over_what_was_typed`)
+React Stately	useColorFieldState.test.js	useColorFieldState tests	should not call onChange on $action when value is already at max	differs the arrows are the text's: counting a hex number up changes the blue
+React Stately	useColorFieldState.test.js	useColorFieldState tests	should not call onChange on $action when value is already at min	differs the arrows are the text's: counting a hex number up changes the blue
+React Stately	useColorFieldState.test.js	useColorFieldState tests	should not call onChange when new value has the same color value	test react_aria_the_field_takes_over_what_was_typed
+Zag	color-picker.e2e.ts		should have no accessibility violations	test react_aria_the_area_says_what_it_is
+Zag	color-picker.e2e.ts		[closed] typing the same native css colors switch show hex	n/a no form element: the app has the colour
+Zag	color-picker.e2e.ts		[closed] typing different native css colors should update color	n/a no form element: the app has the colour
+Zag	color-picker.e2e.ts		[closed] typing in alpha should update color	test the_field_with_and_without_alpha
+Zag	color-picker.e2e.ts		click on trigger should open picker	n/a the popover is a `Dialog::popover`, tested there
+Zag	color-picker.e2e.ts		clicking trigger twice should close picker	n/a the popover is a `Dialog::popover`, tested there
+Zag	color-picker.e2e.ts		should close picker on Escape after opening with trigger	test the_colour_page_picks_colours
+Zag	color-picker.e2e.ts		should re-focus trigger on outside click	n/a the popover is a `Dialog::popover`, tested there
+Zag	color-picker.e2e.ts		opening the picker should focus area	test the_colour_page_picks_colours
+Zag	color-picker.e2e.ts		keyboard focus movement	test react_aria_the_area_is_one_tab_stop
+Zag	color-picker.e2e.ts		[swatch] should set value on click swatch	n/a the options of a `ToggleGroup` or `ListBox`, tested there; the gallery has one
+Zag	color-picker.e2e.ts		[form] should reset value to initial on reset	n/a no form element: the app has the colour
+Zag	color-picker.e2e.ts		[slider] should change hue when clicking the hue bar	test a_slider_is_dragged
+Zag	color-picker.e2e.ts		[slider] should change alpha when clicking the alpha bar	test a_slider_is_dragged
+Zag	color-picker.e2e.ts		[pointer] pointer up after area scrub should not close picker	n/a the popover is a `Dialog::popover`, tested there
+Zag	color-picker.e2e.ts		[disabled] area thumb should expose aria-disabled	test react_aria_disabled
+Zag	color-picker.e2e.ts		[disabled] channel slider thumb should expose aria-disabled	test react_aria_disabled
+Zag	color-picker.e2e.ts		should keep focus where onValueChange moved it	n/a the app moves the focus itself
+Zag	color.test.ts	color.test.ts	decrement	differs a channel is moved by the slider; a hex number has no order the eye knows
+Zag	color.test.ts	color.test.ts	hexint	differs a channel is moved by the slider; a hex number has no order the eye knows
+Zag	parse.test.ts	parseColor / rgb	comma and space syntax	test zag_the_ways_of_css
+Zag	parse.test.ts	parseColor / rgb	percentages	test zag_the_ways_of_css
+Zag	parse.test.ts	parseColor / rgb	clamps out of range values	test zag_the_ways_of_css
+Zag	parse.test.ts	parseColor / rgb	rejects invalid values	test zag_the_ways_of_css
+Zag	parse.test.ts	parseColor / hex	rounds fractional channels	test zag_the_ways_of_css
+Zag	parse.test.ts	parseColor / hsl and hsb	comma and space syntax	test zag_the_ways_of_css
+Zag	parse.test.ts	parseColor / hsl and hsb	rejects invalid values	test zag_the_ways_of_css

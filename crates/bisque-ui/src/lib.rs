@@ -16,6 +16,7 @@ pub mod button_group;
 pub mod calendar;
 pub mod checkbox;
 pub mod code_field;
+pub mod color;
 pub mod combobox;
 pub mod control;
 pub mod datefield;
@@ -60,6 +61,7 @@ pub use a11y::{A11y, AtActions, SetValue};
 pub use autocomplete::{Autocomplete, AutocompleteOutput};
 pub use bisque_core as core;
 pub use bisque_core::announce::Politeness;
+pub use bisque_core::color::{Channel, Color, ColorSpace};
 pub use bisque_core::grid::{ColumnWidths, Sort};
 pub use bisque_core::scroll::ShowBars;
 pub use bisque_core::tree::{Expanded, TreeData, TreeNode};
@@ -69,6 +71,10 @@ pub use button_group::{ButtonGroup, ButtonGroupOutput};
 pub use calendar::{Calendar, CalendarDay, CalendarHeading, CalendarOutput, CalendarParts};
 pub use checkbox::{CheckAll, Checkbox, CheckboxGroup, CheckboxState};
 pub use code_field::{CodeField, CodeFieldOutput, CodeFieldParts, CodeFieldState, CodeSlot};
+pub use color::{
+    channel_text, color32, color_gradient, color_name, ColorArea, ColorAreaOutput, ColorAreaState, ColorField, ColorFieldOutput, ColorSlider,
+    ColorSliderOutput, ColorSliderState, ColorSwatch, ColorWheel, ColorWheelOutput, ColorWheelState,
+};
 pub use combobox::{ClearState, Combobox, ComboboxItems, ComboboxLook, ComboboxOutput};
 pub use control::ControlState;
 pub use datefield::{DateField, DateFieldOutput, DateFieldParts, DateFieldState, DateSegment};

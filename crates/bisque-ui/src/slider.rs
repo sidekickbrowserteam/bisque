@@ -91,6 +91,7 @@ pub struct Slider<'a> {
     format: Option<Box<dyn Fn(f64) -> String + 'a>>,
     thumb_size: f32,
     inside: bool,
+    page: Option<f64>,
 }
 
 impl<'a> Slider<'a> {
@@ -107,6 +108,7 @@ impl<'a> Slider<'a> {
             format: None,
             thumb_size: 20.0,
             inside: false,
+            page: None,
         }
     }
 
@@ -118,6 +120,12 @@ impl<'a> Slider<'a> {
     /// The range and step (`None`: any value).
     pub fn range(mut self, min: f64, max: f64, step: Option<f64>) -> Self {
         self.range = Range::new(min, max, step);
+        self
+    }
+
+    /// How far Page Up, Page Down and Shift with an arrow go (default: a tenth of the range).
+    pub fn page(mut self, by: f64) -> Self {
+        self.page = Some(by);
         self
     }
 
@@ -167,7 +175,7 @@ impl<'a> Slider<'a> {
 
     /// Lay out the track at `size` and paint it with `paint`.
     pub fn show(self, ui: &mut Ui, size: Vec2, paint: impl FnOnce(&mut Ui, &SliderState)) -> SliderOutput {
-        let Slider { label, values, range, gap, orientation, disabled, thumb_labels, format, thumb_size, inside } = self;
+        let Slider { label, values, range, gap, orientation, disabled, thumb_labels, format, thumb_size, inside, page } = self;
         let ctx = ui.ctx().clone();
         let disabled = disabled || !ui.is_enabled();
         let locale = crate::locale(&ctx);
@@ -183,6 +191,10 @@ impl<'a> Slider<'a> {
             None => number::format(v, seps, range.step.map(bisque_core::range::decimals), true),
         };
         let drag_key = id.with("drag");
+        let paged = |m: Move| match (m, page) {
+            (Move::Pages(n), Some(page)) => Move::Steps(n * (page / range.key_step()).round().max(1.0)),
+            _ => m,
+        };
 
         let mut changed: Option<(usize, PointerType)> = None;
         let mut committed = false;
@@ -273,7 +285,7 @@ impl<'a> Slider<'a> {
                     let keys = slider_keys(&ctx);
                     let before = values[i];
                     for key in keys {
-                        let to = core::apply(&range, thumbs.bounds(values, i), values[i], core::on_key(key, locale.dir()));
+                        let to = core::apply(&range, thumbs.bounds(values, i), values[i], paged(core::on_key(key, locale.dir())));
                         if thumbs.set(values, i, to) {
                             changed = Some((i, PointerType::Keyboard));
                         }
@@ -332,7 +344,7 @@ impl<'a> Slider<'a> {
                     if let Some(s) = range.step {
                         node.set_numeric_value_step(s);
                     }
-                    node.set_numeric_value_jump(range.page());
+                    node.set_numeric_value_jump(page.unwrap_or(range.page()));
                     node.set_value(value_text);
                     if orientation == Orientation::Vertical {
                         node.set_orientation(accesskit::Orientation::Vertical);
@@ -421,7 +433,7 @@ fn fraction_at(track: Rect, orientation: Orientation, rtl: bool, p: Pos2) -> f64
     f64::from(f).clamp(0.0, 1.0)
 }
 
-fn slider_keys(ctx: &egui::Context) -> Vec<SliderKey> {
+pub(crate) fn slider_keys(ctx: &egui::Context) -> Vec<SliderKey> {
     use bisque_core::locale::Arrow;
     ctx.input(|i| {
         i.events

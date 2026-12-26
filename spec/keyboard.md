@@ -303,6 +303,19 @@ The text's own keys are those of egui's `TextEdit`.
 | Escape | A search with text: empty it. Else: pass through; the focus stays. |
 | Space, Enter on the button that shows a password | Show or hide it. The focus stays on the button; with the pointer it stays in the text. |
 
+### Colour ✅
+The area for two numbers is one Tab stop: the slider in it that had the focus last.
+
+| Key, in the area | Behavior |
+|---|---|
+| Left / Right (swapped right-to-left) | The number across, by a step. |
+| Up / Down | The number up, by a step. |
+| Shift+arrow | By a page (10; hue 15; red, green and blue 17). |
+| Page Up / Page Down | Up / down by a page. |
+| Home / End | To the left / the right by a page. |
+
+A colour slider has the keys of a slider, with the page of its number. On a wheel all arrows go round, from 359° on to 0°; Home and End go to 0° and 359°. In the field for `#hex`, Enter and leaving it take over what was typed; what is no colour goes back.
+
 ### Code field ✅
 One Tab stop. A box is marked, no further than the first empty one.
 

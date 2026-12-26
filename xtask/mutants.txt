@@ -13006,10 +13006,255 @@ file: crates/bisque-ui/src/host.rs
 .or(self.trigger.map(|(id, _)| id))
 --- new
 
-
 ### storms: a control in a cell scrolls by itself too
 file: crates/bisque-ui/src/lib.rs
 --- old
     if ui.ctx().data(|d| d.get_temp(cell_id())) != Some(ui.layer_id()) {
 --- new
     if true {
+
+## group: color
+## about: Colours and their pickers (docs/changes/0116)
+## tests: -p bisque-core -p bisque-ui --lib --test color
+
+### color: grey loses its hue
+file: crates/bisque-core/src/color.rs
+--- old
+            if s == 0.0 {
+--- new
+            if false {
+
+### color: black loses its saturation
+file: crates/bisque-core/src/color.rs
+--- old
+            if nothing {
+--- new
+            if false {
+
+### color: a hue does not go round
+file: crates/bisque-core/src/color.rs
+--- old
+channel == Channel::Hue && value.is_finite() && value != 360.0
+--- new
+false
+
+### color: a short hex is dark
+file: crates/bisque-core/src/color.rs
+--- old
+*b = d * 17
+--- new
+*b = d * 16
+
+### color: orange is never brown
+file: crates/bisque-core/src/color.rs
+--- old
+Tone::Orange if *l < BROWN
+--- new
+Tone::Orange if false
+
+### color: a comma and a slash go together
+file: crates/bisque-core/src/color.rs
+--- old
+rest.split_once('/').map_or((rest, None)
+--- new
+rest.split_once('/').map_or((rest, Some("0"))
+
+### color: hsl is read as hsb
+file: crates/bisque-core/src/color.rs
+--- old
+"hsl" | "hsla" => ColorSpace::Hsl
+--- new
+"hsl" | "hsla" => ColorSpace::Hsb
+
+### color: one of red, green and blue takes the hue away
+file: crates/bisque-ui/src/color.rs
+--- old
+if new.space() == ColorSpace::Rgb && color.space() != ColorSpace::Rgb {
+--- new
+if false {
+
+### color: the area is not mirrored
+file: crates/bisque-ui/src/color.rs
+--- old
+let x = if rtl { rect.right() - at.x } else { at.x - rect.left() };
+--- new
+let x = at.x - rect.left();
+
+### color: the arrows of the area are not mirrored
+file: crates/bisque-ui/src/color.rs
+--- old
+SliderKey::Arrow(Arrow::Right, shift) => (0, !rtl, shift)
+--- new
+SliderKey::Arrow(Arrow::Right, shift) => (0, true, shift)
+
+### color: Shift moves the area by a step
+file: crates/bisque-ui/src/color.rs
+--- old
+SliderKey::Arrow(Arrow::Up, shift) => (1, true, shift)
+--- new
+SliderKey::Arrow(Arrow::Up, _) => (1, true, false)
+
+### color: Home goes up
+file: crates/bisque-ui/src/color.rs
+--- old
+SliderKey::Home => (0, rtl, true)
+--- new
+SliderKey::Home => (1, rtl, true)
+
+### color: both sliders of the area are Tab stops
+file: crates/bisque-ui/src/color.rs
+--- old
+if disabled || i != mem.axis {
+--- new
+if disabled {
+
+### color: the focus stays on the other slider
+file: crates/bisque-ui/src/color.rs
+--- old
+                        if mem.axis != axis {
+--- new
+                        if false {
+
+### color: the thumb jumps to the pointer
+file: crates/bisque-ui/src/color.rs
+--- old
+mem.drag = Some(AreaDrag { offset, pressed
+--- new
+mem.drag = Some(AreaDrag { offset: offset * 0.0, pressed
+
+### color: pressing the thumb rounds the colour
+file: crates/bisque-ui/src/color.rs
+--- old
+if drag.pressed != Some(pos) {
+--- new
+if true {
+
+### color: a drag is never committed
+file: crates/bisque-ui/src/color.rs
+--- old
+committed |= !down && *color != drag.start;
+--- new
+committed |= false;
+
+### color: a drag goes on when it is disabled
+file: crates/bisque-ui/src/color.rs
+--- old
+            if disabled {
+                mem.drag = None;
+--- new
+            if disabled {
+
+### color: the ground shows the alpha
+file: crates/bisque-ui/src/color.rs
+--- old
+        color.with(Channel::Alpha, 1.0)
+    }
+}
+
+// --- Area
+--- new
+        color
+    }
+}
+
+// --- Area
+
+### color: a hue slider of a grey is grey
+file: crates/bisque-ui/src/color.rs
+--- old
+if self.channel == Channel::Hue {
+--- new
+if false {
+
+### color: a slider that is only shown changes the colour
+file: crates/bisque-ui/src/color.rs
+--- old
+        if changed.is_some() {
+            *color = changed_to
+--- new
+        if true {
+            *color = changed_to
+
+### color: a slider has the page of others
+file: crates/bisque-ui/src/color.rs
+--- old
+            .page(channel.page())
+--- new
+
+
+### color: the field takes over each key
+file: crates/bisque-ui/src/color.rs
+--- old
+if mem.typed && (out.submitted || left) {
+--- new
+if mem.typed {
+
+### color: leaving the field takes nothing over
+file: crates/bisque-ui/src/color.rs
+--- old
+(out.submitted || left)
+--- new
+(out.submitted || false)
+
+### color: the field takes any character
+file: crates/bisque-ui/src/color.rs
+--- old
+text.chars().filter(char::is_ascii_hexdigit).take(digits)
+--- new
+text.chars().take(digits)
+
+### color: the caret runs off
+file: crates/bisque-ui/src/color.rs
+--- old
+let at = only_hex(&before, digits).len();
+--- new
+let at = before.len();
+
+### color: typing makes it opaque
+file: crates/bisque-ui/src/color.rs
+--- old
+if alpha { typed } else { typed.with(Channel::Alpha, color.alpha()) }
+--- new
+typed
+
+### color: a new colour does not show in the field
+file: crates/bisque-ui/src/color.rs
+--- old
+if !mem.typed || mem.of != Some(color.rgba()) {
+--- new
+if !mem.typed {
+
+### color: nothing says how transparent it is
+file: crates/bisque-ui/src/color.rs
+--- old
+if name.transparent > 0.0 {
+--- new
+if false {
+
+### color: the wheel does not go round
+file: crates/bisque-ui/src/color.rs
+--- old
+let to = to.rem_euclid(360.0);
+--- new
+let to = to.clamp(0.0, 360.0);
+
+### color: the hole of the wheel is pressed
+file: crates/bisque-ui/src/color.rs
+--- old
+(inner..=outer).contains(&at.distance(center))
+--- new
+true
+
+### color: the middle of the wheel is red
+file: crates/bisque-ui/src/color.rs
+--- old
+.filter(|v| v.length() > 0.5)
+--- new
+.filter(|_| true)
+
+### color: the thumb of the wheel jumps
+file: crates/bisque-ui/src/color.rs
+--- old
+drag = Some(WheelDrag { offset, pressed
+--- new
+drag = Some(WheelDrag { offset: offset * 0.0, pressed

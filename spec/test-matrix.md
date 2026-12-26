@@ -2107,6 +2107,27 @@ Tests: `tests/code_field.rs`, on the bench as "code field". Ledger: `spec/ported
 
 Planted bugs: group `code-field` (23).
 
+## Colour (0116)
+
+Tests: `tests/color.rs` and `bisque-core/src/color/tests.rs`, on the bench as "color area", "color slider", "color field", "color wheel" and "color swatch". Ledger: `spec/ported/color.tsv` (273 reference tests, none open).
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| CP1 | Reading and writing, spaces, one number, there and back | React Aria, Zag | `react_aria_hex_colors`, `react_aria_colors_in_brackets`, `zag_the_ways_of_css`, `react_aria_one_number_changes`, `react_aria_conversions`, `react_aria_there_and_back_is_the_same_color` |
+| CP2 | Names | React Aria | `react_aria_names`, `a_hue_has_a_name_on_grey_too` |
+| CP3 | Together; the hue survives grey and black; showing changes nothing | React Aria, own | `react_aria_a_picker_of_all_of_them`, `the_hue_survives_grey_and_black`, `a_grey_keeps_the_hue_it_had`, `what_is_only_shown_changes_nothing` |
+| CP4 | The area: what it says, keys, ends, one Tab stop | React Spectrum, React Aria | `react_aria_the_area_says_what_it_is`, `react_spectrum_the_keys_of_the_area`, `react_spectrum_the_area_stops_at_its_ends`, `react_aria_the_area_is_one_tab_stop` |
+| CP5 | The area: mouse, finger, screen reader | React Spectrum, own | `react_spectrum_pressing_and_dragging_the_area`, `react_spectrum_the_thumb_is_held_where_it_was_grabbed`, `a_finger_moves_the_area`, `a_screen_reader_uses_both_sliders_of_the_area` |
+| CP6 | Other channels; the ground | React Spectrum, own | `react_spectrum_other_channels`, `the_ground_shows_what_is_picked` |
+| CP7 | Disabled, also during a drag | React Aria, own | `react_aria_disabled`, `a_drag_ends_when_the_area_is_disabled` |
+| CP8 | A slider for each channel | React Spectrum | `react_spectrum_a_slider_for_each_channel`, `react_spectrum_the_ground_of_a_slider`, `a_slider_is_dragged` |
+| CP9 | The field | React Aria, React Spectrum | `react_aria_the_field_takes_over_what_was_typed`, `react_spectrum_the_field_takes_hex_digits_only`, `the_field_with_and_without_alpha`, `react_stately_a_new_color_replaces_what_is_typed`, `react_aria_a_field_that_can_only_be_read` |
+| CP10 | The swatch | React Aria | `react_aria_a_swatch_has_the_name_of_its_color` |
+| CP12 | The wheel | React Aria | `react_aria_the_keys_of_the_wheel_go_round`, `react_aria_the_wheel_is_dragged`, `react_aria_a_disabled_wheel_and_a_screen_reader` |
+| CP11 | Any text, any number, any input | own | `battle_any_text_is_read_or_refused_and_any_number_fits`, `a_storm_of_input_keeps_its_promises` |
+
+Planted bugs: group `color` (33).
+
 ## Date range picker (0109)
 
 Tests: `tests/date_range_picker.rs`, on the bench as "date range picker". Ledger: `spec/ported/daterangepicker.tsv` (80 reference tests, none open).

@@ -16,15 +16,15 @@ use bisque_ui::core::toggle::Checked;
 use bisque_ui::core::{Date, DateRange, Weekday};
 use bisque_ui::wireframe::{self, Wireframe};
 use bisque_ui::{
-    Accordion, Autocomplete, Button, ButtonGroup, ButtonState, Calendar, CalendarDay, CalendarHeading, CalendarParts, CheckAll, Checkbox, CheckboxGroup,
-    ClearState, CodeField, CodeFieldParts, Collection, Column, ColumnWidths, Combobox, ContextMenu, DateField, DateFieldParts, DatePattern, DatePicker,
-    DatePickerParts, DateRangePicker, DateRangePickerParts, Dialog, Disclosure, Expanded, Grid, GridCell, GridHeader, HoverCard, Item, Link, ListBox,
-    ListOptionState, Locale, MenuButton, MenuButtonState, MenuItemState, Menubar, Meter, MeterState, NumberField, Orientation, Priority, ProgressBar,
-    RadioGroup, ScrollArea, ScrollBar, SearchList, Select, SelectState, Selection, Separator, ShowBars, Slider, SliderState, Sort, StepperState, Switch,
-    TabState, Tabs, Tag, TagGroup, TextField, TextFieldParts, ToastOptions, Toasts, ToggleButton, ToggleGroup, Toolbar, Tooltip, Tree, TreeData, TreeNode,
-    TreeRow,
+    Accordion, Autocomplete, Button, ButtonGroup, ButtonState, Calendar, CalendarDay, CalendarHeading, CalendarParts, Channel, CheckAll, Checkbox,
+    CheckboxGroup, ClearState, CodeField, CodeFieldParts, Collection, Color, ColorArea, ColorField, ColorSlider, ColorSpace, ColorSwatch, ColorWheel, Column,
+    ColumnWidths, Combobox, ContextMenu, DateField, DateFieldParts, DatePattern, DatePicker, DatePickerParts, DateRangePicker, DateRangePickerParts, Dialog,
+    Disclosure, Expanded, Grid, GridCell, GridHeader, HoverCard, Item, Link, ListBox, ListOptionState, Locale, MenuButton, MenuButtonState, MenuItemState,
+    Menubar, Meter, MeterState, NumberField, Orientation, Priority, ProgressBar, RadioGroup, ScrollArea, ScrollBar, SearchList, Select, SelectState, Selection,
+    Separator, ShowBars, Slider, SliderState, Sort, StepperState, Switch, TabState, Tabs, Tag, TagGroup, TextField, TextFieldParts, ToastOptions, Toasts,
+    ToggleButton, ToggleGroup, Toolbar, Tooltip, Tree, TreeData, TreeNode, TreeRow,
 };
-use egui::{Align, Color32, CornerRadius, Layout, Margin, Pos2, RichText, Sense, Stroke, Ui, Vec2};
+use egui::{Align, Color32, CornerRadius, Layout, Margin, Pos2, Rect, RichText, Sense, Stroke, Ui, Vec2};
 
 /// A page of the gallery.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -47,6 +47,8 @@ pub enum Page {
     TextFields,
     /// NumberField.
     NumberField,
+    /// Color area, sliders, field and swatches.
+    Colors,
     /// Meter, ProgressBar.
     Meter,
     /// ScrollArea.
@@ -81,7 +83,7 @@ pub enum Page {
 
 impl Page {
     /// Every page, in sidebar order.
-    pub const ALL: [Page; 24] = [
+    pub const ALL: [Page; 25] = [
         Page::Buttons,
         Page::Choices,
         Page::Radio,
@@ -91,6 +93,7 @@ impl Page {
         Page::Slider,
         Page::TextFields,
         Page::NumberField,
+        Page::Colors,
         Page::Meter,
         Page::ScrollAreas,
         Page::Dialogs,
@@ -120,6 +123,7 @@ impl Page {
             Page::Slider => "Slider",
             Page::TextFields => "Text field",
             Page::NumberField => "Number field",
+            Page::Colors => "Colour",
             Page::Meter => "Meter and progress",
             Page::ScrollAreas => "Scroll area",
             Page::Dialogs => "Dialogs and popovers",
@@ -187,6 +191,8 @@ pub struct Gallery {
     three: [f64; 3],
     // Number field.
     texts: Texts,
+    colors: Colors,
+    note_open: bool,
     little_room: bool,
     qty: Option<f64>,
     amount: Option<f64>,
@@ -369,6 +375,17 @@ struct Texts {
     checked: bool,
 }
 
+/// What the Colour page shows.
+struct Colors {
+    picked: Color,
+    channels: Color,
+    paper: Option<usize>,
+    note: Color,
+}
+
+/// Colours to choose from.
+const PAPERS: [&str; 6] = ["#f44336", "#ff9800", "#ffeb3b", "#4caf50", "#2196f3", "#9c27b0"];
+
 /// What the Calendar page shows.
 struct Dates {
     today: Date,
@@ -534,6 +551,13 @@ impl Default for Gallery {
             eq: 0.0,
             opacity: 0.5,
             three: [10.0, 50.0, 90.0],
+            colors: Colors {
+                picked: Color::new(ColorSpace::Hsb, [210.0, 70.0, 85.0], 1.0),
+                channels: Color::from_rgb([200, 120, 40]),
+                paper: Some(4),
+                note: Color::new(ColorSpace::Hsb, [48.0, 60.0, 95.0], 1.0),
+            },
+            note_open: false,
             texts: Texts::default(),
             little_room: false,
             qty: Some(1.0),
@@ -659,6 +683,7 @@ impl Gallery {
                         Page::Slider => self.slider(ui, &mut log),
                         Page::TextFields => self.text_fields(ui, &mut log),
                         Page::NumberField => self.number_field(ui, &mut log),
+                        Page::Colors => self.colors(ui, &mut log),
                         Page::Meter => self.meter(ui, &mut log),
                         Page::ScrollAreas => self.scroll_areas(ui, &mut log),
                         Page::Dialogs => self.dialogs(ui, &mut log),
@@ -1079,6 +1104,74 @@ impl Gallery {
             });
             card(ui, "Disabled", "", |ui| {
                 TextField::new("Disabled text", &mut "Cannot be used".to_owned()).disabled(true).show(ui, |ui, p| text_look(ui, p, None, ""));
+            });
+        });
+    }
+
+    fn colors(&mut self, ui: &mut Ui, log: &mut Vec<String>) {
+        let Colors { picked, channels, paper, note } = &mut self.colors;
+        cards(ui, |ui| {
+            card(ui, "Picker", "One colour, five parts. Grey keeps its hue.", |ui| {
+                if color_picker(ui, picked) {
+                    log.push(format!("Colour: {picked}"));
+                }
+            });
+            card(ui, "In a popover", "The button shows the colour and says its name.", |ui| {
+                let name = bisque_ui::color_name(&bisque_ui::locale(ui.ctx()), note);
+                let open = &mut self.note_open;
+                let out = Button::new("Note colour").description(name).show(ui, |ui, st| {
+                    let (rect, _) = ui.allocate_exact_size(Vec2::new(60.0, 24.0), Sense::hover());
+                    ui.painter().rect(
+                        rect,
+                        6.0,
+                        bisque_ui::color32(note),
+                        wireframe::stroke(ui, st.hovered, st.focused, st.focus_visible, st.disabled),
+                        egui::StrokeKind::Inside,
+                    );
+                });
+                if out.pressed.is_some() {
+                    *open = !*open;
+                }
+                Dialog::popover("note color", open).label("Note").trigger(&out.response).show(ui.ctx(), |ui, _| {
+                    theme::popup_frame(ui).inner_margin(Margin::same(10)).show(ui, |ui| color_picker(ui, note));
+                });
+            });
+            card(ui, "Wheel", "The hue goes round; the rest is in its hole.", |ui| {
+                let out = ColorWheel::new(picked).label("Hue wheel").show(ui, 200.0, |ui, st| {
+                    ui.painter().add(st.gradient(120));
+                    color_thumb(ui, st.thumb, &st.color_of_ring(), st.focus_visible);
+                });
+                let hole = out.state.hole().shrink(8.0);
+                ui.scope_builder(egui::UiBuilder::new().max_rect(hole), |ui| {
+                    ColorArea::new("In the wheel", picked).channels(Channel::Saturation, Channel::Lightness).show(ui, hole.size(), |ui, st| {
+                        ui.painter().add(bisque_ui::color_gradient(st.rect, 16, 16, |at| st.color_at(at)));
+                        color_thumb(ui, st.thumb, &st.color.with(Channel::Alpha, 1.0), st.focus_visible);
+                    });
+                });
+            });
+            card(ui, "Red, green and blue", "The same colour in other numbers.", |ui| {
+                for channel in [Channel::Red, Channel::Green, Channel::Blue] {
+                    color_slider(ui, channel, channels);
+                }
+                ui.label(channels.hex());
+            });
+            card(ui, "Swatches", "Arrows move; each has its name.", |ui| {
+                let locale = bisque_ui::locale(ui.ctx());
+                let colors = PAPERS.map(|p| Color::parse(p).unwrap_or_default());
+                let items: Vec<Item<usize>> = colors.iter().enumerate().map(|(i, c)| Item::new(i, bisque_ui::color_name(&locale, c))).collect();
+                let out = ui.horizontal(|ui| {
+                    ui.spacing_mut().item_spacing.x = 3.0;
+                    ToggleGroup::one("Paper", &items, paper).show(ui, |ui, it, st| {
+                        let (rect, _) = ui.allocate_exact_size(Vec2::splat(26.0), Sense::hover());
+                        ui.painter().rect_filled(rect.shrink(3.0), 4.0, bisque_ui::color32(&colors[it.key]));
+                        let on = if st.on { Stroke::new(2.0, ui.visuals().strong_text_color()) } else { Stroke::NONE };
+                        let ring = if st.control.focus_visible { wireframe::stroke(ui, false, true, true, false) } else { on };
+                        ui.painter().rect_stroke(rect, 6.0, ring, egui::StrokeKind::Inside);
+                    })
+                });
+                if out.inner.changed.is_some() {
+                    log.push(format!("Paper: {:?}", paper.map(|i| PAPERS[i])));
+                }
             });
         });
     }
@@ -3038,6 +3131,62 @@ fn tip_look(ui: &mut Ui, text: &str) {
     theme::popup_frame(ui).inner_margin(Margin::symmetric(8, 4)).show(ui, |ui| {
         ui.label(text);
     });
+}
+
+/// Saturation, brightness, hue and alpha, a field and a swatch. Has an interaction ended with another colour?
+fn color_picker(ui: &mut Ui, color: &mut Color) -> bool {
+    let area = ColorArea::new("Picked colour", color).show(ui, Vec2::new(220.0, 130.0), |ui, st| {
+        ui.painter().add(bisque_ui::color_gradient(st.rect, 16, 16, |at| st.color_at(at)));
+        color_thumb(ui, st.thumb, &st.color.with(Channel::Alpha, 1.0), st.focus_visible);
+    });
+    let mut done = area.committed;
+    done |= color_slider(ui, Channel::Hue, color);
+    done |= color_slider(ui, Channel::Alpha, color);
+    ui.horizontal(|ui| {
+        ColorSwatch::new(color).show(ui, Vec2::splat(26.0), |ui, rect, fill| {
+            checkered(ui, rect);
+            ui.painter().rect_filled(rect, 4.0, fill);
+        });
+        done |= ColorField::new("Hex", color).show(ui, |ui, p| text_look(ui, p, None, "")).changed;
+    });
+    done
+}
+
+fn color_slider(ui: &mut Ui, channel: Channel, color: &mut Color) -> bool {
+    let out = ColorSlider::new(channel, color).thumb_inside(true).show(ui, Vec2::new(220.0, 24.0), |ui, st| {
+        let track = st.slider.track;
+        if channel == Channel::Alpha {
+            checkered(ui, track);
+        }
+        ui.painter().add(bisque_ui::color_gradient(track, 24, 1, |at| st.color_at(at)));
+        for thumb in &st.slider.thumbs {
+            color_thumb(ui, thumb.rect, &st.color_at(thumb.rect.center()).with(Channel::Alpha, 1.0), thumb.focus_visible);
+        }
+    });
+    out.committed
+}
+
+/// White in black, to be seen on any colour.
+fn color_thumb(ui: &Ui, rect: Rect, color: &Color, ring: bool) {
+    let (p, at) = (ui.painter(), rect.center());
+    p.circle(at, 8.0, bisque_ui::color32(color), Stroke::new(1.0, Color32::BLACK));
+    p.circle_stroke(at, 6.5, Stroke::new(2.0, Color32::WHITE));
+    if ring {
+        p.circle_stroke(at, 10.0, wireframe::stroke(ui, false, true, true, false));
+    }
+}
+
+/// What a transparent colour is shown on.
+fn checkered(ui: &Ui, rect: Rect) {
+    let p = ui.painter_at(rect);
+    p.rect_filled(rect, 0.0, Color32::WHITE);
+    let size = 5.0;
+    for y in 0..(rect.height() / size).ceil() as usize {
+        for x in (y % 2..(rect.width() / size).ceil() as usize).step_by(2) {
+            let at = rect.min + Vec2::new(x as f32, y as f32) * size;
+            p.rect_filled(Rect::from_min_size(at, Vec2::splat(size)), 0.0, Color32::from_gray(200));
+        }
+    }
 }
 
 fn paint_slider(ui: &mut Ui, st: &SliderState) {

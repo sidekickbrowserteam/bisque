@@ -328,4 +328,6 @@ The virtual screen reader is not a real screen reader. The platform adapters and
 - **Calendar, a range:** a day that an unavailable one is in front of is disabled only while a range is being chosen, and a range that is given up is said to be; the first is React Aria's, the second our own. See 0106.
 - **Calendar, the previous and next buttons** keep the focus at the ends of what can be shown, disabled only for assistive technology; React Aria moves the focus to the days. See 0101.
 - **Date field:** the years are 1 to 9999 and go round, React Aria goes on to the years before Christ. Digits are shown in ASCII, whatever was typed. A field that is left half filled is invalid; React Aria leaves that to the form. See 0107.
+- **Colour field:** the arrows are the text's. React Aria's count the hex number up and down, which changes the blue. The one number of a channel is a `NumberField` of the app. See 0116.
+- **Colour area:** Left and Right speak of one slider and Up and Down of the other, each with its own name; React Aria calls both "Color picker". See 0116.
 - **Combobox `aria-controls`** is set only while the list is open, so it never points at a node that doesn't exist.

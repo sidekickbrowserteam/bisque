@@ -386,6 +386,24 @@ fn the_text_field_page_takes_text() {
 }
 
 #[test]
+fn the_colour_page_picks_colours() {
+    let mut u = user();
+    go(&mut u, Page::Colors);
+    let hex = |u: &User<'_, Gallery>| u.find("Hex").accesskit_node().data().value().map(str::to_owned);
+    u.tab_to("Hex");
+    u.type_text("ff0000");
+    u.key(Key::Enter);
+    assert_eq!((hex(&u).as_deref(), u.exists("vibrant red")), (Some("#FF0000"), true));
+    let area = u.rect("Picked colour");
+    u.click_at(area.center());
+    assert_eq!(hex(&u).as_deref(), Some("#804040"));
+    u.click("Note colour");
+    assert_eq!(u.focused().as_deref(), Some("Saturation"));
+    u.key(Key::Escape);
+    assert_eq!(u.focused().as_deref(), Some("Note colour"));
+}
+
+#[test]
 fn the_calendar_page_chooses_dates() {
     let mut u = user();
     go(&mut u, Page::Calendars);
