@@ -32,7 +32,7 @@
 
 ## Tested
 
-- SA12 (how far it goes), CO26 to CO31. Seven planted bugs in `storms`.
+- SA12 (how far it goes), CO26 to CO32 (CO32 for what 0104 does, which only a field of ours tested before). Seven planted bugs in `storms`.
 
 ## Follow-ups
 

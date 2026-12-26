@@ -473,6 +473,18 @@ fn a_press_while_a_dialog_opens_does_not_keep_the_focus() {
     }
 }
 
+/// Fields of egui's own don't know of dialogs: one that is held when a dialog opens is let go as well.
+#[test]
+fn an_egui_field_that_is_held_leaves_the_focus_to_a_dialog() {
+    let mut r = run(&["plain"], &[]);
+    go(&mut r, &[Down(at("TextInput", "Words", 0))]);
+    assert_eq!(focused(&r), "TextInput \"Words\"");
+    go(&mut r, &[Settings(true)]);
+    assert_eq!(focused(&r), "Button \"Done\"", "held");
+    go(&mut r, &[Release]);
+    assert_eq!(focused(&r), "Button \"Done\"", "let go");
+}
+
 // --- The whole app, at random ----------------------------------------------------------------
 
 fn number(name: &str, otherwise: u64) -> u64 {
