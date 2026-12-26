@@ -2865,6 +2865,8 @@ fn calendar_bar(ui: &mut Ui, cal: &mut CalendarParts<'_>, width: f32) {
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 2.0;
         let (button, year) = (30.0, 58.0);
+        // (A narrow card is narrower than the days at their least.)
+        let width = width.min(ui.available_width());
         let month = (width - 2.0 * button - year - 3.0 * 2.0).max(40.0);
         cal.previous(ui, |ui, st| chevron(ui, st, false));
         if one {
