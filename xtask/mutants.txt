@@ -10200,9 +10200,9 @@ ui.allocate_exact_size(Vec2::splat(16.0), Sense::hover());
 ### targets: a field pushes its button out of a narrow card
 file: crates/bisque-gallery/src/lib.rs
 --- old
-(ui.available_width() - buttons).clamp(24.0, 110.0)
+plain::number_field(ui, parts, ui.available_width().min(160.0));
 --- new
-(ui.available_width() - buttons).max(110.0)
+plain::number_field(ui, parts, 260.0);
 
 ### targets: a select's clear button is too small
 file: crates/bisque-gallery/src/lib.rs
