@@ -2864,7 +2864,7 @@ fn calendar_bar(ui: &mut Ui, cal: &mut CalendarParts<'_>, width: f32) {
     let one = cal.title() == cal.month_title(0);
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 2.0;
-        let (button, year) = (28.0, 60.0);
+        let (button, year) = (30.0, 58.0);
         let month = (width - 2.0 * button - year - 3.0 * 2.0).max(40.0);
         cal.previous(ui, |ui, st| chevron(ui, st, false));
         if one {
@@ -2892,7 +2892,7 @@ fn calendar_picker(ui: &mut Ui, p: &mut CalendarPicker, width: f32) {
             p.rect_filled(rect, 6.0, v.widgets.hovered.weak_bg_fill);
         }
         let mut job = egui::text::LayoutJob::simple_singleline(st.text.clone(), egui::TextStyle::Body.resolve(ui.style()), color);
-        job.wrap = egui::text::TextWrapping::truncate_at_width(rect.width() - 24.0);
+        job.wrap = egui::text::TextWrapping::truncate_at_width(rect.width() - 20.0);
         let galley = ui.fonts_mut(|f| f.layout_job(job));
         // The word and its arrow together are in the middle.
         let left = rect.center().x - (galley.size().x + 12.0) / 2.0;

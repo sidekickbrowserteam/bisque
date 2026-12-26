@@ -443,10 +443,11 @@ fn the_calendar_page_chooses_dates() {
     let mut u = user();
     go(&mut u, Page::Calendars);
     // The row above the days is as wide as they are.
-    let grid = u.query_all_by_role(Role::Grid).next().expect("a calendar").rect();
-    let of = |name: &str| u.query_all_by_label(name).next().expect("a button").rect();
-    let (first, last) = (of("Previous month"), of("Next month"));
-    assert!((first.left() - grid.left()).abs() <= 1.0 && (last.right() - grid.right()).abs() <= 1.0, "{first:?} to {last:?} above {grid:?}");
+    let grids: Vec<_> = u.query_all_by_role(Role::Grid).take(2).map(|n| n.rect()).collect();
+    let of = |name: &str| u.query_all_by_label(name).take(2).map(|n| n.rect()).collect::<Vec<_>>();
+    for ((first, last), grid) in of("Previous month").into_iter().zip(of("Next month")).zip(grids) {
+        assert!((first.left() - grid.left()).abs() <= 1.0 && (last.right() - grid.right()).abs() <= 1.0, "{first:?} to {last:?} above {grid:?}");
+    }
     for name in ["Meeting", "Delivery", "Departure", "Stay"] {
         // Out of the last one, and on to the next.
         while u.focused_role() == Some(Role::Grid) {
