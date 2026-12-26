@@ -60,13 +60,34 @@ fn percent(locale: &Locale, value: f64) -> String {
 /// A gradient over `rect`, for the ground of an area or a slider: `color` at each point of a net of `columns` by
 /// `rows` fields, even between them. 16 by 16 look smooth for an area, 24 by 1 for a slider of all hues.
 pub fn color_gradient(rect: Rect, columns: u32, rows: u32, color: impl Fn(Pos2) -> Color) -> Shape {
-    let (columns, rows) = (columns.max(1), rows.max(1));
+    color_gradient_rounded(rect, 0.0, 0.0, columns, rows, color)
+}
+
+/// [`color_gradient`] with round corners, and an edge as smooth as that of egui's shapes: it fades over `pixel` points
+/// (`1.0 / ui.pixels_per_point()`; 0 for a sharp one).
+pub fn color_gradient_rounded(rect: Rect, radius: f32, pixel: f32, columns: u32, rows: u32, color: impl Fn(Pos2) -> Color) -> Shape {
+    const STEPS: u32 = 6;
+    // Half of the fading is inside, half outside.
+    let half = pixel.max(0.0) / 2.0;
+    let rect = rect.shrink(half.min(rect.width() / 4.0).min(rect.height() / 4.0));
+    let (columns, rows, height) = (columns.max(1), rows.max(1), rect.height());
+    let radius = (radius - half).min(rect.width() / 2.0).min(height / 2.0).max(0.0);
+    let steps = if radius > 0.0 { STEPS } else { 0 };
+    // How far down each line of the net is, and how far from the sides it begins and ends.
+    let corner = |i: u32| {
+        let (sin, cos) = (i as f32 / STEPS as f32 * std::f32::consts::FRAC_PI_2).sin_cos();
+        (radius * (1.0 - cos), radius * (1.0 - sin))
+    };
+    let even = (1..rows).map(|y| height * y as f32 / rows as f32).filter(|y| *y > radius && *y < height - radius).map(|y| (y, 0.0));
+    let below = (0..=steps).rev().map(|i| (height - corner(i).0, corner(i).1));
+    let lines: Vec<(f32, f32)> = (0..=steps).map(corner).chain(even).chain(below).collect();
+    let rows = lines.len() as u32 - 1;
     let mut mesh = Mesh::default();
-    mesh.reserve_vertices(((columns + 1) * (rows + 1)) as usize);
-    mesh.reserve_triangles((columns * rows * 2) as usize);
-    for y in 0..=rows {
+    mesh.reserve_vertices(((columns + 1) * (rows + 1) + 2 * (columns + rows)) as usize);
+    mesh.reserve_triangles((columns * rows * 2 + 4 * (columns + rows)) as usize);
+    for (y, inset) in lines {
         for x in 0..=columns {
-            let at = rect.min + rect.size() * Vec2::new(x as f32 / columns as f32, y as f32 / rows as f32);
+            let at = rect.min + Vec2::new(inset + (rect.width() - 2.0 * inset) * x as f32 / columns as f32, y);
             mesh.colored_vertex(at, color32(&color(at)));
         }
     }
@@ -75,6 +96,24 @@ pub fn color_gradient(rect: Rect, columns: u32, rows: u32, color: impl Fn(Pos2) 
             let i = y * (columns + 1) + x;
             mesh.add_triangle(i, i + 1, i + columns + 1);
             mesh.add_triangle(i + 1, i + columns + 2, i + columns + 1);
+        }
+    }
+    if half > 0.0 {
+        // Once around the net: each point has another outside it, without colour.
+        let at = |x: u32, y: u32| y * (columns + 1) + x;
+        let (top, right) = ((0..columns).map(|x| at(x, 0)), (0..rows).map(|y| at(columns, y)));
+        let (bottom, left) = ((1..=columns).rev().map(|x| at(x, rows)), (1..=rows).rev().map(|y| at(0, y)));
+        let around: Vec<u32> = top.chain(right).chain(bottom).chain(left).collect();
+        let (first, count) = (mesh.vertices.len() as u32, around.len() as u32);
+        let middle = rect.shrink(radius.max(0.01));
+        for i in &around {
+            let pos = mesh.vertices[*i as usize].pos;
+            mesh.colored_vertex(pos + (pos - middle.clamp(pos)).normalized() * 2.0 * half, Color32::TRANSPARENT);
+        }
+        for (n, i) in (0..count).zip(&around) {
+            let next = (n + 1) % count;
+            mesh.add_triangle(*i, first + n, around[next as usize]);
+            mesh.add_triangle(around[next as usize], first + n, first + next);
         }
     }
     Shape::mesh(mesh)

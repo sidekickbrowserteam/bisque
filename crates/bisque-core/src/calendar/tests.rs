@@ -20,6 +20,38 @@ fn shown(c: &Calendar, props: &Props<'_>) -> [(i32, u8); 2] {
     [0, props.months - 1].map(|i| (c.month(i).year(), c.month(i).month()))
 }
 
+/// React Aria `useCalendarYearPicker`: as many on each side, moved by the limits.
+#[test]
+fn react_aria_years_around_the_current_one() {
+    let years = |at: i32, min: i32, max: i32, count: usize| {
+        let p = Props { min: d(min, 6, 15), max: d(max, 6, 15), ..props() };
+        Calendar::new(&p, None, d(at, 6, 15)).years(&p, count)
+    };
+    assert_eq!(years(2026, 1, 9999, 20), 2016..=2035);
+    assert_eq!(years(2026, 1, 9999, 5), 2024..=2028);
+    assert_eq!(years(2026, 1, 2028, 20), 2009..=2028);
+    assert_eq!(years(2026, 2020, 9999, 20), 2020..=2039);
+    assert_eq!(years(2026, 2025, 2028, 20), 2025..=2028);
+    assert_eq!(years(2026, 1, 9999, 1), 2026..=2026);
+    assert_eq!(years(2026, 1, 9999, 0), 2026..=2026);
+    assert_eq!(years(9999, 1, 9999, 20), 9980..=9999, "the last year once");
+    assert_eq!(years(3, 1, 9999, 20), 1..=20);
+    assert_eq!(years(2026, 1, 9999, usize::MAX), 1..=9999);
+}
+
+#[test]
+fn a_month_can_be_gone_to_if_a_day_of_it_can() {
+    let p = Props { min: d(2026, 3, 31), max: d(2026, 9, 1), ..props() };
+    let mut c = Calendar::new(&p, None, d(2026, 5, 31));
+    let months: Vec<u8> = (0..=13).filter(|m| c.has_month(&p, *m)).collect();
+    assert_eq!(months, [3, 4, 5, 6, 7, 8, 9]);
+    assert_eq!(c.day_in(2026, 6), Some(d(2026, 6, 30)), "there is no June 31");
+    assert_eq!(c.day_in(2024, 2), Some(d(2024, 2, 29)));
+    assert_eq!((c.day_in(2026, 0), c.day_in(2026, 13), c.day_in(10_000, 1), c.day_in(0, 1)), (None, None, None, None));
+    c.go(&p, d(2026, 9, 30));
+    assert_eq!(c.current(), d(2026, 9, 1));
+}
+
 /// APG date picker dialog, "Keyboard Support" of the date grid.
 #[test]
 fn apg_keys() {
@@ -339,6 +371,20 @@ proptest! {
             prop_assert!(first.last_of_month() >= p.min || ends, "{} is before {}", first, p.min);
             prop_assert!(last.first_of_month() <= max || first <= p.min, "{} is after {}", last, max);
         }
+    }
+
+    /// The current year is always one of those to choose, and there are as many as were asked for if the limits allow.
+    #[test]
+    fn the_current_year_can_be_chosen(at in 0..Date::MAX.number(), a in 0..Date::MAX.number(), b in 0..Date::MAX.number(), count in 1usize..60) {
+        let day = |n| Date::from_number(n).unwrap();
+        let p = Props { min: day(a.min(b)), max: day(a.max(b)), ..Props::default() };
+        let c = Calendar::new(&p, None, day(at));
+        let years = c.years(&p, count);
+        prop_assert!(years.contains(&c.current().year()), "{} in {:?}", c.current(), years);
+        prop_assert!(*years.start() >= p.min.year() && *years.end() <= p.max.year());
+        let all = (p.max.year() - p.min.year() + 1) as usize;
+        prop_assert_eq!(years.count(), count.min(all));
+        prop_assert!(c.has_month(&p, c.current().month()));
     }
 
     /// Every day of a month is in its rows once, under its weekday.

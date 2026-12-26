@@ -349,6 +349,23 @@ fn the_date_pickers_open_and_choose() {
     }
 }
 
+/// Two popups, one in the other: choosing a year closes only the list.
+#[test]
+fn a_year_can_be_picked_in_a_date_picker() {
+    let mut u = user();
+    go(&mut u, Page::DateFields);
+    u.click("Calendar, Trip");
+    u.settle();
+    u.click("year");
+    u.key(Key::ArrowDown);
+    u.key(Key::Enter);
+    u.settle();
+    assert_eq!(u.focused().as_deref(), Some("year"), "still open");
+    assert!(u.query_by_role(Role::Grid).is_some());
+    u.key(Key::Escape);
+    assert_eq!(u.focused().as_deref(), Some("Calendar, Trip"));
+}
+
 #[test]
 fn the_range_picker_takes_two_days() {
     let mut u = user();
@@ -395,6 +412,9 @@ fn the_colour_page_picks_colours() {
     u.key(Key::Enter);
     assert_eq!((hex(&u).as_deref(), u.exists("vibrant red")), (Some("#FF0000"), true));
     let area = u.rect("Picked colour");
+    // The field ends where the area ends: 10 is from its edge to the text.
+    let field = u.rect("Hex");
+    assert!((field.right() + 10.0 - area.right()).abs() <= 1.0, "{field:?} is not in line with {area:?}");
     u.click_at(area.center());
     assert_eq!(hex(&u).as_deref(), Some("#804040"));
     u.click("Note colour");
@@ -422,6 +442,12 @@ fn the_drag_page_sorts_and_files() {
 fn the_calendar_page_chooses_dates() {
     let mut u = user();
     go(&mut u, Page::Calendars);
+    // The row above the days is as wide as they are.
+    let grids: Vec<_> = u.query_all_by_role(Role::Grid).take(2).map(|n| n.rect()).collect();
+    let of = |name: &str| u.query_all_by_label(name).take(2).map(|n| n.rect()).collect::<Vec<_>>();
+    for ((first, last), grid) in of("Previous month").into_iter().zip(of("Next month")).zip(grids) {
+        assert!((first.left() - grid.left()).abs() <= 1.0 && (last.right() - grid.right()).abs() <= 1.0, "{first:?} to {last:?} above {grid:?}");
+    }
     for name in ["Meeting", "Delivery", "Departure", "Stay"] {
         // Out of the last one, and on to the next.
         while u.focused_role() == Some(Role::Grid) {

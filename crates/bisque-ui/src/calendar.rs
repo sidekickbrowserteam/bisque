@@ -57,7 +57,7 @@ use std::borrow::Cow;
 use bisque_core::calendar::{self as machine, day_at, weeks_in_month, EndRule, Key as CKey, Props, RangeCalendar, RangeProps, MAX_MONTHS, MAX_WEEKS};
 use bisque_core::locale::first_day_of_week;
 use bisque_core::press::PressConfig;
-use bisque_core::{Date, DateRange, PointerType, Politeness, Weekday};
+use bisque_core::{Collection, Date, DatePart, DateRange, Item, PointerType, Politeness, Weekday};
 use egui::{accesskit, Context, Event, Id, Key, LayerId, Order, PointerButton, Pos2, Rect, Response, Sense, TouchPhase, Ui, UiBuilder, Vec2};
 
 use crate::button::{Button, ButtonOutput, ButtonState};
@@ -702,7 +702,63 @@ impl Options<'_> {
     }
 }
 
+/// The months or the years to go to, for a component that chooses one of a list: see [`CalendarParts::month_picker`].
+pub struct CalendarPicker {
+    /// What it is called: "month", in the user's language.
+    pub label: String,
+    /// The months (1 to 12) or the years. A month without a day to choose is disabled.
+    pub items: Collection<i32>,
+    /// The one of the current day. Set it to go to another.
+    pub value: Option<i32>,
+    /// The calendar is disabled.
+    pub disabled: bool,
+}
+
 impl CalendarParts<'_> {
+    /// The months of the year, to go to one of them: `show` is a [`Select`](crate::Select), or whatever chooses one of
+    /// a list. No day is chosen by it.
+    ///
+    /// ```no_run
+    /// # fn show(ui: &mut egui::Ui, cal: &mut bisque_ui::CalendarParts<'_>) {
+    /// use bisque_ui::Select;
+    /// cal.month_picker(|p| Select::single(&p.label, &p.items, &mut p.value).disabled(p.disabled).ui(ui));
+    /// cal.year_picker(20, |p| Select::single(&p.label, &p.items, &mut p.value).disabled(p.disabled).ui(ui));
+    /// # }
+    /// ```
+    pub fn month_picker<R>(&mut self, show: impl FnOnce(&mut CalendarPicker) -> R) -> R {
+        let (machine, words) = (self.env.machine, self.locale.text());
+        let item = |m: u8| Item::new(i32::from(m), words.month_name(m)).disabled(!machine.has_month(&self.env.props, m));
+        let year = machine.current().year();
+        self.pick(DatePart::Month, (1..=12).map(item).collect(), i32::from(machine.current().month()), show, |month| (year, month))
+    }
+
+    /// The years around the current one, `count` of them (React Aria has 20), as far as the limits of the calendar
+    /// allow. See [`CalendarParts::month_picker`].
+    pub fn year_picker<R>(&mut self, count: usize, show: impl FnOnce(&mut CalendarPicker) -> R) -> R {
+        let (years, at) = (self.env.machine.years(&self.env.props, count), self.env.machine.current());
+        self.pick(DatePart::Year, years.map(|y| Item::new(y, y.to_string())).collect(), at.year(), show, |year| (year, i32::from(at.month())))
+    }
+
+    fn pick<R>(
+        &mut self,
+        part: DatePart,
+        items: Vec<Item<i32>>,
+        at: i32,
+        show: impl FnOnce(&mut CalendarPicker) -> R,
+        to: impl FnOnce(i32) -> (i32, i32),
+    ) -> R {
+        let label = self.locale.text().date_part(part).into_owned();
+        let mut picker = CalendarPicker { label, items: Collection::new(items), value: Some(at), disabled: self.env.disabled };
+        let out = show(&mut picker);
+        if let Some(value) = picker.value.filter(|v| *v != at) {
+            let (year, month) = to(value);
+            if let Some(date) = u8::try_from(month).ok().and_then(|month| self.env.machine.day_in(year, month)) {
+                self.go_to(date);
+            }
+        }
+        out
+    }
+
     /// The title of what is shown: "December 2026", or "December 2026 to January 2027".
     pub fn title(&self) -> String {
         title(self.locale, self.env.machine, self.env.props.months)
