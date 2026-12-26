@@ -501,6 +501,7 @@ fn a_scroll_bar_is_beside_the_content_and_stays_as_wide() {
 fn rows_end_where_the_strip_of_the_bar_begins() {
     #[derive(Default)]
     struct Long {
+        shown: bool,
         one: Option<u32>,
         open: bisque_ui::Expanded<u32>,
         /// A menu item, and what is seen of it.
@@ -512,6 +513,9 @@ fn rows_end_where_the_strip_of_the_bar_begins() {
         let data = TreeData::new((0..60).map(|i| TreeNode::new(i, format!("Row {i}"))));
         let show = move |ui: &mut Ui, s: &mut Long| {
             ui.set_max_width(200.0);
+            if !s.shown {
+                return;
+            }
             match kind {
                 "combobox" => drop(Combobox::new("List", &items, &mut s.one).show(ui, &mut bisque_ui::wireframe::Wireframe)),
                 "select" => drop(Select::single("List", &items, &mut s.one).ui(ui)),
@@ -538,6 +542,9 @@ fn rows_end_where_the_strip_of_the_bar_begins() {
         let mut u = User::new(h);
         let room = style.allocated_width();
         assert!(room > 5.0);
+        // It comes only now, so that its first frame is seen.
+        u.state_mut().shown = true;
+        u.frames(1);
         if !["list", "tree"].contains(&kind) {
             u.tab_to("List");
             u.key(Key::ArrowDown);
