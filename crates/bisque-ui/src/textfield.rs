@@ -77,7 +77,7 @@ pub struct TextField<'a> {
 struct Mem {
     /// The pointer went down on a button of the field while the input had the focus.
     held: bool,
-    /// The last press beside the text was a finger's.
+    /// A finger is down on the box, beside the text.
     finger: bool,
     composing: bool,
 }
@@ -256,15 +256,17 @@ impl TextFieldParts<'_> {
             let mut hits = hits.into_iter().filter(|w| w.id != self.input_id && w.layer_id == around.layer_id && w.enabled);
             hits.any(|w| around.rect.contains_rect(w.interact_rect) && ctx.rect_contains_pointer(w.layer_id, w.interact_rect))
         };
+        // A finger might scroll: only when it is lifted it is known that it didn't. It is over nothing then.
+        if self.mem.finger && !ctx.input(|i| i.pointer.primary_down()) {
+            self.mem.finger = false;
+            self.to_input |= ctx.input(|i| i.pointer.primary_clicked());
+        }
         if !crate::press::is_over(around) || on_other() {
             return;
         }
         if crate::press::primary_down_plain(ctx) {
             self.mem.finger = ctx.input(|i| i.any_touches());
             self.mem.held |= !self.mem.finger;
-        } else if self.mem.finger {
-            // It might have scrolled: only now it is known that it didn't.
-            self.to_input |= ctx.input(|i| i.pointer.primary_clicked());
         }
     }
 
