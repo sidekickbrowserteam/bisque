@@ -825,7 +825,7 @@ file: crates/bisque-ui/src/control.rs
 ### control: a disabled control is still a Tab stop
 file: crates/bisque-ui/src/control.rs
 --- old
-    if disabled {
+    if disabled && ui.is_enabled() {
         builder = builder.disabled();
     }
 --- new
@@ -12666,9 +12666,9 @@ file: crates/bisque-ui/src/textfield.rs
 ### text-field: a press on a button always goes to the input
 file: crates/bisque-ui/src/textfield.rs
 --- old
-self.mem.held |= self.had_focus &&
+self.mem.held |= self.had_focus && crate::press::is_over(&response)
 --- new
-self.mem.held |=
+self.mem.held |= crate::press::is_over(&response)
 
 ### text-field: Tab selects nothing
 file: crates/bisque-ui/src/textfield.rs
@@ -13616,4 +13616,159 @@ file: crates/bisque-ui/src/host.rs
 --- old
         crate::drag::end_pass(&ctx);
 --- new
+
+## group: plain
+## about: The plain look (docs/changes/0119)
+## tests: -p bisque-ui --lib --test plain
+
+### plain: an edge is hardly seen
+file: crates/bisque-ui/src/plain.rs
+--- old
+if hovered { 0.7 } else { 0.45 }
+--- new
+if hovered { 0.7 } else { 0.2 }
+
+
+### plain: red small letters
+file: crates/bisque-ui/src/plain.rs
+--- old
+v.error_fg_color.lerp_to_gamma(v.strong_text_color(), 0.25)
+--- new
+v.error_fg_color
+
+
+### plain: a button is as low as its text
+file: crates/bisque-ui/src/plain.rs
+--- old
+max(vec2(TARGET, height(ui)))
+--- new
+max(vec2(TARGET, 0.0))
+
+
+### plain: a checkbox is as low as its text
+file: crates/bisque-ui/src/plain.rs
+--- old
+galley.size().y).max(Vec2::splat(TARGET));
+--- new
+galley.size().y);
+
+
+### plain: a long text goes past the edge
+file: crates/bisque-ui/src/plain.rs
+--- old
+(ui.available_width() - beside).max(0.0)
+--- new
+f32::INFINITY
+
+
+### plain: right to left the box stays on the left
+file: crates/bisque-ui/src/plain.rs
+--- old
+let (at, left) = if crate::locale(ui.ctx()).is_rtl()
+--- new
+let (at, left) = if false
+
+
+### plain: a password has no eye
+file: crates/bisque-ui/src/textfield.rs
+--- old
+Kind::Password(_) => Side::Reveal,
+--- new
+Kind::Password(_) => Side::None,
+
+
+### plain: a press beside the text does nothing
+file: crates/bisque-ui/src/textfield.rs
+--- old
+self.mem.held |= self.mem.finger.is_none();
+--- new
+
+
+
+### plain: a finger that scrolls goes to the text
+file: crates/bisque-ui/src/textfield.rs
+--- old
+self.mem.held |= self.mem.finger.is_none();
+--- new
+self.mem.held = true;
+
+
+### plain: a tap beside the text does nothing
+file: crates/bisque-ui/src/textfield.rs
+--- old
+self.to_input |= up && !moved;
+--- new
+
+
+
+### plain: the text of a field is at the top
+file: crates/bisque-ui/src/textfield.rs
+--- old
+.align(egui::Align2::LEFT_CENTER)
+--- new
+
+
+
+### plain: an error in the theme's colour
+file: crates/bisque-ui/src/plain.rs
+--- old
+galley_with_override_text_color(Pos2::new(left
+--- new
+galley(Pos2::new(left
+
+
+### plain: a row that wraps cuts a button off
+file: crates/bisque-ui/src/plain.rs
+--- old
+ui.end_row();
+--- new
+
+
+
+### plain: a pale tick on a pale theme
+file: crates/bisque-ui/src/plain.rs
+--- old
+if contrast(Color32::WHITE, on(v)) >= 4.5 {
+--- new
+if contrast(Color32::WHITE, on(v)) >= 1.0 {
+
+
+### plain: a busy button turns
+file: crates/bisque-ui/src/plain.rs
+--- old
+        Icon::More.paint(ui.painter(), rect, 20.0, Stroke::new(3.0, text));
+--- new
+        egui::Spinner::new().color(text).paint_at(ui, rect);
+
+
+### plain: a list has a shadow
+file: crates/bisque-ui/src/plain.rs
+--- old
+.inner_margin(Margin::same(4))
+--- new
+.inner_margin(Margin::same(4)).shadow(v.popup_shadow)
+
+
+### plain: an icon is drawn beside its place
+file: crates/bisque-ui/src/icon.rs
+--- old
+vec2(x - 12.0, y - 12.0)
+--- new
+vec2(x, y - 12.0)
+
+
+### plain: inside a disabled group all is faded twice
+file: crates/bisque-ui/src/control.rs
+--- old
+    if disabled && ui.is_enabled() {
+--- new
+    if disabled {
+
+
+### plain: letters are in the middle of their line, not of the box
+file: crates/bisque-ui/src/plain.rs
+--- old
+    (letter.size().y, letter.mesh_bounds.center().y)
+--- new
+    (letter.size().y, letter.size().y / 2.0)
 

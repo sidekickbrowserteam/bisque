@@ -14,15 +14,16 @@ use bisque_ui::core::locale::Direction;
 use bisque_ui::core::position::Placement;
 use bisque_ui::core::toggle::Checked;
 use bisque_ui::core::{Date, DateRange, Weekday};
+use bisque_ui::plain;
 use bisque_ui::wireframe::{self, Wireframe};
 use bisque_ui::{
     Accordion, Autocomplete, Button, ButtonGroup, ButtonState, Calendar, CalendarDay, CalendarHeading, CalendarParts, Channel, CheckAll, Checkbox,
-    CheckboxGroup, ClearState, CodeField, CodeFieldParts, Collection, Color, ColorArea, ColorField, ColorSlider, ColorSpace, ColorSwatch, ColorWheel, Column,
-    ColumnWidths, Combobox, ContextMenu, DateField, DateFieldParts, DatePattern, DatePicker, DatePickerParts, DateRangePicker, DateRangePickerParts, Dialog,
-    Disclosure, Draggable, DropTarget, Expanded, Grid, GridCell, GridHeader, HoverCard, Item, Link, ListBox, ListOptionState, Locale, MenuButton,
-    MenuButtonState, MenuItemState, Menubar, Meter, MeterState, NumberField, Orientation, Priority, ProgressBar, RadioGroup, ScrollArea, ScrollBar, SearchList,
-    Select, SelectState, Selection, Separator, ShowBars, Slider, SliderState, Sort, Sortable, StepperState, Switch, TabState, Tabs, Tag, TagGroup, TextField,
-    TextFieldParts, ToastOptions, Toasts, ToggleButton, ToggleGroup, Toolbar, Tooltip, Tree, TreeData, TreeNode, TreeRow,
+    CheckboxGroup, CheckboxState, ClearState, CodeField, CodeFieldParts, Collection, Color, ColorArea, ColorField, ColorSlider, ColorSpace, ColorSwatch,
+    ColorWheel, Column, ColumnWidths, Combobox, ContextMenu, DateField, DateFieldParts, DatePattern, DatePicker, DatePickerParts, DateRangePicker,
+    DateRangePickerParts, Dialog, Disclosure, Draggable, DropTarget, Expanded, Grid, GridCell, GridHeader, HoverCard, Item, Link, ListBox, ListOptionState,
+    Locale, MenuButton, MenuButtonState, MenuItemState, Menubar, Meter, MeterState, NumberField, Orientation, Priority, ProgressBar, RadioGroup, ScrollArea,
+    ScrollBar, SearchList, Select, SelectState, Selection, Separator, ShowBars, Slider, SliderState, Sort, Sortable, StepperState, Switch, TabState, Tabs, Tag,
+    TagGroup, TextField, TextFieldParts, ToastOptions, Toasts, ToggleButton, ToggleGroup, Toolbar, Tooltip, Tree, TreeData, TreeNode, TreeRow,
 };
 use egui::{Align, Color32, CornerRadius, Layout, Margin, Pos2, Rect, RichText, Sense, Stroke, Ui, Vec2};
 
@@ -81,11 +82,13 @@ pub enum Page {
     SearchList,
     /// MenuButton, Menu.
     Menus,
+    /// The look of the library itself.
+    Plain,
 }
 
 impl Page {
     /// Every page, in sidebar order.
-    pub const ALL: [Page; 26] = [
+    pub const ALL: [Page; 27] = [
         Page::Buttons,
         Page::Choices,
         Page::Radio,
@@ -112,6 +115,7 @@ impl Page {
         Page::Combobox,
         Page::SearchList,
         Page::Menus,
+        Page::Plain,
     ];
 
     /// Its name in the sidebar.
@@ -143,6 +147,7 @@ impl Page {
             Page::Combobox => "Combobox",
             Page::SearchList => "Search list",
             Page::Menus => "Menus",
+            Page::Plain => "Plain look",
         }
     }
 }
@@ -160,6 +165,7 @@ pub struct Gallery {
     locale: Option<usize>,
     /// The events panel, newest first.
     pub log: VecDeque<String>,
+    plain: PlainPage,
     // Buttons.
     presses: u32,
     bold: bool,
@@ -293,6 +299,134 @@ impl Service {
             ui.ctx().request_repaint_after(std::time::Duration::from_millis(100));
         }
     }
+}
+
+/// The Plain look page: nothing here is painted by the gallery.
+struct PlainPage {
+    sizes: Collection<u32>,
+    size: Option<u32>,
+    font: Option<u32>,
+    parts: [bool; 3],
+    terms: bool,
+    listed: Option<u32>,
+    in_row: Option<u32>,
+    wifi: bool,
+    airplane: bool,
+    name: String,
+    mail: String,
+    find: String,
+    secret: String,
+    shown: bool,
+    note: String,
+    busy_until: f64,
+}
+
+impl Default for PlainPage {
+    fn default() -> Self {
+        let names = ["Small", "Medium", "Large", "Extra large"];
+        let sizes = Collection::new((0..).zip(names).map(|(k, n)| Item::new(k, n).disabled(k == 2)).collect());
+        Self {
+            sizes,
+            size: Some(1),
+            font: None,
+            parts: [true, false, false],
+            terms: false,
+            listed: Some(0),
+            in_row: Some(1),
+            wifi: true,
+            airplane: false,
+            name: "Ada Lovelace".into(),
+            mail: "ada@".into(),
+            find: String::new(),
+            secret: "correct horse".into(),
+            shown: false,
+            note: String::new(),
+            busy_until: 0.0,
+        }
+    }
+}
+
+impl PlainPage {
+    fn show(&mut self, ui: &mut Ui, log: &mut Vec<String>) {
+        cards(ui, |ui| {
+            plain_card(ui, "Button", "Button::new(\"Save\").ui(ui)", |ui| self.buttons(ui, log));
+            plain_card(ui, "Checkbox", "Checkbox::new(&mut on, \"Cheese\").ui(ui)", |ui| {
+                let missing = !self.terms;
+                CheckAll::new(&mut self.parts, "All toppings").ui(ui);
+                for (on, name) in self.parts.iter_mut().zip(["Cheese", "Olives", "Basil"]) {
+                    Checkbox::new(on, name).ui(ui);
+                }
+                Checkbox::new(&mut self.terms, "I accept the terms, which are long enough to need a second line").invalid(missing).ui(ui);
+                Checkbox::new(&mut true, "Disabled").disabled(true).ui(ui);
+            });
+            plain_card(ui, "Radio group", "RadioGroup::new(\"Show\", &items, &mut show).ui(ui)", |ui| {
+                let items = [(0, "All"), (1, "Played"), (2, "Unplayed"), (3, "Disabled")].map(|(k, n)| Item::new(k, n).disabled(k == 3));
+                RadioGroup::new("Show", &items, &mut self.listed).ui(ui);
+                RadioGroup::new("In a row", &items[..3], &mut self.in_row).orientation(Orientation::Horizontal).ui(ui);
+            });
+            plain_card(ui, "Switch", "Switch::new(&mut on, \"Wi-Fi\").ui(ui)", |ui| {
+                Switch::new(&mut self.wifi, "Wi-Fi").ui(ui);
+                Switch::new(&mut self.airplane, "Airplane mode").ui(ui);
+                Switch::new(&mut true, "On and disabled").disabled(true).ui(ui);
+                Switch::new(&mut false, "Off and disabled").disabled(true).ui(ui);
+            });
+            plain_card(ui, "Text field", "TextField::new(\"Name\", &mut name).ui(ui)", |ui| {
+                TextField::new("Name", &mut self.name).ui(ui);
+                let wrong = !self.mail.contains('.');
+                let says = if wrong { "Enter a whole address, such as ada@example.com." } else { "We write only if we must." };
+                TextField::new("Mail", &mut self.mail).invalid(wrong).description(says).ui(ui);
+                TextField::new("Disabled", &mut String::from("Can't be changed")).disabled(true).ui(ui);
+            });
+            plain_card(ui, "More kinds of text field", "search, password, lines", |ui| {
+                TextField::new("Find", &mut self.find).search().placeholder("A name").ui(ui);
+                TextField::new("Password", &mut self.secret).password(&mut self.shown).ui(ui);
+                TextField::new("Note", &mut self.note).lines(3).ui(ui);
+            });
+            plain_card(ui, "Select", "Select::single(\"Size\", &sizes, &mut size).ui(ui)", |ui| {
+                Select::single("Size", &self.sizes, &mut self.size).ui(ui);
+                let missing = self.font.is_none();
+                let says = if missing { "Choose one." } else { "" };
+                let font = Select::single("Size of the text", &self.sizes, &mut self.font).placeholder("None").invalid(missing).description(says);
+                font.search(plain::search).ui(ui);
+                Select::single("Disabled", &self.sizes, &mut Some(0)).disabled(true).ui(ui);
+            });
+            plain_card(ui, "Some of it your own", "plain::check_box, plain::focus_ring", |ui| {
+                Checkbox::new(&mut self.terms, "Only the box is the library's").show(ui, |ui, state| {
+                    let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 40.0), Sense::hover());
+                    ui.painter().rect_filled(rect, 8.0, ui.visuals().faint_bg_color);
+                    let place = Rect::from_center_size(rect.right_center() - Vec2::new(20.0, 0.0), Vec2::splat(16.0));
+                    plain::check_box(ui, place, &CheckboxState { focus_visible: false, ..*state });
+                    let font = egui::TextStyle::Body.resolve(ui.style());
+                    let at = rect.left_center() + Vec2::new(12.0, 0.0);
+                    ui.painter().text(at, egui::Align2::LEFT_CENTER, "Only the box is the library's", font, ui.visuals().text_color());
+                    plain::focus_ring(ui, rect, state.focus_visible);
+                });
+            });
+        });
+    }
+
+    fn buttons(&mut self, ui: &mut Ui, log: &mut Vec<String>) {
+        let now = ui.input(|i| i.time);
+        ui.horizontal_wrapped(|ui| {
+            if Button::new("Save").ui(ui).pressed.is_some() {
+                log.push("Save pressed".into());
+            }
+            Button::new("Disabled").disabled(true).ui(ui);
+            if Button::new("Sync").busy(self.busy_until > now).ui(ui).pressed.is_some() {
+                self.busy_until = now + 3.0;
+                log.push("Sync: busy for 3 seconds".into());
+            }
+        });
+        Button::new("A button with so much to say that it does not fit on a single line of this card").ui(ui);
+    }
+}
+
+/// A card with its rows closer together, as a form has them.
+fn plain_card(ui: &mut Ui, title: &str, note: &str, add: impl FnOnce(&mut Ui)) {
+    card(ui, title, note, |ui| {
+        ui.spacing_mut().item_spacing = Vec2::splat(8.0);
+        add(ui);
+    });
 }
 
 /// The Tree page's nodes and values.
@@ -536,6 +670,7 @@ impl Default for Gallery {
             dark: true,
             styled: false,
             locale: Some(0),
+            plain: PlainPage::default(),
             log: VecDeque::new(),
             presses: 0,
             bold: false,
@@ -685,7 +820,8 @@ impl Gallery {
         let page_frame = egui::Frame::new().fill(ui.visuals().extreme_bg_color).inner_margin(Margin::symmetric(24, 18));
         egui::CentralPanel::default().frame(page_frame).show(ui, |ui| {
             let Some(nav) = nav else { return };
-            egui::ScrollArea::vertical().show(ui, |ui| {
+            // As wide as the panel: its bar is at the edge of that, not of the cards.
+            egui::ScrollArea::vertical().auto_shrink([false, true]).show(ui, |ui| {
                 nav.panel(ui, |ui, page| {
                     ui.heading(page.title());
                     ui.add_space(12.0);
@@ -716,6 +852,7 @@ impl Gallery {
                         Page::Combobox => self.combobox(ui, &mut log),
                         Page::SearchList => self.search_list(ui, &mut log),
                         Page::Menus => self.menus(ui, &mut log),
+                        Page::Plain => self.plain.show(ui, &mut log),
                     }
                 });
             });
@@ -3119,7 +3256,7 @@ fn switch_look(ui: &mut Ui, on: bool, c: &bisque_ui::ControlState, label: &str) 
         };
         ui.painter().rect(rect, 9.0, fill, wireframe::stroke(ui, c.hovered, c.focused, c.focus_visible, c.disabled), egui::StrokeKind::Inside);
         let x = if on { rect.right() - 9.0 } else { rect.left() + 9.0 };
-        ui.painter().circle_filled(Pos2::new(x, rect.center().y), 6.0, if c.disabled { v.weak_text_color() } else { v.strong_text_color() });
+        ui.painter().circle_filled(Pos2::new(x, rect.center().y), 6.0, if c.disabled { v.weak_text_color() } else { Color32::WHITE });
         ui.label(text(ui, label, c.disabled));
     });
 }

@@ -1607,7 +1607,12 @@ impl MenuParts {
         let in_text = focused && !crate::combobox::caret_at(&ctx, id, self.find.query.chars().count());
         let keys = EventFilter { horizontal_arrows: true, vertical_arrows: true, escape: true, ..Default::default() };
         crate::host::keep_keys(&ctx, id, keys);
-        let edit = TextEdit::singleline(&mut self.find.query).id(id).return_key(None::<egui::KeyboardShortcut>).desired_width(f32::INFINITY).event_filter(keys);
+        let edit = TextEdit::singleline(&mut self.find.query)
+            .align(egui::Align2::LEFT_CENTER)
+            .id(id)
+            .return_key(None::<egui::KeyboardShortcut>)
+            .desired_width(f32::INFINITY)
+            .event_filter(keys);
         let response = field(ui, edit);
         if in_text {
             // It moved the caret: not on to the next menu of a menubar as well.
