@@ -727,3 +727,35 @@ fn a_storm_of_input_keeps_its_promises() {
         }
     }
 }
+
+/// How much of the page the triangles of a gradient cover, and where.
+fn covered(shape: &egui::Shape) -> (f32, egui::Rect) {
+    let egui::Shape::Mesh(mesh) = shape else { panic!("no mesh") };
+    let mut area = 0.0;
+    for [a, b, c] in mesh.triangles() {
+        let [a, b, c] = [a, b, c].map(|i| mesh.vertices[i as usize].pos);
+        let (u, v) = (b - a, c - a);
+        area += (u.x * v.y - u.y * v.x).abs() / 2.0;
+    }
+    (area, mesh.calc_bounds())
+}
+
+#[test]
+fn a_gradient_can_have_round_corners() {
+    let color = |_: egui::Pos2| Color::from_rgb([1, 2, 3]);
+    // An area, a slider, one as round as it can be.
+    for (size, rows) in [((220.0, 130.0), 16), ((220.0, 24.0), 1), ((24.0, 24.0), 3)] {
+        let rect = egui::Rect::from_min_size(egui::pos2(10.0, 20.0), size.into());
+        let sharp = covered(&bisque_ui::color_gradient(rect, 16, rows, color));
+        assert!((sharp.0 - rect.area()).abs() < 0.5 && sharp.1 == rect, "{size:?}: {sharp:?}");
+        for radius in [6.0, 100.0] {
+            let shape = bisque_ui::color_gradient_rounded(rect, radius, 16, rows, color);
+            let r = radius.min(rect.height() / 2.0);
+            let (area, bounds) = covered(&shape);
+            let cut = rect.area() - area;
+            let round = (4.0 - std::f32::consts::PI) * r * r;
+            assert!((cut - round).abs() < round * 0.1, "{size:?}, {radius}: {cut} cut off, not {round}");
+            assert!((bounds.min - rect.min).length() < 0.01 && (bounds.max - rect.max).length() < 0.01, "{bounds:?}");
+        }
+    }
+}

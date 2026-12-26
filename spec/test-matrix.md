@@ -2125,8 +2125,9 @@ Tests: `tests/color.rs` and `bisque-core/src/color/tests.rs`, on the bench as "c
 | CP10 | The swatch | React Aria | `react_aria_a_swatch_has_the_name_of_its_color` |
 | CP12 | The wheel | React Aria | `react_aria_the_keys_of_the_wheel_go_round`, `react_aria_the_wheel_is_dragged`, `react_aria_a_disabled_wheel_and_a_screen_reader` |
 | CP11 | Any text, any number, any input | own | `battle_any_text_is_read_or_refused_and_any_number_fits`, `a_storm_of_input_keeps_its_promises` |
+| CP13 | A gradient with round corners; the parts of the gallery's picker end in one line | own | `a_gradient_can_have_round_corners`, `the_colour_page_picks_colours` |
 
-Planted bugs: group `color` (33).
+Planted bugs: group `color` (34).
 
 ## The plain look (0119)
 

@@ -412,6 +412,9 @@ fn the_colour_page_picks_colours() {
     u.key(Key::Enter);
     assert_eq!((hex(&u).as_deref(), u.exists("vibrant red")), (Some("#FF0000"), true));
     let area = u.rect("Picked colour");
+    // The field ends where the area ends: 10 is from its edge to the text.
+    let field = u.rect("Hex");
+    assert!((field.right() + 10.0 - area.right()).abs() <= 1.0, "{field:?} is not in line with {area:?}");
     u.click_at(area.center());
     assert_eq!(hex(&u).as_deref(), Some("#804040"));
     u.click("Note colour");

@@ -60,13 +60,31 @@ fn percent(locale: &Locale, value: f64) -> String {
 /// A gradient over `rect`, for the ground of an area or a slider: `color` at each point of a net of `columns` by
 /// `rows` fields, even between them. 16 by 16 look smooth for an area, 24 by 1 for a slider of all hues.
 pub fn color_gradient(rect: Rect, columns: u32, rows: u32, color: impl Fn(Pos2) -> Color) -> Shape {
-    let (columns, rows) = (columns.max(1), rows.max(1));
+    color_gradient_rounded(rect, 0.0, columns, rows, color)
+}
+
+/// [`color_gradient`] with round corners. Its edge isn't smoothed as that of egui's shapes is: a thin line on it, as
+/// `rect_stroke` paints it, does that.
+pub fn color_gradient_rounded(rect: Rect, radius: f32, columns: u32, rows: u32, color: impl Fn(Pos2) -> Color) -> Shape {
+    const STEPS: u32 = 6;
+    let (columns, rows, height) = (columns.max(1), rows.max(1), rect.height());
+    let radius = radius.min(rect.width() / 2.0).min(height / 2.0).max(0.0);
+    let steps = if radius > 0.0 { STEPS } else { 0 };
+    // How far down each line of the net is, and how far from the sides it begins and ends.
+    let corner = |i: u32| {
+        let (sin, cos) = (i as f32 / STEPS as f32 * std::f32::consts::FRAC_PI_2).sin_cos();
+        (radius * (1.0 - cos), radius * (1.0 - sin))
+    };
+    let even = (1..rows).map(|y| height * y as f32 / rows as f32).filter(|y| *y > radius && *y < height - radius).map(|y| (y, 0.0));
+    let below = (0..=steps).rev().map(|i| (height - corner(i).0, corner(i).1));
+    let lines: Vec<(f32, f32)> = (0..=steps).map(corner).chain(even).chain(below).collect();
+    let rows = lines.len() as u32 - 1;
     let mut mesh = Mesh::default();
     mesh.reserve_vertices(((columns + 1) * (rows + 1)) as usize);
     mesh.reserve_triangles((columns * rows * 2) as usize);
-    for y in 0..=rows {
+    for (y, inset) in lines {
         for x in 0..=columns {
-            let at = rect.min + rect.size() * Vec2::new(x as f32 / columns as f32, y as f32 / rows as f32);
+            let at = rect.min + Vec2::new(inset + (rect.width() - 2.0 * inset) * x as f32 / columns as f32, y);
             mesh.colored_vertex(at, color32(&color(at)));
         }
     }

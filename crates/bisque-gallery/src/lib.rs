@@ -17,9 +17,9 @@ use bisque_ui::core::{Date, DateRange, Weekday};
 use bisque_ui::plain;
 use bisque_ui::wireframe::{self, Wireframe};
 use bisque_ui::{
-    Accordion, Autocomplete, Button, ButtonGroup, ButtonState, Calendar, CalendarDay, CalendarHeading, CalendarParts, CalendarPicker, Channel, CheckAll, Checkbox,
-    CheckboxGroup, CheckboxState, ClearState, CodeField, CodeFieldParts, Collection, Color, ColorArea, ColorField, ColorSlider, ColorSpace, ColorSwatch,
-    ColorWheel, Column, ColumnWidths, Combobox, ContextMenu, DateField, DateFieldParts, DatePattern, DatePicker, DatePickerParts, DateRangePicker,
+    Accordion, Autocomplete, Button, ButtonGroup, ButtonState, Calendar, CalendarDay, CalendarHeading, CalendarParts, CalendarPicker, Channel, CheckAll,
+    Checkbox, CheckboxGroup, CheckboxState, ClearState, CodeField, CodeFieldParts, Collection, Color, ColorArea, ColorField, ColorSlider, ColorSpace,
+    ColorSwatch, ColorWheel, Column, ColumnWidths, Combobox, ContextMenu, DateField, DateFieldParts, DatePattern, DatePicker, DatePickerParts, DateRangePicker,
     DateRangePickerParts, Dialog, Disclosure, Draggable, DropTarget, Expanded, Grid, GridCell, GridHeader, HoverCard, Item, Link, ListBox, ListOptionState,
     Locale, MenuButton, MenuButtonState, MenuItemState, Menubar, Meter, MeterState, NumberField, Orientation, Priority, ProgressBar, RadioGroup, ScrollArea,
     SearchList, Select, SelectState, Selection, Separator, ShowBars, Slider, SliderState, Sort, Sortable, StepperState, Switch, TabState, Tabs, Tag, TagGroup,
@@ -1339,10 +1339,7 @@ impl Gallery {
                 });
                 let hole = out.state.hole().shrink(8.0);
                 ui.scope_builder(egui::UiBuilder::new().max_rect(hole), |ui| {
-                    ColorArea::new("In the wheel", picked).channels(Channel::Saturation, Channel::Lightness).show(ui, hole.size(), |ui, st| {
-                        ui.painter().add(bisque_ui::color_gradient(st.rect, 16, 16, |at| st.color_at(at)));
-                        color_thumb(ui, st.thumb, &st.color.with(Channel::Alpha, 1.0), st.focus_visible);
-                    });
+                    ColorArea::new("In the wheel", picked).channels(Channel::Saturation, Channel::Lightness).show(ui, hole.size(), color_area);
                 });
             });
             card(ui, "Red, green and blue", "The same colour in other numbers.", |ui| {
@@ -2879,8 +2876,8 @@ fn calendar_bar(ui: &mut Ui, cal: &mut CalendarParts<'_>) {
 /// The month or the year of a calendar, in the plain look without a label above.
 fn calendar_picker(ui: &mut Ui, p: &mut CalendarPicker, width: f32) {
     let select = Select::single(&p.label, &p.items, &mut p.value).disabled(p.disabled).rows(28.0, 230.0).frame(plain::popup(ui));
-    let trigger = |ui: &mut Ui, st: &SelectState| drop(plain::select(ui, st, width));
-    select.show(ui, trigger, |ui, item, st| drop(plain::option(ui, st, &item.label, 28.0)));
+    let trigger = |ui: &mut Ui, st: &SelectState| _ = plain::select(ui, st, width);
+    select.show(ui, trigger, |ui, item, st| _ = plain::option(ui, st, &item.label, 28.0));
 }
 
 /// A button's arrow, toward the end or the start of the line.
@@ -3348,32 +3345,55 @@ fn tip_look(ui: &mut Ui, text: &str) {
     });
 }
 
+/// How wide the parts of a colour picker are, all of them.
+const PICKER: f32 = 220.0;
+
 /// Saturation, brightness, hue and alpha, a field and a swatch. Has an interaction ended with another colour?
 fn color_picker(ui: &mut Ui, color: &mut Color) -> bool {
-    let area = ColorArea::new("Picked colour", color).show(ui, Vec2::new(220.0, 130.0), |ui, st| {
-        ui.painter().add(bisque_ui::color_gradient(st.rect, 16, 16, |at| st.color_at(at)));
-        color_thumb(ui, st.thumb, &st.color.with(Channel::Alpha, 1.0), st.focus_visible);
-    });
+    let area = ColorArea::new("Picked colour", color).show(ui, Vec2::new(PICKER, 130.0), color_area);
     let mut done = area.committed;
     done |= color_slider(ui, Channel::Hue, color);
     done |= color_slider(ui, Channel::Alpha, color);
     ui.horizontal(|ui| {
-        ColorSwatch::new(color).show(ui, Vec2::splat(26.0), |ui, rect, fill| {
-            checkered(ui, rect);
-            ui.painter().rect_filled(rect, 4.0, fill);
+        // As high as the field, which ends where the parts above end.
+        let (side, gap) = (ui.spacing().interact_size.y.max(32.0), 8.0);
+        ui.spacing_mut().item_spacing.x = gap;
+        ColorSwatch::new(color).show(ui, Vec2::splat(side), |ui, rect, fill| {
+            // Under a full colour the white would show around the corners.
+            if !fill.is_opaque() {
+                checkered(ui, rect);
+            }
+            ui.painter().rect_filled(rect, COLOR_CORNER, fill);
+            color_edge(ui, rect);
         });
-        done |= ColorField::new("Hex", color).show(ui, |ui, p| text_look(ui, p, None, "")).changed;
+        let field = |ui: &mut Ui, p: &mut TextFieldParts<'_>| _ = plain::text_field(ui, p, PICKER - side - gap);
+        done |= ColorField::new("Hex", color).show(ui, field).changed;
     });
     done
 }
 
+const COLOR_CORNER: f32 = 6.0;
+
+/// A thin line around a colour: it sets a dark one off from the page, and smooths the round corners.
+fn color_edge(ui: &Ui, rect: Rect) {
+    let line = Stroke::new(1.0, ui.visuals().strong_text_color().gamma_multiply(0.25));
+    ui.painter().rect_stroke(rect, COLOR_CORNER, line, egui::StrokeKind::Inside);
+}
+
+fn color_area(ui: &mut Ui, st: &bisque_ui::ColorAreaState) {
+    ui.painter().add(bisque_ui::color_gradient_rounded(st.rect, COLOR_CORNER, 16, 16, |at| st.color_at(at)));
+    color_edge(ui, st.rect);
+    color_thumb(ui, st.thumb, &st.color.with(Channel::Alpha, 1.0), st.focus_visible);
+}
+
 fn color_slider(ui: &mut Ui, channel: Channel, color: &mut Color) -> bool {
-    let out = ColorSlider::new(channel, color).thumb_inside(true).show(ui, Vec2::new(220.0, 24.0), |ui, st| {
+    let out = ColorSlider::new(channel, color).thumb_inside(true).show(ui, Vec2::new(PICKER, 24.0), |ui, st| {
         let track = st.slider.track;
         if channel == Channel::Alpha {
             checkered(ui, track);
         }
-        ui.painter().add(bisque_ui::color_gradient(track, 24, 1, |at| st.color_at(at)));
+        ui.painter().add(bisque_ui::color_gradient_rounded(track, COLOR_CORNER, 24, 1, |at| st.color_at(at)));
+        color_edge(ui, track);
         for thumb in &st.slider.thumbs {
             color_thumb(ui, thumb.rect, &st.color_at(thumb.rect.center()).with(Channel::Alpha, 1.0), thumb.focus_visible);
         }
@@ -3400,15 +3420,21 @@ fn drag_row(ui: &mut Ui, text: &str, st: &bisque_ui::DragState) {
     ui.painter().text(rect.left_center() + Vec2::new(10.0, 0.0), egui::Align2::LEFT_CENTER, text, egui::FontId::proportional(13.0), color);
 }
 
-/// What a transparent colour is shown on.
+/// What a transparent colour is shown on: squares of about 6 points, whole ones up to every side.
 fn checkered(ui: &Ui, rect: Rect) {
-    let p = ui.painter_at(rect);
-    p.rect_filled(rect, 0.0, Color32::WHITE);
-    let size = 5.0;
-    for y in 0..(rect.height() / size).ceil() as usize {
-        for x in (y % 2..(rect.width() / size).ceil() as usize).step_by(2) {
-            let at = rect.min + Vec2::new(x as f32, y as f32) * size;
-            p.rect_filled(Rect::from_min_size(at, Vec2::splat(size)), 0.0, Color32::from_gray(200));
+    let p = ui.painter();
+    p.rect_filled(rect, COLOR_CORNER, Color32::WHITE);
+    let count = (rect.size() / 6.0).round().max(Vec2::splat(1.0));
+    let size = rect.size() / count;
+    let (columns, rows) = (count.x as usize, count.y as usize);
+    let corner = COLOR_CORNER as u8;
+    for y in 0..rows {
+        for x in (y % 2..columns).step_by(2) {
+            let (left, right, top, bottom) = (x == 0, x + 1 == columns, y == 0, y + 1 == rows);
+            let at = |here: bool| if here { corner } else { 0 };
+            let round = CornerRadius { nw: at(left && top), ne: at(right && top), sw: at(left && bottom), se: at(right && bottom) };
+            let square = Rect::from_min_size(rect.min + Vec2::new(x as f32, y as f32) * size, size);
+            p.rect_filled(square, round, Color32::from_gray(200));
         }
     }
 }

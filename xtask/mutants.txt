@@ -13348,6 +13348,15 @@ drag = Some(WheelDrag { offset, pressed
 --- new
 drag = Some(WheelDrag { offset: offset * 0.0, pressed
 
+
+### color: a gradient keeps its sharp corners
+file: crates/bisque-ui/src/color.rs
+--- old
+        (radius * (1.0 - cos), radius * (1.0 - sin))
+--- new
+        (radius * (1.0 - cos), 0.0 * sin)
+
+
 ## group: dnd
 ## about: Drag and drop, and a list to sort (docs/changes/0117)
 ## tests: -p bisque-core -p bisque-ui --lib --test drag

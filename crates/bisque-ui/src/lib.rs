@@ -77,7 +77,7 @@ pub use calendar::{Calendar, CalendarDay, CalendarHeading, CalendarOutput, Calen
 pub use checkbox::{CheckAll, Checkbox, CheckboxGroup, CheckboxState};
 pub use code_field::{CodeField, CodeFieldOutput, CodeFieldParts, CodeFieldState, CodeSlot};
 pub use color::{
-    channel_text, color32, color_gradient, color_name, ColorArea, ColorAreaOutput, ColorAreaState, ColorField, ColorFieldOutput, ColorSlider,
+    channel_text, color32, color_gradient, color_gradient_rounded, color_name, ColorArea, ColorAreaOutput, ColorAreaState, ColorField, ColorFieldOutput, ColorSlider,
     ColorSliderOutput, ColorSliderState, ColorSwatch, ColorWheel, ColorWheelOutput, ColorWheelState,
 };
 pub use combobox::{ClearState, Combobox, ComboboxItems, ComboboxLook, ComboboxOutput};
