@@ -2192,8 +2192,11 @@ Tests: `tests/combined.rs`; the app and what plays input to it are in `tests/sto
 | CO20 | A context menu opened with nothing focused, or by a right click: the focus goes to what it is of, if that takes any | own | `a_right_click_brings_the_focus_to_the_tree`, `a_menu_a_screen_reader_opened_gives_the_focus_to_the_tree`, `a_screen_reader_can_show_the_context_menu`, `the_menu_of_a_picture_leaves_the_focus_nowhere` |
 | CO21 | A ScrollArea whose content got shorter keeps the focus until Tab, then is no Tab stop | own | `with_nothing_left_to_scroll_it_keeps_the_focus_until_tab` |
 | CO22 | A text field disabled while the pointer holds it leaves the focus | own | `a_field_disabled_while_it_is_held_leaves_the_focus`, `dragging_over_the_text_selects_it` |
+| CO23 | Tab that goes round in a dialog: the focus has a ring and is in view | WCAG 2.4.7, 2.4.11 | `tab_that_goes_round_brings_the_focus_into_view` |
+| CO24 | A Select with a search field and hardly any room stays where it is | own | `a_search_with_hardly_any_room_stays_where_it_is` |
+| CO25 | Back from the toasts when the popover or list that had the focus is closed | own | `back_from_the_toasts_when_what_had_the_focus_is_closed` |
 
-Planted bugs: groups `combined` (18), `focus-kept` (8).
+Planted bugs: groups `combined` (18), `focus-kept` (8), `storms` (5).
 
 ## The first key after the focus came (0103)
 

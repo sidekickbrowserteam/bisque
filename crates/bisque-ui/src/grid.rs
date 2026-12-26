@@ -262,6 +262,9 @@ struct Mem<K: Clone + Eq + Hash> {
     enterable: Vec<Id>,
     /// The controls in the cells, last frame.
     controls: Vec<Id>,
+    /// The control in a cell that has the focus, and whether its cell is to be brought into view.
+    on: Option<Id>,
+    reveal: bool,
     last: Option<Cell<K>>,
     said: Said,
     /// The row that is being pressed.
@@ -473,6 +476,8 @@ where
             left: None,
             enterable: Vec::new(),
             controls: Vec::new(),
+            on: None,
+            reveal: false,
             last: None,
             said: Said::default(),
             pressing: None,
@@ -590,7 +595,7 @@ where
                 keep_focus = pointer_focus(&response, disabled, mem.focused, &mut mem.dragged);
             }
             let focused = !disabled && ctx.memory(|m| m.has_focus(id));
-            let mut reveal = mem.grid.sync(&props) && focused;
+            let mut reveal = (mem.grid.sync(&props) && focused) | std::mem::take(&mut mem.reveal);
             if focused && (!mem.focused || mem.grid.active().is_none()) {
                 mem.grid.focus_in(&props, &selection);
                 // Not for a press: the row under the pointer must not move away.
@@ -843,6 +848,12 @@ where
             let was = std::mem::replace(&mut mem.entered, pass.entered);
             if let Some(cell) = &mem.entered {
                 mem.grid.activate(&props, cell);
+            }
+            // The control that has the focus doesn't bring itself into view (`in_cell`): its cell is, next frame.
+            let on = ctx.memory(|m| m.focused()).filter(|_| mem.entered.as_ref().is_some_and(|c| c.row.is_some()));
+            if on != std::mem::replace(&mut mem.on, on) && on.is_some() && crate::modality::focus_visible(&ctx) {
+                mem.reveal = true;
+                ctx.request_repaint();
             }
             if !entering && (mem.entered.is_some() || (was.is_some() && ctx.memory(|m| m.focused().is_none()))) {
                 let none = egui::Modifiers::NONE;
@@ -1143,7 +1154,7 @@ where
                     }
                 });
                 controls(ui, env, pass, id, at(), None, |ui| {
-                    crate::in_place(ui, place, |ui| content(ui, &mut cell));
+                    crate::in_place(ui, place, |ui| crate::in_cell(ui, |ui| content(ui, &mut cell)));
                     cell.editable
                 });
             });

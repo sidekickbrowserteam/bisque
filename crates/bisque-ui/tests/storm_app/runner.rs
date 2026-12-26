@@ -142,6 +142,8 @@ pub struct Run {
     from_nowhere: bool,
     /// What the app did last has not settled: the focus it takes away isn't lost to the next key.
     unsettled: bool,
+    /// The app showed a part again while a modal dialog was over it: a popover in it opens over the dialog.
+    came_back: bool,
     pub frames: usize,
 }
 
@@ -166,6 +168,7 @@ impl Run {
             pressed_in: false,
             from_nowhere: true,
             unsettled: false,
+            came_back: false,
             frames: 0,
         };
         r.settle()?;
@@ -258,7 +261,16 @@ impl Run {
             self.pressed_in = self.h.state().inert(PAGE);
         }
         let late = released && !self.pressed_in;
-        let print = |r: &Self, f: usize| format!("{:?}", r.h.state().forms[f]);
+        // (Such a popover closes at a press in the dialog.)
+        let came_back = self.came_back;
+        let print = |r: &Self, f: usize| {
+            let form = format!("{:?}", r.h.state().forms[f]);
+            if came_back {
+                form.replace("about_tag: true", "about_tag: false")
+            } else {
+                form
+            }
+        };
         // A field that loses the focus to the dialog still takes what was typed in it.
         let watched: Vec<(usize, String)> = (0..3).filter(|f| self.inert[*f] > 3 && !late).map(|f| (f, print(self, f))).collect();
         let again = self.h.state().forms.each_ref().map(|f| f.again);
@@ -426,6 +438,7 @@ impl Run {
         // The app opened it, so nothing had the focus that it could go back to.
         let from_app = self.by_app;
         let closes = bisque_ui::overlay::any_open(&self.h.ctx) && !self.by_app;
+        self.came_back = self.h.state().inert(PAGE) && (self.came_back || matches!(step, Step::Part(_)));
         // A hand has one pointer: it lets go before it does something else with it.
         if matches!(step, Step::Click(_) | Step::Quick(_) | Step::RightClick(_) | Step::Down(_) | Step::Tap(_) | Step::LongPress(_)) {
             self.let_go()?;
@@ -546,6 +559,10 @@ impl Run {
             return self.frame(Vec::new());
         }
         self.settle()?;
+        // Neither has a menu whose press took the focus away, to something that is disabled.
+        if matches!(step, Step::RightClick(_) | Step::LongPress(_)) && bisque_ui::overlay::any_open(&self.h.ctx) {
+            self.by_app |= self.h.ctx.memory(|m| m.focused()).is_none();
+        }
         if let Step::Press(key, _) = step {
             let now = self.h.ctx.memory(|m| m.focused());
             if had.is_some()

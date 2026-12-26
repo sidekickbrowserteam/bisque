@@ -144,6 +144,52 @@ fn a_field_disabled_while_it_is_held_leaves_the_focus() {
     }
 }
 
+/// Tab that goes round in a dialog, or back to a button, is taken by the library: it is the keyboard all the same.
+/// (Every step looks whether the focus is in view.)
+#[test]
+fn tab_that_goes_round_brings_the_focus_into_view() {
+    let back = Press(Key::Tab, Modifiers::SHIFT);
+    let mut r = run(&["toolbar"], &["chips", "toolbar", "tabs", "radio"]);
+    go(&mut r, &[Scale(1.5), Settings(true), Off(4), Click(at("Button", "Style", 1)), back.clone()]);
+    assert_eq!(focused(&r), "Button \"Done\"");
+    assert!(bisque_ui::modality::focus_visible(&r.h.ctx), "with a ring");
+    let mut r = run(&["grid", "toolbar", "combobox", "tabs"], &[]);
+    let steps = [Ask(at("GridCell", "Tools", 7), Action::Focus), Hold(Key::ArrowDown), Tap(at("Button", "Drop 3", 0)), Reverse];
+    go(&mut r, &steps);
+    go(&mut r, &[Click(at("Button", "Drop 2", 0)), Move(416, 410), Click(at("ComboBox", "Kind of 1", 0)), Twice, back]);
+}
+
+/// Its popup was one height above the button and another below it, by turns. (At rest nothing is drawn twice.)
+#[test]
+fn a_search_with_hardly_any_room_stays_where_it_is() {
+    let mut r = run(&[], &["search", "note"]);
+    let steps = [Size(320, 260), Click(at("MenuItem", "File", 0)), Click(at("MenuItem", "Settings", 0)), key(Key::Space), Scale(2.0)];
+    go(&mut r, &steps);
+    assert_eq!(focused(&r), "SearchInput \"Search\"");
+    // With a search that finds nothing it is lower, and had room above. With its old height it did not.
+    let mut r = run(&["list", "search", "ask", "checkbox", "slider", "note"], &[]);
+    let steps = [Push(30), Scale(2.0), Ask(at("Slider", "Volume", 0), Action::Focus), Click(at("ComboBox", "Toppings", 0)), Text("xyz")];
+    go(&mut r, &steps);
+    let mut r = run(&["search"], &[]);
+    go(&mut r, &[Part(7), Part(11), Push(200), Click(at("ComboBox", "Toppings", 0)), Text("1"), Scale(2.0)]);
+}
+
+/// From a popover, or from a list opened in it, Tab goes into the toasts. Back from there they are closed, and the focus
+/// goes to what opened them.
+#[test]
+fn back_from_the_toasts_when_what_had_the_focus_is_closed() {
+    let mut r = run(&["tags"], &[]);
+    go(&mut r, &[Tell, Click(at("GridCell", "Tag 1", 0)), Hold(Key::Tab)]);
+    assert_eq!(focused(&r), "Button \"Close everything\"");
+    go(&mut r, &[key(Key::Enter)]);
+    assert_eq!(focused(&r), "Grid \"Tags\"");
+    let mut r = run(&["tags"], &[]);
+    go(&mut r, &[Tell, Down(at("Grid", "Tags", 0)), Hold(Key::Enter), Down(at("ComboBox", "Kind", 0)), key(Key::Tab)]);
+    assert_eq!(focused(&r), "Region \"Notifications\"");
+    go(&mut r, &[key(Key::F6)]);
+    assert_eq!(focused(&r), "ComboBox \"Kind\"");
+}
+
 #[test]
 fn a_command_from_a_menu_that_goes_opens_the_next_dialog() {
     let mut r = run(&["menu", "ask"], &["select"]);

@@ -489,7 +489,7 @@ impl<'a> Overlay<'a> {
                 // Focus already moved on: nothing to restore. Remember where it would have gone,
                 // for a dialog opened from inside this popover.
                 for c in &closed {
-                    let back = h.recs.get(c).map(|r| (r.layer, r.scope.as_ref().and_then(|s| s.restore_to().copied()), r.restore_layer));
+                    let back = h.recs.get(c).map(|r| (r.layer, r.back(), r.restore_layer));
                     if let Some((l, t, tl)) = back {
                         h.remember_closed(l, t, tl);
                     }
@@ -807,7 +807,7 @@ fn restore_focus(ctx: &Context, host: &std::sync::Mutex<host::Host>, target: Id)
 fn close(ctx: &Context, h: &mut host::Host, closed: &[Id], id: Id, focused: Option<Id>) -> Option<Id> {
     let inside = focused.is_some_and(|f| layer_of(ctx, f).is_some_and(|l| closed.iter().any(|c| h.recs.get(c).is_some_and(|r| r.layer == l))));
     for c in closed {
-        let back = h.recs.get(c).map(|r| (r.layer, r.scope.as_ref().and_then(|s| s.restore_to().copied()), r.restore_layer));
+        let back = h.recs.get(c).map(|r| (r.layer, r.back(), r.restore_layer));
         if let Some((l, t, tl)) = back {
             h.remember_closed(l, t, tl);
         }
