@@ -790,7 +790,7 @@ impl Gallery {
             ui.label(theme::strong("Events"));
             ui.label(RichText::new("What the components reported, newest first.").weak().small());
             ui.separator();
-            pane(ui).show(ui, |ui| {
+            pane(ui, |ui| {
                 for line in &self.log {
                     ui.label(RichText::new(line).monospace().small());
                 }
@@ -800,7 +800,7 @@ impl Gallery {
         let mut nav = None;
         egui::Panel::left("bisque-gallery-nav").default_size(210.0).frame(side).show(ui, |ui| {
             // There are more pages than fit in a low window.
-            pane(ui).show(ui, |ui| {
+            pane(ui, |ui| {
                 ui.label(RichText::new("COMPONENTS").small().weak());
                 ui.add_space(2.0);
                 let out = Tabs::new("Components", &mut self.page).orientation(Orientation::Vertical).show(ui, |list, ui| {
@@ -820,7 +820,7 @@ impl Gallery {
         let page_frame = egui::Frame::new().fill(ui.visuals().extreme_bg_color).inner_margin(pane_margin(24, 18));
         egui::CentralPanel::default().frame(page_frame).show(ui, |ui| {
             let Some(nav) = nav else { return };
-            pane(ui).show(ui, |ui| {
+            pane(ui, |ui| {
                 nav.panel(ui, |ui, page| {
                     ui.heading(page.title());
                     ui.add_space(12.0);
@@ -3041,10 +3041,15 @@ fn pane_margin(x: i8, y: i8) -> Margin {
     Margin { left: x, right: x - PANE_BAR, top: y, bottom: y }
 }
 
-/// What a pane scrolls in, as wide as the pane.
-fn pane(ui: &mut Ui) -> egui::ScrollArea {
-    ui.spacing_mut().scroll.floating_allocated_width = 0.0;
-    egui::ScrollArea::vertical().auto_shrink([false, true]).content_margin(Margin { right: PANE_BAR, ..Margin::ZERO })
+/// Scrolls what is in it, as wide as the pane.
+fn pane(ui: &mut Ui, add: impl FnOnce(&mut Ui)) {
+    let room = std::mem::replace(&mut ui.spacing_mut().scroll.floating_allocated_width, 0.0);
+    let area = egui::ScrollArea::vertical().auto_shrink([false, true]).content_margin(Margin { right: PANE_BAR, ..Margin::ZERO });
+    area.show(ui, |ui| {
+        // The lists in it keep a place for their own bars.
+        ui.spacing_mut().scroll.floating_allocated_width = room;
+        add(ui);
+    });
 }
 
 fn focus_ring(ui: &Ui, rect: egui::Rect, visible: bool) {
