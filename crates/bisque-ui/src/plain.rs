@@ -84,6 +84,33 @@ pub fn wrong(v: &Visuals) -> Color32 {
     v.error_fg_color.lerp_to_gamma(v.strong_text_color(), 0.25)
 }
 
+/// How much two opaque colours stand out from each other, 1 to 21 (WCAG).
+pub fn contrast(a: Color32, b: Color32) -> f32 {
+    let light = |c: Color32| {
+        let [r, g, b, _] = egui::Rgba::from(c).to_array();
+        0.2126 * r + 0.7152 * g + 0.0722 * b
+    };
+    let (a, b) = (light(a), light(b));
+    (a.max(b) + 0.05) / (a.min(b) + 0.05)
+}
+
+/// The colour of text and of a tick on `selection.bg_fill`: the theme's, or white or black if that can't be read.
+pub fn on_chosen(v: &Visuals) -> Color32 {
+    let (own, fill) = (v.selection.stroke.color, v.selection.bg_fill);
+    if contrast(own, fill) >= 4.5 {
+        own
+    } else if contrast(Color32::WHITE, fill) >= contrast(Color32::BLACK, fill) {
+        Color32::WHITE
+    } else {
+        Color32::BLACK
+    }
+}
+
+/// The colour of what a field says while it is empty.
+pub fn placeholder(v: &Visuals) -> Color32 {
+    v.override_text_color.unwrap_or(v.widgets.inactive.text_color()).lerp_to_gamma(v.extreme_bg_color, 0.25)
+}
+
 /// The ring around what has the keyboard focus. It takes no room.
 pub fn focus_ring(ui: &Ui, rect: Rect, visible: bool) {
     if visible {
@@ -155,7 +182,7 @@ pub fn check_box(ui: &Ui, rect: Rect, state: &CheckboxState) {
         (_, true) => v.selection.stroke.color,
         _ => edge(v, state.hovered || state.pressed),
     };
-    let ink = Stroke::new(2.0, faded(ui, state.disabled, v.selection.stroke.color));
+    let ink = Stroke::new(2.0, faded(ui, state.disabled, on_chosen(v)));
     let corner = CornerRadius::same(3);
     ui.painter().rect(rect, corner, faded(ui, state.disabled, fill), Stroke::new(1.0, faded(ui, state.disabled, line)), StrokeKind::Inside);
     match state.checked {
@@ -193,6 +220,7 @@ pub fn text_field(ui: &mut Ui, field: &mut TextFieldParts<'_>, width: f32) -> Re
             // The row is as high as its button, so that the text is in the middle of it.
             ui.spacing_mut().interact_size.y = TARGET;
             ui.spacing_mut().item_spacing.x = 0.0;
+            ui.visuals_mut().weak_text_color = Some(placeholder(ui.visuals()));
             ui.horizontal(|ui| {
                 field.input(ui, inner);
                 let place = |ui: &mut Ui| ui.allocate_exact_size(Vec2::splat(TARGET), Sense::hover()).0;
@@ -253,8 +281,8 @@ pub fn select(ui: &mut Ui, state: &SelectState, width: f32) -> Rect {
     let (rect, _) = ui.allocate_exact_size(vec2(width.max(HEIGHT + 2.0 * PAD), height(ui)), Sense::hover());
     let v = ui.visuals();
     ui.painter().rect_filled(rect, radius(ui), faded(ui, state.disabled, v.extreme_bg_color));
-    let color = if state.placeholder { v.text_color() } else { v.widgets.inactive.text_color() };
-    let color = faded(ui, state.disabled, v.override_text_color.unwrap_or(color));
+    let color = if state.placeholder { placeholder(v) } else { v.override_text_color.unwrap_or(v.widgets.inactive.text_color()) };
+    let color = faded(ui, state.disabled, color);
     row_text(ui, rect.shrink2(vec2(PAD, 0.0)), &state.text, color, 20.0);
     let rtl = crate::locale(ui.ctx()).is_rtl();
     let c = if rtl { rect.left_center() + vec2(14.0, 0.0) } else { rect.right_center() - vec2(14.0, 0.0) };
@@ -276,7 +304,7 @@ pub fn option(ui: &mut Ui, state: &ListOptionState, text: &str, height: f32) -> 
     let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), height), Sense::hover());
     let v = ui.visuals();
     let (fill, color) = match state {
-        ListOptionState { selected: true, .. } => (v.selection.bg_fill, v.selection.stroke.color),
+        ListOptionState { selected: true, .. } => (v.selection.bg_fill, on_chosen(v)),
         ListOptionState { disabled: true, .. } => (Color32::TRANSPARENT, v.text_color()),
         ListOptionState { pressed: true, .. } => (v.widgets.active.weak_bg_fill, v.widgets.active.text_color()),
         ListOptionState { hovered: true, .. } | ListOptionState { active: true, .. } => (v.widgets.hovered.weak_bg_fill, v.widgets.hovered.text_color()),

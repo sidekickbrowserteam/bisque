@@ -13690,3 +13690,13 @@ file: crates/bisque-ui/src/textfield.rs
 --- old
 self.mem.held |= self.had_focus && around.is_pointer_button_down_on();
 --- new
+
+
+
+### plain: a pale tick on a pale theme
+file: crates/bisque-ui/src/plain.rs
+--- old
+if contrast(own, fill) >= 4.5 {
+--- new
+if contrast(own, fill) >= 1.0 {
+

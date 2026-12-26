@@ -53,18 +53,6 @@ fn user_of(s: S, width: f32) -> User<'static, S> {
     u
 }
 
-fn contrast(a: Color32, b: Color32) -> f32 {
-    let light = |c: Color32| {
-        let part = |v: u8| {
-            let v = f32::from(v) / 255.0;
-            if v <= 0.04045 { v / 12.92 } else { ((v + 0.055) / 1.055).powf(2.4) }
-        };
-        0.2126 * part(c.r()) + 0.7152 * part(c.g()) + 0.0722 * part(c.b())
-    };
-    let (a, b) = (light(a), light(b));
-    (a.max(b) + 0.05) / (a.min(b) + 0.05)
-}
-
 #[test]
 fn edges_and_text_stand_out_in_both_themes() {
     for v in [Visuals::dark(), Visuals::light()] {
@@ -74,17 +62,33 @@ fn edges_and_text_stand_out_in_both_themes() {
             ("edge in a field", plain::edge(&v, false), field, 3.0),
             ("edge under the pointer", plain::edge(&v, true), page, 4.5),
             ("ring", v.selection.stroke.color, page, 3.0),
-            ("tick", v.selection.stroke.color, v.selection.bg_fill, 3.0),
-            ("chosen option", v.selection.stroke.color, v.selection.bg_fill, 4.5),
+            ("chosen option", plain::on_chosen(&v), v.selection.bg_fill, 4.5),
             ("button", v.widgets.inactive.text_color(), v.widgets.inactive.weak_bg_fill, 4.5),
             ("button under the pointer", v.widgets.hovered.text_color(), v.widgets.hovered.weak_bg_fill, 4.5),
             ("button held", v.widgets.active.text_color(), v.widgets.active.weak_bg_fill, 4.5),
-            ("placeholder", v.text_color(), field, 4.5),
+            ("placeholder", plain::placeholder(&v), field, 4.5),
             ("what is wrong", plain::wrong(&v), page, 4.5),
         ] {
-            assert!(contrast(a, b) >= least, "{what}, dark {}: {}", v.dark_mode, contrast(a, b));
+            assert!(plain::contrast(a, b) >= least, "{what}, dark {}: {}", v.dark_mode, plain::contrast(a, b));
         }
     }
+}
+
+#[test]
+fn what_is_chosen_can_be_read_whatever_the_theme() {
+    assert!((plain::contrast(Color32::BLACK, Color32::WHITE) - 21.0).abs() < 0.01);
+    let mut v = Visuals::dark();
+    let mut fixed = 0;
+    for r in (0..=255).step_by(51) {
+        for g in (0..=255).step_by(51) {
+            for b in (0..=255).step_by(51) {
+                v.selection.bg_fill = Color32::from_rgb(r, g, b);
+                assert!(plain::contrast(plain::on_chosen(&v), v.selection.bg_fill) >= 4.5, "{:?}", v.selection.bg_fill);
+                fixed += usize::from(plain::on_chosen(&v) != v.selection.stroke.color);
+            }
+        }
+    }
+    assert!(fixed > 0 && fixed < 216, "the theme's own colour where it can be read: {fixed}");
 }
 
 /// Every state there is of these yes-or-no parts.
