@@ -3,8 +3,8 @@
 use bisque_test::{Lint, User};
 use bisque_ui::core::toggle::Checked;
 use bisque_ui::{
-    plain, Button, ButtonGroup, ButtonState, CheckAll, Checkbox, CheckboxGroup, CheckboxState, Collection, Combobox, Item, ListBox, ListOptionState, MenuButton, RadioGroup, RadioState,
-    ScrollArea, Select, SelectState, ShowBars, Switch, TextField, ToggleState, Tree, TreeData, TreeNode,
+    plain, Button, ButtonGroup, ButtonState, CheckAll, Checkbox, CheckboxGroup, CheckboxState, Collection, Combobox, Item, ListBox, ListOptionState,
+    MenuButton, RadioGroup, RadioState, ScrollArea, Select, SelectState, ShowBars, Switch, TextField, ToggleState, Tree, TreeData, TreeNode,
 };
 use egui::accesskit::Role;
 use egui::{vec2, Color32, Key, Rect, Theme, Ui, Visuals};
@@ -519,7 +519,7 @@ fn rows_end_where_the_strip_of_the_bar_begins() {
                 "tree" => drop(Tree::single("List", &data, &mut s.open, &mut s.one).show_rows(ui, 28.0, 140.0, |ui, i, _| drop(ui.label(&i.label)))),
                 _ => drop(MenuButton::new("List").show(
                     ui,
-                    |ui, _| ui.label("List"),
+                    |ui, _| drop(ui.label("List")),
                     |ui, m| {
                         for i in 0..60 {
                             let name = format!("Row {i}");
