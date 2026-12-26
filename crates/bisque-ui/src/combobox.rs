@@ -808,9 +808,9 @@ where
         let mut fixed;
         let edit = if read_only {
             fixed = m.text.as_str();
-            TextEdit::singleline(&mut fixed)
+            TextEdit::singleline(&mut fixed).align(egui::Align2::LEFT_CENTER)
         } else {
-            TextEdit::singleline(&mut m.text)
+            TextEdit::singleline(&mut m.text).align(egui::Align2::LEFT_CENTER)
         };
         let keys = EventFilter {
             horizontal_arrows: true,

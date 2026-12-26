@@ -372,9 +372,9 @@ impl Parts<'_> {
         let before = (self.mem.text.clone(), TextEdit::load_state(&ctx, input_id));
         let response = if self.field.read_only || self.disabled {
             let mut shown = self.mem.text.as_str();
-            ui.add_enabled(!self.disabled, TextEdit::singleline(&mut shown).id(input_id).frame(Frame::NONE).desired_width(width))
+            ui.add_enabled(!self.disabled, TextEdit::singleline(&mut shown).align(egui::Align2::LEFT_CENTER).id(input_id).frame(Frame::NONE).desired_width(width))
         } else {
-            ui.add(TextEdit::singleline(&mut self.mem.text).id(input_id).frame(Frame::NONE).desired_width(width).return_key(None::<egui::KeyboardShortcut>))
+            ui.add(TextEdit::singleline(&mut self.mem.text).align(egui::Align2::LEFT_CENTER).id(input_id).frame(Frame::NONE).desired_width(width).return_key(None::<egui::KeyboardShortcut>))
         };
         ctx.data_mut(|d| d.insert_temp(id.with("rect"), response.rect));
         crate::reveal_focus(ui, input_id, response.rect);

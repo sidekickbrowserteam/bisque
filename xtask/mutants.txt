@@ -13730,9 +13730,9 @@ ui.end_row();
 ### plain: a pale tick on a pale theme
 file: crates/bisque-ui/src/plain.rs
 --- old
-if contrast(own, fill) >= 4.5 {
+if contrast(Color32::WHITE, on(v)) >= 4.5 {
 --- new
-if contrast(own, fill) >= 1.0 {
+if contrast(Color32::WHITE, on(v)) >= 1.0 {
 
 
 ### plain: a busy button turns
@@ -13765,4 +13765,12 @@ file: crates/bisque-ui/src/control.rs
     if disabled && ui.is_enabled() {
 --- new
     if disabled {
+
+
+### plain: letters are in the middle of their line, not of the box
+file: crates/bisque-ui/src/plain.rs
+--- old
+    letter.size().y / 2.0 - letter.mesh_bounds.center().y
+--- new
+    0.0 * letter.size().y
 

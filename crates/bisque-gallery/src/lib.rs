@@ -308,6 +308,8 @@ struct PlainPage {
     font: Option<u32>,
     parts: [bool; 3],
     terms: bool,
+    listed: Option<u32>,
+    in_row: Option<u32>,
     wifi: bool,
     airplane: bool,
     name: String,
@@ -329,6 +331,8 @@ impl Default for PlainPage {
             font: None,
             parts: [true, false, false],
             terms: false,
+            listed: Some(0),
+            in_row: Some(1),
             wifi: true,
             airplane: false,
             name: "Ada Lovelace".into(),
@@ -354,6 +358,11 @@ impl PlainPage {
                 }
                 Checkbox::new(&mut self.terms, "I accept the terms, which are long enough to need a second line").invalid(missing).ui(ui);
                 Checkbox::new(&mut true, "Disabled").disabled(true).ui(ui);
+            });
+            plain_card(ui, "Radio group", "RadioGroup::new(\"Show\", &items, &mut show).ui(ui)", |ui| {
+                let items = [(0, "All"), (1, "Played"), (2, "Unplayed"), (3, "Disabled")].map(|(k, n)| Item::new(k, n).disabled(k == 3));
+                RadioGroup::new("Show", &items, &mut self.listed).ui(ui);
+                RadioGroup::new("In a row", &items[..3], &mut self.in_row).orientation(Orientation::Horizontal).ui(ui);
             });
             plain_card(ui, "Switch", "Switch::new(&mut on, \"Wi-Fi\").ui(ui)", |ui| {
                 Switch::new(&mut self.wifi, "Wi-Fi").ui(ui);
