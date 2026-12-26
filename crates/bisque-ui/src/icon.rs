@@ -31,7 +31,8 @@ pub enum Icon {
 
 impl Icon {
     /// All of them.
-    pub const ALL: [Self; 10] = [Self::Check, Self::Minus, Self::Plus, Self::ChevronDown, Self::Close, Self::Eye, Self::EyeOff, Self::Search, Self::Alert, Self::More];
+    pub const ALL: [Self; 10] =
+        [Self::Check, Self::Minus, Self::Plus, Self::ChevronDown, Self::Close, Self::Eye, Self::EyeOff, Self::Search, Self::Alert, Self::More];
 
     /// Paints it in the middle of `rect`, `size` points large. A line 1.5 wide suits 16 points.
     pub fn paint(self, painter: &Painter, rect: Rect, size: f32, line: Stroke) {
