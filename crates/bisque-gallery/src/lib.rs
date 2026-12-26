@@ -2199,8 +2199,9 @@ impl Gallery {
         let today = *today;
         cards(ui, |ui| {
             card(ui, "One month", "Arrows move by day and week, Page Up and Page Down by month, with Shift by year.", |ui| {
-                let out = Calendar::new("Meeting", meeting, today).day_size(day_size(ui, 7.0)).show(ui, |ui, cal| {
-                    calendar_bar(ui, cal);
+                let day = day_size(ui, 7.0);
+                let out = Calendar::new("Meeting", meeting, today).day_size(day).show(ui, |ui, cal| {
+                    calendar_bar(ui, cal, 7.0 * day.x);
                     cal.month(ui, 0, calendar_heading, calendar_day);
                     ui.add_space(6.0);
                     if button(ui, "Today", false).is_some() {
@@ -2212,10 +2213,11 @@ impl Gallery {
                 }
             });
             card(ui, "Limits and week numbers", "Not in the past, nor more than 90 days ahead. Weekends can be gone to, but not chosen.", |ui| {
-                let calendar = Calendar::new("Delivery", delivery, today).min(today).max(today.plus_days(90)).week_numbers(true).day_size(day_size(ui, 8.0));
+                let day = day_size(ui, 8.0);
+                let calendar = Calendar::new("Delivery", delivery, today).min(today).max(today.plus_days(90)).week_numbers(true).day_size(day);
                 let weekend = |d: Date| matches!(d.weekday(), Weekday::Saturday | Weekday::Sunday);
                 let out = calendar.unavailable(weekend).outside_days(false).show(ui, |ui, cal| {
-                    calendar_bar(ui, cal);
+                    calendar_bar(ui, cal, 8.0 * day.x);
                     cal.month(ui, 0, calendar_heading, calendar_day);
                 });
                 if out.changed.is_some() {
@@ -2224,7 +2226,7 @@ impl Gallery {
             });
             card_of(ui, 2.0 * CARD_WIDTH, "Two months", "One Tab stop: the arrows go from one month to the other.", |ui| {
                 let out = Calendar::new("Departure", departure, today).months(2).page(1).day_size(day_size(ui, 7.0)).show(ui, |ui, cal| {
-                    calendar_bar(ui, cal);
+                    calendar_bar(ui, cal, ui.available_width());
                     ui.horizontal_wrapped(|ui| {
                         ui.spacing_mut().item_spacing.x = 24.0;
                         for month in 0..2 {
@@ -2240,7 +2242,7 @@ impl Gallery {
                 let nights = |from: Date, to: Date| (1..=14).contains(&from.number().abs_diff(to.number()));
                 let calendar = Calendar::range("Stay", stay, today).months(2).page(1).unavailable(|d| d == today.plus_days(20)).can_end(nights);
                 let out = calendar.day_size(day_size(ui, 7.0)).show(ui, |ui, cal| {
-                    calendar_bar(ui, cal);
+                    calendar_bar(ui, cal, ui.available_width());
                     ui.horizontal_wrapped(|ui| {
                         ui.spacing_mut().item_spacing.x = 24.0;
                         for month in 0..2 {
@@ -2757,7 +2759,7 @@ fn range_look(ui: &mut Ui, picker: &mut DateRangePickerParts<'_>) {
 fn picker_month(ui: &mut Ui, cal: &mut CalendarParts<'_>) {
     theme::popup_frame(ui).inner_margin(Margin::same(10)).show(ui, |ui| {
         ui.vertical(|ui| {
-            calendar_bar(ui, cal);
+            calendar_bar(ui, cal, 7.0 * 32.0);
             cal.month(ui, 0, calendar_heading, calendar_day);
         });
     });
@@ -2856,27 +2858,51 @@ fn day_size(ui: &Ui, columns: f32) -> Vec2 {
     Vec2::new((ui.available_width() / columns).floor().clamp(24.0, 32.0), 28.0)
 }
 
-/// The buttons and the title above the days.
-fn calendar_bar(ui: &mut Ui, cal: &mut CalendarParts<'_>) {
+/// Above the days, as wide as they are: the buttons at both ends, and between them the month and the year to choose.
+/// Two months have a title there.
+fn calendar_bar(ui: &mut Ui, cal: &mut CalendarParts<'_>, width: f32) {
+    let one = cal.title() == cal.month_title(0);
     ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = 2.0;
+        let (button, year) = (28.0, 60.0);
+        let month = (width - 2.0 * button - year - 3.0 * 2.0).max(40.0);
         cal.previous(ui, |ui, st| chevron(ui, st, false));
+        if one {
+            cal.month_picker(|p| calendar_picker(ui, p, month));
+            cal.year_picker(20, |p| calendar_picker(ui, p, year));
+        }
         cal.next(ui, |ui, st| chevron(ui, st, true));
-        // Two months have a title; of one, the month and the year can be chosen.
-        if cal.title() == cal.month_title(0) {
-            ui.spacing_mut().item_spacing.x = 4.0;
-            cal.month_picker(|p| calendar_picker(ui, p, 118.0));
-            cal.year_picker(20, |p| calendar_picker(ui, p, 78.0));
-        } else {
+        if !one {
+            ui.add_space(6.0);
             ui.label(theme::strong(cal.title()));
         }
     });
     ui.add_space(4.0);
 }
 
-/// The month or the year of a calendar, in the plain look without a label above.
+/// The month or the year of a calendar: a list behind a word with a small arrow, without a box around it.
 fn calendar_picker(ui: &mut Ui, p: &mut CalendarPicker, width: f32) {
     let select = Select::single(&p.label, &p.items, &mut p.value).disabled(p.disabled).rows(28.0, 230.0).frame(plain::popup(ui));
-    let trigger = |ui: &mut Ui, st: &SelectState| _ = plain::select(ui, st, width);
+    let trigger = |ui: &mut Ui, st: &SelectState| {
+        let v = ui.visuals().clone();
+        let (rect, _) = ui.allocate_exact_size(Vec2::new(width, 28.0), Sense::hover());
+        let color = if st.disabled { v.weak_text_color() } else { v.strong_text_color() };
+        let p = ui.painter();
+        if (st.hovered || st.open) && !st.disabled {
+            p.rect_filled(rect, 6.0, v.widgets.hovered.weak_bg_fill);
+        }
+        let mut job = egui::text::LayoutJob::simple_singleline(st.text.clone(), egui::TextStyle::Body.resolve(ui.style()), color);
+        job.wrap = egui::text::TextWrapping::truncate_at_width(rect.width() - 24.0);
+        let galley = ui.fonts_mut(|f| f.layout_job(job));
+        // The word and its arrow together are in the middle.
+        let left = rect.center().x - (galley.size().x + 12.0) / 2.0;
+        let c = Pos2::new(left + galley.size().x + 8.0, rect.center().y);
+        p.galley(Pos2::new(left, rect.center().y - galley.size().y / 2.0), galley, color);
+        p.line(vec![c + Vec2::new(-3.0, -1.5), c + Vec2::new(0.0, 1.5), c + Vec2::new(3.0, -1.5)], Stroke::new(1.4, color));
+        if st.focus_visible {
+            p.rect_stroke(rect, 6.0, Stroke::new(2.0, v.strong_text_color()), egui::StrokeKind::Inside);
+        }
+    };
     select.show(ui, trigger, |ui, item, st| _ = plain::option(ui, st, &item.label, 28.0));
 }
 

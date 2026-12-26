@@ -8,7 +8,7 @@
 ## What
 
 - `CalendarParts::month_picker` and `CalendarParts::year_picker` give the months and the years to go to, for a `Select` or whatever else the app shows them in. They work in a `Calendar` for a date or a range, and in the popups of the date pickers.
-- The calendars of the gallery have both beside the arrows. One that shows two months keeps its title.
+- The calendars of the gallery have both between the arrows, in a row as wide as the days. One that shows two months keeps its title.
 
 ## Why
 
@@ -27,7 +27,7 @@ CAL27: the cases of React Aria, the limits, a disabled calendar, two months, a l
 
 ## Learned
 
-Nothing new.
+The first row was wider than the days, and in a narrow window it went under the panel beside it. `no_control_hides_under_the_side_panels_at_any_width` found that.
 
 ## Follow-ups
 

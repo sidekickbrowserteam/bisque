@@ -442,6 +442,11 @@ fn the_drag_page_sorts_and_files() {
 fn the_calendar_page_chooses_dates() {
     let mut u = user();
     go(&mut u, Page::Calendars);
+    // The row above the days is as wide as they are.
+    let grid = u.query_all_by_role(Role::Grid).next().expect("a calendar").rect();
+    let of = |name: &str| u.query_all_by_label(name).next().expect("a button").rect();
+    let (first, last) = (of("Previous month"), of("Next month"));
+    assert!((first.left() - grid.left()).abs() <= 1.0 && (last.right() - grid.right()).abs() <= 1.0, "{first:?} to {last:?} above {grid:?}");
     for name in ["Meeting", "Delivery", "Departure", "Stay"] {
         // Out of the last one, and on to the next.
         while u.focused_role() == Some(Role::Grid) {
