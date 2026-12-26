@@ -1,0 +1,17 @@
+library	file	group	test	verdict
+React Aria	Group.test.tsx	Group	should render a group with default class	test react_spectrum_a_named_group_with_its_buttons
+React Aria	Group.test.tsx	Group	should render a group with custom class	n/a the DOM or React
+React Aria	Group.test.tsx	Group	should support DOM props	n/a the DOM or React
+React Aria	Group.test.tsx	Group	should support custom render function	n/a the DOM or React
+React Aria	Group.test.tsx	Group	should support slot	n/a the DOM or React
+React Aria	Group.test.tsx	Group	should support hover	n/a the app paints the group; its buttons say what they are
+React Aria	Group.test.tsx	Group	should support focus ring	n/a the app paints the group; its buttons say what they are
+React Aria	Group.test.tsx	Group	should not show focus ring when typing in pointer modality	n/a the app paints the group; its buttons say what they are
+React Aria	Group.test.tsx	Group	should support disabled state	test react_spectrum_all_of_them_are_disabled
+React Aria	Group.test.tsx	Group	should support render props	n/a the DOM or React
+React Spectrum	ButtonGroup.test.js	ButtonGroup	renders multiple buttons	test react_spectrum_a_named_group_with_its_buttons
+React Spectrum	ButtonGroup.test.js	ButtonGroup	supports UNSAFE_className	n/a the DOM or React
+React Spectrum	ButtonGroup.test.js	ButtonGroup	supports attaching a ref to the button group	n/a the DOM or React
+React Spectrum	ButtonGroup.test.js	ButtonGroup	supports disabling all buttons within via isDisabled	test react_spectrum_all_of_them_are_disabled
+React Spectrum	ButtonGroup.test.js	ButtonGroup	supports vertical orientation	test react_spectrum_below_each_other_when_asked
+React Spectrum	ButtonGroup.test.js	ButtonGroup resizing	goes vertical if there is not enough room after buttongroup gets a new size	test react_spectrum_below_each_other_for_want_of_room

@@ -364,6 +364,28 @@ fn the_range_picker_takes_two_days() {
 }
 
 #[test]
+fn the_text_field_page_takes_text() {
+    let mut u = user();
+    go(&mut u, Page::TextFields);
+    u.tab_to("Mail");
+    u.type_text("ada");
+    let below = u.rect("Find");
+    u.key(Key::Enter);
+    assert!(u.query_all_by_label_contains("An address has an @.").next().is_some());
+    assert_eq!(u.rect("Find"), below, "nothing moves for it");
+    u.tab_to("Code");
+    u.type_text("123456");
+    assert_eq!(u.state().log.front().map(String::as_str), Some("Code: 123456"));
+    u.tab_to("Password");
+    u.type_text("secret");
+    u.click("Show password");
+    assert_eq!(u.find("Password").accesskit_node().data().value(), Some("secret"));
+    u.key(Key::Enter);
+    assert_eq!(u.state().log.front().map(String::as_str), Some("Password: 6 characters"));
+    assert_ne!(u.find("Password").accesskit_node().data().value(), Some("secret"));
+}
+
+#[test]
 fn the_calendar_page_chooses_dates() {
     let mut u = user();
     go(&mut u, Page::Calendars);

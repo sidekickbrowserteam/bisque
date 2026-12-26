@@ -16,12 +16,13 @@ use bisque_ui::core::toggle::Checked;
 use bisque_ui::core::{Date, DateRange, Weekday};
 use bisque_ui::wireframe::{self, Wireframe};
 use bisque_ui::{
-    Accordion, Autocomplete, Button, ButtonState, Calendar, CalendarDay, CalendarHeading, CalendarParts, CheckAll, Checkbox, CheckboxGroup, ClearState,
-    Collection, Column, ColumnWidths, Combobox, ContextMenu, DateField, DateFieldParts, DatePattern, DatePicker, DatePickerParts, DateRangePicker,
-    DateRangePickerParts, Dialog, Disclosure, Expanded, Grid, GridCell, GridHeader, HoverCard, Item, Link, ListBox, ListOptionState, Locale, MenuButton,
-    MenuButtonState, MenuItemState, Menubar, Meter, MeterState, NumberField, Orientation, Priority, ProgressBar, RadioGroup, ScrollArea, ScrollBar, SearchList,
-    Select, SelectState, Selection, Separator, ShowBars, Slider, SliderState, Sort, StepperState, Switch, TabState, Tabs, Tag, TagGroup, ToastOptions, Toasts,
-    ToggleButton, ToggleGroup, Toolbar, Tooltip, Tree, TreeData, TreeNode, TreeRow,
+    Accordion, Autocomplete, Button, ButtonGroup, ButtonState, Calendar, CalendarDay, CalendarHeading, CalendarParts, CheckAll, Checkbox, CheckboxGroup,
+    ClearState, CodeField, CodeFieldParts, Collection, Column, ColumnWidths, Combobox, ContextMenu, DateField, DateFieldParts, DatePattern, DatePicker,
+    DatePickerParts, DateRangePicker, DateRangePickerParts, Dialog, Disclosure, Expanded, Grid, GridCell, GridHeader, HoverCard, Item, Link, ListBox,
+    ListOptionState, Locale, MenuButton, MenuButtonState, MenuItemState, Menubar, Meter, MeterState, NumberField, Orientation, Priority, ProgressBar,
+    RadioGroup, ScrollArea, ScrollBar, SearchList, Select, SelectState, Selection, Separator, ShowBars, Slider, SliderState, Sort, StepperState, Switch,
+    TabState, Tabs, Tag, TagGroup, TextField, TextFieldParts, ToastOptions, Toasts, ToggleButton, ToggleGroup, Toolbar, Tooltip, Tree, TreeData, TreeNode,
+    TreeRow,
 };
 use egui::{Align, Color32, CornerRadius, Layout, Margin, Pos2, RichText, Sense, Stroke, Ui, Vec2};
 
@@ -42,6 +43,8 @@ pub enum Page {
     Disclosure,
     /// Slider.
     Slider,
+    /// TextField.
+    TextFields,
     /// NumberField.
     NumberField,
     /// Meter, ProgressBar.
@@ -78,7 +81,7 @@ pub enum Page {
 
 impl Page {
     /// Every page, in sidebar order.
-    pub const ALL: [Page; 23] = [
+    pub const ALL: [Page; 24] = [
         Page::Buttons,
         Page::Choices,
         Page::Radio,
@@ -86,6 +89,7 @@ impl Page {
         Page::Toolbar,
         Page::Disclosure,
         Page::Slider,
+        Page::TextFields,
         Page::NumberField,
         Page::Meter,
         Page::ScrollAreas,
@@ -114,6 +118,7 @@ impl Page {
             Page::Toolbar => "Toolbar and separator",
             Page::Disclosure => "Disclosure and accordion",
             Page::Slider => "Slider",
+            Page::TextFields => "Text field",
             Page::NumberField => "Number field",
             Page::Meter => "Meter and progress",
             Page::ScrollAreas => "Scroll area",
@@ -181,6 +186,8 @@ pub struct Gallery {
     opacity: f64,
     three: [f64; 3],
     // Number field.
+    texts: Texts,
+    little_room: bool,
     qty: Option<f64>,
     amount: Option<f64>,
     ratio: Option<f64>,
@@ -348,6 +355,20 @@ impl Default for Labels {
     }
 }
 
+/// The page of text fields.
+#[derive(Default)]
+struct Texts {
+    name: String,
+    mail: String,
+    short: String,
+    code: String,
+    find: String,
+    about: String,
+    secret: String,
+    shown: bool,
+    checked: bool,
+}
+
 /// What the Calendar page shows.
 struct Dates {
     today: Date,
@@ -513,6 +534,8 @@ impl Default for Gallery {
             eq: 0.0,
             opacity: 0.5,
             three: [10.0, 50.0, 90.0],
+            texts: Texts::default(),
+            little_room: false,
             qty: Some(1.0),
             amount: None,
             ratio: Some(0.5),
@@ -634,6 +657,7 @@ impl Gallery {
                         Page::Toolbar => self.toolbar(ui, &mut log),
                         Page::Disclosure => self.disclosure(ui, &mut log),
                         Page::Slider => self.slider(ui, &mut log),
+                        Page::TextFields => self.text_fields(ui, &mut log),
                         Page::NumberField => self.number_field(ui, &mut log),
                         Page::Meter => self.meter(ui, &mut log),
                         Page::ScrollAreas => self.scroll_areas(ui, &mut log),
@@ -708,6 +732,20 @@ impl Gallery {
                     }
                 });
                 ui.label(RichText::new(format!("Pressed {} times", self.presses)).weak());
+            });
+            card(ui, "Button group", "In a row, or below each other without room.", |ui| {
+                Checkbox::new(&mut self.little_room, "Little room")
+                    .show(ui, |ui, st| checkbox_look(ui, st.checked, st.focus_visible, st.hovered, st.disabled, "Little room"));
+                let room = if self.little_room { 120.0 } else { ui.available_width() };
+                ui.allocate_ui(Vec2::new(room, 0.0), |ui| {
+                    ButtonGroup::new("Steps").show(ui, |ui, _| {
+                        for name in ["Back", "Skip", "Next"] {
+                            if button(ui, name, false).is_some() {
+                                log.push(format!("{name} pressed"));
+                            }
+                        }
+                    });
+                });
             });
             card(ui, "Toggle button", "aria-pressed; read-only is focusable.", |ui| {
                 // Two rows: a row of headless buttons doesn't wrap.
@@ -995,6 +1033,52 @@ impl Gallery {
             card(ui, "Disabled", "", |ui| {
                 let mut v = 30.0;
                 Slider::single("Disabled slider", &mut v).disabled(true).show(ui, Vec2::new(220.0, 24.0), paint_slider);
+            });
+        });
+    }
+
+    fn text_fields(&mut self, ui: &mut Ui, log: &mut Vec<String>) {
+        let Texts { name, mail, short, code, find, about, secret, shown, checked } = &mut self.texts;
+        cards(ui, |ui| {
+            card(ui, "One line", "Tab selects the text. Enter submits.", |ui| {
+                if TextField::new("Name", name).placeholder("Ada Lovelace").show(ui, |ui, p| text_look(ui, p, None, "")).submitted {
+                    log.push(format!("Name: {name}"));
+                }
+            });
+            card(ui, "Checked by the app", "Required, and judged on Enter.", |ui| {
+                let wrong = if *checked && !mail.contains('@') { "An address has an @." } else { "" };
+                let field = TextField::new("Mail", mail).required(true).invalid(!wrong.is_empty()).description(wrong);
+                if field.show(ui, |ui, p| text_look(ui, p, None, wrong)).submitted {
+                    *checked = true;
+                }
+            });
+            card(ui, "Password", "Enter hides it again. While it is hidden it can't be copied.", |ui| {
+                if TextField::new("Password", secret).password(shown).show(ui, |ui, p| text_look(ui, p, Some("reveal"), "")).submitted {
+                    log.push(format!("Password: {} characters", secret.chars().count()));
+                }
+            });
+            card(ui, "Search", "Escape or the button empties it.", |ui| {
+                if TextField::new("Find", find).search().placeholder("Find").show(ui, |ui, p| text_look(ui, p, Some("clear"), "")).submitted {
+                    log.push(format!("Find: {find}"));
+                }
+            });
+            card(ui, "Several lines", "Enter starts a new one; Tab leaves the field.", |ui| {
+                TextField::new("About you", about).lines(3).show(ui, |ui, p| text_look(ui, p, None, ""));
+            });
+            card(ui, "One-time code", "Type or paste 6 digits, such as 123-456.", |ui| {
+                let out = ui.horizontal(|ui| CodeField::new("Code", code, 6).show(ui, code_look)).inner;
+                if out.completed {
+                    log.push(format!("Code: {code}"));
+                }
+            });
+            card(ui, "At most six characters", "", |ui| {
+                TextField::new("Short", short).max_length(6).show(ui, |ui, p| text_look(ui, p, None, ""));
+            });
+            card(ui, "Read-only", "Can be selected and copied.", |ui| {
+                TextField::new("Read-only text", &mut "Cannot be changed".to_owned()).read_only(true).show(ui, |ui, p| text_look(ui, p, None, ""));
+            });
+            card(ui, "Disabled", "", |ui| {
+                TextField::new("Disabled text", &mut "Cannot be used".to_owned()).disabled(true).show(ui, |ui, p| text_look(ui, p, None, ""));
             });
         });
     }
@@ -2696,6 +2780,58 @@ fn note_close(log: &mut Vec<String>, what: &str, dismissed: Option<bisque_ui::co
 }
 
 // --- looks (wireframe) ------------------------------------------------------------------------
+
+/// The boxes of a code, three and three.
+fn code_look(ui: &mut Ui, parts: &mut CodeFieldParts) {
+    ui.spacing_mut().item_spacing.x = 4.0;
+    for i in 0..parts.length() {
+        if i == 3 {
+            ui.label("-");
+        }
+        parts.slot(ui, i, |ui, slot| {
+            let (rect, _) = ui.allocate_exact_size(Vec2::new(26.0, 32.0), Sense::hover());
+            let line = wireframe::stroke(ui, false, slot.active, slot.active && slot.field.focus_visible, slot.field.disabled);
+            ui.painter().rect(rect, 6.0, wireframe::fill(ui, false, false, slot.field.disabled), line, egui::StrokeKind::Inside);
+            if let Some(c) = slot.character {
+                ui.painter().text(rect.center(), egui::Align2::CENTER_CENTER, c, egui::TextStyle::Body.resolve(ui.style()), ui.visuals().text_color());
+            }
+        });
+    }
+}
+
+/// A text field in a box, with its button in it, and what is wrong below.
+fn text_look(ui: &mut Ui, parts: &mut TextFieldParts<'_>, button: Option<&str>, wrong: &str) {
+    let st = parts.state(ui);
+    let (v, spacing) = (ui.visuals().clone(), ui.spacing().item_spacing.x);
+    let fill = wireframe::fill(ui, false, false, st.disabled);
+    let line = if st.invalid && !st.focus_visible {
+        Stroke::new(1.0, v.error_fg_color)
+    } else {
+        wireframe::stroke(ui, false, st.focused, st.focus_visible, st.disabled)
+    };
+    let frame = bordered(egui::Frame::new().inner_margin(Margin::symmetric(8, 5)).corner_radius(CornerRadius::same(6)).fill(fill), line, 1);
+    frame.show(ui, |ui| {
+        ui.horizontal(|ui| {
+            // The button keeps its room, also when it is not shown.
+            let room = if button.is_some() { 42.0 + spacing } else { 0.0 };
+            parts.input(ui, (ui.available_width() - room).clamp(24.0, 200.0));
+            let look = |ui: &mut Ui, text: &str, st: &ButtonState| {
+                let (rect, _) = ui.allocate_exact_size(Vec2::new(42.0, 18.0), Sense::hover());
+                let color = if st.hovered || st.focus_visible { ui.visuals().strong_text_color() } else { ui.visuals().weak_text_color() };
+                ui.painter().text(rect.center(), egui::Align2::CENTER_CENTER, text, egui::TextStyle::Small.resolve(ui.style()), color);
+                if st.focus_visible {
+                    ui.painter().rect_stroke(rect, 4.0, wireframe::stroke(ui, false, true, true, false), egui::StrokeKind::Inside);
+                }
+            };
+            match button {
+                Some("clear") => parts.clear(ui, |ui, b| look(ui, if st.empty { "" } else { "clear" }, b)),
+                Some(_) => drop(parts.reveal(ui, |ui, b| look(ui, if st.revealed { "hide" } else { "show" }, b))),
+                None => {}
+            }
+        });
+    });
+    ui.label(RichText::new(if wrong.is_empty() { " " } else { wrong }).small().color(v.error_fg_color));
+}
 
 fn face(ui: &Ui, hovered: bool, pressed: bool, focused: bool, focus_visible: bool, disabled: bool, on: bool) -> egui::Frame {
     let mut fill = wireframe::fill(ui, hovered, pressed, disabled);

@@ -237,8 +237,8 @@ Each phase has an **exit check**. We don't move on until it passes.
 
 ### Phase 2: Components, in order of difficulty
 1. Button, Toggle, Checkbox (incl. indeterminate), Switch, RadioGroup, Link
-2. Disclosure, Accordion, Tabs, Toolbar, Separator
-3. Slider (multi-thumb), NumberField / SpinButton, Meter, ProgressBar
+2. Disclosure, Accordion, Tabs, Toolbar, ButtonGroup, Separator
+3. Slider (multi-thumb), NumberField / SpinButton, TextField (password, search, several lines), CodeField, Meter, ProgressBar
 4. Dialog, AlertDialog, Popover, Tooltip, Toast (+ announcer)
 5. Menu, MenuButton, ContextMenu, Submenus (hover intent), Menubar
 6. ListBox, Select, Combobox (full), Autocomplete, SearchList (a command palette)

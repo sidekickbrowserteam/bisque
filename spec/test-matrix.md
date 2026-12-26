@@ -2054,6 +2054,59 @@ Files: `crates/bisque-web/src/tests.rs`; what a browser shows is checked by `cra
 
 Planted bugs: group `web` (39).
 
+## Text field (0113)
+
+Tests: `tests/textfield.rs`, on the bench as "text field", "text lines" and "password". Ledger: `spec/ported/textfield.tsv` (214 reference tests, none open).
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| TF1 | Role, placeholder, required, wrong, description, for each kind | React Aria | `react_aria_it_says_what_it_is` |
+| TF2 | Typing, and only a real change is one; no more than its length | own | `typing_changes_the_text_and_says_so`, `no_more_than_its_length_is_typed` |
+| TF3 | Tab selects a line; the pointer and a screen reader do not | browsers | `tab_selects_a_line_and_the_pointer_does_not` |
+| TF4 | Enter submits a line once; not in a composition | browsers, own | `enter_submits_a_line_and_the_focus_stays`, `enter_in_a_composition_does_not_submit` |
+| TF5 | Read-only and disabled | React Aria | `react_aria_read_only_and_disabled` |
+| TF6 | Escape: empties a search, else it is for the dialog | React Aria | `react_aria_escape_empties_a_search`, `escape_is_for_what_is_around_it` |
+| TF7 | The button that empties a search | React Aria | `react_aria_the_clear_button` |
+| TF8 | The button that shows a password; pointer, keyboard, submitting | Base UI, Radix | `base_ui_the_button_shows_and_hides_the_password`, `base_ui_the_pointer_leaves_the_focus_and_the_caret_in_the_input`, `base_ui_the_keyboard_stays_on_the_button`, `base_ui_submitting_hides_it`, `base_ui_disabled_and_read_only_passwords`, `a_button_without_its_input_points_at_nothing` |
+| TF9 | A hidden password is not copied and not read out | own | `a_hidden_password_is_not_given_away` |
+| TF10 | A screen reader sets the text | AccessKit | `a_screen_reader_sets_the_text` |
+| TF11 | Any input | own | `a_storm_of_input_keeps_its_promises` |
+| TF12 | The gallery's page | own | `the_text_field_page_takes_text` |
+
+Planted bugs: group `text-field` (21).
+
+## Button group (0114)
+
+Tests: `tests/button_group.rs`, on the bench as "button group". Ledger: `spec/ported/buttongroup.tsv` (16 reference tests, none open).
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| BG1 | A named group; each button is a Tab stop | React Spectrum, React Aria | `react_spectrum_a_named_group_with_its_buttons` |
+| BG2 | All disabled | React Spectrum | `react_spectrum_all_of_them_are_disabled` |
+| BG3 | Below each other: asked for, or for want of room, and back; a row that stays one | React Spectrum, own | `react_spectrum_below_each_other_when_asked`, `react_spectrum_below_each_other_for_want_of_room`, `a_row_stays_one_when_asked` |
+| BG4 | Never back and forth, at 160 widths; the focus stays | own | `it_never_goes_back_and_forth`, `the_focus_stays_when_they_go_below_each_other` |
+
+Planted bugs: group `button-group` (7).
+
+## Code field (0115)
+
+Tests: `tests/code_field.rs`, on the bench as "code field". Ledger: `spec/ported/codefield.tsv` (228 reference tests, none open).
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| CF1 | One input, a box for each character | Base UI, Radix | `base_ui_one_input_with_a_box_for_each_character` |
+| CF2 | Typing fills and replaces; when it is complete | Base UI, Radix, Zag | `base_ui_typing_fills_the_boxes`, `base_ui_typing_replaces_what_is_there` |
+| CF3 | Which characters it takes; other digits; spaces and dashes | Base UI, Zag | `base_ui_only_what_the_code_can_have` |
+| CF4 | Pasting, copying, cutting | Radix, Base UI, Zag | `radix_a_code_is_pasted`, `the_whole_code_is_copied_and_cut` |
+| CF5 | Arrows, Home, End; Backspace, Delete; all marked | Base UI, Zag | `base_ui_the_arrows_move_the_mark`, `keys_that_come_together`, `base_ui_backspace_and_delete`, `all_of_it_is_marked_and_replaced` |
+| CF6 | One Tab stop; mouse and finger | Zag | `zag_one_tab_stop_and_the_pointer` |
+| CF7 | Enter, Escape; an input method | Zag, Base UI | `enter_submits_and_escape_is_the_apps`, `base_ui_an_input_method` |
+| CF8 | Disabled, read-only, masked | Base UI, Radix | `base_ui_disabled_and_read_only`, `radix_a_masked_code_is_not_given_away` |
+| CF9 | The app or a screen reader changes it | Base UI | `base_ui_the_app_changes_the_code`, `a_screen_reader_sets_the_code` |
+| CF10 | Any input, codes of 1 to 6 | own | `a_storm_of_input_keeps_its_promises` |
+
+Planted bugs: group `code-field` (23).
+
 ## Date range picker (0109)
 
 Tests: `tests/date_range_picker.rs`, on the bench as "date range picker". Ledger: `spec/ported/daterangepicker.tsv` (80 reference tests, none open).

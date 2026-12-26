@@ -12591,6 +12591,390 @@ file: crates/bisque-ui/src/scroll_area.rs
 --- new
 (scrolls[0] || scrolls[1] || true)
 
+## group: text-field
+## about: Text, password and search fields (docs/changes/0113)
+## tests: -p bisque-ui --test textfield
+
+### text-field: Escape keeps a search
+file: crates/bisque-ui/src/textfield.rs
+--- old
+            if search && can_change &&
+--- new
+            if false && can_change &&
+
+### text-field: Escape is swallowed by an empty search
+file: crates/bisque-ui/src/textfield.rs
+--- old
+can_change && !self.field.text.is_empty() && ctx.input_mut
+--- new
+can_change && ctx.input_mut
+
+### text-field: a held Enter submits again
+file: crates/bisque-ui/src/textfield.rs
+--- old
+pressed: true, repeat: false, modifiers, .. } if modifiers.is_none());
+            self.submitted
+--- new
+pressed: true, modifiers, .. } if modifiers.is_none());
+            self.submitted
+
+### text-field: Enter submits several lines
+file: crates/bisque-ui/src/textfield.rs
+--- old
+self.submitted |= !lines &&
+--- new
+self.submitted |=
+
+### text-field: Enter of an input method submits
+file: crates/bisque-ui/src/textfield.rs
+--- old
+if self.had_focus && !composing {
+--- new
+if self.had_focus {
+
+### text-field: a submitted password stays to be seen
+file: crates/bisque-ui/src/textfield.rs
+--- old
+            *revealed = false;
+--- new
+
+
+### text-field: the password is never hidden
+file: crates/bisque-ui/src/textfield.rs
+--- old
+if !**revealed);
+        let mut fixed
+--- new
+if false && !**revealed);
+        let mut fixed
+
+### text-field: a press on a button takes the focus
+file: crates/bisque-ui/src/textfield.rs
+--- old
+            to_input = true;
+            mem.held
+--- new
+            mem.held
+
+### text-field: a press on a button keeps the focus for ever
+file: crates/bisque-ui/src/textfield.rs
+--- old
+            mem.held = ctx.input(|i| i.pointer.any_down());
+--- new
+
+
+### text-field: a press on a button always goes to the input
+file: crates/bisque-ui/src/textfield.rs
+--- old
+self.mem.held |= self.had_focus &&
+--- new
+self.mem.held |=
+
+### text-field: Tab selects nothing
+file: crates/bisque-ui/src/textfield.rs
+--- old
+if !lines && response.gained_focus()
+--- new
+if false && response.gained_focus()
+
+### text-field: Tab selects several lines
+file: crates/bisque-ui/src/textfield.rs
+--- old
+if !lines && response.gained_focus()
+--- new
+if response.gained_focus()
+
+### text-field: the button does not say whether it is on
+file: crates/bisque-ui/src/textfield.rs
+--- old
+n.set_toggled((was != pressed).into())
+--- new
+n.set_toggled(false.into())
+
+### text-field: the button points at an input that is not there
+file: crates/bisque-ui/src/textfield.rs
+--- old
+if let (Some(toggle), Some(_)) = (toggle, &response)
+--- new
+if let Some(toggle) = toggle
+
+### text-field: a read-only text changes
+file: crates/bisque-ui/src/textfield.rs
+--- old
+let buffer: &mut dyn egui::TextBuffer = if can_change {
+--- new
+let buffer: &mut dyn egui::TextBuffer = if !self.disabled {
+
+### text-field: the clear button is a Tab stop
+file: crates/bisque-ui/src/textfield.rs
+--- old
+self.button(ui, "clear", name, off, false, content)
+--- new
+self.button(ui, "clear", name, off, true, content)
+
+### text-field: the clear button leaves the focus
+file: crates/bisque-ui/src/textfield.rs
+--- old
+            self.empty(&response.ctx);
+            self.to_input = true;
+--- new
+            self.empty(&response.ctx);
+
+### text-field: it says changed when nothing did
+file: crates/bisque-ui/src/textfield.rs
+--- old
+let changed = *self.field.text != before;
+--- new
+let changed = response.changed();
+
+### text-field: a search is a plain text
+file: crates/bisque-ui/src/textfield.rs
+--- old
+            if search {
+--- new
+            if false && search {
+
+### text-field: what is wrong is not said
+file: crates/bisque-ui/src/textfield.rs
+--- old
+            if field.invalid {
+--- new
+            if false && field.invalid {
+
+
+### text-field: showing the password forgets what is selected
+file: crates/bisque-ui/src/textfield.rs
+--- old
+.filter(|_| self.mem.held);
+--- new
+.filter(|_| false);
+
+## group: button-group
+## about: Buttons that belong together (docs/changes/0114)
+## tests: -p bisque-ui --test button_group
+
+### button-group: it stays a row without room
+file: crates/bisque-ui/src/button_group.rs
+--- old
+mem.row.is_some_and(|row| row > room + 0.5)
+--- new
+false
+
+### button-group: other buttons stay below each other
+file: crates/bisque-ui/src/button_group.rs
+--- old
+                if other {
+                    mem = Mem::default();
+                }
+--- new
+
+
+### button-group: the text wraps before it goes below
+file: crates/bisque-ui/src/button_group.rs
+--- old
+(true, _) => crate::column(&ctx),
+--- new
+(true, _) => Layout::left_to_right(Align::Center),
+
+### button-group: a frame is seen that is too wide
+file: crates/bisque-ui/src/button_group.rs
+--- old
+                size.x > room + 0.5
+--- new
+                false
+
+### button-group: the buttons can be used
+file: crates/bisque-ui/src/button_group.rs
+--- old
+                ui.disable();
+--- new
+
+
+### button-group: it has no name
+file: crates/bisque-ui/src/button_group.rs
+--- old
+n.set_label(label.as_str());
+--- new
+let _ = &label;
+
+### button-group: a row that should stay one does not
+file: crates/bisque-ui/src/button_group.rs
+--- old
+let stacks = stacks && orientation
+--- new
+let stacks = orientation
+
+
+## group: code-field
+## about: A code with a box for each character (docs/changes/0115)
+## tests: -p bisque-ui --test code_field
+
+### code-field: typing pushes the rest on
+file: crates/bisque-ui/src/code_field.rs
+--- old
+Some(there) => *there = c,
+--- new
+Some(_) => self.chars.insert(at, c),
+
+### code-field: the mark stays when a character goes in
+file: crates/bisque-ui/src/code_field.rs
+--- old
+        self.go(at);
+--- new
+        self.go(self.at);
+
+### code-field: Backspace leaves the mark
+file: crates/bisque-ui/src/code_field.rs
+--- old
+        self.go(before);
+--- new
+        self.go(self.at);
+
+### code-field: Backspace in an empty box does nothing
+file: crates/bisque-ui/src/code_field.rs
+--- old
+        } else if self.at > 0 {
+            self.chars.remove(before);
+--- new
+        } else if self.at > 0 {
+
+### code-field: the mark goes past the first empty box
+file: crates/bisque-ui/src/code_field.rs
+--- old
+self.at.min(self.chars.len()).min(self.length - 1)
+--- new
+self.at.min(self.length - 1)
+
+### code-field: a whole code is pasted from the mark on
+file: crates/bisque-ui/src/code_field.rs
+--- old
+                if chars.len() >= self.length {
+                    edit.go(0);
+                }
+--- new
+
+
+### code-field: dashes are refused
+file: crates/bisque-ui/src/code_field.rs
+--- old
+|| matches!(c, '-' | '‐'..='―')
+--- new
+
+
+### code-field: nothing is refused
+file: crates/bisque-ui/src/code_field.rs
+--- old
+                None => out.refused = true,
+--- new
+                None => {}
+
+### code-field: a read-only code takes a paste
+file: crates/bisque-ui/src/code_field.rs
+--- old
+Event::Paste(t) if can_change =>
+--- new
+Event::Paste(t) =>
+
+### code-field: a read-only code loses characters
+file: crates/bisque-ui/src/code_field.rs
+--- old
+                    Key::Backspace | Key::Delete if !can_change => {}
+--- new
+
+
+### code-field: a masked code is copied
+file: crates/bisque-ui/src/code_field.rs
+--- old
+if !self.masked && !edit.chars.is_empty()
+--- new
+if !edit.chars.is_empty()
+
+### code-field: a masked code is read out
+file: crates/bisque-ui/src/code_field.rs
+--- old
+.password(self.masked)
+--- new
+.password(false)
+
+### code-field: Ctrl+Backspace takes one
+file: crates/bisque-ui/src/code_field.rs
+--- old
+Key::Backspace | Key::Delete if far || edit.all
+--- new
+Key::Backspace | Key::Delete if edit.all
+
+### code-field: typing over all adds to it
+file: crates/bisque-ui/src/code_field.rs
+--- old
+        if self.all {
+            self.empty();
+        }
+--- new
+
+
+### code-field: the keys of an input method are used
+file: crates/bisque-ui/src/code_field.rs
+--- old
+let its = |e: &&Event| composing &&
+--- new
+let its = |e: &&Event| false &&
+
+### code-field: Enter of an input method submits
+file: crates/bisque-ui/src/code_field.rs
+--- old
+out.submitted = !composing &&
+--- new
+out.submitted =
+
+### code-field: a held Enter submits again
+file: crates/bisque-ui/src/code_field.rs
+--- old
+pressed: true, repeat: false, modifiers
+--- new
+pressed: true, modifiers
+
+### code-field: it is complete each frame
+file: crates/bisque-ui/src/code_field.rs
+--- old
+out.completed = out.changed &&
+--- new
+out.completed =
+
+### code-field: it is never complete
+file: crates/bisque-ui/src/code_field.rs
+--- old
+out.changed && edit.chars.len() == self.length
+--- new
+false
+
+### code-field: the app gets no code
+file: crates/bisque-ui/src/code_field.rs
+--- old
+            *self.code = edit.chars.iter().collect();
+--- new
+
+
+### code-field: a click marks nothing
+file: crates/bisque-ui/src/code_field.rs
+--- old
+                edit.go((0..self.length).min_by(|a, b| near(a).total_cmp(&near(b))).unwrap_or(0));
+--- new
+                let _ = (at, near(&0));
+
+### code-field: a screen reader's text does nothing
+file: crates/bisque-ui/src/code_field.rs
+--- old
+            edit.chars = chars;
+--- new
+
+
+### code-field: a screen reader's text is taken as it is
+file: crates/bisque-ui/src/code_field.rs
+--- old
+            chars.truncate(self.length);
+--- new
+
+
 ## group: storms
 ## about: What the long storms found (docs/changes/0112)
 ## tests: -p bisque-ui --test combined

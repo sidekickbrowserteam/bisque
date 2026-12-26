@@ -388,6 +388,11 @@ pub trait Strings: Send + Sync + 'static {
         Cow::Borrowed("Clear")
     }
 
+    /// The accessible name of the button that shows a password. It is a toggle: it says itself whether it is on.
+    fn show_password(&self) -> Cow<'_, str> {
+        Cow::Borrowed("Show password")
+    }
+
     /// The accessible name of the field that searches the options of a select.
     fn search(&self) -> Cow<'_, str> {
         Cow::Borrowed("Search")
