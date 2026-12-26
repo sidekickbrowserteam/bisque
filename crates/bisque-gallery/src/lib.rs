@@ -547,13 +547,16 @@ struct Dates {
     tour: Option<DateRange>,
 }
 
-impl Default for Dates {
-    fn default() -> Self {
-        // An app asks the library that it has for dates; this is the date in UTC.
-        let days = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |t| t.as_secs() / 86_400);
-        let epoch = Date::new(1970, 1, 1).unwrap_or(Date::MIN);
+/// An app asks the library that it has for dates; this is the date in UTC.
+fn today() -> Date {
+    let days = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |t| t.as_secs() / 86_400);
+    Date::new(1970, 1, 1).unwrap_or(Date::MIN).plus_days(days as i32)
+}
+
+impl Dates {
+    fn on(today: Date) -> Self {
         Self {
-            today: epoch.plus_days(days as i32),
+            today,
             meeting: None,
             departure: None,
             delivery: None,
@@ -734,7 +737,7 @@ impl Default for Gallery {
             sort: "name",
             forest: Forest::default(),
             tables: Tables::default(),
-            dates: Dates::default(),
+            dates: Dates::on(today()),
             labels: Labels::default(),
             lists: Lists::default(),
             fruit: None,
@@ -750,6 +753,11 @@ impl Default for Gallery {
 }
 
 impl Gallery {
+    /// The gallery on another day than this one: pictures of it are the same every day.
+    pub fn on(today: Date) -> Self {
+        Self { dates: Dates::on(today), ..Self::default() }
+    }
+
     /// Draw the whole gallery into `ui` (call every frame).
     pub fn ui(&mut self, ui: &mut Ui) {
         let ctx = ui.ctx().clone();

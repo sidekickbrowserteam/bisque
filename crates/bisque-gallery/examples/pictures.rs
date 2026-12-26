@@ -1,18 +1,19 @@
-//! Draws every page of the gallery to a PNG file, dark and light, without a window or a graphics card:
+//! Draws every page of the gallery and every popup of it to PNG files, dark and light, without a window or a graphics card:
 //!
 //! ```text
 //! cargo run -p bisque-gallery --example pictures --profile fast -- FOLDER [part of a page's title]
 //! ```
 //!
-//! `pictures.yml` does it on GitHub. For looking at, not for comparing pixel by pixel: egui paints triangles, and they are
-//! filled here in the simplest way.
+//! `pictures.yml` does it on GitHub, and compares them with those of `main` (`examples/compare.rs`). egui paints triangles,
+//! and they are filled here in the simplest way, the same on every machine.
 
-use bisque_gallery::{Gallery, Page};
-use egui::accesskit::Action;
+#[path = "../tests/scenes/mod.rs"]
+mod scenes;
+
+use bisque_gallery::Page;
 use egui::epaint::{ClippedPrimitive, Primitive, Vertex};
-use egui::{Color32, ColorImage, Event, Modifiers, PointerButton, Pos2, Vec2};
-use egui_kittest::kittest::{NodeT, Queryable};
-use egui_kittest::Harness;
+use egui::{Color32, ColorImage, Pos2, Vec2};
+use scenes::{for_each, Stage, View};
 use std::path::Path;
 
 const SIZE: Vec2 = Vec2::new(1180.0, 1360.0);
@@ -24,58 +25,33 @@ fn main() {
     let folder = args.next().expect("a folder for the pictures");
     let part = args.next().unwrap_or_default().to_lowercase();
     std::fs::create_dir_all(&folder).expect("the folder");
-    let mut drawn = 0;
-    for (theme, dark) in [("dark", true), ("light", false)] {
-        for (i, page) in Page::ALL.into_iter().enumerate().filter(|(_, p)| p.title().to_lowercase().contains(&part)) {
-            let mut h = Harness::builder().with_size(SIZE).with_pixels_per_point(SCALE).build_ui_state(|ui, g: &mut Gallery| g.ui(ui), Gallery::default());
-            bisque_ui::install(&h.ctx);
-            h.state_mut().page = Some(page);
-            h.run_steps(6);
-            if !dark {
-                press(&mut h, "Dark theme");
-                h.event(Event::PointerGone);
-            }
-            h.run_steps(30);
-            let name = format!("{:02}-{}-{theme}", i + 1, page.title().to_lowercase().replace(' ', "-"));
-            let mut save = |h: &Harness<'_, Gallery>, what: &str| {
-                write(&Path::new(&folder).join(format!("{name}{what}.png")), &picture(h));
-                drawn += 1;
-            };
-            save(&h, "");
-            if page == Page::Calendars {
-                for name in ["month", "year"] {
-                    press(&mut h, name);
-                    save(&h, &format!("-{name}"));
-                    h.key_press(egui::Key::Escape);
-                    h.run_steps(6);
+    let pages: Vec<_> = Page::ALL.into_iter().enumerate().filter(|(_, p)| p.title().to_lowercase().contains(&part)).collect();
+    // Each page and theme by itself, on as many threads as there are.
+    let jobs: Vec<_> = pages.iter().flat_map(|p| [(*p, true), (*p, false)]).collect();
+    let (next, drawn) = (std::sync::atomic::AtomicUsize::new(0), std::sync::atomic::AtomicUsize::new(0));
+    let threads = std::thread::available_parallelism().map_or(2, std::num::NonZero::get);
+    std::thread::scope(|s| {
+        for _ in 0..threads {
+            s.spawn(|| {
+                while let Some(&((i, page), dark)) = jobs.get(next.fetch_add(1, std::sync::atomic::Ordering::Relaxed)) {
+                    let view = View { size: SIZE, scale: SCALE, dark, locale: None };
+                    for_each(page, view, |scene, h| {
+                        let name = format!("{:02} {} {scene} {}", i + 1, page.title(), if dark { "dark" } else { "light" });
+                        let name: String = name.to_lowercase().chars().map(|c| if c.is_ascii_alphanumeric() { c } else { '-' }).collect();
+                        write(&Path::new(&folder).join(format!("{name}.png")), &picture(h));
+                        drawn.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                    });
                 }
-            }
-            if page == Page::Plain {
-                // Where the keyboard is, and a list that is open.
-                press(&mut h, "Name");
-                save(&h, "-focus");
-                press(&mut h, "Size");
-                save(&h, "-open");
-            }
+            });
         }
-    }
+    });
+    let drawn = drawn.into_inner();
     println!("{drawn} pictures in {folder}");
     assert!(drawn > 0, "no page is called that");
 }
 
-/// Clicks the control `name`.
-fn press(h: &mut Harness<'_, Gallery>, name: &str) {
-    let found = h.query_all_by_label(name).find(|n| n.accesskit_node().data().supports_action(Action::Click) || n.accesskit_node().is_text_input());
-    let at = found.unwrap_or_else(|| panic!("no {name}")).rect().center();
-    h.event(Event::PointerMoved(at));
-    for pressed in [true, false] {
-        h.event(Event::PointerButton { pos: at, button: PointerButton::Primary, pressed, modifiers: Modifiers::NONE });
-    }
-    h.run_steps(20);
-}
-
 /// What the harness shows.
-fn picture(h: &Harness<'_, Gallery>) -> ColorImage {
+fn picture(h: &Stage) -> ColorImage {
     let font = h.ctx.fonts(|f| f.image());
     let [w, height] = [SIZE.x, SIZE.y].map(|s| (s * SCALE) as usize);
     let mut image = ColorImage::filled([w, height], Color32::BLACK);
