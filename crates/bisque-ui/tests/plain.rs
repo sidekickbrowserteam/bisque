@@ -4,7 +4,7 @@ use bisque_test::{Lint, User};
 use bisque_ui::core::toggle::Checked;
 use bisque_ui::{
     plain, Button, ButtonGroup, ButtonState, CheckAll, Checkbox, CheckboxGroup, CheckboxState, Collection, Item, ListOptionState, RadioGroup, RadioState,
-    ScrollArea, Select, SelectState, Switch, TextField, ToggleState,
+    ScrollArea, Select, SelectState, ShowBars, Switch, TextField, ToggleState,
 };
 use egui::accesskit::Role;
 use egui::{vec2, Color32, Key, Rect, Theme, Ui, Visuals};
@@ -480,7 +480,7 @@ fn a_scroll_bar_is_beside_the_content_and_stays_as_wide() {
             0.0,
         );
         bisque_ui::install(&h.ctx);
-        h.ctx.all_styles_mut(|s| s.spacing.scroll = plain::scroll_style());
+        h.ctx.all_styles_mut(|s| s.spacing.scroll = plain::scroll_style(ShowBars::Auto));
         h.run();
         let before = thumbs(&h);
         assert_eq!(before.len(), 1, "{before:?}");
@@ -493,6 +493,24 @@ fn a_scroll_bar_is_beside_the_content_and_stays_as_wide() {
         h.event(egui::Event::PointerButton { pos: before[0].center(), button: egui::PointerButton::Primary, pressed: true, modifiers: egui::Modifiers::NONE });
         h.run();
         assert_eq!(thumbs(&h), before, "held");
+    }
+}
+
+#[test]
+fn the_app_says_when_scroll_bars_show() {
+    for bars in [ShowBars::Auto, ShowBars::Hover] {
+        let mut h = Harness::builder().with_size(vec2(220.0, 200.0)).build_ui_state(
+            |ui: &mut Ui, _: &mut f32| {
+                egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| ui.allocate_space(vec2(10.0, 900.0)));
+            },
+            0.0,
+        );
+        h.ctx.all_styles_mut(|s| s.spacing.scroll = plain::scroll_style(bars));
+        h.run();
+        assert_eq!(thumbs(&h).len(), usize::from(bars == ShowBars::Auto), "{bars:?}");
+        h.hover_at(egui::pos2(60.0, 60.0));
+        h.run();
+        assert_eq!(thumbs(&h).len(), 1, "{bars:?}, pointed at");
     }
 }
 

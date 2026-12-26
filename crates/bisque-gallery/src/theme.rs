@@ -29,7 +29,7 @@ pub fn install(ctx: &Context) {
         style.spacing.item_spacing = egui::vec2(8.0, 7.0);
         style.spacing.button_padding = egui::vec2(10.0, 5.0);
         style.spacing.interact_size.y = 26.0;
-        style.spacing.scroll = bisque_ui::plain::scroll_style();
+        style.spacing.scroll = bisque_ui::plain::scroll_style(bisque_ui::ShowBars::Hover);
         // A state shows at once.
         style.animation_time = 0.0;
     });
@@ -89,8 +89,9 @@ fn rounded(v: &mut Visuals) {
     }
     v.window_corner_radius = CornerRadius::same(10);
     v.menu_corner_radius = CornerRadius::same(8);
-    v.selection.bg_fill = ACCENT;
-    v.selection.stroke = Stroke::new(1.5, Color32::from_rgb(96, 165, 250));
+    // What is chosen in a list and the text on it, which egui and the library take from here: blue 900 and 300.
+    v.selection.bg_fill = Color32::from_rgb(30, 58, 138);
+    v.selection.stroke = Stroke::new(1.5, Color32::from_rgb(147, 197, 253));
     v.hyperlink_color = Color32::from_rgb(96, 165, 250);
 }
 
@@ -144,6 +145,8 @@ fn light() -> Visuals {
     v.widgets.active.weak_bg_fill = Color32::from_gray(212);
     v.widgets.active.bg_stroke = Stroke::new(1.0, Color32::from_gray(115));
     rounded(&mut v);
+    // Blue 100 and 700.
+    v.selection.bg_fill = Color32::from_rgb(219, 234, 254);
     v.selection.stroke = Stroke::new(1.5, Color32::from_rgb(29, 78, 216));
     v.hyperlink_color = ACCENT;
     v
