@@ -123,23 +123,34 @@ pub fn placeholder(v: &Visuals) -> Color32 {
     v.override_text_color.unwrap_or(v.widgets.inactive.text_color()).lerp_to_gamma(v.extreme_bg_color, 0.25)
 }
 
-/// How high a line of text is, and where the middle of its capital letters is in it. A line has room for what goes below
-/// it, more in one font than in another, so letters in the middle of the line are not in the middle of a box.
-fn capitals(ui: &Ui, style: &TextStyle) -> (f32, f32) {
-    let letter = ui.fonts_mut(|f| f.layout_no_wrap("H".to_owned(), style.resolve(ui.style()), Color32::BLACK));
+/// A capital letter, laid out as the text of a widget is. egui does that otherwise than for the text of an input, which
+/// can be a pixel higher or lower.
+fn capital(ui: &Ui, style: &TextStyle) -> Arc<Galley> {
+    WidgetText::from("H").into_galley(ui, Some(egui::TextWrapMode::Extend), f32::INFINITY, style.clone())
+}
+
+/// How high the line of `letter` is, and where the middle of the letter is in it. A line has room for what goes below it,
+/// more in one font than in another, so letters in the middle of the line are not in the middle of a box.
+fn middle(letter: &Galley) -> (f32, f32) {
     (letter.size().y, letter.mesh_bounds.center().y)
 }
 
 /// How far down text in the middle of its row has to go for its capital letters to be there.
-fn lift(ui: &Ui, style: &TextStyle) -> f32 {
-    let (line, middle) = capitals(ui, style);
+fn lift(letter: &Galley) -> f32 {
+    let (line, middle) = middle(letter);
     line / 2.0 - middle
+}
+
+/// [`lift`] for the text of an input, in whole points: egui's margins are.
+fn lift_input(ui: &Ui) -> i8 {
+    let font = TextStyle::Body.resolve(ui.style());
+    lift(&ui.fonts_mut(|f| f.layout_no_wrap("H".to_owned(), font, Color32::BLACK))).round() as i8
 }
 
 /// The top of text that is `height` high, for its capital letters to be in the middle of `rect`. egui rounds the edges of
 /// a box and the place of its text each for itself, which adds up to more than a pixel: so in whole pixels here.
 fn level(ui: &Ui, rect: Rect, style: &TextStyle, height: f32) -> f32 {
-    let (ppp, (line, middle)) = (ui.pixels_per_point(), capitals(ui, style));
+    let (ppp, (line, middle)) = (ui.pixels_per_point(), middle(&capital(ui, style)));
     let center = ((rect.top() * ppp).round() + (rect.bottom() * ppp).round()) / 2.0;
     let more = (height - line).max(0.0) / 2.0;
     (center - (middle + more) * ppp).round() / ppp
@@ -348,8 +359,7 @@ pub fn text_field(ui: &mut Ui, field: &mut TextFieldParts<'_>, width: f32) -> Re
         Side::Reveal => TARGET,
     };
     let inner = (width - 2.0 * PAD - beside).max(TARGET);
-    // egui's margins are whole points.
-    let (above, down) = (((height(ui) - TARGET) / 2.0) as i8, lift(ui, &TextStyle::Body).round() as i8);
+    let (above, down) = (((height(ui) - TARGET) / 2.0) as i8, lift_input(ui));
     let margin = Margin { left: PAD as i8, right: PAD as i8, top: above + down, bottom: above - down };
     let frame = Frame::new().fill(ui.visuals().extreme_bg_color).corner_radius(radius(ui)).inner_margin(margin);
     let shown = frame.show(ui, |ui| {
@@ -464,7 +474,7 @@ pub fn option(ui: &mut Ui, state: &ListOptionState, text: &str, height: f32) -> 
 pub fn search(ui: &mut Ui, edit: TextEdit<'_>) -> Response {
     let (glass, rtl) = (ICON + GLASS, crate::locale(ui.ctx()).is_rtl());
     let side = |more: bool| (PAD - 2.0 + if more { glass } else { 0.0 }) as i8;
-    let down = lift(ui, &TextStyle::Body).round() as i8;
+    let down = lift_input(ui);
     let margin = Margin { left: side(!rtl), right: side(rtl), top: 6 + down, bottom: 6 - down };
     let frame = Frame::new().fill(ui.visuals().extreme_bg_color).corner_radius(radius(ui)).inner_margin(margin);
     let field = ui.add(edit.align(Align2::LEFT_CENTER).frame(frame));
@@ -505,7 +515,7 @@ fn line(ui: &mut Ui, text: &str, style: TextStyle, color: Color32, width: f32, i
     if text.is_empty() {
         return;
     }
-    let (size, first, down) = (14.0, ui.text_style_height(&style), lift(ui, &style));
+    let (size, first, down) = (14.0, ui.text_style_height(&style), lift(&capital(ui, &style)));
     let room = if icon.is_some() { size + 5.0 } else { 0.0 };
     let galley = WidgetText::from(text).into_galley(ui, Some(egui::TextWrapMode::Wrap), width - room, style);
     let (rect, _) = ui.allocate_exact_size(vec2(width, (galley.size().y * ui.pixels_per_point()).ceil() / ui.pixels_per_point()), Sense::hover());

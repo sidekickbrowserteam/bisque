@@ -289,7 +289,12 @@ fn letters_are_in_the_middle_at_every_scale_and_size_of_text() {
                     let (text, off) = (&one.0, off_middle(&h, one));
                     // Half a pixel is what an odd number of them leaves. In a field also half a point, as its margins
                     // are whole ones.
-                    let most = if text == "HHHHHH" { 1.0 + scale / 2.0 } else { 0.5 };
+                    let most = match text.len() {
+                        6 => 1.0 + scale / 2.0,
+                        // egui doesn't round a circle.
+                        4 => 1.0,
+                        _ => 0.5,
+                    };
                     if off.abs() > most + 0.01 {
                         wrong.push(format!("{text}, {scale} x, text {size}, height {height}: {off:.2} pixels"));
                     }
