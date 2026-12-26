@@ -823,6 +823,7 @@ where
         if !disabled {
             crate::host::keep_keys(&ctx, input_id, keys);
         }
+        crate::press::let_go_disabled(&ctx, input_id, disabled);
         let mut edit = edit
             .id(input_id)
             .frame(Frame::NONE)
