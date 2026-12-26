@@ -84,7 +84,7 @@ pub enum Room {
     AmongRtl,
 }
 
-pub const ALL: [&str; 47] = [
+pub const ALL: [&str; 52] = [
     "button",
     "toggle",
     "toggle group",
@@ -132,6 +132,11 @@ pub const ALL: [&str; 47] = [
     "password",
     "button group",
     "code field",
+    "color area",
+    "color slider",
+    "color field",
+    "color swatch",
+    "color wheel",
 ];
 
 pub const SPACING: Vec2 = Vec2::new(9.0, 5.0);
@@ -287,6 +292,11 @@ pub fn draw(ui: &mut egui::Ui, v: &mut V) {
                 }
             });
         }
+        "color area" => drop(ColorArea::new("Color", &mut Color::default()).show(ui, Vec2::new(100.0, 60.0), |_, _| {})),
+        "color slider" => drop(ColorSlider::new(Channel::Hue, &mut Color::default()).show(ui, Vec2::new(100.0, 20.0), |_, _| {})),
+        "color field" => drop(ColorField::new("Hex", &mut Color::default()).show(ui, |ui, p| drop(p.input(ui, 90.0)))),
+        "color wheel" => drop(ColorWheel::new(&mut Color::default()).show(ui, 100.0, |_, _| {})),
+        "color swatch" => drop(ColorSwatch::new(&Color::default()).show(ui, Vec2::splat(20.0), |_, _, _| ())),
         "text field" => {
             TextField::new("Text", &mut "Some".to_owned()).search().invalid(invalid).show(ui, |ui, p| {
                 p.input(ui, 90.0);

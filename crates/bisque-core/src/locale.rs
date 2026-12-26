@@ -398,6 +398,46 @@ pub trait Strings: Send + Sync + 'static {
         Cow::Borrowed("Search")
     }
 
+    /// The name of one number of a colour, such as the slider for its hue.
+    fn color_channel(&self, channel: crate::color::Channel) -> Cow<'_, str> {
+        use crate::color::Channel;
+        Cow::Borrowed(match channel {
+            Channel::Hue => "Hue",
+            Channel::Saturation => "Saturation",
+            Channel::Lightness => "Lightness",
+            Channel::Brightness => "Brightness",
+            Channel::Red => "Red",
+            Channel::Green => "Green",
+            Channel::Blue => "Blue",
+            Channel::Alpha => "Alpha",
+        })
+    }
+
+    /// What a two-dimensional slider for colours is (React Aria).
+    fn color_area(&self) -> Cow<'_, str> {
+        Cow::Borrowed("2D slider")
+    }
+
+    /// What a colour that is only shown is (React Aria).
+    fn color_swatch(&self) -> Cow<'_, str> {
+        Cow::Borrowed("color swatch")
+    }
+
+    /// A colour of which nothing is seen.
+    fn transparent(&self) -> Cow<'_, str> {
+        Cow::Borrowed("transparent")
+    }
+
+    /// A colour in words, without how transparent it is.
+    fn color_name(&self, name: &crate::color::ColorName) -> Cow<'_, str> {
+        name.english()
+    }
+
+    /// `color` with how transparent it is, written as a percentage.
+    fn color_transparent(&self, color: &str, percent: &str) -> Cow<'_, str> {
+        Cow::Owned(format!("{color}, {percent} transparent"))
+    }
+
     /// The accessible name of the toast region (Base UI, React Aria).
     fn notifications(&self) -> Cow<'_, str> {
         Cow::Borrowed("Notifications")

@@ -82,7 +82,9 @@ fn walk(n: AccessKitNode<'_>, case: &str, problems: &mut Vec<String>) {
         }
         for (_, b) in parts[i + 1..].iter().filter(|(r, _)| r == role) {
             let both = a.intersect(*b);
-            if both.width() > 0.6 && both.height() > 0.6 {
+            // (The two sliders of a colour area are one thumb.)
+            let one_thumb = *role == egui::accesskit::Role::Slider && a == b && case.starts_with("color area");
+            if !one_thumb && both.width() > 0.6 && both.height() > 0.6 {
                 problems.push(format!("{case}: two {role:?} lie over each other: {a:?} {b:?}"));
                 return;
             }

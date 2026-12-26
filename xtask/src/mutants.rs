@@ -236,6 +236,12 @@ fn test(root: &Path, m: &Mutant, tests: &[String]) -> Outcome {
     };
     let text = format!("{}{}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
     let outcome = judge(out.status.success(), &text);
+    if matches!(outcome, Outcome::CompileError) {
+        // Why: the code may not compile without the mutant either.
+        for line in text.lines().skip_while(|l| !l.starts_with("error")).take(12) {
+            eprintln!("    {line}");
+        }
+    }
     if let (Outcome::Caught(_), Some(target)) = (&outcome, failed_target(&text)) {
         note_hint(&m.name, &target);
     }

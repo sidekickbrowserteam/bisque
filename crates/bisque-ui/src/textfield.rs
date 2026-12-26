@@ -368,7 +368,7 @@ impl TextFieldParts<'_> {
 }
 
 /// Select from `from` to `to`, counted in characters.
-fn select(ctx: &egui::Context, id: Id, from: usize, to: usize) {
+pub(crate) fn select(ctx: &egui::Context, id: Id, from: usize, to: usize) {
     if let Some(mut state) = TextEdit::load_state(ctx, id) {
         let at = egui::text::CCursor::new;
         state.cursor.set_char_range(Some(egui::text::CCursorRange::two(at(from), at(to))));
