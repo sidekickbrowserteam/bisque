@@ -461,6 +461,38 @@ fn a_screen_reader_can_show_the_context_menu() {
     u.settle();
     assert_eq!(menus(&u), ["Canvas actions"]);
     assert_eq!(u.focused().as_deref(), Some("Cut"));
+    // Nothing had the focus; what the menu is of gets it, as with the mouse.
+    u.key(Key::Escape);
+    u.settle();
+    assert_eq!((menus(&u).len(), u.focused().as_deref()), (0, Some("Canvas")));
+    // What had it gets it back.
+    u.tab_to("After");
+    u.at("Canvas", Action::ShowContextMenu);
+    u.settle();
+    u.key(Key::Escape);
+    u.settle();
+    assert_eq!(u.focused().as_deref(), Some("After"));
+}
+
+/// Something that never takes the focus doesn't get it from its menu either.
+#[test]
+fn the_menu_of_a_picture_leaves_the_focus_nowhere() {
+    let h = Harness::builder().with_size(egui::vec2(400.0, 300.0)).build_ui_state(
+        |ui, open: &mut bool| {
+            let picture = ui.allocate_response(egui::vec2(100.0, 50.0), egui::Sense::hover());
+            ContextMenu::new("Picture").open(open).show(&picture, |ui, m| drop(m.item(ui, "Copy", false, |ui, _| ui.label("Copy"))));
+        },
+        false,
+    );
+    bisque_ui::install(&h.ctx);
+    let mut u = User::new(h);
+    *u.state_mut() = true;
+    u.settle();
+    assert_eq!(u.focused().as_deref(), Some("Copy"));
+    u.key(Key::Escape);
+    u.settle();
+    assert!(!*u.state());
+    assert_eq!(u.harness().ctx.memory(|m| m.focused()), None);
 }
 
 #[test]

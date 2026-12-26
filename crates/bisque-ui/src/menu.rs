@@ -251,6 +251,8 @@ struct Spec<'a> {
     /// submenu goes to any side with room, and a context menu beside the pointer.)
     dropdown: bool,
     trigger: Option<&'a Response>,
+    /// It has no trigger: where the focus goes when it closes, if nothing had it.
+    came_from: Option<Id>,
     wrap: bool,
     keep_open: bool,
     /// Keys and typeahead also work while focus is here (the trigger of a mouse-opened menu,
@@ -292,6 +294,7 @@ fn run_menu<R>(ctx: &Context, id: Id, m: &mut Mem, open: &mut bool, spec: Spec<'
         .role(if m.find.id.is_some() { Role::Dialog } else { Role::Menu })
         .label(spec.label)
         .keeps_focus(spec.left)
+        .came_from(spec.came_from)
         // From the field, Shift+Tab goes back to the button, not past it.
         .back_to_trigger(m.find.id.is_some())
         // Focus moves in by the strategy, once the items exist; not to the first focusable.
@@ -709,6 +712,7 @@ impl<'a> MenuButton<'a> {
             gap,
             dropdown: true,
             trigger: Some(&response),
+            came_from: None,
             wrap,
             keep_open,
             home_focused: response.has_focus(),
@@ -861,6 +865,8 @@ impl<'a> ContextMenu<'a> {
             gap: 2.0,
             dropdown: false,
             trigger: None,
+            // A screen reader and the app move no focus, and a right press takes it from what had it.
+            came_from: Some(target.id),
             wrap,
             keep_open,
             home_focused: open && home,
@@ -1180,6 +1186,7 @@ impl MenubarParts {
             gap: 2.0,
             dropdown: true,
             trigger: Some(&response),
+            came_from: None,
             wrap: true,
             keep_open: false,
             home_focused: response.has_focus(),
@@ -1535,6 +1542,7 @@ impl MenuParts {
             gap: 2.0,
             dropdown: false,
             trigger: Some(&response),
+            came_from: None,
             wrap: true,
             keep_open: self.keep_open,
             home_focused: false,

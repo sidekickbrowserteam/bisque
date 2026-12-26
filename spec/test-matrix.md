@@ -2189,8 +2189,11 @@ Tests: `tests/combined.rs`; the app and what plays input to it are in `tests/sto
 | CO17 | Of two tooltips under the pointer one stays | WCAG 1.4.13 | `of_two_tooltips_under_the_pointer_one_stays` |
 | CO18 | A NumberField's buttons tell where they are, also at rest | WCAG 4.1.2 | `a_number_fields_buttons_are_where_they_moved_to` |
 | CO19 | Random input to a whole app: the promises listed in the record, on every frame, at rest and at the end | own | `a_storm_of_input_on_a_whole_app_keeps_its_promises` |
+| CO20 | A context menu opened with nothing focused, or by a right click: the focus goes to what it is of, if that takes any | own | `a_right_click_brings_the_focus_to_the_tree`, `a_menu_a_screen_reader_opened_gives_the_focus_to_the_tree`, `a_screen_reader_can_show_the_context_menu`, `the_menu_of_a_picture_leaves_the_focus_nowhere` |
+| CO21 | A ScrollArea whose content got shorter keeps the focus until Tab, then is no Tab stop | own | `with_nothing_left_to_scroll_it_keeps_the_focus_until_tab` |
+| CO22 | A text field disabled while the pointer holds it leaves the focus | own | `a_field_disabled_while_it_is_held_leaves_the_focus`, `dragging_over_the_text_selects_it` |
 
-Planted bugs: group `combined` (18).
+Planted bugs: groups `combined` (18), `focus-kept` (8).
 
 ## The first key after the focus came (0103)
 

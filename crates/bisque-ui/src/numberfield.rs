@@ -368,6 +368,7 @@ impl Parts<'_> {
             let keys = egui::EventFilter { horizontal_arrows: true, vertical_arrows: true, ..Default::default() };
             crate::host::keep_keys(&ctx, input_id, keys);
         }
+        crate::press::let_go_disabled(&ctx, input_id, self.disabled);
         let before = (self.mem.text.clone(), TextEdit::load_state(&ctx, input_id));
         let response = if self.field.read_only || self.disabled {
             let mut shown = self.mem.text.as_str();

@@ -55,6 +55,14 @@ pub fn hold_focus(response: &Response) {
     }
 }
 
+/// A text field that is disabled while the pointer holds it is let go: egui's would take the focus
+/// again with every move.
+pub(crate) fn let_go_disabled(ctx: &egui::Context, field: egui::Id, disabled: bool) {
+    if disabled && ctx.is_being_dragged(field) {
+        ctx.stop_dragging();
+    }
+}
+
 /// A press on a button that opened something, let go this near to it, was only a click with a shaky
 /// hand (Base UI: 5 px).
 pub(crate) const NEAR: f32 = 5.0;

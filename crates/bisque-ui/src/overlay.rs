@@ -86,6 +86,8 @@ pub struct Overlay<'a> {
     scrolls: bool,
     dropdown: bool,
     trigger: Option<(Id, Rect)>,
+    /// Where the focus came from, if nothing has it and there is no trigger.
+    came_from: Option<Id>,
     /// The trigger is scrolled out of view.
     trigger_hidden: bool,
     animation: f32,
@@ -114,6 +116,7 @@ impl<'a> Overlay<'a> {
             scrolls: false,
             dropdown: false,
             trigger: None,
+            came_from: None,
             trigger_hidden: false,
             animation: 0.0,
             initial_focus: None,
@@ -173,6 +176,12 @@ impl<'a> Overlay<'a> {
     /// Shift+Tab out of it stops at what opened it, instead of passing it.
     pub(crate) fn back_to_trigger(mut self, back_to_trigger: bool) -> Self {
         self.back_to_trigger = back_to_trigger;
+        self
+    }
+
+    /// Where the focus goes when it closes, if nothing had it and it has no trigger.
+    pub(crate) fn came_from(mut self, id: Option<Id>) -> Self {
+        self.came_from = id;
         self
     }
 
@@ -276,6 +285,7 @@ impl<'a> Overlay<'a> {
             placed,
             keeps_focus,
             back_to_trigger,
+            came_from,
             tab_into,
             scrolls,
             dropdown,
@@ -319,7 +329,7 @@ impl<'a> Overlay<'a> {
                 // Nothing focused (a screen reader's click doesn't move focus): focus came from the
                 // trigger, and goes back there (Base UI `finalFocus`; on the web a screen reader's
                 // click focuses the button).
-                let from = focused.or(trigger.map(|(t, _)| t));
+                let from = focused.or(trigger.map(|(t, _)| t)).or(came_from);
                 let (scope, _) = FocusScope::open(focus, from, &[]);
                 h.recs.insert(
                     id,

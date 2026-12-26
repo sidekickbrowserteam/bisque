@@ -239,13 +239,15 @@ impl ScrollArea {
         let rtl = crate::locale::locale(&ctx).is_rtl();
         let axes = [0, 1].map(|d| mem.axis(d, self.min_thumb));
         let scrolls = [0, 1].map(|d| self.axes[d] && axes[d].overflows());
-        let focusable = self.focusable && enabled && (scrolls[0] || scrolls[1]);
+        // With the focus it stays a Tab stop when its content got shorter: the focus isn't lost.
+        let has_focus = ctx.memory(|m| m.has_focus(id));
+        let focusable = self.focusable && enabled && (scrolls[0] || scrolls[1] || has_focus);
 
         // What the user asks for, from last frame's layout, so that it shows in this one.
         let mut to = [None; 2];
         if enabled {
             to = self.bar_input(&ctx, ui.layer_id(), &mut mem, &axes, bar_ids);
-            if focusable && ctx.memory(|m| m.has_focus(id)) {
+            if focusable && has_focus {
                 self.keys(ui, &mem, &axes, &scrolls, rtl, &mut to);
             }
             self.wheel_beside(ui, &mem, &axes, &scrolls, &mut to);

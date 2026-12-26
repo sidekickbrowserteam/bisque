@@ -414,6 +414,19 @@ fn absurd_input_is_handled() {
 // --- Buttons -----------------------------------------------------------------------------------
 
 #[test]
+fn dragging_over_the_text_selects_it() {
+    let mut u = user(S::default());
+    let r = u.rect("Quantity");
+    let (from, to) = (r.left_center() + egui::vec2(1.0, 0.0), r.right_center() - egui::vec2(2.0, 0.0));
+    u.press_at(from, PointerButton::Primary);
+    u.harness().event(egui::Event::PointerMoved(to));
+    u.frames(2);
+    u.release_at(to, PointerButton::Primary);
+    u.type_text("7");
+    assert_eq!(text(&u), "7");
+}
+
+#[test]
 fn a_button_press_steps_once_on_press_and_focuses_the_input() {
     // S1 "advances automatically if the arrows are held down" (a step at 0); RS focuses the
     // input on press.

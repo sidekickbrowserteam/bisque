@@ -1462,7 +1462,7 @@ file: crates/bisque-ui/src/overlay.rs
 ### overlay: focus doesn't go back to the trigger when nothing was focused
 file: crates/bisque-ui/src/overlay.rs
 --- old
-                let from = focused.or(trigger.map(|(t, _)| t));
+                let from = focused.or(trigger.map(|(t, _)| t)).or(came_from);
 --- new
                 let from = focused;
 
@@ -3584,7 +3584,7 @@ if !down { mem.held = None; }
 ### scroll area: keys work without focus
 file: crates/bisque-ui/src/scroll_area.rs
 --- old
-if focusable && ctx.memory(|m| m.has_focus(id)) {
+if focusable && has_focus {
 --- new
 if focusable {
 
@@ -12524,3 +12524,62 @@ file: crates/bisque-ui/src/daterangepicker.rs
 n.set_label(options.label.as_str());
 --- new
 
+## group: focus-kept
+## about: The focus after a context menu, and in a ScrollArea with nothing to scroll (docs/changes/0110)
+## tests: -p bisque-ui --test submenu --test scroll_area --test combined --test numberfield
+
+### focus kept: a menu without a trigger forgets where it is
+file: crates/bisque-ui/src/overlay.rs
+--- old
+.or(came_from);
+--- new
+;
+
+### focus kept: the menu's place gets the focus, whatever had it
+file: crates/bisque-ui/src/overlay.rs
+--- old
+let from = focused.or(trigger.map(|(t, _)| t)).or(came_from);
+--- new
+let from = came_from.or(focused).or(trigger.map(|(t, _)| t));
+
+### focus kept: only a menu opened without the mouse knows its place
+file: crates/bisque-ui/src/menu.rs
+--- old
+came_from: Some(target.id)
+--- new
+came_from: (m.pending == Some(FocusStrategy::First)).then_some(target.id)
+
+### focus kept: a disabled field that is held takes the focus
+file: crates/bisque-ui/src/press.rs
+--- old
+if disabled && ctx.is_being_dragged(field)
+--- new
+if false
+
+### focus kept: the field of a search list isn't let go
+file: crates/bisque-ui/src/select.rs
+--- old
+crate::press::let_go_disabled(ui.ctx(), id, !ui.is_enabled());
+--- new
+
+
+### focus kept: a field that is held can't be used
+file: crates/bisque-ui/src/press.rs
+--- old
+if disabled && ctx.is_being_dragged(field)
+--- new
+if ctx.is_being_dragged(field)
+
+### focus kept: a ScrollArea that has nothing to scroll loses it
+file: crates/bisque-ui/src/scroll_area.rs
+--- old
+(scrolls[0] || scrolls[1] || has_focus)
+--- new
+(scrolls[0] || scrolls[1])
+
+### focus kept: a ScrollArea with nothing to scroll is a Tab stop
+file: crates/bisque-ui/src/scroll_area.rs
+--- old
+(scrolls[0] || scrolls[1] || has_focus)
+--- new
+(scrolls[0] || scrolls[1] || true)
