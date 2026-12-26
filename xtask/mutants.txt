@@ -825,7 +825,7 @@ file: crates/bisque-ui/src/control.rs
 ### control: a disabled control is still a Tab stop
 file: crates/bisque-ui/src/control.rs
 --- old
-    if disabled {
+    if disabled && ui.is_enabled() {
         builder = builder.disabled();
     }
 --- new
@@ -13656,7 +13656,7 @@ galley.size().y);
 ### plain: a long text goes past the edge
 file: crates/bisque-ui/src/plain.rs
 --- old
-(room(ui) - beside).max(0.0)
+(ui.available_width() - beside).max(0.0)
 --- new
 f32::INFINITY
 
@@ -13722,9 +13722,9 @@ galley(Pos2::new(left
 ### plain: a row that wraps cuts a button off
 file: crates/bisque-ui/src/plain.rs
 --- old
-if ui.layout().is_horizontal() && ui.layout().main_wrap()
+ui.end_row();
 --- new
-if false
+
 
 
 ### plain: a pale tick on a pale theme
@@ -13757,4 +13757,12 @@ file: crates/bisque-ui/src/icon.rs
 vec2(x - 12.0, y - 12.0)
 --- new
 vec2(x, y - 12.0)
+
+
+### plain: inside a disabled group all is faded twice
+file: crates/bisque-ui/src/control.rs
+--- old
+    if disabled && ui.is_enabled() {
+--- new
+    if disabled {
 

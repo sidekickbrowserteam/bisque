@@ -120,6 +120,7 @@ impl<'a> Checkbox<'a> {
     /// Show it in the plain look, with its name beside it ([`crate::plain::checkbox`]).
     pub fn ui(self, ui: &mut Ui) -> CheckboxOutput<egui::Rect> {
         let text = self.label.clone();
+        crate::plain::place_beside(ui, false, &text);
         self.show(ui, |ui, state| crate::plain::checkbox(ui, state, text))
     }
 
@@ -176,6 +177,7 @@ impl<'a> CheckAll<'a> {
     /// Show it in the plain look, with its name beside it ([`crate::plain::checkbox`]).
     pub fn ui(self, ui: &mut Ui) -> CheckboxOutput<egui::Rect> {
         let text = self.label.clone();
+        crate::plain::place_beside(ui, false, &text);
         self.show(ui, |ui, state| crate::plain::checkbox(ui, state, text))
     }
 
@@ -309,7 +311,7 @@ impl CheckboxGroup {
         let ctx = ui.ctx().clone();
         let id = crate::control::stable_id(ui, ("bisque::checkbox-group", &label));
         let mut builder = UiBuilder::new().scope_id(id).sense(Sense::hover());
-        if about.disabled {
+        if about.disabled && ui.is_enabled() {
             builder = builder.disabled();
         }
         let disabled = about.disabled || !ui.is_enabled();

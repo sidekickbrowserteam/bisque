@@ -160,6 +160,7 @@ impl<'a> Switch<'a> {
     /// Show it in the plain look, with its name beside it ([`crate::plain::switch`]).
     pub fn ui(self, ui: &mut Ui) -> ToggleOutput<egui::Rect> {
         let text = self.0.label.clone();
+        crate::plain::place_beside(ui, true, &text);
         self.show(ui, |ui, state| crate::plain::switch(ui, state, text))
     }
 

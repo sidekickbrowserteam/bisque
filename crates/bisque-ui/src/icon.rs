@@ -85,12 +85,22 @@ fn arc(x: f32, y: f32, r: f32, from: f32, to: f32) -> Vec<(f32, f32)> {
     (0..=steps).map(|i| (x + r * angle(i).cos(), y + r * angle(i).sin())).collect()
 }
 
-/// A line with round ends. The ends touch the line and don't cover it: a faded colour would be darker there.
+/// A line with round ends. A straight one is one shape. The ends of another reach a hair into it, or a gap would show.
 fn rounded(points: Vec<Pos2>, line: Stroke) -> Vec<Shape> {
+    let r = line.width / 2.0;
+    let half = |tip: Pos2, before: Pos2| {
+        let angle = (tip - before).angle();
+        (0..=6).map(move |i| tip + Vec2::angled(angle + (i as f32 / 6.0 - 0.5) * std::f32::consts::PI) * r)
+    };
+    let filled = |shape: Vec<Pos2>| Shape::convex_polygon(shape, line.color, Stroke::NONE);
+    if let &[a, b] = points.as_slice() {
+        return vec![filled(half(a, b).chain(half(b, a)).collect())];
+    }
     let end = |tip: Pos2, before: Pos2| {
-        let out = (tip - before).normalized() * line.width / 2.0;
-        let half = (0..=6).map(|i| tip + Vec2::angled(out.angle() + (i as f32 / 6.0 - 0.5) * std::f32::consts::PI) * out.length());
-        Shape::convex_polygon(half.collect(), line.color, Stroke::NONE)
+        let back = (before - tip).normalized() * 0.4;
+        let shape: Vec<_> = half(tip, before).collect();
+        let (first, last) = (shape[0], shape[shape.len() - 1]);
+        filled(shape.into_iter().chain([last + back, first + back]).collect())
     };
     let n = points.len();
     let ends = [end(points[0], points[1]), end(points[n - 1], points[n - 2])];

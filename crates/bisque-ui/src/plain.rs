@@ -140,18 +140,47 @@ fn ring(ui: &Ui, rect: Rect, corner: CornerRadius, visible: bool) {
     }
 }
 
-/// The width there is. In a row that wraps it is a whole row: what doesn't fit in the rest goes to the next one.
-fn room(ui: &Ui) -> f32 {
-    if ui.layout().is_horizontal() && ui.layout().main_wrap() {
-        ui.max_rect().width()
-    } else {
-        ui.available_width()
+/// Is this a row that goes on in the next line?
+fn wraps(ui: &Ui) -> bool {
+    ui.layout().is_horizontal() && ui.layout().main_wrap()
+}
+
+/// Goes to the next line of a row that wraps if something `width` wide has no room in this one. What a component lays
+/// out is in a place of its own, which has only the rest of the line.
+fn next_line(ui: &mut Ui, width: f32) {
+    if wraps(ui) && ui.available_size_before_wrap().x + 0.5 < width.min(ui.max_rect().width()) {
+        ui.end_row();
     }
+}
+
+/// [`next_line`] for a button that says `text`.
+pub(crate) fn place_button(ui: &mut Ui, text: &str) {
+    let width = text_width(ui, text, TextStyle::Button) + 2.0 * button_pad(ui).x;
+    next_line(ui, width);
+}
+
+/// [`next_line`] for a checkbox or, with a `track`, a switch.
+pub(crate) fn place_beside(ui: &mut Ui, track: bool, text: &str) {
+    let width = if track { TRACK.x } else { BOX } + gap(ui) + text_width(ui, text, TextStyle::Body);
+    next_line(ui, width);
+}
+
+fn text_width(ui: &Ui, text: &str, style: TextStyle) -> f32 {
+    WidgetText::from(text).into_galley(ui, Some(egui::TextWrapMode::Extend), f32::INFINITY, style).size().x
+}
+
+fn button_pad(ui: &Ui) -> Vec2 {
+    ui.spacing().button_padding.max(vec2(12.0, 4.0))
+}
+
+/// Between a box and its text.
+fn gap(ui: &Ui) -> f32 {
+    ui.spacing().icon_spacing.max(8.0)
 }
 
 /// `text` in the width there is, less `beside`.
 fn galley(ui: &Ui, text: impl Into<WidgetText>, beside: f32, style: TextStyle) -> Arc<Galley> {
-    text.into().into_galley(ui, None, (room(ui) - beside).max(0.0), style)
+    text.into().into_galley(ui, None, (ui.available_width() - beside).max(0.0), style)
 }
 
 /// The frame of a popup: a list, a menu, a popover. An edge sets it off from the page, not a shadow.
@@ -163,7 +192,7 @@ pub fn popup(ui: &Ui) -> Frame {
 
 /// A button that says `text`. While it is busy three dots take the place of the text.
 pub fn button(ui: &mut Ui, state: &ButtonState, text: impl Into<WidgetText>) -> Rect {
-    let pad = ui.spacing().button_padding.max(vec2(12.0, 4.0));
+    let pad = button_pad(ui);
     let galley = galley(ui, text, 2.0 * pad.x, TextStyle::Button);
     let size = (galley.size() + 2.0 * pad).max(vec2(TARGET, height(ui)));
     let (rect, _) = ui.allocate_exact_size(size, Sense::hover());
@@ -207,7 +236,7 @@ pub fn track(ui: &Ui, rect: Rect, state: &ToggleState) {
 
 /// Something `size` large to press with `text` beside it, at the start of the row.
 fn beside(ui: &mut Ui, size: Vec2, text: WidgetText, off: bool, paint: impl FnOnce(&Ui, Rect)) -> Rect {
-    let gap = ui.spacing().icon_spacing.max(8.0);
+    let gap = gap(ui);
     let galley = galley(ui, text, size.x + gap, TextStyle::Body);
     let more = if galley.is_empty() { 0.0 } else { gap + galley.size().x };
     let whole = vec2(size.x + more, galley.size().y).max(Vec2::splat(TARGET));
@@ -394,8 +423,11 @@ pub fn search(ui: &mut Ui, edit: TextEdit<'_>) -> Response {
 }
 
 /// How wide a field is when the app doesn't say: the app's `text_edit_width`, or what there is.
-pub(crate) fn field_width(ui: &Ui) -> f32 {
-    ui.spacing().text_edit_width.min(room(ui)).max(HEIGHT + 2.0 * PAD)
+pub(crate) fn field_width(ui: &mut Ui) -> f32 {
+    let row = if wraps(ui) { ui.max_rect().width() } else { ui.available_width() };
+    let width = ui.spacing().text_edit_width.min(row).max(HEIGHT + 2.0 * PAD);
+    next_line(ui, width);
+    width
 }
 
 /// A field with its `label` above it and what it `says` below, both only painted: screen readers have them from the

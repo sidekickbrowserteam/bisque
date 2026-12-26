@@ -3,7 +3,8 @@
 use bisque_test::{Lint, User};
 use bisque_ui::core::toggle::Checked;
 use bisque_ui::{
-    plain, Button, ButtonState, CheckAll, Checkbox, CheckboxState, Collection, Item, ListOptionState, Select, SelectState, Switch, TextField, ToggleState,
+    plain, Button, ButtonGroup, ButtonState, CheckAll, Checkbox, CheckboxGroup, CheckboxState, Collection, Item, ListOptionState, Select, SelectState,
+    Switch, TextField, ToggleState,
 };
 use egui::accesskit::Role;
 use egui::{vec2, Color32, Key, Rect, Theme, Ui, Visuals};
@@ -202,7 +203,7 @@ fn all_can_be_used() {
 #[test]
 fn a_press_on_the_box_of_a_field_goes_to_its_text() {
     let mut u = user_of(S { name: "Ada".into(), ..S::default() }, 400.0);
-    let beside = u.get_by_role_and_label(Role::TextInput, "Name").rect().left_center() - vec2(5.0, 0.0);
+    let beside = u.get_by_role_and_label(Role::TextInput, "Name").rect().left_center() - vec2(8.0, 0.0);
     u.click_at(beside);
     assert_eq!(u.focused().as_deref(), Some("Name"));
     // Again: it stays there, also while the button is held.
@@ -337,6 +338,26 @@ fn right_to_left_the_box_is_on_the_right() {
         assert_eq!(boxes.len(), 1, "{tag}: {boxes:?}");
         assert_eq!(boxes[0].center().x > whole.center().x, right, "{tag}: {boxes:?} in {whole:?}");
     }
+}
+
+#[test]
+fn what_is_disabled_is_faded_once() {
+    let mut h = Harness::builder().with_size(vec2(400.0, 300.0)).build_ui(|ui| {
+        Button::new("one").disabled(true).ui(ui);
+        CheckboxGroup::new("Group").disabled(true).show(ui, |ui| Checkbox::new(&mut true, "two").disabled(true).ui(ui));
+        ButtonGroup::new("Buttons").disabled(true).show(ui, |ui, _| Button::new("three").ui(ui));
+        ui.add_enabled_ui(false, |ui| Switch::new(&mut true, "four").disabled(true).ui(ui));
+    });
+    bisque_ui::install(&h.ctx);
+    h.run();
+    let mut faded = 0;
+    for s in &h.output().shapes {
+        if let egui::Shape::Text(t) = &s.shape {
+            assert_eq!(t.opacity_factor, 0.5, "{}", t.galley.text());
+            faded += 1;
+        }
+    }
+    assert_eq!(faded, 4);
 }
 
 #[test]

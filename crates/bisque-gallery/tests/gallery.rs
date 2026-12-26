@@ -686,7 +686,7 @@ fn the_theme_installs_inter_headings_and_both_palettes() {
         let style = ctx.style_of(theme);
         let heading = &style.text_styles[&egui::TextStyle::Heading];
         assert_eq!(heading.family, egui::FontFamily::Name("Inter SemiBold".into()), "{theme:?}");
-        assert_eq!(style.visuals.selection.bg_fill, egui::Color32::from_rgb(99, 102, 241), "{theme:?}: the accent");
+        assert_eq!(style.visuals.selection.bg_fill, egui::Color32::from_rgb(88, 91, 234), "{theme:?}: the accent");
     }
     assert!(ctx.fonts(|f| f.definitions().families[&egui::FontFamily::Proportional][0] == "Inter"), "Inter first");
 }

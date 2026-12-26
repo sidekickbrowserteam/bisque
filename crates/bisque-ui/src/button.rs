@@ -94,6 +94,7 @@ impl Button {
     /// Show it in the plain look, with its name as its text ([`crate::plain::button`]).
     pub fn ui(self, ui: &mut Ui) -> ButtonOutput<egui::Rect> {
         let text = self.label.clone();
+        crate::plain::place_button(ui, &text);
         self.show(ui, |ui, state| crate::plain::button(ui, state, text))
     }
 

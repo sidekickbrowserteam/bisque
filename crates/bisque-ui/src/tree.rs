@@ -319,7 +319,7 @@ where
         if stacked {
             builder = builder.layout(crate::column(&ctx));
         }
-        if disabled {
+        if disabled && ui.is_enabled() {
             builder = builder.disabled();
         }
         let inner = ui.scope_builder(builder, |ui| {
@@ -672,7 +672,7 @@ fn node<K>(
     if let Some(rect) = rect {
         builder = builder.max_rect(rect);
     }
-    if disabled {
+    if disabled && ui.is_enabled() {
         builder = builder.disabled();
     }
     let shown = ui.scope_builder(builder, |ui| {

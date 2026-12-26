@@ -532,7 +532,7 @@ where
         if stacked {
             builder = builder.layout(crate::column(&ctx));
         }
-        if disabled {
+        if disabled && ui.is_enabled() {
             builder = builder.disabled();
         }
         let inner = ui.scope_builder(builder, |ui| {
@@ -840,7 +840,7 @@ where
         builder = builder.max_rect(rect);
     }
     let mut width = 0.0;
-    if disabled {
+    if disabled && ui.is_enabled() {
         builder = builder.disabled();
     }
     let shown = ui.scope_builder(builder, |ui| {
