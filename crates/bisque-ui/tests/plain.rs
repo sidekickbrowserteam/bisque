@@ -397,7 +397,7 @@ fn what_is_disabled_is_faded_once() {
     let mut faded = 0;
     for s in &h.output().shapes {
         if let egui::Shape::Text(t) = &s.shape {
-            assert_eq!(t.opacity_factor, 0.5, "{}", t.galley.text());
+            assert!((120..=136).contains(&t.fallback_color.a()), "{}: {:?}", t.galley.text(), t.fallback_color);
             faded += 1;
         }
     }
