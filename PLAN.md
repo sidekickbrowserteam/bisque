@@ -14,6 +14,7 @@ Sources: everything here comes from the five reports in [`research/`](research/)
 | [R4 `04-egui-accesskit.md`](research/04-egui-accesskit.md) | What egui 0.36–0.38 and AccessKit actually give us, the platform status, upstream PR list |
 | [R5 `05-testing.md`](research/05-testing.md) | Test pyramid, virtual screen reader, a11y lint, platform tree probes, CI matrix, manual protocol |
 | [R6 `06-web.md`](research/06-web.md) | Bisque in a browser: `egui-web-accesskit`, how others do it, an experiment, a proposal for D7 |
+| [R7 `07-gesso.md`](research/07-gesso.md) | The styled layer: what is copied, the theme, how updates reach an app |
 
 ---
 
@@ -254,7 +255,7 @@ Each component is **done** when every row for it in [`spec/keyboard.md`](spec/ke
 - Put the launcher on Bisque for real-world use.
 
 ### Phase 4: Gesso
-- Styled layer, theme tokens, copy-in CLI (`cargo gesso add combobox`).
+- Styled layer, theme tokens, copy-in CLI (`cargo gesso add combobox`). Decisions and order: `research/07-gesso.md`.
 
 ## 8. Risks
 
