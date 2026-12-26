@@ -1,0 +1,158 @@
+library	file	group	test	verdict
+React Aria	DropTargetKeyboardNavigation.test.tsx	drop target keyboard navigation	sanity test collection	n/a the lists of the app: its rows are `DropTarget`s, or a `Sortable`
+React Aria	DropTargetKeyboardNavigation.test.tsx	drop target keyboard navigation	should navigate forward vertically	n/a the lists of the app: its rows are `DropTarget`s, or a `Sortable`
+React Aria	DropTargetKeyboardNavigation.test.tsx	drop target keyboard navigation	should navigate backward vertically	n/a the lists of the app: its rows are `DropTarget`s, or a `Sortable`
+React Aria	DropTargetKeyboardNavigation.test.tsx	drop target keyboard navigation	should navigate forward horizontally (ltr)	n/a the lists of the app: its rows are `DropTarget`s, or a `Sortable`
+React Aria	DropTargetKeyboardNavigation.test.tsx	drop target keyboard navigation	should navigate forward horizontally (rtl)	n/a the lists of the app: its rows are `DropTarget`s, or a `Sortable`
+React Aria	DropTargetKeyboardNavigation.test.tsx	drop target keyboard navigation	should navigate backward horizontally (ltr)	n/a the lists of the app: its rows are `DropTarget`s, or a `Sortable`
+React Aria	DropTargetKeyboardNavigation.test.tsx	drop target keyboard navigation	should navigate backward horizontally (rtl)	n/a the lists of the app: its rows are `DropTarget`s, or a `Sortable`
+React Aria	dnd.ssr.test.js	useDrag and useDrop SSR	should render without errors	n/a the DOM or React
+React Aria	dnd.test.js	useDrag and useDrop native drag and drop	should perform basic drag and drop	test react_aria_a_mouse_drags_and_drops
+React Aria	dnd.test.js	useDrag and useDrop native drag and drop	useDrag should support isDisabled	test react_aria_what_a_place_does_not_take
+React Aria	dnd.test.js	useDrag and useDrop native drag and drop	useDrop should support isDisabled	test react_aria_what_a_place_does_not_take
+React Aria	dnd.test.js	useDrag and useDrop native drag and drop events	fires onDragMove only when the drag actually moves	n/a the app sees the pointer itself
+React Aria	dnd.test.js	useDrag and useDrop native drag and drop events	fires onDropMove only when the drag actually moves	n/a the app sees the pointer itself
+React Aria	dnd.test.js	useDrag and useDrop native drag and drop events	fires onDropExit when moving off a drop target	test a_drag_by_mouse_is_called_off
+React Aria	dnd.test.js	useDrag and useDrop native drag and drop events	fires onDropExit on drop	test react_aria_a_mouse_drags_and_drops
+React Aria	dnd.test.js	useDrag and useDrop native drag and drop events	fires onDropActivate when a drag is held over the target	test react_aria_held_over_a_place
+React Aria	dnd.test.js	useDrag and useDrop native drag and drop events	does not fire onDropActivate if the drag leaves the target before the timer fires	test react_aria_held_over_a_place
+React Aria	dnd.test.js	useDrag and useDrop native drag and drop events	does not fire onDropEnter and onDropExit for nested elements	test react_aria_the_innermost_place_gets_it
+React Aria	dnd.test.js	useDrag and useDrop native drag and drop events	does not fire onDropEnter and onDropExit repeatedly for portal children	n/a the DOM or React
+React Aria	dnd.test.js	useDrag and useDrop native drag and drop events nested drag targets	does not trigger parent drag when dragging child	test react_aria_a_thing_in_a_thing
+React Aria	dnd.test.js	useDrag and useDrop native drag and drop events nested drop targets	does not trigger parent onDrop and onDropExit when dropping on child	test react_aria_the_innermost_place_gets_it
+React Aria	dnd.test.js	useDrag and useDrop native drag and drop events nested drop targets	does not trigger parent onDropEnter when entering drop child	test react_aria_the_innermost_place_gets_it
+React Aria	dnd.test.js	useDrag and useDrop native drag and drop events nested drop targets	does not trigger parent onDropExit when exiting child	test react_aria_the_innermost_place_gets_it
+React Aria	dnd.test.js	useDrag and useDrop native drag and drop events nested drop targets	does not trigger parent onDropActivate when hovering on drop child	test react_aria_the_innermost_place_gets_it
+React Aria	dnd.test.js	useDrag and useDrop native drag and drop events nested drop targets	does not trigger parent onDropMove when moving on drop child	test react_aria_the_innermost_place_gets_it
+React Aria	dnd.test.js	useDrag and useDrop native drag and drop drag data	should work with custom data types	n/a a value of a Rust type, not strings of MIME types: `react_aria_a_mouse_drags_and_drops`
+React Aria	dnd.test.js	useDrag and useDrop native drag and drop drag data	should work with multiple items of the same custom type	n/a a value of a Rust type, not strings of MIME types: `react_aria_a_mouse_drags_and_drops`
+React Aria	dnd.test.js	useDrag and useDrop native drag and drop drag data	should work with items of multiple types	n/a a value of a Rust type, not strings of MIME types: `react_aria_a_mouse_drags_and_drops`
+React Aria	dnd.test.js	useDrag and useDrop native drag and drop drag data	should work with multiple items of multiple types	n/a a value of a Rust type, not strings of MIME types: `react_aria_a_mouse_drags_and_drops`
+React Aria	dnd.test.js	useDrag and useDrop native drag and drop drag data	should support dropping multiple native types	n/a the system: egui tells of dropped files and text itself
+React Aria	dnd.test.js	useDrag and useDrop native drag and drop drag data files	should support dropping files	n/a the system: egui tells of dropped files and text itself
+React Aria	dnd.test.js	useDrag and useDrop native drag and drop drag data files	should support dropping multiple files	n/a the system: egui tells of dropped files and text itself
+React Aria	dnd.test.js	useDrag and useDrop native drag and drop drag data files	should support dropping both text and files	n/a the system: egui tells of dropped files and text itself
+React Aria	dnd.test.js	useDrag and useDrop native drag and drop drag data files	should support dropping directories	n/a the system: egui tells of dropped files and text itself
+React Aria	dnd.test.js	useDrag and useDrop native drag and drop drag data files	should handle unknown file types using a generic mime type	n/a the system: egui tells of dropped files and text itself
+React Aria	dnd.test.js	useDrag and useDrop native drag and drop drop operations	should support getDropOperation to override the default operation	n/a no copy, move or link: the app does what it means with `dropped`
+React Aria	dnd.test.js	useDrag and useDrop native drag and drop drop operations	should support getAllowedDropOperations to limit allowed operations	n/a no copy, move or link: the app does what it means with `dropped`
+React Aria	dnd.test.js	useDrag and useDrop native drag and drop drop operations	should support canceling drops with getDropOperation	test react_aria_what_a_place_does_not_take
+React Aria	dnd.test.js	useDrag and useDrop native drag and drop drop operations	should update drop operation if modifier key is pressed	n/a no copy, move or link: the app does what it means with `dropped`
+React Aria	dnd.test.js	useDrag and useDrop native drag and drop drop operations	should update drop operation to cancel if modifier key is pressed that is not allowed	n/a no copy, move or link: the app does what it means with `dropped`
+React Aria	dnd.test.js	useDrag and useDrop native drag and drop drop operations	should update drop operation if modifier key is pressed and browser does not update effectAllowed	n/a no copy, move or link: the app does what it means with `dropped`
+React Aria	dnd.test.js	useDrag and useDrop native drag and drop drop operations	should handle when browser does not set effectAllowed properly	n/a no copy, move or link: the app does what it means with `dropped`
+React Aria	dnd.test.js	useDrag and useDrop native drag and drop drop operations	should pass file types to getDropOperation	n/a the system: egui tells of dropped files and text itself
+React Aria	dnd.test.js	useDrag and useDrop native drag and drop drop operations	should handle unknown file types using a generic mime type	n/a the system: egui tells of dropped files and text itself
+React Aria	dnd.test.js	useDrag and useDrop native drag and drop drop operations	should handle when no file types are available	n/a the system: egui tells of dropped files and text itself
+React Aria	dnd.test.js	useDrag and useDrop native drag and drop drop operations	should not include react-aria custom type in list of types passed to getDropOperation	n/a a value of a Rust type, not strings of MIME types: `react_aria_a_mouse_drags_and_drops`
+React Aria	dnd.test.js	useDrag and useDrop native drag and drop drag preview	should support rendering a custom drag preview	test react_aria_a_mouse_drags_and_drops
+React Aria	dnd.test.js	useDrag and useDrop native drag and drop drag preview	should center the drag image under the mouse if the size is smaller than the original target	n/a the preview is an egui `Area` that the app paints
+React Aria	dnd.test.js	useDrag and useDrop native drag and drop drag preview	should use the offset returned from renderPreview	n/a the preview is an egui `Area` that the app paints
+React Aria	dnd.test.js	useDrag and useDrop native drag and drop drag preview	should clamp the offset returned from renderPreview to the preview bounds	n/a the preview is an egui `Area` that the app paints
+React Aria	dnd.test.js	useDrag and useDrop keyboard	should perform basic drag and drop	test react_aria_the_keyboard_drags_and_drops
+React Aria	dnd.test.js	useDrag and useDrop keyboard	useDrag should support isDisabled	test react_aria_what_a_place_does_not_take
+React Aria	dnd.test.js	useDrag and useDrop keyboard	useDrop should support isDisabled	test react_aria_what_a_place_does_not_take
+React Aria	dnd.test.js	useDrag and useDrop keyboard keyboard navigation	should Tab forward and skip non drop target elements	test react_aria_the_keyboard_drags_and_drops
+React Aria	dnd.test.js	useDrag and useDrop keyboard keyboard navigation	should Tab backward and skip non drop target elements	test react_aria_the_keyboard_drags_and_drops
+React Aria	dnd.test.js	useDrag and useDrop keyboard keyboard navigation	should prefer an ancestor drop target over the nearest drop target	test it_begins_around_the_source_or_near_it
+React Aria	dnd.test.js	useDrag and useDrop keyboard keyboard navigation	should cancel the drag when pressing the escape key	test react_aria_a_drag_by_keyboard_is_called_off
+React Aria	dnd.test.js	useDrag and useDrop keyboard keyboard navigation	should cancel the drag when pressing Enter on the original drag target	test react_aria_a_drag_by_keyboard_is_called_off
+React Aria	dnd.test.js	useDrag and useDrop keyboard keyboard navigation	should handle when a drop target is removed	n/a the app sees the pointer itself
+React Aria	dnd.test.js	useDrag and useDrop keyboard keyboard navigation	should ignore drop targets in aria-hidden trees	n/a no `aria-hidden`: what is not drawn is no place (`react_aria_places_and_things_that_go`)
+React Aria	dnd.test.js	useDrag and useDrop keyboard keyboard navigation	should handle when a drop target is hidden with aria-hidden	n/a no `aria-hidden`: what is not drawn is no place (`react_aria_places_and_things_that_go`)
+React Aria	dnd.test.js	useDrag and useDrop keyboard keyboard navigation	should not tab to the original draggable element if it is in an aria-hidden tree	n/a no `aria-hidden`: what is not drawn is no place (`react_aria_places_and_things_that_go`)
+React Aria	dnd.test.js	useDrag and useDrop keyboard keyboard navigation	should not restore focus to the original draggable element on Escape if it is in an aria-hidden tree	n/a no `aria-hidden`: what is not drawn is no place (`react_aria_places_and_things_that_go`)
+React Aria	dnd.test.js	useDrag and useDrop keyboard drag data	should work with custom data types	n/a a value of a Rust type, not strings of MIME types: `react_aria_a_mouse_drags_and_drops`
+React Aria	dnd.test.js	useDrag and useDrop keyboard drag data	should work with multiple items of the same custom type	n/a a value of a Rust type, not strings of MIME types: `react_aria_a_mouse_drags_and_drops`
+React Aria	dnd.test.js	useDrag and useDrop keyboard drag data	should work with items of multiple types	n/a a value of a Rust type, not strings of MIME types: `react_aria_a_mouse_drags_and_drops`
+React Aria	dnd.test.js	useDrag and useDrop keyboard drag data	should work with multiple items of multiple types	n/a a value of a Rust type, not strings of MIME types: `react_aria_a_mouse_drags_and_drops`
+React Aria	dnd.test.js	useDrag and useDrop keyboard drop operations	should support getDropOperation to override the default operation	n/a no copy, move or link: the app does what it means with `dropped`
+React Aria	dnd.test.js	useDrag and useDrop keyboard drop operations	should support getAllowedDropOperations to limit allowed operations	n/a no copy, move or link: the app does what it means with `dropped`
+React Aria	dnd.test.js	useDrag and useDrop keyboard drop operations	should hide drop targets where getDropOperation returns "cancel"	test react_aria_what_a_place_does_not_take
+React Aria	dnd.test.js	useDrag and useDrop keyboard	should support nested drop targets	test react_aria_the_innermost_place_gets_it
+React Aria	dnd.test.js	useDrag and useDrop screen reader	should allow navigating with only focus events	test react_aria_a_screen_reader_drags_and_drops
+React Aria	dnd.test.js	useDrag and useDrop screen reader	should hide all non drop target elements from screen readers while dragging	differs the rest is not hidden, but does nothing (`react_aria_a_screen_reader_drags_and_drops`)
+React Aria	dnd.test.js	useDrag and useDrop screen reader	should support clicking the original drag target to cancel drag	test react_aria_a_screen_reader_drags_and_drops
+React Aria	dnd.test.js	useDrag and useDrop screen reader	should support clicking the original drag target to cancel drag (virtual pointer event)	test react_aria_a_screen_reader_drags_and_drops
+React Aria	dnd.test.js	useDrag and useDrop screen reader	should support double tapping the drop target to complete drag (virtual pointer event)	test react_aria_a_screen_reader_drags_and_drops
+React Aria	dnd.test.js	useDrag and useDrop screen reader	should handle when a drop target is added	test react_aria_places_and_things_that_go
+React Aria	dnd.test.js	useDrag and useDrop screen reader	should handle when a non drop target element is added	test react_aria_places_and_things_that_go
+React Aria	dnd.test.js	useDrag and useDrop screen reader	should handle when a drop target is removed	n/a the app sees the pointer itself
+React Aria	dnd.test.js	useDrag and useDrop screen reader	should handle when a drop target is hidden with aria-hidden	n/a no `aria-hidden`: what is not drawn is no place (`react_aria_places_and_things_that_go`)
+React Aria	dnd.test.js	useDrag and useDrop screen reader	should restore focus to the current drop target when focusing a non drop target element	test react_aria_a_screen_reader_drags_and_drops
+React Aria	dnd.test.js	useDrag and useDrop screen reader	should restore focus to the drag target when focusing a non drop target element and there is no current drop target	test react_aria_a_screen_reader_drags_and_drops
+React Aria	dnd.test.js	useDrag and useDrop screen reader	should restore focus to the current drop target when blurring all elements	test react_aria_a_screen_reader_drags_and_drops
+React Aria	dnd.test.js	useDrag and useDrop screen reader	should restore focus to the drag target when blurring all elements and there is no current drop target	test react_aria_a_screen_reader_drags_and_drops
+React Aria	dnd.test.js	useDrag and useDrop screen reader	should ignore clicks not from screen readers to start dragging	test a_click_is_not_a_drag
+React Aria	dnd.test.js	useDrag and useDrop screen reader	should ignore clicks not from screen readers during dragging	differs a press of the mouse calls it off (`keys_typed_ahead_and_other_keys`)
+React Aria	dnd.test.js	useDrag and useDrop screen reader	should use touch specific aria descriptions when available	differs one description for all: Enter works for all of them
+React Aria	dnd.test.js	useDrag and useDrop description	should not re-render draggables that mount after the description already exists	n/a the DOM or React
+React Aria	useClipboard.test.js	useClipboard	should copy items to the clipboard	n/a the clipboard is egui's
+React Aria	useClipboard.test.js	useClipboard	should only enable copying when focused	n/a the clipboard is egui's
+React Aria	useClipboard.test.js	useClipboard	should not enable copying when there is no getItems option	n/a the clipboard is egui's
+React Aria	useClipboard.test.js	useClipboard	should cut items to the clipboard	n/a the clipboard is egui's
+React Aria	useClipboard.test.js	useClipboard	should only enable cutting when focused	n/a the clipboard is egui's
+React Aria	useClipboard.test.js	useClipboard	should not enable cutting when there is no getItems option	n/a the clipboard is egui's
+React Aria	useClipboard.test.js	useClipboard	should not enable cutting when there is no onCut option	n/a the clipboard is egui's
+React Aria	useClipboard.test.js	useClipboard	should paste items from the clipboard	n/a the clipboard is egui's
+React Aria	useClipboard.test.js	useClipboard	should only enable pasting when focused	n/a the clipboard is egui's
+React Aria	useClipboard.test.js	useClipboard	should not enable pasting when there is no onPaste option	n/a the clipboard is egui's
+React Aria	useClipboard.test.js	useClipboard data	should work with custom data types	n/a the clipboard is egui's
+React Aria	useClipboard.test.js	useClipboard data	should work with multiple items of the same custom type	n/a the clipboard is egui's
+React Aria	useClipboard.test.js	useClipboard data	should work with items of multiple types	n/a the clipboard is egui's
+React Aria	useClipboard.test.js	useClipboard data	should work with multiple items of multiple types	n/a the clipboard is egui's
+React Aria	useClipboard.test.js	useClipboard data	should show the action type of the clipboard event if cutting	n/a the clipboard is egui's
+React Aria	useClipboard.test.js	useClipboard data	should show the action type of the clipboard event if copying	n/a the clipboard is egui's
+React Aria	useDraggableCollection.test.js	useDraggableCollection native drag and drop	should drag a single item	test react_aria_rows_are_sorted_with_the_mouse
+React Aria	useDraggableCollection.test.js	useDraggableCollection native drag and drop	should drag multiple selected items	n/a one thing at a time (0117, follow-ups); the value can be a list of what is selected
+React Aria	useDraggableCollection.test.js	useDraggableCollection native drag and drop	should only drag dragged item when not selected	test react_aria_rows_are_sorted_with_the_mouse
+React Aria	useDraggableCollection.test.js	useDraggableCollection keyboard	should drag a single item	test react_aria_rows_are_sorted_with_the_keyboard
+React Aria	useDraggableCollection.test.js	useDraggableCollection keyboard	should drag multiple selected items	n/a one thing at a time (0117, follow-ups); the value can be a list of what is selected
+React Aria	useDraggableCollection.test.js	useDraggableCollection keyboard	should only drag current item when not selected	test react_aria_rows_are_sorted_with_the_keyboard
+React Aria	useDraggableCollection.test.js	useDraggableCollection keyboard	should work with a listbox without a drag button	test react_aria_rows_are_sorted_with_the_keyboard
+React Aria	useDraggableCollection.test.js	useDraggableCollection keyboard	should support row actions	differs Enter picks it up; a click is the app's (`clicked`, `a_click_is_not_a_drag`)
+React Aria	useDraggableCollection.test.js	useDraggableCollection screen reader	should drag a single item	test react_aria_a_screen_reader_drags_and_drops
+React Aria	useDraggableCollection.test.js	useDraggableCollection screen reader	should drag multiple selected items	n/a one thing at a time (0117, follow-ups); the value can be a list of what is selected
+React Aria	useDraggableCollection.test.js	useDraggableCollection screen reader	should drag only clicked item when not selected	test react_aria_a_screen_reader_drags_and_drops
+React Aria	useDraggableCollection.test.js	useDraggableCollection screen reader	should work with a listbox without a drag button	test react_aria_a_screen_reader_drags_and_drops
+React Aria	useDraggableCollection.test.js	useDraggableCollection screen reader	should support row actions	differs Enter picks it up; a click is the app's (`clicked`, `a_click_is_not_a_drag`)
+React Aria	useDroppableCollection.test.js	useDroppableCollection native drag and drop	should perform basic drag and drop	test react_aria_rows_are_sorted_with_the_mouse
+React Aria	useDroppableCollection.test.js	useDroppableCollection native drag and drop	should auto scroll when near the bottom	test react_aria_a_long_list_scrolls_along
+React Aria	useDroppableCollection.test.js	useDroppableCollection native drag and drop	supports dropping on an item	test react_aria_the_innermost_place_gets_it
+React Aria	useDroppableCollection.test.js	useDroppableCollection keyboard	should perform basic drag and drop	test react_aria_rows_are_sorted_with_the_keyboard
+React Aria	useDroppableCollection.test.js	useDroppableCollection keyboard	should support arrow key navigation	test react_aria_rows_are_sorted_with_the_keyboard
+React Aria	useDroppableCollection.test.js	useDroppableCollection keyboard	supports Home and End	test react_aria_rows_are_sorted_with_the_keyboard
+React Aria	useDroppableCollection.test.js	useDroppableCollection keyboard	supports PageUp and PageDown	differs Home, End and the arrows; places that don't take it are never gone to
+React Aria	useDroppableCollection.test.js	useDroppableCollection keyboard	should skip invalid targets with PageUp and PageDown	differs Home, End and the arrows; places that don't take it are never gone to
+React Aria	useDroppableCollection.test.js	useDroppableCollection keyboard	should skip invalid targets at edges with PageUp and PageDown	differs Home, End and the arrows; places that don't take it are never gone to
+React Aria	useDroppableCollection.test.js	useDroppableCollection keyboard	should default to dropping after the last focused item if any	differs it begins with the nearest place
+React Aria	useDroppableCollection.test.js	useDroppableCollection keyboard	should default to dropping after the selected items if any	differs it begins with the nearest place
+React Aria	useDroppableCollection.test.js	useDroppableCollection keyboard	should default to before the selected items if the last focused item is the first selected item	differs it begins with the nearest place
+React Aria	useDroppableCollection.test.js	useDroppableCollection keyboard	should default to on the first selected item if the last focused item is the first selected item and only dropping on items is allowed	differs it begins with the nearest place
+React Aria	useDroppableCollection.test.js	useDroppableCollection keyboard	should default to on the last selected item when only dropping on items is allowed	differs it begins with the nearest place
+React Aria	useDroppableCollection.test.js	useDroppableCollection screen reader	should perform basic drag and drop	test react_aria_a_screen_reader_drags_and_drops
+React Aria	useDroppableCollection.test.js	useDroppableCollection screen reader	should add descriptions to each item	test react_aria_a_screen_reader_drags_and_drops
+React Aria	useDroppableCollection.test.js	useDroppableCollection screen reader	should show insertion indicators	test react_aria_rows_are_sorted_with_the_keyboard
+React Aria	useDroppableCollection.test.js	useDroppableCollection screen reader	should hide items that do not accept the drop	test react_aria_what_a_place_does_not_take
+React Aria	DropZone.test.js	DropZone	should render a dropzone	n/a the DOM or React
+React Aria	DropZone.test.js	DropZone	should render a dropzone with custom class	n/a the DOM or React
+React Aria	DropZone.test.js	DropZone	should support DOM props	n/a the DOM or React
+React Aria	DropZone.test.js	DropZone	should support slot	n/a the DOM or React
+React Aria	DropZone.test.js	DropZone	should support custom render function	n/a the DOM or React
+React Aria	DropZone.test.js	DropZone	should support hover	n/a the app paints it; its `response` knows
+React Aria	DropZone.test.js	DropZone	should support focus ring	differs no Tab stop of its own: pasting and a button to choose are the app's
+React Aria	DropZone.test.js	DropZone	should apply correct default aria-labelledby	n/a the DOM or React
+React Aria	DropZone.test.js	DropZone	should allow custom aria-label	n/a the DOM or React
+React Aria	DropZone.test.js	DropZone	should support render props	n/a the DOM or React
+React Aria	DropZone.test.js	DropZone	should render FileTrigger as a child	n/a the DOM or React
+React Aria	DropZone.test.js	DropZone	should attach a ref to the dropzone if provided as a prop	n/a the DOM or React
+React Aria	DropZone.test.js	DropZone drag and drop via mouse	should support data attribute drop-target	test react_aria_a_mouse_drags_and_drops
+React Aria	DropZone.test.js	DropZone drag and drop via mouse	should not trigger drag events if disabled	test react_aria_what_a_place_does_not_take
+React Aria	DropZone.test.js	DropZone drag and drop via mouse	should focus the dropzone visually hidden button if click happens on a non-focusable element	n/a the DOM or React
+React Aria	DropZone.test.js	DropZone drag and drop via mouse	when a focusable element in the drop zone is clicked, it should receive focus	differs no Tab stop of its own: pasting and a button to choose are the app's
+React Aria	DropZone.test.js	DropZone drag and drop via keyboard	should allow drag and drop	test react_aria_the_keyboard_drags_and_drops
+React Aria	DropZone.test.js	DropZone drag and drop via keyboard	should not allow drag and drop if disabled	test react_aria_what_a_place_does_not_take
+React Aria	DropZone.test.js	DropZone useClipboard	should be able to paste items into the dropzone	differs no Tab stop of its own: pasting and a button to choose are the app's
+React Aria	DropZone.test.js	DropZone useClipboard	should not allow paste into the dropzone if disabled	differs no Tab stop of its own: pasting and a button to choose are the app's
+React Spectrum	DropZone.test.js	DropZone	should attach a ref on the outer most div	n/a the DOM or React
+React Spectrum	DropZone.test.js	drag and drop via mouse	should show banner when filled	test react_aria_a_mouse_drags_and_drops

@@ -316,6 +316,19 @@ The area for two numbers is one Tab stop: the slider in it that had the focus la
 
 A colour slider has the keys of a slider, with the page of its number. On a wheel all arrows go round, from 359° on to 0°; Home and End go to 0° and 359°. In the field for `#hex`, Enter and leaving it take over what was typed; what is no colour goes back.
 
+### Drag and drop ✅
+While something is dragged by the keyboard, no other key does anything.
+
+| Key | Behavior |
+|---|---|
+| Enter / Space, on something to drag | Picks it up, and goes to the place around it or the nearest. |
+| Tab, Down / Shift+Tab, Up | To the next / previous place that takes it, by way of where it came from. |
+| Home / End | To the first / last place. |
+| Enter / Space, on a place | Drops it there. Where it came from: calls it off. |
+| Escape | Calls it off. By mouse too. |
+
+In a `Sortable` nothing picked up, Up, Down, Home and End go from row to row; it is one Tab stop.
+
 ### Code field ✅
 One Tab stop. A box is marked, no further than the first empty one.
 

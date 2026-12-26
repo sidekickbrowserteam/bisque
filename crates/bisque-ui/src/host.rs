@@ -517,6 +517,7 @@ impl egui::Plugin for BisquePlugin {
     }
 
     fn input_hook(&mut self, ctx: &Context, input: &mut RawInput) {
+        crate::drag::input_hook(ctx, input);
         let host = host(ctx);
         let focused = ctx.memory(|m| m.focused());
         let mut h = lock(&host);
@@ -712,6 +713,7 @@ impl egui::Plugin for BisquePlugin {
     fn on_end_pass(&mut self, ui: &mut egui::Ui) {
         let ctx = ui.ctx().clone();
         after_drawing(&ctx);
+        crate::drag::end_pass(&ctx);
         let now = ctx.input(|i| i.time);
         let host = host(&ctx);
         let (polite, assertive, deadline) = {

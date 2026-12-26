@@ -8,6 +8,22 @@ The styled layer that goes on top will be called **Gesso**.
 
 **Status:** early work, not published to crates.io; the API still changes. The unstyled components and their tests come first (Phases 1 and 2), then Gesso. Not yet tried with a real screen reader. Plan: PLAN.md; research: research/; keyboard: spec/keyboard.md; tests: spec/test-matrix.md; every change: docs/changes/.
 
+## Components
+
+- **Buttons:** Button, ToggleButton, ToggleGroup, ButtonGroup, Link, Toolbar
+- **Choices:** Checkbox, CheckboxGroup, Switch, RadioGroup
+- **Fields:** TextField (several lines, search, password), CodeField, NumberField, Slider, DateField
+- **Dates:** Calendar, DatePicker, DateRangePicker
+- **Colours:** ColorArea, ColorSlider, ColorWheel, ColorField, ColorSwatch
+- **Lists:** ListBox, Select, Combobox, Autocomplete, SearchList, TagGroup, Tree, Grid; long ones draw only the rows in view
+- **Menus:** MenuButton, ContextMenu, Menubar, submenus
+- **On top:** Dialog, alert dialog, popover, Tooltip, HoverCard, Toasts
+- **Layout:** Tabs, Disclosure, Accordion, ScrollArea, Separator
+- **Progress:** Meter, ProgressBar
+- **Dragging:** Draggable, DropTarget, Sortable
+
+They have no look of their own: you paint them. The gallery shows one way.
+
 ## Working on it
 
 Run cargo inside the MSVC environment (`vc.cmd`):

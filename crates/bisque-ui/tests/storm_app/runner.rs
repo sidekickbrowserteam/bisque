@@ -622,6 +622,12 @@ impl Run {
         self.step(&Step::Window(true), false)?;
         self.step(&Step::Compose(""), false)?;
         self.step(&Step::Gone, false)?;
+        // What was picked up by the keyboard is carried until it is dropped.
+        if bisque_ui::is_dragging(&self.h.ctx) {
+            self.frame(vec![pressed(Key::Escape, Modifiers::NONE, true)])?;
+            self.frame(vec![pressed(Key::Escape, Modifiers::NONE, false)])?;
+            self.settle()?;
+        }
         if self.h.state().held != 0 {
             return fault("held", format!("{} controls show as pressed, with nothing down\n{}", self.h.state().held, self.tree()));
         }

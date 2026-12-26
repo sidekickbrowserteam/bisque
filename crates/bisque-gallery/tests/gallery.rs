@@ -404,6 +404,21 @@ fn the_colour_page_picks_colours() {
 }
 
 #[test]
+fn the_drag_page_sorts_and_files() {
+    let mut u = user();
+    go(&mut u, Page::Drag);
+    u.tab_to("Wash the car");
+    u.key(Key::Enter);
+    u.key(Key::End);
+    u.key(Key::Enter);
+    assert_eq!(u.focused().as_deref(), Some("Wash the car"));
+    assert!(u.rect("Wash the car").top() > u.rect("Read a book").top());
+    let (from, to) = (u.rect("Invoice").center(), u.rect("Photo").center());
+    u.drag(from, to, 3);
+    assert!(u.rect("Invoice").top() < u.rect("Work").top(), "in the other folder");
+}
+
+#[test]
 fn the_calendar_page_chooses_dates() {
     let mut u = user();
     go(&mut u, Page::Calendars);

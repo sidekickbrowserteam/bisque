@@ -20,6 +20,7 @@ pub mod combobox;
 pub mod date;
 pub mod datefield;
 pub mod datepattern;
+pub mod drag;
 pub mod focus_scope;
 pub mod geometry;
 pub mod grid;

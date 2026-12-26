@@ -12,9 +12,9 @@ use bisque_ui::*;
 use egui::{Align, Align2, Layout, Response, Ui, UiBuilder, Vec2};
 
 /// The parts of a form.
-pub const PARTS: [&str; 21] = [
+pub const PARTS: [&str; 26] = [
     "ask", "select", "search", "combobox", "chips", "note", "number", "slider", "checkbox", "radio", "menu", "popover", "tags", "tree", "grid", "list", "more",
-    "toolbar", "tabs", "find", "plain",
+    "toolbar", "tabs", "find", "plain", "password", "code", "color", "files", "tasks",
 ];
 
 /// Where a form is: on the page, once more right below it, and in the Settings dialog.
@@ -54,6 +54,13 @@ pub struct Form {
     pub align: Option<usize>,
     pub tab: Option<usize>,
     pub find: String,
+    pub secret: String,
+    pub shown: bool,
+    pub code: String,
+    pub color: Color,
+    /// The folder of each file.
+    pub folders: [usize; 3],
+    pub jobs: Vec<usize>,
     /// Things that were run: menu items, buttons, options of the search.
     pub ran: usize,
     /// How often its dialog made it start again.
@@ -92,6 +99,12 @@ impl Default for Form {
             align: None,
             tab: Some(0),
             find: String::new(),
+            secret: String::new(),
+            shown: false,
+            code: "12".to_owned(),
+            color: Color::from_rgb([40, 120, 200]),
+            folders: [0, 0, 1],
+            jobs: (0..4).collect(),
             ran: 0,
             again: 0,
         }
@@ -457,6 +470,65 @@ fn part(ui: &mut Ui, s: &mut App, which: usize, i: usize, asks: &mut Vec<Ask>) {
             let fruits = fruits();
             let out = SearchList::new("Find", &fruits, &mut f.find).rows(22.0, 70.0).show(ui, |ui, e| ui.add(e), |ui, i, _| drop(ui.label(&i.label)));
             f.ran += usize::from(out.chosen.is_some());
+        }
+        "password" => {
+            let field = TextField::new("Password", &mut f.secret).password(&mut f.shown);
+            ui.horizontal(|ui| {
+                field.show(ui, |ui, p| {
+                    p.input(ui, 100.0);
+                    p.reveal(ui, |ui, _| face(ui, "o"));
+                });
+            });
+        }
+        "code" => {
+            let slot = |ui: &mut Ui, slot: &CodeSlot| {
+                let (rect, _) = ui.allocate_exact_size(Vec2::new(24.0, 28.0), egui::Sense::hover());
+                let text = slot.character.map(String::from).unwrap_or_default();
+                ui.painter().text(rect.center(), Align2::CENTER_CENTER, text, egui::FontId::proportional(14.0), ui.visuals().text_color());
+            };
+            ui.horizontal(|ui| {
+                CodeField::new("Code", &mut f.code, 4).show(ui, |ui, p| {
+                    for i in 0..4 {
+                        p.slot(ui, i, slot);
+                    }
+                });
+            });
+        }
+        "color" => {
+            ColorArea::new("Paint", &mut f.color).show(ui, Vec2::new(120.0, 60.0), |_, a| *held += usize::from(a.dragging));
+            ColorSlider::new(Channel::Hue, &mut f.color).show(ui, Vec2::new(120.0, 20.0), |_, _| {});
+            ColorField::new("Hex", &mut f.color).show(ui, |ui, p| drop(p.input(ui, 90.0)));
+        }
+        "files" => {
+            let mut moved = None;
+            for (folder, name) in ["In", "Out"].into_iter().enumerate() {
+                let target = DropTarget::<(usize, usize)>::new(name).accepts(move |(form, _)| *form == which);
+                let out = target.show(ui, |ui, _| {
+                    face(ui, name);
+                    for file in (0..3).filter(|i| f.folders[*i] == folder) {
+                        let name = format!("Paper {file}");
+                        Draggable::new(name.as_str(), (which, file)).show(ui, |ui, d| {
+                            *held += usize::from(d.dragging);
+                            face(ui, &name);
+                        });
+                    }
+                });
+                moved = moved.or(out.dropped.map(|d| (d.1, folder)));
+            }
+            if let Some((file, folder)) = moved {
+                f.folders[file] = folder;
+            }
+        }
+        "tasks" => {
+            Sortable::new("Jobs").show(
+                ui,
+                &mut f.jobs,
+                |j| format!("Job {j}"),
+                |ui, j, d| {
+                    *held += usize::from(d.dragging);
+                    face(ui, &format!("Job {j}"));
+                },
+            );
         }
         // egui's own.
         "plain" => {
