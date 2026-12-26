@@ -14,3 +14,5 @@ eframe.workspace = true
 [dev-dependencies]
 bisque-test.workspace = true
 egui_kittest.workspace = true
+# For the example "pictures"; eframe has it anyway.
+png = "0.18"
