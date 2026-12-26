@@ -4611,7 +4611,7 @@ file: crates/bisque-ui/src/grid.rs
 ### grid: the header doesn't scroll sideways
 file: crates/bisque-ui/src/grid.rs
 --- old
-header_rect.min - Vec2::new(mem.scroll.x, 0.0)
+header_rect.min - Vec2::new(drawn_at, 0.0)
 --- new
 header_rect.min
 
@@ -7393,6 +7393,13 @@ file: crates/bisque-ui/src/grid_resize.rs
 + shown.intrinsic_size().unwrap_or(shown.rect.size()).x +
 --- new
 + shown.rect.width() +
+
+### grid resize: the header is ahead of the rows while the wheel turns
+file: crates/bisque-ui/src/grid.rs
+--- old
+header_rect.min - Vec2::new(drawn_at, 0.0)
+--- new
+header_rect.min - Vec2::new(mem.scroll.x, 0.0)
 
 ## group: calendar
 ## about: Date, the calendar machine and Calendar (docs/changes/0101)

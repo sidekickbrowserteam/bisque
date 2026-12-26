@@ -2245,8 +2245,9 @@ Tests: `tests/grid_resize.rs`, and `grid/resize/tests.rs` in `bisque-core` (bc).
 | COL21 | Any input: in line, within the limits, valid on every frame | own | `a_storm_of_everything_keeps_the_columns_in_line`, `a_grid_is_valid_on_every_frame` |
 | COL22 | The grid and what is below it keep their size and place on every frame, also against a grid without handles | own | `nothing_around_the_grid_moves` |
 | COL23 | A drag in 10,000 rows lays out only the rows in view | own | `speed_dragging_in_ten_thousand_rows_costs_no_more_than_the_rows_in_view` |
+| COL24 | Header and rows are in line on every frame while the wheel scrolls sideways | own | `the_header_goes_with_the_rows_while_the_wheel_turns` |
 
-Planted bugs: group `grid-resize` (36; two more went with what 0103 made unneeded).
+Planted bugs: group `grid-resize` (37; two more went with what 0103 made unneeded).
 
 ## Calendar (0101)
 
