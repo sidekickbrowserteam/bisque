@@ -413,6 +413,15 @@ fn what_is_disabled_is_faded_once() {
     assert_eq!(faded, 4);
 }
 
+/// A frame with a shadow is several shapes in one.
+fn blurred(shape: &egui::Shape) -> bool {
+    match shape {
+        egui::Shape::Rect(r) => r.blur_width > 0.0,
+        egui::Shape::Vec(all) => all.iter().any(blurred),
+        _ => false,
+    }
+}
+
 #[test]
 fn nothing_moves_and_nothing_has_a_shadow() {
     let mut u = user_of(S { busy: true, ..S::default() }, 400.0);
@@ -429,8 +438,9 @@ fn nothing_moves_and_nothing_has_a_shadow() {
     let wait = u.harness().output().viewport_output[&egui::ViewportId::ROOT].repaint_delay;
     assert!(wait.as_secs() > 60, "{wait:?}");
     u.click("Size");
-    let blurred = u.harness().output().shapes.iter().filter(|s| matches!(&s.shape, egui::Shape::Rect(r) if r.blur_width > 0.0)).count();
-    assert_eq!(blurred, 0, "also around the open list");
+    let open = u.harness().output().shapes.iter().any(|s| matches!(&s.shape, egui::Shape::Text(t) if t.galley.text() == "Small"));
+    assert!(open, "the list is open");
+    assert!(!u.harness().output().shapes.iter().any(|s| blurred(&s.shape)), "also around the open list");
 }
 
 #[test]
