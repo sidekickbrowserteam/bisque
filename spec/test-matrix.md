@@ -1360,7 +1360,7 @@ Planted bugs: group `list-heights` (3).
 | STL1 | Hovering or focusing a control moves nothing, on every gallery page | user report | `nothing_moves_when_a_control_is_hovered_or_focused` |
 | STL2 | A section's heading is nearer to its own options, in ListBox, Select and Combobox | user report | `a_heading_is_nearer_to_its_own_options`, `a_default_heading_stands_next_to_its_own_options` |
 
-Planted bugs: group `steady-look` (4).
+Planted bugs: group `steady-look` (7).
 
 ## Layout of the library (0039)
 
@@ -2411,6 +2411,7 @@ Tests: `tests/calendar.rs`, on the bench as "calendar" and "calendar months"; `d
 | CAL24 | Machine: value and limits that change; any input | own | `a_value_from_the_app_is_gone_to_and_the_same_one_is_not`, `what_was_chosen_is_not_gone_back_to`, `limits_that_change_move_the_current_day`, `the_current_day_is_always_allowed_and_shown` |
 | CAL25 | Locale: first day of the week by region, language and `-u-fw-`; words, and those of a translation | CLDR, React Aria | `weeks_start_where_the_locale_says`, `a_tag_can_say_its_first_day_of_the_week`, `react_aria_calendar_words`, `translated_names_are_used_in_dates` |
 | CAL27 | Lists of months and years to go to: the years around, the limits, disabled, two months, in a date picker | React Aria | `react_aria_month_and_year_pickers`, `the_pickers_keep_to_the_limits`, `with_two_months_the_one_that_was_picked_is_shown`, `react_aria_years_around_the_current_one`, `a_month_can_be_gone_to_if_a_day_of_it_can`, `the_current_year_can_be_chosen`, `a_year_can_be_picked_in_a_date_picker` |
+| CAL28 | The lists of months and years show their names whole, and their row is on one line; no page cuts words short, at rest or with a list open | own | `the_months_and_years_to_choose_from_are_whole`, `no_words_are_cut_short`, `what_is_in_a_row_is_on_one_line` |
 | CAL26 | The gallery's page | own | `the_calendar_page_chooses_dates` |
 
 Planted bugs: group `calendar` (50).

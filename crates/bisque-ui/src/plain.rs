@@ -549,6 +549,15 @@ pub fn option(ui: &mut Ui, state: &ListOptionState, text: &str, height: f32) -> 
     rect
 }
 
+/// How wide a popup has to be for [`option`] to show every one of `texts` whole: `Select::width(plain::list_width(…))`,
+/// for a list behind a button that is narrower than its options. It measures all of them: not for thousands.
+pub fn list_width<'t>(ui: &Ui, texts: impl IntoIterator<Item = &'t str>) -> f32 {
+    let width = |text: &str| WidgetText::from(text).into_galley(ui, Some(egui::TextWrapMode::Extend), f32::INFINITY, TextStyle::Body).size().x;
+    let widest = texts.into_iter().map(width).fold(0.0, f32::max);
+    let around = popup(ui).total_margin().sum().x + ui.spacing().scroll.allocated_width();
+    (widest + ICON + 8.0 + 2.0 * (PAD - 2.0) + around).ceil()
+}
+
 /// The search field above the options of a select: `Select::search(plain::search)`.
 pub fn search(ui: &mut Ui, edit: TextEdit<'_>) -> Response {
     let (glass, rtl) = (ICON + GLASS, crate::locale(ui.ctx()).is_rtl());

@@ -570,7 +570,7 @@ struct W {
 fn wheel(color: &str) -> User<'static, W> {
     let scene = |ui: &mut egui::Ui, w: &mut W| {
         Button::new("Before").show(ui, |ui, _| ui.label("Before"));
-        let out = ColorWheel::new(&mut w.color).disabled(w.disabled).show(ui, 200.0, |ui, st| _ = ui.painter().add(st.gradient(60)));
+        let out = ColorWheel::new(&mut w.color).disabled(w.disabled).show(ui, 200.0, |ui, st| _ = ui.painter().add(st.gradient(60, 1.0)));
         w.commits += usize::from(out.committed);
         w.changes += usize::from(out.changed.is_some());
         w.state = Some(out.state);
