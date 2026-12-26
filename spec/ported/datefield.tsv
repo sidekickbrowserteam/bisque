@@ -166,7 +166,7 @@ React Aria	DatePickerBase.test.js	focus management	$Name should focus the previo
 React Aria	DatePickerBase.test.js	focus management	$Name should not be focusable when isDisabled	test react_aria_read_only_and_disabled
 React Aria	DatePickerBase.test.js	focus management	$Name should focus the first segment by default if autoFocus is set	test two_fields_in_a_dialog
 React Aria	DatePickerBase.test.js	focus management / RTL focus management	DatePicker should support arrow keys to move between segments in an RTL locale	test react_aria_right_to_left_by_the_pattern
-React Aria	DatePickerBase.test.js	focus management / RTL focus management	DateRangePicker should support arrow keys to move between segments in an RTL locale	n/a a picker for a range is not built yet (issue 13)
+React Aria	DatePickerBase.test.js	focus management / RTL focus management	DateRangePicker should support arrow keys to move between segments in an RTL locale	test react_aria_right_to_left
 React Aria	DatePickerBase.test.js	validation	$Name should display an error icon when validationState="invalid"	test the_app_can_say_that_it_is_invalid
 React Aria	DatePickerBase.test.js	validation	$Name should display an checkmark icon when validationState="valid"	n/a the look is the app's
 React Aria	react-aria-components DateField.test.js		provides slots	n/a React

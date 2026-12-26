@@ -65,12 +65,14 @@ pub struct DateField {
     current: Option<DatePart>,
     /// The number being typed in the current part, and how many digits it has.
     typed: Option<(u16, usize)>,
+    /// Where it would have gone if there were more parts: see [`DateField::take_past`].
+    past: isize,
 }
 
 impl DateField {
     /// A field that shows `value`.
     pub fn new(value: Option<Date>) -> Self {
-        Self { parts: DatePart::ALL.map(|p| value.map(|d| p.of(d))), value, settled: value, current: None, typed: None }
+        Self { parts: DatePart::ALL.map(|p| value.map(|d| p.of(d))), value, settled: value, current: None, typed: None, past: 0 }
     }
 
     /// The app's value: when it isn't the one from here, it is shown.
@@ -147,8 +149,16 @@ impl DateField {
         let to = to.and_then(|i| props.pattern.parts().get(i).copied());
         if to.is_some() {
             self.focus(to);
+        } else if self.current.is_some() {
+            self.past = by;
         }
         to.is_some()
+    }
+
+    /// It tried to go on from its last part (more than 0) or back from its first (less) since this was asked
+    /// last, or not (0): for a second field after this one.
+    pub fn take_past(&mut self) -> isize {
+        std::mem::take(&mut self.past)
     }
 
     /// A key.

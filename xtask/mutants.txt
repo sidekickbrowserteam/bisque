@@ -11713,21 +11713,23 @@ file: crates/bisque-ui/src/datefield.rs
 _ => return true,
                 };
                 field.key(props, key);
+                away = past(field, neighbours);
                 false
 --- new
 _ => return true,
                 };
                 field.key(props, key);
+                away = past(field, neighbours);
                 true
 
 ### date field: the arrows don't follow the pattern
 file: crates/bisque-ui/src/datefield.rs
 --- old
 let rtl = props.pattern.is_rtl();
-    let mut away
+    let (mut away
 --- new
 let rtl = false;
-    let mut away
+    let (mut away
 
 ### date field: the parts are always laid out from left to right
 file: crates/bisque-ui/src/datefield.rs
@@ -11741,7 +11743,7 @@ let rtl = false;
 ### date field: Tab at the end stays
 file: crates/bisque-ui/src/datefield.rs
 --- old
-away = Some(if m.shift { FocusDirection::Previous } else { FocusDirection::Next });
+away = Some(Away::Tab(if m.shift { FocusDirection::Previous } else { FocusDirection::Next }));
 --- new
 
 
@@ -11971,6 +11973,7 @@ ctx.memory(|m| m.has_focus(part_id(id, *p)))
 
 
 
+
 ## group: date-picker
 ## about: A date field with a calendar (docs/changes/0108)
 ## tests: -p bisque-ui --test date_picker
@@ -12132,16 +12135,16 @@ let mut shown = settled.filter(|_| false);
 ### date picker: choosing leaves it open
 file: crates/bisque-ui/src/datepicker.rs
 --- old
-if out.chosen.is_some() && !self.keep_open {
+let close = out.chosen.is_some() && !self.keep_open;
 --- new
-if false {
+let close = false;
 
 ### date picker: it closes when it should stay open
 file: crates/bisque-ui/src/datepicker.rs
 --- old
-if out.chosen.is_some() && !self.keep_open {
+let close = out.chosen.is_some() && !self.keep_open;
 --- new
-if out.chosen.is_some() {
+let close = out.chosen.is_some();
 
 ### date picker: the date chosen isn't the value
 file: crates/bisque-ui/src/datepicker.rs
@@ -12174,16 +12177,16 @@ settled = chosen;
 ### date picker: the button doesn't say the date
 file: crates/bisque-ui/src/datepicker.rs
 --- old
-.description(self.about.as_str())
+.description(about)
 --- new
 
 
 ### date picker: the button can be pressed when disabled
 file: crates/bisque-ui/src/datepicker.rs
 --- old
-Button::new(self.name.as_str()).disabled(!self.usable)
+Button::new(name).disabled(!usable)
 --- new
-Button::new(self.name.as_str())
+Button::new(name)
 
 ### date picker: the days are not in the dialog for a screen reader
 file: crates/bisque-ui/src/calendar.rs
@@ -12191,3 +12194,333 @@ file: crates/bisque-ui/src/calendar.rs
 ctx.accesskit_node_builder(env.id, |_| ()).is_some()
 --- new
 ctx.accesskit_node_builder(grid, |_| ()).is_some()
+
+
+
+
+
+## group: date-range
+## about: Two date fields with a calendar for a range (docs/changes/0109)
+## tests: -p bisque-ui --test date_range_picker --test first_key
+
+### range picker: the last day may be before the first
+file: crates/bisque-ui/src/daterangepicker.rs
+--- old
+Some(end)] if start <= end =>
+--- new
+Some(end)] =>
+
+### range picker: nothing is said of a last day before the first
+file: crates/bisque-ui/src/daterangepicker.rs
+--- old
+field.not_before = start;
+--- new
+
+
+### range picker: one and the same day is no range
+file: crates/bisque-ui/src/datefield.rs
+--- old
+date < first) => words.range_reversed()
+--- new
+date <= first) => words.range_reversed()
+
+### range picker: the arrows stay in the first field
+file: crates/bisque-ui/src/daterangepicker.rs
+--- old
+field.neighbours = [None, ends[1].map(|e| e[0])];
+--- new
+
+
+### range picker: the arrows stay in the last field
+file: crates/bisque-ui/src/daterangepicker.rs
+--- old
+field.neighbours = [ends[0].map(|e| e[1]), None];
+--- new
+
+
+### range picker: going back goes to the first part
+file: crates/bisque-ui/src/daterangepicker.rs
+--- old
+[ends[0].map(|e| e[1]), None]
+--- new
+[ends[0].map(|e| e[0]), None]
+
+### range picker: what is typed after the first day is lost
+file: crates/bisque-ui/src/datefield.rs
+--- old
+(*text, cut) = (rest, true);
+--- new
+*text = String::new();
+
+### range picker: the rest of the text comes again from its start
+file: crates/bisque-ui/src/datefield.rs
+--- old
+(*text, cut) = (rest, true);
+--- new
+_ = rest;
+
+### range picker: a Tab at the end goes on with the next key
+file: crates/bisque-ui/src/datefield.rs
+--- old
+field.take_past();
+                    away = Some(Away::Tab
+--- new
+away = Some(Away::Tab
+
+### range picker: the core doesn't say that it was at the end
+file: crates/bisque-core/src/datefield.rs
+--- old
+self.past = by;
+--- new
+
+
+### range picker: an end that is missing isn't said
+file: crates/bisque-ui/src/daterangepicker.rs
+--- old
+field.needed = self.before.left_half;
+--- new
+
+
+### range picker: an end that is missing is said at once
+file: crates/bisque-ui/src/daterangepicker.rs
+--- old
+(mem.left_half || !(focused || open))
+--- new
+true
+
+### range picker: an end that is missing is said while the calendar is open
+file: crates/bisque-ui/src/daterangepicker.rs
+--- old
+!(focused || open)
+--- new
+!focused
+
+### range picker: a missing end is still said when it is there
+file: crates/bisque-ui/src/daterangepicker.rs
+--- old
+let left_half = half && (
+--- new
+let left_half = (
+
+### range picker: the last day starts from the placeholder
+file: crates/bisque-ui/src/daterangepicker.rs
+--- old
+start.filter(|_| i == 1).unwrap_or(o.placeholder)
+--- new
+o.placeholder
+
+### range picker: the limits aren't for the fields
+file: crates/bisque-ui/src/daterangepicker.rs
+--- old
+field = field.min(o.min).max(o.max).read_only
+--- new
+field = field.read_only
+
+### range picker: the fields aren't read-only
+file: crates/bisque-ui/src/daterangepicker.rs
+--- old
+.read_only(o.read_only).disabled(o.disabled)
+--- new
+.disabled(o.disabled)
+
+### range picker: the fields aren't disabled
+file: crates/bisque-ui/src/daterangepicker.rs
+--- old
+.read_only(o.read_only).disabled(o.disabled)
+--- new
+.read_only(o.read_only)
+
+### range picker: a taken date can be typed
+file: crates/bisque-ui/src/daterangepicker.rs
+--- old
+field = field.unavailable(taken);
+--- new
+_ = taken;
+
+### range picker: a taken date can be chosen
+file: crates/bisque-ui/src/daterangepicker.rs
+--- old
+days = days.unavailable(taken);
+--- new
+_ = taken;
+
+### range picker: the limits aren't for the calendar
+file: crates/bisque-ui/src/daterangepicker.rs
+--- old
+days = days.min(options.min).max(options.max).start_at
+--- new
+days = days.start_at
+
+### range picker: the calendar opens at the placeholder with one day
+file: crates/bisque-ui/src/daterangepicker.rs
+--- old
+settled[0].or(settled[1]).unwrap_or(options.placeholder)
+--- new
+options.placeholder
+
+### range picker: the calendar opens at the first day only
+file: crates/bisque-ui/src/daterangepicker.rs
+--- old
+settled[0].or(settled[1])
+--- new
+settled[0]
+
+### range picker: the fields aren't set up
+file: crates/bisque-ui/src/daterangepicker.rs
+--- old
+field = set_up(field);
+--- new
+_ = set_up;
+
+### range picker: a reset is not for the fields
+file: crates/bisque-ui/src/daterangepicker.rs
+--- old
+.reset(self.reset)
+--- new
+
+
+### range picker: a reset does nothing
+file: crates/bisque-ui/src/daterangepicker.rs
+--- old
+filter(|m| !reset && there(m)
+--- new
+filter(|m| there(m)
+
+### range picker: one that went goes on where it was
+file: crates/bisque-ui/src/daterangepicker.rs
+--- old
+!reset && there(m) && m.given
+--- new
+!reset && (there(m) || true) && m.given
+
+### range picker: the app's value isn't shown
+file: crates/bisque-ui/src/daterangepicker.rs
+--- old
+there(m) && m.given == *value
+--- new
+there(m)
+
+### range picker: choosing leaves it open
+file: crates/bisque-ui/src/daterangepicker.rs
+--- old
+out.chosen.is_some() && !keep_open
+--- new
+false
+
+### range picker: it closes when it should stay open
+file: crates/bisque-ui/src/daterangepicker.rs
+--- old
+out.chosen.is_some() && !keep_open
+--- new
+out.chosen.is_some()
+
+### range picker: the range chosen isn't the value
+file: crates/bisque-ui/src/daterangepicker.rs
+--- old
+                mem.days = days;
+
+--- new
+
+
+### range picker: choosing isn't saved
+file: crates/bisque-ui/src/daterangepicker.rs
+--- old
+let committed = (chosen || !focused) && now != mem.saved;
+--- new
+let committed = !focused && !open && !chosen && now != mem.saved;
+
+### range picker: each key saves
+file: crates/bisque-ui/src/daterangepicker.rs
+--- old
+let committed = (chosen || !focused) && now
+--- new
+let committed = now
+
+### range picker: it is saved again and again
+file: crates/bisque-ui/src/daterangepicker.rs
+--- old
+            mem.saved = now;
+
+--- new
+
+
+### range picker: the old errors stay for a frame
+file: crates/bisque-ui/src/daterangepicker.rs
+--- old
+.filter(|_| !chosen)
+--- new
+
+
+### range picker: a press between the fields loses the focus
+file: crates/bisque-ui/src/daterangepicker.rs
+--- old
+ctx.memory_mut(|m| m.request_focus(to));
+--- new
+_ = to;
+
+### range picker: a press between the fields leaves them
+file: crates/bisque-ui/src/daterangepicker.rs
+--- old
+let focused = to.is_some() || 
+--- new
+let focused = 
+
+### range picker: a press between goes to the end of an empty field
+file: crates/bisque-ui/src/daterangepicker.rs
+--- old
+usize::from(field.settled.is_some() || field.editing)
+--- new
+1
+
+### range picker: the release takes the focus away
+file: crates/bisque-ui/src/daterangepicker.rs
+--- old
+|| (up && mem.focused)
+--- new
+
+
+### range picker: a held press between does nothing
+file: crates/bisque-ui/src/daterangepicker.rs
+--- old
+(down && crate::press::primary_down_plain(&ctx)) || (up && mem.focused)
+--- new
+clicked
+
+### range picker: a Tab between the parts is used twice
+file: crates/bisque-ui/src/datefield.rs
+--- old
+FocusDirection::Next }));
+                }
+                !used
+--- new
+FocusDirection::Next }));
+                }
+                true
+
+### range picker: Escape right after Shift+Tab is for the field before
+file: crates/bisque-ui/src/host.rs
+--- old
+k.going_back = Some(id));
+--- new
+_ = (k, id));
+
+### range picker: the button is usable when disabled
+file: crates/bisque-ui/src/daterangepicker.rs
+--- old
+usable: !options.disabled && !options.read_only && ui.is_enabled(),
+--- new
+usable: true,
+
+### range picker: the button doesn't open it
+file: crates/bisque-ui/src/daterangepicker.rs
+--- old
+self.pressed |= out.pressed.is_some();
+--- new
+
+
+### range picker: all of it has no name
+file: crates/bisque-ui/src/daterangepicker.rs
+--- old
+n.set_label(options.label.as_str());
+--- new
+

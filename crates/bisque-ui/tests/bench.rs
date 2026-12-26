@@ -518,7 +518,7 @@ fn moved(old: &[(String, Rect)], new: &[(String, Rect)]) -> Option<String> {
     (old.len() != new.len()).then(|| format!("{} parts, then {}", old.len(), new.len()))
 }
 
-const CAN_BE_INVALID: [&str; 12] = [
+const CAN_BE_INVALID: [&str; 13] = [
     "checkbox",
     "checkbox group",
     "radio",
@@ -531,6 +531,7 @@ const CAN_BE_INVALID: [&str; 12] = [
     "autocomplete",
     "date field",
     "date picker",
+    "date range picker",
 ];
 const CAN_WAIT: [&str; 9] = ["button", "select", "select search", "combobox", "combobox several", "combobox clearable", "chips", "autocomplete", "search list"];
 

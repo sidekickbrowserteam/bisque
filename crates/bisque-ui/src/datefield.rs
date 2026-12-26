@@ -99,6 +99,10 @@ pub struct DateFieldOutput<R> {
     /// The first part, to give it the focus: for a label, or [`crate::Dialog::initial_focus`]. It
     /// is always the same.
     pub first: Id,
+    /// The last part.
+    pub(crate) last: Id,
+    /// The focus is in it now.
+    pub(crate) has_focus: bool,
     /// What your content closure returned.
     pub inner: R,
 }
@@ -121,6 +125,12 @@ pub struct DateField<'a> {
     font: FontSelection,
     size: Vec2,
     reset: bool,
+    /// The field for the first day of a range, in the one for the last: it may not be before this.
+    pub(crate) not_before: Option<Date>,
+    /// It should not be empty: the other end of a range isn't.
+    pub(crate) needed: bool,
+    /// What is before its first part and after its last one: where the keys and the typing go on.
+    pub(crate) neighbours: [Option<Id>; 2],
 }
 
 #[derive(Clone)]
@@ -183,6 +193,9 @@ impl<'a> DateField<'a> {
             font: FontSelection::Default,
             size: Vec2::splat(24.0),
             reset: false,
+            not_before: None,
+            needed: false,
+            neighbours: [None; 2],
         }
     }
 
@@ -299,13 +312,18 @@ impl<'a> DateField<'a> {
         let composing = crate::composing(&ctx, &mut mem.composing);
         let mut how = PointerType::Keyboard;
         if let Some(part) = mem.machine.current() {
-            let away = keys(&ctx, &mut mem.machine, &props, composing);
+            let away = keys(&ctx, &mut mem.machine, &props, composing, self.neighbours);
+            if matches!(away, Some(Away::Tab(FocusDirection::Previous))) {
+                crate::host::goes_back_from(&ctx, part_id(id, mem.machine.current().unwrap_or(part)));
+            }
             ctx.memory_mut(|m| {
                 if let Some(to) = mem.machine.current().filter(|to| *to != part) {
                     m.request_focus(part_id(id, to));
                 }
-                if let Some(to) = away {
-                    m.move_focus(to);
+                match away {
+                    Some(Away::Tab(to)) => m.move_focus(to),
+                    Some(Away::To(id)) => m.request_focus(id),
+                    None => {}
                 }
             });
         }
@@ -423,7 +441,18 @@ impl<'a> DateField<'a> {
         }
         let (editing, settled) = (mem.machine.is_editing(), mem.machine.settled());
         ctx.data_mut(|d| d.insert_temp(mem_id, mem));
-        DateFieldOutput { response, changed, committed, editing, settled, error, first: part_id(id, order[0]), inner: shown.inner }
+        DateFieldOutput {
+            response,
+            changed,
+            committed,
+            editing,
+            settled,
+            error,
+            first: part_id(id, order[0]),
+            last: part_id(id, order[2]),
+            has_focus: now.is_some(),
+            inner: shown.inner,
+        }
     }
 
     /// What is wrong. Someone who is typing hears nothing new: it is about the date that is settled.
@@ -432,11 +461,15 @@ impl<'a> DateField<'a> {
         if mem.left_incomplete && mem.machine.is_incomplete() {
             return Some(words.date_incomplete().into_owned());
         }
+        if self.needed && mem.machine.settled().is_none() && !mem.machine.is_editing() {
+            return Some(words.date_incomplete().into_owned());
+        }
         let date = mem.machine.settled()?;
         let text = match (self.min, self.max) {
             (Some(min), _) if date < min => words.date_too_early(&pattern.format(min)),
             (_, Some(max)) if date > max => words.date_too_late(&pattern.format(max)),
             _ if self.unavailable.as_ref().is_some_and(|f| f(date)) => words.date_unavailable(),
+            _ if self.not_before.is_some_and(|first| date < first) => words.range_reversed(),
             _ => return None,
         };
         Some(text.into_owned())
@@ -603,7 +636,7 @@ impl DateFieldParts<'_> {
 /// egui would see one.
 const OWN_KEYS: EventFilter = EventFilter { tab: true, horizontal_arrows: true, vertical_arrows: true, escape: true };
 
-fn part_id(field: Id, part: DatePart) -> Id {
+pub(crate) fn part_id(field: Id, part: DatePart) -> Id {
     field.with(("bisque::date-part", part))
 }
 
@@ -621,7 +654,7 @@ fn face(ui: &mut Ui, spacing: Vec2, id: Id, rect: Rect, add: impl FnOnce(&mut Ui
 
 /// The pointer is on something that takes the press. egui gives a press also to what is only near, and between two
 /// narrow parts both are: those count only when the pointer is on them.
-fn on_other(response: &Response, id: Id) -> bool {
+pub(crate) fn on_other(response: &Response, id: Id) -> bool {
     let ctx = &response.ctx;
     let hits: Vec<_> = ctx.viewport(|v| [v.hits.click, v.hits.drag].into_iter().flatten().collect());
     hits.into_iter().any(|w| {
@@ -643,22 +676,25 @@ fn nearest(field: &machine::DateField, order: [DatePart; 3], rects: &[Rect; 3], 
 }
 
 /// This frame's keys and text, in the order they came; what the field uses is taken out of the input.
-/// Returns where the focus leaves the field to, if a Tab does that: what comes after it is for others.
-fn keys(ctx: &Context, field: &mut machine::DateField, props: &Props<'_>, composing: bool) -> Option<FocusDirection> {
+/// Returns where the focus leaves the field to, if it does: what comes after that is for others.
+fn keys(ctx: &Context, field: &mut machine::DateField, props: &Props<'_>, composing: bool, neighbours: [Option<Id>; 2]) -> Option<Away> {
     let mut events = ctx.input(|i| i.events.clone());
     let before = events.len();
     let rtl = props.pattern.is_rtl();
-    let mut away = None;
-    events.retain(|event| {
+    let (mut away, mut cut) = (None, false);
+    events.retain_mut(|event| {
         if away.is_some() {
             return true;
         }
         match event {
             Event::Key { key: Key::Tab, pressed: true, modifiers: m, .. } if !composing && (m.is_none() || m.shift_only()) => {
-                if !field.go(props, if m.shift { -1 } else { 1 }) {
-                    away = Some(if m.shift { FocusDirection::Previous } else { FocusDirection::Next });
+                // Used here, it isn't for a second field as well.
+                let used = field.go(props, if m.shift { -1 } else { 1 });
+                if !used {
+                    field.take_past();
+                    away = Some(Away::Tab(if m.shift { FocusDirection::Previous } else { FocusDirection::Next }));
                 }
-                true
+                !used
             }
             // With Ctrl, Alt or Shift they belong to the app.
             Event::Key { key, pressed: true, modifiers: m, .. } if !composing && m.is_none() => {
@@ -676,9 +712,27 @@ fn keys(ctx: &Context, field: &mut machine::DateField, props: &Props<'_>, compos
                     _ => return true,
                 };
                 field.key(props, key);
+                away = past(field, neighbours);
                 false
             }
-            Event::Text(text) | Event::Ime(ImeEvent::Commit(text)) => !field.text(props, text),
+            Event::Text(text) | Event::Ime(ImeEvent::Commit(text)) => {
+                let mut used = false;
+                let mut left = text.chars();
+                for c in left.by_ref() {
+                    used |= field.text(props, c.encode_utf8(&mut [0; 4]));
+                    away = past(field, neighbours);
+                    if away.is_some() {
+                        break;
+                    }
+                }
+                let rest = left.as_str().to_owned();
+                if used && away.is_some() && !rest.is_empty() {
+                    // The next field's.
+                    (*text, cut) = (rest, true);
+                    return true;
+                }
+                !used
+            }
             Event::Ime(ImeEvent::DeleteSurrounding { before_chars, .. }) => {
                 for _ in 0..*before_chars {
                     field.key(props, DKey::Backspace);
@@ -697,10 +751,26 @@ fn keys(ctx: &Context, field: &mut machine::DateField, props: &Props<'_>, compos
             _ => true,
         }
     });
-    if events.len() != before {
+    if cut || events.len() != before {
         ctx.input_mut(|i| i.events = events);
     }
     away
+}
+
+/// Where the focus goes from the field.
+enum Away {
+    Tab(FocusDirection),
+    To(Id),
+}
+
+/// To the field before or after this one, if it was at its end.
+fn past(field: &mut machine::DateField, [before, after]: [Option<Id>; 2]) -> Option<Away> {
+    let to = match field.take_past() {
+        ..0 => before,
+        0 => None,
+        1.. => after,
+    };
+    to.map(Away::To)
 }
 
 /// What an assistive technology asks of the parts, wherever the focus is. `true` if it did.

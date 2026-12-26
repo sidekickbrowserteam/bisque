@@ -315,12 +315,13 @@ fn the_date_field_page_takes_dates() {
     u.tab();
     assert_eq!(u.state().log.front().map(String::as_str), Some("Birth date: 1990-04-05"));
     // Tomorrow's year is allowed, the year 1990 isn't: that is said below the field, and nothing moves.
-    let below = u.rect("year, Due");
+    let below = |u: &User<'_, Gallery>| u.rect("year, Due").min - u.rect("year, Pick-up").min;
+    let before = below(&u);
     u.tab_to("month, Pick-up");
     u.type_text("451990");
     u.tab();
     assert!(u.query_all_by_label_contains("or later.").next().is_some());
-    assert_eq!(u.rect("year, Due"), below);
+    assert_eq!(below(&u), before);
     u.tab_to("year, Due");
     u.type_text("20260203");
     u.tab();
@@ -346,6 +347,20 @@ fn the_date_pickers_open_and_choose() {
         assert!(u.state().log.front().is_some_and(|l| l.starts_with(&start)), "{name}: {:?}", u.state().log);
         assert_eq!(u.focused(), Some(format!("Calendar, {name}")));
     }
+}
+
+#[test]
+fn the_range_picker_takes_two_days() {
+    let mut u = user();
+    go(&mut u, Page::DateFields);
+    u.click("Calendar, Tour");
+    u.settle();
+    u.key(Key::Enter);
+    u.key(Key::ArrowRight);
+    u.key(Key::Enter);
+    u.settle();
+    assert!(u.state().log.front().is_some_and(|l| l.starts_with("Tour: ") && l.contains('/')), "{:?}", u.state().log);
+    assert_eq!(u.focused().as_deref(), Some("Calendar, Tour"));
 }
 
 #[test]

@@ -448,6 +448,12 @@ fn before_drawing(ctx: &Context) {
     });
 }
 
+/// `id`, which has the focus and keeps Tab to itself, lets a Shift+Tab go: egui moves the focus when the next pass
+/// begins, and an Escape in that pass is for the control it goes to.
+pub(crate) fn goes_back_from(ctx: &Context, id: Id) {
+    keys(ctx, ctx.viewport_id(), |k| k.going_back = Some(id));
+}
+
 /// The control that Shift+Tab goes to from `id`.
 fn before_in_order(ctx: &Context, id: Id) -> Option<Id> {
     let order = focusables(ctx, layer_of(ctx, id)?);
