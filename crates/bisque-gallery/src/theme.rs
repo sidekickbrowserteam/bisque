@@ -29,6 +29,9 @@ pub fn install(ctx: &Context) {
         style.spacing.item_spacing = egui::vec2(8.0, 7.0);
         style.spacing.button_padding = egui::vec2(10.0, 5.0);
         style.spacing.interact_size.y = 26.0;
+        style.spacing.scroll = bisque_ui::plain::scroll_style();
+        // A state shows at once.
+        style.animation_time = 0.0;
     });
     ctx.set_visuals_of(Theme::Dark, crisp(dark()));
     ctx.set_visuals_of(Theme::Light, crisp(light()));

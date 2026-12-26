@@ -13772,3 +13772,19 @@ file: crates/bisque-ui/src/plain.rs
 --- new
     (letter.size().y, letter.size().y / 2.0)
 
+
+### plain: a scroll bar grows under the pointer
+file: crates/bisque-ui/src/plain.rs
+--- old
+        floating_width: BAR,
+--- new
+        floating_width: 2.0,
+
+
+### plain: a scroll bar lies on the content
+file: crates/bisque-ui/src/plain.rs
+--- old
+        floating_allocated_width: BAR_ROOM,
+--- new
+        floating_allocated_width: 0.0,
+

@@ -4,7 +4,7 @@ use bisque_test::{Lint, User};
 use bisque_ui::core::toggle::Checked;
 use bisque_ui::{
     plain, Button, ButtonGroup, ButtonState, CheckAll, Checkbox, CheckboxGroup, CheckboxState, Collection, Item, ListOptionState, RadioGroup, RadioState,
-    Select, SelectState, Switch, TextField, ToggleState,
+    ScrollArea, Select, SelectState, Switch, TextField, ToggleState,
 };
 use egui::accesskit::Role;
 use egui::{vec2, Color32, Key, Rect, Theme, Ui, Visuals};
@@ -446,6 +446,54 @@ fn nothing_moves_and_nothing_has_a_shadow() {
     let open = u.harness().output().shapes.iter().any(|s| matches!(&s.shape, egui::Shape::Text(t) if t.galley.text() == "Small"));
     assert!(open, "the list is open");
     assert!(!u.harness().output().shapes.iter().any(|s| blurred(&s.shape)), "also around the open list");
+}
+
+/// Where the thumbs of the scroll bars are: narrow and high, at the right edge.
+fn thumbs(h: &Harness<'_, f32>) -> Vec<Rect> {
+    let bar = |r: Rect| r.width() < 20.0 && r.height() >= 24.0 && r.left() > 150.0;
+    let shapes = h.output().shapes.iter();
+    let filled = shapes.filter_map(|s| match &s.shape {
+        egui::Shape::Rect(r) if r.fill.a() > 0 && bar(r.rect) => Some(r.rect),
+        _ => None,
+    });
+    filled.collect()
+}
+
+#[test]
+fn a_scroll_bar_is_beside_the_content_and_stays_as_wide() {
+    for own in [false, true] {
+        let mut h = Harness::builder().with_size(vec2(220.0, 200.0)).build_ui_state(
+            move |ui: &mut Ui, right: &mut f32| {
+                ui.set_max_size(vec2(200.0, 160.0));
+                let lines = |ui: &mut Ui| {
+                    *right = ui.max_rect().right();
+                    for i in 0..40 {
+                        ui.label(format!("Line {i}"));
+                    }
+                };
+                if own {
+                    ScrollArea::vertical("Lines").max_height(160.0).ui(ui, lines);
+                } else {
+                    egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, lines);
+                }
+            },
+            0.0,
+        );
+        bisque_ui::install(&h.ctx);
+        h.ctx.all_styles_mut(|s| s.spacing.scroll = plain::scroll_style());
+        h.run();
+        let before = thumbs(&h);
+        assert_eq!(before.len(), 1, "{before:?}");
+        assert_eq!(before[0].width(), 6.0);
+        assert!(before[0].left() >= *h.state() + 1.0, "{before:?} over what ends at {}", h.state());
+        // On it, and held.
+        h.hover_at(before[0].center());
+        h.run();
+        assert_eq!(thumbs(&h), before, "pointed at");
+        h.event(egui::Event::PointerButton { pos: before[0].center(), button: egui::PointerButton::Primary, pressed: true, modifiers: egui::Modifiers::NONE });
+        h.run();
+        assert_eq!(thumbs(&h), before, "held");
+    }
 }
 
 #[test]

@@ -38,7 +38,7 @@ use std::sync::Arc;
 
 use crate::icon::Icon;
 use crate::textfield::Side;
-use crate::{ButtonState, CheckboxState, ListOptionState, RadioState, SelectState, TextFieldParts, ToggleState};
+use crate::{ButtonState, CheckboxState, ListOptionState, RadioState, ScrollBar, SelectState, TextFieldParts, ToggleState};
 
 /// The least height of a button, a field and a select. (More if the app's `interact_size` is higher.)
 const HEIGHT: f32 = 32.0;
@@ -163,6 +163,42 @@ fn snap(ui: &mut Ui) {
     if ui.layout().is_vertical() && next > top {
         ui.add_space(next - top);
     }
+}
+
+/// How wide a scroll bar is, always, and the strip at the edge that is kept free for it.
+const BAR: f32 = 6.0;
+const BAR_ROOM: f32 = 10.0;
+
+/// egui's own scroll bars in the plain look, for the whole app:
+/// `ctx.all_styles_mut(|s| s.spacing.scroll = plain::scroll_style())`. By default egui paints them over the content, and
+/// they grow and go black under the pointer. These have a strip of their own beside it, and only get a bit darker.
+pub fn scroll_style() -> egui::style::ScrollStyle {
+    egui::style::ScrollStyle {
+        floating: true,
+        bar_width: BAR,
+        floating_width: BAR,
+        floating_allocated_width: BAR_ROOM,
+        bar_outer_margin: (BAR_ROOM - BAR) / 2.0,
+        handle_min_length: 24.0,
+        // The colour of an icon, as strong as the edge of a field.
+        foreground_color: true,
+        dormant_handle_opacity: 0.55,
+        active_handle_opacity: 0.55,
+        interact_handle_opacity: 0.7,
+        // No track.
+        dormant_background_opacity: 0.0,
+        active_background_opacity: 0.0,
+        interact_background_opacity: 0.0,
+        ..egui::style::ScrollStyle::floating()
+    }
+}
+
+/// A bar of a [`ScrollArea`](crate::ScrollArea): its thumb, as wide whatever the pointer does.
+pub fn scroll_bar(ui: &Ui, bar: &ScrollBar) {
+    let Some(thumb) = bar.thumb else { return };
+    let size = if bar.vertical { vec2(BAR, thumb.height()) } else { vec2(thumb.width(), BAR) };
+    let color = edge(ui.visuals(), bar.hovered || bar.dragged);
+    ui.painter().rect_filled(Rect::from_center_size(thumb.center(), size), CornerRadius::same(3), color);
 }
 
 /// The ring around what has the keyboard focus, with a gap between. It takes no room.
