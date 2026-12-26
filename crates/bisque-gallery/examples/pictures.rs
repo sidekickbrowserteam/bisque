@@ -8,6 +8,7 @@
 //! filled here in the simplest way.
 
 use bisque_gallery::{Gallery, Page};
+use egui::accesskit::Action;
 use egui::epaint::{ClippedPrimitive, Primitive, Vertex};
 use egui::{Color32, ColorImage, Event, Modifiers, PointerButton, Pos2, Vec2};
 use egui_kittest::kittest::{NodeT, Queryable};
@@ -56,7 +57,7 @@ fn main() {
 
 /// Clicks the control `name`.
 fn press(h: &mut Harness<'_, Gallery>, name: &str) {
-    let found = h.query_all_by_label(name).find(|n| n.accesskit_node().is_clickable() || n.accesskit_node().is_text_input());
+    let found = h.query_all_by_label(name).find(|n| n.accesskit_node().data().supports_action(Action::Click) || n.accesskit_node().is_text_input());
     let at = found.unwrap_or_else(|| panic!("no {name}")).rect().center();
     h.event(Event::PointerMoved(at));
     for pressed in [true, false] {
@@ -117,7 +118,7 @@ fn fill(image: &mut ColorImage, font: &ColorImage, clip: [usize; 4], mut v: [Ver
             for (c, (color, ink)) in c.iter_mut().zip(color.zip(ink)) {
                 *c = color * ink / 255.0;
             }
-            let at = &mut image.pixels[y * image.size[0] + x];
+            let at = &mut image[(x, y)];
             let below = at.to_array();
             let [r, g, b, _] = [0, 1, 2, 3].map(|i| (c[i] + f32::from(below[i]) * (1.0 - c[3] / 255.0)).round().clamp(0.0, 255.0) as u8);
             *at = Color32::from_rgb(r, g, b);
@@ -127,21 +128,21 @@ fn fill(image: &mut ColorImage, font: &ColorImage, clip: [usize; 4], mut v: [Ver
 
 /// The colour at `uv`, between the four nearest pixels.
 fn texel(font: &ColorImage, uv: Vec2) -> [f32; 4] {
-    let [w, h] = font.size;
+    let [w, h] = font.size();
     let at = |v: f32, n: usize| (v * n as f32 - 0.5).clamp(0.0, n as f32 - 1.0);
     let (x, y) = (at(uv.x, w), at(uv.y, h));
     let (x0, y0) = (x as usize, y as usize);
     let (x1, y1) = ((x0 + 1).min(w - 1), (y0 + 1).min(h - 1));
     let (fx, fy) = (x.fract(), y.fract());
-    let pixel = |x: usize, y: usize| font.pixels[y * w + x].to_array().map(f32::from);
+    let pixel = |x: usize, y: usize| font[(x, y)].to_array().map(f32::from);
     let four = [(pixel(x0, y0), (1.0 - fx) * (1.0 - fy)), (pixel(x1, y0), fx * (1.0 - fy)), (pixel(x0, y1), (1.0 - fx) * fy), (pixel(x1, y1), fx * fy)];
     [0, 1, 2, 3].map(|c| four.iter().map(|(p, part)| p[c] * part).sum())
 }
 
 fn write(path: &Path, image: &ColorImage) {
     let file = std::io::BufWriter::new(std::fs::File::create(path).expect("a new file"));
-    let mut png = png::Encoder::new(file, image.size[0] as u32, image.size[1] as u32);
+    let mut png = png::Encoder::new(file, image.width() as u32, image.height() as u32);
     png.set_color(png::ColorType::Rgb);
-    let bytes: Vec<u8> = image.pixels.iter().flat_map(|p| [p.r(), p.g(), p.b()]).collect();
+    let bytes: Vec<u8> = image.pixels().iter().flat_map(|p| [p.r(), p.g(), p.b()]).collect();
     png.write_header().expect("the header").write_image_data(&bytes).expect("the pixels");
 }
