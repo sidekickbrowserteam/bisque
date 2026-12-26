@@ -1536,3 +1536,48 @@ date picker: the old error stays for a frame	-p bisque-ui --test date_picker
 date picker: the button doesn't say the date	-p bisque-ui --test date_picker
 date picker: the button can be pressed when disabled	-p bisque-ui --test date_picker
 date picker: the days are not in the dialog for a screen reader	-p bisque-ui --test date_picker
+range picker: the last day may be before the first	-p bisque-ui --test date_range_picker
+range picker: nothing is said of a last day before the first	-p bisque-ui --test date_range_picker
+range picker: one and the same day is no range	-p bisque-ui --test date_range_picker
+range picker: the arrows stay in the first field	-p bisque-ui --test date_range_picker
+range picker: the arrows stay in the last field	-p bisque-ui --test date_range_picker
+range picker: going back goes to the first part	-p bisque-ui --test date_range_picker
+range picker: what is typed after the first day is lost	-p bisque-ui --test date_range_picker
+range picker: the rest of the text comes again from its start	-p bisque-ui --test date_range_picker
+range picker: a Tab at the end goes on with the next key	-p bisque-ui --test date_range_picker
+range picker: the core doesn't say that it was at the end	-p bisque-ui --test date_range_picker
+range picker: an end that is missing isn't said	-p bisque-ui --test date_range_picker
+range picker: an end that is missing is said at once	-p bisque-ui --test date_range_picker
+range picker: an end that is missing is said while the calendar is open	-p bisque-ui --test date_range_picker
+range picker: a missing end is still said when it is there	-p bisque-ui --test date_range_picker
+range picker: the last day starts from the placeholder	-p bisque-ui --test date_range_picker
+range picker: the limits aren't for the fields	-p bisque-ui --test date_range_picker
+range picker: the fields aren't read-only	-p bisque-ui --test date_range_picker
+range picker: the fields aren't disabled	-p bisque-ui --test date_range_picker
+range picker: a taken date can be typed	-p bisque-ui --test date_range_picker
+range picker: a taken date can be chosen	-p bisque-ui --test date_range_picker
+range picker: the limits aren't for the calendar	-p bisque-ui --test date_range_picker
+range picker: the calendar opens at the placeholder with one day	-p bisque-ui --test date_range_picker
+range picker: the calendar opens at the first day only	-p bisque-ui --test date_range_picker
+range picker: the fields aren't set up	-p bisque-ui --test date_range_picker
+range picker: a reset is not for the fields	-p bisque-ui --test date_range_picker
+range picker: a reset does nothing	-p bisque-ui --test date_range_picker
+range picker: one that went goes on where it was	-p bisque-ui --test date_range_picker
+range picker: the app's value isn't shown	-p bisque-ui --test date_range_picker
+range picker: choosing leaves it open	-p bisque-ui --test date_range_picker
+range picker: it closes when it should stay open	-p bisque-ui --test date_range_picker
+range picker: the range chosen isn't the value	-p bisque-ui --test date_range_picker
+range picker: choosing isn't saved	-p bisque-ui --test date_range_picker
+range picker: each key saves	-p bisque-ui --test date_range_picker
+range picker: it is saved again and again	-p bisque-ui --test date_range_picker
+range picker: the old errors stay for a frame	-p bisque-ui --test date_range_picker
+range picker: a press between the fields loses the focus	-p bisque-ui --test date_range_picker
+range picker: a press between the fields leaves them	-p bisque-ui --test date_range_picker
+range picker: a press between goes to the end of an empty field	-p bisque-ui --test date_range_picker
+range picker: the release takes the focus away	-p bisque-ui --test date_range_picker
+range picker: a held press between does nothing	-p bisque-ui --test date_range_picker
+range picker: a Tab between the parts is used twice	-p bisque-ui --test first_key
+range picker: Escape right after Shift+Tab is for the field before	-p bisque-ui --test first_key
+range picker: the button is usable when disabled	-p bisque-ui --test date_range_picker
+range picker: the button doesn't open it	-p bisque-ui --test date_range_picker
+range picker: all of it has no name	-p bisque-ui --test date_range_picker

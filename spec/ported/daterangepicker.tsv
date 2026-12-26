@@ -1,0 +1,81 @@
+library	file	group	test	verdict
+React Aria	DateRangePicker.test.js	basics	should render a DateRangePicker with a specified date range	test react_aria_two_fields_in_a_group_and_a_button
+React Aria	DateRangePicker.test.js	basics	should render a DateRangePicker granularity="second"	n/a no times and no time zones
+React Aria	DateRangePicker.test.js	basics	should support focusing via a ref	n/a React
+React Aria	DateRangePicker.test.js	basics	should support autoFocus	test react_aria_two_fields_in_a_group_and_a_button
+React Aria	DateRangePicker.test.js	basics	should pass through data attributes	n/a React
+React Aria	DateRangePicker.test.js	basics	should return the outer most DOM element from the ref	n/a React
+React Aria	DateRangePicker.test.js	events	should focus field, move a segment, and open popover and does not blur	test react_aria_a_range_is_chosen_with_two_days
+React Aria	DateRangePicker.test.js	events	should focus field and leave to blur	test react_aria_a_range_is_typed_in_one_go
+React Aria	DateRangePicker.test.js	events	should open popover and call picker onFocus	test react_aria_a_range_is_chosen_with_two_days
+React Aria	DateRangePicker.test.js	events	should open and close popover and only call blur when focus leaves picker	test react_aria_a_range_is_chosen_with_two_days
+React Aria	DateRangePicker.test.js	events	should trigger right arrow key event for segment navigation	test react_aria_the_arrows_go_from_one_field_to_the_other
+React Aria	DateRangePicker.test.js	events	should trigger key event in popover and focus/blur/key events are not called	test react_aria_a_range_is_chosen_with_two_days
+React Aria	DateRangePicker.test.js	calendar popover	should emit onChange when selecting a date range in the calendar in uncontrolled mode	test react_aria_a_range_is_chosen_with_two_days
+React Aria	DateRangePicker.test.js	calendar popover	should display time fields when a CalendarDateTime value is used	n/a no times and no time zones
+React Aria	DateRangePicker.test.js	calendar popover	should not fire onChange until both date range and time range are selected	n/a no times and no time zones
+React Aria	DateRangePicker.test.js	calendar popover	should confirm time placeholders on blur if date range is selected	n/a no times and no time zones
+React Aria	DateRangePicker.test.js	calendar popover	should not confirm on blur if date range is not selected	n/a no times and no time zones
+React Aria	DateRangePicker.test.js	calendar popover	should clear date and time when controlled value is set to null	n/a no times and no time zones
+React Aria	DateRangePicker.test.js	labeling	should support labeling	test react_aria_two_fields_in_a_group_and_a_button
+React Aria	DateRangePicker.test.js	labeling	should support labeling with aria-label	test react_aria_two_fields_in_a_group_and_a_button
+React Aria	DateRangePicker.test.js	labeling	should support labeling with aria-labelledby	test react_aria_two_fields_in_a_group_and_a_button
+React Aria	DateRangePicker.test.js	labeling	should support help text description	test react_aria_two_fields_in_a_group_and_a_button
+React Aria	DateRangePicker.test.js	labeling	should support error message	test react_aria_what_is_wrong
+React Aria	DateRangePicker.test.js	labeling	should not display error message if not invalid	test react_aria_what_is_wrong
+React Aria	DateRangePicker.test.js	labeling	should support help text with a value	test react_aria_two_fields_in_a_group_and_a_button
+React Aria	DateRangePicker.test.js	labeling	should support error message with a value	test react_aria_what_is_wrong
+React Aria	DateRangePicker.test.js	labeling	should have selected range description with a time	n/a no times and no time zones
+React Aria	DateRangePicker.test.js	labeling	should handle selected range description when start and end dates are the same	test react_aria_range_words
+React Aria	DateRangePicker.test.js	labeling	should support format help text	n/a the empty parts show the format, and the app can show more
+React Aria	DateRangePicker.test.js	labeling	should include era for BC dates	n/a other calendar systems and eras
+React Aria	DateRangePicker.test.js	focus management	should focus the first segment of each field on mouse down	test react_aria_a_press_between_the_fields
+React Aria	DateRangePicker.test.js	focus management	should focus the first segment of the end date on mouse down on the dash	test react_aria_a_press_between_the_fields
+React Aria	DateRangePicker.test.js	editing	should edit a date range with the arrow keys (uncontrolled)	test react_aria_each_day_is_edited
+React Aria	DateRangePicker.test.js	editing	should edit a date range with the arrow keys (controlled)	test react_aria_each_day_is_edited
+React Aria	DateRangePicker.test.js	editing	should edit a date range by entering text (uncontrolled)	test react_aria_a_range_is_typed_in_one_go
+React Aria	DateRangePicker.test.js	editing	should edit a date range by entering text (controlled)	test react_aria_a_range_is_typed_in_one_go
+React Aria	DateRangePicker.test.js	editing	should support backspace (uncontrolled)	test react_aria_each_day_is_edited
+React Aria	DateRangePicker.test.js	editing	should support backspace (controlled)	test react_aria_each_day_is_edited
+React Aria	DateRangePicker.test.js	validation	should display an error icon when the start date is less than the minimum (controlled)	test react_aria_what_is_wrong
+React Aria	DateRangePicker.test.js	validation	should display an error icon when the start date is less than the minimum (uncontrolled)	test react_aria_what_is_wrong
+React Aria	DateRangePicker.test.js	validation	should display an error icon when the start date is greater than the maximum (controlled)	test react_aria_what_is_wrong
+React Aria	DateRangePicker.test.js	validation	should display an error icon when the start date is greater than the maximum (uncontrolled)	test react_aria_what_is_wrong
+React Aria	DateRangePicker.test.js	validation	should display an error icon when the end date is greater than the maximum (controlled)	test react_aria_what_is_wrong
+React Aria	DateRangePicker.test.js	validation	should display an error icon when the end date is greater than the maximum (uncontrolled)	test react_aria_what_is_wrong
+React Aria	DateRangePicker.test.js	validation	should display an error icon when the end date is less than the start date (controlled)	test react_aria_what_is_wrong
+React Aria	DateRangePicker.test.js	validation	should display an error icon when the end date is less than the start date (uncontrolled)	test react_aria_what_is_wrong
+React Aria	DateRangePicker.test.js	placeholder	should display a placeholder if no value is provided	test react_aria_two_fields_in_a_group_and_a_button
+React Aria	DateRangePicker.test.js	placeholder	should display a placeholder if the value prop is null	test react_aria_two_fields_in_a_group_and_a_button
+React Aria	DateRangePicker.test.js	placeholder	should use the placeholderValue prop if provided	test the_last_day_starts_from_the_first
+React Aria	DateRangePicker.test.js	placeholder	should not fire onChange until both start and end dates have been entered	test react_aria_a_range_is_typed_in_one_go
+React Aria	DateRangePicker.test.js	placeholder	should reset to the placeholder if controlled value is set to null	test react_aria_the_app_sets_and_refuses
+React Aria	DateRangePicker.test.js	forms	supports form reset	test one_day_alone
+React Aria	DateRangePicker.test.js	forms	resets to defaultValue when submitting form action	n/a no forms in egui: the app checks the value
+React Aria	DateRangePicker.test.js	forms / validation / validationBehavior=native	supports isRequired	n/a no forms in egui: the app checks the value
+React Aria	DateRangePicker.test.js	forms / validation / validationBehavior=native	supports minValue and maxValue	test react_aria_what_is_wrong
+React Aria	DateRangePicker.test.js	forms / validation / validationBehavior=native	supports validate function	n/a no forms in egui: the app checks the value
+React Aria	DateRangePicker.test.js	forms / validation / validationBehavior=native	supports server validation	n/a no forms in egui: the app checks the value
+React Aria	DateRangePicker.test.js	forms / validation / validationBehavior=native	supports customizing native error messages	n/a no forms in egui: the app checks the value
+React Aria	DateRangePicker.test.js	forms / validation / validationBehavior=native	clears validation on form reset	test one_day_alone
+React Aria	DateRangePicker.test.js	forms / validation / validationBehavior=native	updates when selecting a date with the calendar	test react_aria_what_is_wrong
+React Aria	DateRangePicker.test.js	forms / validation / validationBehavior=aria	supports minValue and maxValue	test react_aria_what_is_wrong
+React Aria	DateRangePicker.test.js	forms / validation / validationBehavior=aria	supports validate function	n/a no forms in egui: the app checks the value
+React Aria	DateRangePicker.test.js	forms / validation / validationBehavior=aria	supports server validation	n/a no forms in egui: the app checks the value
+React Aria	react-aria-components DateRangePicker.test.js		provides slots	n/a React
+React Aria	react-aria-components DateRangePicker.test.js		should support the slot prop	n/a React
+React Aria	react-aria-components DateRangePicker.test.js		should support custom render function	n/a React
+React Aria	react-aria-components DateRangePicker.test.js		should apply isPressed state to button when expanded	test react_aria_a_range_is_chosen_with_two_days
+React Aria	react-aria-components DateRangePicker.test.js		should support data-open state	test react_aria_a_range_is_chosen_with_two_days
+React Aria	react-aria-components DateRangePicker.test.js		should support render props	n/a React
+React Aria	react-aria-components DateRangePicker.test.js		should support required render prop	test react_aria_two_fields_in_a_group_and_a_button
+React Aria	react-aria-components DateRangePicker.test.js		should support required state	test react_aria_two_fields_in_a_group_and_a_button
+React Aria	react-aria-components DateRangePicker.test.js		should support form value	n/a no forms in egui: the app checks the value
+React Aria	react-aria-components DateRangePicker.test.js		should render data- attributes only on the outer element	n/a React
+React Aria	react-aria-components DateRangePicker.test.js		supports validation errors	n/a no forms in egui: the app checks the value
+React Aria	react-aria-components DateRangePicker.test.js		should support close on select = true	test react_aria_a_range_is_chosen_with_two_days
+React Aria	react-aria-components DateRangePicker.test.js		should support close on select = false	test react_aria_a_range_is_chosen_with_two_days
+React Aria	react-aria-components DateRangePicker.test.js		should set a placeholder time when closing	n/a no times and no time zones
+React Aria	react-aria-components DateRangePicker.test.js		should disable button and date input when DatePicker is disabled	test react_aria_disabled_and_read_only
+React Aria	react-aria-components DateRangePicker.test.js		should clear contexts inside popover	n/a React
+React Aria	react-aria-components DateRangePicker.test.js		does not crash for locales whose 12-hour time has no day period	n/a no times and no time zones

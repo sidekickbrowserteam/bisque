@@ -18,6 +18,7 @@ pub mod combobox;
 pub mod control;
 pub mod datefield;
 pub mod datepicker;
+pub mod daterangepicker;
 pub mod dialog;
 pub mod disclosure;
 pub mod grid;
@@ -67,6 +68,7 @@ pub use combobox::{ClearState, Combobox, ComboboxItems, ComboboxLook, ComboboxOu
 pub use control::ControlState;
 pub use datefield::{DateField, DateFieldOutput, DateFieldParts, DateFieldState, DateSegment};
 pub use datepicker::{DatePicker, DatePickerOutput, DatePickerParts};
+pub use daterangepicker::{DateRangePicker, DateRangePickerOutput, DateRangePickerParts};
 pub use dialog::{Dialog, DialogOutput, DialogParts};
 pub use disclosure::{Accordion, AccordionItems, Disclosure, DisclosureState, Trigger};
 pub use grid::{Column, Grid, GridCell, GridHeader, GridOutput};

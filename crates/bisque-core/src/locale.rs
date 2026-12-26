@@ -584,6 +584,21 @@ pub trait Strings: Send + Sync + 'static {
         Cow::Owned(format!("Calendar, {label}"))
     }
 
+    /// The field for the first day of a range of dates; `label` is the picker's (React Aria).
+    fn start_date_of(&self, label: &str) -> Cow<'_, str> {
+        Cow::Owned(format!("Start date, {label}"))
+    }
+
+    /// The field for the last day of it (React Aria).
+    fn end_date_of(&self, label: &str) -> Cow<'_, str> {
+        Cow::Owned(format!("End date, {label}"))
+    }
+
+    /// The last day of a range is before its first (React Aria).
+    fn range_reversed(&self) -> Cow<'_, str> {
+        Cow::Borrowed("Start date must be before end date.")
+    }
+
     /// The date in a date field is before the first one allowed (React Aria).
     fn date_too_early(&self, first: &str) -> Cow<'_, str> {
         Cow::Owned(format!("Value must be {first} or later."))

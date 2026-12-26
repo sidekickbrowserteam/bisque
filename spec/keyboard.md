@@ -320,6 +320,17 @@ A Date field, then the button that opens the calendar. In the calendar the keys 
 | Tab / Shift+Tab in the calendar | Round: the previous and next buttons, the days. |
 | Escape | Close it. The next one is for a dialog around it. |
 
+### Date range picker ✅
+Two Date fields, then the button. The keys are those of Date picker, and in the calendar those of a range in Calendar.
+
+| Key | Behavior |
+|---|---|
+| Left / Right, at the end of a field | Go on in the other field. |
+| Digits, after the last part of the first day | Go on in the last day. |
+| Backspace in the empty first part of the last day | Go back to the first day. |
+| Enter, Space on a day | The first time it begins a range, the second time it chooses it and closes. |
+| Escape in the calendar | Give up the range that was begun. The next one closes the calendar. |
+
 ### Toast ✅
 Announced without taking focus: politely, or assertively for high priority. F6: move to the "Notifications" region; F6 inside it: the next group of toasts if there are several, then back where focus was (ignored with no toasts). Shift+F6: the same the other way round. Tab from the region: each toast (focusable), then its buttons. Escape: close the focused toast; focus moves to the toast now in its place, or back where it was when none is left (closed with the mouse: back at once). Shift+Tab from the region: back where F6 came from; Tab past the last part: on from there. All of it also while a modal dialog is open, whose own Tab passes the toasts. Timers pause while the pointer is over the toasts, focus is in them, or the window is in the background.
 

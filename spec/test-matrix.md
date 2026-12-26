@@ -2054,6 +2054,32 @@ Files: `crates/bisque-web/src/tests.rs`; what a browser shows is checked by `cra
 
 Planted bugs: group `web` (39).
 
+## Date range picker (0109)
+
+Tests: `tests/date_range_picker.rs`, on the bench as "date range picker". Ledger: `spec/ported/daterangepicker.tsv` (80 reference tests, none open).
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| DRP1 | Two named fields in a group, a button that says the range; `first` | React Aria | `react_aria_two_fields_in_a_group_and_a_button` |
+| DRP2 | The arrows and Tab through both fields | React Aria | `react_aria_the_arrows_go_from_one_field_to_the_other` |
+| DRP3 | The same in a language from right to left | React Aria | `react_aria_right_to_left` |
+| DRP4 | Typed in one go, digit by digit and in one frame; saved when both are left | React Aria | `react_aria_a_range_is_typed_in_one_go` |
+| DRP5 | Each day is edited; Backspace goes back into the first field | React Aria | `react_aria_each_day_is_edited` |
+| DRP6 | Two days in the calendar are a range; it closes, or stays open | React Aria | `react_aria_a_range_is_chosen_with_two_days` |
+| DRP7 | Escape gives up a range, then closes | own | `escape_gives_up_a_range_and_then_closes` |
+| DRP8 | The last day before the first, limits, taken days; choosing puts it right | React Aria | `react_aria_what_is_wrong` |
+| DRP9 | One day alone; a reset, also of half a day | own | `one_day_alone`, `a_reset_empties_what_is_half_typed` |
+| DRP10 | The empty last day starts from the first | own | `the_last_day_starts_from_the_first` |
+| DRP11 | A press between the fields | React Aria | `react_aria_a_press_between_the_fields` |
+| DRP12 | Disabled and read-only | React Aria | `react_aria_disabled_and_read_only` |
+| DRP13 | The app sets, clears and refuses the value; one that went begins anew | React Aria | `react_aria_the_app_sets_and_refuses` |
+| DRP14 | A screen reader changes a day and opens the calendar | own | `a_screen_reader_chooses_a_range` |
+| DRP15 | Nothing moves, and it rests | own | `nothing_moves_and_it_rests` |
+| DRP16 | Any input | own | `a_storm_of_input_keeps_the_range_sound` |
+| DRP17 | The gallery's | own | `the_range_picker_takes_two_days` |
+
+Planted bugs: group `date-range` (45).
+
 ## Date picker (0108)
 
 Tests: `tests/date_picker.rs`, on the bench as "date picker". The verdicts are in `spec/ported/datefield.tsv`.

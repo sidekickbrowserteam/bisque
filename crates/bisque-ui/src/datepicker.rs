@@ -93,11 +93,64 @@ pub struct DatePickerParts<'p, 'e> {
     shown: Option<Response>,
 }
 
+/// The popup with a calendar, and all that opens and closes it: of a picker for a date or for a range.
+pub(crate) struct Opener {
+    pub button: Option<Response>,
+    pub pressed: bool,
+    pub in_field: bool,
+    pub usable: bool,
+    pub animation: f32,
+}
+
 #[derive(Clone, Copy, Default)]
 struct Mem {
     open: bool,
     /// What takes the focus in the calendar.
     grid: Option<Id>,
+}
+
+impl Opener {
+    /// `content` returns the calendar's grid, whether to close, and what is returned from here. Also: is it open?
+    pub(crate) fn show<R>(self, ctx: &Context, id: Id, content: impl FnOnce(&mut Ui) -> (Id, bool, R)) -> (bool, Option<R>) {
+        let Self { button, pressed, in_field, usable, animation } = self;
+        let mem_id = id.with("popup");
+        let mut mem: Mem = ctx.data(|d| d.get_temp(mem_id)).unwrap_or_default();
+        if pressed {
+            mem.open = !mem.open;
+        }
+        let on_button = button.as_ref().is_some_and(Response::has_focus);
+        if usable && !mem.open && (in_field || on_button) && alt_arrow(ctx) {
+            mem.open = true;
+        }
+        // Without its button it would have no place and no name.
+        mem.open &= usable && button.is_some();
+
+        let was_open = mem.open;
+        let mut dialog = Dialog::popover(mem_id, &mut mem.open).modal(true).animation(animation);
+        if let Some(button) = &button {
+            dialog = dialog.trigger(button);
+        }
+        if let Some(grid) = mem.grid {
+            dialog = dialog.initial_focus(grid);
+        }
+        let shown = dialog.show(ctx, |ui, dialog| {
+            let (grid, close, out) = content(ui);
+            if close {
+                dialog.request_close();
+            }
+            (grid, out)
+        });
+        if mem.open != was_open {
+            ctx.request_repaint();
+        }
+        let out = shown.inner.map(|(grid, out)| {
+            mem.grid = Some(grid);
+            out
+        });
+        let open = mem.open;
+        ctx.data_mut(|d| d.insert_temp(mem_id, mem));
+        (open, out)
+    }
 }
 
 impl<'a> DatePicker<'a> {
@@ -192,7 +245,6 @@ impl<'a> DatePicker<'a> {
     ) -> DatePickerOutput<R> {
         let ctx = ui.ctx().clone();
         let id = crate::control::stable_id(ui, ("bisque::datepicker", &self.label));
-        let mut mem: Mem = ctx.data(|d| d.get_temp(id)).unwrap_or_default();
         let usable = !self.disabled && !self.read_only && ui.is_enabled();
         let locale = crate::locale(&ctx);
         let words = locale.text();
@@ -221,26 +273,9 @@ impl<'a> DatePicker<'a> {
             // The button says the date too.
             ctx.request_repaint();
         }
-        if pressed {
-            mem.open = !mem.open;
-        }
-        let on_button = button.as_ref().is_some_and(Response::has_focus);
-        if usable && !mem.open && (in_field || on_button) && alt_arrow(&ctx) {
-            mem.open = true;
-        }
-        // Without its button it would have no place and no name.
-        mem.open &= usable && button.is_some();
-
-        let was_open = mem.open;
-        let mut dialog = Dialog::popover(id.with("popup"), &mut mem.open).modal(true).animation(self.animation);
-        if let Some(button) = &button {
-            dialog = dialog.trigger(button);
-        }
-        if let Some(grid) = mem.grid {
-            dialog = dialog.initial_focus(grid);
-        }
+        let opener = Opener { button, pressed, in_field, usable, animation: self.animation };
         let mut shown = settled;
-        let popup = dialog.show(&ctx, |ui, dialog| {
+        let (open, chosen) = opener.show(&ctx, id, |ui| {
             let mut days = Calendar::new(self.label.as_str(), &mut shown, self.today);
             days = days.min(self.min).max(self.max).start_at(self.placeholder);
             if let Some(taken) = taken {
@@ -250,13 +285,10 @@ impl<'a> DatePicker<'a> {
                 days = set_up(days);
             }
             let out = days.show(ui, calendar);
-            if out.chosen.is_some() && !self.keep_open {
-                dialog.request_close();
-            }
-            (out.grid, out.chosen, out.changed)
+            let close = out.chosen.is_some() && !self.keep_open;
+            (out.grid, close, (out.chosen, out.changed))
         });
-        if let Some((grid, chosen, how)) = popup.inner {
-            mem.grid = Some(grid);
+        if let Some((chosen, how)) = chosen {
             if chosen.is_some() && chosen != *self.value {
                 *self.value = chosen;
                 (changed, committed) = (how.or(Some(PointerType::Keyboard)), true);
@@ -264,11 +296,6 @@ impl<'a> DatePicker<'a> {
                 ctx.request_repaint();
             }
         }
-        if mem.open != was_open {
-            ctx.request_repaint();
-        }
-        let open = mem.open;
-        ctx.data_mut(|d| d.insert_temp(id, mem));
         let editing = out.editing && !committed;
         DatePickerOutput { response: out.response, changed, committed, editing, settled, error, open, first: out.first, inner }
     }
@@ -277,11 +304,16 @@ impl<'a> DatePicker<'a> {
 impl DatePickerParts<'_, '_> {
     /// The button that opens the calendar, without which it doesn't open. Lay it out once, inside of the field's frame or beside it.
     pub fn button<R>(&mut self, ui: &mut Ui, content: impl FnOnce(&mut Ui, &ButtonState) -> R) -> ButtonOutput<R> {
-        let out = Button::new(self.name.as_str()).disabled(!self.usable).description(self.about.as_str()).show(ui, content);
+        let out = calendar_button(ui, &self.name, &self.about, self.usable, content);
         self.pressed |= out.pressed.is_some();
         self.shown = Some(out.response.clone());
         out
     }
+}
+
+/// The button of a picker, which says what is chosen.
+pub(crate) fn calendar_button<R>(ui: &mut Ui, name: &str, about: &str, usable: bool, content: impl FnOnce(&mut Ui, &ButtonState) -> R) -> ButtonOutput<R> {
+    Button::new(name).disabled(!usable).description(about).show(ui, content)
 }
 
 /// Alt+Down or Alt+Up, taken out of the input.

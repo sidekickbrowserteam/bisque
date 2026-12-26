@@ -84,7 +84,7 @@ pub enum Room {
     AmongRtl,
 }
 
-pub const ALL: [&str; 41] = [
+pub const ALL: [&str; 42] = [
     "button",
     "toggle",
     "toggle group",
@@ -126,6 +126,7 @@ pub const ALL: [&str; 41] = [
     "calendar range",
     "date field",
     "date picker",
+    "date range picker",
 ];
 
 pub const SPACING: Vec2 = Vec2::new(9.0, 5.0);
@@ -282,6 +283,23 @@ pub fn draw(ui: &mut egui::Ui, v: &mut V) {
                 ui,
                 |ui, p| {
                     p.field.segments(ui, |ui, part| f(ui, &part.text), |ui, between| f(ui, between));
+                    p.button(ui, |ui, _| f(ui, "v"));
+                },
+                |ui, cal| drop(cal.month(ui, 0, |ui, h| f(ui, &h.text), |ui, d| f(ui, &d.date.day().to_string()))),
+            );
+        }
+        "date range picker" => {
+            let day = |n| bisque_ui::core::Date::new(2026, 12, n).unwrap();
+            let mut range = Some(bisque_ui::core::DateRange::new(day(20), day(24)));
+            let picker = DateRangePicker::new("Range", &mut range, day(24)).fields(|field| field.invalid(invalid));
+            picker.show(
+                ui,
+                |ui, p| {
+                    let field = |ui: &mut egui::Ui, field: &mut DateFieldParts<'_>| {
+                        drop(field.segments(ui, |ui, part| f(ui, &part.text), |ui, between| f(ui, between)))
+                    };
+                    p.start(ui, field);
+                    p.end(ui, field);
                     p.button(ui, |ui, _| f(ui, "v"));
                 },
                 |ui, cal| drop(cal.month(ui, 0, |ui, h| f(ui, &h.text), |ui, d| f(ui, &d.date.day().to_string()))),
