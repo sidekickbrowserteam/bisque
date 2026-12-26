@@ -247,7 +247,9 @@ fn middles(h: &Harness<'_, Vec<(String, Rect)>>) -> Vec<(String, f32)> {
         })
     };
     let boxes = h.state().iter();
-    boxes.map(|(text, b)| (text.clone(), letters(text).unwrap_or_else(|| panic!("no {text}")) - ((b.top() * ppp).round() + (b.bottom() * ppp).round()) / 2.0)).collect()
+    boxes
+        .map(|(text, b)| (text.clone(), letters(text).unwrap_or_else(|| panic!("no {text}")) - ((b.top() * ppp).round() + (b.bottom() * ppp).round()) / 2.0))
+        .collect()
 }
 
 #[test]

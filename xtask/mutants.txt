@@ -13680,7 +13680,7 @@ Kind::Password(_) => Side::None,
 ### plain: a press beside the text does nothing
 file: crates/bisque-ui/src/textfield.rs
 --- old
-self.mem.held |= crate::press::primary_down_plain(ctx);
+self.mem.held |= !self.mem.finger;
 --- new
 
 
@@ -13688,17 +13688,15 @@ self.mem.held |= crate::press::primary_down_plain(ctx);
 ### plain: a finger that scrolls goes to the text
 file: crates/bisque-ui/src/textfield.rs
 --- old
-        if finger {
-            // It may
+self.mem.held |= !self.mem.finger;
 --- new
-        if false {
-            // It may
+self.mem.held = true;
 
 
 ### plain: a tap beside the text does nothing
 file: crates/bisque-ui/src/textfield.rs
 --- old
-self.to_input |= clicked;
+self.to_input |= ctx.input(|i| i.pointer.primary_clicked());
 --- new
 
 

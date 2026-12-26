@@ -77,6 +77,8 @@ pub struct TextField<'a> {
 struct Mem {
     /// The pointer went down on a button of the field while the input had the focus.
     held: bool,
+    /// The last press beside the text was a finger's.
+    finger: bool,
     composing: bool,
 }
 
@@ -257,13 +259,12 @@ impl TextFieldParts<'_> {
         if !crate::press::is_over(around) || on_other() {
             return;
         }
-        let touched = |e: &egui::Event| matches!(e, egui::Event::Touch { .. });
-        let (finger, clicked) = ctx.input(|i| (i.any_touches() || i.events.iter().any(touched), i.pointer.primary_clicked()));
-        if finger {
-            // It may be about to scroll.
-            self.to_input |= clicked;
-        } else {
-            self.mem.held |= crate::press::primary_down_plain(ctx);
+        if crate::press::primary_down_plain(ctx) {
+            self.mem.finger = ctx.input(|i| i.any_touches());
+            self.mem.held |= !self.mem.finger;
+        } else if self.mem.finger {
+            // It might have scrolled: only now it is known that it didn't.
+            self.to_input |= ctx.input(|i| i.pointer.primary_clicked());
         }
     }
 
