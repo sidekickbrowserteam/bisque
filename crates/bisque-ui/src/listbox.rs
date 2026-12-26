@@ -337,12 +337,15 @@ where
             let items = env.items;
             let rows = Rows::new(items.sections(), items.len());
             let row_height = row_height.max(1.0);
-            let width = ui.available_width();
+            // Bars that take room take it from the rows.
+            let (outside, bar_room) = (ui.available_width(), ui.spacing().scroll.allocated_width());
+            let room = |most: f32| if rows.count as f32 * row_height > most.max(row_height) + 0.5 { (outside - bar_room).max(1.0) } else { outside };
             // A row with a width of its own, wider than the list: it scrolls sideways too. The rows are laid
             // out as wide as the list all the same. (A bar that takes room is below the last row in view.)
             let rtl = crate::locale(&env.ctx).is_rtl();
-            let wide = mem.wide.map(|w| w.width).filter(|w| *w > width + 0.5);
-            let bar = if wide.is_some() { ui.spacing().scroll.allocated_width() } else { 0.0 };
+            let wide = mem.wide.map(|w| w.width).filter(|w| *w > room(max_height) + 0.5);
+            let bar = if wide.is_some() { bar_room } else { 0.0 };
+            let width = room(max_height - bar);
             let height = (max_height - bar).min(rows.count as f32 * row_height).max(row_height);
             mem.page = ((height / row_height) as usize).max(1);
             ui.spacing_mut().item_spacing.y = 0.0;
@@ -350,7 +353,7 @@ where
             let mut area = ScrollArea::new([wide.is_some(), true]).id_salt("bisque::rows").max_height(height + bar);
             area = area.auto_shrink([false, true]).min_scrolled_height(height);
             if let Some(wide) = wide {
-                area = area.max_width(width).min_scrolled_width(width);
+                area = area.max_width(outside).min_scrolled_width(width);
                 if env.opening || std::mem::take(&mut mem.to_side) {
                     // It starts where its text does.
                     let start = if rtl { wide - width } else { 0.0 };
