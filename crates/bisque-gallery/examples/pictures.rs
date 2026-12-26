@@ -75,7 +75,7 @@ fn picture(h: &Harness<'_, Gallery>) -> ColorImage {
         let Primitive::Mesh(mesh) = primitive else { continue };
         let clip = [clip_rect.min.x, clip_rect.min.y, clip_rect.max.x, clip_rect.max.y].map(|v| (v * SCALE).round().max(0.0) as usize);
         let clip = [clip[0], clip[1], clip[2].min(w), clip[3].min(height)];
-        for t in mesh.indices.chunks_exact(3) {
+        for t in mesh.indices.as_chunks::<3>().0 {
             fill(&mut image, &font, clip, [t[0], t[1], t[2]].map(|i| mesh.vertices[i as usize]));
         }
     }
@@ -128,7 +128,7 @@ fn fill(image: &mut ColorImage, font: &ColorImage, clip: [usize; 4], mut v: [Ver
 
 /// The colour at `uv`, between the four nearest pixels.
 fn texel(font: &ColorImage, uv: Vec2) -> [f32; 4] {
-    let [w, h] = font.size();
+    let [w, h] = font.resolution();
     let at = |v: f32, n: usize| (v * n as f32 - 0.5).clamp(0.0, n as f32 - 1.0);
     let (x, y) = (at(uv.x, w), at(uv.y, h));
     let (x0, y0) = (x as usize, y as usize);
