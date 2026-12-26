@@ -835,6 +835,9 @@ where
         if let Some(placeholder) = &self.placeholder {
             edit = edit.hint_text(placeholder.as_str());
         }
+        if disabled {
+            edit = edit.text_color(ui.visuals().weak_text_color());
+        }
         let mut input = ui.put(text_rect, edit);
         crate::reveal_focus(ui, input_id, rect);
         // Typing the last letter of a completion changes only what is selected.

@@ -42,6 +42,14 @@ fn main() {
                 drawn += 1;
             };
             save(&h, "");
+            if page == Page::Calendars {
+                for name in ["month", "year"] {
+                    press(&mut h, name);
+                    save(&h, &format!("-{name}"));
+                    h.key_press(egui::Key::Escape);
+                    h.run_steps(6);
+                }
+            }
             if page == Page::Plain {
                 // Where the keyboard is, and a list that is open.
                 press(&mut h, "Name");

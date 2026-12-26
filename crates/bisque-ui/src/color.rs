@@ -625,19 +625,24 @@ pub struct ColorWheelState {
 }
 
 impl ColorWheelState {
-    /// The ground: the ring in all its hues, of as many `segments` (120 look round and smooth).
-    pub fn gradient(&self, segments: u32) -> Shape {
+    /// The ground: the ring in all its hues, of as many `segments` (120 look round). Both edges fade over a `pixel`
+    /// (`1.0 / ctx.pixels_per_point()`), as egui's own shapes do; without one (`0.0`) they are jagged.
+    pub fn gradient(&self, segments: u32, pixel: f32) -> Shape {
         let segments = segments.max(3);
+        let half = (pixel.max(0.0) / 2.0).min((self.outer - self.inner) / 4.0);
         let mut mesh = Mesh::default();
         for i in 0..=segments {
             let hue = 360.0 * f64::from(i) / f64::from(segments);
             let (color, to) = (color32(&full_hue(hue)), Vec2::angled((hue as f32).to_radians()));
-            mesh.colored_vertex(self.center + to * self.inner, color);
-            mesh.colored_vertex(self.center + to * self.outer, color);
+            let clear = Color32::TRANSPARENT;
+            for (radius, color) in [(self.inner - half, clear), (self.inner + half, color), (self.outer - half, color), (self.outer + half, clear)] {
+                mesh.colored_vertex(self.center + to * radius, color);
+            }
             if i > 0 {
-                let at = i * 2;
-                mesh.add_triangle(at - 2, at - 1, at);
-                mesh.add_triangle(at - 1, at + 1, at);
+                for at in (i * 4)..(i * 4 + 3) {
+                    mesh.add_triangle(at - 4, at - 3, at);
+                    mesh.add_triangle(at - 3, at + 1, at);
+                }
             }
         }
         Shape::mesh(mesh)
