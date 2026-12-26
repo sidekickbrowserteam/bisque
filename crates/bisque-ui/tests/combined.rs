@@ -397,6 +397,95 @@ fn eguis_own_widgets_are_inert_under_a_modal_dialog_too() {
     assert_eq!(r.h.state().forms[PAGE].ran, 1);
 }
 
+/// The button of a menu is the first control of the page: Shift+Tab goes round to the last one, not to the menu that closes.
+#[test]
+fn shift_tab_out_of_the_first_menu_goes_round() {
+    for (page, last) in [(&[][..], "MenuItem \"File\""), (&["checkbox", "ask"][..], "Button \"Ask\"")] {
+        let mut r = run(page, &[]);
+        go(&mut r, &[key(Key::Tab), key(Key::Space)]);
+        assert_eq!(focused(&r), "MenuItem \"Settings\"");
+        go(&mut r, &[Press(Key::Tab, Modifiers::SHIFT)]);
+        assert_eq!(focused(&r), last);
+        assert!(!there(&r, "MenuItem", "Settings"));
+    }
+}
+
+/// Tab out of an open list goes by its button: the page shows where the focus ends up, not the button.
+/// (Every step looks whether the focus is in view.)
+#[test]
+fn tab_out_of_a_list_brings_the_next_control_into_view() {
+    let mut r = run(&["find", "tree", "toolbar", "password"], &[]);
+    go(&mut r, &[Scale(2.0), Ask(at("ComboBox", "Font", 0), Action::Expand)]);
+    assert_eq!(focused(&r), "ListBox \"Font\"");
+    go(&mut r, &[key(Key::Tab)]);
+    assert_eq!(focused(&r), "PasswordInput \"Password\"");
+}
+
+/// A control in a grid gets the focus back: its cell is shown, and the page doesn't go for the control as well.
+/// (Every step looks whether the focus is in view.)
+#[test]
+fn a_control_in_a_cell_is_scrolled_to_once() {
+    let mut r = run(&["list", "tags", "plain", "grid", "select"], &["more", "files"]);
+    go(&mut r, &[Quick(at("ComboBox", "Kind of 1", 0)), Twice, Scale(2.0), Settings(true), Hold(Key::Tab)]);
+    assert_eq!(focused(&r), "Button \"Done\"");
+    go(&mut r, &[key(Key::Enter)]);
+    assert_eq!(focused(&r), "ComboBox \"Kind of 1\"");
+}
+
+/// A dialog opens while the focus is in the toasts, twice: they still know where it was before.
+#[test]
+fn a_dialog_over_the_toasts_does_not_make_them_forget() {
+    for close in [key(Key::Escape), Click(at("RadioButton", "Slow", 0))] {
+        let mut r = run(&["radio"], &[]);
+        go(&mut r, &[Tell, Click(at("RadioButton", "Slow", 0)), key(Key::F6), key(Key::Tab), key(Key::Tab), key(Key::Tab)]);
+        assert_eq!(focused(&r), "Button \"Close\"");
+        for _ in 0..2 {
+            go(&mut r, &[Settings(true)]);
+            assert_eq!(focused(&r), "Button \"Done\"");
+            go(&mut r, std::slice::from_ref(&close));
+            assert_eq!(focused(&r), "Button \"Close\"");
+        }
+        go(&mut r, &[key(Key::Enter)]);
+        assert_eq!(focused(&r), "RadioButton \"Slow\"", "{close:?}");
+    }
+}
+
+/// A dialog asks something while another one is over it: the question is over both. (It never came to rest.)
+#[test]
+fn a_question_of_a_dialog_under_another_is_on_top() {
+    let mut r = run(&[], &["ask"]);
+    go(&mut r, &[Settings(true), Palette(true), Alert(SETTINGS, true)]);
+    assert_eq!(focused(&r), "Button \"Cancel\"");
+    go(&mut r, &[Click(at("Button", "Cancel", 0))]);
+    assert!(!there(&r, "AlertDialog", "Start again?"));
+    assert!(there(&r, "Dialog", "Commands") && there(&r, "Dialog", "Settings"));
+}
+
+/// A press on a field just as a dialog opens gives the field the focus: the dialog has it all the same, also while the field is held.
+#[test]
+fn a_press_while_a_dialog_opens_does_not_keep_the_focus() {
+    for (what, role, name) in [("note", "EditableComboBox", "Note"), ("number", "SpinButton", "Count"), ("password", "PasswordInput", "Password")] {
+        let mut r = run(&["ask", what], &[]);
+        go(&mut r, &[Down(at("Button", "Ask", 0)), Down(at(role, name, 0))]);
+        assert_eq!(focused(&r), "Button \"Cancel\"", "{what}, held");
+        go(&mut r, &[Release]);
+        assert_eq!(focused(&r), "Button \"Cancel\"", "{what}, let go");
+    }
+}
+
+/// Fields of egui's own don't know of dialogs: one that is held when a dialog opens is let go as well.
+/// (The dialog comes before the field in a pass, so the field would have the last word.)
+#[test]
+fn an_egui_field_that_is_held_leaves_the_focus_to_a_dialog() {
+    let mut r = run(&["ask", "plain"], &[]);
+    go(&mut r, &[Down(at("TextInput", "Words", 0))]);
+    assert_eq!(focused(&r), "TextInput \"Words\"");
+    go(&mut r, &[Alert(PAGE, true)]);
+    assert_eq!(focused(&r), "Button \"Cancel\"", "held");
+    go(&mut r, &[Release]);
+    assert_eq!(focused(&r), "Button \"Cancel\"", "let go");
+}
+
 // --- The whole app, at random ----------------------------------------------------------------
 
 fn number(name: &str, otherwise: u64) -> u64 {

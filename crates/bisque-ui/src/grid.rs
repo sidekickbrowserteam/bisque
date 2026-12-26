@@ -851,8 +851,11 @@ where
             }
             // The control that has the focus doesn't bring itself into view (`in_cell`): its cell is, next frame.
             let on = ctx.memory(|m| m.focused()).filter(|_| mem.entered.as_ref().is_some_and(|c| c.row.is_some()));
-            if on != std::mem::replace(&mut mem.on, on) && on.is_some() && crate::modality::focus_visible(&ctx) {
+            let new = on.filter(|_| on != mem.on && crate::modality::focus_visible(&ctx));
+            mem.on = on;
+            if let Some(control) = new {
                 mem.reveal = true;
+                crate::shown_by_cell(ui, control);
                 ctx.request_repaint();
             }
             if !entering && (mem.entered.is_some() || (was.is_some() && ctx.memory(|m| m.focused().is_none()))) {

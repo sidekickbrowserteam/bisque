@@ -1216,7 +1216,7 @@ Planted bugs: group `phase2-autocomplete` (30).
 | SA9 | Every scrolling key; sideways; several in one frame; a key stops what is left of a wheel turn | WCAG 2.1.1, browsers, egui | `wcag_2_1_1_every_scrolling_key`, `keys_scroll_sideways`, `several_keys_in_one_frame_all_count`, `a_key_stops_what_is_left_of_a_wheel_turn` |
 | SA10 | A key that moves nothing is the app's | browsers | `a_key_that_moves_nothing_is_left_for_the_app` |
 | SA11 | A click on the content focuses it, touch doesn't; it can be left out of the Tab order | browsers | `a_click_on_the_content_focuses_it_for_the_keyboard`, `a_touch_drag_scrolls_the_content`, `not_focusable_if_the_app_says_so` |
-| SA12 | A control that gets focus scrolls into view, once | WCAG 2.4.11 | `wcag_2_4_11_a_control_that_gets_focus_scrolls_into_view` |
+| SA12 | A control that gets focus scrolls into view, once, and no further than it has to | WCAG 2.4.11 | `wcag_2_4_11_a_control_that_gets_focus_scrolls_into_view` |
 | SA13 | Bars that come and go: with the pointer or with scrolling, held while used; a hidden bar takes no presses | Radix | `radix_hover_bars_come_with_the_pointer_and_go_after_a_while`, `radix_scroll_bars_come_with_scrolling_and_stay_while_used`, `a_hidden_bar_does_not_eat_presses_on_the_content`, core pp `overlay_bars_never_stay_or_vanish_early` |
 | SA14 | `scrolling` is only the user's, and ends; what is hidden beyond each edge | Base UI | `base_ui_scrolling_is_only_the_users_and_ends`, `base_ui_what_is_hidden_beyond_each_edge` |
 | SA15 | Two bars leave the corner free | Radix, Base UI | `base_ui_two_bars_leave_the_corner_free` |
@@ -2290,6 +2290,13 @@ Tests: `tests/combined.rs`; the app and what plays input to it are in `tests/sto
 | CO22 | A text field disabled while the pointer holds it leaves the focus | own | `a_field_disabled_while_it_is_held_leaves_the_focus`, `dragging_over_the_text_selects_it` |
 | CO23 | Tab that goes round in a dialog: the focus has a ring and is in view | WCAG 2.4.7, 2.4.11 | `tab_that_goes_round_brings_the_focus_into_view` |
 | CO24 | A Select with a search field and hardly any room stays where it is | own | `a_search_with_hardly_any_room_stays_where_it_is` |
+| CO32 | A field of egui's own that is held when a dialog opens: the dialog has the focus | WCAG 2.4.3 | `an_egui_field_that_is_held_leaves_the_focus_to_a_dialog` |
+| CO31 | A press on a field just as a dialog opens: the dialog has the focus, also while the field is held | WCAG 2.4.3 | `a_press_while_a_dialog_opens_does_not_keep_the_focus` |
+| CO30 | A question of a dialog that another one is over: on top, with the focus, and at rest | own | `a_question_of_a_dialog_under_another_is_on_top` |
+| CO29 | A dialog over the toasts while the focus is in them, twice: after the last toast it goes where it was before them | WCAG 2.4.3 | `a_dialog_over_the_toasts_does_not_make_them_forget` |
+| CO28 | A control in a cell that gets the focus back is scrolled to once | WCAG 2.4.11 | `a_control_in_a_cell_is_scrolled_to_once` |
+| CO27 | Tab out of an open list to a control below the fold: that one is brought into view, not the button of the list | WCAG 2.4.11 | `tab_out_of_a_list_brings_the_next_control_into_view` |
+| CO26 | Shift+Tab out of a menu whose button is the first control goes round to the last one | own | `shift_tab_out_of_the_first_menu_goes_round` |
 | CO25 | Back from the toasts when the popover or list that had the focus is closed | own | `back_from_the_toasts_when_what_had_the_focus_is_closed` |
 
 Planted bugs: groups `combined` (18), `focus-kept` (8), `storms` (5).

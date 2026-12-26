@@ -12976,8 +12976,8 @@ file: crates/bisque-ui/src/code_field.rs
 
 
 ## group: storms
-## about: What the long storms found (docs/changes/0112)
-## tests: -p bisque-ui --test combined
+## about: What the long storms found (docs/changes/0112, 0118)
+## tests: -p bisque-ui --test combined --test scroll_area
 
 ### storms: a Tab that is taken is not the keyboard
 file: crates/bisque-ui/src/host.rs
@@ -13005,6 +13005,55 @@ file: crates/bisque-ui/src/host.rs
 --- old
 .or(self.trigger.map(|(id, _)| id))
 --- new
+
+### storms: a control is scrolled to twice
+file: crates/bisque-ui/src/scroll_area.rs
+--- old
+filter(|f| !crate::has_asked(ui, *f))
+--- new
+filter(|f| !crate::has_asked(ui, *f) || true)
+
+### storms: the button of a list that Tab left is shown
+file: crates/bisque-ui/src/scroll_area.rs
+--- old
+self.reveal.filter(|f| ui.memory(|m| m.has_focus(*f)))
+--- new
+self.reveal.filter(|f| ui.memory(|m| m.has_focus(*f)) || true)
+
+### storms: a control in a cell is scrolled to twice
+file: crates/bisque-ui/src/grid.rs
+--- old
+                crate::shown_by_cell(ui, control);
+--- new
+                let _ = control;
+
+### storms: the toasts forget where the focus was
+file: crates/bisque-ui/src/toast.rs
+--- old
+mem.earlier.take().filter(|_| back)
+--- new
+mem.earlier.take().filter(|_| back && false)
+
+### storms: a question stays right above its dialog
+file: crates/bisque-ui/src/overlay.rs
+--- old
+config.modal && lock(&host).is_over_another(id)
+--- new
+false
+
+### storms: a field that is held keeps the focus from a dialog
+file: crates/bisque-ui/src/press.rs
+--- old
+let disabled = disabled || covered();
+--- new
+let _ = covered;
+
+### storms: Shift+Tab goes to the menu that closes
+file: crates/bisque-ui/src/host.rs
+--- old
+if backwards && !stop {
+--- new
+if false && !stop {
 
 ### storms: a control in a cell scrolls by itself too
 file: crates/bisque-ui/src/lib.rs

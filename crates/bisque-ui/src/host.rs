@@ -133,6 +133,13 @@ impl Host {
         self.stack.ids().skip_while(|i| *i != id).skip(1).any(|i| self.recs.get(&i).is_some_and(|r| r.contain))
     }
 
+    /// Did one that keeps the focus inside open between `id` and what `id` belongs to?
+    pub fn is_over_another(&self, id: Id) -> bool {
+        let Some(parent) = self.recs.get(&id).and_then(|r| r.parent) else { return false };
+        let between = self.stack.ids().skip_while(|i| *i != parent).skip(1).take_while(|i| *i != id);
+        between.filter_map(|i| self.recs.get(&i)).any(|r| r.contain)
+    }
+
     /// The layers of the overlays that opened before `id`, if none that keeps the focus inside is above it.
     pub fn below(&self, id: Id) -> Vec<LayerId> {
         if self.is_under_a_trap(id) {
@@ -683,6 +690,14 @@ impl egui::Plugin for BisquePlugin {
                 if let Some(target) = target.filter(|_| leaving) {
                     restore = Some(target);
                     stop = backwards && rec.back_to_trigger;
+                    // egui goes back from the first control to the last one it saw, which is in the popup that closes.
+                    if backwards && !stop {
+                        let order = layer_of(ctx, target).map(|l| focusables(ctx, l)).unwrap_or_default();
+                        if order.first() == Some(&target) {
+                            restore = order.last().copied();
+                            stop = true;
+                        }
+                    }
                     h.remember_closed(rec.layer, Some(target), rec.restore_layer);
                     for closed in h.stack.ids().filter(|l| h.descends(*l, id)).collect::<Vec<_>>() {
                         h.dismissed.insert(closed, DismissReason::FocusOutside);

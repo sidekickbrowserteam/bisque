@@ -124,6 +124,7 @@ pub struct Seen {
     pub expanded: Option<bool>,
     /// In a list or grid whose rows scroll.
     pub in_rows: bool,
+    pub disabled: bool,
 }
 
 pub struct Run {
@@ -203,6 +204,7 @@ impl Run {
                     actions: known.into_iter().filter(|a| data.supports_action(*a)).collect(),
                     expanded: data.is_expanded(),
                     in_rows,
+                    disabled: data.is_disabled(),
                 });
                 *nth += 1;
             }
@@ -258,7 +260,8 @@ impl Run {
         let released = events.iter().any(|e| matches!(e, Event::PointerButton { pressed: false, .. }));
         let pressed = events.iter().any(|e| matches!(e, Event::PointerButton { pressed: true, .. }));
         if pressed {
-            self.pressed_in = self.h.state().inert(PAGE);
+            // (In the first two frames the dialog is not on the screen yet: no hand is that fast.)
+            self.pressed_in = self.inert[PAGE] > 2;
         }
         let late = released && !self.pressed_in;
         // (Such a popover closes at a press in the dialog.)
@@ -266,7 +269,7 @@ impl Run {
         let print = |r: &Self, f: usize| {
             let form = format!("{:?}", r.h.state().forms[f]);
             if came_back {
-                form.replace("about_tag: true", "about_tag: false")
+                form.replace("about_tag: true", "about_tag: false").replace("share: true", "share: false")
             } else {
                 form
             }
@@ -422,8 +425,12 @@ impl Run {
         let unsettled = std::mem::take(&mut self.unsettled);
         let order = |f| self.h.ctx.viewport(|v| v.prev_pass.widgets.order(f).map(|(l, _)| l.order));
         let of = self.h.ctx.memory(|m| m.focused()).and_then(order);
-        if of != Some(egui::Order::Tooltip) {
-            self.from_nowhere = of.is_none();
+        // (Nor is what it came from there any more if the app took a part away meanwhile, or disabled it. A dialog in between gives it back.)
+        match of {
+            None => self.from_nowhere = true,
+            Some(egui::Order::Background) => self.from_nowhere = false,
+            Some(egui::Order::Tooltip) if matches!(step, Step::Part(_) | Step::Off(_)) => self.from_nowhere = true,
+            _ => {}
         }
         let had = self.h.ctx.memory(|m| m.focused());
         if !bisque_ui::overlay::any_open(&self.h.ctx) {
@@ -439,6 +446,10 @@ impl Run {
         let from_app = self.by_app;
         let closes = bisque_ui::overlay::any_open(&self.h.ctx) && !self.by_app;
         self.came_back = self.h.state().inert(PAGE) && (self.came_back || matches!(step, Step::Part(_)));
+        let on_disabled = match step {
+            Step::RightClick(at) | Step::LongPress(at) => self.find(at).is_some_and(|s| s.disabled),
+            _ => false,
+        };
         // A hand has one pointer: it lets go before it does something else with it.
         if matches!(step, Step::Click(_) | Step::Quick(_) | Step::RightClick(_) | Step::Down(_) | Step::Tap(_) | Step::LongPress(_)) {
             self.let_go()?;
@@ -556,12 +567,13 @@ impl Run {
             }
         }
         if hurry {
+            self.unsettled = true;
             return self.frame(Vec::new());
         }
         self.settle()?;
         // Neither has a menu whose press took the focus away, to something that is disabled.
         if matches!(step, Step::RightClick(_) | Step::LongPress(_)) && bisque_ui::overlay::any_open(&self.h.ctx) {
-            self.by_app |= self.h.ctx.memory(|m| m.focused()).is_none();
+            self.by_app |= on_disabled || self.h.ctx.memory(|m| m.focused()).is_none();
         }
         if let Step::Press(key, _) = step {
             let now = self.h.ctx.memory(|m| m.focused());
@@ -583,9 +595,16 @@ impl Run {
                 let shown = self.h.ctx.viewport(|v| v.prev_pass.widgets.get(id).map(|w| w.interact_rect)).unwrap_or(Rect::NOTHING);
                 // (What is empty has no size, and what the app pushed out of the window is out of it.)
                 // (Nor does a list scroll under a button that is held.)
+                // (The page scrolls up and down only: what is wider than a small window stays out of it.)
                 let pushed = self.h.state().push > 100.0 || self.down || own(self);
                 let empty = self.find_focus().is_some_and(|s| s.rect.size().min_elem() < 1.0);
-                if !pushed && !empty && !shown.intersect(self.window_rect()).is_positive() {
+                let window = self.window_rect();
+                // (Neither does the dialog scroll.)
+                let settings = self.h.state().settings;
+                let outside = |r: Rect| r.top() >= window.bottom() - 5.0 || r.bottom() <= window.top() + 5.0;
+                let beside =
+                    self.find_focus().is_some_and(|s| s.rect.left() >= window.right() || s.rect.right() <= window.left() || (settings && outside(s.rect)));
+                if !pushed && !empty && !beside && !shown.intersect(self.window_rect()).is_positive() {
                     return fault("focus out of view", format!("after {key:?}: {:?} at {shown:?} in {:?}", self.focused(), self.window_rect()));
                 }
             }
@@ -646,6 +665,13 @@ impl Run {
         self.h.set_pixels_per_point(1.0);
         self.frame(Vec::new())?;
         self.h.set_size(SIZE);
+        // What is typed in a field is taken when the focus leaves it: before the app puts all back, not after.
+        self.h.ctx.memory_mut(|m| {
+            if let Some(f) = m.focused() {
+                m.surrender_focus(f);
+            }
+        });
+        self.settle()?;
         let s = self.h.state_mut();
         (s.gone, s.off, s.push, s.reversed, s.twin, s.rtl) = (0, 0, 0.0, false, false, false);
         s.forms = Default::default();

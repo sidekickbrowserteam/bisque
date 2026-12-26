@@ -55,9 +55,11 @@ pub fn hold_focus(response: &Response) {
     }
 }
 
-/// A text field that is disabled while the pointer holds it is let go: egui's would take the focus
-/// again with every move.
+/// A text field that is disabled while the pointer holds it, or that a modal dialog opens over, is let go: egui's
+/// would take the focus again in every pass.
 pub(crate) fn let_go_disabled(ctx: &egui::Context, field: egui::Id, disabled: bool) {
+    let covered = || crate::host::layer_of(ctx, field).is_some_and(|l| !crate::host::at_actions_allowed(ctx, l));
+    let disabled = disabled || covered();
     if disabled && ctx.is_being_dragged(field) {
         ctx.stop_dragging();
     }

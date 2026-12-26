@@ -449,9 +449,12 @@ fn wcag_2_4_11_a_control_that_gets_focus_scrolls_into_view() {
     u.tab_to("Log");
     let visible = |u: &User<'_, S>, name: &str| u.state().viewport.expand(0.5).contains_rect(u.rect(name));
     for i in 0..20 {
+        let was = y(&u);
         u.tab();
         let name = format!("Item {i}");
         assert_eq!(u.focused(), Some(name.clone()));
+        let below = u.state().viewport.bottom() - u.rect(&name).bottom();
+        assert!(y(&u) == was || below < 12.0, "no further than it has to: {name} is {below} above the edge");
         assert!(visible(&u, &name), "{name} at {:?}, offset {}", u.rect(&name), y(&u));
     }
     let before = y(&u);

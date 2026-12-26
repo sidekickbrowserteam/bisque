@@ -641,6 +641,9 @@ impl<'a> Overlay<'a> {
                 r.content_id = content_id;
             }
         }
+        // (Right above what it belongs to, unless it has to be above a dialog that opened over that.)
+        let over_another = config.modal && lock(&host).is_over_another(id);
+        let parent_layer = parent_layer.filter(|_| !over_another);
         if let Some(parent) = parent_layer {
             ctx.set_sublayer(parent, layer);
         }

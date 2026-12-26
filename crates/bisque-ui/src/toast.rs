@@ -104,6 +104,10 @@ struct Mem {
     before: Option<Id>,
     /// And that widget's layer: a dialog it is in may close meanwhile.
     before_layer: Option<LayerId>,
+    /// The focus was here last time.
+    here: bool,
+    /// `before` and its layer, while a dialog that opened over the toasts has the focus.
+    earlier: Option<(Option<Id>, Option<LayerId>)>,
     /// A focused toast closed at this index: focus goes to its replacement.
     refocus: Option<usize>,
     /// Focus goes back to where it was before.
@@ -217,13 +221,27 @@ impl<T> Toasts<T> {
         let focused = ctx.memory(|m| m.focused()).or(mem.last_focus.filter(|_| escape));
         let focus_inside = focused.is_some_and(|f| crate::host::layer_of(ctx, f) == Some(layer));
         let hovered = ctx.input(|i| i.pointer.latest_pos()).is_some_and(|p| mem.rect.is_some_and(|r| r.contains(p)) && ctx.layer_id_at(p) == Some(layer));
+        if let Some(f) = focused.filter(|_| focus_inside) {
+            // Back from a dialog that opened meanwhile: where it was before that still counts.
+            let back = !mem.here && crate::host::lock(&crate::host::host(ctx)).closed.iter().any(|(_, to, _)| *to == Some(f));
+            if let Some((before, layer)) = mem.earlier.take().filter(|_| back) {
+                (mem.before, mem.before_layer) = (before, layer);
+            }
+            mem.here = true;
+        }
         // (A press on a toast first takes the focus from a text field.)
         if !focus_inside && (focused.is_some() || !hovered) {
             // (With Tab it is on its way from there to here, and egui says it is nowhere.)
             let tab = ctx.input(|i| i.key_pressed(Key::Tab));
+            if std::mem::take(&mut mem.here) {
+                mem.earlier = Some((mem.before, mem.before_layer));
+            }
             let from = crate::host::lock(&crate::host::host(ctx)).had_focus.filter(|f| tab && crate::host::layer_of(ctx, *f) != Some(layer));
             mem.before = focused.or(from);
             mem.before_layer = mem.before.and_then(|f| crate::host::layer_of(ctx, f));
+            if mem.before_layer.is_some_and(|l| l.order == Order::Background) {
+                mem.earlier = None;
+            }
         }
         // The focused toast is gone, or waits (closed or limited by the app).
         if let Some((_, index)) = mem.at.take().filter(|(key, _)| !focus_inside && focused.is_none() || self.queue.visible().iter().all(|t| t.key != *key)) {
