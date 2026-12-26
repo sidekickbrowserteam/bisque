@@ -102,6 +102,8 @@ impl Default for Form {
 #[derive(Default)]
 pub struct App {
     pub forms: [Form; 3],
+    /// Why this frame is drawn a second time.
+    pub twice: Vec<String>,
     /// Which parts the page has, and which the Settings dialog.
     pub page: Vec<usize>,
     pub dialog: Vec<usize>,
@@ -288,6 +290,9 @@ pub fn app(ui: &mut Ui, s: &mut App) {
     for ask in asks {
         s.answer(ask);
         ctx.request_repaint();
+    }
+    if ctx.current_pass_index() == 0 {
+        s.twice = ctx.output(|o| o.request_discard_reasons.iter().map(ToString::to_string).collect());
     }
 }
 

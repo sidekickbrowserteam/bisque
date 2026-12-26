@@ -388,6 +388,24 @@ fn a_key_that_moves_nothing_is_left_for_the_app() {
     assert_eq!(u.state().space, 1);
 }
 
+/// Its content got shorter: the focus stays until the user goes on.
+#[test]
+fn with_nothing_left_to_scroll_it_keeps_the_focus_until_tab() {
+    let mut u = user(S::default());
+    u.tab_to("Log");
+    u.key(Key::End);
+    u.state_mut().content.y = 100.0;
+    u.settle();
+    for key in [Key::ArrowDown, Key::ArrowUp, Key::PageDown] {
+        u.key(key);
+        assert_eq!((u.focused().as_deref(), y(&u)), (Some("Log"), 0.0), "{key:?}");
+    }
+    u.tab();
+    assert_eq!(u.focused().as_deref(), Some("After"));
+    u.shift_tab();
+    assert_eq!(u.focused().as_deref(), Some("Before"), "not a Tab stop any more");
+}
+
 #[test]
 fn keys_scroll_sideways() {
     let mut u = user(S { axes: Vec2b::new(true, false), content: vec2(1000.0, 50.0), ..S::default() });

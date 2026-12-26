@@ -370,6 +370,34 @@ fn the_edge_stays_under_the_pointer_when_the_columns_scroll() {
     }
 }
 
+/// egui turns the wheel after the rows are drawn: the header goes with them, not ahead of them.
+#[test]
+fn the_header_goes_with_the_rows_while_the_wheel_turns() {
+    for rtl in [false, true] {
+        let mut u = user(|s| (s.columns, s.rtl) = (fixed(8, 150.0), rtl));
+        let sign = if rtl { -1.0 } else { 1.0 };
+        let over = header(&u, 0).center() + vec2(0.0, 50.0);
+        u.harness().event(Event::PointerMoved(over));
+        let mut moved = 0;
+        for by in [-300.0, 120.0, -9000.0, 9000.0] {
+            u.harness().event(Event::MouseWheel {
+                unit: egui::MouseWheelUnit::Point,
+                delta: vec2(by * sign, 0.0),
+                modifiers: Modifiers::NONE,
+                phase: egui::TouchPhase::Move,
+                source: egui::MouseWheelSource::Wheel,
+            });
+            for _ in 0..20 {
+                let was = u.state().rows_at.clone();
+                u.harness().step();
+                in_line(&u);
+                moved += usize::from(was != u.state().rows_at);
+            }
+        }
+        assert!(moved > 12, "rtl {rtl}: it scrolled on {moved} frames");
+    }
+}
+
 #[test]
 fn a_pointer_that_leaves_the_window_still_drags_and_a_lost_one_ends_it() {
     let mut u = user(|_| {});

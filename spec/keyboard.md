@@ -335,7 +335,7 @@ Two Date fields, then the button. The keys are those of Date picker, and in the 
 Announced without taking focus: politely, or assertively for high priority. F6: move to the "Notifications" region; F6 inside it: the next group of toasts if there are several, then back where focus was (ignored with no toasts). Shift+F6: the same the other way round. Tab from the region: each toast (focusable), then its buttons. Escape: close the focused toast; focus moves to the toast now in its place, or back where it was when none is left (closed with the mouse: back at once). Shift+Tab from the region: back where F6 came from; Tab past the last part: on from there. All of it also while a modal dialog is open, whose own Tab passes the toasts. Timers pause while the pointer is over the toasts, focus is in them, or the window is in the background.
 
 ### Scroll area ✅
-A Tab stop while there is something to scroll (as in Chromium and Base UI). While it has focus:
+A Tab stop while there is something to scroll (as in Chromium and Base UI); if that ends while it has focus, it keeps it until Tab. While it has focus:
 
 | Key | Behavior |
 |---|---|

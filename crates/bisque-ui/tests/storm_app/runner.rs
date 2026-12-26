@@ -140,6 +140,8 @@ pub struct Run {
     pressed_in: bool,
     /// The focus was nowhere before it came to the toasts.
     from_nowhere: bool,
+    /// What the app did last has not settled: the focus it takes away isn't lost to the next key.
+    unsettled: bool,
     pub frames: usize,
 }
 
@@ -153,8 +155,19 @@ impl Run {
         bisque_ui::install(&h.ctx);
         // egui writes on the screen that two widgets have the same id.
         h.ctx.options_mut(|o| o.warn_on_id_clash = true);
-        let mut r =
-            Self { h, pointer: None, down: false, held: None, window: true, inert: [0; 3], by_app: false, pressed_in: false, from_nowhere: true, frames: 0 };
+        let mut r = Self {
+            h,
+            pointer: None,
+            down: false,
+            held: None,
+            window: true,
+            inert: [0; 3],
+            by_app: false,
+            pressed_in: false,
+            from_nowhere: true,
+            unsettled: false,
+            frames: 0,
+        };
         r.settle()?;
         Ok(r)
     }
@@ -301,7 +314,8 @@ impl Run {
                 break;
             }
             if i > MOST_FRAMES {
-                let why: Vec<String> = self.h.ctx.repaint_causes().iter().map(ToString::to_string).collect();
+                let mut why: Vec<String> = self.h.ctx.repaint_causes().iter().map(ToString::to_string).collect();
+                why.extend(self.h.state().twice.iter().cloned());
                 return fault("quiet", format!("still painting after {i} frames: {}, {:?}\n{}", why.join(", "), self.focused(), self.tree()));
             }
         }
@@ -393,6 +407,7 @@ impl Run {
     /// Do it. A control that isn't there is left out, so that any part of a list of steps can be played.
     pub fn step(&mut self, step: &Step, hurry: bool) -> Checked {
         let gone = self.h.state().gone;
+        let unsettled = std::mem::take(&mut self.unsettled);
         let order = |f| self.h.ctx.viewport(|v| v.prev_pass.widgets.order(f).map(|(l, _)| l.order));
         let of = self.h.ctx.memory(|m| m.focused()).and_then(order);
         if of != Some(egui::Order::Tooltip) {
@@ -522,7 +537,10 @@ impl Run {
                     self.frame(Vec::new())?;
                 }
             }
-            app => self.app(app),
+            app => {
+                self.app(app);
+                self.unsettled = hurry;
+            }
         }
         if hurry {
             return self.frame(Vec::new());
@@ -538,6 +556,7 @@ impl Run {
                 && !from_app
                 && gone == self.h.state().gone
                 && !self.from_nowhere
+                && !unsettled
                 && (*key != Key::Escape || closes)
             {
                 return fault("a key loses the focus", format!("{key:?}\n{}", self.tree()));

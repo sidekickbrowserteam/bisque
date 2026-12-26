@@ -108,6 +108,43 @@ fn a_node_deleted_from_its_menu_leaves_the_focus_in_the_tree() {
 }
 
 #[test]
+fn a_menu_a_screen_reader_opened_gives_the_focus_to_the_tree() {
+    let menu = Ask(at("Tree", "Files", 0), Action::ShowContextMenu);
+    let mut r = run(&["tree"], &[]);
+    go(&mut r, &[menu.clone(), key(Key::Escape)]);
+    assert_eq!(focused(&r), "Tree \"Files\"");
+    // Also when a right click on another item closes it, or moves it there.
+    let mut r = run(&["tree"], &[]);
+    go(&mut r, &[menu, RightClick(at("TreeItem", "Work", 0)), key(Key::Escape)]);
+    assert!(!there(&r, "Menu", "Context"));
+    assert_eq!(focused(&r), "Tree \"Files\"");
+}
+
+/// Also with the mouse, when something else had the focus: it goes on from the tree, also after what the menu opened.
+#[test]
+fn a_right_click_brings_the_focus_to_the_tree() {
+    for last in [key(Key::Escape), Click(at("MenuItem", "Rename", 0))] {
+        let mut r = run(&["list", "tree"], &[]);
+        go(&mut r, &[Tap(at("ListBoxOption", "Banana", 0)), RightClick(at("TreeItem", "File 1", 0)), last, key(Key::Escape)]);
+        assert!(!r.h.state().palette && !there(&r, "Menu", "Context"));
+        assert_eq!(focused(&r), "Tree \"Files\"");
+    }
+}
+
+/// egui's text field takes the focus again with every move of a pointer that holds it.
+#[test]
+fn a_field_disabled_while_it_is_held_leaves_the_focus() {
+    for (what, role, name) in [("number", "SpinButton", "Count"), ("find", "SearchInput", "Find"), ("combobox", "EditableComboBox", "Fruit")] {
+        let mut r = run(&[what], &[]);
+        // (At rest nothing that is disabled has the focus.)
+        go(&mut r, &[Down(at(role, name, 0)), Push(30), Off(part(what)), Push(60), Push(0)]);
+        assert_eq!(focused(&r), "nothing", "{what}");
+        go(&mut r, &[Release, Off(part(what)), Click(at(role, name, 0))]);
+        assert_eq!(focused(&r), format!("{role} {name:?}"));
+    }
+}
+
+#[test]
 fn a_command_from_a_menu_that_goes_opens_the_next_dialog() {
     let mut r = run(&["menu", "ask"], &["select"]);
     // The menu item opens Settings, its menu goes, and Settings opens a list.

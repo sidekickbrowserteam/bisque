@@ -745,7 +745,10 @@ where
             if let Some(y) = to[1] {
                 area = area.vertical_scroll_offset(y);
             }
+            // Where the rows are on this frame: egui turns the wheel after them.
+            let mut drawn_at = 0.0;
             let out = area.show_viewport(ui, |ui, view| {
+                drawn_at = view.min.x;
                 let total = Vec2::new(content, rows.len() as f32 * row_height);
                 // Not `set_min_size`: right-to-left that makes room on the left of where it is.
                 let origin = ui.max_rect().min;
@@ -768,7 +771,7 @@ where
                 ctx.request_repaint();
             }
 
-            let line = Rect::from_min_size(header_rect.min - Vec2::new(mem.scroll.x, 0.0), Vec2::new(content, header_rect.height()));
+            let line = Rect::from_min_size(header_rect.min - Vec2::new(drawn_at, 0.0), Vec2::new(content, header_rect.height()));
             let mut top = ui.new_child(UiBuilder::new().max_rect(header_rect));
             top.set_clip_rect(ui.clip_rect().intersect(header_rect));
             for column in 0..columns.len() {
