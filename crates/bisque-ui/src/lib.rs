@@ -38,6 +38,7 @@ pub mod menu;
 pub mod meter;
 pub mod modality;
 pub mod numberfield;
+pub mod icon;
 pub mod overlay;
 pub mod plain;
 pub mod position;

@@ -157,6 +157,12 @@ impl<'a> Switch<'a> {
         self.0.description = text.into();
         self
     }
+    /// Show it in the plain look, with its name beside it ([`crate::plain::switch`]).
+    pub fn ui(self, ui: &mut Ui) -> ToggleOutput<egui::Rect> {
+        let text = self.0.label.clone();
+        self.show(ui, |ui, state| crate::plain::switch(ui, state, text))
+    }
+
     /// Lay out `content` (track, thumb, label) as the switch.
     pub fn show<R>(self, ui: &mut Ui, content: impl FnOnce(&mut Ui, &ToggleState) -> R) -> ToggleOutput<R> {
         self.0.show(ui, content)

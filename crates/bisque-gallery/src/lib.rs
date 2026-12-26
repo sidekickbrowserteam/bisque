@@ -308,6 +308,8 @@ struct PlainPage {
     font: Option<u32>,
     parts: [bool; 3],
     terms: bool,
+    wifi: bool,
+    airplane: bool,
     name: String,
     mail: String,
     find: String,
@@ -327,6 +329,8 @@ impl Default for PlainPage {
             font: None,
             parts: [true, false, false],
             terms: false,
+            wifi: true,
+            airplane: false,
             name: "Ada Lovelace".into(),
             mail: "ada@".into(),
             find: String::new(),
@@ -350,6 +354,12 @@ impl PlainPage {
                 }
                 Checkbox::new(&mut self.terms, "I accept the terms, which are long enough to need a second line").invalid(missing).ui(ui);
                 Checkbox::new(&mut true, "Disabled").disabled(true).ui(ui);
+            });
+            plain_card(ui, "Switch", "Switch::new(&mut on, \"Wi-Fi\").ui(ui)", |ui| {
+                Switch::new(&mut self.wifi, "Wi-Fi").ui(ui);
+                Switch::new(&mut self.airplane, "Airplane mode").ui(ui);
+                Switch::new(&mut true, "On and disabled").disabled(true).ui(ui);
+                Switch::new(&mut false, "Off and disabled").disabled(true).ui(ui);
             });
             plain_card(ui, "Text field", "TextField::new(\"Name\", &mut name).ui(ui)", |ui| {
                 TextField::new("Name", &mut self.name).ui(ui);
