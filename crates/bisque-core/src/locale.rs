@@ -438,6 +438,46 @@ pub trait Strings: Send + Sync + 'static {
         Cow::Owned(format!("{color}, {percent} transparent"))
     }
 
+    /// How to pick something up that can be dragged (this and the next five: React Aria).
+    fn drag_to_start(&self) -> Cow<'_, str> {
+        Cow::Borrowed("Press Enter to start dragging.")
+    }
+
+    /// What was picked up, on the thing itself.
+    fn drag_to_cancel(&self) -> Cow<'_, str> {
+        Cow::Borrowed("Dragging. Press Enter to cancel drag.")
+    }
+
+    /// Said when it is picked up.
+    fn drag_started(&self) -> Cow<'_, str> {
+        Cow::Borrowed("Started dragging. Press Tab to navigate to a drop target, then press Enter to drop, or press Escape to cancel.")
+    }
+
+    /// On a place that takes it.
+    fn drop_here(&self) -> Cow<'_, str> {
+        Cow::Borrowed("Press Enter to drop. Press Escape to cancel drag.")
+    }
+
+    /// Said when it is called off.
+    fn drop_canceled(&self) -> Cow<'_, str> {
+        Cow::Borrowed("Drop canceled.")
+    }
+
+    /// Said when it is dropped.
+    fn drop_complete(&self) -> Cow<'_, str> {
+        Cow::Borrowed("Drop complete.")
+    }
+
+    /// A place in a list that can be sorted, between the items of these names (`None`: at the end).
+    fn insert_between(&self, before: Option<&str>, after: Option<&str>) -> Cow<'_, str> {
+        Cow::Owned(match (before, after) {
+            (Some(before), Some(after)) => format!("Insert between {before} and {after}"),
+            (None, Some(after)) => format!("Insert before {after}"),
+            (Some(before), None) => format!("Insert after {before}"),
+            (None, None) => "Drop on".to_owned(),
+        })
+    }
+
     /// The accessible name of the toast region (Base UI, React Aria).
     fn notifications(&self) -> Cow<'_, str> {
         Cow::Borrowed("Notifications")

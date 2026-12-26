@@ -13258,3 +13258,313 @@ file: crates/bisque-ui/src/color.rs
 drag = Some(WheelDrag { offset, pressed
 --- new
 drag = Some(WheelDrag { offset: offset * 0.0, pressed
+
+## group: dnd
+## about: Drag and drop, and a list to sort (docs/changes/0117)
+## tests: -p bisque-core -p bisque-ui --lib --test drag
+
+### dnd: the outermost place gets it
+file: crates/bisque-core/src/drag.rs
+--- old
+    there.min_by(|a, b| area(a.rect).total_cmp(&area(b.rect))).map(|t| t.id)
+--- new
+    there.max_by(|a, b| area(a.rect).total_cmp(&area(b.rect))).map(|t| t.id)
+
+### dnd: it begins with the nearest place, not the one around
+file: crates/bisque-core/src/drag.rs
+--- old
+inner.or_else(|| targets
+--- new
+inner.filter(|_| false).or_else(|| targets
+
+### dnd: it never goes back to where it came from
+file: crates/bisque-core/src/drag.rs
+--- old
+return if there { None } else { start };
+--- new
+return start;
+
+### dnd: it goes to a source that is gone
+file: crates/bisque-core/src/drag.rs
+--- old
+return if there { None } else { start };
+--- new
+return None;
+
+### dnd: a hand that trembles drags
+file: crates/bisque-ui/src/drag.rs
+--- old
+const FAR: f32 = 6.0;
+--- new
+const FAR: f32 = 2.0;
+
+### dnd: a finger drags at once
+file: crates/bisque-ui/src/drag.rs
+--- old
+if touch { !far && now - p.since >= LONG } else { far }
+--- new
+far
+
+### dnd: a finger that scrolled drags when it rests
+file: crates/bisque-ui/src/drag.rs
+--- old
+p.off = far || !free;
+--- new
+p.off = far && !touch || !free;
+
+### dnd: what comes before the places are known is lost
+file: crates/bisque-ui/src/drag.rs
+--- old
+Phase::On if ctx.cumulative_pass_nr_for(s.viewport) <= s.pass + 1 => ctx.request_repaint(),
+--- new
+Phase::On if ctx.cumulative_pass_nr_for(s.viewport) <= s.pass + 1 => { s.waiting.clear(); ctx.request_repaint() }
+
+### dnd: it goes by the places of its first pass
+file: crates/bisque-ui/src/drag.rs
+--- old
+<= s.pass + 1 =>
+--- new
+<= s.pass =>
+
+### dnd: Escape is also for the dialog around
+file: crates/bisque-ui/src/drag.rs
+--- old
+                *escape = ours;
+                !ours
+--- new
+                *escape = ours;
+                true
+
+### dnd: a held Escape is for the dialog around
+file: crates/bisque-ui/src/drag.rs
+--- old
+                *escape = ours;
+                !ours
+--- new
+                *escape = false;
+                !ours
+
+### dnd: an Escape is lost after a drag
+file: crates/bisque-ui/src/drag.rs
+--- old
+                *escape = false;
+                true
+            }
+            e =>
+--- new
+                true
+            }
+            e =>
+
+### dnd: a key held from the start drops it
+file: crates/bisque-ui/src/drag.rs
+--- old
+if self.armed {
+--- new
+if true {
+
+### dnd: Enter picks it up again
+file: crates/bisque-ui/src/drag.rs
+--- old
+Key::Enter | Key::Space => self.armed = true,
+--- new
+Key::Enter | Key::Space => end = Some(over),
+
+### dnd: a second drag takes the place of the first
+file: crates/bisque-ui/src/drag.rs
+--- old
+let free = !is_dropping(&ctx);
+--- new
+let free = true;
+
+### dnd: a press goes on after another drag
+file: crates/bisque-ui/src/drag.rs
+--- old
+p.off = far || !free;
+--- new
+p.off = far && free;
+
+### dnd: the focus stays behind when a row moves
+file: crates/bisque-ui/src/sortable.rs
+--- old
+if by_keys {
+--- new
+if false {
+
+### dnd: nothing says how many rows there are
+file: crates/bisque-ui/src/sortable.rs
+--- old
+                n.set_size_of_set(rows.len());
+--- new
+
+### dnd: other keys reach the page
+file: crates/bisque-ui/src/drag.rs
+--- old
+Event::Key { pressed: true, .. } | Event::Text(_) |
+--- new
+Event::Key { pressed: true, key: Key::Tab | Key::Enter, .. } | Event::Text(_) |
+
+### dnd: a screen reader uses the page meanwhile
+file: crates/bisque-ui/src/drag.rs
+--- old
+!self.pointer && r.action != accesskit::Action::ScrollIntoView
+--- new
+false
+
+### dnd: another window does not end it
+file: crates/bisque-ui/src/drag.rs
+--- old
+Event::PointerMoved(_) | Event::PointerGone | Event::WindowFocused(false) => self.pointer,
+--- new
+Event::PointerMoved(_) | Event::PointerGone => self.pointer,
+
+### dnd: outside of the window it is over the last place
+file: crates/bisque-ui/src/drag.rs
+--- old
+                    at = None;
+                    end = self.touch
+--- new
+                    end = self.touch
+
+### dnd: a drop on nothing is one
+file: crates/bisque-ui/src/drag.rs
+--- old
+Some(dropped) => self.end(ctx, over.filter(|_| dropped)),
+--- new
+Some(_) => self.end(ctx, over),
+
+### dnd: a drag is also a click
+file: crates/bisque-ui/src/drag.rs
+--- old
+clicked: mouse && free,
+--- new
+clicked: mouse,
+
+### dnd: a disabled thing goes on
+file: crates/bisque-ui/src/drag.rs
+--- old
+            if s.stopped {
+--- new
+            if false {
+
+### dnd: it is held over a place again and again
+file: crates/bisque-ui/src/drag.rs
+--- old
+                    s.held = held;
+
+--- new
+
+
+### dnd: the time over the last place counts
+file: crates/bisque-ui/src/drag.rs
+--- old
+(self.over, self.over_since, self.held) = (over, now, false);
+--- new
+self.over = over;
+
+### dnd: a place takes what the app refuses
+file: crates/bisque-ui/src/drag.rs
+--- old
+.filter(|p| accepts(p)) else
+--- new
+.filter(|p| accepts(p) || true) else
+
+### dnd: it goes on under a dialog that opens
+file: crates/bisque-ui/src/drag.rs
+--- old
+(response.rect, pass, disabled || under);
+--- new
+(response.rect, pass, disabled || under && false);
+
+### dnd: a drag of nothing keeps the keys
+file: crates/bisque-ui/src/drag.rs
+--- old
+if order.is_empty() && !there {
+--- new
+if false {
+
+### dnd: the focus does not go back
+file: crates/bisque-ui/src/drag.rs
+--- old
+target.or(self.there(ctx).then_some(self.source))
+--- new
+target
+
+### dnd: the focus is lost after a drop
+file: crates/bisque-ui/src/drag.rs
+--- old
+if self.state.possible && !self.pointer || focused {
+--- new
+if self.state.possible && !self.pointer {
+
+### dnd: nothing is said
+file: crates/bisque-ui/src/drag.rs
+--- old
+        if !self.pointer {
+            crate::host::announce
+--- new
+        if false {
+            crate::host::announce
+
+### dnd: a drag scrolls the other way
+file: crates/bisque-ui/src/drag.rs
+--- old
+600.0 * (start.max(0.0) - end.max(0.0)) / edge
+--- new
+600.0 * (end.max(0.0) - start.max(0.0)) / edge
+
+### dnd: it scrolls in the middle too
+file: crates/bisque-ui/src/drag.rs
+--- old
+let edge = EDGE.min(view.span() / 4.0).max(1.0);
+--- new
+let edge = view.span() / 2.0;
+
+### dnd: a place that is scrolled away is not shown
+file: crates/bisque-ui/src/drag.rs
+--- old
+        if state.over && !pointer {
+            crate::reveal_focus(ui, id, rect);
+        }
+
+--- new
+
+
+### dnd: a row goes one too far
+file: crates/bisque-ui/src/sortable.rs
+--- old
+let to = if gap > from { gap - 1 } else { gap };
+--- new
+let to = gap.min(rows.len() - 1);
+
+### dnd: a row has a place where it is
+file: crates/bisque-ui/src/sortable.rs
+--- old
+r.list == id && gap != r.index && gap != r.index + 1
+--- new
+r.list == id && gap != r.index
+
+### dnd: the focus stays where the row was dropped
+file: crates/bisque-ui/src/sortable.rs
+--- old
+ctx.memory_mut(|m| m.request_focus(at[from].id));
+--- new
+let _ = from;
+
+### dnd: the line is in the middle of a row
+file: crates/bisque-ui/src/sortable.rs
+--- old
+(Some(a), Some(b)) => (a.bottom() + b.top()) / 2.0,
+                    (None, Some(b)) => b.top(),
+                    (Some(a), None) => a.bottom(),
+--- new
+(Some(a), Some(b)) => (a.bottom() + b.top()) / 2.0,
+                    (None, Some(b)) => b.top(),
+                    (Some(a), None) => a.center().y,
+
+### dnd: what lost its place waits for input
+file: crates/bisque-ui/src/host.rs
+--- old
+        crate::drag::end_pass(&ctx);
+--- new
+

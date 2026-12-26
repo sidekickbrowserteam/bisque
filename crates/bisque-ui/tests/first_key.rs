@@ -241,7 +241,7 @@ fn table(name: &str, room: Room, twice: bool, ways: &[Way], keys: &[Key]) {
             }
         }
     }
-    assert_eq!(without, ["separator", "meter", "progress", "color swatch"], "no stop of their own");
+    assert_eq!(without, ["separator", "meter", "progress", "color swatch", "drop target"], "no stop of their own");
     eprintln!("{name}: {checked} cases");
     assert!(checked > 60 * ways.len() * keys.len(), "{checked}");
     report(name, &problems);

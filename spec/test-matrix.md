@@ -2128,6 +2128,28 @@ Tests: `tests/color.rs` and `bisque-core/src/color/tests.rs`, on the bench as "c
 
 Planted bugs: group `color` (33).
 
+## Drag and drop (0117)
+
+Tests: `tests/drag.rs` and `bisque-core/src/drag.rs`, on the bench as "draggable", "drop target" and "sortable". Ledger: `spec/ported/drag.tsv` (157 reference tests, none open).
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| DD1 | By mouse: picked up, over, dropped, the preview; a value of its type | React Aria | `react_aria_a_mouse_drags_and_drops` |
+| DD2 | Called off: Escape, another window, on nothing; a click is not a drag | React Aria | `a_drag_by_mouse_is_called_off`, `a_click_is_not_a_drag` |
+| DD3 | Places in each other, and things | React Aria | `react_aria_the_innermost_place_gets_it`, `react_aria_a_thing_in_a_thing`, `the_innermost_is_under_the_pointer` |
+| DD4 | What a place doesn't take, disabled places and things | React Aria | `react_aria_what_a_place_does_not_take` |
+| DD5 | Held over a place | React Aria | `react_aria_held_over_a_place` |
+| DD6 | A slow app; keys typed ahead; keys held down | own | `a_drag_in_one_slow_frame`, `keys_typed_ahead_and_other_keys`, `a_held_key_does_not_drop_it` |
+| DD7 | A finger waits, or scrolls | React Aria | `a_finger_waits_before_it_drags` |
+| DD8 | By keyboard: round the places, dropped, called off, in a dialog | React Aria | `react_aria_the_keyboard_drags_and_drops`, `react_aria_a_drag_by_keyboard_is_called_off`, `it_goes_round_by_way_of_the_source`, `it_begins_around_the_source_or_near_it` |
+| DD9 | Places and things that go meanwhile | React Aria | `react_aria_places_and_things_that_go`, `a_dialog_that_opens_ends_the_drag` |
+| DD10 | A screen reader | React Aria | `react_aria_a_screen_reader_drags_and_drops` |
+| DD11 | A list is sorted, by mouse and keyboard, and scrolls along | React Aria | `react_aria_rows_are_sorted_with_the_mouse`, `react_aria_rows_are_sorted_with_the_keyboard`, `react_aria_a_long_list_scrolls_along` |
+| DD13 | The mouse is down on one while the keyboard picks up another | own | `two_are_never_dragged_at_once` |
+| DD12 | Random input | own | `a_storm_of_drags_loses_nothing`, `a_storm_in_a_list_loses_no_row` |
+
+Planted bugs: group `dnd` (37).
+
 ## Date range picker (0109)
 
 Tests: `tests/date_range_picker.rs`, on the bench as "date range picker". Ledger: `spec/ported/daterangepicker.tsv` (80 reference tests, none open).

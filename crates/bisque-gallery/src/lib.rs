@@ -19,10 +19,10 @@ use bisque_ui::{
     Accordion, Autocomplete, Button, ButtonGroup, ButtonState, Calendar, CalendarDay, CalendarHeading, CalendarParts, Channel, CheckAll, Checkbox,
     CheckboxGroup, ClearState, CodeField, CodeFieldParts, Collection, Color, ColorArea, ColorField, ColorSlider, ColorSpace, ColorSwatch, ColorWheel, Column,
     ColumnWidths, Combobox, ContextMenu, DateField, DateFieldParts, DatePattern, DatePicker, DatePickerParts, DateRangePicker, DateRangePickerParts, Dialog,
-    Disclosure, Expanded, Grid, GridCell, GridHeader, HoverCard, Item, Link, ListBox, ListOptionState, Locale, MenuButton, MenuButtonState, MenuItemState,
-    Menubar, Meter, MeterState, NumberField, Orientation, Priority, ProgressBar, RadioGroup, ScrollArea, ScrollBar, SearchList, Select, SelectState, Selection,
-    Separator, ShowBars, Slider, SliderState, Sort, StepperState, Switch, TabState, Tabs, Tag, TagGroup, TextField, TextFieldParts, ToastOptions, Toasts,
-    ToggleButton, ToggleGroup, Toolbar, Tooltip, Tree, TreeData, TreeNode, TreeRow,
+    Disclosure, Draggable, DropTarget, Expanded, Grid, GridCell, GridHeader, HoverCard, Item, Link, ListBox, ListOptionState, Locale, MenuButton,
+    MenuButtonState, MenuItemState, Menubar, Meter, MeterState, NumberField, Orientation, Priority, ProgressBar, RadioGroup, ScrollArea, ScrollBar, SearchList,
+    Select, SelectState, Selection, Separator, ShowBars, Slider, SliderState, Sort, Sortable, StepperState, Switch, TabState, Tabs, Tag, TagGroup, TextField,
+    TextFieldParts, ToastOptions, Toasts, ToggleButton, ToggleGroup, Toolbar, Tooltip, Tree, TreeData, TreeNode, TreeRow,
 };
 use egui::{Align, Color32, CornerRadius, Layout, Margin, Pos2, Rect, RichText, Sense, Stroke, Ui, Vec2};
 
@@ -49,6 +49,8 @@ pub enum Page {
     NumberField,
     /// Color area, sliders, field and swatches.
     Colors,
+    /// Draggable, DropTarget, Sortable.
+    Drag,
     /// Meter, ProgressBar.
     Meter,
     /// ScrollArea.
@@ -83,7 +85,7 @@ pub enum Page {
 
 impl Page {
     /// Every page, in sidebar order.
-    pub const ALL: [Page; 25] = [
+    pub const ALL: [Page; 26] = [
         Page::Buttons,
         Page::Choices,
         Page::Radio,
@@ -94,6 +96,7 @@ impl Page {
         Page::TextFields,
         Page::NumberField,
         Page::Colors,
+        Page::Drag,
         Page::Meter,
         Page::ScrollAreas,
         Page::Dialogs,
@@ -124,6 +127,7 @@ impl Page {
             Page::TextFields => "Text field",
             Page::NumberField => "Number field",
             Page::Colors => "Colour",
+            Page::Drag => "Drag and drop",
             Page::Meter => "Meter and progress",
             Page::ScrollAreas => "Scroll area",
             Page::Dialogs => "Dialogs and popovers",
@@ -192,6 +196,7 @@ pub struct Gallery {
     // Number field.
     texts: Texts,
     colors: Colors,
+    drags: Drags,
     note_open: bool,
     little_room: bool,
     qty: Option<f64>,
@@ -383,6 +388,13 @@ struct Colors {
     note: Color,
 }
 
+/// What the Drag and drop page shows.
+struct Drags {
+    tasks: Vec<String>,
+    /// Each file, and the folder it is in.
+    files: Vec<(&'static str, usize)>,
+}
+
 /// Colours to choose from.
 const PAPERS: [&str; 6] = ["#f44336", "#ff9800", "#ffeb3b", "#4caf50", "#2196f3", "#9c27b0"];
 
@@ -557,6 +569,10 @@ impl Default for Gallery {
                 paper: Some(4),
                 note: Color::new(ColorSpace::Hsb, [48.0, 60.0, 95.0], 1.0),
             },
+            drags: Drags {
+                tasks: ["Wash the car", "Buy bread", "Call the bank", "Water the plants", "Read a book"].map(str::to_owned).to_vec(),
+                files: vec![("Photo", 0), ("Letter", 0), ("Invoice", 1)],
+            },
             note_open: false,
             texts: Texts::default(),
             little_room: false,
@@ -684,6 +700,7 @@ impl Gallery {
                         Page::TextFields => self.text_fields(ui, &mut log),
                         Page::NumberField => self.number_field(ui, &mut log),
                         Page::Colors => self.colors(ui, &mut log),
+                        Page::Drag => self.drag(ui, &mut log),
                         Page::Meter => self.meter(ui, &mut log),
                         Page::ScrollAreas => self.scroll_areas(ui, &mut log),
                         Page::Dialogs => self.dialogs(ui, &mut log),
@@ -1104,6 +1121,49 @@ impl Gallery {
             });
             card(ui, "Disabled", "", |ui| {
                 TextField::new("Disabled text", &mut "Cannot be used".to_owned()).disabled(true).show(ui, |ui, p| text_look(ui, p, None, ""));
+            });
+        });
+    }
+
+    fn drag(&mut self, ui: &mut Ui, log: &mut Vec<String>) {
+        let Drags { tasks, files } = &mut self.drags;
+        cards(ui, |ui| {
+            card(ui, "Sort a list", "Drag a row, or press Enter on it and go with the arrows.", |ui| {
+                let out = Sortable::new("Tasks").show(ui, tasks, String::clone, |ui, task, st| drag_row(ui, task, st));
+                if let Some(line) = out.line {
+                    ui.painter().hline(line.x_range(), line.center().y, Stroke::new(2.0, ui.visuals().selection.stroke.color));
+                }
+                if let Some((from, to)) = out.moved {
+                    log.push(format!("Row {} is now row {}", from + 1, to + 1));
+                }
+            });
+            card(ui, "Into a folder", "Each folder takes the files of the other one.", |ui| {
+                let mut moved = None;
+                for (folder, name) in ["Home", "Work"].into_iter().enumerate() {
+                    let target = DropTarget::<&'static str>::new(name).accepts(|f| files.contains(&(*f, 1 - folder)));
+                    let out = target.show(ui, |ui, st| {
+                        let stroke = wireframe::stroke(ui, st.possible, false, st.over || st.focus_visible, false);
+                        egui::Frame::new().inner_margin(Margin::same(8)).corner_radius(6.0).stroke(stroke).show(ui, |ui| {
+                            ui.set_width(220.0);
+                            ui.set_min_height(90.0);
+                            ui.label(name);
+                            for (file, _) in files.iter().filter(|f| f.1 == folder) {
+                                Draggable::new(*file, *file).show(ui, |ui, st| drag_row(ui, file, st));
+                            }
+                        });
+                    });
+                    if let Some(file) = out.dropped {
+                        moved = Some((*file, folder, name));
+                    }
+                }
+                if let Some((file, folder, name)) = moved {
+                    files.retain(|f| f.0 != file);
+                    files.push((file, folder));
+                    log.push(format!("{file} is in {name}"));
+                }
+                bisque_ui::drag_preview(ui.ctx(), |ui, file: &&'static str| {
+                    theme::popup_frame(ui).inner_margin(Margin::symmetric(10, 4)).show(ui, |ui| ui.label(*file));
+                });
             });
         });
     }
@@ -3174,6 +3234,15 @@ fn color_thumb(ui: &Ui, rect: Rect, color: &Color, ring: bool) {
     if ring {
         p.circle_stroke(at, 10.0, wireframe::stroke(ui, false, true, true, false));
     }
+}
+
+/// A row that can be dragged: paler while it is.
+fn drag_row(ui: &mut Ui, text: &str, st: &bisque_ui::DragState) {
+    let (rect, _) = ui.allocate_exact_size(Vec2::new(204.0, 28.0), Sense::hover());
+    let color = if st.dragging || st.disabled { ui.visuals().weak_text_color() } else { ui.visuals().text_color() };
+    let stroke = wireframe::stroke(ui, st.hovered, st.focused, st.focus_visible, st.disabled);
+    ui.painter().rect(rect.shrink(1.0), 5.0, ui.visuals().faint_bg_color, stroke, egui::StrokeKind::Inside);
+    ui.painter().text(rect.left_center() + Vec2::new(10.0, 0.0), egui::Align2::LEFT_CENTER, text, egui::FontId::proportional(13.0), color);
 }
 
 /// What a transparent colour is shown on.

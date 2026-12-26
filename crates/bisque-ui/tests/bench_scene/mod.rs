@@ -84,7 +84,7 @@ pub enum Room {
     AmongRtl,
 }
 
-pub const ALL: [&str; 52] = [
+pub const ALL: [&str; 55] = [
     "button",
     "toggle",
     "toggle group",
@@ -137,6 +137,9 @@ pub const ALL: [&str; 52] = [
     "color field",
     "color swatch",
     "color wheel",
+    "draggable",
+    "drop target",
+    "sortable",
 ];
 
 pub const SPACING: Vec2 = Vec2::new(9.0, 5.0);
@@ -295,6 +298,9 @@ pub fn draw(ui: &mut egui::Ui, v: &mut V) {
         "color area" => drop(ColorArea::new("Color", &mut Color::default()).show(ui, Vec2::new(100.0, 60.0), |_, _| {})),
         "color slider" => drop(ColorSlider::new(Channel::Hue, &mut Color::default()).show(ui, Vec2::new(100.0, 20.0), |_, _| {})),
         "color field" => drop(ColorField::new("Hex", &mut Color::default()).show(ui, |ui, p| drop(p.input(ui, 90.0)))),
+        "draggable" => drop(Draggable::new("Drag", 1_u8).show(ui, |ui, _| ui.label("Drag"))),
+        "drop target" => drop(DropTarget::<u8>::new("Drop").show(ui, |ui, _| ui.label("Drop"))),
+        "sortable" => drop(Sortable::new("Order").show(ui, &mut vec!["One", "Two"], |s| s.to_string(), |ui, s, _| drop(ui.label(*s)))),
         "color wheel" => drop(ColorWheel::new(&mut Color::default()).show(ui, 100.0, |_, _| {})),
         "color swatch" => drop(ColorSwatch::new(&Color::default()).show(ui, Vec2::splat(20.0), |_, _, _| ())),
         "text field" => {
