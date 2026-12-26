@@ -349,6 +349,23 @@ fn the_date_pickers_open_and_choose() {
     }
 }
 
+/// Two popups, one in the other: choosing a year closes only the list.
+#[test]
+fn a_year_can_be_picked_in_a_date_picker() {
+    let mut u = user();
+    go(&mut u, Page::DateFields);
+    u.click("Calendar, Trip");
+    u.settle();
+    u.click("year");
+    u.key(Key::ArrowDown);
+    u.key(Key::Enter);
+    u.settle();
+    assert_eq!(u.focused().as_deref(), Some("year"), "still open");
+    assert!(u.query_by_role(Role::Grid).is_some());
+    u.key(Key::Escape);
+    assert_eq!(u.focused().as_deref(), Some("Calendar, Trip"));
+}
+
 #[test]
 fn the_range_picker_takes_two_days() {
     let mut u = user();

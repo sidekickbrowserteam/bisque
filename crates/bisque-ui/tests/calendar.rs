@@ -5,7 +5,7 @@
 use bisque_test::User;
 use bisque_ui::core::locale::Direction;
 use bisque_ui::core::{Date, English, Strings, Weekday};
-use bisque_ui::{Button, Calendar, CalendarDay, Dialog, Locale, PointerType};
+use bisque_ui::{Button, Calendar, CalendarDay, Dialog, Locale, PointerType, Select};
 use egui::accesskit::{Action, AriaCurrent, Role};
 use egui::{Event, Id, Key, Modifiers, PointerButton, Rect, Vec2};
 use egui_kittest::kittest::{NodeT, Queryable};
@@ -40,6 +40,8 @@ struct S {
     rejects: bool,
     /// A button for today.
     go: Option<Date>,
+    /// Lists of months and of years.
+    pickers: bool,
     scroll: bool,
     log: Vec<String>,
     chosen: usize,
@@ -72,6 +74,7 @@ impl Default for S {
             rtl: false,
             rejects: false,
             go: None,
+            pickers: false,
             scroll: false,
             log: Vec::new(),
             chosen: 0,
@@ -91,7 +94,7 @@ fn at_value(value: Date) -> S {
 fn calendar(ui: &mut egui::Ui, s: &mut S) {
     s.days.clear();
     let mut value = s.value;
-    let S { months, page, taken, days, title, go, .. } = s;
+    let S { months, page, taken, days, title, go, pickers, .. } = s;
     let mut calendar = Calendar::new("Departure", &mut value, s.today).months(*months).min(s.min).max(s.max).unavailable(|date| taken.contains(&date));
     calendar = calendar.read_only(s.read_only).disabled(s.disabled).week_numbers(s.weeks);
     if let Some(page) = page {
@@ -116,6 +119,12 @@ fn calendar(ui: &mut egui::Ui, s: &mut S) {
                 }
             }
         });
+        if *pickers {
+            ui.horizontal(|ui| {
+                cal.month_picker(|p| Select::single(&p.label, &p.items, &mut p.value).disabled(p.disabled).ui(ui));
+                cal.year_picker(20, |p| Select::single(&p.label, &p.items, &mut p.value).disabled(p.disabled).ui(ui));
+            });
+        }
         *title = cal.title();
         ui.horizontal(|ui| {
             for month in 0..*months {
@@ -571,6 +580,68 @@ fn an_app_can_go_to_a_date() {
     u.state_mut().go = Some(d(2099, 1, 1));
     u.click("Go");
     assert_eq!(u.state().current, Some(d(2030, 1, 1)), "the nearest one");
+}
+
+/// React Aria components: "should support month and year dropdowns".
+#[test]
+fn react_aria_month_and_year_pickers() {
+    let mut u = user(S { pickers: true, value: Some(d(2026, 1, 31)), ..S::default() });
+    u.tab_to("month");
+    u.key(Key::Enter);
+    assert_eq!(u.query_all_by_role(Role::ListBoxOption).count(), 12);
+    u.key(Key::ArrowDown);
+    u.key(Key::Enter);
+    u.frames(20);
+    assert_eq!((grids(&u), u.state().current), (vec!["February 2026".to_owned()], Some(d(2026, 2, 28))));
+    assert_eq!(u.focused().as_deref(), Some("month"), "the focus stays");
+    assert!(u.spoken().iter().any(|s| s == "February 2026"));
+    u.tab();
+    assert_eq!(u.focused().as_deref(), Some("year"));
+    u.key(Key::Enter);
+    u.key(Key::Home);
+    u.key(Key::Enter);
+    u.frames(20);
+    assert_eq!((grids(&u), u.state().current), (vec!["February 2016".to_owned()], Some(d(2016, 2, 28))));
+    // By name, as in any list.
+    u.key(Key::Enter);
+    u.type_text("2024");
+    u.key(Key::Enter);
+    u.frames(20);
+    assert_eq!(grids(&u), ["February 2024"]);
+    assert_eq!((u.state().chosen, u.state().value), (0, Some(d(2026, 1, 31))), "no day is chosen by it");
+}
+
+#[test]
+fn the_pickers_keep_to_the_limits() {
+    let limits = S { pickers: true, value: Some(d(2026, 12, 10)), min: Some(d(2025, 11, 20)), max: Some(d(2027, 2, 3)), ..S::default() };
+    let mut u = user(limits);
+    u.click("year");
+    let years: Vec<_> = u.query_all_by_role(Role::ListBoxOption).filter_map(|n| n.accesskit_node().label()).collect();
+    assert_eq!(years, ["2025", "2026", "2027"]);
+    u.click("2027");
+    u.frames(20);
+    assert_eq!(u.state().current, Some(d(2027, 2, 3)), "the nearest day there is");
+    u.click("month");
+    let open = u.query_all_by_role(Role::ListBoxOption).filter(|n| !n.accesskit_node().is_disabled()).filter_map(|n| n.accesskit_node().label());
+    assert_eq!(open.collect::<Vec<_>>(), ["January", "February"]);
+    u.key(Key::Escape);
+    u.state_mut().disabled = true;
+    u.settle();
+    for name in ["month", "year"] {
+        u.click(name);
+        assert_eq!(u.query_all_by_role(Role::ListBoxOption).count(), 0, "{name}: disabled with the calendar");
+    }
+}
+
+#[test]
+fn with_two_months_the_one_that_was_picked_is_shown() {
+    let mut u = user(S { pickers: true, months: 2, ..S::default() });
+    for (month, shown) in [("March", "March 2026"), ("November", "November 2026")] {
+        u.click("month");
+        u.click(month);
+        u.frames(20);
+        assert!(grids(&u).iter().any(|g| g == shown), "{month}: {:?}", grids(&u));
+    }
 }
 
 #[test]

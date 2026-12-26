@@ -17,7 +17,7 @@ use bisque_ui::core::{Date, DateRange, Weekday};
 use bisque_ui::plain;
 use bisque_ui::wireframe::{self, Wireframe};
 use bisque_ui::{
-    Accordion, Autocomplete, Button, ButtonGroup, ButtonState, Calendar, CalendarDay, CalendarHeading, CalendarParts, Channel, CheckAll, Checkbox,
+    Accordion, Autocomplete, Button, ButtonGroup, ButtonState, Calendar, CalendarDay, CalendarHeading, CalendarParts, CalendarPicker, Channel, CheckAll, Checkbox,
     CheckboxGroup, CheckboxState, ClearState, CodeField, CodeFieldParts, Collection, Color, ColorArea, ColorField, ColorSlider, ColorSpace, ColorSwatch,
     ColorWheel, Column, ColumnWidths, Combobox, ContextMenu, DateField, DateFieldParts, DatePattern, DatePicker, DatePickerParts, DateRangePicker,
     DateRangePickerParts, Dialog, Disclosure, Draggable, DropTarget, Expanded, Grid, GridCell, GridHeader, HoverCard, Item, Link, ListBox, ListOptionState,
@@ -2864,9 +2864,23 @@ fn calendar_bar(ui: &mut Ui, cal: &mut CalendarParts<'_>) {
     ui.horizontal(|ui| {
         cal.previous(ui, |ui, st| chevron(ui, st, false));
         cal.next(ui, |ui, st| chevron(ui, st, true));
-        ui.label(theme::strong(cal.title()));
+        // Two months have a title; of one, the month and the year can be chosen.
+        if cal.title() == cal.month_title(0) {
+            ui.spacing_mut().item_spacing.x = 4.0;
+            cal.month_picker(|p| calendar_picker(ui, p, 118.0));
+            cal.year_picker(20, |p| calendar_picker(ui, p, 78.0));
+        } else {
+            ui.label(theme::strong(cal.title()));
+        }
     });
     ui.add_space(4.0);
+}
+
+/// The month or the year of a calendar, in the plain look without a label above.
+fn calendar_picker(ui: &mut Ui, p: &mut CalendarPicker, width: f32) {
+    let select = Select::single(&p.label, &p.items, &mut p.value).disabled(p.disabled).rows(28.0, 230.0).frame(plain::popup(ui));
+    let trigger = |ui: &mut Ui, st: &SelectState| drop(plain::select(ui, st, width));
+    select.show(ui, trigger, |ui, item, st| drop(plain::option(ui, st, &item.label, 28.0)));
 }
 
 /// A button's arrow, toward the end or the start of the line.

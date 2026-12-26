@@ -11130,6 +11130,46 @@ crate::in_place_to(ui, rect, across, |ui| {
 crate::in_place_to(ui, rect, rect.x_range(), |ui| {
                                             draw_heading
 
+### calendar: the years to choose go past the last one
+file: crates/bisque-core/src/calendar.rs
+--- old
+        let last = (self.current.year() + more / 2).min(max);
+--- new
+        let last = self.current.year() + more / 2;
+
+
+### calendar: fewer years to choose at the first one
+file: crates/bisque-core/src/calendar.rs
+--- old
+        first..=(first + more).min(max)
+--- new
+        first..=last
+
+
+### calendar: a month beyond the limits can be picked
+file: crates/bisque-ui/src/calendar.rs
+--- old
+.disabled(!machine.has_month(&self.env.props, m))
+--- new
+.disabled(!machine.has_month(&self.env.props, m) && false)
+
+
+### calendar: a picked month is not gone to
+file: crates/bisque-ui/src/calendar.rs
+--- old
+if let Some(value) = picker.value.filter(|v| *v != at) {
+--- new
+if let Some(value) = picker.value.filter(|v| *v != at && part == DatePart::Year) {
+
+
+### calendar: the pickers of a disabled calendar open
+file: crates/bisque-ui/src/calendar.rs
+--- old
+value: Some(at), disabled: self.env.disabled }
+--- new
+value: Some(at), disabled: false }
+
+
 ## group: calendar-range
 ## about: DateRange, the machine for a range and Calendar::range (docs/changes/0106)
 ## tests: -p bisque-core -p bisque-ui --lib --test range_calendar --test every_frame
