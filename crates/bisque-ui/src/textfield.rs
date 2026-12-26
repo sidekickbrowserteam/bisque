@@ -77,8 +77,8 @@ pub struct TextField<'a> {
 struct Mem {
     /// The pointer went down on a button of the field while the input had the focus.
     held: bool,
-    /// A finger is down on the box, beside the text.
-    finger: bool,
+    /// Where a finger went down on the box, beside the text.
+    finger: Option<egui::Pos2>,
     composing: bool,
 }
 
@@ -256,17 +256,22 @@ impl TextFieldParts<'_> {
             let mut hits = hits.into_iter().filter(|w| w.id != self.input_id && w.layer_id == around.layer_id && w.enabled);
             hits.any(|w| around.rect.contains_rect(w.interact_rect) && ctx.rect_contains_pointer(w.layer_id, w.interact_rect))
         };
-        // A finger might scroll: only when it is lifted it is known that it didn't. It is over nothing then.
-        if self.mem.finger && !ctx.input(|i| i.pointer.primary_down()) {
-            self.mem.finger = false;
-            self.to_input |= ctx.input(|i| i.pointer.primary_clicked());
+        // A finger might scroll: only when it is lifted it is known that it didn't. It is over nothing then. How long it
+        // was down doesn't matter, as it does for a click of egui.
+        if let Some(from) = self.mem.finger {
+            let (at, down, up) = ctx.input(|i| (i.pointer.interact_pos(), i.pointer.primary_down(), i.pointer.primary_released()));
+            let moved = at.is_some_and(|at| at.distance(from) > ctx.options(|o| o.input_options.max_click_dist));
+            if moved || !down {
+                self.mem.finger = None;
+                self.to_input |= up && !moved;
+            }
         }
         if !crate::press::is_over(around) || on_other() {
             return;
         }
         if crate::press::primary_down_plain(ctx) {
-            self.mem.finger = ctx.input(|i| i.any_touches());
-            self.mem.held |= !self.mem.finger;
+            self.mem.finger = ctx.input(|i| i.pointer.interact_pos().filter(|_| i.any_touches()));
+            self.mem.held |= self.mem.finger.is_none();
         }
     }
 

@@ -13680,7 +13680,7 @@ Kind::Password(_) => Side::None,
 ### plain: a press beside the text does nothing
 file: crates/bisque-ui/src/textfield.rs
 --- old
-self.mem.held |= !self.mem.finger;
+self.mem.held |= self.mem.finger.is_none();
 --- new
 
 
@@ -13688,7 +13688,7 @@ self.mem.held |= !self.mem.finger;
 ### plain: a finger that scrolls goes to the text
 file: crates/bisque-ui/src/textfield.rs
 --- old
-self.mem.held |= !self.mem.finger;
+self.mem.held |= self.mem.finger.is_none();
 --- new
 self.mem.held = true;
 
@@ -13696,7 +13696,7 @@ self.mem.held = true;
 ### plain: a tap beside the text does nothing
 file: crates/bisque-ui/src/textfield.rs
 --- old
-self.to_input |= ctx.input(|i| i.pointer.primary_clicked());
+self.to_input |= up && !moved;
 --- new
 
 
@@ -13768,7 +13768,7 @@ file: crates/bisque-ui/src/control.rs
 ### plain: letters are in the middle of their line, not of the box
 file: crates/bisque-ui/src/plain.rs
 --- old
-    letter.size().y / 2.0 - letter.mesh_bounds.center().y
+    (letter.size().y, letter.mesh_bounds.center().y)
 --- new
-    0.0 * letter.size().y
+    (letter.size().y, letter.size().y / 2.0)
 

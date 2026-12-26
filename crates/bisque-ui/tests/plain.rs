@@ -230,26 +230,31 @@ fn a_press_on_the_box_of_a_field_goes_to_its_text() {
     u.touch_move(beside + vec2(0.0, 60.0));
     u.touch_up(beside + vec2(0.0, 60.0));
     assert_eq!(u.focused(), None);
-    u.tap_at(beside);
-    assert_eq!(u.focused().as_deref(), Some("Name"));
+    u.touch_down(beside);
+    u.frames(8);
+    u.touch_up(beside);
+    assert_eq!(u.focused().as_deref(), Some("Name"), "however long it is down");
     // The button in the box is not the box.
     u.click("Show password");
     assert_ne!(u.focused().as_deref(), Some("Password"));
 }
 
-/// Where the letters of `text` and the box around or beside them are, up and down, in pixels: both as egui rounds them.
-fn middles(h: &Harness<'_, Vec<(String, Rect)>>) -> Vec<(String, f32)> {
+/// How far the letters of `text` are from the middle of the box around or beside them, in pixels, both as egui rounds
+/// them. `size`: of the box of a checkbox, a radio or a switch, if not all of `rect` is the box.
+fn off_middle(h: &Harness<'_, Vec<(String, Rect, f32)>>, (text, rect, size): &(String, Rect, f32)) -> f32 {
     let ppp = h.ctx.pixels_per_point();
-    let letters = |text: &str| {
-        h.output().shapes.iter().find_map(|s| match &s.shape {
-            egui::Shape::Text(t) if t.galley.text() == text => Some((t.pos.y * ppp).round() + t.galley.mesh_bounds.center().y * ppp),
-            _ => None,
-        })
-    };
-    let boxes = h.state().iter();
-    boxes
-        .map(|(text, b)| (text.clone(), letters(text).unwrap_or_else(|| panic!("no {text}")) - ((b.top() * ppp).round() + (b.bottom() * ppp).round()) / 2.0))
-        .collect()
+    let shapes = || h.output().shapes.iter().map(|s| &s.shape);
+    let letters = shapes().find_map(|s| match s {
+        egui::Shape::Text(t) if t.galley.text() == text => Some((t.pos.y * ppp).round() + t.galley.mesh_bounds.center().y * ppp),
+        _ => None,
+    });
+    let painted = shapes().find_map(|s| match s {
+        egui::Shape::Rect(r) if (r.rect.width() - size).abs() < 0.1 && rect.contains_rect(r.rect) => Some(r.rect),
+        egui::Shape::Circle(c) if (c.radius * 2.0 + 1.0 - size).abs() < 0.1 && rect.contains(c.center) => Some(c.visual_bounding_rect()),
+        _ => None,
+    });
+    let place = if *size > 0.0 { painted.unwrap_or_else(|| panic!("no box of {text}")) } else { *rect };
+    letters.unwrap_or_else(|| panic!("no {text}")) - ((place.top() * ppp).round() + (place.bottom() * ppp).round()) / 2.0
 }
 
 #[test]
@@ -259,20 +264,20 @@ fn letters_are_in_the_middle_at_every_scale_and_size_of_text() {
         for size in [11.0, 12.5, 14.0, 17.0, 20.0] {
             for height in [18.0, 32.0, 41.0] {
                 let mut h = Harness::builder().with_size(vec2(400.0, 700.0)).with_pixels_per_point(scale).build_ui_state(
-                    move |ui: &mut Ui, s: &mut Vec<(String, Rect)>| {
+                    move |ui: &mut Ui, s: &mut Vec<(String, Rect, f32)>| {
                         s.clear();
                         ui.spacing_mut().interact_size.y = height;
                         for style in [egui::TextStyle::Body, egui::TextStyle::Button] {
                             ui.style_mut().text_styles.insert(style, egui::FontId::proportional(size));
                         }
-                        let items = Collection::new(vec![Item::new(1, "HS")]);
-                        s.push(("HB".into(), Button::new("HB").ui(ui).response.rect));
-                        s.push(("HC".into(), Checkbox::new(&mut true, "HC").ui(ui).response.rect));
-                        s.push(("HW".into(), Switch::new(&mut true, "HW").ui(ui).response.rect));
-                        s.push(("HR".into(), RadioGroup::new("Radio", &[Item::new(1, "HR")], &mut None).ui(ui).radios[0].rect));
-                        s.push(("HS".into(), Select::single("Select", &items, &mut Some(1)).ui(ui).response.rect));
-                        let field = TextField::new("Field", &mut "HF".to_owned()).show(ui, |ui, field| {
-                            s.push(("HF".into(), plain::text_field(ui, field, 200.0)));
+                        let items = Collection::new(vec![Item::new(1, "HHHHH")]);
+                        s.push(("H".into(), Button::new("H").ui(ui).response.rect, 0.0));
+                        s.push(("HH".into(), Checkbox::new(&mut true, "HH").ui(ui).response.rect, 18.0));
+                        s.push(("HHH".into(), Switch::new(&mut true, "HHH").ui(ui).response.rect, 36.0));
+                        s.push(("HHHH".into(), RadioGroup::new("Radio", &[Item::new(1, "HHHH")], &mut None).ui(ui).radios[0].rect, 18.0));
+                        s.push(("HHHHH".into(), Select::single("Select", &items, &mut Some(1)).ui(ui).response.rect, 0.0));
+                        let field = TextField::new("Field", &mut "HHHHHH".to_owned()).show(ui, |ui, field| {
+                            s.push(("HHHHHH".into(), plain::text_field(ui, field, 200.0), 0.0));
                         });
                         assert!(!field.changed);
                     },
@@ -280,9 +285,11 @@ fn letters_are_in_the_middle_at_every_scale_and_size_of_text() {
                 );
                 bisque_ui::install(&h.ctx);
                 h.run();
-                for (text, off) in middles(&h) {
-                    // A pixel; in a field also half a point, as its margins are whole ones.
-                    let most = if text == "HF" { 1.0 + scale / 2.0 } else { 1.0 };
+                for one in h.state() {
+                    let (text, off) = (&one.0, off_middle(&h, one));
+                    // Half a pixel is what an odd number of them leaves. In a field also half a point, as its margins
+                    // are whole ones.
+                    let most = if text == "HHHHHH" { 1.0 + scale / 2.0 } else { 0.5 };
                     if off.abs() > most + 0.01 {
                         wrong.push(format!("{text}, {scale} x, text {size}, height {height}: {off:.2} pixels"));
                     }
@@ -377,7 +384,7 @@ fn right_to_left_the_box_is_on_the_right() {
         h.run();
         let whole = *h.state();
         let boxes = h.output().shapes.iter().filter_map(|s| match &s.shape {
-            egui::Shape::Rect(r) if (r.rect.width() - 16.0).abs() < 0.1 => Some(r.rect),
+            egui::Shape::Rect(r) if (r.rect.width() - 18.0).abs() < 0.1 => Some(r.rect),
             _ => None,
         });
         let boxes: Vec<_> = boxes.collect();

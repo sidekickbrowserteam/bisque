@@ -1,5 +1,5 @@
 //! The gallery's look: Inter for text, Geist Mono for code, a type scale, and a calm dark and
-//! light palette with one accent. Only the gallery uses it; Bisque itself draws nothing.
+//! light palette: Tailwind's neutral greys and one blue. Only the gallery uses it; Bisque itself draws nothing.
 
 use egui::epaint::Shadow;
 use egui::{Color32, Context, CornerRadius, FontData, FontDefinitions, FontFamily, FontId, Margin, RichText, Stroke, TextStyle, Theme, Visuals};
@@ -8,8 +8,8 @@ use std::sync::Arc;
 /// The semibold family, for headings and titles.
 pub const SEMIBOLD: &str = "Inter SemiBold";
 
-/// The accent: indigo, dark enough for white text (4.5 to 1).
-pub const ACCENT: Color32 = Color32::from_rgb(88, 91, 234);
+/// The accent: Tailwind's blue 600, dark enough for white text (5.2 to 1).
+pub const ACCENT: Color32 = Color32::from_rgb(37, 99, 235);
 
 /// Install the fonts, the type scale and both palettes (once; fonts take effect next frame).
 pub fn install(ctx: &Context) {
@@ -87,62 +87,62 @@ fn rounded(v: &mut Visuals) {
     v.window_corner_radius = CornerRadius::same(10);
     v.menu_corner_radius = CornerRadius::same(8);
     v.selection.bg_fill = ACCENT;
-    v.selection.stroke = Stroke::new(1.5, Color32::from_rgb(165, 180, 252));
-    v.hyperlink_color = Color32::from_rgb(129, 140, 248);
+    v.selection.stroke = Stroke::new(1.5, Color32::from_rgb(96, 165, 250));
+    v.hyperlink_color = Color32::from_rgb(96, 165, 250);
 }
 
 fn dark() -> Visuals {
     let mut v = Visuals::dark();
-    let bg = Color32::from_rgb(14, 15, 19);
-    let panel = Color32::from_rgb(19, 21, 26);
-    let raised = Color32::from_rgb(28, 31, 38);
-    let line = Color32::from_rgb(42, 46, 56);
+    let bg = Color32::from_gray(10);
+    let panel = Color32::from_gray(10);
+    let raised = Color32::from_gray(23);
+    let line = Color32::from_gray(38);
     v.panel_fill = panel;
     v.window_fill = raised;
     v.extreme_bg_color = bg;
-    v.faint_bg_color = Color32::from_rgb(24, 26, 32);
+    v.faint_bg_color = Color32::from_gray(38);
     v.window_stroke = Stroke::new(1.0, line);
     v.window_shadow = Shadow { offset: [0, 8], blur: 24, spread: 0, color: Color32::from_black_alpha(110) };
     v.popup_shadow = Shadow { offset: [0, 6], blur: 18, spread: 0, color: Color32::from_black_alpha(100) };
-    v.override_text_color = Some(Color32::from_rgb(226, 228, 234));
+    v.override_text_color = Some(Color32::from_gray(245));
     v.widgets.noninteractive.bg_stroke = Stroke::new(1.0, line);
-    v.widgets.noninteractive.weak_bg_fill = Color32::from_rgb(24, 26, 32);
-    v.widgets.noninteractive.fg_stroke = Stroke::new(1.0, Color32::from_rgb(150, 155, 168));
-    v.widgets.inactive.weak_bg_fill = Color32::from_rgb(32, 35, 43);
-    v.widgets.inactive.bg_fill = Color32::from_rgb(44, 48, 58);
-    v.widgets.inactive.bg_stroke = Stroke::new(1.0, Color32::from_rgb(52, 57, 69));
-    v.widgets.hovered.weak_bg_fill = Color32::from_rgb(40, 44, 54);
-    v.widgets.hovered.bg_stroke = Stroke::new(1.0, Color32::from_rgb(78, 84, 100));
-    v.widgets.active.weak_bg_fill = Color32::from_rgb(50, 55, 68);
-    v.widgets.active.bg_stroke = Stroke::new(1.0, Color32::from_rgb(110, 116, 136));
+    v.widgets.noninteractive.weak_bg_fill = Color32::from_gray(38);
+    v.widgets.noninteractive.fg_stroke = Stroke::new(1.0, Color32::from_gray(163));
+    v.widgets.inactive.weak_bg_fill = Color32::from_gray(38);
+    v.widgets.inactive.bg_fill = Color32::from_gray(64);
+    v.widgets.inactive.bg_stroke = Stroke::new(1.0, Color32::from_gray(64));
+    v.widgets.hovered.weak_bg_fill = Color32::from_gray(64);
+    v.widgets.hovered.bg_stroke = Stroke::new(1.0, Color32::from_gray(82));
+    v.widgets.active.weak_bg_fill = Color32::from_gray(82);
+    v.widgets.active.bg_stroke = Stroke::new(1.0, Color32::from_gray(115));
     rounded(&mut v);
     v
 }
 
 fn light() -> Visuals {
     let mut v = Visuals::light();
-    let line = Color32::from_rgb(226, 228, 234);
-    v.panel_fill = Color32::from_rgb(250, 250, 252);
+    let line = Color32::from_gray(229);
+    v.panel_fill = Color32::from_gray(250);
     v.window_fill = Color32::WHITE;
     v.extreme_bg_color = Color32::WHITE;
-    v.faint_bg_color = Color32::from_rgb(244, 245, 248);
+    v.faint_bg_color = Color32::from_gray(245);
     v.window_stroke = Stroke::new(1.0, line);
     v.window_shadow = Shadow { offset: [0, 8], blur: 24, spread: 0, color: Color32::from_black_alpha(28) };
     v.popup_shadow = Shadow { offset: [0, 6], blur: 18, spread: 0, color: Color32::from_black_alpha(30) };
-    v.override_text_color = Some(Color32::from_rgb(24, 26, 32));
+    v.override_text_color = Some(Color32::from_gray(23));
     v.widgets.noninteractive.bg_stroke = Stroke::new(1.0, line);
-    v.widgets.noninteractive.weak_bg_fill = Color32::from_rgb(244, 245, 248);
-    v.widgets.noninteractive.fg_stroke = Stroke::new(1.0, Color32::from_rgb(100, 106, 120));
-    v.widgets.inactive.weak_bg_fill = Color32::from_rgb(241, 242, 246);
-    v.widgets.inactive.bg_fill = Color32::from_rgb(222, 225, 232);
-    v.widgets.inactive.bg_stroke = Stroke::new(1.0, Color32::from_rgb(214, 217, 225));
-    v.widgets.hovered.weak_bg_fill = Color32::from_rgb(233, 235, 241);
-    v.widgets.hovered.bg_stroke = Stroke::new(1.0, Color32::from_rgb(180, 185, 198));
-    v.widgets.active.weak_bg_fill = Color32::from_rgb(224, 227, 235);
-    v.widgets.active.bg_stroke = Stroke::new(1.0, Color32::from_rgb(140, 146, 162));
+    v.widgets.noninteractive.weak_bg_fill = Color32::from_gray(245);
+    v.widgets.noninteractive.fg_stroke = Stroke::new(1.0, Color32::from_gray(82));
+    v.widgets.inactive.weak_bg_fill = Color32::from_gray(245);
+    v.widgets.inactive.bg_fill = Color32::from_gray(212);
+    v.widgets.inactive.bg_stroke = Stroke::new(1.0, Color32::from_gray(212));
+    v.widgets.hovered.weak_bg_fill = Color32::from_gray(229);
+    v.widgets.hovered.bg_stroke = Stroke::new(1.0, Color32::from_gray(163));
+    v.widgets.active.weak_bg_fill = Color32::from_gray(212);
+    v.widgets.active.bg_stroke = Stroke::new(1.0, Color32::from_gray(115));
     rounded(&mut v);
-    v.selection.stroke = Stroke::new(1.5, Color32::from_rgb(67, 56, 202));
-    v.hyperlink_color = Color32::from_rgb(79, 70, 229);
+    v.selection.stroke = Stroke::new(1.5, Color32::from_rgb(29, 78, 216));
+    v.hyperlink_color = ACCENT;
     v
 }
 

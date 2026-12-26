@@ -123,11 +123,26 @@ pub fn placeholder(v: &Visuals) -> Color32 {
     v.override_text_color.unwrap_or(v.widgets.inactive.text_color()).lerp_to_gamma(v.extreme_bg_color, 0.25)
 }
 
-/// How far down text has to go for its capital letters to be in the middle of its line. A line has room for what goes
-/// below it, more in one font than in another, so letters in the middle of the line are not in the middle of a box.
-fn lift(ui: &Ui, style: &TextStyle) -> f32 {
+/// How high a line of text is, and where the middle of its capital letters is in it. A line has room for what goes below
+/// it, more in one font than in another, so letters in the middle of the line are not in the middle of a box.
+fn capitals(ui: &Ui, style: &TextStyle) -> (f32, f32) {
     let letter = ui.fonts_mut(|f| f.layout_no_wrap("H".to_owned(), style.resolve(ui.style()), Color32::BLACK));
-    letter.size().y / 2.0 - letter.mesh_bounds.center().y
+    (letter.size().y, letter.mesh_bounds.center().y)
+}
+
+/// How far down text in the middle of its row has to go for its capital letters to be there.
+fn lift(ui: &Ui, style: &TextStyle) -> f32 {
+    let (line, middle) = capitals(ui, style);
+    line / 2.0 - middle
+}
+
+/// The top of text that is `height` high, for its capital letters to be in the middle of `rect`. egui rounds the edges of
+/// a box and the place of its text each for itself, which adds up to more than a pixel: so in whole pixels here.
+fn level(ui: &Ui, rect: Rect, style: &TextStyle, height: f32) -> f32 {
+    let (ppp, (line, middle)) = (ui.pixels_per_point(), capitals(ui, style));
+    let center = ((rect.top() * ppp).round() + (rect.bottom() * ppp).round()) / 2.0;
+    let more = (height - line).max(0.0) / 2.0;
+    (center - (middle + more) * ppp).round() / ppp
 }
 
 /// Begins on a whole pixel: the edge of a box and its text are else rounded to different ones.
@@ -213,8 +228,8 @@ pub fn button(ui: &mut Ui, state: &ButtonState, text: impl Into<WidgetText>) -> 
     if state.busy {
         Icon::More.paint(ui.painter(), rect, 20.0, Stroke::new(3.0, text));
     } else {
-        let at = Align2::CENTER_CENTER.align_size_within_rect(galley.size(), rect).min + vec2(0.0, lift(ui, &TextStyle::Button));
-        ui.painter().galley(at, galley, text);
+        let left = rect.center().x - galley.size().x / 2.0;
+        ui.painter().galley(pos2(left, level(ui, rect, &TextStyle::Button, galley.size().y)), galley, text);
     }
     focus_ring(ui, rect, state.focus_visible);
     rect
@@ -283,9 +298,10 @@ fn beside(ui: &mut Ui, size: Vec2, text: WidgetText, off: bool, paint: impl FnOn
     } else {
         (rect.left() + size.x / 2.0, rect.left() + size.x + gap)
     };
-    paint(ui, Rect::from_center_size(pos2(at, middle), size));
+    let place = Rect::from_center_size(pos2(at, middle), size);
+    paint(ui, place);
     let color = faded(ui, off, ui.visuals().text_color());
-    ui.painter().galley(pos2(left, top + lift(ui, &TextStyle::Body)), galley, color);
+    ui.painter().galley(pos2(left, level(ui, place, &TextStyle::Body, 0.0)), galley, color);
     rect
 }
 
@@ -410,7 +426,8 @@ fn row_text(ui: &Ui, rect: Rect, text: &str, color: Color32, beside: f32) {
     let galley = WidgetText::from(text).into_galley(ui, Some(egui::TextWrapMode::Truncate), room, TextStyle::Body);
     let align = if crate::locale(ui.ctx()).is_rtl() { Align2::RIGHT_CENTER } else { Align2::LEFT_CENTER };
     // Also where the theme has one colour for all text.
-    let at = align.align_size_within_rect(galley.size(), rect).min + vec2(0.0, lift(ui, &TextStyle::Body));
+    let left = align.align_size_within_rect(galley.size(), rect).left();
+    let at = pos2(left, level(ui, rect, &TextStyle::Body, galley.size().y));
     ui.painter().galley_with_override_text_color(at, galley, color);
 }
 
