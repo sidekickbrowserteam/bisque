@@ -1,0 +1,229 @@
+library	file	group	test	verdict
+Base UI	OTPFieldInput.android.test.tsx	<OTPField.Input /> Android	commits each change during an IME composition	differs a composition goes in once, when it ends
+Base UI	OTPFieldInput.test.tsx	<OTPField.Input />	renders one textbox per slot	differs it is one input with boxes, so a screen reader reads one text and Tab stops once
+Base UI	OTPFieldInput.test.tsx	<OTPField.Input />	moves focus with arrow keys	test base_ui_the_arrows_move_the_mark
+Base UI	OTPFieldInput.test.tsx	<OTPField.Input />	moves focus with arrow keys in RTL	differs the boxes go from left to right in every language, as digits do
+Base UI	OTPFieldInput.test.tsx	<OTPField.Input />	redirects focus to the first empty slot when a later empty slot is focused	test zag_one_tab_stop_and_the_pointer
+Base UI	OTPFieldInput.test.tsx	<OTPField.Input />	moves focus to the next slot after typing	test base_ui_typing_fills_the_boxes
+Base UI	OTPFieldInput.test.tsx	<OTPField.Input />	selects the last slot after typing into it for the first time	test base_ui_typing_fills_the_boxes
+Base UI	OTPFieldInput.test.tsx	<OTPField.Input />	keeps focus in place when typing is canceled	n/a the DOM or React
+Base UI	OTPFieldInput.test.tsx	<OTPField.Input />	keeps the filled slot selected when typing an invalid character	test base_ui_only_what_the_code_can_have
+Base UI	OTPFieldInput.test.tsx	<OTPField.Input />	commits an IME composition once on compositionend instead of per intermediate change	test base_ui_an_input_method
+Base UI	OTPFieldInput.test.tsx	<OTPField.Input />	reports characters rejected from a committed IME composition	test base_ui_an_input_method
+Base UI	OTPFieldInput.test.tsx	<OTPField.Input />	ignores keyboard commands while a composition is buffered	test base_ui_an_input_method
+Base UI	OTPFieldInput.test.tsx	<OTPField.Input />	does not commit a composition that ends after the field becomes $prop	test base_ui_an_input_method
+Base UI	OTPFieldInput.test.tsx	<OTPField.Input />	selects the slot value on mousedown	test zag_one_tab_stop_and_the_pointer
+Base UI	OTPFieldInput.test.tsx	<OTPField.Input />	allows a composed mousedown handler to prevent focus	n/a the DOM or React
+Base UI	OTPFieldInput.test.tsx	<OTPField.Input />	allows a composed focus handler to prevent internal focus state	n/a the DOM or React
+Base UI	OTPFieldInput.test.tsx	<OTPField.Input />	allows a composed blur handler to preserve internal focus state	n/a the DOM or React
+Base UI	OTPFieldInput.test.tsx	<OTPField.Input />	moves focus to the next slot when typing the same character into a filled slot	test base_ui_typing_replaces_what_is_there
+Base UI	OTPFieldInput.test.tsx	<OTPField.Input />	moves focus to the field boundary with %s	test base_ui_the_arrows_move_the_mark
+Base UI	OTPFieldInput.test.tsx	<OTPField.Input />	stops propagation when ArrowDown moves focus to the empty end slot	n/a the DOM or React
+Base UI	OTPFieldInput.test.tsx	<OTPField.Input />	keeps focus on the empty end slot with ArrowDown	test base_ui_the_arrows_move_the_mark
+Base UI	OTPFieldInput.test.tsx	<OTPField.Input />	keeps focus on the final slot with ArrowDown when the value is complete	test base_ui_the_arrows_move_the_mark
+Base UI	OTPFieldInput.test.tsx	<OTPField.Input />	does not reselect the final slot when typing the same character	test base_ui_typing_replaces_what_is_there
+Base UI	OTPFieldInput.test.tsx	<OTPField.Input />	moves focus to the first slot with Home	test base_ui_the_arrows_move_the_mark
+Base UI	OTPFieldInput.test.tsx	<OTPField.Input />	moves focus to the empty end slot with End	test base_ui_the_arrows_move_the_mark
+Base UI	OTPFieldInput.test.tsx	<OTPField.Input />	moves focus to the field boundaries with %s + arrow keys	test base_ui_the_arrows_move_the_mark
+Base UI	OTPFieldInput.test.tsx	<OTPField.Input />	moves focus to the field boundaries with %s + arrow keys in RTL	differs the boxes go from left to right in every language, as digits do
+Base UI	OTPFieldInput.test.tsx	<OTPField.Input />	keeps arrow and home/end navigation working in readonly mode	test base_ui_disabled_and_read_only
+Base UI	OTPFieldInput.test.tsx	<OTPField.Input />	leaves vertical arrow navigation unhandled in disabled mode	test base_ui_disabled_and_read_only
+Base UI	OTPFieldInput.test.tsx	<OTPField.Input />	blocks Delete and Backspace from changing the value in readonly mode	test base_ui_disabled_and_read_only
+Base UI	OTPFieldInput.test.tsx	<OTPField.Input />	blocks paste from changing the value in readonly mode	test base_ui_disabled_and_read_only
+Base UI	OTPFieldInput.test.tsx	<OTPField.Input />	warns in development when clipboard text cannot be read during paste handling	n/a the DOM or React
+Base UI	OTPFieldInput.test.tsx	<OTPField.Input />	ignores a paste event when clipboard text is unavailable	n/a egui gives the text with the event
+Base UI	OTPFieldInput.test.tsx	<OTPField.Input />	allows tabbing out of the field from the active slot	test zag_one_tab_stop_and_the_pointer
+Base UI	OTPFieldInput.test.tsx	<OTPField.Input />	deletes the current character and moves focus to the previous slot on backspace	test base_ui_backspace_and_delete
+Base UI	OTPFieldInput.test.tsx	<OTPField.Input />	deletes the previous filled slot when backspacing on an empty non-first slot	test base_ui_backspace_and_delete
+Base UI	OTPFieldInput.test.tsx	<OTPField.Input />	clears all slots with %s + Backspace	test base_ui_backspace_and_delete
+Base UI	OTPFieldInput.test.tsx	<OTPField.Input />	keeps focus in place when backspace is canceled	n/a the DOM or React
+Base UI	OTPFieldInput.test.tsx	<OTPField.Input />	deletes the current character with Delete without moving focus	test base_ui_backspace_and_delete
+Base UI	OTPFieldInput.test.tsx	<OTPField.Input />	selects the previous slot value after backspacing into the first slot	test base_ui_backspace_and_delete
+Base UI	OTPFieldInput.test.tsx	<OTPField.Input />	keeps focus in place when paste is canceled	n/a the DOM or React
+Base UI	OTPFieldInput.test.tsx	<OTPField.Input />	replaces values from the middle when pasting into a later slot	test radix_a_code_is_pasted
+Base UI	OTPFieldInput.test.tsx	<OTPField.Input />	marks each input as complete when all slots are filled	test base_ui_typing_fills_the_boxes
+Base UI	OTPFieldInput.test.tsx	<OTPField.Input />	adds disabled and readonly state attributes to each slot	test base_ui_disabled_and_read_only
+Base UI	OTPFieldInput.test.tsx	<OTPField.Input />	applies the Field label to every slot	differs it is one input with boxes, so a screen reader reads one text and Tab stops once
+Base UI	OTPFieldInput.test.tsx	<OTPField.Input />	applies a native label to every slot	differs it is one input with boxes, so a screen reader reads one text and Tab stops once
+Base UI	OTPFieldInput.test.tsx	<OTPField.Input />	keeps the shared label on the first slot even if an aria-label is provided	differs it is one input with boxes, so a screen reader reads one text and Tab stops once
+Base UI	OTPFieldInput.test.tsx	<OTPField.Input />	warns when aria-label is provided on the first slot without an associated label	n/a the DOM or React
+Base UI	OTPFieldInput.test.tsx	<OTPField.Input />	does not warn for a first-slot aria-label when a native label is associated	test base_ui_one_input_with_a_box_for_each_character
+Base UI	OTPFieldInput.test.tsx	<OTPField.Input />	does not warn for a first-slot aria-label when Field.Label is associated	test base_ui_one_input_with_a_box_for_each_character
+Base UI	OTPFieldInput.test.tsx	<OTPField.Input />	throws a descriptive error when rendered outside <OTPField.Root>	n/a the DOM or React
+Base UI	OTPFieldRoot.react17.test.tsx	<OTPField.Root /> with the React 17 id fallback	omits generated slot ids during SSR until the client fallback is assigned	n/a the DOM or React
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> value handling	splits the default value across inputs	test base_ui_one_input_with_a_box_for_each_character
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> value handling	clamps an overlong default value to the rendered slot count	test base_ui_one_input_with_a_box_for_each_character
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> value handling	assigns slot indexes from render order when omitted	differs it is one input with boxes, so a screen reader reads one text and Tab stops once
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> value handling	supports grouped layouts without affecting slot counting	test base_ui_one_input_with_a_box_for_each_character
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> value handling	updates the rendered value in controlled mode	test base_ui_the_app_changes_the_code
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> value handling prop: validationType built-in filtering	supports alphabetic values when set to `alpha`	test base_ui_only_what_the_code_can_have
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> value handling prop: validationType built-in filtering	supports typing alphabetic values when set to `alpha`	test base_ui_only_what_the_code_can_have
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> value handling prop: validationType built-in filtering	supports alphanumeric values when set to `alphanumeric`	test base_ui_only_what_the_code_can_have
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> value handling prop: validationType built-in filtering	applies single-character validation to each visible slot	test base_ui_only_what_the_code_can_have
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> value handling prop: validationType hidden validation input	renders the hidden validation input with an alphanumeric pattern during SSR	n/a no form element; `completed` says when to check it
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> value handling prop: validationType hidden validation input	omits the hidden validation pattern when set to `none`	n/a no form element; `completed` says when to check it
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> value handling prop: validationType hidden validation input	allows a custom inputMode when validation is set to `none`	n/a the DOM or React
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> value handling prop: validationType hidden validation input	allows overriding the built-in inputMode when needed	n/a the DOM or React
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> value handling prop: normalizeValue	supports custom normalization when `validationType` is `none`	test base_ui_only_what_the_code_can_have
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> value handling prop: normalizeValue	composes with built-in validation and advances focus	test base_ui_only_what_the_code_can_have
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> value handling prop: normalizeValue	composes built-in validation and custom normalization for pasted values	test radix_a_code_is_pasted
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> value handling prop: normalizeValue	composes built-in validation and custom normalization from a non-first slot	test base_ui_only_what_the_code_can_have
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> value handling prop: onValueChange	fires `input-change` when typing	test base_ui_typing_fills_the_boxes
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> value handling prop: onValueChange	fires `input-clear` when clearing a slot by input	test base_ui_backspace_and_delete
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> value handling prop: onValueInvalid	fires when typing is normalized before the OTP value updates	test base_ui_only_what_the_code_can_have
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> value handling prop: onValueInvalid	fires when custom normalization removes characters	test base_ui_only_what_the_code_can_have
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> value handling prop: onValueInvalid	fires when custom normalization removes characters after built-in validation	test base_ui_only_what_the_code_can_have
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> value handling prop: onValueInvalid	fires when built-in validation removes characters before custom normalization expands the value	test base_ui_only_what_the_code_can_have
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> value handling prop: onValueInvalid	fires when custom normalization removes all characters after built-in validation	test base_ui_only_what_the_code_can_have
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> value handling prop: onValueInvalid	fires `input-paste` when pasted text is normalized before the OTP value updates	test radix_a_code_is_pasted
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> value handling prop: onValueInvalid	fires `input-paste` when custom normalization removes characters after built-in validation	test radix_a_code_is_pasted
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> value handling prop: onValueComplete	fires when typing completes the OTP	test base_ui_typing_fills_the_boxes
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> value handling prop: onValueComplete	fires `input-paste` when pasting completes the OTP	test radix_a_code_is_pasted
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> value handling prop: onValueComplete	fires `input-paste` when a complete paste replaces a complete OTP	test radix_a_code_is_pasted
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> value handling prop: onValueComplete	fires `input-paste` when pasting into a middle slot completes the OTP	test radix_a_code_is_pasted
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> value handling prop: onValueComplete	does not fire when a completion-making paste is canceled	n/a the DOM or React
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> value handling prop: onValueComplete	does not fire before the OTP becomes complete	test base_ui_typing_fills_the_boxes
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> value handling prop: onValueComplete	does not fire later for a stale controlled completion attempt	n/a the DOM or React
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> value handling prop: onValueComplete	fires after an asynchronously accepted controlled completion	n/a the DOM or React
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> value handling prop: onValueComplete	does not fire again when a controlled value changes from one complete value to another	test base_ui_the_app_changes_the_code
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> Field	associates Field.Label with the first slot	differs it is one input with boxes, so a screen reader reads one text and Tab stops once
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> Field	combines external and Field descriptions in order without repeating IDs	n/a the DOM or React
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> Field	validates the latest value only after focus leaves the OTP field in onBlur mode	n/a the app moves the focus, on `completed`
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> accessibility	forwards root `aria-describedby` to the group	test base_ui_one_input_with_a_box_for_each_character
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> accessibility	omits aria-describedby when there are no description IDs	test base_ui_one_input_with_a_box_for_each_character
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> accessibility	forwards root `aria-labelledby` to the group only	test base_ui_one_input_with_a_box_for_each_character
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> accessibility prop: autoComplete	applies the default autocomplete to the first slot only	n/a the DOM or React
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> accessibility prop: autoComplete	allows overriding the autocomplete attribute	n/a the DOM or React
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> prop: disabled	disables every slot and prevents value changes	test base_ui_disabled_and_read_only
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> prop: readOnly	marks every slot as readonly and prevents value changes	test base_ui_disabled_and_read_only
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> prop: readOnly	tracks focus state when a readonly slot receives focus	test base_ui_disabled_and_read_only
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> prop: mask native masking	renders password slot inputs when enabled	test radix_a_masked_code_is_not_given_away
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> prop: mask slot overrides	allows overriding the input type on individual slots	n/a masked or not as a whole
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> interactions typing	fills consecutive slots when typing multiple characters into the first input	test the_whole_code_is_copied_and_cut
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> interactions typing	replaces consecutive slots when typing multiple characters into a later input	test the_whole_code_is_copied_and_cut
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> interactions pasting	fills consecutive slots when pasting a code	test the_whole_code_is_copied_and_cut
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> interactions external value changes	moves focus to the first empty slot when a controlled value is $name while focused	test base_ui_the_app_changes_the_code
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> interactions external value changes	keeps focus on the tab stop when leading slots unmount as the value is cleared	n/a the DOM or React
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> interactions external value changes	keeps focus on a slot that is still reachable after a controlled value shrinks	test base_ui_the_app_changes_the_code
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> interactions external value changes	does not move focus into the field when the value is cleared while focus is outside	test base_ui_the_app_changes_the_code
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> interactions external value changes	accepts typing and Backspace after a controlled clear while focused	test base_ui_the_app_changes_the_code
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> interactions keyboard	removes a character and moves focus to the previous slot with backspace	test base_ui_backspace_and_delete
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> interactions keyboard	does not fire `onValueChange` for Delete on an empty slot	test base_ui_backspace_and_delete
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> interactions keyboard	does not fire `onValueChange` for Backspace on an already-empty first slot	test base_ui_backspace_and_delete
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> interactions keyboard	does not move focus later for a stale controlled change	n/a the DOM or React
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> interactions keyboard	moves focus after an asynchronously accepted controlled change	n/a the DOM or React
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> Form	blocks form submission while the code is incomplete	test enter_submits_and_escape_is_the_apps
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> Form	allows form submission when the code is complete	test enter_submits_and_escape_is_the_apps
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> Form	renders the hidden validation input with the provided name	n/a no form element; `completed` says when to check it
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> Form	redirects hidden validation input focus to the first visible slot	n/a no form element; `completed` says when to check it
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> Form	accepts valid hidden-input autofill and moves focus to the first slot when autofill is cleared	test a_screen_reader_sets_the_code
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> Form	handles password manager autofill through the hidden input	test a_screen_reader_sets_the_code
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> Form	composes validation and custom normalization during hidden input autofill	n/a no form element; `completed` says when to check it
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> Form	ignores hidden-input autofill when $lockState inside Field	n/a no form element; `completed` says when to check it
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> Form	ignores hidden-input autofill when $lockState outside Field	n/a no form element; `completed` says when to check it
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> Form prop: autoSubmit	does not auto-submit the owning form when the OTP becomes complete by default	n/a no form element; `completed` says when to check it
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> Form prop: autoSubmit	submits its own form when an unscoped control in another form mounts later	n/a no form element; `completed` says when to check it
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> Form prop: autoSubmit	submits the hidden input form when $name	n/a no form element; `completed` says when to check it
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> Form prop: autoSubmit	submits the completed named OTP value from the owning form when enabled	n/a no form element; `completed` says when to check it
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> Form prop: autoSubmit	keeps the completed value when the owning form has no requestSubmit method	n/a no form element; `completed` says when to check it
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> Form prop: autoSubmit	does not call flushSync inside a layout effect when auto-submitting a Base UI Form	n/a no form element; `completed` says when to check it
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> Form prop: autoSubmit	blocks invalid Base UI Form auto-submit without calling flushSync inside a layout effect	n/a no form element; `completed` says when to check it
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> Form prop: autoSubmit	keeps focus on the first invalid field when auto-submit is blocked	n/a no form element; `completed` says when to check it
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> Form prop: autoSubmit	does not submit the owning form before the OTP becomes complete when enabled	n/a no form element; `completed` says when to check it
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> Form prop: form	submits an associated external form when used with `autoSubmit`	n/a no form element; `completed` says when to check it
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> Form prop: form	does not submit an ancestor form when the explicit form id is not a form	n/a no form element; `completed` says when to check it
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> Form server-side rendering	renders visible inputs with unique IDs	n/a the DOM or React
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> Form server-side rendering	renders a hidden validation input with the provided length	n/a no form element; `completed` says when to check it
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> [data-focused] without a blur event	is removed when the focused field becomes disabled	test base_ui_disabled_and_read_only
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> [data-focused] without a blur event	is removed when the focused field unmounts	n/a the DOM or React
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> [data-focused] without a blur event	is kept when a previously focused slot unmounts after focus moves to a sibling	n/a the DOM or React
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root /> [data-focused] without a blur event	is removed when the focused slot unmounts but its field remains	n/a the DOM or React
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root />	updates standalone filled and focused state on the root	test base_ui_one_input_with_a_box_for_each_character
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root />	sets `data-complete` when all slots are filled	test base_ui_typing_fills_the_boxes
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root />	renders a fallback hidden input id when name is not provided	n/a no form element; `completed` says when to check it
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root />	warns when length does not match the rendered input count	n/a the DOM or React
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root />	warns with singular input wording when one input is rendered	n/a the DOM or React
+Base UI	OTPFieldRoot.test.tsx	<OTPField.Root />	warns when length is not a positive integer (%p)	n/a the DOM or React
+Base UI	otp.test.ts	otp utils	removes whitespace from pasted values	test base_ui_only_what_the_code_can_have
+Base UI	otp.test.ts	otp utils	returns an empty string when stripping nullish values	n/a no such value in Rust
+Base UI	otp.test.ts	otp utils	normalizes, filters, and clamps numeric values	test base_ui_only_what_the_code_can_have
+Base UI	otp.test.ts	otp utils	normalizes alphabetic values	test base_ui_only_what_the_code_can_have
+Base UI	otp.test.ts	otp utils	normalizes alphanumeric values	test base_ui_only_what_the_code_can_have
+Base UI	otp.test.ts	otp utils	returns an empty string for nullish input values	n/a no such value in Rust
+Base UI	otp.test.ts	otp utils	uses custom normalization when validationType is none	test base_ui_only_what_the_code_can_have
+Base UI	otp.test.ts	otp utils	applies custom normalization after built-in validation	test base_ui_only_what_the_code_can_have
+Base UI	otp.test.ts	otp utils	filters custom normalization output through built-in validation	test base_ui_only_what_the_code_can_have
+Base UI	otp.test.ts	otp utils	clamps values after custom normalization	test base_ui_only_what_the_code_can_have
+Base UI	otp.test.ts	otp utils	returns an empty string for negative lengths	n/a no such value in Rust
+Base UI	otp.test.ts	otp utils	replaces values from the middle of the OTP	test radix_a_code_is_pasted
+Base UI	otp.test.ts	otp utils	replaces values from the first slot	test radix_a_code_is_pasted
+Base UI	otp.test.ts	otp utils	replaces values at the last slot	test radix_a_code_is_pasted
+Base UI	otp.test.ts	otp utils	applies custom normalization when replacing OTP values	test radix_a_code_is_pasted
+Base UI	otp.test.ts	otp utils	preserves suffix characters when custom normalization removes part of a middle replacement	test radix_a_code_is_pasted
+Base UI	otp.test.ts	otp utils	removes a character from the first slot	test base_ui_backspace_and_delete
+Base UI	otp.test.ts	otp utils	removes a character from the last slot	test base_ui_backspace_and_delete
+Base UI	otp.test.ts	otp utils	leaves the value unchanged when removing an out-of-bounds index	test base_ui_backspace_and_delete
+Radix	one-time-password-field.test.tsx	given a default OneTimePasswordField	should have no accessibility violations	test base_ui_one_input_with_a_box_for_each_character
+Radix	one-time-password-field.test.tsx	given a default OneTimePasswordField	should mask input value when type is password	test radix_a_masked_code_is_not_given_away
+Radix	one-time-password-field.test.tsx	given a default OneTimePasswordField	should disable all inputs when Root is disabled	test base_ui_disabled_and_read_only
+Radix	one-time-password-field.test.tsx	given a default OneTimePasswordField	should type digits and advance focus	test base_ui_typing_fills_the_boxes
+Radix	one-time-password-field.test.tsx	given a default OneTimePasswordField	should navigate with arrow keys	test base_ui_the_arrows_move_the_mark
+Radix	one-time-password-field.test.tsx	given a default OneTimePasswordField	pastes the code into the input	test radix_a_code_is_pasted
+Radix	one-time-password-field.test.tsx	given a default OneTimePasswordField	should truncate pasted characters to the number of inputs	test radix_a_code_is_pasted
+Radix	one-time-password-field.test.tsx	OneTimePasswordField.Root	spreads props it does not consume onto the element it renders	n/a the DOM or React
+Radix	one-time-password-field.test.tsx	OneTimePasswordField.Root	forwards props to the child element when `asChild` is set	n/a the DOM or React
+Radix	one-time-password-field.test.tsx	OneTimePasswordField.Input	spreads props it does not consume onto the element it renders	n/a the DOM or React
+Radix	one-time-password-field.test.tsx	OneTimePasswordField.Input	forwards props to the child element when `asChild` is set	n/a the DOM or React
+Radix	one-time-password-field.test.tsx	OneTimePasswordField.HiddenInput	spreads props it does not consume onto the element it renders	n/a the DOM or React
+Zag	pin-input.e2e.ts		should group the inputs under the label	test base_ui_one_input_with_a_box_for_each_character
+Zag	pin-input.e2e.ts		on type: should move focus to the next input	test base_ui_typing_fills_the_boxes
+Zag	pin-input.e2e.ts		on type: should not allow multiple keys at once	test base_ui_typing_replaces_what_is_there
+Zag	pin-input.e2e.ts		on backspace (empty): should delete prev char and move back	test base_ui_backspace_and_delete
+Zag	pin-input.e2e.ts		on backspace (filled): should clear and move focus back	test base_ui_backspace_and_delete
+Zag	pin-input.e2e.ts		on arrow: should change focus between inputs	test base_ui_the_arrows_move_the_mark
+Zag	pin-input.e2e.ts		on clear: should clear values and focus first	test base_ui_the_app_changes_the_code
+Zag	pin-input.e2e.ts		on paste: should autofill all fields	test radix_a_code_is_pasted
+Zag	pin-input.e2e.ts		on paste: should autofill when focused field is not empty	test radix_a_code_is_pasted
+Zag	pin-input.e2e.ts		[different] should allow only single character	test base_ui_typing_replaces_what_is_there
+Zag	pin-input.e2e.ts		[same] should allow only single character	test base_ui_typing_replaces_what_is_there
+Zag	pin-input.e2e.ts		[on edit] should allow to edit the existing value	test base_ui_typing_replaces_what_is_there
+Zag	pin-input.e2e.ts		native delete keyboard behavior	test base_ui_backspace_and_delete
+Zag	pin-input.e2e.ts		home/end: should navigate to first and last filled	test base_ui_the_arrows_move_the_mark
+Zag	pin-input.e2e.ts		home/end: end with partial fill goes to last filled	test base_ui_the_arrows_move_the_mark
+Zag	pin-input.e2e.ts		ctrl/meta + arrow: should navigate to first and last	test base_ui_the_arrows_move_the_mark
+Zag	pin-input.e2e.ts		arrow up/down: should navigate to first and last	test base_ui_the_arrows_move_the_mark
+Zag	pin-input.e2e.ts		delete: should splice and shift values left (no holes)	test base_ui_backspace_and_delete
+Zag	pin-input.e2e.ts		backspace: should splice and shift values left (no holes)	test base_ui_backspace_and_delete
+Zag	pin-input.e2e.ts		click: should redirect to insertion point when clicking past filled	test zag_one_tab_stop_and_the_pointer
+Zag	pin-input.e2e.ts		click: should allow clicking on filled slots	test zag_one_tab_stop_and_the_pointer
+Zag	pin-input.e2e.ts		arrow right: should not go past insertion point	test base_ui_the_arrows_move_the_mark
+Zag	pin-input.e2e.ts		same key: should advance focus without changing value	test base_ui_typing_replaces_what_is_there
+Zag	pin-input.e2e.ts		cut: should splice and shift values left (no holes)	test the_whole_code_is_copied_and_cut
+Zag	pin-input.e2e.ts		arrow left: should not go before first input	test base_ui_the_arrows_move_the_mark
+Zag	pin-input.e2e.ts		roving tabindex: tab should skip remaining inputs	test zag_one_tab_stop_and_the_pointer
+Zag	pin-input.e2e.ts		roving tabindex: shift+tab should re-enter at insertion point	test zag_one_tab_stop_and_the_pointer
+Zag	pin-input.e2e.ts		roving tabindex: shift+tab with all filled should land on last input	test zag_one_tab_stop_and_the_pointer
+Zag	pin-input.e2e.ts		should have no accessibility violations	test base_ui_one_input_with_a_box_for_each_character
+Zag	pin-input.e2e.ts		on paste: should truncate to available slots	test radix_a_code_is_pasted
+Zag	pin-input.e2e.ts		non-numeric chars should be rejected in numeric mode	test base_ui_only_what_the_code_can_have
+Zag	pin-input.e2e.ts		backspace at index 0: should stay at first input	test base_ui_backspace_and_delete
+Zag	pin-input.e2e.ts		delete on empty slot: should do nothing	test base_ui_backspace_and_delete
+Zag	pin-input.e2e.ts		on paste: mid-sequence should preserve left values	test radix_a_code_is_pasted
+Zag	pin-input.e2e.ts		complete then type: should replace focused value	test base_ui_typing_replaces_what_is_there
+Zag	pin-input.e2e.ts		alphabetic type: should reject numbers	test base_ui_only_what_the_code_can_have
+Zag	pin-input.e2e.ts		blurOnComplete: should blur after entering last value	n/a the app moves the focus, on `completed`
+Zag	pin-input.e2e.ts		blurOnComplete: backspace on last input should not blur	n/a the app moves the focus, on `completed`
+Zag	pin-input.e2e.ts		rtl: arrow keys should be reversed	differs the boxes go from left to right in every language, as digits do
+Zag	pin-input.e2e.ts		rtl: ctrl/meta + arrow should be reversed	differs the boxes go from left to right in every language, as digits do
+Zag	pin-input.e2e.ts		enter: should report an incomplete required value	test enter_submits_and_escape_is_the_apps
+Zag	pin-input.e2e.ts		enter: should submit a complete value	test enter_submits_and_escape_is_the_apps
+Zag	pin-input.e2e.ts		enter: should submit an empty optional value	test enter_submits_and_escape_is_the_apps
+Zag	pin-input.e2e.ts		enter: should report an incomplete optional value	test enter_submits_and_escape_is_the_apps
+Zag	pin-input.e2e.ts		should update inputs when value is set externally	test base_ui_the_app_changes_the_code
+Zag	pin-input.e2e.ts		should clear inputs when reset externally	test base_ui_the_app_changes_the_code
+Zag	pin-input.e2e.ts		should allow typing after external set	test base_ui_the_app_changes_the_code
+Zag	pin-input.e2e.ts		data-filled: should be set on filled inputs	test base_ui_one_input_with_a_box_for_each_character
+Zag	pin-input.e2e.ts		enterkeyhint: last input should have 'done', others 'next'	n/a the DOM or React
+Zag	pin-input.e2e.ts		auto submit: should submit form when all inputs filled	n/a no form element; `completed` says when to check it
+Zag	pin-input.e2e.ts		sanitize value: should strip dashes before filling	test base_ui_only_what_the_code_can_have
+Zag	pin-input.e2e.ts		should keep focus outside when leaving right after paste	test radix_a_code_is_pasted

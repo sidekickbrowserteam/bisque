@@ -1,0 +1,215 @@
+library	file	group	test	verdict
+Base UI	PasswordFieldGroup.test.tsx	<PasswordField.Group />	reflects the revealed state through data-revealed and render callbacks	n/a the DOM or React
+Base UI	PasswordFieldGroup.test.tsx	<PasswordField.Group />	has data-disabled when the Root is disabled	test base_ui_disabled_and_read_only_passwords
+Base UI	PasswordFieldGroup.test.tsx	<PasswordField.Group />	has data-disabled when a surrounding Field.Root is disabled	n/a the DOM or React
+Base UI	PasswordFieldGroup.test.tsx	<PasswordField.Group />	reflects the Field state	n/a the DOM or React
+Base UI	PasswordFieldInput.test.tsx	<PasswordField.Input />	passes the visibility to its state callbacks	n/a the DOM or React
+Base UI	PasswordFieldInput.test.tsx	<PasswordField.Input />	hides the browser's own reveal button on the input	n/a the DOM or React
+Base UI	PasswordFieldInput.test.tsx	<PasswordField.Input />	applies password-friendly defaults	n/a the DOM or React
+Base UI	PasswordFieldInput.test.tsx	<PasswordField.Input />	allows overriding every default	n/a the DOM or React
+Base UI	PasswordFieldInput.test.tsx	<PasswordField.Input />	does not let a consumer-supplied type override the visibility-driven type	n/a the DOM or React
+Base UI	PasswordFieldInput.test.tsx	<PasswordField.Input />	renders type="password" on the server and follows the visibility after hydration	n/a the DOM or React
+Base UI	PasswordFieldInput.test.tsx	<PasswordField.Input />	preserves a value populated before hydration and reveals it as text	n/a the DOM or React
+Base UI	PasswordFieldInput.test.tsx	<PasswordField.Input />	does not switch the type again when a changing ref reattaches to the same input	n/a the DOM or React
+Base UI	PasswordFieldInput.test.tsx	<PasswordField.Input />	makes a native input that replaces another one while revealed a password field first	n/a the DOM or React
+Base UI	PasswordFieldInput.test.tsx	<PasswordField.Input />	turns autocomplete off while revealed and restores the hint when hidden again	n/a the DOM or React
+Base UI	PasswordFieldInput.test.tsx	<PasswordField.Input />	mounts as a password input and then follows the visibility	n/a the DOM or React
+Base UI	PasswordFieldInput.test.tsx	<PasswordField.Input />	sets data-disabled when the root is disabled	test base_ui_disabled_and_read_only_passwords
+Base UI	PasswordFieldInput.test.tsx	<PasswordField.Input />	uses an id passed to the input for a label and points the toggle at it	n/a the DOM or React
+Base UI	PasswordFieldInput.test.tsx	<PasswordField.Input />	prefers an id passed to the input over the root id	n/a the DOM or React
+Base UI	PasswordFieldInput.test.tsx	<PasswordField.Input />	keeps an id set on the render element and points the toggle at it	n/a the DOM or React
+Base UI	PasswordFieldInput.test.tsx	<PasswordField.Input />	supports a controlled value with onValueChange	n/a the DOM or React
+Base UI	PasswordFieldInput.test.tsx	<PasswordField.Input /> Field integration	is labeled by Field.Label when the render element sets the id	n/a the DOM or React
+Base UI	PasswordFieldInput.test.tsx	<PasswordField.Input /> Field integration	validates once per edit when rendering a Base UI Input	n/a the DOM or React
+Base UI	PasswordFieldInput.test.tsx	<PasswordField.Input /> Field integration	calls a controlled Base UI Input render element's onValueChange	n/a the DOM or React
+Base UI	PasswordFieldInput.test.tsx	<PasswordField.Input /> Field integration	leaves a separate Field control in a render callback alone	n/a the DOM or React
+Base UI	PasswordFieldInput.test.tsx	<PasswordField.Input /> Field integration	keeps an explicit id when rendering a Base UI Input	n/a the DOM or React
+Base UI	PasswordFieldInput.test.tsx	<PasswordField.Input /> Field integration	lets a render element show Field parts next to a Base UI Input	n/a the DOM or React
+Base UI	PasswordFieldInput.test.tsx	<PasswordField.Input /> Field integration	passes the Field's state to the style callbacks of a Base UI Input in a render element	n/a the DOM or React
+Base UI	PasswordFieldInput.test.tsx	<PasswordField.Input /> Field integration	keeps a Form error when an edit is canceled while rendering a Base UI Input	n/a the DOM or React
+Base UI	PasswordFieldRoot.test.tsx	<PasswordField.Root /> visibility state	is hidden by default	test base_ui_the_button_shows_and_hides_the_password
+Base UI	PasswordFieldRoot.test.tsx	<PasswordField.Root /> visibility state	respects defaultRevealed (uncontrolled)	test base_ui_the_button_shows_and_hides_the_password
+Base UI	PasswordFieldRoot.test.tsx	<PasswordField.Root /> visibility state	respects revealed (controlled)	test base_ui_the_button_shows_and_hides_the_password
+Base UI	PasswordFieldRoot.test.tsx	<PasswordField.Root /> visibility state	does not flip the type locally when controlled (click only notifies)	test base_ui_the_button_shows_and_hides_the_password
+Base UI	PasswordFieldRoot.test.tsx	<PasswordField.Root /> prop: onRevealedChange	fires when the toggle is pressed	test base_ui_the_button_shows_and_hides_the_password
+Base UI	PasswordFieldRoot.test.tsx	<PasswordField.Root /> prop: onRevealedChange	does not change visibility when the event is canceled	n/a the DOM or React
+Base UI	PasswordFieldRoot.test.tsx	<PasswordField.Root /> prop: disabled	disables the input and the toggle	test base_ui_disabled_and_read_only_passwords
+Base UI	PasswordFieldRoot.test.tsx	<PasswordField.Root /> prop: id	sets the id of the input and points aria-controls at it	test base_ui_the_button_shows_and_hides_the_password
+Base UI	PasswordFieldRoot.test.tsx	<PasswordField.Root />	generates an id that is present in server-rendered markup	n/a the DOM or React
+Base UI	PasswordFieldRoot.test.tsx	<PasswordField.Root /> Fieldset integration	is disabled by a surrounding Fieldset.Root without a Field.Root	n/a the DOM or React
+Base UI	PasswordFieldRoot.test.tsx	<PasswordField.Root /> Field integration	is disabled by a surrounding Field.Root	n/a the DOM or React
+Base UI	PasswordFieldRoot.test.tsx	<PasswordField.Root /> Field integration	uses the id from Field.Root in server-rendered markup and keeps it after mount	n/a the DOM or React
+Base UI	PasswordFieldRoot.test.tsx	<PasswordField.Root /> Field integration	registers an explicit id with Field.Root	n/a the DOM or React
+Base UI	PasswordFieldRoot.test.tsx	<PasswordField.Root /> form integration	restores the initial visibility when the form is reset and it was initially $name	n/a no form element: the app hears `submitted` and holds the text
+Base UI	PasswordFieldRoot.test.tsx	<PasswordField.Root /> form integration	does not restore the visibility when the form-reset change is canceled	n/a no form element: the app hears `submitted` and holds the text
+Base UI	PasswordFieldRoot.test.tsx	<PasswordField.Root /> form integration	restores the visibility when an onReset handler $name, which only affects the native reset	n/a no form element: the app hears `submitted` and holds the text
+Base UI	PasswordFieldRoot.test.tsx	<PasswordField.Root /> form integration	resets a controlled visibility through onRevealedChange	n/a no form element: the app hears `submitted` and holds the text
+Base UI	PasswordFieldRoot.test.tsx	<PasswordField.Root /> form integration	follows a `form` attribute changed by a re-render of only the input	n/a no form element: the app hears `submitted` and holds the text
+Base UI	PasswordFieldRoot.test.tsx	<PasswordField.Root /> form integration	follows a form that mounts after the field without re-rendering it	n/a no form element: the app hears `submitted` and holds the text
+Base UI	PasswordFieldRoot.test.tsx	<PasswordField.Root /> form integration	restores the visibility on reset when the form and input are portaled into a shadow root	n/a no form element: the app hears `submitted` and holds the text
+Base UI	PasswordFieldRoot.test.tsx	<PasswordField.Root /> form integration	hides a revealed password when the form submits	test base_ui_submitting_hides_it
+Base UI	PasswordFieldRoot.test.tsx	<PasswordField.Root /> form integration	keeps the password revealed when the form-submit change is canceled	n/a no form element: the app hears `submitted` and holds the text
+Base UI	PasswordFieldRoot.test.tsx	<PasswordField.Root /> form integration	hides the password on submit even if the submit handler stops propagation	n/a no form element: the app hears `submitted` and holds the text
+Base UI	PasswordFieldRoot.test.tsx	<PasswordField.Root /> form integration	hides the password on submit and restores it on reset for an input mounted after the Root	n/a no form element: the app hears `submitted` and holds the text
+Base UI	PasswordFieldRoot.test.tsx	<PasswordField.Root /> form integration	hides the password on submit and restores it on reset when a render element mounts its input later	n/a no form element: the app hears `submitted` and holds the text
+Base UI	PasswordFieldRoot.test.tsx	<PasswordField.Root /> form integration	hides the password on submit when the form and input are portaled into a shadow root	n/a no form element: the app hears `submitted` and holds the text
+Base UI	PasswordFieldRoot.test.tsx	<PasswordField.Root /> form integration	applies a reset and then a submit in one handler in order, and $name	n/a no form element: the app hears `submitted` and holds the text
+Base UI	PasswordFieldRoot.test.tsx	<PasswordField.Root /> form integration	reports a submit and a reset of a controlled field even when the visibility already matches	n/a no form element: the app hears `submitted` and holds the text
+Base UI	PasswordFieldRoot.test.tsx	<PasswordField.Root /> form integration	does not call onRevealedChange on reset of an uncontrolled field when the visibility would not change	n/a no form element: the app hears `submitted` and holds the text
+Base UI	PasswordFieldRoot.test.tsx	<PasswordField.Root /> form integration	follows the form owner set through the `form` attribute	n/a no form element: the app hears `submitted` and holds the text
+Base UI	PasswordFieldRoot.test.tsx	<PasswordField.Root /> form integration	applies a submit after a toggle in the same click	n/a no form element: the app hears `submitted` and holds the text
+Base UI	PasswordFieldRoot.test.tsx	<PasswordField.Root /> form integration	notifies a controlled parent of a submit after a reset it ignored in the same handler	n/a no form element: the app hears `submitted` and holds the text
+Base UI	PasswordFieldRoot.test.tsx	<PasswordField.Root /> form integration	reports a submit while a controlled reveal is not applied yet	n/a no form element: the app hears `submitted` and holds the text
+Base UI	PasswordFieldRoot.test.tsx	<PasswordField.Root /> form integration	hides the password on submit and restores it on reset when its portal container is moved into the form after it mounts	n/a no form element: the app hears `submitted` and holds the text
+Base UI	PasswordFieldRoot.test.tsx	<PasswordField.Root /> form integration submission in a browser	hides a revealed password on a submit dispatched in a transition	n/a no form element: the app hears `submitted` and holds the text
+Base UI	PasswordFieldRoot.test.tsx	<PasswordField.Root /> form integration submission in a browser	has type password or autocomplete off when the form data is built after submitting through $name	n/a no form element: the app hears `submitted` and holds the text
+Base UI	PasswordFieldToggleIndicator.test.tsx	<PasswordField.ToggleIndicator />	throws a descriptive error when rendered outside <PasswordField.Root>	n/a the app lays the parts out itself
+Base UI	PasswordFieldToggleIndicator.test.tsx	<PasswordField.ToggleIndicator />	is hidden from assistive technology	n/a the app lays the parts out itself
+Base UI	PasswordFieldToggleIndicator.test.tsx	<PasswordField.ToggleIndicator />	stays mounted without match and reflects the visibility through data-revealed	n/a the app lays the parts out itself
+Base UI	PasswordFieldToggleIndicator.test.tsx	<PasswordField.ToggleIndicator />	reflects the disabled state when $name	n/a the app lays the parts out itself
+Base UI	PasswordFieldToggleIndicator.test.tsx	<PasswordField.ToggleIndicator />	follows the root's disabled state outside a toggle when the root is $name	n/a the app lays the parts out itself
+Base UI	PasswordFieldToggleIndicator.test.tsx	<PasswordField.ToggleIndicator /> prop: match	renders only while the password is $name	n/a the app lays the parts out itself
+Base UI	PasswordFieldToggleIndicator.test.tsx	<PasswordField.ToggleIndicator /> prop: match	does not suspend the field on a pending render element while not rendered	n/a the app lays the parts out itself
+Base UI	PasswordFieldToggleIndicator.test.tsx	<PasswordField.ToggleIndicator /> animations	applies data-starting-style when mounting	n/a the app lays the parts out itself
+Base UI	PasswordFieldToggleIndicator.test.tsx	<PasswordField.ToggleIndicator /> animations	applies data-ending-style before unmount	n/a the app lays the parts out itself
+Base UI	PasswordFieldToggle.test.tsx	<PasswordField.Toggle />	toggles the password visibility when clicked	test base_ui_the_button_shows_and_hides_the_password
+Base UI	PasswordFieldToggle.test.tsx	<PasswordField.Toggle />	reflects the visibility through aria-pressed and data-revealed	test base_ui_the_button_shows_and_hides_the_password
+Base UI	PasswordFieldToggle.test.tsx	<PasswordField.Toggle />	stays a non-submitting button even if a consumer passes type="submit"	test base_ui_the_keyboard_stays_on_the_button
+Base UI	PasswordFieldToggle.test.tsx	<PasswordField.Toggle /> accessible label	does not set a default aria-label (the consumer provides a localized one)	differs it has a name, in the language of the locale
+Base UI	PasswordFieldToggle.test.tsx	<PasswordField.Toggle /> prop: disabled	disables the native button	test base_ui_disabled_and_read_only_passwords
+Base UI	PasswordFieldToggle.test.tsx	<PasswordField.Toggle /> prop: nativeButton	toggles the password visibility when rendered as a non-native button	n/a the DOM or React
+Base UI	PasswordFieldToggle.test.tsx	<PasswordField.Toggle /> prop: nativeButton	expresses disabled via aria-disabled and does not toggle when disabled	test base_ui_disabled_and_read_only_passwords
+Base UI	PasswordFieldToggle.test.tsx	<PasswordField.Toggle /> focus management	keeps focus and the selection on the input when toggled with a pointer	test base_ui_the_pointer_leaves_the_focus_and_the_caret_in_the_input
+Base UI	PasswordFieldToggle.test.tsx	<PasswordField.Toggle /> focus management	keeps focus on the input when toggled with a pointer inside a closed shadow root	n/a the DOM or React
+Base UI	PasswordFieldToggle.test.tsx	<PasswordField.Toggle /> focus management	moves focus to the toggle when it is pressed while the input is not focused	test base_ui_the_pointer_leaves_the_focus_and_the_caret_in_the_input
+Base UI	PasswordFieldToggle.test.tsx	<PasswordField.Toggle /> focus management	keeps focus on the toggle when activated with the keyboard	test base_ui_the_keyboard_stays_on_the_button
+Base UI	PasswordFieldToggle.test.tsx	<PasswordField.Toggle />	does not toggle when a consumer click handler calls preventBaseUIHandler	n/a the DOM or React
+Base UI	PasswordFieldToggle.test.tsx	<PasswordField.Toggle />	calls a consumer click handler and still toggles	n/a the DOM or React
+Radix	password-toggle-field.test.tsx	given a default PasswordToggleField	should have no accessibility violations	test react_aria_it_says_what_it_is
+Radix	password-toggle-field.test.tsx	given a default PasswordToggleField	should initially be hidden	test base_ui_the_button_shows_and_hides_the_password
+Radix	password-toggle-field.test.tsx	given a default PasswordToggleField	toggles the children when clicked	test base_ui_the_button_shows_and_hides_the_password
+Radix	password-toggle-field.test.tsx	given a default PasswordToggleField	should initially render input as `type=password`	test base_ui_the_button_shows_and_hides_the_password
+Radix	password-toggle-field.test.tsx	given a default PasswordToggleField	should initially render input as `type=text` when toggled	test base_ui_the_button_shows_and_hides_the_password
+Radix	password-toggle-field.test.tsx	given a default PasswordToggleField	should re-focus the input after toggling	test base_ui_the_pointer_leaves_the_focus_and_the_caret_in_the_input
+Radix	password-toggle-field.test.tsx	given a default PasswordToggleField	should restore the input's selection after toggling	test base_ui_the_pointer_leaves_the_focus_and_the_caret_in_the_input
+Radix	password-toggle-field.test.tsx	given a PasswordToggleField with an Icon	should have no accessibility violations	test react_aria_it_says_what_it_is
+Radix	password-toggle-field.test.tsx	given a PasswordToggleField with an Icon	should initially be hidden	test base_ui_the_button_shows_and_hides_the_password
+Radix	password-toggle-field.test.tsx	given a PasswordToggleField with an Icon	toggles the icon when clicked	test base_ui_the_button_shows_and_hides_the_password
+Radix	password-toggle-field.test.tsx	given a PasswordToggleField with an Icon	should initially render input as `type=password`	test base_ui_the_button_shows_and_hides_the_password
+Radix	password-toggle-field.test.tsx	given a PasswordToggleField with an Icon	should initially render input as `type=text` when toggled	test base_ui_the_button_shows_and_hides_the_password
+Radix	password-toggle-field.test.tsx	given a PasswordToggleField with an Icon	should retain its value when toggled	test base_ui_the_button_shows_and_hides_the_password
+Radix	password-toggle-field.test.tsx	given a PasswordToggleField in a form	should reset visibility to hidden after submission	test base_ui_submitting_hides_it
+Radix	password-toggle-field.test.tsx	PasswordToggleField.Input	spreads props it does not consume onto the element it renders	n/a the DOM or React
+Radix	password-toggle-field.test.tsx	PasswordToggleField.Input	forwards props to the child element when `asChild` is set	n/a the DOM or React
+Radix	password-toggle-field.test.tsx	PasswordToggleField.Toggle	does not render with the same `id` as the input	n/a the DOM or React
+Radix	password-toggle-field.test.tsx	PasswordToggleField.Toggle	does not render with the same `id` as an input with a custom `id`	n/a the DOM or React
+Radix	password-toggle-field.test.tsx	PasswordToggleField.Toggle	renders a custom `id` passed to the toggle	n/a the DOM or React
+Radix	password-toggle-field.test.tsx	PasswordToggleField.Toggle	spreads props it does not consume onto the element it renders	n/a the DOM or React
+Radix	password-toggle-field.test.tsx	PasswordToggleField.Toggle	forwards props to the child element when `asChild` is set	n/a the DOM or React
+Radix	password-toggle-field.test.tsx	PasswordToggleField.Icon	spreads props it does not consume onto the element it renders	n/a the DOM or React
+React Aria	useTextField.test.js	useTextField hook should return textFieldProps	with default textfield props if no props are provided	test react_aria_it_says_what_it_is
+React Aria	useTextField.test.js	useTextField hook should return textFieldProps	with appropriate props if type is defined	test react_aria_it_says_what_it_is
+React Aria	useTextField.test.js	useTextField hook should return textFieldProps	with appropriate props if isDisabled is defined	test react_aria_read_only_and_disabled
+React Aria	useTextField.test.js	useTextField hook should return textFieldProps	with appropriate props if isRequired is defined	test react_aria_it_says_what_it_is
+React Aria	useTextField.test.js	useTextField hook should return textFieldProps	with appropriate props if isReadOnly is defined	test react_aria_read_only_and_disabled
+React Aria	useTextField.test.js	useTextField hook should return textFieldProps	with appropriate props if validationState is defined	test react_aria_it_says_what_it_is
+React Aria	useTextField.test.js	useTextField hook should return textFieldProps	with appropriate props if autoCapitalize is defined	n/a egui has no such hint for the keyboard of a phone
+React Aria	useTextField.test.js	useTextField hook should return textFieldProps	with an onChange that calls user specified onChange with appropriate values	test typing_changes_the_text_and_says_so
+React Aria	useTextField.test.js	useTextField hook should return textFieldProps	without type prop if inputElementType is textarea	test react_aria_it_says_what_it_is
+React Aria	useSearchField.test.js	useSearchField hook should return inputProps	with base props and value equal to state.value	test react_aria_it_says_what_it_is
+React Aria	useSearchField.test.js	useSearchField hook should return inputProps with specific onKeyDown behavior	preventDefault and stopPropagation are not called for Escape	test react_aria_escape_empties_a_search
+React Aria	useSearchField.test.js	useSearchField hook should return inputProps with specific onKeyDown behavior	preventDefault is not called for Enter if onSubmit is not provided	test enter_submits_a_line_and_the_focus_stays
+React Aria	useSearchField.test.js	useSearchField hook should return inputProps with specific onKeyDown behavior	preventDefault and onSubmit are called for Enter if submit is provided	test enter_submits_a_line_and_the_focus_stays
+React Aria	useSearchField.test.js	useSearchField hook should return inputProps with specific onKeyDown behavior	pressing the Escape key sets the state value to "", if state.value is not empty, and calls onClear if provided and will not call onClear if escape pressed again	test react_aria_escape_empties_a_search
+React Aria	useSearchField.test.js	useSearchField hook should return inputProps with specific onKeyDown behavior	does not return an onKeyDown prop if isDisabled is true	n/a the DOM or React
+React Aria	useSearchField.test.js	useSearchField hook should return inputProps with specific onKeyDown behavior	does not return an defaultValue prop	n/a the app holds the text, a `String`
+React Aria	useSearchField.test.js	useSearchField hook should return inputProps with specific onKeyDown behavior	onKeyDown prop is called	n/a the DOM or React
+React Aria	useSearchField.test.js	useSearchField hook should return clearButtonProps	with a localized aria-label	test react_aria_the_clear_button
+React Aria	useSearchField.test.js	useSearchField hook should return clearButtonProps	clear button should not be tabbable	test react_aria_the_clear_button
+React Aria	useSearchField.test.js	useSearchField hook should return clearButtonProps with specific onPress behavior	sets the state to "" and focuses the search field	test react_aria_the_clear_button
+React Aria	useSearchField.test.js	useSearchField hook should return clearButtonProps with specific onPress behavior	calls the user provided onClear if provided	test react_aria_the_clear_button
+React Aria	useSearchFieldState.test.js	useSearchFieldState	should be controlled if props.value is defined	n/a the app holds the text, a `String`
+React Aria	useSearchFieldState.test.js	useSearchFieldState	should start with value = props.defaultValue if props.value is not defined and props.defaultValue is defined	n/a the app holds the text, a `String`
+React Aria	useSearchFieldState.test.js	useSearchFieldState	should default to uncontrolled with value = "" if defaultValue and value aren't defined	n/a the app holds the text, a `String`
+React Aria	useSearchFieldState.test.js	useSearchFieldState	should convert numeric values to strings (uncontrolled)	n/a the app holds the text, a `String`
+React Aria	useSearchFieldState.test.js	useSearchFieldState	should convert an array of string values to a string (uncontrolled)	n/a the app holds the text, a `String`
+React Aria	useSearchFieldState.test.js	useSearchFieldState	should convert numeric values to strings (controlled)	n/a the app holds the text, a `String`
+React Aria	useSearchFieldState.test.js	useSearchFieldState	should convert an array of string values to a string (controlled)	n/a the app holds the text, a `String`
+React Aria	TextField.test.js	TextField $name	provides slots	n/a the app lays the parts out itself
+React Aria	TextField.test.js	TextField $name	should support slot	n/a the app lays the parts out itself
+React Aria	TextField.test.js	TextField $name	should support custom render function	n/a the DOM or React
+React Aria	TextField.test.js	TextField $name	should support hover state	n/a the DOM or React
+React Aria	TextField.test.js	TextField $name	should support focus visible state	test the_text_field_page_takes_text
+React Aria	TextField.test.js	TextField $name	should support read-only state	test react_aria_read_only_and_disabled
+React Aria	TextField.test.js	TextField $name	should support required state	test react_aria_it_says_what_it_is
+React Aria	TextField.test.js	TextField $name	should render data- attributes only on the outer element	n/a the DOM or React
+React Aria	TextField.test.js	TextField $name	supports validation errors	test react_aria_it_says_what_it_is
+React Aria	TextField.test.js	TextField $name	should not render the field error div if no error is provided and isInvalid is true	test react_aria_it_says_what_it_is
+React Aria	TextField.test.js	TextField $name	supports customizing validation errors	n/a the app checks the text and says `invalid`
+React Aria	TextField.test.js	TextField $name	should render the id attribute only on the input element	n/a the DOM or React
+React Aria	TextField.test.js	TextField $name	should link an id on the input to the label htmlFor	n/a the DOM or React
+React Aria	TextField.test.js	TextField $name	should support form prop	n/a the app checks the text and says `invalid`
+React Aria	TextField.test.js	TextField $name	resets to defaultValue when submitting form action	n/a the app holds the text
+React Aria	TextField.browser.test.tsx		focuses the input when clicking a label supplied by a custom TextField root	n/a the label is the field's name; the app draws it
+React Aria	SearchField.test.js	SearchField	provides slots	n/a the DOM or React
+React Aria	SearchField.test.js	SearchField	should support slot	n/a the DOM or React
+React Aria	SearchField.test.js	SearchField	should support render props	n/a the DOM or React
+React Aria	SearchField.test.js	SearchField	should support custom render function	n/a the DOM or React
+React Aria	SearchField.test.js	SearchField	should render data- attributes only on the outer element	n/a the DOM or React
+React Aria	SearchField.test.js	SearchField	supports validation errors	test react_aria_it_says_what_it_is
+React Aria	SearchField.test.js	SearchField	supports readonly	test react_aria_read_only_and_disabled
+React Aria	SearchField.test.js	SearchField	should support form prop	n/a the DOM or React
+React Spectrum	TextField.test.js	Shared TextField behavior	supports appending custom classnames onto the root element	n/a the DOM or React
+React Spectrum	TextField.test.js	Shared TextField behavior	renders with default textfield behavior	n/a the DOM or React
+React Spectrum	TextField.test.js	Shared TextField behavior	allow custom naming	n/a the app checks the text and says `invalid`
+React Spectrum	TextField.test.js	Shared TextField behavior	renders with placeholder text and shows warning	test react_aria_it_says_what_it_is
+React Spectrum	TextField.test.js	Shared TextField behavior	calls onChange when text changes	test typing_changes_the_text_and_says_so
+React Spectrum	TextField.test.js	Shared TextField behavior	calls onFocus when the the input field is focused	n/a the DOM or React
+React Spectrum	TextField.test.js	Shared TextField behavior	calls onBlur when the input field loses focus	n/a the DOM or React
+React Spectrum	TextField.test.js	Shared TextField behavior	is uncontrolled if defaultValue prop is provided	n/a the app holds the text
+React Spectrum	TextField.test.js	Shared TextField behavior	is controlled if value prop is provided	n/a the app holds the text
+React Spectrum	TextField.test.js	Shared TextField behavior	has the proper aria-invalid value and renders a invalid icon if validationState=invalid	test react_aria_it_says_what_it_is
+React Spectrum	TextField.test.js	Shared TextField behavior	passes through aria-errormessage	n/a the DOM or React
+React Spectrum	TextField.test.js	Shared TextField behavior	has the proper aria-invalid value and renders a valid icon if validationState=valid	test react_aria_it_says_what_it_is
+React Spectrum	TextField.test.js	Shared TextField behavior	supports a isRequired prop	test react_aria_it_says_what_it_is
+React Spectrum	TextField.test.js	Shared TextField behavior	automatically focuses the input field if autoFocus=true	n/a the DOM or React
+React Spectrum	TextField.test.js	Shared TextField behavior	should support isReadOnly	test react_aria_read_only_and_disabled
+React Spectrum	TextField.test.js	Shared TextField behavior	should disable the input field if isDisabled=true	test react_aria_read_only_and_disabled
+React Spectrum	TextField.test.js	Shared TextField behavior	allow the user to render a custom icon	n/a the app lays the parts out itself
+React Spectrum	TextField.test.js	Shared TextField behavior	will attach a ref to the input field if provided as a prop	n/a the DOM or React
+React Spectrum	TextField.test.js	Shared TextField behavior	supports labeling	test react_aria_it_says_what_it_is
+React Spectrum	TextField.test.js	Shared TextField behavior	supports description or error message	test react_aria_it_says_what_it_is
+React Spectrum	TextField.test.js	Shared TextField behavior	supports error message	test react_aria_it_says_what_it_is
+React Spectrum	TextField.test.js	Shared TextField behavior	passes through ARIA props	n/a the DOM or React
+React Spectrum	TextField.test.js	Shared TextField behavior	supports excludeFromTabOrder	n/a a field is always a Tab stop
+React Spectrum	TextField.test.js	Shared TextField behavior	supports form reset	n/a the app checks the text and says `invalid`
+React Spectrum	TextField.test.js	Shared TextField behavior	resets to defaultValue when submitting form action	n/a the app holds the text
+React Spectrum	TextField.test.js	Shared TextField behavior validation validationBehavior=native	supports isRequired	test react_aria_it_says_what_it_is
+React Spectrum	TextField.test.js	Shared TextField behavior validation validationBehavior=native	supports validate function	n/a the app checks the text and says `invalid`
+React Spectrum	TextField.test.js	Shared TextField behavior validation validationBehavior=native	supports server validation	n/a the app checks the text and says `invalid`
+React Spectrum	TextField.test.js	Shared TextField behavior validation validationBehavior=native	retains server validation errors after form action submit	test react_aria_it_says_what_it_is
+React Spectrum	TextField.test.js	Shared TextField behavior validation validationBehavior=native	supports customizing native error messages	n/a the DOM or React
+React Spectrum	TextField.test.js	Shared TextField behavior validation validationBehavior=native	does not auto focus invalid input if default is prevented	n/a the app checks the text and says `invalid`
+React Spectrum	TextField.test.js	Shared TextField behavior validation validationBehavior=aria	supports validate function	n/a the app checks the text and says `invalid`
+React Spectrum	TextField.test.js	Shared TextField behavior validation validationBehavior=aria	supports server validation	n/a the app checks the text and says `invalid`
+React Spectrum	TextArea.test.js	TextArea	quiet variant automatically adjusts its vertical height on mount	n/a the DOM or React
+React Spectrum	TextArea.test.js	TextArea	isQuiet can adjust after text "grows"	n/a egui lays out several lines: the field grows with the text
+React Spectrum	TextArea.test.js	TextArea	default can adjust after text "grows"	n/a egui lays out several lines: the field grows with the text
+React Spectrum	TextArea.test.js	TextArea	default does not change height when a height prop is set	n/a the DOM or React
+React Spectrum	SearchField.test.js	Search	default behavior check	test react_aria_it_says_what_it_is
+React Spectrum	SearchField.test.js	Search	should support custom icons	n/a the app lays the parts out itself
+React Spectrum	SearchField.test.js	Search	should support no icons	n/a the app lays the parts out itself
+React Spectrum	SearchField.test.js	Search	should display the clear button icon only if text is present	test react_aria_the_clear_button
+React Spectrum	SearchField.test.js	Search	submits the textfield value when enter is pressed	test enter_submits_a_line_and_the_focus_stays
+React Spectrum	SearchField.test.js	Search	doesn't submit the textfield value when enter is pressed but field is disabled	test react_aria_read_only_and_disabled
+React Spectrum	SearchField.test.js	Search	clears the input field if the escape key is pressed and the field is uncontrolled	test react_aria_escape_empties_a_search
+React Spectrum	SearchField.test.js	Search	doesn't clear the input field if the escape key is pressed and the field is controlled	n/a the app holds the text
+React Spectrum	SearchField.test.js	Search	doesn't clear the input field if the escape key is pressed and the field is disabled	test react_aria_read_only_and_disabled
+React Spectrum	SearchField.test.js	Search	clears the input field if the clear button is pressed and the field is uncontrolled	test react_aria_the_clear_button
+React Spectrum	SearchField.test.js	Search	doesn't clear the input field if the clear button is pressed and the field is controlled	n/a the app holds the text
+React Spectrum	SearchField.test.js	Search	doesn't clear the input field if the clear button is pressed and the field is disabled	test react_aria_read_only_and_disabled
+React Spectrum	SearchField.test.js	Search	SearchField doesn't show clear button if isReadOnly is true	test react_aria_the_clear_button
+React Spectrum	SearchField.test.js	Search	should support description	test react_aria_it_says_what_it_is
+React Spectrum	SearchField.test.js	Search	should support error message	test react_aria_it_says_what_it_is
+React Spectrum	SearchField.test.js	Search	should support aria-label	test react_aria_it_says_what_it_is
+React Spectrum	SearchField.test.js	Search	should support excludeFromTabOrder	n/a a field is always a Tab stop

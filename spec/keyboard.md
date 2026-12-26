@@ -293,6 +293,34 @@ A range (`Calendar::range`), where that is different:
 | Escape | Give up what was begun, also on the calendar's buttons, with its repeats. Else: pass through. |
 | Tab / Shift+Tab out of the calendar | Choose what is shown, or give it up (`give_up_on_leave`). |
 
+### Text field ✅
+The text's own keys are those of egui's `TextEdit`.
+
+| Key | Behavior |
+|---|---|
+| Tab / Shift+Tab | Out of the field, also from several lines. Into a line: its text is selected. |
+| Enter | One line: submit, once while it is held; a password that is shown is hidden. Several lines: a new line. |
+| Escape | A search with text: empty it. Else: pass through; the focus stays. |
+| Space, Enter on the button that shows a password | Show or hide it. The focus stays on the button; with the pointer it stays in the text. |
+
+### Code field ✅
+One Tab stop. A box is marked, no further than the first empty one.
+
+| Key | Behavior |
+|---|---|
+| A character | Goes into the box marked, over what is there; on to the next box. |
+| Left / Right (in every language) | The box beside. With Ctrl: the first / the last. |
+| Home, Up / End, Down | The first / the last box to fill. |
+| Backspace | Take the character away and go back; in an empty box: the one before. With Ctrl: all. |
+| Delete | Take the character away and stay. What follows moves up. |
+| Ctrl+A | Mark all: the next character replaces it, Backspace takes it away. |
+| Ctrl+C, X, V | The whole code (not a masked one). Pasting goes on from the box marked; a whole code replaces all. |
+| Enter | Submit. |
+| Escape, Tab | Pass through. |
+
+### Button group ✅
+Each button is a Tab stop with its own keys.
+
 ### Date field ✅
 Each part, month, day and year in the order of the language, is a Tab stop and a spin button.
 

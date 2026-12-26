@@ -84,7 +84,7 @@ pub enum Room {
     AmongRtl,
 }
 
-pub const ALL: [&str; 42] = [
+pub const ALL: [&str; 47] = [
     "button",
     "toggle",
     "toggle group",
@@ -127,6 +127,11 @@ pub const ALL: [&str; 42] = [
     "date field",
     "date picker",
     "date range picker",
+    "text field",
+    "text lines",
+    "password",
+    "button group",
+    "code field",
 ];
 
 pub const SPACING: Vec2 = Vec2::new(9.0, 5.0);
@@ -267,6 +272,35 @@ pub fn draw(ui: &mut egui::Ui, v: &mut V) {
         "search list" => {
             let list = SearchList::new("Search", &lots, &mut v.text).rows(24.0, 120.0).loading(busy);
             list.show(ui, |ui, edit| ui.add(edit), |ui, i, _| f(ui, &i.label));
+        }
+        "button group" => {
+            ButtonGroup::new("Group").show(ui, |ui, _| {
+                for name in ["One", "Two"] {
+                    Button::new(name).show(ui, |ui, _| f(ui, name));
+                }
+            });
+        }
+        "code field" => {
+            CodeField::new("Code", &mut "12".to_owned(), 4).invalid(invalid).show(ui, |ui, p| {
+                for i in 0..p.length() {
+                    p.slot(ui, i, |ui, slot| f(ui, if slot.character.is_some() { "1" } else { "_" }));
+                }
+            });
+        }
+        "text field" => {
+            TextField::new("Text", &mut "Some".to_owned()).search().invalid(invalid).show(ui, |ui, p| {
+                p.input(ui, 90.0);
+                p.clear(ui, |ui, _| f(ui, "x"));
+            });
+        }
+        "text lines" => {
+            TextField::new("Text", &mut "Some\nlines".to_owned()).lines(3).invalid(invalid).show(ui, |ui, p| drop(p.input(ui, 90.0)));
+        }
+        "password" => {
+            TextField::new("Password", &mut "Some".to_owned()).password(&mut false).invalid(invalid).show(ui, |ui, p| {
+                p.input(ui, 90.0);
+                p.reveal(ui, |ui, _| f(ui, "eye"));
+            });
         }
         "date field" => {
             let today = bisque_ui::core::Date::new(2026, 12, 24).unwrap();
