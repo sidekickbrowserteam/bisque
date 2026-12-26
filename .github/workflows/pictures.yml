@@ -1,0 +1,55 @@
+# Draws the pages of the gallery to PNG files, dark and light (crates/bisque-gallery/examples/pictures.rs, docs/changes/0120).
+#   gh workflow run pictures.yml --ref BRANCH -f page=plain    the pages with "plain" in their title; without it all
+#   gh run download RUN                                        fetches them
+# A pull request that changes the gallery or a look gets them too. Not a required check.
+name: pictures
+
+on:
+  pull_request:
+    paths: [".github/workflows/pictures.yml", "crates/bisque-gallery/**", "crates/bisque-ui/src/plain.rs"]
+  workflow_dispatch:
+    inputs:
+      page:
+        description: Part of the page's title (empty for all)
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pictures-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  RUSTUP_TOOLCHAIN: "1.98.1"
+  CARGO_TERM_COLOR: never
+  CARGO_INCREMENTAL: "0"
+  CARGO_PROFILE_FAST_DEBUG: "0"
+
+jobs:
+  pictures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+      - run: sudo apt-get update -q && sudo apt-get install -qy --no-install-recommends libwayland-dev libxkbcommon-dev
+      # What the gate built of others' crates.
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/cache
+            ~/.cargo/registry/index
+            target
+          key: v2-${{ runner.os }}-1.98.1-tests-${{ hashFiles('Cargo.lock', 'Cargo.toml') }}
+          restore-keys: v2-${{ runner.os }}-1.98.1-tests-
+      - env:
+          PAGE: ${{ inputs.page }}
+        run: cargo run --locked --profile fast -p bisque-gallery --example pictures -- pictures "$PAGE"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pictures
+          path: pictures
+          retention-days: 14
