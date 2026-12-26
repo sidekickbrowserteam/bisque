@@ -12,7 +12,7 @@
 - The same for a control in a cell of a Grid.
 - Toasts still know where the focus was before them when a dialog opened over them meanwhile. It was lost with the last toast.
 - A modal dialog that opens from a dialog under another one is above both, and at rest. It was painted anew for ever, by turns above and below.
-- A press on a field just as a dialog opens no longer leaves the focus in the field until the next input.
+- A press on a field just as a dialog opens no longer leaves the focus in the field while that is held.
 - Shift+Tab out of an open menu whose button is the first control goes round to the last one. The focus was lost.
 
 ## Why
@@ -26,7 +26,7 @@
 - A Grid shows the cell of the control that got the focus, a pass later. It now says so (`shown_by_cell`), and the area leaves it to the Grid.
 - The toasts took the focus in the dialog, or nothing while that closed, for the place before them. They keep the earlier one until the focus is on the page again.
 - egui puts a sublayer right above its parent in every pass, and the overlay moved itself to the top again. When one that keeps the focus inside opened between the two, it is no sublayer now.
-- The dialog takes the focus back in the next pass; now the host asks for one.
+- The dialog took the focus back in every pass, and the field that was held took it again after. A field below a modal dialog is let go now, as one that is disabled was (`let_go_disabled`).
 - egui goes back from the first control to the last one it saw: an item of the menu that closes. The host now goes to the last control that stays.
 - The other ten were gaps in the rules of the storm app: what is wider than the window can't be scrolled to; a dialog doesn't scroll, up or down; what is typed in a field is taken when the focus leaves it; the app disabled or removed what the focus would go back to; a popover shown again over a dialog closes; the context menu of something disabled has nothing to give the focus back to; a press a frame after the click that opens a dialog comes before it is on the screen.
 

@@ -13041,12 +13041,12 @@ config.modal && lock(&host).is_over_another(id)
 --- new
 false
 
-### storms: the dialog waits for input to take the focus back
-file: crates/bisque-ui/src/host.rs
+### storms: a field that is held keeps the focus from a dialog
+file: crates/bisque-ui/src/press.rs
 --- old
-if h.visit.is_none() && is_under_modal(
+let disabled = disabled || covered();
 --- new
-if false && is_under_modal(
+let _ = covered;
 
 ### storms: Shift+Tab goes to the menu that closes
 file: crates/bisque-ui/src/host.rs

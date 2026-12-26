@@ -332,14 +332,6 @@ pub(crate) fn widget_exists(ctx: &Context, id: Id) -> bool {
     ctx.viewport(|v| v.prev_pass.widgets.contains(id))
 }
 
-/// Has something on the page the focus, or in a popup, below the modal layer? (`ours` says whether that is of one of our dialogs.)
-fn is_under_modal(ctx: &Context, ours: impl Fn(LayerId) -> bool) -> bool {
-    let (focused, modal) = ctx.memory(|m| (m.focused(), m.top_modal_layer()));
-    let layer = focused.and_then(|f| ctx.viewport(|v| v.this_pass.widgets.order(f).map(|(l, _)| l)));
-    let below = layer.is_some_and(|l| l.order != egui::Order::Tooltip && ctx.memory(|m| !m.allows_interaction(l)));
-    below && modal.is_some_and(ours)
-}
-
 /// The control that lost the focus in this pass, by going or by being disabled, and its layer. (A press on
 /// text also leaves the focus nowhere, and there it stays.)
 fn went(ctx: &Context, had: Option<Id>) -> Option<(Id, LayerId)> {
@@ -748,10 +740,6 @@ impl egui::Plugin for BisquePlugin {
             }
             if h.recs.iter().any(|(id, r)| r.contain && h.stack.contains(*id) && r.last_focus.is_some_and(|f| lost(&ctx, f))) {
                 // The dialog takes the focus back in the next pass, also without input.
-                ctx.request_repaint();
-            }
-            if h.visit.is_none() && is_under_modal(&ctx, |l| h.recs.values().any(|r| r.contain && r.layer == l)) {
-                // So it does from a control below that a press gave the focus just as the dialog opened.
                 ctx.request_repaint();
             }
             if let Some((gone, layer)) = went(&ctx, h.had_focus) {

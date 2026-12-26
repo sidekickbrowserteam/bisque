@@ -602,9 +602,8 @@ impl Run {
                 // (Neither does the dialog scroll.)
                 let settings = self.h.state().settings;
                 let outside = |r: Rect| r.top() >= window.bottom() - 5.0 || r.bottom() <= window.top() + 5.0;
-                let beside = self
-                    .find_focus()
-                    .is_some_and(|s| s.rect.left() >= window.right() || s.rect.right() <= window.left() || (settings && outside(s.rect)));
+                let beside =
+                    self.find_focus().is_some_and(|s| s.rect.left() >= window.right() || s.rect.right() <= window.left() || (settings && outside(s.rect)));
                 if !pushed && !empty && !beside && !shown.intersect(self.window_rect()).is_positive() {
                     return fault("focus out of view", format!("after {key:?}: {:?} at {shown:?} in {:?}", self.focused(), self.window_rect()));
                 }
