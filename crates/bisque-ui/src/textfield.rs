@@ -245,11 +245,26 @@ impl TextFieldParts<'_> {
         }
     }
 
-    /// `around`: the box the input is in. A click on it, beside the text, goes to the input.
-    pub(crate) fn click_around(&mut self, around: &Response) {
-        // egui would take the focus away while it is held.
-        self.mem.held |= self.had_focus && around.is_pointer_button_down_on();
-        self.to_input |= around.clicked();
+    /// `around`: the box the input is in, already laid out. A press on it, beside the text, goes to the input. The box
+    /// itself takes no clicks: a screen reader would find something to press there.
+    pub(crate) fn press_around(&mut self, around: &Response) {
+        let ctx = &around.ctx;
+        let on_other = || {
+            let hits: Vec<_> = ctx.viewport(|v| [v.hits.click, v.hits.drag].into_iter().flatten().collect());
+            let mut hits = hits.into_iter().filter(|w| w.id != self.input_id && w.layer_id == around.layer_id && w.enabled);
+            hits.any(|w| around.rect.contains_rect(w.interact_rect) && ctx.rect_contains_pointer(w.layer_id, w.interact_rect))
+        };
+        if !crate::press::is_over(around) || on_other() {
+            return;
+        }
+        let touched = |e: &egui::Event| matches!(e, egui::Event::Touch { .. });
+        let (finger, clicked) = ctx.input(|i| (i.any_touches() || i.events.iter().any(touched), i.pointer.primary_clicked()));
+        if finger {
+            // It may be about to scroll.
+            self.to_input |= clicked;
+        } else {
+            self.mem.held |= crate::press::primary_down_plain(ctx);
+        }
     }
 
     pub(crate) fn side(&self) -> Side {
@@ -290,7 +305,8 @@ impl TextFieldParts<'_> {
         let buffer: &mut dyn egui::TextBuffer = if can_change { self.field.text } else { &mut fixed };
         let edit = match self.field.kind {
             Kind::Lines(rows) => TextEdit::multiline(buffer).desired_rows(rows),
-            _ => TextEdit::singleline(buffer).return_key(None::<egui::KeyboardShortcut>),
+            // In the middle, where egui makes a row higher than its text.
+            _ => TextEdit::singleline(buffer).return_key(None::<egui::KeyboardShortcut>).vertical_align(egui::Align::Center),
         };
         let edit = edit.id(id).frame(Frame::NONE).desired_width(width).event_filter(keys).password(hidden).hint_text(self.field.placeholder.as_str());
         let marked = |ctx: &egui::Context| TextEdit::load_state(ctx, id).and_then(|s| s.cursor.char_range());

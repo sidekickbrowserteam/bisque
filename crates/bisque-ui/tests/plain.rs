@@ -189,7 +189,7 @@ fn all_can_be_used() {
 }
 
 #[test]
-fn a_click_on_the_box_of_a_field_goes_to_its_text() {
+fn a_press_on_the_box_of_a_field_goes_to_its_text() {
     let mut u = user_of(S { name: "Ada".into(), ..S::default() }, 400.0);
     let beside = u.get_by_role_and_label(Role::TextInput, "Name").rect().left_center() - vec2(5.0, 0.0);
     u.click_at(beside);
@@ -209,6 +209,58 @@ fn a_click_on_the_box_of_a_field_goes_to_its_text() {
     u.settle();
     u.click_at(beside);
     assert_eq!(u.focused(), None, "not in a disabled one");
+    // A finger that scrolls doesn't open the keyboard; one that taps does.
+    let mut u = user_of(S::default(), 400.0);
+    u.touch_down(beside);
+    u.touch_move(beside + vec2(0.0, 60.0));
+    u.touch_up(beside + vec2(0.0, 60.0));
+    assert_eq!(u.focused(), None);
+    u.tap_at(beside);
+    assert_eq!(u.focused().as_deref(), Some("Name"));
+    // The button in the box is not the box.
+    u.click("Show password");
+    assert_ne!(u.focused().as_deref(), Some("Password"));
+}
+
+#[test]
+fn the_text_of_a_field_is_in_the_middle_of_it() {
+    let mut u = user_of(S { name: "Ada".into(), ..S::default() }, 400.0);
+    u.harness().ctx.all_styles_mut(|s| s.spacing.interact_size.y = 40.0);
+    u.settle();
+    let text = u.harness().output().shapes.iter().find_map(|s| match &s.shape {
+        egui::Shape::Text(t) if t.galley.text() == "Ada" => Some(t.visual_bounding_rect()),
+        _ => None,
+    });
+    let (text, field) = (text.expect("the text"), u.get_by_role_and_label(Role::TextInput, "Name").rect());
+    assert!((text.center().y - field.center().y).abs() < 2.5, "{text:?} in {field:?}");
+}
+
+#[test]
+fn what_is_wrong_is_red_in_a_theme_with_one_colour_for_text() {
+    let mut u = user_of(S { invalid: true, ..S::default() }, 400.0);
+    u.harness().ctx.all_styles_mut(|s| s.visuals.override_text_color = Some(Color32::GOLD));
+    u.settle();
+    let red = plain::wrong(&u.harness().ctx.global_style().visuals);
+    let said = u.harness().output().shapes.iter().any(|s| match &s.shape {
+        egui::Shape::Text(t) => t.galley.text() == "Something is wrong" && t.override_text_color == Some(red),
+        _ => false,
+    });
+    assert!(said);
+}
+
+#[test]
+fn in_a_row_that_wraps_what_does_not_fit_goes_to_the_next_line() {
+    let mut h = Harness::builder().with_size(vec2(150.0, 300.0)).build_ui_state(
+        |ui: &mut Ui, s: &mut Vec<Rect>| {
+            s.clear();
+            ui.horizontal_wrapped(|ui| s.extend(["Save", "Print", "Send", "Close"].map(|b| Button::new(b).ui(ui).response.rect)));
+        },
+        Vec::new(),
+    );
+    h.run();
+    let rects = h.state();
+    assert!(rects.iter().all(|r| r.height() == rects[0].height() && r.right() <= 150.0), "{rects:?}");
+    assert!(rects[3].top() > rects[0].top(), "{rects:?}");
 }
 
 #[test]
