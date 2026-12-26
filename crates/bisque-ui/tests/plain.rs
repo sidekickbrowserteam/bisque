@@ -4,7 +4,7 @@ use bisque_test::{Lint, User};
 use bisque_ui::core::toggle::Checked;
 use bisque_ui::{
     plain, Button, ButtonGroup, ButtonState, CheckAll, Checkbox, CheckboxGroup, CheckboxState, Collection, Combobox, Item, ListBox, ListOptionState,
-    MenuButton, RadioGroup, RadioState, ScrollArea, Select, SelectState, ShowBars, Switch, TextField, ToggleState, Tree, TreeData, TreeNode,
+    MenuButton, NumberField, RadioGroup, RadioState, ScrollArea, Select, SelectState, ShowBars, Switch, TextField, ToggleState, Tree, TreeData, TreeNode,
 };
 use egui::accesskit::Role;
 use egui::{vec2, Color32, Key, Rect, Theme, Ui, Visuals};
@@ -565,6 +565,33 @@ fn rows_end_where_the_strip_of_the_bar_begins() {
             }
             u.frames(1);
         }
+    }
+}
+
+#[test]
+fn a_number_field_is_one_box_with_its_buttons_in_it() {
+    for (rtl, width) in [(false, 160.0), (true, 160.0), (false, 90.0)] {
+        let show = move |ui: &mut Ui, s: &mut (Option<f64>, Rect)| {
+            let dir = if rtl { bisque_ui::core::Direction::Rtl } else { bisque_ui::core::Direction::Ltr };
+            bisque_ui::set_locale(ui.ctx(), bisque_ui::Locale::new("en").direction(dir));
+            NumberField::new("Guests", &mut s.0).show(ui, |ui, p| s.1 = plain::number_field(ui, p, width));
+        };
+        let h = Harness::builder().with_size(vec2(300.0, 100.0)).with_step_dt(1.0 / 60.0).build_ui_state(show, (Some(2.0), Rect::NOTHING));
+        bisque_ui::install(&h.ctx);
+        let mut u = User::new(h);
+        let (less, more, field) = (u.rect("Decrease Guests"), u.rect("Increase Guests"), u.state().1);
+        assert!((field.width() - width).abs() < 0.6 && (field.height() - 32.0).abs() < 0.6, "{field:?}");
+        for button in [less, more] {
+            assert!(field.contains_rect(button) && button.width() >= 24.0 && button.height() >= 24.0, "{button:?} in {field:?}");
+            assert!((button.center().y - field.center().y).abs() < 0.6, "{button:?} in {field:?}");
+        }
+        assert!((less.right() - more.left()).abs() < 0.6, "beside each other: {less:?} {more:?}");
+        assert!((field.right() - more.right() - 4.0).abs() < 0.6 || rtl, "at the end: {more:?} in {field:?}");
+        u.click("Increase Guests");
+        u.click("Increase Guests");
+        u.click("Decrease Guests");
+        assert_eq!(u.state().0, Some(3.0));
+        assert_eq!(u.state().1, field, "nothing moves");
     }
 }
 

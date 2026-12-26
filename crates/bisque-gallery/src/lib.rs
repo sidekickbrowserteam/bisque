@@ -17,13 +17,13 @@ use bisque_ui::core::{Date, DateRange, Weekday};
 use bisque_ui::plain;
 use bisque_ui::wireframe::{self, Wireframe};
 use bisque_ui::{
-    Accordion, Autocomplete, Button, ButtonGroup, ButtonState, Calendar, CalendarDay, CalendarHeading, CalendarParts, Channel, CheckAll, Checkbox,
-    CheckboxGroup, CheckboxState, ClearState, CodeField, CodeFieldParts, Collection, Color, ColorArea, ColorField, ColorSlider, ColorSpace, ColorSwatch,
-    ColorWheel, Column, ColumnWidths, Combobox, ContextMenu, DateField, DateFieldParts, DatePattern, DatePicker, DatePickerParts, DateRangePicker,
+    Accordion, Autocomplete, Button, ButtonGroup, ButtonState, Calendar, CalendarDay, CalendarHeading, CalendarParts, CalendarPicker, Channel, CheckAll,
+    Checkbox, CheckboxGroup, CheckboxState, ClearState, CodeField, CodeFieldParts, Collection, Color, ColorArea, ColorField, ColorSlider, ColorSpace,
+    ColorSwatch, ColorWheel, Column, ColumnWidths, Combobox, ContextMenu, DateField, DateFieldParts, DatePattern, DatePicker, DatePickerParts, DateRangePicker,
     DateRangePickerParts, Dialog, Disclosure, Draggable, DropTarget, Expanded, Grid, GridCell, GridHeader, HoverCard, Item, Link, ListBox, ListOptionState,
     Locale, MenuButton, MenuButtonState, MenuItemState, Menubar, Meter, MeterState, NumberField, Orientation, Priority, ProgressBar, RadioGroup, ScrollArea,
-    SearchList, Select, SelectState, Selection, Separator, ShowBars, Slider, SliderState, Sort, Sortable, StepperState, Switch, TabState, Tabs, Tag, TagGroup,
-    TextField, TextFieldParts, ToastOptions, Toasts, ToggleButton, ToggleGroup, Toolbar, Tooltip, Tree, TreeData, TreeNode, TreeRow,
+    SearchList, Select, SelectState, Selection, Separator, ShowBars, Slider, SliderState, Sort, Sortable, Switch, TabState, Tabs, Tag, TagGroup, TextField,
+    TextFieldParts, ToastOptions, Toasts, ToggleButton, ToggleGroup, Toolbar, Tooltip, Tree, TreeData, TreeNode, TreeRow,
 };
 use egui::{Align, Color32, CornerRadius, Layout, Margin, Pos2, Rect, RichText, Sense, Stroke, Ui, Vec2};
 
@@ -319,6 +319,7 @@ struct PlainPage {
     shown: bool,
     note: String,
     busy_until: f64,
+    guests: Option<f64>,
 }
 
 impl Default for PlainPage {
@@ -342,6 +343,7 @@ impl Default for PlainPage {
             shown: false,
             note: String::new(),
             busy_until: 0.0,
+            guests: Some(2.0),
         }
     }
 }
@@ -389,6 +391,11 @@ impl PlainPage {
                 let font = Select::single("Size of the text", &self.sizes, &mut self.font).placeholder("None").invalid(missing).description(says);
                 font.search(plain::search).ui(ui);
                 Select::single("Disabled", &self.sizes, &mut Some(0)).disabled(true).ui(ui);
+            });
+            plain_card(ui, "Number field", "plain::number_field(ui, parts, 160.0)", |ui| {
+                NumberField::new("Guests", &mut self.guests).range(Some(1.0), Some(12.0), None).show(ui, |ui, p| _ = plain::number_field(ui, p, 160.0));
+                let off = &mut Some(3.0);
+                NumberField::new("Disabled number", off).disabled(true).show(ui, |ui, p| _ = plain::number_field(ui, p, 160.0));
             });
             plain_card(ui, "Some of it your own", "plain::check_box, plain::focus_ring", |ui| {
                 Checkbox::new(&mut self.terms, "Only the box is the library's").show(ui, |ui, state| {
@@ -1339,10 +1346,7 @@ impl Gallery {
                 });
                 let hole = out.state.hole().shrink(8.0);
                 ui.scope_builder(egui::UiBuilder::new().max_rect(hole), |ui| {
-                    ColorArea::new("In the wheel", picked).channels(Channel::Saturation, Channel::Lightness).show(ui, hole.size(), |ui, st| {
-                        ui.painter().add(bisque_ui::color_gradient(st.rect, 16, 16, |at| st.color_at(at)));
-                        color_thumb(ui, st.thumb, &st.color.with(Channel::Alpha, 1.0), st.focus_visible);
-                    });
+                    ColorArea::new("In the wheel", picked).channels(Channel::Saturation, Channel::Lightness).show(ui, hole.size(), color_area);
                 });
             });
             card(ui, "Red, green and blue", "The same colour in other numbers.", |ui| {
@@ -1412,14 +1416,7 @@ impl Gallery {
                         NumberField::new(label, value).range(min, max, step).percent(percent).grouping(grouping).disabled(disabled).read_only(read_only).show(
                             ui,
                             |ui, parts| {
-                                ui.horizontal(|ui| {
-                                    // In a narrow card the field gives way: the buttons, 32 at most, keep their size.
-                                    let buttons = 2.0 * (32.0 + ui.spacing().item_spacing.x);
-                                    let width = (ui.available_width() - buttons).clamp(24.0, 110.0);
-                                    parts.decrement(ui, |ui, st| stepper_look(ui, st, "-"));
-                                    parts.input(ui, width);
-                                    parts.increment(ui, |ui, st| stepper_look(ui, st, "+"));
-                                });
+                                plain::number_field(ui, parts, ui.available_width().min(160.0));
                             },
                         );
                     if out.changed.is_some() {
@@ -2202,8 +2199,9 @@ impl Gallery {
         let today = *today;
         cards(ui, |ui| {
             card(ui, "One month", "Arrows move by day and week, Page Up and Page Down by month, with Shift by year.", |ui| {
-                let out = Calendar::new("Meeting", meeting, today).day_size(day_size(ui, 7.0)).show(ui, |ui, cal| {
-                    calendar_bar(ui, cal);
+                let day = day_size(ui, 7.0);
+                let out = Calendar::new("Meeting", meeting, today).day_size(day).show(ui, |ui, cal| {
+                    calendar_bar(ui, cal, 7.0 * day.x);
                     cal.month(ui, 0, calendar_heading, calendar_day);
                     ui.add_space(6.0);
                     if button(ui, "Today", false).is_some() {
@@ -2215,10 +2213,11 @@ impl Gallery {
                 }
             });
             card(ui, "Limits and week numbers", "Not in the past, nor more than 90 days ahead. Weekends can be gone to, but not chosen.", |ui| {
-                let calendar = Calendar::new("Delivery", delivery, today).min(today).max(today.plus_days(90)).week_numbers(true).day_size(day_size(ui, 8.0));
+                let day = day_size(ui, 8.0);
+                let calendar = Calendar::new("Delivery", delivery, today).min(today).max(today.plus_days(90)).week_numbers(true).day_size(day);
                 let weekend = |d: Date| matches!(d.weekday(), Weekday::Saturday | Weekday::Sunday);
                 let out = calendar.unavailable(weekend).outside_days(false).show(ui, |ui, cal| {
-                    calendar_bar(ui, cal);
+                    calendar_bar(ui, cal, 8.0 * day.x);
                     cal.month(ui, 0, calendar_heading, calendar_day);
                 });
                 if out.changed.is_some() {
@@ -2227,7 +2226,7 @@ impl Gallery {
             });
             card_of(ui, 2.0 * CARD_WIDTH, "Two months", "One Tab stop: the arrows go from one month to the other.", |ui| {
                 let out = Calendar::new("Departure", departure, today).months(2).page(1).day_size(day_size(ui, 7.0)).show(ui, |ui, cal| {
-                    calendar_bar(ui, cal);
+                    calendar_bar(ui, cal, ui.available_width());
                     ui.horizontal_wrapped(|ui| {
                         ui.spacing_mut().item_spacing.x = 24.0;
                         for month in 0..2 {
@@ -2243,7 +2242,7 @@ impl Gallery {
                 let nights = |from: Date, to: Date| (1..=14).contains(&from.number().abs_diff(to.number()));
                 let calendar = Calendar::range("Stay", stay, today).months(2).page(1).unavailable(|d| d == today.plus_days(20)).can_end(nights);
                 let out = calendar.day_size(day_size(ui, 7.0)).show(ui, |ui, cal| {
-                    calendar_bar(ui, cal);
+                    calendar_bar(ui, cal, ui.available_width());
                     ui.horizontal_wrapped(|ui| {
                         ui.spacing_mut().item_spacing.x = 24.0;
                         for month in 0..2 {
@@ -2760,7 +2759,7 @@ fn range_look(ui: &mut Ui, picker: &mut DateRangePickerParts<'_>) {
 fn picker_month(ui: &mut Ui, cal: &mut CalendarParts<'_>) {
     theme::popup_frame(ui).inner_margin(Margin::same(10)).show(ui, |ui| {
         ui.vertical(|ui| {
-            calendar_bar(ui, cal);
+            calendar_bar(ui, cal, 7.0 * 32.0);
             cal.month(ui, 0, calendar_heading, calendar_day);
         });
     });
@@ -2859,14 +2858,54 @@ fn day_size(ui: &Ui, columns: f32) -> Vec2 {
     Vec2::new((ui.available_width() / columns).floor().clamp(24.0, 32.0), 28.0)
 }
 
-/// The buttons and the title above the days.
-fn calendar_bar(ui: &mut Ui, cal: &mut CalendarParts<'_>) {
+/// Above the days, as wide as they are: the buttons at both ends, and between them the month and the year to choose.
+/// Two months have a title there.
+fn calendar_bar(ui: &mut Ui, cal: &mut CalendarParts<'_>, width: f32) {
+    let one = cal.title() == cal.month_title(0);
     ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = 2.0;
+        let (button, year) = (30.0, 58.0);
+        // (A narrow card is narrower than the days at their least.)
+        let width = width.min(ui.available_width());
+        let month = (width - 2.0 * button - year - 3.0 * 2.0).max(40.0);
         cal.previous(ui, |ui, st| chevron(ui, st, false));
+        if one {
+            cal.month_picker(|p| calendar_picker(ui, p, month));
+            cal.year_picker(20, |p| calendar_picker(ui, p, year));
+        }
         cal.next(ui, |ui, st| chevron(ui, st, true));
-        ui.label(theme::strong(cal.title()));
+        if !one {
+            ui.add_space(6.0);
+            ui.label(theme::strong(cal.title()));
+        }
     });
     ui.add_space(4.0);
+}
+
+/// The month or the year of a calendar: a list behind a word with a small arrow, without a box around it.
+fn calendar_picker(ui: &mut Ui, p: &mut CalendarPicker, width: f32) {
+    let select = Select::single(&p.label, &p.items, &mut p.value).disabled(p.disabled).rows(28.0, 230.0).frame(plain::popup(ui));
+    let trigger = |ui: &mut Ui, st: &SelectState| {
+        let v = ui.visuals().clone();
+        let (rect, _) = ui.allocate_exact_size(Vec2::new(width, 28.0), Sense::hover());
+        let color = if st.disabled { v.weak_text_color() } else { v.strong_text_color() };
+        let p = ui.painter();
+        if (st.hovered || st.open) && !st.disabled {
+            p.rect_filled(rect, 6.0, v.widgets.hovered.weak_bg_fill);
+        }
+        let mut job = egui::text::LayoutJob::simple_singleline(st.text.clone(), egui::TextStyle::Body.resolve(ui.style()), color);
+        job.wrap = egui::text::TextWrapping::truncate_at_width(rect.width() - 20.0);
+        let galley = ui.fonts_mut(|f| f.layout_job(job));
+        // The word and its arrow together are in the middle.
+        let left = rect.center().x - (galley.size().x + 12.0) / 2.0;
+        let c = Pos2::new(left + galley.size().x + 8.0, rect.center().y);
+        p.galley(Pos2::new(left, rect.center().y - galley.size().y / 2.0), galley, color);
+        p.line(vec![c + Vec2::new(-3.0, -1.5), c + Vec2::new(0.0, 1.5), c + Vec2::new(3.0, -1.5)], Stroke::new(1.4, color));
+        if st.focus_visible {
+            p.rect_stroke(rect, 6.0, Stroke::new(2.0, v.strong_text_color()), egui::StrokeKind::Inside);
+        }
+    };
+    select.show(ui, trigger, |ui, item, st| _ = plain::option(ui, st, &item.label, 28.0));
 }
 
 /// A button's arrow, toward the end or the start of the line.
@@ -3328,10 +3367,6 @@ fn menu_item_look(ui: &mut Ui, st: &MenuItemState, label: &str, shortcut: Option
     });
 }
 
-fn stepper_look(ui: &mut Ui, st: &StepperState, label: &str) {
-    face(ui, st.hovered, st.pressed, false, false, st.disabled, false).show(ui, |ui| ui.add(egui::Label::new(text(ui, label, st.disabled)).extend()));
-}
-
 /// A tooltip's look: the same words as its accessible text.
 fn tip_look(ui: &mut Ui, text: &str) {
     theme::popup_frame(ui).inner_margin(Margin::symmetric(8, 4)).show(ui, |ui| {
@@ -3339,32 +3374,55 @@ fn tip_look(ui: &mut Ui, text: &str) {
     });
 }
 
+/// How wide the parts of a colour picker are, all of them.
+const PICKER: f32 = 220.0;
+
 /// Saturation, brightness, hue and alpha, a field and a swatch. Has an interaction ended with another colour?
 fn color_picker(ui: &mut Ui, color: &mut Color) -> bool {
-    let area = ColorArea::new("Picked colour", color).show(ui, Vec2::new(220.0, 130.0), |ui, st| {
-        ui.painter().add(bisque_ui::color_gradient(st.rect, 16, 16, |at| st.color_at(at)));
-        color_thumb(ui, st.thumb, &st.color.with(Channel::Alpha, 1.0), st.focus_visible);
-    });
+    let area = ColorArea::new("Picked colour", color).show(ui, Vec2::new(PICKER, 130.0), color_area);
     let mut done = area.committed;
     done |= color_slider(ui, Channel::Hue, color);
     done |= color_slider(ui, Channel::Alpha, color);
     ui.horizontal(|ui| {
-        ColorSwatch::new(color).show(ui, Vec2::splat(26.0), |ui, rect, fill| {
-            checkered(ui, rect);
-            ui.painter().rect_filled(rect, 4.0, fill);
+        // As high as the field, which ends where the parts above end.
+        let (side, gap) = (ui.spacing().interact_size.y.max(32.0), 8.0);
+        ui.spacing_mut().item_spacing.x = gap;
+        ColorSwatch::new(color).show(ui, Vec2::splat(side), |ui, rect, fill| {
+            // Under a full colour the white would show around the corners.
+            if !fill.is_opaque() {
+                checkered(ui, rect);
+            }
+            ui.painter().rect_filled(rect, COLOR_CORNER, fill);
+            // One that is hardly seen on the page has an edge.
+            if plain::contrast(fill, ui.visuals().panel_fill) < 1.5 {
+                ui.painter().rect_stroke(rect, COLOR_CORNER, ui.visuals().widgets.inactive.bg_stroke, egui::StrokeKind::Inside);
+            }
         });
-        done |= ColorField::new("Hex", color).show(ui, |ui, p| text_look(ui, p, None, "")).changed;
+        let field = |ui: &mut Ui, p: &mut TextFieldParts<'_>| _ = plain::text_field(ui, p, PICKER - side - gap);
+        done |= ColorField::new("Hex", color).show(ui, field).changed;
     });
     done
 }
 
+const COLOR_CORNER: f32 = 6.0;
+
+/// A gradient in the shape that all parts of a picker have.
+fn color_ground(ui: &Ui, rect: Rect, columns: u32, rows: u32, color: impl Fn(Pos2) -> Color) {
+    ui.painter().add(bisque_ui::color_gradient_rounded(rect, COLOR_CORNER, 1.0 / ui.pixels_per_point(), columns, rows, color));
+}
+
+fn color_area(ui: &mut Ui, st: &bisque_ui::ColorAreaState) {
+    color_ground(ui, st.rect, 16, 16, |at| st.color_at(at));
+    color_thumb(ui, st.thumb, &st.color.with(Channel::Alpha, 1.0), st.focus_visible);
+}
+
 fn color_slider(ui: &mut Ui, channel: Channel, color: &mut Color) -> bool {
-    let out = ColorSlider::new(channel, color).thumb_inside(true).show(ui, Vec2::new(220.0, 24.0), |ui, st| {
+    let out = ColorSlider::new(channel, color).thumb_inside(true).show(ui, Vec2::new(PICKER, 24.0), |ui, st| {
         let track = st.slider.track;
         if channel == Channel::Alpha {
             checkered(ui, track);
         }
-        ui.painter().add(bisque_ui::color_gradient(track, 24, 1, |at| st.color_at(at)));
+        color_ground(ui, track, 24, 1, |at| st.color_at(at));
         for thumb in &st.slider.thumbs {
             color_thumb(ui, thumb.rect, &st.color_at(thumb.rect.center()).with(Channel::Alpha, 1.0), thumb.focus_visible);
         }
@@ -3391,15 +3449,23 @@ fn drag_row(ui: &mut Ui, text: &str, st: &bisque_ui::DragState) {
     ui.painter().text(rect.left_center() + Vec2::new(10.0, 0.0), egui::Align2::LEFT_CENTER, text, egui::FontId::proportional(13.0), color);
 }
 
-/// What a transparent colour is shown on.
+/// What a transparent colour is shown on: squares of about 6 points, whole ones up to every side.
 fn checkered(ui: &Ui, rect: Rect) {
-    let p = ui.painter_at(rect);
-    p.rect_filled(rect, 0.0, Color32::WHITE);
-    let size = 5.0;
-    for y in 0..(rect.height() / size).ceil() as usize {
-        for x in (y % 2..(rect.width() / size).ceil() as usize).step_by(2) {
-            let at = rect.min + Vec2::new(x as f32, y as f32) * size;
-            p.rect_filled(Rect::from_min_size(at, Vec2::splat(size)), 0.0, Color32::from_gray(200));
+    // A pixel smaller than the colour on it: its white would show around that.
+    let rect = rect.shrink(1.0 / ui.pixels_per_point());
+    let p = ui.painter();
+    p.rect_filled(rect, COLOR_CORNER, Color32::WHITE);
+    let count = (rect.size() / 6.0).round().max(Vec2::splat(1.0));
+    let size = rect.size() / count;
+    let (columns, rows) = (count.x as usize, count.y as usize);
+    let corner = COLOR_CORNER as u8;
+    for y in 0..rows {
+        for x in (y % 2..columns).step_by(2) {
+            let (left, right, top, bottom) = (x == 0, x + 1 == columns, y == 0, y + 1 == rows);
+            let at = |here: bool| if here { corner } else { 0 };
+            let round = CornerRadius { nw: at(left && top), ne: at(right && top), sw: at(left && bottom), se: at(right && bottom) };
+            let square = Rect::from_min_size(rect.min + Vec2::new(x as f32, y as f32) * size, size);
+            p.rect_filled(square, round, Color32::from_gray(200));
         }
     }
 }

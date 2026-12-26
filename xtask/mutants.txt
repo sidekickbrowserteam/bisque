@@ -10200,9 +10200,9 @@ ui.allocate_exact_size(Vec2::splat(16.0), Sense::hover());
 ### targets: a field pushes its button out of a narrow card
 file: crates/bisque-gallery/src/lib.rs
 --- old
-(ui.available_width() - buttons).clamp(24.0, 110.0)
+plain::number_field(ui, parts, ui.available_width().min(160.0));
 --- new
-(ui.available_width() - buttons).max(110.0)
+plain::number_field(ui, parts, 260.0);
 
 ### targets: a select's clear button is too small
 file: crates/bisque-gallery/src/lib.rs
@@ -11129,6 +11129,46 @@ crate::in_place_to(ui, rect, across, |ui| {
 --- new
 crate::in_place_to(ui, rect, rect.x_range(), |ui| {
                                             draw_heading
+
+### calendar: the years to choose go past the last one
+file: crates/bisque-core/src/calendar.rs
+--- old
+        let last = (self.current.year() + more / 2).min(max);
+--- new
+        let last = self.current.year() + more / 2;
+
+
+### calendar: fewer years to choose at the first one
+file: crates/bisque-core/src/calendar.rs
+--- old
+        first..=(first + more).min(max)
+--- new
+        first..=last
+
+
+### calendar: a month beyond the limits can be picked
+file: crates/bisque-ui/src/calendar.rs
+--- old
+.disabled(!machine.has_month(&self.env.props, m))
+--- new
+.disabled(!machine.has_month(&self.env.props, m) && false)
+
+
+### calendar: a picked month is not gone to
+file: crates/bisque-ui/src/calendar.rs
+--- old
+if let Some(value) = picker.value.filter(|v| *v != at) {
+--- new
+if let Some(value) = picker.value.filter(|v| *v != at && part == DatePart::Year) {
+
+
+### calendar: the pickers of a disabled calendar open
+file: crates/bisque-ui/src/calendar.rs
+--- old
+value: Some(at), disabled: self.env.disabled }
+--- new
+value: Some(at), disabled: false }
+
 
 ## group: calendar-range
 ## about: DateRange, the machine for a range and Calendar::range (docs/changes/0106)
@@ -13308,6 +13348,23 @@ drag = Some(WheelDrag { offset, pressed
 --- new
 drag = Some(WheelDrag { offset: offset * 0.0, pressed
 
+
+### color: a gradient keeps its sharp corners
+file: crates/bisque-ui/src/color.rs
+--- old
+        (radius * (1.0 - cos), radius * (1.0 - sin))
+--- new
+        (radius * (1.0 - cos), 0.0 * sin)
+
+
+### color: the smooth edge of a gradient has colour outside
+file: crates/bisque-ui/src/color.rs
+--- old
+.normalized() * 2.0 * half, Color32::TRANSPARENT);
+--- new
+.normalized() * 2.0 * half, Color32::WHITE);
+
+
 ## group: dnd
 ## about: Drag and drop, and a list to sort (docs/changes/0117)
 ## tests: -p bisque-core -p bisque-ui --lib --test drag
@@ -13822,3 +13879,10 @@ let width = (ui.available_width() - bar).max(1.0);
 --- new
 let width = (ui.available_width() - 0.0 * bar).max(1.0);
 
+
+### plain: a number field is wider than it was told
+file: crates/bisque-ui/src/plain.rs
+--- old
+(width - PAD - END - 2.0 * TARGET).max(TARGET);
+--- new
+(width - PAD - END).max(TARGET);
