@@ -1,8 +1,9 @@
 //! # bisque-ui
 //!
 //! Headless, accessible components for egui. Each component handles behavior (keyboard, pointer,
-//! touch, screen-reader actions, focus, popups) and writes full AccessKit semantics, but draws
-//! nothing of its own: you get each part's rectangle and state and paint it any way you like.
+//! touch, screen-reader actions, focus, popups) and writes full AccessKit semantics, and leaves the
+//! look to you: `show` gives you each part's rectangle and state, and you paint it any way you like.
+//! If you don't want to, `ui` paints it in the app's own egui theme ([`plain`]; not every component has it yet).
 //!
 //! The logic lives in [`bisque_core`]; this crate turns egui input into core events and carries
 //! out the core's effects. See `PLAN.md` §4.3.
@@ -30,6 +31,7 @@ mod grid_resize;
 pub mod host;
 pub mod hover;
 pub mod hover_card;
+pub mod icon;
 pub mod link;
 pub mod listbox;
 pub mod locale;
@@ -38,6 +40,7 @@ pub mod meter;
 pub mod modality;
 pub mod numberfield;
 pub mod overlay;
+pub mod plain;
 pub mod position;
 pub mod press;
 pub mod radio;

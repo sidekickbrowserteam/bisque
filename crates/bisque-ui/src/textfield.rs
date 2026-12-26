@@ -51,6 +51,14 @@ enum Kind<'a> {
     Password(&'a mut bool),
 }
 
+/// The button a field of this kind has.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Side {
+    None,
+    Clear,
+    Reveal,
+}
+
 /// A text field named `label`.
 pub struct TextField<'a> {
     label: String,
@@ -69,6 +77,8 @@ pub struct TextField<'a> {
 struct Mem {
     /// The pointer went down on a button of the field while the input had the focus.
     held: bool,
+    /// Where a finger went down on the box, beside the text.
+    finger: Option<egui::Pos2>,
     composing: bool,
 }
 
@@ -149,6 +159,18 @@ impl<'a> TextField<'a> {
         self
     }
 
+    /// Show it in the plain look: its name above it, its description below, and the button to empty a search or to show
+    /// a password ([`crate::plain::text_field`]).
+    pub fn ui(self, ui: &mut Ui) -> TextFieldOutput {
+        let (label, says, invalid) = (self.label.clone(), self.description.clone(), self.invalid);
+        let width = crate::plain::field_width(ui);
+        crate::plain::labelled(ui, &label, &says, invalid, width, |ui| {
+            self.show(ui, |ui, field| {
+                crate::plain::text_field(ui, field, width);
+            })
+        })
+    }
+
     /// Lay out the field: call [`TextFieldParts::input`] once, and the buttons if you want them.
     pub fn show(self, ui: &mut Ui, layout: impl FnOnce(&mut Ui, &mut TextFieldParts<'_>)) -> TextFieldOutput {
         let ctx = ui.ctx().clone();
@@ -225,6 +247,42 @@ impl TextFieldParts<'_> {
         }
     }
 
+    /// `around`: the box the input is in, already laid out. A press on it, beside the text, goes to the input. The box
+    /// itself takes no clicks: a screen reader would find something to press there.
+    pub(crate) fn press_around(&mut self, around: &Response) {
+        let ctx = &around.ctx;
+        let on_other = || {
+            let hits: Vec<_> = ctx.viewport(|v| [v.hits.click, v.hits.drag].into_iter().flatten().collect());
+            let mut hits = hits.into_iter().filter(|w| w.id != self.input_id && w.layer_id == around.layer_id && w.enabled);
+            hits.any(|w| around.rect.contains_rect(w.interact_rect) && ctx.rect_contains_pointer(w.layer_id, w.interact_rect))
+        };
+        // A finger might scroll: only when it is lifted it is known that it didn't. It is over nothing then. How long it
+        // was down doesn't matter, as it does for a click of egui.
+        if let Some(from) = self.mem.finger {
+            let (at, down, up) = ctx.input(|i| (i.pointer.interact_pos(), i.pointer.primary_down(), i.pointer.primary_released()));
+            let moved = at.is_some_and(|at| at.distance(from) > ctx.options(|o| o.input_options.max_click_dist));
+            if moved || !down {
+                self.mem.finger = None;
+                self.to_input |= up && !moved;
+            }
+        }
+        if !crate::press::is_over(around) || on_other() {
+            return;
+        }
+        if crate::press::primary_down_plain(ctx) {
+            self.mem.finger = ctx.input(|i| i.pointer.interact_pos().filter(|_| i.any_touches()));
+            self.mem.held |= self.mem.finger.is_none();
+        }
+    }
+
+    pub(crate) fn side(&self) -> Side {
+        match self.field.kind {
+            Kind::Search => Side::Clear,
+            Kind::Password(_) => Side::Reveal,
+            Kind::Text | Kind::Lines(_) => Side::None,
+        }
+    }
+
     fn can_change(&self) -> bool {
         !self.disabled && !self.field.read_only
     }
@@ -255,7 +313,8 @@ impl TextFieldParts<'_> {
         let buffer: &mut dyn egui::TextBuffer = if can_change { self.field.text } else { &mut fixed };
         let edit = match self.field.kind {
             Kind::Lines(rows) => TextEdit::multiline(buffer).desired_rows(rows),
-            _ => TextEdit::singleline(buffer).return_key(None::<egui::KeyboardShortcut>),
+            // In the middle, where egui makes a row higher than its text.
+            _ => TextEdit::singleline(buffer).return_key(None::<egui::KeyboardShortcut>).align(egui::Align2::LEFT_CENTER),
         };
         let edit = edit.id(id).frame(Frame::NONE).desired_width(width).event_filter(keys).password(hidden).hint_text(self.field.placeholder.as_str());
         let marked = |ctx: &egui::Context| TextEdit::load_state(ctx, id).and_then(|s| s.cursor.char_range());

@@ -88,15 +88,13 @@ pub(crate) fn show_with_id<S, R>(
     let focusable = focusable && slot.is_none_or(|s| s.stop);
     let sense = if focusable { Sense::click() } else { Sense::CLICK };
     let mut builder = UiBuilder::new().scope_id(id).sense(sense);
-    // Disabled before the response is made, so egui doesn't register it for Tab focus.
-    if disabled {
+    // Disabled before the response is made, so egui doesn't register it for Tab focus. Inside something that is disabled
+    // it is so already: egui would fade it once more.
+    if disabled && ui.is_enabled() {
         builder = builder.disabled();
     }
     let mut result = PressResult::default();
     let inner = ui.scope_builder(builder, |ui| {
-        if disabled {
-            ui.disable();
-        }
         // The whole control is one target: text inside must not be selectable or clickable.
         ui.style_mut().interaction.selectable_labels = false;
         let response = ui.response();

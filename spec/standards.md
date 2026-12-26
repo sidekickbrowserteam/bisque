@@ -330,6 +330,7 @@ The virtual screen reader is not a real screen reader. The platform adapters and
 - **Date field:** the years are 1 to 9999 and go round, React Aria goes on to the years before Christ. Digits are shown in ASCII, whatever was typed. A field that is left half filled is invalid; React Aria leaves that to the form. See 0107.
 - **Drag and drop:** by the keyboard Down, Up, Home and End work for all places, as in the lists of React Aria. The rest of the page is not hidden from a screen reader meanwhile; what it asks of it does nothing. A press of the mouse calls the drag off. See 0117.
 - **WCAG 2.5.7 Dragging Movements:** the keyboard and a screen reader need no dragging. A pointer does, so the app gives another way, such as "Move up" in a menu. See 0117.
+- **The plain look, WCAG 1.4.3, 1.4.11, 2.5.8:** with egui's own themes text stands out 4.5 to 1, edges and the focus ring 3 to 1, and everything to press is 24 points or more. With an app's own colours that is up to the app. What is disabled is faded, as the standard allows. See 0119.
 - **Colour field:** the arrows are the text's. React Aria's count the hex number up and down, which changes the blue. The one number of a channel is a `NumberField` of the app. See 0116.
 - **Colour area:** Left and Right speak of one slider and Up and Down of the other, each with its own name; React Aria calls both "Color picker". See 0116.
 - **Combobox `aria-controls`** is set only while the list is open, so it never points at a node that doesn't exist.

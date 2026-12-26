@@ -306,7 +306,7 @@ where
         let mut leave = None;
         let mut keep_focus = false;
         let mut builder = UiBuilder::new().scope_id(id).sense(sense);
-        if disabled {
+        if disabled && ui.is_enabled() {
             builder = builder.disabled();
         }
         let inner = ui.scope_builder(builder, |ui| {
@@ -667,7 +667,7 @@ where
     let center = egui::Align::Center;
     let layout = if env.rtl { egui::Layout::right_to_left(center) } else { egui::Layout::left_to_right(center) };
     let mut builder = UiBuilder::new().scope_id(id).sense(Sense::CLICK).accessibility_parent(row_id).max_rect(place).layout(layout);
-    if disabled {
+    if disabled && ui.is_enabled() {
         builder = builder.disabled();
     }
     let inner = ui.scope_builder(builder, |ui| {
