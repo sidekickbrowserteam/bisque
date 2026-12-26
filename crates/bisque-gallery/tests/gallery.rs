@@ -705,7 +705,8 @@ fn the_theme_installs_inter_headings_and_both_palettes() {
         assert_eq!(heading.family, egui::FontFamily::Name("Inter SemiBold".into()), "{theme:?}");
         // Text on what is chosen can be read: in a list, and on the accent of a tick or a day.
         let chosen = style.visuals.selection;
-        for (text, on) in [(chosen.stroke.color, chosen.bg_fill), (style.visuals.text_color(), chosen.bg_fill), (egui::Color32::WHITE, egui::Color32::from_rgb(37, 99, 235))] {
+        let accent = egui::Color32::from_rgb(37, 99, 235);
+        for (text, on) in [(chosen.stroke.color, chosen.bg_fill), (style.visuals.text_color(), chosen.bg_fill), (egui::Color32::WHITE, accent)] {
             assert!(bisque_ui::plain::contrast(text, on) >= 4.5, "{theme:?}: {text:?} on {on:?}");
         }
     }
