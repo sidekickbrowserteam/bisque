@@ -820,7 +820,8 @@ impl Gallery {
         let page_frame = egui::Frame::new().fill(ui.visuals().extreme_bg_color).inner_margin(Margin::symmetric(24, 18));
         egui::CentralPanel::default().frame(page_frame).show(ui, |ui| {
             let Some(nav) = nav else { return };
-            egui::ScrollArea::vertical().show(ui, |ui| {
+            // As wide as the panel: its bar is at the edge of that, not of the cards.
+            egui::ScrollArea::vertical().auto_shrink([false, true]).show(ui, |ui| {
                 nav.panel(ui, |ui, page| {
                     ui.heading(page.title());
                     ui.add_space(12.0);
