@@ -373,6 +373,24 @@ where
         self
     }
 
+    /// Show it in the plain look: its name above it, its description below, and a list in a popup
+    /// ([`crate::plain::select`], [`crate::plain::option`]). A [`Select::frame`] of yours stays.
+    pub fn ui(mut self, ui: &mut Ui) -> SelectOutput<K> {
+        let (label, says, invalid, height) = (self.label.clone(), self.description.clone(), self.invalid, self.row_height);
+        let width = crate::plain::field_width(ui);
+        if self.frame == Frame::NONE {
+            self.frame = crate::plain::popup(ui);
+        }
+        crate::plain::labelled(ui, &label, &says, invalid, width, |ui| {
+            let trigger = |ui: &mut Ui, state: &SelectState| {
+                crate::plain::select(ui, state, width);
+            };
+            self.show(ui, trigger, |ui, item, state| {
+                crate::plain::option(ui, state, &item.label, height);
+            })
+        })
+    }
+
     /// Show the trigger with `trigger` and, while open, each option in view with `option` (call
     /// every frame).
     pub fn show(self, ui: &mut Ui, trigger: impl FnOnce(&mut Ui, &SelectState), option: impl FnMut(&mut Ui, &Item<K>, &ListOptionState)) -> SelectOutput<K> {

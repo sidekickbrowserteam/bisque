@@ -22,7 +22,14 @@ The styled layer that goes on top will be called **Gesso**.
 - **Progress:** Meter, ProgressBar
 - **Dragging:** Draggable, DropTarget, Sortable
 
-They have no look of their own: you paint them. The gallery shows one way.
+You paint them: every component hands you its state and you draw what you like. If you don't want to, `ui` draws it in your app's own egui theme:
+
+```rust
+Button::new("Save").ui(ui);                                   // the plain look
+Button::new("Save").show(ui, |ui, state| my_button(ui, state)); // yours
+```
+
+Button, Checkbox, TextField and Select have the plain look so far; the page "Plain look" of the gallery shows it.
 
 ## Working on it
 

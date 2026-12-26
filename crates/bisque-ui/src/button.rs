@@ -91,6 +91,12 @@ impl Button {
         self
     }
 
+    /// Show it in the plain look, with its name as its text ([`crate::plain::button`]).
+    pub fn ui(self, ui: &mut Ui) -> ButtonOutput<egui::Rect> {
+        let text = self.label.clone();
+        self.show(ui, |ui, state| crate::plain::button(ui, state, text))
+    }
+
     /// Lay out `content` as the button. The closure gets this frame's state.
     pub fn show<R>(self, ui: &mut Ui, content: impl FnOnce(&mut Ui, &ButtonState) -> R) -> ButtonOutput<R> {
         let Button { label, disabled, unavailable, busy, description } = self;

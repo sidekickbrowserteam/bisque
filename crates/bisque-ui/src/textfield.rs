@@ -51,6 +51,14 @@ enum Kind<'a> {
     Password(&'a mut bool),
 }
 
+/// The button a field of this kind has.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Side {
+    None,
+    Clear,
+    Reveal,
+}
+
 /// A text field named `label`.
 pub struct TextField<'a> {
     label: String,
@@ -149,6 +157,18 @@ impl<'a> TextField<'a> {
         self
     }
 
+    /// Show it in the plain look: its name above it, its description below, and the button to empty a search or to show
+    /// a password ([`crate::plain::text_field`]).
+    pub fn ui(self, ui: &mut Ui) -> TextFieldOutput {
+        let (label, says, invalid) = (self.label.clone(), self.description.clone(), self.invalid);
+        let width = crate::plain::field_width(ui);
+        crate::plain::labelled(ui, &label, &says, invalid, width, |ui| {
+            self.show(ui, |ui, field| {
+                crate::plain::text_field(ui, field, width);
+            })
+        })
+    }
+
     /// Lay out the field: call [`TextFieldParts::input`] once, and the buttons if you want them.
     pub fn show(self, ui: &mut Ui, layout: impl FnOnce(&mut Ui, &mut TextFieldParts<'_>)) -> TextFieldOutput {
         let ctx = ui.ctx().clone();
@@ -222,6 +242,21 @@ impl TextFieldParts<'_> {
             invalid: self.field.invalid,
             empty: self.field.text.is_empty(),
             revealed: matches!(&self.field.kind, Kind::Password(revealed) if **revealed),
+        }
+    }
+
+    /// `around`: the box the input is in. A click on it, beside the text, goes to the input.
+    pub(crate) fn click_around(&mut self, around: &Response) {
+        // egui would take the focus away while it is held.
+        self.mem.held |= self.had_focus && around.is_pointer_button_down_on();
+        self.to_input |= around.clicked();
+    }
+
+    pub(crate) fn side(&self) -> Side {
+        match self.field.kind {
+            Kind::Search => Side::Clear,
+            Kind::Password(_) => Side::Reveal,
+            Kind::Text | Kind::Lines(_) => Side::None,
         }
     }
 

@@ -12666,9 +12666,9 @@ file: crates/bisque-ui/src/textfield.rs
 ### text-field: a press on a button always goes to the input
 file: crates/bisque-ui/src/textfield.rs
 --- old
-self.mem.held |= self.had_focus &&
+self.mem.held |= self.had_focus && crate::press::is_over(&response)
 --- new
-self.mem.held |=
+self.mem.held |= crate::press::is_over(&response)
 
 ### text-field: Tab selects nothing
 file: crates/bisque-ui/src/textfield.rs
@@ -13617,3 +13617,76 @@ file: crates/bisque-ui/src/host.rs
         crate::drag::end_pass(&ctx);
 --- new
 
+## group: plain
+## about: The plain look (docs/changes/0119)
+## tests: -p bisque-ui --test plain
+
+### plain: an edge is hardly seen
+file: crates/bisque-ui/src/plain.rs
+--- old
+if hovered { 0.7 } else { 0.45 }
+--- new
+if hovered { 0.7 } else { 0.2 }
+
+
+### plain: red small letters
+file: crates/bisque-ui/src/plain.rs
+--- old
+v.error_fg_color.lerp_to_gamma(v.strong_text_color(), 0.25)
+--- new
+v.error_fg_color
+
+
+### plain: a button is as low as its text
+file: crates/bisque-ui/src/plain.rs
+--- old
+max(vec2(TARGET, height(ui)))
+--- new
+max(vec2(TARGET, 0.0))
+
+
+### plain: a checkbox is as low as its text
+file: crates/bisque-ui/src/plain.rs
+--- old
+galley.size().y).max(Vec2::splat(TARGET));
+--- new
+galley.size().y);
+
+
+### plain: a long text goes past the edge
+file: crates/bisque-ui/src/plain.rs
+--- old
+(ui.available_width() - beside).max(0.0)
+--- new
+f32::INFINITY
+
+
+### plain: right to left the box stays on the left
+file: crates/bisque-ui/src/plain.rs
+--- old
+let (at, text) = if crate::locale(ui.ctx()).is_rtl()
+--- new
+let (at, text) = if false
+
+
+### plain: a password has no eye
+file: crates/bisque-ui/src/textfield.rs
+--- old
+Kind::Password(_) => Side::Reveal,
+--- new
+Kind::Password(_) => Side::None,
+
+
+### plain: a click beside the text does nothing
+file: crates/bisque-ui/src/textfield.rs
+--- old
+self.to_input |= around.clicked();
+--- new
+
+
+
+### plain: a press beside the text loses the focus
+file: crates/bisque-ui/src/textfield.rs
+--- old
+self.mem.held |= self.had_focus && around.is_pointer_button_down_on();
+--- new

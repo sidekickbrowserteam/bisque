@@ -117,6 +117,12 @@ impl<'a> Checkbox<'a> {
         self
     }
 
+    /// Show it in the plain look, with its name beside it ([`crate::plain::checkbox`]).
+    pub fn ui(self, ui: &mut Ui) -> CheckboxOutput<egui::Rect> {
+        let text = self.label.clone();
+        self.show(ui, |ui, state| crate::plain::checkbox(ui, state, text))
+    }
+
     /// Lay out `content` as the checkbox (box and label together form one control).
     pub fn show<R>(self, ui: &mut Ui, content: impl FnOnce(&mut Ui, &CheckboxState) -> R) -> CheckboxOutput<R> {
         let Checkbox { checked, label, mixed, about } = self;
@@ -165,6 +171,12 @@ impl<'a> CheckAll<'a> {
     pub fn read_only(mut self, read_only: bool) -> Self {
         self.about.read_only = read_only;
         self
+    }
+
+    /// Show it in the plain look, with its name beside it ([`crate::plain::checkbox`]).
+    pub fn ui(self, ui: &mut Ui) -> CheckboxOutput<egui::Rect> {
+        let text = self.label.clone();
+        self.show(ui, |ui, state| crate::plain::checkbox(ui, state, text))
     }
 
     /// Lay out `content` as the checkbox.
