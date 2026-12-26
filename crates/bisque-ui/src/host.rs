@@ -683,6 +683,14 @@ impl egui::Plugin for BisquePlugin {
                 if let Some(target) = target.filter(|_| leaving) {
                     restore = Some(target);
                     stop = backwards && rec.back_to_trigger;
+                    // egui goes back from the first control to the last one it saw, which is in the popup that closes.
+                    if backwards && !stop {
+                        let order = layer_of(ctx, target).map(|l| focusables(ctx, l)).unwrap_or_default();
+                        if order.first() == Some(&target) {
+                            restore = order.last().copied();
+                            stop = true;
+                        }
+                    }
                     h.remember_closed(rec.layer, Some(target), rec.restore_layer);
                     for closed in h.stack.ids().filter(|l| h.descends(*l, id)).collect::<Vec<_>>() {
                         h.dismissed.insert(closed, DismissReason::FocusOutside);

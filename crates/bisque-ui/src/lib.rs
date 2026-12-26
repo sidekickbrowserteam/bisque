@@ -180,7 +180,7 @@ pub(crate) fn in_cell<R>(ui: &mut egui::Ui, content: impl FnOnce(&mut egui::Ui) 
 /// [`reveal_focus`] for the current `item` of something that holds the focus itself.
 pub(crate) fn reveal_item(ui: &egui::Ui, focus: egui::Id, item: egui::Id, rect: egui::Rect) {
     let ctx = ui.ctx();
-    let now = (focus, item);
+    let (now, pass) = ((focus, item), ctx.cumulative_pass_nr());
     if ui.is_sizing_pass() || !ctx.memory(|m| m.has_focus(focus)) || ctx.data(|d| d.get_temp(revealed_id())) == Some(now) {
         return;
     }
@@ -188,7 +188,26 @@ pub(crate) fn reveal_item(ui: &egui::Ui, focus: egui::Id, item: egui::Id, rect: 
     // What the pointer focuses is in view, and would move away from under it.
     if modality::focus_visible(ctx) {
         show_rect(ui, rect);
+        ctx.data_mut(|d| d.insert_temp(asked_id(), (focus, pass, ui.clip_rect())));
     }
+}
+
+/// The cell around the control `focus`, which `ui` holds, is about to be shown: that is enough.
+pub(crate) fn shown_by_cell(ui: &egui::Ui, focus: egui::Id) {
+    let pass = ui.ctx().cumulative_pass_nr();
+    ui.ctx().data_mut(|d| d.insert_temp(asked_id(), (focus, pass, ui.clip_rect())));
+}
+
+fn asked_id() -> egui::Id {
+    egui::Id::unique("bisque::asked")
+}
+
+/// Has the control `focus`, right in the scroll area whose content `ui` is, asked for itself in this pass or the one before?
+/// egui draws a pass behind while it scrolls: to ask again for where the control was goes as far once more.
+pub(crate) fn has_asked(ui: &egui::Ui, focus: egui::Id) -> bool {
+    let pass = ui.ctx().cumulative_pass_nr();
+    let asked: Option<(egui::Id, u64, egui::Rect)> = ui.ctx().data(|d| d.get_temp(asked_id()));
+    asked.is_some_and(|(id, at, clip)| id == focus && at + 1 >= pass && clip == ui.clip_rect())
 }
 
 /// `id` is about to get the focus, and isn't to be brought into view for it.

@@ -329,6 +329,7 @@ impl ScrollArea {
             inside.set_clip_rect(clip.intersect(inside.max_rect().expand2(Vec2::new(RING, f32::INFINITY))));
         }
         let out = area(scroll_area, &mut inside, Content { id, reveal });
+        let reveal = reveal.filter(|f| ctx.memory(|m| m.has_focus(*f)));
         if let Some(rect) = reveal.and_then(|f| rect_inside(&ctx, id, f)) {
             crate::reveal_outside(ui, rect, out.inner_rect);
         }
@@ -622,7 +623,10 @@ struct Content {
 impl Content {
     fn run<R>(self, ui: &mut Ui, content: impl FnOnce(&mut Ui) -> R) -> R {
         let inner = ui.scope_builder(UiBuilder::new().accessibility_parent(self.id), content).inner;
-        if let Some(rect) = self.reveal.and_then(|f| rect_inside(ui.ctx(), self.id, f)) {
+        // (Tab out of a list goes by its button, in one pass: what has the focus now asks for itself, or next pass.)
+        let reveal = self.reveal.filter(|f| ui.memory(|m| m.has_focus(*f)));
+        let reveal = reveal.filter(|f| !crate::has_asked(ui, *f));
+        if let Some(rect) = reveal.and_then(|f| rect_inside(ui.ctx(), self.id, f)) {
             ui.scroll_to_rect_animation(rect, None, ScrollAnimation::none());
         }
         inner

@@ -397,6 +397,59 @@ fn eguis_own_widgets_are_inert_under_a_modal_dialog_too() {
     assert_eq!(r.h.state().forms[PAGE].ran, 1);
 }
 
+/// The button of a menu is the first control of the page: Shift+Tab goes round to the last one, not to the menu that closes.
+#[test]
+fn shift_tab_out_of_the_first_menu_goes_round() {
+    for (page, last) in [(&[][..], "MenuItem \"File\""), (&["checkbox", "ask"][..], "Button \"Ask\"")] {
+        let mut r = run(page, &[]);
+        go(&mut r, &[key(Key::Tab), key(Key::Space)]);
+        assert_eq!(focused(&r), "MenuItem \"Settings\"");
+        go(&mut r, &[Press(Key::Tab, Modifiers::SHIFT)]);
+        assert_eq!(focused(&r), last);
+        assert!(!there(&r, "MenuItem", "Settings"));
+    }
+}
+
+/// Tab out of an open list goes by its button: the page shows where the focus ends up, not the button.
+/// (Every step looks whether the focus is in view.)
+#[test]
+fn tab_out_of_a_list_brings_the_next_control_into_view() {
+    let mut r = run(&["find", "tree", "toolbar", "password"], &[]);
+    go(&mut r, &[Scale(2.0), Ask(at("ComboBox", "Font", 0), Action::Expand)]);
+    assert_eq!(focused(&r), "ListBox \"Font\"");
+    go(&mut r, &[key(Key::Tab)]);
+    assert_eq!(focused(&r), "PasswordInput \"Password\"");
+}
+
+/// A control in a grid gets the focus back: its cell is shown, and the page doesn't go for the control as well.
+/// (Every step looks whether the focus is in view.)
+#[test]
+fn a_control_in_a_cell_is_scrolled_to_once() {
+    let mut r = run(&["list", "tags", "plain", "grid", "select"], &["more", "files"]);
+    go(&mut r, &[Quick(at("ComboBox", "Kind of 1", 0)), Twice, Scale(2.0), Settings(true), Hold(Key::Tab)]);
+    assert_eq!(focused(&r), "Button \"Done\"");
+    go(&mut r, &[key(Key::Enter)]);
+    assert_eq!(focused(&r), "ComboBox \"Kind of 1\"");
+}
+
+/// A dialog opens while the focus is in the toasts, twice: they still know where it was before.
+#[test]
+fn a_dialog_over_the_toasts_does_not_make_them_forget() {
+    for close in [key(Key::Escape), Click(at("RadioButton", "Slow", 0))] {
+        let mut r = run(&["radio"], &[]);
+        go(&mut r, &[Tell, Click(at("RadioButton", "Slow", 0)), key(Key::F6), key(Key::Tab), key(Key::Tab), key(Key::Tab)]);
+        assert_eq!(focused(&r), "Button \"Close\"");
+        for _ in 0..2 {
+            go(&mut r, &[Settings(true)]);
+            assert_eq!(focused(&r), "Button \"Done\"");
+            go(&mut r, std::slice::from_ref(&close));
+            assert_eq!(focused(&r), "Button \"Close\"");
+        }
+        go(&mut r, &[key(Key::Enter)]);
+        assert_eq!(focused(&r), "RadioButton \"Slow\"", "{close:?}");
+    }
+}
+
 // --- The whole app, at random ----------------------------------------------------------------
 
 fn number(name: &str, otherwise: u64) -> u64 {
