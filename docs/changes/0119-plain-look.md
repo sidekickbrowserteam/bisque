@@ -42,6 +42,8 @@ The first test of the text in a field compared it to 1.5 points and let through 
 
 A finger that is lifted is over nothing in the same frame: egui has taken the pointer away. Where it was has to be known from the press. And a press of more than 0.8 seconds is no click to egui, so what a finger did is judged by how far it moved.
 
+The same letter in the same font can be a pixel higher or lower in a `TextEdit` than in the text of a widget: egui gives the latter a line height and an alignment, and rounds after that. What measures a text has to lay it out as the text is.
+
 Pictures of the page showed what no test had: a tick that vanished when disabled (it was faded twice), text too high in its field, an error that wasn't red, white text beside a black tick. With `override_text_color`, as the gallery's theme has it, egui puts that colour into text as it is laid out, and the colour given to the painter does nothing.
 
 egui's `error_fg_color` on its light page is about 3.8 to 1, below the 4.5 that small text needs.
