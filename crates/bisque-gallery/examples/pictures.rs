@@ -15,7 +15,7 @@ use egui_kittest::kittest::{NodeT, Queryable};
 use egui_kittest::Harness;
 use std::path::Path;
 
-const SIZE: Vec2 = Vec2::new(1180.0, 1000.0);
+const SIZE: Vec2 = Vec2::new(1180.0, 1360.0);
 /// More pixels than points, as on many a screen.
 const SCALE: f32 = 1.5;
 
