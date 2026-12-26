@@ -3,8 +3,8 @@
 use bisque_test::{Lint, User};
 use bisque_ui::core::toggle::Checked;
 use bisque_ui::{
-    plain, Button, ButtonGroup, ButtonState, CheckAll, Checkbox, CheckboxGroup, CheckboxState, Collection, Item, ListOptionState, Select, SelectState,
-    Switch, TextField, ToggleState,
+    plain, Button, ButtonGroup, ButtonState, CheckAll, Checkbox, CheckboxGroup, CheckboxState, Collection, Item, ListOptionState, RadioGroup, RadioState,
+    Select, SelectState, Switch, TextField, ToggleState,
 };
 use egui::accesskit::Role;
 use egui::{vec2, Color32, Key, Rect, Theme, Ui, Visuals};
@@ -67,7 +67,8 @@ fn edges_and_text_stand_out_in_both_themes() {
             ("edge in a field", plain::edge(&v, false), field, 3.0),
             ("edge under the pointer", plain::edge(&v, true), page, 4.5),
             ("ring", v.selection.stroke.color, page, 3.0),
-            ("chosen option", plain::on_chosen(&v), v.selection.bg_fill, 4.5),
+            ("tick", plain::on_text(&v), plain::on(&v), 4.5),
+            ("a ticked box", plain::on(&v), page, 4.5),
             ("button", v.widgets.inactive.text_color(), v.widgets.inactive.weak_bg_fill, 4.5),
             ("button under the pointer", v.widgets.hovered.text_color(), v.widgets.hovered.weak_bg_fill, 4.5),
             ("button held", v.widgets.active.text_color(), v.widgets.active.weak_bg_fill, 4.5),
@@ -83,17 +84,14 @@ fn edges_and_text_stand_out_in_both_themes() {
 fn what_is_chosen_can_be_read_whatever_the_theme() {
     assert!((plain::contrast(Color32::BLACK, Color32::WHITE) - 21.0).abs() < 0.01);
     let mut v = Visuals::dark();
-    let mut fixed = 0;
     for r in (0..=255).step_by(51) {
         for g in (0..=255).step_by(51) {
             for b in (0..=255).step_by(51) {
-                v.selection.bg_fill = Color32::from_rgb(r, g, b);
-                assert!(plain::contrast(plain::on_chosen(&v), v.selection.bg_fill) >= 4.5, "{:?}", v.selection.bg_fill);
-                fixed += usize::from(plain::on_chosen(&v) != v.selection.stroke.color);
+                v.override_text_color = Some(Color32::from_rgb(r, g, b));
+                assert!(plain::contrast(plain::on_text(&v), plain::on(&v)) >= 4.5, "{:?}", plain::on(&v));
             }
         }
     }
-    assert!(fixed > 0 && fixed < 216, "the theme's own colour where it can be read: {fixed}");
 }
 
 /// Every state there is of these yes-or-no parts.
@@ -126,6 +124,11 @@ fn no_state_changes_the_size() {
                 let st = ToggleState { on: b[0], control, read_only: b[6] };
                 at("switch", ui, &mut |ui| plain::switch(ui, &st, "Wi-Fi"));
             }
+            for b in every(8) {
+                let control = bisque_ui::ControlState { hovered: b[1], pressed: b[2], focused: b[3], focus_visible: b[4], disabled: b[5] };
+                let st = RadioState { checked: b[0], control, read_only: b[6], invalid: b[7] };
+                at("radio", ui, &mut |ui| plain::radio(ui, &st, "All"));
+            }
             for b in every(6) {
                 let st = ListOptionState { active: b[0], focus_visible: b[1], selected: b[2], hovered: b[3], pressed: b[4], disabled: b[5] };
                 at("option", ui, &mut |ui| plain::option(ui, &st, "Small", 24.0));
@@ -139,7 +142,7 @@ fn no_state_changes_the_size() {
         Vec::new(),
     );
     h.step();
-    for what in ["button", "checkbox", "switch", "option", "select"] {
+    for what in ["button", "checkbox", "radio", "switch", "option", "select"] {
         let of: Vec<_> = h.state().iter().filter(|s| s.0 == what).map(|s| s.1).collect();
         assert!(of.len() >= 64, "{what}");
         assert!(of.iter().all(|s| *s == of[0]), "{what}: {of:?}");
@@ -234,17 +237,58 @@ fn a_press_on_the_box_of_a_field_goes_to_its_text() {
     assert_ne!(u.focused().as_deref(), Some("Password"));
 }
 
+/// Where the letters of `text` and the box around or beside them are, up and down, in pixels: both as egui rounds them.
+fn middles(h: &Harness<'_, Vec<(String, Rect)>>) -> Vec<(String, f32)> {
+    let ppp = h.ctx.pixels_per_point();
+    let letters = |text: &str| {
+        h.output().shapes.iter().find_map(|s| match &s.shape {
+            egui::Shape::Text(t) if t.galley.text() == text => Some((t.pos.y * ppp).round() + t.galley.mesh_bounds.center().y * ppp),
+            _ => None,
+        })
+    };
+    let boxes = h.state().iter();
+    boxes.map(|(text, b)| (text.clone(), letters(text).unwrap_or_else(|| panic!("no {text}")) - ((b.top() * ppp).round() + (b.bottom() * ppp).round()) / 2.0)).collect()
+}
+
 #[test]
-fn the_text_of_a_field_is_in_the_middle_of_it() {
-    let mut u = user_of(S { name: "Ada".into(), ..S::default() }, 400.0);
-    u.harness().ctx.all_styles_mut(|s| s.spacing.interact_size.y = 40.0);
-    u.settle();
-    let text = u.harness().output().shapes.iter().find_map(|s| match &s.shape {
-        egui::Shape::Text(t) if t.galley.text() == "Ada" => Some(t.visual_bounding_rect()),
-        _ => None,
-    });
-    let (text, field) = (text.expect("the text"), u.get_by_role_and_label(Role::TextInput, "Name").rect());
-    assert!((text.center().y - field.center().y).abs() < 2.5, "{text:?} in {field:?}");
+fn letters_are_in_the_middle_at_every_scale_and_size_of_text() {
+    let mut wrong = vec![];
+    for scale in [1.0, 1.25, 1.5, 1.75, 2.0, 3.0] {
+        for size in [11.0, 12.5, 14.0, 17.0, 20.0] {
+            for height in [18.0, 32.0, 41.0] {
+                let mut h = Harness::builder().with_size(vec2(400.0, 700.0)).with_pixels_per_point(scale).build_ui_state(
+                    move |ui: &mut Ui, s: &mut Vec<(String, Rect)>| {
+                        s.clear();
+                        ui.spacing_mut().interact_size.y = height;
+                        for style in [egui::TextStyle::Body, egui::TextStyle::Button] {
+                            ui.style_mut().text_styles.insert(style, egui::FontId::proportional(size));
+                        }
+                        let items = Collection::new(vec![Item::new(1, "HS")]);
+                        s.push(("HB".into(), Button::new("HB").ui(ui).response.rect));
+                        s.push(("HC".into(), Checkbox::new(&mut true, "HC").ui(ui).response.rect));
+                        s.push(("HW".into(), Switch::new(&mut true, "HW").ui(ui).response.rect));
+                        s.push(("HR".into(), RadioGroup::new("Radio", &[Item::new(1, "HR")], &mut None).ui(ui).radios[0].rect));
+                        s.push(("HS".into(), Select::single("Select", &items, &mut Some(1)).ui(ui).response.rect));
+                        let field = TextField::new("Field", &mut "HF".to_owned()).show(ui, |ui, field| {
+                            s.push(("HF".into(), plain::text_field(ui, field, 200.0)));
+                        });
+                        assert!(!field.changed);
+                    },
+                    Vec::new(),
+                );
+                bisque_ui::install(&h.ctx);
+                h.run();
+                for (text, off) in middles(&h) {
+                    // A pixel; in a field also half a point, as its margins are whole ones.
+                    let most = if text == "HF" { 1.0 + scale / 2.0 } else { 1.0 };
+                    if off.abs() > most + 0.01 {
+                        wrong.push(format!("{text}, {scale} x, text {size}, height {height}: {off:.2} pixels"));
+                    }
+                }
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{} not in the middle:\n{}", wrong.len(), wrong.join("\n"));
 }
 
 #[test]

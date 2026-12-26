@@ -109,6 +109,26 @@ impl<'a, K: Clone + PartialEq + std::hash::Hash + std::fmt::Debug> RadioGroup<'a
         self
     }
 
+    /// Show it in the plain look: its name above it, its description below, and each item with its label beside it
+    /// ([`crate::plain::radio`]).
+    pub fn ui(self, ui: &mut Ui) -> RadioGroupOutput<K> {
+        let (label, says, invalid, orientation) = (self.label.clone(), self.description.clone(), self.invalid, self.orientation);
+        let width = ui.available_width();
+        crate::plain::labelled(ui, &label, &says, invalid, width, |ui| {
+            let show = |ui: &mut Ui| {
+                self.show(ui, |ui, item, state| {
+                    crate::plain::radio(ui, state, item.label.as_str());
+                })
+            };
+            if orientation == Orientation::Horizontal {
+                ui.spacing_mut().item_spacing.x = 16.0;
+                ui.horizontal(show).inner
+            } else {
+                show(ui)
+            }
+        })
+    }
+
     /// Lay out every radio with `content`, in order, in the current layout (wrap the call in
     /// `ui.horizontal` for a row).
     pub fn show(self, ui: &mut Ui, mut content: impl FnMut(&mut Ui, &Item<K>, &RadioState)) -> RadioGroupOutput<K> {

@@ -29,7 +29,7 @@ Button::new("Save").ui(ui);                                   // the plain look
 Button::new("Save").show(ui, |ui, state| my_button(ui, state)); // yours
 ```
 
-Button, Checkbox, Switch, TextField and Select have the plain look so far; the page "Plain look" of the gallery shows it.
+Button, Checkbox, RadioGroup, Switch, TextField and Select have the plain look so far; the page "Plain look" of the gallery shows it.
 
 ## Working on it
 

@@ -38,14 +38,14 @@ use std::sync::Arc;
 
 use crate::icon::Icon;
 use crate::textfield::Side;
-use crate::{ButtonState, CheckboxState, ListOptionState, SelectState, TextFieldParts, ToggleState};
+use crate::{ButtonState, CheckboxState, ListOptionState, RadioState, SelectState, TextFieldParts, ToggleState};
 
 /// The least height of a button, a field and a select. (More if the app's `interact_size` is higher.)
 const HEIGHT: f32 = 32.0;
 /// The least of anything to press.
 const TARGET: f32 = 24.0;
-/// The box of a checkbox.
-const BOX: f32 = 16.0;
+/// The box of a checkbox and of a radio: nearly twice as high as the capital letters beside it.
+const BOX: f32 = 18.0;
 /// The track of a switch (Radix: 1.75 times as wide as high, or a little more).
 const TRACK: Vec2 = Vec2::new(36.0, 20.0);
 /// From the edge of a field to its text.
@@ -103,12 +103,15 @@ pub fn contrast(a: Color32, b: Color32) -> f32 {
     (a.max(b) + 0.05) / (a.min(b) + 0.05)
 }
 
-/// The colour of text and of a tick on `selection.bg_fill`: the theme's, or white or black if that can't be read.
-pub fn on_chosen(v: &Visuals) -> Color32 {
-    let (own, fill) = (v.selection.stroke.color, v.selection.bg_fill);
-    if contrast(own, fill) >= 4.5 {
-        own
-    } else if contrast(Color32::WHITE, fill) >= 4.5 {
+/// The colour of what is on: a box that is ticked, a radio, a switch. Nearly that of the text, so it suits any theme and
+/// nothing on the page is louder than its words.
+pub fn on(v: &Visuals) -> Color32 {
+    v.override_text_color.unwrap_or(v.strong_text_color()).lerp_to_gamma(v.panel_fill, 0.1)
+}
+
+/// The colour of a tick or a dot on [`on`]: white, or black if white can't be seen there.
+pub fn on_text(v: &Visuals) -> Color32 {
+    if contrast(Color32::WHITE, on(v)) >= 4.5 {
         Color32::WHITE
     } else {
         Color32::BLACK
@@ -120,12 +123,19 @@ pub fn placeholder(v: &Visuals) -> Color32 {
     v.override_text_color.unwrap_or(v.widgets.inactive.text_color()).lerp_to_gamma(v.extreme_bg_color, 0.25)
 }
 
-/// The colour of what is on or ticked, beside the page: the theme's, or the one of its text if that is hardly seen there.
-fn on_edge(v: &Visuals) -> Color32 {
-    if contrast(v.selection.bg_fill, v.panel_fill) >= 3.0 {
-        v.selection.bg_fill
-    } else {
-        v.selection.stroke.color
+/// How far down text has to go for its capital letters to be in the middle of its line. A line has room for what goes
+/// below it, more in one font than in another, so letters in the middle of the line are not in the middle of a box.
+fn lift(ui: &Ui, style: &TextStyle) -> f32 {
+    let letter = ui.fonts_mut(|f| f.layout_no_wrap("H".to_owned(), style.resolve(ui.style()), Color32::BLACK));
+    letter.size().y / 2.0 - letter.mesh_bounds.center().y
+}
+
+/// Begins on a whole pixel: the edge of a box and its text are else rounded to different ones.
+fn snap(ui: &mut Ui) {
+    let (top, pixel) = (ui.cursor().top(), 1.0 / ui.pixels_per_point());
+    let next = (top / pixel - 0.01).ceil() * pixel;
+    if ui.layout().is_vertical() && next > top {
+        ui.add_space(next - top);
     }
 }
 
@@ -203,7 +213,8 @@ pub fn button(ui: &mut Ui, state: &ButtonState, text: impl Into<WidgetText>) -> 
     if state.busy {
         Icon::More.paint(ui.painter(), rect, 20.0, Stroke::new(3.0, text));
     } else {
-        ui.painter().galley(Align2::CENTER_CENTER.align_size_within_rect(galley.size(), rect).min, galley, text);
+        let at = Align2::CENTER_CENTER.align_size_within_rect(galley.size(), rect).min + vec2(0.0, lift(ui, &TextStyle::Button));
+        ui.painter().galley(at, galley, text);
     }
     focus_ring(ui, rect, state.focus_visible);
     rect
@@ -224,7 +235,7 @@ pub fn track(ui: &Ui, rect: Rect, state: &ToggleState) {
     let (v, c) = (ui.visuals(), state.control);
     let round = CornerRadius::same((rect.height() / 2.0) as u8);
     // The place of the thumb says it too, not only the colour.
-    let fill = if state.on { on_edge(v) } else { edge(v, c.hovered || c.pressed) };
+    let fill = if state.on { on(v) } else { edge(v, c.hovered || c.pressed) };
     let thumb = if contrast(Color32::WHITE, fill) >= 3.0 { Color32::WHITE } else { Color32::BLACK };
     let end = state.on != crate::locale(ui.ctx()).is_rtl();
     let r = rect.height() / 2.0;
@@ -232,6 +243,28 @@ pub fn track(ui: &Ui, rect: Rect, state: &ToggleState) {
     ui.painter().rect_filled(rect, round, faded(ui, c.disabled, fill));
     ui.painter().circle_filled(pos2(x, rect.center().y), r - 2.0, thumb);
     ring(ui, rect, round, c.focus_visible);
+}
+
+/// A radio: its circle, and `text` beside it.
+pub fn radio(ui: &mut Ui, state: &RadioState, text: impl Into<WidgetText>) -> Rect {
+    beside(ui, Vec2::splat(BOX), text.into(), state.control.disabled, |ui, rect| circle(ui, rect, state))
+}
+
+/// Only the circle of a radio with its dot, and the focus ring around it.
+pub fn circle(ui: &Ui, rect: Rect, state: &RadioState) {
+    let (v, c, r) = (ui.visuals(), state.control, rect.height() / 2.0);
+    let (fill, line) = match (state.checked, state.invalid) {
+        (true, true) => (on(v), wrong(v)),
+        (true, false) => (on(v), on(v)),
+        (false, true) => (v.extreme_bg_color, wrong(v)),
+        (false, false) => (v.extreme_bg_color, edge(v, c.hovered || c.pressed)),
+    };
+    let p = ui.painter();
+    p.circle(rect.center(), r - 0.5, faded(ui, c.disabled, fill), Stroke::new(1.0, faded(ui, c.disabled, line)));
+    if state.checked {
+        p.circle_filled(rect.center(), r * 0.4, faded(ui, c.disabled, on_text(v)));
+    }
+    ring(ui, rect, CornerRadius::same(r as u8), c.focus_visible);
 }
 
 /// Something `size` large to press with `text` beside it, at the start of the row.
@@ -252,23 +285,23 @@ fn beside(ui: &mut Ui, size: Vec2, text: WidgetText, off: bool, paint: impl FnOn
     };
     paint(ui, Rect::from_center_size(pos2(at, middle), size));
     let color = faded(ui, off, ui.visuals().text_color());
-    ui.painter().galley(pos2(left, top), galley, color);
+    ui.painter().galley(pos2(left, top + lift(ui, &TextStyle::Body)), galley, color);
     rect
 }
 
 /// Only the box of a checkbox, with its tick or its line, and the focus ring around it.
 pub fn check_box(ui: &Ui, rect: Rect, state: &CheckboxState) {
     let v = ui.visuals();
-    let on = state.checked != Checked::False;
-    let fill = if on { v.selection.bg_fill } else { v.extreme_bg_color };
-    let line = match (state.invalid, on) {
+    let ticked = state.checked != Checked::False;
+    let fill = if ticked { on(v) } else { v.extreme_bg_color };
+    let line = match (state.invalid, ticked) {
         (true, _) => wrong(v),
-        (_, true) => on_edge(v),
+        (_, true) => on(v),
         _ => edge(v, state.hovered || state.pressed),
     };
-    let corner = CornerRadius::same(radius(ui).nw.min(4));
+    let corner = CornerRadius::same(radius(ui).nw.min(3));
     ui.painter().rect(rect, corner, faded(ui, state.disabled, fill), Stroke::new(1.0, faded(ui, state.disabled, line)), StrokeKind::Inside);
-    let ink = Stroke::new(1.75, faded(ui, state.disabled, on_chosen(v)));
+    let ink = Stroke::new(1.5, faded(ui, state.disabled, on_text(v)));
     match state.checked {
         Checked::True => Icon::Check.paint(ui.painter(), rect, 14.0, ink),
         Checked::Mixed => Icon::Minus.paint(ui.painter(), rect, 14.0, ink),
@@ -299,7 +332,9 @@ pub fn text_field(ui: &mut Ui, field: &mut TextFieldParts<'_>, width: f32) -> Re
         Side::Reveal => TARGET,
     };
     let inner = (width - 2.0 * PAD - beside).max(TARGET);
-    let margin = Margin::symmetric(PAD as i8, ((height(ui) - TARGET) / 2.0) as i8);
+    // egui's margins are whole points.
+    let (above, down) = (((height(ui) - TARGET) / 2.0) as i8, lift(ui, &TextStyle::Body).round() as i8);
+    let margin = Margin { left: PAD as i8, right: PAD as i8, top: above + down, bottom: above - down };
     let frame = Frame::new().fill(ui.visuals().extreme_bg_color).corner_radius(radius(ui)).inner_margin(margin);
     let shown = frame.show(ui, |ui| {
         // The row is as high as its button, so that the text is in the middle of it.
@@ -375,7 +410,8 @@ fn row_text(ui: &Ui, rect: Rect, text: &str, color: Color32, beside: f32) {
     let galley = WidgetText::from(text).into_galley(ui, Some(egui::TextWrapMode::Truncate), room, TextStyle::Body);
     let align = if crate::locale(ui.ctx()).is_rtl() { Align2::RIGHT_CENTER } else { Align2::LEFT_CENTER };
     // Also where the theme has one colour for all text.
-    ui.painter().galley_with_override_text_color(align.align_size_within_rect(galley.size(), rect).min, galley, color);
+    let at = align.align_size_within_rect(galley.size(), rect).min + vec2(0.0, lift(ui, &TextStyle::Body));
+    ui.painter().galley_with_override_text_color(at, galley, color);
 }
 
 /// An option of a list: `text`, and a tick if it is chosen. It is as wide as the list and `height` high.
@@ -411,7 +447,8 @@ pub fn option(ui: &mut Ui, state: &ListOptionState, text: &str, height: f32) -> 
 pub fn search(ui: &mut Ui, edit: TextEdit<'_>) -> Response {
     let (glass, rtl) = (ICON + GLASS, crate::locale(ui.ctx()).is_rtl());
     let side = |more: bool| (PAD - 2.0 + if more { glass } else { 0.0 }) as i8;
-    let margin = Margin { left: side(!rtl), right: side(rtl), top: 6, bottom: 6 };
+    let down = lift(ui, &TextStyle::Body).round() as i8;
+    let margin = Margin { left: side(!rtl), right: side(rtl), top: 6 + down, bottom: 6 - down };
     let frame = Frame::new().fill(ui.visuals().extreme_bg_color).corner_radius(radius(ui)).inner_margin(margin);
     let field = ui.add(edit.align(Align2::LEFT_CENTER).frame(frame));
     let start = if rtl { field.rect.right_center() } else { field.rect.left_center() };
@@ -435,6 +472,7 @@ pub(crate) fn field_width(ui: &mut Ui) -> f32 {
 pub(crate) fn labelled<R>(ui: &mut Ui, label: &str, says: &str, invalid: bool, width: f32, field: impl FnOnce(&mut Ui) -> R) -> R {
     ui.vertical(|ui| {
         ui.spacing_mut().item_spacing.y = 4.0;
+        snap(ui);
         line(ui, label, TextStyle::Body, ui.visuals().text_color(), width, None);
         let out = field(ui);
         let color = if invalid { wrong(ui.visuals()) } else { ui.visuals().text_color() };
@@ -450,17 +488,17 @@ fn line(ui: &mut Ui, text: &str, style: TextStyle, color: Color32, width: f32, i
     if text.is_empty() {
         return;
     }
-    let (size, first) = (14.0, ui.text_style_height(&style));
+    let (size, first, down) = (14.0, ui.text_style_height(&style), lift(ui, &style));
     let room = if icon.is_some() { size + 5.0 } else { 0.0 };
     let galley = WidgetText::from(text).into_galley(ui, Some(egui::TextWrapMode::Wrap), width - room, style);
-    let (rect, _) = ui.allocate_exact_size(vec2(width, galley.size().y), Sense::hover());
+    let (rect, _) = ui.allocate_exact_size(vec2(width, (galley.size().y * ui.pixels_per_point()).ceil() / ui.pixels_per_point()), Sense::hover());
     let (left, at) = if crate::locale(ui.ctx()).is_rtl() {
         (rect.right() - room - galley.size().x, rect.right() - size / 2.0)
     } else {
         (rect.left() + room, rect.left() + size / 2.0)
     };
     if let Some(icon) = icon {
-        let place = Rect::from_center_size(pos2(at, rect.top() + first / 2.0), Vec2::splat(size));
+        let place = Rect::from_center_size(pos2(at, rect.top() + first / 2.0 - down), Vec2::splat(size));
         icon.paint(ui.painter(), place, size, Stroke::new(1.25, color));
     }
     ui.painter().galley_with_override_text_color(Pos2::new(left, rect.top()), galley, color);
