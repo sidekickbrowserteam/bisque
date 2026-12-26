@@ -13034,6 +13034,13 @@ mem.earlier.take().filter(|_| back)
 --- new
 mem.earlier.take().filter(|_| back && false)
 
+### storms: a question stays right above its dialog
+file: crates/bisque-ui/src/overlay.rs
+--- old
+config.modal && lock(&host).is_over_another(id)
+--- new
+false
+
 ### storms: Shift+Tab goes to the menu that closes
 file: crates/bisque-ui/src/host.rs
 --- old

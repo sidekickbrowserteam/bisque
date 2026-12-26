@@ -450,6 +450,17 @@ fn a_dialog_over_the_toasts_does_not_make_them_forget() {
     }
 }
 
+/// A dialog asks something while another one is over it: the question is over both. (It never came to rest.)
+#[test]
+fn a_question_of_a_dialog_under_another_is_on_top() {
+    let mut r = run(&[], &["ask"]);
+    go(&mut r, &[Settings(true), Palette(true), Alert(SETTINGS, true)]);
+    assert_eq!(focused(&r), "Button \"Cancel\"");
+    go(&mut r, &[Click(at("Button", "Cancel", 0))]);
+    assert!(!there(&r, "AlertDialog", "Start again?"));
+    assert!(there(&r, "Dialog", "Commands") && there(&r, "Dialog", "Settings"));
+}
+
 // --- The whole app, at random ----------------------------------------------------------------
 
 fn number(name: &str, otherwise: u64) -> u64 {

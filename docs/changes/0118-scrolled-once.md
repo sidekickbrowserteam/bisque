@@ -11,6 +11,7 @@
 - Tab out of an open list to a control below the fold brings that control into view. Where scrolling is not animated the page went to the button of the list.
 - The same for a control in a cell of a Grid.
 - Toasts still know where the focus was before them when a dialog opened over them meanwhile. It was lost with the last toast.
+- A modal dialog that opens from a dialog under another one is above both, and at rest. It was painted anew for ever, by turns above and below.
 - Shift+Tab out of an open menu whose button is the first control goes round to the last one. The focus was lost.
 
 ## Why
@@ -23,12 +24,13 @@
 - Tab out of a list moves the focus twice in one pass: to the button of the list, and on. The area asked for the button after the next control had asked for itself, and the last request counts. A pass later the area asked for the right one, which hid it; with `has_asked` that stopped, and the storms found it. The area no longer asks for what has lost the focus.
 - A Grid shows the cell of the control that got the focus, a pass later. It now says so (`shown_by_cell`), and the area leaves it to the Grid.
 - The toasts took the focus in the dialog, or nothing while that closed, for the place before them. They keep the earlier one until the focus is on the page again.
+- egui puts a sublayer right above its parent in every pass, and the overlay moved itself to the top again. When one that keeps the focus inside opened between the two, it is no sublayer now.
 - egui goes back from the first control to the last one it saw: an item of the menu that closes. The host now goes to the last control that stays.
-- The other ten were gaps in the rules of the storm app: what is wider than the window can't be scrolled to; a dialog doesn't scroll; what is typed in a field is taken when the focus leaves it; the app disabled or removed what the focus would go back to; a popover shown again over a dialog closes; the context menu of something disabled has nothing to give the focus back to.
+- The other ten were gaps in the rules of the storm app: what is wider than the window can't be scrolled to; a dialog doesn't scroll; what is typed in a field is taken when the focus leaves it; the app disabled or removed what the focus would go back to; a popover shown again over a dialog closes; the context menu of something disabled has nothing to give the focus back to; a press a frame after the click that opens a dialog comes before it is on the screen.
 
 ## Tested
 
-- SA12 (how far it goes), CO26 to CO29. Five planted bugs in `storms`.
+- SA12 (how far it goes), CO26 to CO30. Six planted bugs in `storms`.
 
 ## Follow-ups
 

@@ -260,7 +260,8 @@ impl Run {
         let released = events.iter().any(|e| matches!(e, Event::PointerButton { pressed: false, .. }));
         let pressed = events.iter().any(|e| matches!(e, Event::PointerButton { pressed: true, .. }));
         if pressed {
-            self.pressed_in = self.h.state().inert(PAGE);
+            // (In the first two frames the dialog is not on the screen yet: no hand is that fast.)
+            self.pressed_in = self.inert[PAGE] > 2;
         }
         let late = released && !self.pressed_in;
         // (Such a popover closes at a press in the dialog.)
