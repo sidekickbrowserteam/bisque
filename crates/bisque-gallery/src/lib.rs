@@ -22,8 +22,8 @@ use bisque_ui::{
     ColorWheel, Column, ColumnWidths, Combobox, ContextMenu, DateField, DateFieldParts, DatePattern, DatePicker, DatePickerParts, DateRangePicker,
     DateRangePickerParts, Dialog, Disclosure, Draggable, DropTarget, Expanded, Grid, GridCell, GridHeader, HoverCard, Item, Link, ListBox, ListOptionState,
     Locale, MenuButton, MenuButtonState, MenuItemState, Menubar, Meter, MeterState, NumberField, Orientation, Priority, ProgressBar, RadioGroup, ScrollArea,
-    ScrollBar, SearchList, Select, SelectState, Selection, Separator, ShowBars, Slider, SliderState, Sort, Sortable, StepperState, Switch, TabState, Tabs, Tag,
-    TagGroup, TextField, TextFieldParts, ToastOptions, Toasts, ToggleButton, ToggleGroup, Toolbar, Tooltip, Tree, TreeData, TreeNode, TreeRow,
+    SearchList, Select, SelectState, Selection, Separator, ShowBars, Slider, SliderState, Sort, Sortable, StepperState, Switch, TabState, Tabs, Tag, TagGroup,
+    TextField, TextFieldParts, ToastOptions, Toasts, ToggleButton, ToggleGroup, Toolbar, Tooltip, Tree, TreeData, TreeNode, TreeRow,
 };
 use egui::{Align, Color32, CornerRadius, Layout, Margin, Pos2, Rect, RichText, Sense, Stroke, Ui, Vec2};
 
@@ -785,12 +785,12 @@ impl Gallery {
         });
 
         // Events, newest first.
-        let side = egui::Frame::new().fill(ui.visuals().panel_fill).inner_margin(Margin::symmetric(14, 14)).stroke(ui.visuals().window_stroke);
+        let side = egui::Frame::new().fill(ui.visuals().panel_fill).inner_margin(pane_margin(14, 14)).stroke(ui.visuals().window_stroke);
         egui::Panel::right("bisque-gallery-log").default_size(240.0).frame(side).show(ui, |ui| {
             ui.label(theme::strong("Events"));
             ui.label(RichText::new("What the components reported, newest first.").weak().small());
             ui.separator();
-            egui::ScrollArea::vertical().show(ui, |ui| {
+            pane(ui).show(ui, |ui| {
                 for line in &self.log {
                     ui.label(RichText::new(line).monospace().small());
                 }
@@ -800,7 +800,7 @@ impl Gallery {
         let mut nav = None;
         egui::Panel::left("bisque-gallery-nav").default_size(210.0).frame(side).show(ui, |ui| {
             // There are more pages than fit in a low window.
-            egui::ScrollArea::vertical().show(ui, |ui| {
+            pane(ui).show(ui, |ui| {
                 ui.label(RichText::new("COMPONENTS").small().weak());
                 ui.add_space(2.0);
                 let out = Tabs::new("Components", &mut self.page).orientation(Orientation::Vertical).show(ui, |list, ui| {
@@ -817,11 +817,10 @@ impl Gallery {
         });
 
         let mut log = Vec::new();
-        let page_frame = egui::Frame::new().fill(ui.visuals().extreme_bg_color).inner_margin(Margin::symmetric(24, 18));
+        let page_frame = egui::Frame::new().fill(ui.visuals().extreme_bg_color).inner_margin(pane_margin(24, 18));
         egui::CentralPanel::default().frame(page_frame).show(ui, |ui| {
             let Some(nav) = nav else { return };
-            // As wide as the panel: its bar is at the edge of that, not of the cards.
-            egui::ScrollArea::vertical().auto_shrink([false, true]).show(ui, |ui| {
+            pane(ui).show(ui, |ui| {
                 nav.panel(ui, |ui, page| {
                     ui.heading(page.title());
                     ui.add_space(12.0);
@@ -2067,12 +2066,12 @@ impl Gallery {
         };
         cards(ui, |ui| {
             card(ui, "The bar has its own place", "Tab to it, then arrows, Page Up/Down, Space, Home and End scroll.", |ui| {
-                let out = ScrollArea::vertical("Terms").max_height(180.0).show(ui, scroll_bar, |ui| lines(ui, 0..20));
+                let out = ScrollArea::vertical("Terms").max_height(180.0).show(ui, plain::scroll_bar, |ui| lines(ui, 0..20));
                 focus_ring(ui, out.response.rect, out.focus_visible);
                 ui.label(RichText::new(if out.hidden.bottom > 1.0 { "More below" } else { "You reached the end" }).weak().small());
             });
             card(ui, "Bars while pointed at", "They lie over the content and go away again. Drag the thumb or press the track.", |ui| {
-                let out = ScrollArea::both("Map").bars(ShowBars::Hover).max_height(180.0).show(ui, scroll_bar, |ui| {
+                let out = ScrollArea::both("Map").bars(ShowBars::Hover).max_height(180.0).show(ui, plain::scroll_bar, |ui| {
                     let (rect, _) = ui.allocate_exact_size(Vec2::new(700.0, 500.0), Sense::hover());
                     let v = ui.visuals();
                     for x in 0..14 {
@@ -2092,7 +2091,7 @@ impl Gallery {
                 focus_ring(ui, out.response.rect, out.focus_visible);
             });
             card(ui, "Bars while scrolling", "Tab through the buttons: each one scrolls into view.", |ui| {
-                let out = ScrollArea::vertical("Actions list").bars(ShowBars::Scroll).max_height(180.0).show(ui, scroll_bar, |ui| {
+                let out = ScrollArea::vertical("Actions list").bars(ShowBars::Scroll).max_height(180.0).show(ui, plain::scroll_bar, |ui| {
                     for i in 1..=15 {
                         let name = format!("Action {i}");
                         if Button::new(&name).show(ui, |ui, st| button_face(ui, st, &name)).pressed.is_some() {
@@ -2105,7 +2104,7 @@ impl Gallery {
             card(ui, "Ten thousand lines", "Only the lines in view are laid out.", |ui| {
                 let height = ui.text_style_height(&egui::TextStyle::Body);
                 let area = ScrollArea::vertical("Log lines").max_height(180.0).line(height);
-                let out = area.show_rows(ui, height, 10_000, scroll_bar, lines);
+                let out = area.show_rows(ui, height, 10_000, plain::scroll_bar, lines);
                 focus_ring(ui, out.response.rect, out.focus_visible);
             });
         });
@@ -2997,13 +2996,18 @@ fn row_face(ui: &mut Ui, item: &Item<u32>, st: &ListOptionState, left: f32) -> (
 
 // --- layout -----------------------------------------------------------------------------------
 
-fn scroll_bar(ui: &Ui, bar: &ScrollBar) {
-    let Some(thumb) = bar.thumb else { return };
-    let v = ui.visuals();
-    let used = bar.hovered || bar.dragged;
-    let thumb = thumb.shrink(if used { 1.5 } else { 2.5 });
-    let color = if bar.dragged { v.text_color() } else { v.weak_text_color() };
-    ui.painter().rect_filled(thumb, thumb.width().min(thumb.height()) / 2.0, color);
+/// How far the bar of a pane is from what is in it. The place is kept free also without a bar, so nothing moves.
+const PANE_BAR: i8 = 10;
+
+/// The margin of a pane that scrolls: its bar is at the very edge, and `x` is left beside what is in it.
+fn pane_margin(x: i8, y: i8) -> Margin {
+    Margin { left: x, right: x - PANE_BAR, top: y, bottom: y }
+}
+
+/// What a pane scrolls in, as wide as the pane.
+fn pane(ui: &mut Ui) -> egui::ScrollArea {
+    ui.spacing_mut().scroll.floating_allocated_width = 0.0;
+    egui::ScrollArea::vertical().auto_shrink([false, true]).content_margin(Margin { right: PANE_BAR, ..Margin::ZERO })
 }
 
 fn focus_ring(ui: &Ui, rect: egui::Rect, visible: bool) {

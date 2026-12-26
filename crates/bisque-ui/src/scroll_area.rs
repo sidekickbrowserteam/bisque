@@ -204,6 +204,13 @@ impl ScrollArea {
         self
     }
 
+    /// Show `content` with the bars of the plain look ([`crate::plain::scroll_bar`]).
+    pub fn ui<R>(self, ui: &mut Ui, content: impl FnOnce(&mut Ui) -> R) -> ScrollAreaOutput<R> {
+        let out = self.show(ui, crate::plain::scroll_bar, content);
+        crate::plain::focus_ring(ui, out.response.rect, out.focus_visible);
+        out
+    }
+
     /// Show `content`; `paint` paints each bar.
     pub fn show<R>(self, ui: &mut Ui, paint: impl FnMut(&Ui, &ScrollBar), content: impl FnOnce(&mut Ui) -> R) -> ScrollAreaOutput<R> {
         self.run(ui, paint, |area, ui, wrap| area.show(ui, |ui| wrap.run(ui, content)))
