@@ -425,11 +425,11 @@ impl Run {
         let unsettled = std::mem::take(&mut self.unsettled);
         let order = |f| self.h.ctx.viewport(|v| v.prev_pass.widgets.order(f).map(|(l, _)| l.order));
         let of = self.h.ctx.memory(|m| m.focused()).and_then(order);
-        // (Nor is what it came from there any more if the app took a part away meanwhile. A dialog in between gives it back.)
+        // (Nor is what it came from there any more if the app took a part away meanwhile, or disabled it. A dialog in between gives it back.)
         match of {
             None => self.from_nowhere = true,
             Some(egui::Order::Background) => self.from_nowhere = false,
-            Some(egui::Order::Tooltip) if matches!(step, Step::Part(_)) => self.from_nowhere = true,
+            Some(egui::Order::Tooltip) if matches!(step, Step::Part(_) | Step::Off(_)) => self.from_nowhere = true,
             _ => {}
         }
         let had = self.h.ctx.memory(|m| m.focused());
@@ -601,9 +601,10 @@ impl Run {
                 let window = self.window_rect();
                 // (Neither does the dialog scroll.)
                 let settings = self.h.state().settings;
+                let outside = |r: Rect| r.top() >= window.bottom() - 5.0 || r.bottom() <= window.top() + 5.0;
                 let beside = self
                     .find_focus()
-                    .is_some_and(|s| s.rect.left() >= window.right() || s.rect.right() <= window.left() || (settings && s.rect.top() >= window.bottom() - 5.0));
+                    .is_some_and(|s| s.rect.left() >= window.right() || s.rect.right() <= window.left() || (settings && outside(s.rect)));
                 if !pushed && !empty && !beside && !shown.intersect(self.window_rect()).is_positive() {
                     return fault("focus out of view", format!("after {key:?}: {:?} at {shown:?} in {:?}", self.focused(), self.window_rect()));
                 }

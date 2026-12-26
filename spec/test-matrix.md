@@ -2290,6 +2290,7 @@ Tests: `tests/combined.rs`; the app and what plays input to it are in `tests/sto
 | CO22 | A text field disabled while the pointer holds it leaves the focus | own | `a_field_disabled_while_it_is_held_leaves_the_focus`, `dragging_over_the_text_selects_it` |
 | CO23 | Tab that goes round in a dialog: the focus has a ring and is in view | WCAG 2.4.7, 2.4.11 | `tab_that_goes_round_brings_the_focus_into_view` |
 | CO24 | A Select with a search field and hardly any room stays where it is | own | `a_search_with_hardly_any_room_stays_where_it_is` |
+| CO31 | A press on a field just as a dialog opens: the dialog takes the focus back at once | WCAG 2.4.3 | `a_press_while_a_dialog_opens_does_not_keep_the_focus` |
 | CO30 | A question of a dialog that another one is over: on top, with the focus, and at rest | own | `a_question_of_a_dialog_under_another_is_on_top` |
 | CO29 | A dialog over the toasts while the focus is in them, twice: after the last toast it goes where it was before them | WCAG 2.4.3 | `a_dialog_over_the_toasts_does_not_make_them_forget` |
 | CO28 | A control in a cell that gets the focus back is scrolled to once | WCAG 2.4.11 | `a_control_in_a_cell_is_scrolled_to_once` |

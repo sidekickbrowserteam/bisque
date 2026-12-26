@@ -13041,6 +13041,13 @@ config.modal && lock(&host).is_over_another(id)
 --- new
 false
 
+### storms: the dialog waits for input to take the focus back
+file: crates/bisque-ui/src/host.rs
+--- old
+if h.visit.is_none() && is_under_modal(
+--- new
+if false && is_under_modal(
+
 ### storms: Shift+Tab goes to the menu that closes
 file: crates/bisque-ui/src/host.rs
 --- old

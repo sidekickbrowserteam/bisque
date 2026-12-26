@@ -461,6 +461,14 @@ fn a_question_of_a_dialog_under_another_is_on_top() {
     assert!(there(&r, "Dialog", "Commands") && there(&r, "Dialog", "Settings"));
 }
 
+/// A press on a field just as a dialog opens gives the field the focus: the dialog takes it back at once, not with the next input.
+#[test]
+fn a_press_while_a_dialog_opens_does_not_keep_the_focus() {
+    let mut r = run(&["ask", "note"], &[]);
+    go(&mut r, &[Down(at("Button", "Ask", 0)), Down(at("EditableComboBox", "Note", 0))]);
+    assert_eq!(focused(&r), "Button \"Cancel\"");
+}
+
 // --- The whole app, at random ----------------------------------------------------------------
 
 fn number(name: &str, otherwise: u64) -> u64 {
