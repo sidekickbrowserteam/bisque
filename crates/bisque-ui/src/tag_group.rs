@@ -168,6 +168,15 @@ impl<'a, K> TagGroup<'a, K>
 where
     K: Clone + Eq + Hash + std::fmt::Debug + Send + Sync + 'static,
 {
+    /// What it is called, for a look that shows its name.
+    pub fn name(&self) -> &str {
+        &self.label
+    }
+    /// Its description, for a look that shows it.
+    pub fn about(&self) -> &str {
+        &self.description
+    }
+
     fn of(label: impl Into<String>, tags: &'a Collection<K>, value: Value<'a, K>) -> Self {
         Self {
             label: label.into(),

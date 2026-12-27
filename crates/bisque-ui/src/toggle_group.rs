@@ -47,6 +47,15 @@ pub struct ToggleGroup<'a, K> {
 }
 
 impl<'a, K: Clone + PartialEq + std::hash::Hash + std::fmt::Debug> ToggleGroup<'a, K> {
+    /// What is in it, for a look that measures it.
+    pub fn items(&self) -> &[Item<K>] {
+        self.items
+    }
+    /// Should they be in a row, for a look that lays them out?
+    pub fn is_horizontal(&self) -> bool {
+        self.orientation == Orientation::Horizontal
+    }
+
     /// A group named `label` in which at most one of `items` is on.
     pub fn one(label: impl Into<String>, items: &'a [Item<K>], on: &'a mut Option<K>) -> Self {
         Self::with(label.into(), items, On::One(on))

@@ -256,6 +256,11 @@ impl<'a, K> SearchList<'a, K>
 where
     K: Clone + Eq + Hash + std::fmt::Debug + Send + Sync + 'static,
 {
+    /// What it is called, for a look that shows its name.
+    pub fn name(&self) -> &str {
+        &self.label
+    }
+
     /// A field named `label` that searches `items` for `text`.
     pub fn new(label: impl Into<String>, items: &'a Collection<K>, text: &'a mut String) -> Self {
         Self {
