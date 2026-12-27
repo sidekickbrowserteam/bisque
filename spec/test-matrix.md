@@ -2074,6 +2074,28 @@ Files: `crates/bisque-web/src/tests.rs`; what a browser shows is checked by `cra
 
 Planted bugs: group `web` (53).
 
+## bisque-android (0143)
+
+Files: `crates/bisque-android/src/tests.rs`; `crates/bisque-android-lab` uses the sample app in an emulator, by Android's own taps and keys, and
+reads the tree that TalkBack gets.
+
+| ID | Requirement | Source | Test |
+|---|---|---|---|
+| AD1 | What an on-screen keyboard makes of the text is in the field: letters, corrections, deleting, any character | Android `InputConnection` | `what_the_keyboard_writes_is_in_the_field`, `what_changed_is_found`, `places_are_counted_as_java_does`; `android-lab` |
+| AD2 | The keyboard knows the field's text and cursor, also when the app changes them, and isn't interrupted while typing | Android `InputConnection` | `the_app_changes_the_text_and_the_keyboard_follows`, `typing_doesn_t_interrupt_the_keyboard`, `the_keyboard_moves_the_cursor`, `a_copy_that_got_lost_is_given_again` |
+| AD3 | Enter and Backspace are the keys, also for what has no text of its own | own | `enter_is_the_key`, `one_without_a_text_gets_the_keys`; `android-lab` |
+| AD4 | Back closes what is open; with nothing open it leaves the app | Android navigation | `back_closes_what_is_open_and_then_leaves`; `android-lab` |
+| AD5 | TalkBack finds nothing behind a modal dialog | WCAG 1.3.2, ARIA `aria-modal` | `nothing_behind_a_modal_dialog_is_told`; `android-lab` |
+| AD6 | Names, kinds, ticks and values are in Android's tree; what is touched is large enough; nothing is below the system's bars; the app stays as it is over the home screen and turned round | Android | `android-lab` |
+| AD7 | The field that is written in is above the keyboard; whoever scrolls away from it may | WCAG 2.4.11 | `the_field_stays_in_sight_over_the_keyboard`; `android-lab` |
+| AD8 | The keyboard stays from one field to the next, and from one part of a date to the next | Android | `android-lab` |
+| AD9 | The app comes again when Android made its window anew: thrown away behind the home screen, or a setting changed | Android activity lifecycle | `android-lab` |
+| AD10 | With TalkBack on, one tap only tells and two press | TalkBack gestures | `android-lab` |
+| AD11 | A finger scrolls the page from the first swipe on, and presses nothing | Android | `the_first_swipe_after_the_start_scrolls`; `android-lab` |
+| AD12 | The app starts, whatever changes while it does: light and dark, a setting | Android activity lifecycle | `android-lab` |
+
+Planted bugs: group `android` (21).
+
 ## Text field (0113)
 
 Tests: `tests/textfield.rs`, on the bench as "text field", "text lines" and "password". Ledger: `spec/ported/textfield.tsv` (214 reference tests, none open).

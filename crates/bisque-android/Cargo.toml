@@ -1,0 +1,21 @@
+[package]
+name = "bisque-android"
+description = "Bisque on Android: the on-screen keyboard, the Back button, the bars of the system and TalkBack, for egui apps"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+egui.workspace = true
+
+# On other systems the crate has only the half that needs no phone, for its tests.
+[target.'cfg(target_os = "android")'.dependencies]
+# Only for its feature: without it AccessKit does nothing on Android, and says nothing about it.
+accesskit_winit = { version = "0.34", default-features = false, features = ["accesskit_android", "rwh_06"] }
+jni = "0.22"
+winit = { version = "0.30", default-features = false, features = ["android-game-activity"] }
+
+[dev-dependencies]
+bisque-ui.workspace = true

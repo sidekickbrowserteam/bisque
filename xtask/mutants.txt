@@ -11021,6 +11021,161 @@ file: crates/bisque-web/src/tree.rs
 --- new
 (n.role(), None::<f64>, n.value())
 
+## group: android
+## about: The keyboard, Back and TalkBack's tree on Android, without a phone (docs/changes/0144)
+## tests: -p bisque-android
+
+### android: what an old copy says is typed
+file: crates/bisque-android/src/typing.rs
+--- old
+if field.old.as_ref().is_some_and(|(old, _)| *old == now) {
+--- new
+if false {
+
+### android: a lost copy stays lost
+file: crates/bisque-android/src/typing.rs
+--- old
+if *frames < LOST {
+--- new
+if *frames < u8::MAX {
+
+### android: the copy is given at every frame
+file: crates/bisque-android/src/typing.rs
+--- old
+Some(f) if f.id == id && f.known == is => {
+--- new
+Some(f) if f.id == id && f.known == is && f.old.is_some() => {
+
+### android: the text that the app changed isn't told
+file: crates/bisque-android/src/typing.rs
+--- old
+Some(f) if f.id == id && f.known == is => {
+--- new
+Some(f) if f.id == id => {
+
+### android: Enter is lost
+file: crates/bisque-android/src/typing.rs
+--- old
+press(events, Key::Enter);
+--- new
+let _ = Key::Enter;
+
+### android: a letter that is deleted stays
+file: crates/bisque-android/src/typing.rs
+--- old
+                if new.is_empty() {
+
+--- new
+                if false {
+
+
+### android: one without a text can't delete
+file: crates/bisque-android/src/typing.rs
+--- old
+(from..to).for_each(|_| press(events, Key::Backspace));
+--- new
+let _ = (from, to);
+
+### android: the cursor stays at the end of what is new
+file: crates/bisque-android/src/typing.rs
+--- old
+self.cursor = Some(selection);
+--- new
+let _ = selection;
+
+### android: the keyboard can't move the cursor
+file: crates/bisque-android/src/typing.rs
+--- old
+state.cursor.set_char_range(Some(range(selection.0, selection.1)));
+--- new
+let _ = &mut state;
+
+### android: places are counted in characters
+file: crates/bisque-android/src/typing.rs
+--- old
+text.chars().take(chars).map(char::len_utf16).sum()
+--- new
+text.chars().take(chars).count()
+
+### android: Java's places are taken for characters
+file: crates/bisque-android/src/typing.rs
+--- old
+seen += c.len_utf16();
+--- new
+seen += c.len_utf8().min(1);
+
+### android: all of the text is replaced
+file: crates/bisque-android/src/typing.rs
+--- old
+let start = a.iter().zip(&b).take_while(|(a, b)| a == b).count();
+--- new
+let start = 0;
+
+### android: Back is a browser's
+file: crates/bisque-android/src/keys.rs
+--- old
+*key = Key::Escape;
+--- new
+*key = Key::BrowserBack;
+
+### android: Back leaves, whatever took it
+file: crates/bisque-android/src/keys.rs
+--- old
+ctx.input(|i| i.events.iter()
+--- new
+ctx.input(|i| i.raw.events.iter()
+
+### android: the page behind a dialog is read
+file: crates/bisque-android/src/tree.rs
+--- old
+node.set_hidden();
+--- new
+let _ = node;
+
+### android: a text behind a dialog is read
+file: crates/bisque-android/src/tree.rs
+--- old
+or_insert(parent && !node.is_modal())
+--- new
+or_insert(false)
+
+### android: the dialog is hidden too
+file: crates/bisque-android/src/tree.rs
+--- old
+            behind.insert(*id, false);
+
+--- new
+            behind.insert(*id, true);
+
+
+### android: a field under the keyboard stays there
+file: crates/bisque-android/src/sight.rs
+--- old
+if place.top() >= room.top() && place.bottom() <= room.bottom() {
+--- new
+if place.top() >= room.top() {
+
+### android: whoever scrolls away from the field is brought back
+file: crates/bisque-android/src/sight.rs
+--- old
+if self.last == Some((id, room)) {
+--- new
+if self.last == Some((id, room)) && false {
+
+### android: the first swipe does nothing
+file: crates/bisque-android/src/keys.rs
+--- old
+Event::Touch { device_id: TouchDeviceId(0), id: TouchId(0), phase: TouchPhase::Cancel, pos: Pos2::ZERO, force: None }
+--- new
+let _ = (TouchDeviceId(0), TouchId(0), TouchPhase::Cancel, Pos2::ZERO); Event::PointerGone
+
+### android: a finger is there from the start
+file: crates/bisque-android/src/keys.rs
+--- old
+phase: TouchPhase::Cancel, pos: Pos2::ZERO
+--- new
+phase: TouchPhase::Start, pos: Pos2::ZERO
+
 ## group: search-list
 ## about: a search field over a list that is always there (docs/changes/0096)
 ## tests: -p bisque-ui --test search_list
