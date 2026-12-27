@@ -2243,8 +2243,12 @@ Tests: `crates/gesso-ui/tests/looks.rs`; the gallery's page "Gesso".
 | GSO8 | What is off is faded once, what works not at all | own | `what_is_off_is_faded_once` |
 | GSO9 | Radios, switches, tabs and menus by mouse; names read once; 24 points or more (0134) | WCAG 4.1.2, 2.5.8 | `choices_tabs_and_menus_can_be_used`, `choices_tabs_and_menus_are_accessible` |
 | GSO10 | Rows as wide as each other; in 170 and 400 points, both directions; no state changes the size | WCAG 1.4.10 | `choices_tabs_and_menus_have_room`, `no_state_of_a_choice_a_tab_or_an_item_changes_the_size` |
+| GSO11 | Dialogs, toasts, accordion, slider, links by mouse and keyboard; names and values read once; 24 points or more (0136) | WCAG 4.1.2, 2.5.8 | `dialogs_toasts_and_what_opens_can_be_used`, `dialogs_toasts_and_what_opens_are_accessible` |
+| GSO12 | In 200 and 400 points, both directions, nothing sticks out or is squeezed, also in a dialog | WCAG 1.4.10 | `dialogs_and_what_opens_have_room` |
+| GSO13 | A bar is as long as what is done, from the side where reading begins | own | `a_bar_is_as_long_as_what_is_done` |
+| GSO16 | What opens is close below its name, and its parts have room between them (0136) | own | `what_opens_is_close_below_its_name` |
 
-Planted bugs: group `gesso` (12).
+Planted bugs: group `gesso` (17).
 
 ## Drag and drop (0117)
 

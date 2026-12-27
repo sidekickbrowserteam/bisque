@@ -237,8 +237,8 @@ fn target_size(min: f64, targets: &[(egui::accesskit::Rect, String)], problems: 
             continue;
         }
         let (cx, cy) = center(b);
-        let crowded = targets.iter().enumerate().any(|(j, (o, _))| {
-            if i == j || o.width() <= 0.0 || o.height() <= 0.0 {
+        let beside = targets.iter().enumerate().find(|(j, (o, _))| {
+            if i == *j || o.width() <= 0.0 || o.height() <= 0.0 {
                 return false;
             }
             // A target nested inside this one (or around it) is the same target to a finger.
@@ -258,10 +258,10 @@ fn target_size(min: f64, targets: &[(egui::accesskit::Rect, String)], problems: 
             }
             false
         });
-        if crowded {
+        if let Some((_, (_, other))) = beside {
             problems.push(Problem {
                 rule: Rule::TargetSize,
-                message: format!("{:.0}×{:.0} target closer than {min:.0} to another: {what}", b.width(), b.height()),
+                message: format!("{:.0}×{:.0} target closer than {min:.0} to another: {what} (beside {other})", b.width(), b.height()),
             });
         }
     }

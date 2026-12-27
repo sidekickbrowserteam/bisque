@@ -97,11 +97,12 @@ pub enum Page {
     /// The styled layer.
     Gesso,
     GessoMore,
+    GessoFloats,
 }
 
 impl Page {
     /// Every page, in sidebar order.
-    pub const ALL: [Page; 34] = [
+    pub const ALL: [Page; 35] = [
         Page::Buttons,
         Page::Choices,
         Page::Radio,
@@ -136,6 +137,7 @@ impl Page {
         Page::PlainRest,
         Page::Gesso,
         Page::GessoMore,
+        Page::GessoFloats,
     ];
 
     /// Its name in the sidebar.
@@ -175,6 +177,7 @@ impl Page {
             Page::PlainRest => "Plain look, the rest",
             Page::Gesso => "Gesso",
             Page::GessoMore => "Gesso, more",
+            Page::GessoFloats => "Gesso, dialogs",
         }
     }
 }
@@ -197,6 +200,7 @@ pub struct Gallery {
     plain_lists: PlainLists,
     plain_rest: PlainRest,
     gesso: GessoPage,
+    gesso_floats: GessoFloats,
     // Buttons.
     presses: u32,
     bold: bool,
@@ -479,6 +483,92 @@ struct GessoPage {
     side: Option<u32>,
     wrap: bool,
     zoom: u32,
+}
+
+/// Gesso: what floats, what opens, and how much of something there is.
+struct GessoFloats {
+    dialog: bool,
+    popover: bool,
+    toasts: Toasts<()>,
+    open: Vec<u32>,
+    details: bool,
+    volume: f64,
+    price: [f64; 2],
+}
+
+impl Default for GessoFloats {
+    fn default() -> Self {
+        let toasts = Toasts::new("gesso toasts", 3);
+        Self { dialog: false, popover: false, toasts, open: vec![1], details: false, volume: 40.0, price: [20.0, 70.0] }
+    }
+}
+
+impl GessoFloats {
+    fn show(&mut self, ui: &mut Ui, log: &mut Vec<String>) {
+        use gesso_ui::dialog::{cancel, close, text};
+        use gesso_ui::{accordion, button, dialog, disclosure, link, meter, progress, separator, slider, tooltip, Variant};
+        let ctx = ui.ctx().clone();
+        card(ui, "Gesso: dialog, popover, tooltip, toast", "dialog(&ctx, Dialog::new(\"id\", &mut open), \"Title\", |ui, d| …)", |ui| {
+            ui.horizontal_wrapped(|ui| {
+                let out = button(ui, Button::new("Delete the page"), Variant::Destructive);
+                self.dialog |= out.pressed.is_some();
+                let ask = Dialog::alert("gesso dialog", &mut self.dialog).trigger(&out.response);
+                dialog(&ctx, ask, "Delete this page?", |ui, d| {
+                    text(ui, d, "What is written on it is gone too. This can't be undone.");
+                    ui.horizontal_wrapped(|ui| {
+                        cancel(ui, d, "Keep the page");
+                        if close(ui, d, "Delete", Variant::Destructive) {
+                            log.push("Gesso: deleted".into());
+                        }
+                    });
+                });
+                let out = button(ui, Button::new("What is this?"), Variant::Outline);
+                self.popover ^= out.pressed.is_some();
+                let about = Dialog::popover("gesso popover", &mut self.popover).trigger(&out.response);
+                dialog(&ctx, about, "About the page", |ui, d| text(ui, d, "A few words that would be in the way on the page."));
+                let out = button(ui, Button::new("Rest on me"), Variant::Ghost);
+                tooltip(&out.response, Tooltip::new("It says what the button does"));
+                if button(ui, Button::new("Show two toasts"), Variant::Secondary).pressed.is_some() {
+                    self.toasts.add(&ctx, "The page is saved", (), ToastOptions::default());
+                    let urgent = ToastOptions { priority: Priority::High, ..ToastOptions::default() };
+                    self.toasts.add(&ctx, "The page can't be sent: no connection", (), urgent);
+                }
+            });
+        });
+        card(ui, "Gesso: accordion", "accordion(ui, Accordion::new(\"Questions\", &mut open), &items, |ui, key| …)", |ui| {
+            let names = ["Can I send it back?", "How long does it take?", "Do you ship abroad?"];
+            let items: Vec<_> = (1..).zip(names).map(|(k, n)| Item::new(k, n).disabled(k == 3)).collect();
+            let answers = Accordion::new("Questions", &mut self.open).collapsible(true);
+            accordion(ui, answers, &items, |ui, k| ui.label(if *k == 1 { "Yes, within 30 days, and it costs nothing." } else { "Three days." }));
+            ui.add_space(8.0);
+            disclosure(ui, Disclosure::new("Details of the order", &mut self.details), |ui| ui.label("Two shirts, one hat."));
+        });
+        card(ui, "Gesso: slider", "slider(ui, Slider::single(\"Volume\", &mut volume))", |ui| {
+            slider(ui, Slider::single("How loud", &mut self.volume));
+            slider(ui, Slider::new("Price", &mut self.price).thumb_labels(["From", "To"]));
+            slider(ui, Slider::single("Not now", &mut 30.0).disabled(true));
+        });
+        card(ui, "Gesso: progress, meter, link, separator", "progress(ui, ProgressBar::new(\"Upload\", Some(40.0)))", |ui| {
+            progress(ui, ProgressBar::new("Sending the page", Some(self.volume)));
+            progress(ui, ProgressBar::new("Looking for pages", None));
+            meter(ui, Meter::new("Room that is used", 86.0));
+            separator(ui, Separator::new());
+            ui.horizontal(|ui| {
+                link(ui, Link::new("All pages").url("https://example.com/pages"));
+                separator(ui, Separator::new().orientation(Orientation::Vertical));
+                link(ui, Link::new("Help with pages").url("https://example.com/help"));
+            });
+        });
+        card(ui, "Gesso: card", "card(ui, |ui| …)", |ui| {
+            gesso_ui::card(ui, |ui| {
+                gesso_ui::card::title(ui, "Your plan");
+                ui.label("Ten pages, two people.");
+                button(ui, Button::new("Change the plan"), Variant::Primary);
+            });
+        });
+        // Beside the events, as those of the page "Toasts".
+        self.toasts.show(&ctx, egui::Align2::RIGHT_BOTTOM, Vec2::new(-256.0, -12.0), gesso_ui::toast::paint);
+    }
 }
 
 impl Default for GessoPage {
@@ -1149,6 +1239,7 @@ impl Default for Gallery {
             plain_lists: PlainLists::default(),
             plain_rest: PlainRest::default(),
             gesso: GessoPage::default(),
+            gesso_floats: GessoFloats::default(),
             log: VecDeque::new(),
             presses: 0,
             bold: false,
@@ -1342,6 +1433,7 @@ impl Gallery {
                         Page::PlainRest => cards(ui, |ui| self.plain_rest.show(ui, &mut log)),
                         Page::Gesso => cards(ui, |ui| self.gesso.show(ui, &mut log)),
                         Page::GessoMore => cards(ui, |ui| self.gesso.more(ui, &mut log)),
+                        Page::GessoFloats => cards(ui, |ui| self.gesso_floats.show(ui, &mut log)),
                     }
                 });
             });

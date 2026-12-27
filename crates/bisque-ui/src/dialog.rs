@@ -135,6 +135,11 @@ pub struct Dialog<'a> {
 }
 
 impl<'a> Dialog<'a> {
+    /// Is it a popover, for a look that makes those smaller?
+    pub fn is_popover(&self) -> bool {
+        self.kind == Kind::Popover
+    }
+
     fn of(kind: Kind, id_salt: impl std::hash::Hash + std::fmt::Debug, open: &'a mut bool) -> Self {
         Self {
             kind,

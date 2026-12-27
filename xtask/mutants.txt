@@ -14194,6 +14194,41 @@ vec2(needs.ceil().max(ui.available_width()), ROW)
 --- new
 vec2(needs.ceil(), ROW)
 
+### gesso: a progress bar begins at the left in every language
+file: crates/gesso-ui/src/progress.rs
+--- old
+let done = if rtl { bar
+--- new
+let done = if rtl && wide < 0.0 { bar
+
+### gesso: a little progress is less than round
+file: crates/gesso-ui/src/progress.rs
+--- old
+(bar.width() * state.fraction as f32).max(BAR)
+--- new
+bar.width() * state.fraction as f32
+
+### gesso: a dialog is wider than the window
+file: crates/gesso-ui/src/dialog.rs
+--- old
+ui.set_max_width(width.min(room).max(24.0));
+--- new
+ui.set_width(width.max(room));
+
+### gesso: a dialog's button says that it was pressed when it wasn't
+file: crates/gesso-ui/src/dialog.rs
+--- old
+    dialog.close(ui, name, |ui, state| paint(ui, state, name, variant)).pressed.is_some()
+--- new
+    dialog.close(ui, name, |ui, state| paint(ui, state, name, variant)).pressed.is_none()
+
+### gesso: the parts of what opens touch each other
+file: crates/gesso-ui/src/accordion.rs
+--- old
+        ui.spacing_mut().item_spacing = space;
+--- new
+        let _ = space;
+
 ## group: cargo-gesso
 ## about: The tool that copies the files into an app (docs/changes/0132)
 ## tests: -p cargo-gesso

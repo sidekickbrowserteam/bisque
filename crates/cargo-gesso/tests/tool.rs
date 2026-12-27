@@ -205,7 +205,7 @@ fn it_says_what_is_wrong() {
     let app = App::new("wrong");
     app.refuses("add button", "cargo gesso init");
     app.refuses("diff", "cargo gesso init");
-    app.refuses("add buton", "There is no `buton`. There are: button, ");
+    app.refuses("add buton", "There is no `buton`. There are: accordion, button, ");
     app.refuses("paint", "I don't know `paint`");
     app.refuses("list all", "I don't know `list all`");
     assert!(app.run("").unwrap().contains("cargo gesso add"));
