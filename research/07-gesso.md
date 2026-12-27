@@ -36,7 +36,7 @@ Gesso files call `show`, as any app does. Whatever they can't do is missing for 
 5. **No size depends on the state,** checked for every component and state, as in 0119.
 6. **Contrast is a test,** for each pair of tokens in both sets. Many published palettes fail 3 to 1 for the edge of a field.
 7. **Updates are shown, never forced.** The first line of a copied file names the version and a hash of what was copied. `cargo gesso diff` shows what changed here since; `add` writes over a file only if the hash says that nobody changed it, or with `--overwrite`.
-8. **Motion** follows the system's wish for less of it, and never delays input.
+8. **No motion and no shadows,** as the owner wants the look: a state shows at once, and what floats has an edge.
 
 ## Order
 
@@ -47,6 +47,6 @@ Gesso files call `show`, as any app does. Whatever they can't do is missing for 
 
 ## Open
 
-- **The design itself.** It starts neutral (grey, one accent, radius 6). An app or site whose look the owner likes would change the tokens, not the plan.
+- **The design itself.** It starts neutral (grey, near-black for what is ticked, blue for the ring, radius 6), with `Theme::blue()` beside it. An app or site whose look the owner likes would change the tokens, not the plan.
 - **Icons:** the few that components need are painted as lines. A set of icons is another library's work.
 - **Names on crates.io** (`cargo-gesso`, `gesso-ui`) are not checked; that is due before publishing.

@@ -8,6 +8,7 @@ publish = false
 
 [dependencies]
 bisque-ui.workspace = true
+gesso-ui.workspace = true
 egui.workspace = true
 eframe.workspace = true
 

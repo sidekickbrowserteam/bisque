@@ -112,7 +112,7 @@ pub use slider::{Slider, SliderOutput, SliderState, ThumbState};
 pub use sortable::{Sortable, SortableOutput};
 pub use tabs::{TabList, TabState, Tabs, TabsOutput};
 pub use tag_group::{Tag, TagGroup, TagGroupOutput};
-pub use textfield::{TextField, TextFieldOutput, TextFieldParts, TextFieldState};
+pub use textfield::{TextField, TextFieldButton, TextFieldOutput, TextFieldParts, TextFieldState};
 pub use toast::{Priority, ToastOptions, ToastParts, Toasts};
 pub use toggle::{Switch, ToggleButton, ToggleOutput, ToggleState};
 pub use toggle_group::{ToggleGroup, ToggleGroupOutput};

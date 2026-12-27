@@ -2209,6 +2209,21 @@ Tests: `tests/plain_rest.rs`; the gallery's pages "Plain look, dates" and "Plain
 
 Planted bugs: group `plain-rest` (5).
 
+### Gesso (0131)
+
+Tests: `crates/gesso-ui/tests/looks.rs`; the gallery's page "Gesso".
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| GSO1 | By mouse and by keyboard | own | `all_can_be_used` |
+| GSO2 | Names are read once; everything is 24 points or more | WCAG 4.1.2, 2.5.8 | `it_is_accessible_and_says_nothing_twice` |
+| GSO3 | Every pair of colours, both themes, dark and light: text 4.5 to 1, edges and the ring 3 to 1 | WCAG 1.4.3, 1.4.11 | `what_is_written_and_what_has_an_edge_can_be_seen` |
+| GSO4 | No state changes the size | own | `no_state_changes_the_size` |
+| GSO5 | In 200 and 400 points, both directions | WCAG 1.4.10 | `it_stays_in_a_narrow_window_and_right_to_left` |
+| GSO6 | Nothing moves, not even a button that works | own | `nothing_moves_when_nothing_happens` |
+
+Planted bugs: group `gesso` (6).
+
 ## Drag and drop (0117)
 
 Tests: `tests/drag.rs` and `bisque-core/src/drag.rs`, on the bench as "draggable", "drop target" and "sortable". Ledger: `spec/ported/drag.tsv` (157 reference tests, none open).
