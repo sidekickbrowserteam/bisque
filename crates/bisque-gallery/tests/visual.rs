@@ -266,6 +266,7 @@ fn the_scenes_have_the_popups_of_every_component() {
         (Page::Menus, "open Insert"),
         (Page::Tooltips, "hover Ada Lovelace"),
         (Page::Plain, "open Size"),
+        (Page::PlainMore, "open File actions"),
     ] {
         let names = of(page);
         assert!(names.iter().any(|n| n == some), "{page:?}: {names:?}");

@@ -2162,6 +2162,23 @@ Tests: `tests/plain.rs`; the gallery's page "Plain look".
 
 Planted bugs: group `plain` (26).
 
+### Menus, tabs, sliders and the rest (0128)
+
+Tests: `tests/plain_parts.rs`; the gallery's page "Plain look, more".
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| PP1 | By mouse and by keyboard | own | `all_can_be_used` |
+| PP2 | Names are read once; everything is 24 points or more | WCAG 4.1.2, 2.5.8 | `it_is_accessible_and_says_nothing_twice` |
+| PP3 | No state changes the size | own | `no_state_changes_the_size` |
+| PP4 | Links and what is on can be read, dark and light | WCAG 1.4.3 | `links_and_what_is_on_can_be_read_in_both_themes` |
+| PP5 | The rows of a menu are as wide as the widest, from the first frame | own | `a_menu_is_as_wide_as_its_widest_row_from_the_first_frame` |
+| PP6 | A narrow place; right to left; tabs below each other | WCAG 1.4.10, own | `it_stays_in_a_narrow_place`, `right_to_left_all_is_the_other_way_round`, `vertical_tabs_are_below_each_other` |
+| PP7 | What is disabled is faded and does nothing | own | `what_is_disabled_is_faded_and_does_nothing` |
+| PP8 | Nothing moves, not even a progress bar that doesn't know how far it is; a bar is as full as its value | own | `nothing_moves_when_nothing_happens`, `a_bar_is_as_full_as_its_value` |
+
+Planted bugs: group `plain-parts` (9).
+
 ## Drag and drop (0117)
 
 Tests: `tests/drag.rs` and `bisque-core/src/drag.rs`, on the bench as "draggable", "drop target" and "sortable". Ledger: `spec/ported/drag.tsv` (157 reference tests, none open).

@@ -90,6 +90,29 @@ impl<'a, K: Clone + PartialEq + std::hash::Hash + std::fmt::Debug> Tabs<'a, K> {
         self
     }
 
+    /// Show the tabs in the plain look ([`crate::plain::tab`]), in a row or one below the other as their orientation
+    /// says. Then call [`TabsOutput::panel`].
+    pub fn ui(self, ui: &mut Ui, tabs: &[crate::Item<K>]) -> TabsOutput<K> {
+        let row = self.orientation == Orientation::Horizontal;
+        let show = |ui: &mut Ui| {
+            self.show(ui, |list, ui| {
+                ui.spacing_mut().item_spacing = egui::Vec2::ZERO;
+                for t in tabs {
+                    if row {
+                        crate::plain::place_button(ui, &t.label);
+                    }
+                    list.tab(ui, t.key.clone(), t.label.as_str(), t.disabled, |ui, state| {
+                        crate::plain::tab(ui, state, t.label.as_str());
+                    });
+                }
+            })
+        };
+        let out = if row { ui.horizontal_wrapped(show).inner } else { ui.vertical(show).inner };
+        // What is on the tab is not part of the row.
+        ui.add_space(8.0);
+        out
+    }
+
     /// Lay out the tab list: call [`TabList::tab`] for each tab.
     pub fn show(self, ui: &mut Ui, add: impl FnOnce(&mut TabList<K>, &mut Ui)) -> TabsOutput<K> {
         let Tabs { label, value, orientation, wrap, manual, panel_focusable } = self;

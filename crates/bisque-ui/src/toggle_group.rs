@@ -91,6 +91,26 @@ impl<'a, K: Clone + PartialEq + std::hash::Hash + std::fmt::Debug> ToggleGroup<'
         self
     }
 
+    /// Show it in the plain look ([`crate::plain::toggle`]), in a row or one below the other as its orientation says, or
+    /// if a row has no room.
+    pub fn ui(mut self, ui: &mut Ui) -> ToggleGroupOutput<K> {
+        if !crate::plain::buttons_fit(ui, self.items.iter().map(|it| it.label.as_str())) {
+            // The arrow keys too.
+            self.orientation = Orientation::Vertical;
+        }
+        let row = self.orientation == Orientation::Horizontal;
+        let show = |ui: &mut Ui| {
+            self.show(ui, |ui, item, state| {
+                crate::plain::toggle(ui, state, item.label.as_str());
+            })
+        };
+        if row {
+            ui.horizontal(show).inner
+        } else {
+            ui.vertical(show).inner
+        }
+    }
+
     /// Lay out every button with `content`, in order, in the current layout (wrap the call in
     /// `ui.horizontal` for a row).
     pub fn show(self, ui: &mut Ui, mut content: impl FnMut(&mut Ui, &Item<K>, &ToggleState)) -> ToggleGroupOutput<K> {

@@ -58,6 +58,12 @@ impl<'a> Meter<'a> {
         self
     }
 
+    /// Show it in the plain look, with its name and its value above it ([`crate::plain::meter`]).
+    pub fn ui(self, ui: &mut Ui) -> Response {
+        let label = self.label.clone();
+        crate::plain::measured(ui, &label, |ui, size, paint| self.show(ui, size, paint))
+    }
+
     /// Lay it out at `size` and paint it with `paint`.
     pub fn show(self, ui: &mut Ui, size: Vec2, paint: impl FnOnce(&mut Ui, &MeterState)) -> Response {
         let v = if self.value.is_nan() { self.range.min } else { self.value };
@@ -89,6 +95,12 @@ impl<'a> ProgressBar<'a> {
     pub fn format(mut self, format: impl Fn(f64, f64) -> String + 'a) -> Self {
         self.format = Some(Box::new(format));
         self
+    }
+
+    /// Show it in the plain look, with its name and its value above it ([`crate::plain::meter`]).
+    pub fn ui(self, ui: &mut Ui) -> Response {
+        let label = self.label.clone();
+        crate::plain::measured(ui, &label, |ui, size, paint| self.show(ui, size, paint))
     }
 
     /// Lay it out at `size` and paint it with `paint`.

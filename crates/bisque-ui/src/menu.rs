@@ -629,6 +629,15 @@ impl<'a> MenuButton<'a> {
         self
     }
 
+    /// Show it in the plain look ([`crate::plain::menu_button`], [`crate::plain::menu`]). `menu` adds the items, with
+    /// [`MenuParts::add`], or with [`crate::plain::menu_item`] what has a tick, a shortcut or a submenu.
+    pub fn ui<R>(self, ui: &mut Ui, menu: impl FnOnce(&mut Ui, &mut MenuParts) -> R) -> MenuButtonOutput<R> {
+        let text = self.label.clone();
+        crate::plain::place_menu_button(ui, &text);
+        let trigger = |ui: &mut Ui, state: &MenuButtonState| _ = crate::plain::menu_button(ui, state, text);
+        self.show(ui, trigger, |ui, parts| crate::plain::menu(ui, |ui| menu(ui, parts)))
+    }
+
     /// Show the trigger with `trigger`, and while it is open the menu with `menu`, which adds
     /// items through [`MenuParts`] (call every frame).
     pub fn show<R>(self, ui: &mut Ui, trigger: impl FnOnce(&mut Ui, &MenuButtonState), menu: impl FnOnce(&mut Ui, &mut MenuParts) -> R) -> MenuButtonOutput<R> {
@@ -1410,6 +1419,11 @@ struct Shown<R> {
 }
 
 impl MenuParts {
+    /// An action in the plain look ([`crate::plain::menu_item`]). True when it is chosen.
+    pub fn add(&mut self, ui: &mut Ui, label: &str) -> bool {
+        self.item(ui, label, false, |ui, state| crate::plain::menu_item(ui, state, label, "")).chosen.is_some()
+    }
+
     /// An action.
     pub fn item<R>(&mut self, ui: &mut Ui, label: impl Into<String>, disabled: bool, content: impl FnOnce(&mut Ui, &MenuItemState) -> R) -> MenuItemOutput<R> {
         self.choice(ui, label.into(), disabled, ItemKind::Action, None, content)

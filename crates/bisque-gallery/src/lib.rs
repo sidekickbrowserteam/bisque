@@ -21,9 +21,9 @@ use bisque_ui::{
     Checkbox, CheckboxGroup, CheckboxState, ClearState, CodeField, CodeFieldParts, Collection, Color, ColorArea, ColorField, ColorSlider, ColorSpace,
     ColorSwatch, ColorWheel, Column, ColumnWidths, Combobox, ContextMenu, DateField, DateFieldParts, DatePattern, DatePicker, DatePickerParts, DateRangePicker,
     DateRangePickerParts, Dialog, Disclosure, Draggable, DropTarget, Expanded, Grid, GridCell, GridHeader, HoverCard, Item, Link, ListBox, ListOptionState,
-    Locale, MenuButton, MenuButtonState, MenuItemState, Menubar, Meter, MeterState, NumberField, Orientation, Priority, ProgressBar, RadioGroup, ScrollArea,
-    SearchList, Select, SelectState, Selection, Separator, ShowBars, Slider, SliderState, Sort, Sortable, Switch, TabState, Tabs, Tag, TagGroup, TextField,
-    TextFieldParts, ToastOptions, Toasts, ToggleButton, ToggleGroup, Toolbar, Tooltip, Tree, TreeData, TreeNode, TreeRow,
+    Locale, MenuButton, MenuButtonState, MenuItemState, MenuParts, Menubar, Meter, MeterState, NumberField, Orientation, Priority, ProgressBar, RadioGroup,
+    ScrollArea, SearchList, Select, SelectState, Selection, Separator, ShowBars, Slider, SliderState, Sort, Sortable, Switch, TabState, Tabs, Tag, TagGroup,
+    TextField, TextFieldParts, ToastOptions, Toasts, ToggleButton, ToggleGroup, Toolbar, Tooltip, Tree, TreeData, TreeNode, TreeRow,
 };
 use egui::{Align, Color32, CornerRadius, Margin, Pos2, Rect, RichText, Sense, Stroke, Ui, Vec2};
 
@@ -82,13 +82,15 @@ pub enum Page {
     SearchList,
     /// MenuButton, Menu.
     Menus,
-    /// The look of the library itself.
+    /// The look of the library itself: what is pressed, ticked and filled in.
     Plain,
+    /// And menus, tabs, sliders and the rest.
+    PlainMore,
 }
 
 impl Page {
     /// Every page, in sidebar order.
-    pub const ALL: [Page; 27] = [
+    pub const ALL: [Page; 28] = [
         Page::Buttons,
         Page::Choices,
         Page::Radio,
@@ -116,6 +118,7 @@ impl Page {
         Page::SearchList,
         Page::Menus,
         Page::Plain,
+        Page::PlainMore,
     ];
 
     /// Its name in the sidebar.
@@ -148,6 +151,7 @@ impl Page {
             Page::SearchList => "Search list",
             Page::Menus => "Menus",
             Page::Plain => "Plain look",
+            Page::PlainMore => "Plain look, more",
         }
     }
 }
@@ -166,6 +170,7 @@ pub struct Gallery {
     /// The events panel, newest first.
     pub log: VecDeque<String>,
     plain: PlainPage,
+    plain_more: PlainParts,
     // Buttons.
     presses: u32,
     bold: bool,
@@ -322,6 +327,96 @@ struct PlainPage {
     guests: Option<f64>,
 }
 
+/// The page after it.
+struct PlainParts {
+    wrap: bool,
+    zoom: u32,
+    tab: Option<u32>,
+    side: Option<u32>,
+    volume: [f64; 1],
+    price: [f64; 2],
+    bold: bool,
+    align: Option<u32>,
+    more: bool,
+    open: Vec<u32>,
+}
+
+impl Default for PlainParts {
+    fn default() -> Self {
+        Self { wrap: true, zoom: 100, tab: Some(1), side: Some(2), volume: [30.0], price: [20.0, 60.0], bold: true, align: Some(1), more: true, open: vec![1] }
+    }
+}
+
+impl PlainParts {
+    fn show(&mut self, ui: &mut Ui, log: &mut Vec<String>) {
+        let items = |names: [&str; 3]| -> Vec<Item<u32>> { (1..).zip(names).map(|(k, n)| Item::new(k, n)).collect() };
+        card(ui, "Menu button", "MenuButton::new(\"File\").ui(ui, |ui, menu| …)", |ui| {
+            ui.horizontal_wrapped(|ui| {
+                MenuButton::new("File actions").ui(ui, |ui, m| self.menu(ui, m, log));
+                MenuButton::new("No actions").disabled(true).ui(ui, |_, _| ());
+            });
+        });
+        card(ui, "Tabs", "Tabs::new(\"Account\", &mut tab).ui(ui, &tabs)", |ui| {
+            let tabs = items(["Profile", "Security", "Billing"]);
+            let shown = Tabs::new("Account", &mut self.tab).ui(ui, &tabs);
+            shown.panel(ui, |ui, key| ui.label(format!("What is on tab {key}.")));
+            let shown = Tabs::new("Beside", &mut self.side).orientation(Orientation::Vertical).ui(ui, &tabs);
+            shown.panel(ui, |ui, key| ui.label(format!("What is on side {key}.")));
+        });
+        card(ui, "Slider", "Slider::new(\"Volume\", &mut volume).ui(ui)", |ui| {
+            Slider::new("Loudness", &mut self.volume).ui(ui);
+            Slider::new("Price range", &mut self.price).ui(ui);
+            Slider::new("Disabled slider", &mut [50.0]).disabled(true).ui(ui);
+        });
+        card(ui, "Meter and progress bar", "Meter::new(\"Disk\", 70.0).ui(ui)", |ui| {
+            Meter::new("Disk", 70.0).ui(ui);
+            ProgressBar::new("Upload", Some(40.0)).ui(ui);
+            ProgressBar::new("Not known how far", None).ui(ui);
+        });
+        card(ui, "Toggle button and group", "ToggleGroup::one(\"Align\", &items, &mut align).ui(ui)", |ui| {
+            ToggleButton::new(&mut self.bold, "Bold").ui(ui);
+            ToggleGroup::one("Align", &items(["Left", "Center", "Right"]), &mut self.align).ui(ui);
+            ToggleButton::new(&mut true, "On, disabled").disabled(true).ui(ui);
+        });
+        card(ui, "Disclosure and accordion", "Disclosure::new(\"Details\", &mut open).ui(ui, |ui| …)", |ui| {
+            Disclosure::new("More about it", &mut self.more).ui(ui, |ui| ui.label("What was hidden until now."));
+            Separator::new().ui(ui);
+            let questions = items(["Is it free?", "Is it fast?", "Is it accessible?"]);
+            Accordion::new("Questions", &mut self.open).ui(ui, &questions, |ui, _| _ = ui.label("Yes."));
+        });
+        card(ui, "Link, separator, tooltip", "Link::new(\"Read more\").ui(ui)", |ui| {
+            if Link::new("Read the whole story").ui(ui).followed.is_some() {
+                log.push("Link followed".into());
+            }
+            Link::new("Nowhere to go").disabled(true).ui(ui);
+            Separator::new().ui(ui);
+            let button = Button::new("With a tooltip").ui(ui).response;
+            Tooltip::new("What it does, in a few words").ui(&button);
+        });
+    }
+
+    fn menu(&mut self, ui: &mut Ui, m: &mut MenuParts, log: &mut Vec<String>) {
+        if m.add(ui, "New") {
+            log.push("New chosen".into());
+        }
+        m.item(ui, "Save as", false, |ui, st| plain::menu_item(ui, st, "Save as", "Ctrl+Shift+S"));
+        m.item(ui, "Revert", true, |ui, st| plain::menu_item(ui, st, "Revert", ""));
+        let look = |ui: &mut Ui, st: &MenuItemState| _ = plain::menu_item(ui, st, "Share", "");
+        m.submenu(ui, "Share", false, look, |ui, m| {
+            plain::menu(ui, |ui| {
+                m.add(ui, "By mail");
+                m.add(ui, "As a link");
+            });
+        });
+        m.separator(ui, plain::separator);
+        m.checkbox(ui, &mut self.wrap, "Word wrap", false, |ui, st| plain::menu_item(ui, st, "Word wrap", "Alt+Z"));
+        m.separator(ui, plain::separator);
+        for (zoom, name) in [(100, "100%"), (150, "150%")] {
+            m.radio(ui, &mut self.zoom, zoom, name, false, |ui, st| plain::menu_item(ui, st, name, ""));
+        }
+    }
+}
+
 impl Default for PlainPage {
     fn default() -> Self {
         let names = ["Small", "Medium", "Large", "Extra large"];
@@ -392,10 +487,9 @@ impl PlainPage {
                 font.search(plain::search).ui(ui);
                 Select::single("Disabled", &self.sizes, &mut Some(0)).disabled(true).ui(ui);
             });
-            card(ui, "Number field", "plain::number_field(ui, parts, 160.0)", |ui| {
-                NumberField::new("Guests", &mut self.guests).range(Some(1.0), Some(12.0), None).show(ui, |ui, p| _ = plain::number_field(ui, p, 160.0));
-                let off = &mut Some(3.0);
-                NumberField::new("Disabled number", off).disabled(true).show(ui, |ui, p| _ = plain::number_field(ui, p, 160.0));
+            card(ui, "Number field", "NumberField::new(\"Guests\", &mut guests).ui(ui)", |ui| {
+                NumberField::new("Guests", &mut self.guests).range(Some(1.0), Some(12.0), None).ui(ui);
+                NumberField::new("Disabled number", &mut Some(3.0)).disabled(true).ui(ui);
             });
             card(ui, "Some of it your own", "plain::check_box, plain::focus_ring", |ui| {
                 Checkbox::new(&mut self.terms, "Only the box is the library's").show(ui, |ui, state| {
@@ -662,6 +756,7 @@ impl Default for Gallery {
             styled: false,
             locale: Some(0),
             plain: PlainPage::default(),
+            plain_more: PlainParts::default(),
             log: VecDeque::new(),
             presses: 0,
             bold: false,
@@ -848,6 +943,7 @@ impl Gallery {
                         Page::SearchList => self.search_list(ui, &mut log),
                         Page::Menus => self.menus(ui, &mut log),
                         Page::Plain => self.plain.show(ui, &mut log),
+                        Page::PlainMore => cards(ui, |ui| self.plain_more.show(ui, &mut log)),
                     }
                 });
             });

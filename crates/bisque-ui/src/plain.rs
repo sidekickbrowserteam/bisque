@@ -41,6 +41,10 @@ use crate::numberfield::{Parts as NumberFieldParts, StepperState};
 use crate::textfield::Side;
 use crate::{ButtonState, CheckboxState, ListOptionState, RadioState, ScrollBar, SelectState, ShowBars, TextFieldParts, ToggleState};
 
+mod parts;
+pub(crate) use parts::{below, measured, place_link, place_menu_button, separator_down};
+pub use parts::{disclosure, link, link_color, menu, menu_button, menu_item, meter, separator, slider, tab, toggle, tooltip};
+
 /// The least height of a button, a field and a select. (More if the app's `interact_size` is higher.)
 const HEIGHT: f32 = 32.0;
 /// The least of anything to press.
@@ -244,6 +248,21 @@ pub(crate) fn place_button(ui: &mut Ui, text: &str) {
 pub(crate) fn place_beside(ui: &mut Ui, track: bool, text: &str) {
     let width = if track { TRACK.x } else { BOX } + gap(ui) + text_width(ui, text, TextStyle::Body);
     next_line(ui, width);
+}
+
+/// Is there room for a radio with each of `texts` side by side, `space` apart?
+pub(crate) fn radios_fit<'t>(ui: &Ui, texts: impl Iterator<Item = &'t str>, space: f32) -> bool {
+    in_a_row(ui, texts.map(|t| BOX + gap(ui) + text_width(ui, t, TextStyle::Body)), space)
+}
+
+/// The same for buttons.
+pub(crate) fn buttons_fit<'t>(ui: &Ui, texts: impl Iterator<Item = &'t str>) -> bool {
+    let pad = 2.0 * button_pad(ui).x;
+    in_a_row(ui, texts.map(|t| (text_width(ui, t, TextStyle::Button) + pad).max(TARGET)), ui.spacing().item_spacing.x)
+}
+
+fn in_a_row(ui: &Ui, widths: impl Iterator<Item = f32>, space: f32) -> bool {
+    widths.map(|w| w + space).sum::<f32>() - space <= ui.available_width() + 0.5
 }
 
 fn text_width(ui: &Ui, text: &str, style: TextStyle) -> f32 {

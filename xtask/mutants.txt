@@ -13916,6 +13916,74 @@ file: crates/bisque-ui/src/plain.rs
 --- new
 (width - PAD - END).max(TARGET);
 
+## group: plain-parts
+## about: The plain look of menus, tabs, sliders, meters and the rest (docs/changes/0128)
+## tests: -p bisque-ui --test plain_parts
+
+### plain parts: a link in the colour of egui
+file: crates/bisque-ui/src/plain/parts.rs
+--- old
+v.hyperlink_color.lerp_to_gamma(v.strong_text_color(), 0.3)
+--- new
+v.hyperlink_color
+
+### plain parts: the rows before the widest one are narrow
+file: crates/bisque-ui/src/plain/parts.rs
+--- old
+if is > was + 0.5 {
+--- new
+if false {
+
+### plain parts: the shortcut has no room
+file: crates/bisque-ui/src/plain/parts.rs
+--- old
+(None, keys) => text_width(ui, keys, TextStyle::Small) + 24.0,
+--- new
+(None, _) => 0.0,
+
+### plain parts: a menu in another language begins on the left
+file: crates/bisque-ui/src/plain/parts.rs
+--- old
+row_text(ui, after_start(ui, row, first), text, color, last);
+--- new
+ui.painter().text(row.left_center(), Align2::LEFT_CENTER, text, TextStyle::Body.resolve(ui.style()), color);
+
+### plain parts: a meter shows the rest
+file: crates/bisque-ui/src/plain/parts.rs
+--- old
+(bar.width() * state.fraction as f32)
+--- new
+(bar.width() * (1.0 - state.fraction as f32))
+
+### plain parts: an open menu button grows
+file: crates/bisque-ui/src/plain/parts.rs
+--- old
+(galley.size() + 2.0 * pad + vec2(more, 0.0)).max(vec2(TARGET, height(ui)))
+--- new
+(galley.size() + 2.0 * pad + vec2(more + if c.hovered { 1.0 } else { 0.0 }, 0.0)).max(vec2(TARGET, height(ui)))
+
+### plain parts: a disabled link looks like any other
+file: crates/bisque-ui/src/plain/parts.rs
+--- old
+let color = faded(ui, state.disabled, color);
+    let at = pos2(from_start(ui, rect, galley
+--- new
+let at = pos2(from_start(ui, rect, galley
+
+### plain parts: the name of a meter is on the left
+file: crates/bisque-ui/src/plain/parts.rs
+--- old
+row_text(ui, row, label, color, room);
+--- new
+ui.painter().text(row.left_top(), Align2::LEFT_TOP, label, TextStyle::Body.resolve(ui.style()), color);
+
+### plain parts: tabs one below the other are in a row
+file: crates/bisque-ui/src/tabs.rs
+--- old
+{ ui.vertical(show).inner }
+--- new
+{ ui.horizontal(show).inner }
+
 ## group: visual
 ## about: what an eye would find on a picture of the gallery (docs/changes/0126)
 ## tests: -p bisque-gallery --test visual

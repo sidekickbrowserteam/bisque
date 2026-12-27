@@ -155,6 +155,16 @@ impl<'a> NumberField<'a> {
         self
     }
 
+    /// Show it in the plain look, with its name above it ([`crate::plain::number_field`]).
+    pub fn ui(self, ui: &mut Ui) -> NumberFieldOutput {
+        let (label, width) = (self.label.clone(), crate::plain::field_width(ui));
+        crate::plain::labelled(ui, &label, "", false, width, |ui| {
+            self.show(ui, |ui, field| {
+                crate::plain::number_field(ui, field, width);
+            })
+        })
+    }
+
     /// Lay out the field: call [`Parts::input`] once, and the buttons if you want them.
     pub fn show(mut self, ui: &mut Ui, layout: impl FnOnce(&mut Ui, &mut Parts<'_>)) -> NumberFieldOutput {
         let ctx = ui.ctx().clone();
