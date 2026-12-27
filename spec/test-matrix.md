@@ -2246,9 +2246,11 @@ Tests: `crates/gesso-ui/tests/looks.rs`; the gallery's page "Gesso".
 | GSO11 | Dialogs, toasts, accordion, slider, links by mouse and keyboard; names and values read once; 24 points or more (0136) | WCAG 4.1.2, 2.5.8 | `dialogs_toasts_and_what_opens_can_be_used`, `dialogs_toasts_and_what_opens_are_accessible` |
 | GSO12 | In 200 and 400 points, both directions, nothing sticks out or is squeezed, also in a dialog | WCAG 1.4.10 | `dialogs_and_what_opens_have_room` |
 | GSO13 | A bar is as long as what is done, from the side where reading begins | own | `a_bar_is_as_long_as_what_is_done` |
+| GSO14 | Comboboxes, numbers, codes, toggles, tags, lists, trees, grids by mouse and keyboard; names read once; 24 points or more (0137) | WCAG 4.1.2, 2.5.8 | `lists_and_fields_can_be_used`, `lists_and_fields_are_accessible`, `what_opens_leaves_the_other_fields_as_they_are` |
+| GSO15 | They fit in 170 and 400 points, both directions; no state changes the size | WCAG 1.4.10 | `lists_and_fields_have_room`, `no_state_of_a_toggle_or_a_tag_changes_the_size` |
 | GSO16 | What opens is close below its name, and its parts have room between them (0136) | own | `what_opens_is_close_below_its_name` |
 
-Planted bugs: group `gesso` (17).
+Planted bugs: group `gesso` (20).
 
 ## Drag and drop (0117)
 

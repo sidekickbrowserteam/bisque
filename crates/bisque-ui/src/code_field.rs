@@ -82,6 +82,19 @@ struct Mem {
 }
 
 impl<'a> CodeField<'a> {
+    /// What it is called, for a look that shows its name.
+    pub fn name(&self) -> &str {
+        &self.label
+    }
+    /// Its description, for a look that shows it.
+    pub fn about(&self) -> &str {
+        &self.description
+    }
+    /// Is it marked as wrong, for a look that shows it?
+    pub fn is_invalid(&self) -> bool {
+        self.invalid
+    }
+
     /// A code of `length` digits. Digits of other scripts become 0 to 9.
     pub fn new(label: impl Into<String>, code: &'a mut String, length: usize) -> Self {
         let digit = |c| bisque_core::number::digit(c).map(|d| char::from(b'0' + d));

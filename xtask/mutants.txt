@@ -14229,6 +14229,26 @@ file: crates/gesso-ui/src/accordion.rs
 --- new
         let _ = space;
 
+### gesso: toggles stay in a row without room
+file: crates/gesso-ui/src/toggle.rs
+--- old
+let row = group.is_horizontal() && wide - SPACE <= ui.available_width();
+--- new
+let row = group.is_horizontal() || wide - SPACE <= ui.available_width();
+
+### gesso: a tag that is chosen is wider
+file: crates/gesso-ui/src/tag.rs
+--- old
+let end = if removable { 2 } else { 8 };
+--- new
+let end = if removable { 2 } else if tag.selected { 12 } else { 8 };
+
+### gesso: a code is in one row whatever room there is
+file: crates/gesso-ui/src/code.rs
+--- old
+            plain::next_line(ui, theme.height);
+--- new
+
 ## group: cargo-gesso
 ## about: The tool that copies the files into an app (docs/changes/0132)
 ## tests: -p cargo-gesso

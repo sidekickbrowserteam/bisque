@@ -39,6 +39,19 @@ impl<'a, K> Autocomplete<'a, K>
 where
     K: Clone + Eq + Hash + std::fmt::Debug + Send + Sync + 'static,
 {
+    /// What it is called, for a look that shows its name.
+    pub fn name(&self) -> &str {
+        &self.combobox.label
+    }
+    /// Its description, for a look that shows it.
+    pub fn about(&self) -> &str {
+        &self.combobox.description
+    }
+    /// Is it marked as wrong, for a look that shows it?
+    pub fn is_invalid(&self) -> bool {
+        self.combobox.invalid
+    }
+
     /// A text field named `label` editing `value`, suggesting `items` (or a
     /// [`crate::Collection`] with sections).
     pub fn new(label: impl Into<String>, items: impl Into<ComboboxItems<'a, K>>, value: &'a mut String) -> Self {

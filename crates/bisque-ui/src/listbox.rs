@@ -206,6 +206,11 @@ impl<'a, K> ListBox<'a, K>
 where
     K: Clone + Eq + Hash + std::fmt::Debug + Send + Sync + 'static,
 {
+    /// What it is called, for a look that shows its name.
+    pub fn name(&self) -> &str {
+        &self.label
+    }
+
     fn of(label: impl Into<String>, items: &'a Collection<K>, value: Value<'a, K>) -> Self {
         Self {
             label: label.into(),

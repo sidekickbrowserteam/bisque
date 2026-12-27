@@ -39,9 +39,14 @@ pub fn popup(ui: &Ui) -> Frame {
 
 /// One line of `text` in `rect` from its start, cut short so that `beside` points at its end stay free.
 pub fn text(ui: &Ui, rect: Rect, text: &str, color: Color32, beside: f32) {
-    let galley = WidgetText::from(text).into_galley(ui, Some(TextWrapMode::Truncate), (rect.width() - beside).max(0.0), TextStyle::Body);
+    text_in(ui, rect, text, TextStyle::Body, color, beside);
+}
+
+/// [`text`] in another size.
+pub fn text_in(ui: &Ui, rect: Rect, text: &str, style: TextStyle, color: Color32, beside: f32) {
+    let galley = WidgetText::from(text).into_galley(ui, Some(TextWrapMode::Truncate), (rect.width() - beside).max(0.0), style.clone());
     let left = if rtl(ui) { rect.right() - galley.size().x } else { rect.left() };
-    let top = plain::level(ui, rect, &TextStyle::Body, galley.size().y);
+    let top = plain::level(ui, rect, &style, galley.size().y);
     ui.painter().galley_with_override_text_color(pos2(left, top), galley, color);
 }
 
@@ -77,8 +82,14 @@ pub fn trigger(ui: &mut Ui, state: &SelectState, width: f32) -> Rect {
 
 /// Paints an option of a list: a tick at its end if it is chosen.
 pub fn option(ui: &mut Ui, state: &ListOptionState, name: &str) -> Rect {
-    let c = colors(ui);
     let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), ROW), Sense::hover());
+    row(ui, rect, state, name, 0.0);
+    rect
+}
+
+/// [`option`] in `rect`, with its name `before` points further in. The colour of the name.
+pub fn row(ui: &Ui, rect: Rect, state: &ListOptionState, name: &str, before: f32) -> Color32 {
+    let c = colors(ui);
     let corner = CornerRadius::same(current(ui.ctx()).radius.saturating_sub(2));
     let marked = (state.hovered || state.active || state.pressed) && !state.disabled;
     if marked {
@@ -86,7 +97,8 @@ pub fn option(ui: &mut Ui, state: &ListOptionState, name: &str) -> Rect {
     }
     let color = off(ui, if marked { c.accent_foreground } else { c.popover_foreground }, state.disabled);
     let inside = rect.shrink2(vec2(PAD - 2.0, 0.0));
-    text(ui, inside, name, color, ICON + 8.0);
+    let words = if rtl(ui) { inside.with_max_x(inside.right() - before) } else { inside.with_min_x(inside.left() + before) };
+    text(ui, words, name, color, ICON + 8.0);
     if state.selected {
         Icon::Check.paint(ui.painter(), end(ui, inside), ICON, Stroke::new(1.75, color));
     }
@@ -94,5 +106,5 @@ pub fn option(ui: &mut Ui, state: &ListOptionState, name: &str) -> Rect {
         // Inside: the next option would cover it.
         ui.painter().rect_stroke(rect, corner, Stroke::new(2.0, c.ring), StrokeKind::Inside);
     }
-    rect
+    color
 }

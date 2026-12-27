@@ -89,6 +89,11 @@ struct Hold {
 }
 
 impl<'a> NumberField<'a> {
+    /// What it is called, for a look that shows its name.
+    pub fn name(&self) -> &str {
+        &self.label
+    }
+
     /// A field named `label`.
     pub fn new(label: impl Into<String>, value: &'a mut Option<f64>) -> Self {
         Self {

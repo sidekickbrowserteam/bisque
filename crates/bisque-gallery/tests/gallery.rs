@@ -1193,6 +1193,9 @@ fn every_target_is_large_enough_to_press() {
         let over = |t: Target| (t.layer.order != egui::Order::Background).then_some(t.layer);
         targets(u).into_iter().filter_map(over).collect::<std::collections::HashSet<_>>().len()
     }
+    fn expanded(u: &User<'_, Gallery>) -> Vec<Option<String>> {
+        u.query_all_by(|n| n.data().is_expanded() == Some(true)).map(|n| n.accesskit_node().label()).collect()
+    }
     /// Opens every popup not seen yet, and what opens from it.
     fn open(u: &mut User<'_, Gallery>, page: Page, report: &mut Report, seen: &mut Seen) {
         let on_page = layers(u) == 0;
@@ -1204,7 +1207,10 @@ fn every_target_is_large_enough_to_press() {
                 u.key(Key::ArrowDown);
             }
             u.frames(4);
-            assert_eq!(closed(u), None, "{page:?}: opened nothing");
+            if let Some(name) = closed(u) {
+                let now = u.query_by(|n| n.locate().0 == id).map(|n| n.rect());
+                panic!("{page:?}: {name:?} at {now:?} didn't open. Clicked at {at:?}, focus on {:?}, open: {:?}", u.focused(), expanded(u));
+            }
             report.check(u, page, true);
             open(u, page, report, seen);
             if on_page {
@@ -1276,6 +1282,10 @@ fn every_target_is_large_enough_to_press() {
                 let at = disclosures(&u)[i];
                 u.click_at(at);
                 report.check(&mut u, page, false);
+                // The button of a combobox opens its list, which would be over what comes next.
+                if layers(&mut u) > 0 {
+                    close(&mut u);
+                }
             }
             if locale == "English" && width > 1000.0 {
                 let mut seen = Seen::new();
