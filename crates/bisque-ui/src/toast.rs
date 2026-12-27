@@ -380,6 +380,7 @@ impl<T> Toasts<T> {
                             requests.push(*key);
                         }
                     }
+                    crate::place_of(ui);
                 })
             });
         });

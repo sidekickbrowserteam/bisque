@@ -647,3 +647,19 @@ fn react_aria_shift_f6_goes_through_the_groups_backwards() {
         assert_eq!(u.focused().as_deref(), Some(to));
     }
 }
+
+/// Screen readers draw a frame around it: around the toasts, not around all the room there was for them.
+#[test]
+fn the_region_is_where_the_toasts_are() {
+    let mut u = user();
+    for n in 1..=2 {
+        add(&mut u, ["One", "Two"][n - 1], KEEP);
+        u.settle();
+        let place = |role| u.query_all_by_role(role).filter(|n| n.accesskit_node().raw_bounds().is_some()).map(|n| n.rect()).collect::<Vec<_>>();
+        let toasts = place(Role::Dialog);
+        assert_eq!(toasts.len(), n);
+        let all = toasts.iter().copied().reduce(egui::Rect::union).unwrap();
+        let region = place(Role::Region)[0];
+        assert!((region.min - all.min).length() < 1.0 && (region.max - all.max).length() < 1.0, "{region:?} around {all:?}");
+    }
+}

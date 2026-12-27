@@ -1703,7 +1703,14 @@ impl MenuParts {
         let area = egui::ScrollArea::vertical().id_salt("bisque::menu-found").max_height(limit).min_scrolled_height(limit);
         let label = self.label.clone();
         let builder = UiBuilder::new().id_salt("bisque::menu-list").accessibility_role(Role::Menu).accessibility_label(label);
-        let shown = area.show(ui, |ui| ui.scope_builder(builder, |ui| items(ui, self)).inner);
+        let shown = area.show(ui, |ui| {
+            let list = ui.scope_builder(builder, |ui| {
+                let inner = items(ui, self);
+                crate::place_of(ui);
+                inner
+            });
+            list.inner
+        });
         self.find.field = used;
         self.find.height = used + shown.inner_rect.height();
         self.find.hidden = (shown.content_size.y - shown.inner_rect.height()).max(0.0);
@@ -1726,7 +1733,12 @@ impl MenuParts {
     pub fn group<R>(&mut self, ui: &mut Ui, label: impl Into<String>, add: impl FnOnce(&mut Ui, &mut Self) -> R) -> R {
         let label = label.into();
         let builder = UiBuilder::new().id_salt(("bisque::menu-group", &label)).accessibility_role(Role::Group).accessibility_label(label);
-        ui.scope_builder(builder, |ui| add(ui, self)).inner
+        let shown = ui.scope_builder(builder, |ui| {
+            let inner = add(ui, self);
+            crate::place_of(ui);
+            inner
+        });
+        shown.inner
     }
 
     /// A separator between items (`content` draws it).
