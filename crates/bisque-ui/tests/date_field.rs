@@ -562,6 +562,18 @@ fn nothing_moves_while_it_is_typed() {
     }
 }
 
+#[test]
+fn a_year_has_as_much_room_beside_it_as_a_day() {
+    let mut u = user(with(d(2026, 12, 26)));
+    let digit = u.harness().ctx.fonts_mut(|f| {
+        let font = egui::FontId::proportional(egui::TextStyle::Body.resolve(&egui::Style::default()).size);
+        ('0'..='9').map(|c| f.glyph_width(&font, c)).fold(0.0, f32::max)
+    });
+    let beside = |name: &str, digits: f32| u.rect(name).width() - digits * digit;
+    let (day, year) = (beside(DAY, 2.0), beside(YEAR, 4.0));
+    assert!((day - year).abs() <= 1.0, "{day} beside a day, {year} beside a year");
+}
+
 // --- assistive technologies -----------------------------------------------------------------
 
 #[test]

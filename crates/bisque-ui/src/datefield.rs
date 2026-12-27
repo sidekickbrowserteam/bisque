@@ -495,13 +495,15 @@ impl DateFieldParts<'_> {
         let width = |text: &str| ctx.fonts_mut(|f| text.chars().map(|c| f.glyph_width(&self.font, c)).sum::<f32>());
         let digit = ('0'..='9').map(|c| width(c.encode_utf8(&mut [0; 4]))).fold(0.0, f32::max);
         let height = ctx.fonts_mut(|f| f.row_height(&self.font)).max(self.size.y).ceil();
+        // A year has as much room beside its digits as a day, which is as wide as a target has to be. At least a point,
+        // so that the look of one with the focus doesn't touch its digits.
+        let beside = (self.size.x - 2.0 * digit).max(2.0);
         let places: Vec<(DatePart, f32, &str, f32)> = self
             .pattern
             .iter()
             .map(|(part, after)| {
                 let numbers = digit * part.digits() as f32;
-                // A point on either side, so that the look of one with the focus doesn't touch its digits.
-                let wide = (numbers.max(width(&words.date_placeholder(part))) + 2.0).max(self.size.x).ceil();
+                let wide = (numbers.max(width(&words.date_placeholder(part))) + beside).ceil();
                 (part, wide, after, width(after).ceil())
             })
             .collect();
