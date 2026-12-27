@@ -584,6 +584,11 @@ pub struct MenuButton<'a> {
 const IMPATIENT: f64 = 0.5;
 
 impl<'a> MenuButton<'a> {
+    /// What it is called, for a look that shows its name.
+    pub fn name(&self) -> &str {
+        &self.label
+    }
+
     /// A menu button named `label` (also the menu's name).
     pub fn new(label: impl Into<String>) -> Self {
         Self { label: label.into(), disabled: false, placement: Placement::BOTTOM_START, gap: 4.0, wrap: true, keep_open: false, open: None, hover: None }

@@ -93,7 +93,13 @@ pub fn menu_button(ui: &mut Ui, state: &MenuButtonState, text: impl Into<WidgetT
 
 /// The box of a menu, as wide as its widest row. What `add` lays out goes in it.
 pub fn menu<R>(ui: &mut Ui, add: impl FnOnce(&mut Ui) -> R) -> R {
-    let shown = popup(ui).show(ui, |ui| {
+    let frame = popup(ui);
+    menu_in(ui, frame, add)
+}
+
+/// [`menu`] in a box of your own.
+pub fn menu_in<R>(ui: &mut Ui, frame: Frame, add: impl FnOnce(&mut Ui) -> R) -> R {
+    let shown = frame.show(ui, |ui| {
         let (ctx, id) = (ui.ctx().clone(), ui.scope_id().with("bisque::plain-menu"));
         let now = ctx.cumulative_frame_nr();
         // How wide its widest row was, unless it was closed since.

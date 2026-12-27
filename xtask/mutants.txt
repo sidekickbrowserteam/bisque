@@ -14152,6 +14152,34 @@ let width = ui.spacing().text_edit_width.min(ui.available_width());
 --- new
 let width = ui.spacing().text_edit_width;
 
+### gesso: radios are in a row without room
+file: crates/gesso-ui/src/radio.rs
+--- old
+let row = group.is_horizontal() && group
+--- new
+let row = group.is_horizontal() || group
+
+### gesso: a row of tabs doesn't go on in the next line
+file: crates/gesso-ui/src/tabs.rs
+--- old
+                    plain::next_line(ui, width);
+--- new
+                    let _ = width;
+
+### gesso: a chosen tab is higher
+file: crates/gesso-ui/src/tabs.rs
+--- old
+(galley.size().y + 10.0).max(theme.height)
+--- new
+(galley.size().y + 10.0).max(theme.height) + if state.selected { 2.0 } else { 0.0 }
+
+### gesso: items are as wide as their own text
+file: crates/gesso-ui/src/menu.rs
+--- old
+vec2(needs.ceil().max(ui.available_width()), ROW)
+--- new
+vec2(needs.ceil(), ROW)
+
 ## group: cargo-gesso
 ## about: The tool that copies the files into an app (docs/changes/0132)
 ## tests: -p cargo-gesso

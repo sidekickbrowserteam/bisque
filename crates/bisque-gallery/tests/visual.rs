@@ -270,6 +270,8 @@ fn the_scenes_have_the_popups_of_every_component() {
         (Page::PlainFloats, "open Delete it"),
         (Page::PlainRest, "open Document"),
         (Page::Gesso, "open Best fruit"),
+        (Page::GessoMore, "open Page"),
+        (Page::GessoMore, "open More to do"),
     ] {
         let names = of(page);
         assert!(names.iter().any(|n| n == some), "{page:?}: {names:?}");

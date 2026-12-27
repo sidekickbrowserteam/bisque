@@ -57,6 +57,31 @@ pub struct RadioGroup<'a, K> {
 }
 
 impl<'a, K: Clone + PartialEq + std::hash::Hash + std::fmt::Debug> RadioGroup<'a, K> {
+    /// What it is called, for a look that shows its name.
+    pub fn name(&self) -> &str {
+        &self.label
+    }
+
+    /// Its description, for a look that shows it.
+    pub fn about(&self) -> &str {
+        &self.description
+    }
+
+    /// Is it marked as wrong, for a look that shows it?
+    pub fn is_invalid(&self) -> bool {
+        self.invalid
+    }
+
+    /// Should they be in a row, for a look that lays them out?
+    pub fn is_horizontal(&self) -> bool {
+        self.orientation == Orientation::Horizontal
+    }
+
+    /// What can be chosen, for a look that measures it.
+    pub fn items(&self) -> &[Item<K>] {
+        self.items
+    }
+
     /// A group named `label` choosing among `items`, reading and writing `value`.
     pub fn new(label: impl Into<String>, items: &'a [Item<K>], value: &'a mut Option<K>) -> Self {
         Self {

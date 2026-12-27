@@ -7,6 +7,8 @@ While the version begins with 0, a new middle number (0.1 to 0.2) may need chang
 
 ## Unreleased
 
+- **Gesso:** radio group, switch, tabs, menu button, context menu and menu bar.
+
 ## 0.1.0 (2026-12-27)
 
 The first version with a number. For egui 0.38, Rust 1.85 or newer.

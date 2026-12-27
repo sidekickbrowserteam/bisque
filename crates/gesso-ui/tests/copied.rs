@@ -6,7 +6,11 @@ mod ui {
     pub mod button;
     pub mod checkbox;
     pub mod field;
+    pub mod menu;
+    pub mod radio;
     pub mod select;
+    pub mod switch;
+    pub mod tabs;
     pub mod theme;
 
     pub use button::{button, Size, Variant};

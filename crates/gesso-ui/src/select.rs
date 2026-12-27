@@ -38,7 +38,7 @@ pub fn popup(ui: &Ui) -> Frame {
 }
 
 /// One line of `text` in `rect` from its start, cut short so that `beside` points at its end stay free.
-fn text(ui: &Ui, rect: Rect, text: &str, color: Color32, beside: f32) {
+pub fn text(ui: &Ui, rect: Rect, text: &str, color: Color32, beside: f32) {
     let galley = WidgetText::from(text).into_galley(ui, Some(TextWrapMode::Truncate), (rect.width() - beside).max(0.0), TextStyle::Body);
     let left = if rtl(ui) { rect.right() - galley.size().x } else { rect.left() };
     let top = plain::level(ui, rect, &TextStyle::Body, galley.size().y);
@@ -49,8 +49,14 @@ fn rtl(ui: &Ui) -> bool {
     bisque_ui::locale(ui.ctx()).is_rtl()
 }
 
+/// The place of an icon at the start of `rect`.
+pub fn start(ui: &Ui, rect: Rect) -> Rect {
+    let x = if rtl(ui) { rect.right() - ICON } else { rect.left() };
+    Rect::from_min_size(pos2(x, rect.top()), vec2(ICON, rect.height()))
+}
+
 /// The place of an icon at the end of `rect`.
-fn end(ui: &Ui, rect: Rect) -> Rect {
+pub fn end(ui: &Ui, rect: Rect) -> Rect {
     let x = if rtl(ui) { rect.left() } else { rect.right() - ICON };
     Rect::from_min_size(pos2(x, rect.top()), vec2(ICON, rect.height()))
 }
