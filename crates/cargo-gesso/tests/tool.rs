@@ -93,7 +93,10 @@ fn what_is_needed_comes_first_and_once() {
 fn init_sets_an_app_up() {
     let app = App::new("init");
     let says = app.run("gesso init").unwrap();
-    assert!(says.contains("cargo add egui\n") && says.contains("cargo add bisque-ui") && says.contains("mod ui;"), "{says}");
+    assert!(
+        says.contains("cargo add egui\n") && says.contains(concat!("bisque --tag v", env!("CARGO_PKG_VERSION"), "\n")) && says.contains("mod ui;"),
+        "{says}"
+    );
     assert_eq!(copy::state(Component::find("theme").unwrap(), Some(&app.read("src/ui/theme.rs"))), State::Same);
     assert!(app.read("src/ui/mod.rs").ends_with("\n\npub mod theme;\npub use theme::{Colors, Theme};\n"));
     app.refuses("init", "set up already");

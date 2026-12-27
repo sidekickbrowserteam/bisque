@@ -1,0 +1,21 @@
+# Changes
+
+What a new version brings to an app that uses it. How and why each thing was done is in `docs/changes`.
+
+While the version begins with 0, a new middle number (0.1 to 0.2) may need changes in your code, and a new last number
+(0.1.0 to 0.1.1) only has fixes.
+
+## Unreleased
+
+## 0.1.0 (2026-12-27)
+
+The first version with a number. For egui 0.38, Rust 1.85 or newer.
+
+- **`bisque-ui`:** more than 40 components without a look: buttons, choices, fields, dates, colours, lists, trees, grids, menus,
+  dialogs, tabs, scroll areas, progress, dragging. Each works by mouse, keyboard, touch and screen reader interfaces.
+- **The plain look:** `ui` instead of `show` draws a component in your app's own egui theme.
+- **`gesso-ui` and `cargo gesso`:** a finished look, in files that are copied into your app. So far a theme, button, checkbox, text
+  field and select.
+- **`bisque-web`:** gives screen readers in a browser the elements of the app.
+
+Not tried yet: a real screen reader by a person (#1), touch screens and input methods (#2), Android (#15).

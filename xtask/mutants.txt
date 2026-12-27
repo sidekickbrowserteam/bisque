@@ -490,6 +490,20 @@ file: crates/bisque-test/src/driver.rs
 ## about: The local gate itself (step 8, 0013)
 ## tests: -p xtask
 
+### xtask: a tag of another version can be released
+file: xtask/src/release.rs
+--- old
+if tag.strip_prefix('v') != Some(version) {
+--- new
+if !tag.starts_with('v') {
+
+### xtask: the README may name an old version
+file: xtask/src/release.rs
+--- old
+named.iter().any(|n| *n != version)
+--- new
+named.iter().all(|n| *n != version)
+
 ### xtask: prefixes never resolve
 file: xtask/src/docs.rs
 --- old

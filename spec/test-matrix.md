@@ -309,6 +309,7 @@ Each session has a speech snapshot in `bisque-ui/tests/snapshots/`, and its key 
 | XT9 | `--shard I/N` parses, counted from one | `shards_parse_and_are_counted_from_one` |
 | XT10 | A mutant copy follows edits, new files and removals, leaves equal files alone (warm builds) | `a_mirror_follows_edits_new_files_and_removals_and_leaves_equal_files_alone` |
 | XT8 | The gate's own mutants are caught (group `xtask`) | `cargo xtask mutants --group xtask` |
+| XT13 | A release: its tag, `Cargo.toml`, README and changelog name the same version, and the changelog tells what is in it (0133) | `a_section_ends_where_the_next_begins`, `a_version_that_was_forgotten_somewhere_is_found`, `only_the_tag_of_this_version_has_notes` |
 | XT11 | A mutant run that was cut short says so and stops: never "not caught" | `a_run_cut_short_is_not_a_missed_mutant` |
 | XT12 | An ID in this matrix is one row only | `an_id_is_one_row` |
 

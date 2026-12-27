@@ -11,16 +11,19 @@
 //!   `--changed COMMIT` takes only the ones a change since then can affect (not with `--jobs`).
 //!   `mutants --save-hints` notes in `xtask/mutants-first.txt` which test caught each one, which makes the next run fast.
 //!
+//! - `release TAG`: prints what `CHANGELOG.md` tells about the version of that tag, if everything names this version.
+//!
 //! Run it inside the MSVC environment: `vc cargo xtask check`.
 
 mod docs;
 mod mutants;
+mod release;
 
 use std::process::{Command, ExitCode};
 use std::time::Instant;
 
 fn usage() -> ExitCode {
-    eprintln!("usage: cargo xtask check [--full | --lint | --tests] | mutants [--group G[,G2]] [--name TEXT] [--changed COMMIT] [--list] [--jobs N | --shard I/N | --save-hints]");
+    eprintln!("usage: cargo xtask check [--full | --lint | --tests] | mutants [--group G[,G2]] [--name TEXT] [--changed COMMIT] [--list] [--jobs N | --shard I/N | --save-hints] | release TAG");
     ExitCode::from(2)
 }
 
@@ -76,7 +79,8 @@ fn check(part: Part) -> ExitCode {
     if lint {
         step("docs", &mut || cargo(&["doc", "--offline", "--workspace", "--no-deps", "--profile", "fast"], &[("RUSTDOCFLAGS", "-D warnings")]));
         step("docs consistency", &mut || {
-            let problems = docs::check(&root());
+            let mut problems = docs::check(&root());
+            problems.extend(release::check(&root()));
             for p in &problems {
                 eprintln!("  {p}");
             }
@@ -109,6 +113,16 @@ fn main() -> ExitCode {
             [f] if f == "--lint" => check(Part::Lint),
             [f] if f == "--tests" => check(Part::Tests),
             _ => usage(),
+        },
+        Some("release") if args.len() == 2 => match release::notes(&root(), &args[1]) {
+            Ok(text) => {
+                print!("{text}");
+                ExitCode::SUCCESS
+            }
+            Err(why) => {
+                eprintln!("{why}");
+                ExitCode::FAILURE
+            }
         },
         Some("mutants") if args[1..] == ["--save-hints"] => {
             if mutants::save_hints() {
