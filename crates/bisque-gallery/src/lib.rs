@@ -17,15 +17,15 @@ use bisque_ui::core::{Date, DateRange, Weekday};
 use bisque_ui::plain;
 use bisque_ui::wireframe::{self, Wireframe};
 use bisque_ui::{
-    Accordion, Autocomplete, Button, ButtonGroup, ButtonState, Calendar, CalendarDay, CalendarHeading, CalendarParts, Channel, CheckAll, Checkbox,
-    CheckboxGroup, CheckboxState, ClearState, CodeField, CodeFieldParts, Collection, Color, ColorArea, ColorField, ColorSlider, ColorSpace, ColorSwatch,
-    ColorWheel, Column, ColumnWidths, Combobox, ContextMenu, DateField, DateFieldParts, DatePattern, DatePicker, DatePickerParts, DateRangePicker,
+    Accordion, Autocomplete, Button, ButtonGroup, ButtonState, Calendar, CalendarDay, CalendarHeading, CalendarParts, CalendarPicker, Channel, CheckAll,
+    Checkbox, CheckboxGroup, CheckboxState, ClearState, CodeField, CodeFieldParts, Collection, Color, ColorArea, ColorField, ColorSlider, ColorSpace,
+    ColorSwatch, ColorWheel, Column, ColumnWidths, Combobox, ContextMenu, DateField, DateFieldParts, DatePattern, DatePicker, DatePickerParts, DateRangePicker,
     DateRangePickerParts, Dialog, Disclosure, Draggable, DropTarget, Expanded, Grid, GridCell, GridHeader, HoverCard, Item, Link, ListBox, ListOptionState,
     Locale, MenuButton, MenuButtonState, MenuItemState, Menubar, Meter, MeterState, NumberField, Orientation, Priority, ProgressBar, RadioGroup, ScrollArea,
-    SearchList, Select, SelectState, Selection, Separator, ShowBars, Slider, SliderState, Sort, Sortable, StepperState, Switch, TabState, Tabs, Tag, TagGroup,
-    TextField, TextFieldParts, ToastOptions, Toasts, ToggleButton, ToggleGroup, Toolbar, Tooltip, Tree, TreeData, TreeNode, TreeRow,
+    SearchList, Select, SelectState, Selection, Separator, ShowBars, Slider, SliderState, Sort, Sortable, Switch, TabState, Tabs, Tag, TagGroup, TextField,
+    TextFieldParts, ToastOptions, Toasts, ToggleButton, ToggleGroup, Toolbar, Tooltip, Tree, TreeData, TreeNode, TreeRow,
 };
-use egui::{Align, Color32, CornerRadius, Layout, Margin, Pos2, Rect, RichText, Sense, Stroke, Ui, Vec2};
+use egui::{Align, Color32, CornerRadius, Margin, Pos2, Rect, RichText, Sense, Stroke, Ui, Vec2};
 
 /// A page of the gallery.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -319,6 +319,7 @@ struct PlainPage {
     shown: bool,
     note: String,
     busy_until: f64,
+    guests: Option<f64>,
 }
 
 impl Default for PlainPage {
@@ -342,6 +343,7 @@ impl Default for PlainPage {
             shown: false,
             note: String::new(),
             busy_until: 0.0,
+            guests: Some(2.0),
         }
     }
 }
@@ -349,8 +351,8 @@ impl Default for PlainPage {
 impl PlainPage {
     fn show(&mut self, ui: &mut Ui, log: &mut Vec<String>) {
         cards(ui, |ui| {
-            plain_card(ui, "Button", "Button::new(\"Save\").ui(ui)", |ui| self.buttons(ui, log));
-            plain_card(ui, "Checkbox", "Checkbox::new(&mut on, \"Cheese\").ui(ui)", |ui| {
+            card(ui, "Button", "Button::new(\"Save\").ui(ui)", |ui| self.buttons(ui, log));
+            card(ui, "Checkbox", "Checkbox::new(&mut on, \"Cheese\").ui(ui)", |ui| {
                 let missing = !self.terms;
                 CheckAll::new(&mut self.parts, "All toppings").ui(ui);
                 for (on, name) in self.parts.iter_mut().zip(["Cheese", "Olives", "Basil"]) {
@@ -359,30 +361,30 @@ impl PlainPage {
                 Checkbox::new(&mut self.terms, "I accept the terms, which are long enough to need a second line").invalid(missing).ui(ui);
                 Checkbox::new(&mut true, "Disabled").disabled(true).ui(ui);
             });
-            plain_card(ui, "Radio group", "RadioGroup::new(\"Show\", &items, &mut show).ui(ui)", |ui| {
+            card(ui, "Radio group", "RadioGroup::new(\"Show\", &items, &mut show).ui(ui)", |ui| {
                 let items = [(0, "All"), (1, "Played"), (2, "Unplayed"), (3, "Disabled")].map(|(k, n)| Item::new(k, n).disabled(k == 3));
                 RadioGroup::new("Show", &items, &mut self.listed).ui(ui);
                 RadioGroup::new("In a row", &items[..3], &mut self.in_row).orientation(Orientation::Horizontal).ui(ui);
             });
-            plain_card(ui, "Switch", "Switch::new(&mut on, \"Wi-Fi\").ui(ui)", |ui| {
+            card(ui, "Switch", "Switch::new(&mut on, \"Wi-Fi\").ui(ui)", |ui| {
                 Switch::new(&mut self.wifi, "Wi-Fi").ui(ui);
                 Switch::new(&mut self.airplane, "Airplane mode").ui(ui);
                 Switch::new(&mut true, "On and disabled").disabled(true).ui(ui);
                 Switch::new(&mut false, "Off and disabled").disabled(true).ui(ui);
             });
-            plain_card(ui, "Text field", "TextField::new(\"Name\", &mut name).ui(ui)", |ui| {
+            card(ui, "Text field", "TextField::new(\"Name\", &mut name).ui(ui)", |ui| {
                 TextField::new("Name", &mut self.name).ui(ui);
                 let wrong = !self.mail.contains('.');
                 let says = if wrong { "Enter a whole address, such as ada@example.com." } else { "We write only if we must." };
                 TextField::new("Mail", &mut self.mail).invalid(wrong).description(says).ui(ui);
                 TextField::new("Disabled", &mut String::from("Can't be changed")).disabled(true).ui(ui);
             });
-            plain_card(ui, "More kinds of text field", "search, password, lines", |ui| {
+            card(ui, "More kinds of text field", "search, password, lines", |ui| {
                 TextField::new("Find", &mut self.find).search().placeholder("A name").ui(ui);
                 TextField::new("Password", &mut self.secret).password(&mut self.shown).ui(ui);
                 TextField::new("Note", &mut self.note).lines(3).ui(ui);
             });
-            plain_card(ui, "Select", "Select::single(\"Size\", &sizes, &mut size).ui(ui)", |ui| {
+            card(ui, "Select", "Select::single(\"Size\", &sizes, &mut size).ui(ui)", |ui| {
                 Select::single("Size", &self.sizes, &mut self.size).ui(ui);
                 let missing = self.font.is_none();
                 let says = if missing { "Choose one." } else { "" };
@@ -390,7 +392,12 @@ impl PlainPage {
                 font.search(plain::search).ui(ui);
                 Select::single("Disabled", &self.sizes, &mut Some(0)).disabled(true).ui(ui);
             });
-            plain_card(ui, "Some of it your own", "plain::check_box, plain::focus_ring", |ui| {
+            card(ui, "Number field", "plain::number_field(ui, parts, 160.0)", |ui| {
+                NumberField::new("Guests", &mut self.guests).range(Some(1.0), Some(12.0), None).show(ui, |ui, p| _ = plain::number_field(ui, p, 160.0));
+                let off = &mut Some(3.0);
+                NumberField::new("Disabled number", off).disabled(true).show(ui, |ui, p| _ = plain::number_field(ui, p, 160.0));
+            });
+            card(ui, "Some of it your own", "plain::check_box, plain::focus_ring", |ui| {
                 Checkbox::new(&mut self.terms, "Only the box is the library's").show(ui, |ui, state| {
                     let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 40.0), Sense::hover());
                     ui.painter().rect_filled(rect, 8.0, ui.visuals().faint_bg_color);
@@ -422,13 +429,6 @@ impl PlainPage {
 }
 
 /// A card with its rows closer together, as a form has them.
-fn plain_card(ui: &mut Ui, title: &str, note: &str, add: impl FnOnce(&mut Ui)) {
-    card(ui, title, note, |ui| {
-        ui.spacing_mut().item_spacing = Vec2::splat(8.0);
-        add(ui);
-    });
-}
-
 /// The Tree page's nodes and values.
 struct Forest {
     files: TreeData<u32>,
@@ -547,24 +547,15 @@ struct Dates {
     tour: Option<DateRange>,
 }
 
-impl Default for Dates {
-    fn default() -> Self {
-        // An app asks the library that it has for dates; this is the date in UTC.
-        let days = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |t| t.as_secs() / 86_400);
-        let epoch = Date::new(1970, 1, 1).unwrap_or(Date::MIN);
-        Self {
-            today: epoch.plus_days(days as i32),
-            meeting: None,
-            departure: None,
-            delivery: None,
-            stay: None,
-            born: None,
-            pickup: None,
-            due: None,
-            trip: None,
-            visit: None,
-            tour: None,
-        }
+/// An app asks the library that it has for dates; this is the date in UTC.
+fn today() -> Date {
+    let days = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |t| t.as_secs() / 86_400);
+    Date::new(1970, 1, 1).unwrap_or(Date::MIN).plus_days(days as i32)
+}
+
+impl Dates {
+    fn on(today: Date) -> Self {
+        Self { today, meeting: None, departure: None, delivery: None, stay: None, born: None, pickup: None, due: None, trip: None, visit: None, tour: None }
     }
 }
 
@@ -734,7 +725,7 @@ impl Default for Gallery {
             sort: "name",
             forest: Forest::default(),
             tables: Tables::default(),
-            dates: Dates::default(),
+            dates: Dates::on(today()),
             labels: Labels::default(),
             lists: Lists::default(),
             fruit: None,
@@ -750,6 +741,11 @@ impl Default for Gallery {
 }
 
 impl Gallery {
+    /// The gallery on another day than this one: pictures of it are the same every day.
+    pub fn on(today: Date) -> Self {
+        Self { dates: Dates::on(today), ..Self::default() }
+    }
+
     /// Draw the whole gallery into `ui` (call every frame).
     pub fn ui(&mut self, ui: &mut Ui) {
         let ctx = ui.ctx().clone();
@@ -1029,14 +1025,12 @@ impl Gallery {
                 }
             });
             card(ui, "Horizontal, nothing chosen, required", "Tab lands on the first; Left/Right follow the reading direction.", |ui| {
-                if let Some((k, _)) = RadioGroup::new("Alignment", &aligns, &mut self.align)
-                    .orientation(Orientation::Horizontal)
-                    .required(true)
-                    .show(ui, |ui, it, st| radio_look(ui, st.checked, &st.control, &it.label))
-                    .changed
-                {
-                    log.push(format!("Alignment: {k}"));
-                }
+                in_line(ui, |ui| {
+                    let group = RadioGroup::new("Alignment", &aligns, &mut self.align).orientation(Orientation::Horizontal).required(true);
+                    if let Some((k, _)) = group.show(ui, |ui, it, st| radio_look(ui, st.checked, &st.control, &it.label)).changed {
+                        log.push(format!("Alignment: {k}"));
+                    }
+                });
             });
             card(ui, "Disabled group", "Not in the Tab order.", |ui| {
                 RadioGroup::new("Plan", &plans, &mut self.plan).disabled(true).show(ui, |ui, it, st| radio_look(ui, st.checked, &st.control, &it.label));
@@ -1045,7 +1039,7 @@ impl Gallery {
     }
 
     fn tabs(&mut self, ui: &mut Ui, log: &mut Vec<String>) {
-        let tabs = [("general", "General", false), ("privacy", "Privacy", false), ("beta", "Beta (disabled)", true), ("about", "About", false)];
+        let tabs = [("general", "General", false), ("privacy", "Privacy", false), ("beta", "Beta", true), ("about", "About", false)];
         cards(ui, |ui| {
             for (title, note, manual, vertical, value) in [
                 ("Automatic", "Arrows select at once; Home/End.", false, false, &mut self.tab_a),
@@ -1060,13 +1054,18 @@ impl Gallery {
                         .show(ui, |list, ui| {
                             let row = |ui: &mut Ui, list: &mut bisque_ui::TabList<&'static str>| {
                                 for (k, l, d) in tabs {
+                                    if !vertical {
+                                        room_for(ui, l, 20.0);
+                                    }
                                     list.tab(ui, k, l, d, |ui, st| tab_look(ui, st, l));
                                 }
                             };
                             if vertical {
                                 ui.vertical(|ui| row(ui, list));
                             } else {
-                                ui.horizontal(|ui| row(ui, list));
+                                // They have padding of their own.
+                                ui.spacing_mut().item_spacing.x = 0.0;
+                                ui.horizontal_wrapped(|ui| row(ui, list));
                             }
                         });
                     if let Some((k, _)) = out.changed {
@@ -1088,24 +1087,25 @@ impl Gallery {
         cards(ui, |ui| {
             card(ui, "Toolbar", "One Tab stop; arrows move inside; Home/End.", |ui| {
                 Toolbar::new("Formatting").show(ui, |ui| {
-                    for name in ["Cut", "Copy", "Paste"] {
-                        if button(ui, name, false).is_some() {
-                            log.push(name.to_string());
+                    in_line(ui, |ui| {
+                        for name in ["Cut", "Copy", "Paste"] {
+                            if button(ui, name, false).is_some() {
+                                log.push(name.to_string());
+                            }
                         }
-                    }
-                    Separator::new().orientation(Orientation::Vertical).show(ui, |ui| {
-                        ui.separator();
+                        Separator::new().orientation(Orientation::Vertical).show(ui, |ui| {
+                            ui.separator();
+                        });
+                        if ToggleButton::new(&mut self.tb_bold, "Bold").show(ui, |ui, st| toggle_face(ui, st.on, &st.control, "B")).toggled.is_some() {
+                            log.push(format!("Bold: {}", self.tb_bold));
+                        }
                     });
-                    if ToggleButton::new(&mut self.tb_bold, "Bold").show(ui, |ui, st| toggle_face(ui, st.on, &st.control, "B")).toggled.is_some() {
-                        log.push(format!("Bold: {}", self.tb_bold));
-                    }
-                    if let Some((k, _)) = RadioGroup::new("Text alignment", &aligns, &mut self.tb_align)
-                        .orientation(Orientation::Horizontal)
-                        .show(ui, |ui, it, st| toggle_face(ui, st.checked, &st.control, &it.label))
-                        .changed
-                    {
-                        log.push(format!("Alignment: {k}"));
-                    }
+                    in_line(ui, |ui| {
+                        let group = RadioGroup::new("Text alignment", &aligns, &mut self.tb_align).orientation(Orientation::Horizontal);
+                        if let Some((k, _)) = group.show(ui, |ui, it, st| toggle_face(ui, st.checked, &st.control, &it.label)).changed {
+                            log.push(format!("Alignment: {k}"));
+                        }
+                    });
                 });
             });
             card(ui, "Vertical toolbar", "Up/Down.", |ui| {
@@ -1334,15 +1334,12 @@ impl Gallery {
             });
             card(ui, "Wheel", "The hue goes round; the rest is in its hole.", |ui| {
                 let out = ColorWheel::new(picked).label("Hue wheel").show(ui, 200.0, |ui, st| {
-                    ui.painter().add(st.gradient(120));
+                    ui.painter().add(st.gradient(120, 1.0 / ui.ctx().pixels_per_point()));
                     color_thumb(ui, st.thumb, &st.color_of_ring(), st.focus_visible);
                 });
                 let hole = out.state.hole().shrink(8.0);
                 ui.scope_builder(egui::UiBuilder::new().max_rect(hole), |ui| {
-                    ColorArea::new("In the wheel", picked).channels(Channel::Saturation, Channel::Lightness).show(ui, hole.size(), |ui, st| {
-                        ui.painter().add(bisque_ui::color_gradient(st.rect, 16, 16, |at| st.color_at(at)));
-                        color_thumb(ui, st.thumb, &st.color.with(Channel::Alpha, 1.0), st.focus_visible);
-                    });
+                    ColorArea::new("In the wheel", picked).channels(Channel::Saturation, Channel::Lightness).show(ui, hole.size(), color_area);
                 });
             });
             card(ui, "Red, green and blue", "The same colour in other numbers.", |ui| {
@@ -1412,14 +1409,7 @@ impl Gallery {
                         NumberField::new(label, value).range(min, max, step).percent(percent).grouping(grouping).disabled(disabled).read_only(read_only).show(
                             ui,
                             |ui, parts| {
-                                ui.horizontal(|ui| {
-                                    // In a narrow card the field gives way: the buttons, 32 at most, keep their size.
-                                    let buttons = 2.0 * (32.0 + ui.spacing().item_spacing.x);
-                                    let width = (ui.available_width() - buttons).clamp(24.0, 110.0);
-                                    parts.decrement(ui, |ui, st| stepper_look(ui, st, "-"));
-                                    parts.input(ui, width);
-                                    parts.increment(ui, |ui, st| stepper_look(ui, st, "+"));
-                                });
+                                plain::number_field(ui, parts, ui.available_width().min(160.0));
                             },
                         );
                     if out.changed.is_some() {
@@ -1592,11 +1582,13 @@ impl Gallery {
             Self::hover_cards(ui, log);
             card(ui, "In a toolbar", "Hover 600 ms; then the next shows at once. Tab shows it at once; Escape hides it.", |ui| {
                 Toolbar::new("Editor").show(ui, |ui| {
-                    for (name, tip) in [("B", "Bold (Ctrl+B)"), ("I", "Italic (Ctrl+I)"), ("U", "Underline (Ctrl+U)"), ("Link", "Insert link")] {
-                        let label = tip.split(" (").next().unwrap_or(tip);
-                        let r = Button::new(label).show(ui, |ui, st| button_face(ui, st, name)).response;
-                        Tooltip::new(tip).show(&ctx, &r, |ui, _| tip_look(ui, tip));
-                    }
+                    in_line(ui, |ui| {
+                        for (name, tip) in [("B", "Bold (Ctrl+B)"), ("I", "Italic (Ctrl+I)"), ("U", "Underline (Ctrl+U)"), ("Link", "Insert link")] {
+                            let label = tip.split(" (").next().unwrap_or(tip);
+                            let r = Button::new(label).show(ui, |ui, st| button_face(ui, st, name)).response;
+                            Tooltip::new(tip).show(&ctx, &r, |ui, _| tip_look(ui, tip));
+                        }
+                    });
                 });
             });
             card(ui, "Placements", "Flips at the window's edge.", |ui| {
@@ -1704,78 +1696,85 @@ impl Gallery {
             let wrap = &mut self.word_wrap;
             let mut wrap_changed = false;
             Menubar::new("Application").show(ui, |ui, bar| {
-                ui.spacing_mut().item_spacing.x = 2.0;
-                bar.menu(
-                    ui,
-                    "File",
-                    false,
-                    |ui, st| bar_item_look(ui, st, "File"),
-                    |ui, m| {
-                        menu_frame(ui, |ui| {
-                            pick(ui, m, "File", "New", Some("Ctrl+N"));
-                            pick(ui, m, "File", "Open...", Some("Ctrl+O"));
-                            m.submenu(
-                                ui,
-                                "Open recent",
-                                false,
-                                |ui, st| menu_item_look(ui, st, "Open recent", None),
-                                |ui, m| {
-                                    menu_frame(ui, |ui| {
-                                        for f in ["notes.md", "budget.csv", "talk.pdf"] {
-                                            pick(ui, m, "File > Open recent", f, None);
-                                        }
-                                    });
-                                },
-                            );
-                            m.separator(ui, |ui| {
-                                ui.separator();
+                ui.horizontal_wrapped(|ui| {
+                    ui.spacing_mut().item_spacing.x = 2.0;
+                    room_for(ui, "File", 16.0);
+                    bar.menu(
+                        ui,
+                        "File",
+                        false,
+                        |ui, st| bar_item_look(ui, st, "File"),
+                        |ui, m| {
+                            menu_frame(ui, |ui| {
+                                pick(ui, m, "File", "New", Some("Ctrl+N"));
+                                pick(ui, m, "File", "Open...", Some("Ctrl+O"));
+                                m.submenu(
+                                    ui,
+                                    "Open recent",
+                                    false,
+                                    |ui, st| menu_item_look(ui, st, "Open recent", None),
+                                    |ui, m| {
+                                        menu_frame(ui, |ui| {
+                                            for f in ["notes.md", "budget.csv", "talk.pdf"] {
+                                                pick(ui, m, "File > Open recent", f, None);
+                                            }
+                                        });
+                                    },
+                                );
+                                m.separator(ui, |ui| {
+                                    ui.separator();
+                                });
+                                pick(ui, m, "File", "Save", Some("Ctrl+S"));
+                                pick(ui, m, "File", "Quit", Some("Ctrl+Q"));
                             });
-                            pick(ui, m, "File", "Save", Some("Ctrl+S"));
-                            pick(ui, m, "File", "Quit", Some("Ctrl+Q"));
-                        });
-                    },
-                );
-                bar.menu(
-                    ui,
-                    "Edit",
-                    false,
-                    |ui, st| bar_item_look(ui, st, "Edit"),
-                    |ui, m| {
-                        menu_frame(ui, |ui| {
-                            for (l, k) in [("Undo", "Ctrl+Z"), ("Redo", "Ctrl+Y"), ("Cut", "Ctrl+X"), ("Copy", "Ctrl+C"), ("Paste", "Ctrl+V")] {
-                                pick(ui, m, "Edit", l, Some(k));
-                            }
-                        });
-                    },
-                );
-                bar.menu(
-                    ui,
-                    "View",
-                    false,
-                    |ui, st| bar_item_look(ui, st, "View"),
-                    |ui, m| {
-                        menu_frame(ui, |ui| {
-                            if m.checkbox(ui, wrap, "Word wrap", false, |ui, st| menu_item_look(ui, st, "Word wrap", None)).chosen.is_some() {
-                                wrap_changed = true;
-                            }
-                            pick(ui, m, "View", "Zoom in", Some("Ctrl++"));
-                            pick(ui, m, "View", "Zoom out", Some("Ctrl+-"));
-                        });
-                    },
-                );
-                bar.menu(ui, "Window", true, |ui, st| bar_item_look(ui, st, "Window"), |_, _| ());
-                bar.menu(
-                    ui,
-                    "Help",
-                    false,
-                    |ui, st| bar_item_look(ui, st, "Help"),
-                    |ui, m| {
-                        menu_frame(ui, |ui| {
-                            pick(ui, m, "Help", "Keyboard shortcuts", None);
-                            pick(ui, m, "Help", "About Bisque", None);
-                        });
-                    },
-                );
+                        },
+                    );
+                    room_for(ui, "Edit", 16.0);
+                    bar.menu(
+                        ui,
+                        "Edit",
+                        false,
+                        |ui, st| bar_item_look(ui, st, "Edit"),
+                        |ui, m| {
+                            menu_frame(ui, |ui| {
+                                for (l, k) in [("Undo", "Ctrl+Z"), ("Redo", "Ctrl+Y"), ("Cut", "Ctrl+X"), ("Copy", "Ctrl+C"), ("Paste", "Ctrl+V")] {
+                                    pick(ui, m, "Edit", l, Some(k));
+                                }
+                            });
+                        },
+                    );
+                    room_for(ui, "View", 16.0);
+                    bar.menu(
+                        ui,
+                        "View",
+                        false,
+                        |ui, st| bar_item_look(ui, st, "View"),
+                        |ui, m| {
+                            menu_frame(ui, |ui| {
+                                if m.checkbox(ui, wrap, "Word wrap", false, |ui, st| menu_item_look(ui, st, "Word wrap", None)).chosen.is_some() {
+                                    wrap_changed = true;
+                                }
+                                pick(ui, m, "View", "Zoom in", Some("Ctrl++"));
+                                pick(ui, m, "View", "Zoom out", Some("Ctrl+-"));
+                            });
+                        },
+                    );
+                    room_for(ui, "Window", 16.0);
+                    bar.menu(ui, "Window", true, |ui, st| bar_item_look(ui, st, "Window"), |_, _| ());
+                    room_for(ui, "Help", 16.0);
+                    bar.menu(
+                        ui,
+                        "Help",
+                        false,
+                        |ui, st| bar_item_look(ui, st, "Help"),
+                        |ui, m| {
+                            menu_frame(ui, |ui| {
+                                pick(ui, m, "Help", "Keyboard shortcuts", None);
+                                pick(ui, m, "Help", "About Bisque", None);
+                            });
+                        },
+                    );
+                });
             });
             if wrap_changed {
                 log.push(format!("Word wrap: {}", on_off(*wrap)));
@@ -1824,7 +1823,11 @@ impl Gallery {
                                 ui.separator();
                             });
                             m.group(ui, "Zoom", |ui, m| {
-                                ui.label(RichText::new("Zoom").weak().small());
+                                // In line with the words of the items.
+                                ui.horizontal(|ui| {
+                                    ui.add_space(8.0);
+                                    ui.label(RichText::new("Zoom").weak().small());
+                                });
                                 for (key, label) in [("75", "75%"), ("100", "100%"), ("150", "150%")] {
                                     if m.radio(ui, &mut self.zoom, key, label, false, |ui, st| menu_item_look(ui, st, label, None)).chosen.is_some() {
                                         log.push(format!("Zoom: {label}"));
@@ -1903,6 +1906,8 @@ impl Gallery {
                         |ui, st| menu_trigger_look(ui, st, "Find an action"),
                         |ui, m| {
                             menu_frame(ui, |ui| {
+                                // A field takes all the room there is.
+                                ui.set_max_width(186.0);
                                 m.search(
                                     ui,
                                     |ui, field| ui.add(field.hint_text("Search")),
@@ -2202,8 +2207,9 @@ impl Gallery {
         let today = *today;
         cards(ui, |ui| {
             card(ui, "One month", "Arrows move by day and week, Page Up and Page Down by month, with Shift by year.", |ui| {
-                let out = Calendar::new("Meeting", meeting, today).day_size(day_size(ui, 7.0)).show(ui, |ui, cal| {
-                    calendar_bar(ui, cal);
+                let day = day_size(ui, 7.0);
+                let out = Calendar::new("Meeting", meeting, today).day_size(day).show(ui, |ui, cal| {
+                    calendar_bar(ui, cal, 7.0 * day.x);
                     cal.month(ui, 0, calendar_heading, calendar_day);
                     ui.add_space(6.0);
                     if button(ui, "Today", false).is_some() {
@@ -2215,10 +2221,11 @@ impl Gallery {
                 }
             });
             card(ui, "Limits and week numbers", "Not in the past, nor more than 90 days ahead. Weekends can be gone to, but not chosen.", |ui| {
-                let calendar = Calendar::new("Delivery", delivery, today).min(today).max(today.plus_days(90)).week_numbers(true).day_size(day_size(ui, 8.0));
+                let day = day_size(ui, 8.0);
+                let calendar = Calendar::new("Delivery", delivery, today).min(today).max(today.plus_days(90)).week_numbers(true).day_size(day);
                 let weekend = |d: Date| matches!(d.weekday(), Weekday::Saturday | Weekday::Sunday);
                 let out = calendar.unavailable(weekend).outside_days(false).show(ui, |ui, cal| {
-                    calendar_bar(ui, cal);
+                    calendar_bar(ui, cal, 8.0 * day.x);
                     cal.month(ui, 0, calendar_heading, calendar_day);
                 });
                 if out.changed.is_some() {
@@ -2227,7 +2234,7 @@ impl Gallery {
             });
             card_of(ui, 2.0 * CARD_WIDTH, "Two months", "One Tab stop: the arrows go from one month to the other.", |ui| {
                 let out = Calendar::new("Departure", departure, today).months(2).page(1).day_size(day_size(ui, 7.0)).show(ui, |ui, cal| {
-                    calendar_bar(ui, cal);
+                    calendar_bar(ui, cal, ui.available_width());
                     ui.horizontal_wrapped(|ui| {
                         ui.spacing_mut().item_spacing.x = 24.0;
                         for month in 0..2 {
@@ -2243,7 +2250,7 @@ impl Gallery {
                 let nights = |from: Date, to: Date| (1..=14).contains(&from.number().abs_diff(to.number()));
                 let calendar = Calendar::range("Stay", stay, today).months(2).page(1).unavailable(|d| d == today.plus_days(20)).can_end(nights);
                 let out = calendar.day_size(day_size(ui, 7.0)).show(ui, |ui, cal| {
-                    calendar_bar(ui, cal);
+                    calendar_bar(ui, cal, ui.available_width());
                     ui.horizontal_wrapped(|ui| {
                         ui.spacing_mut().item_spacing.x = 24.0;
                         for month in 0..2 {
@@ -2281,7 +2288,7 @@ impl Gallery {
             });
             card(ui, "A calendar with limits", "From today and up to 90 days ahead, not on Sundays.", |ui| {
                 let picker = DatePicker::new("Visit", visit, today).min(today).max(today.plus_days(90)).unavailable(|d| d.weekday() == Weekday::Sunday);
-                if picker.calendar(|c| c.week_numbers(true)).show(ui, picker_look, picker_month).committed {
+                if picker.calendar(|c| c.week_numbers(true)).show(ui, picker_look, |ui, cal| picker_days(ui, cal, 8.0)).committed {
                     said("Visit", visit.map(|d| d.to_string()));
                 }
             });
@@ -2651,7 +2658,7 @@ fn command_row(ui: &mut Ui, item: &Item<u32>, st: &ListOptionState) {
     // The current one is what Enter runs: it has the fill, also when the pointer is elsewhere.
     let (rect, color) = row_face(ui, item, &ListOptionState { hovered: st.active, focus_visible: false, ..*st }, 10.0);
     let at = rect.right_center() - Vec2::new(12.0, 0.0);
-    let color = if st.disabled { color } else { ui.visuals().weak_text_color() };
+    let color = if st.disabled || st.active || st.hovered { color } else { ui.visuals().weak_text_color() };
     ui.painter().text(at, egui::Align2::RIGHT_CENTER, &item.description, egui::TextStyle::Small.resolve(ui.style()), color);
 }
 
@@ -2674,14 +2681,17 @@ fn select_button(ui: &mut Ui, st: &SelectState) {
     let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width().min(240.0), 32.0), Sense::hover());
     let look = if st.disabled {
         &v.widgets.noninteractive
-    } else if st.pressed || st.open {
-        &v.widgets.active
-    } else if st.hovered {
+    } else if st.pressed || st.open || st.hovered {
         &v.widgets.hovered
     } else {
         &v.widgets.inactive
     };
-    let color = if st.disabled || st.placeholder { v.weak_text_color() } else { v.text_color() };
+    let color = match st {
+        SelectState { disabled: true, .. } => v.weak_text_color(),
+        // It has to stand out from the darker ground as well.
+        SelectState { placeholder: true, .. } => v.weak_text_color().lerp_to_gamma(v.text_color(), 0.3),
+        _ => v.text_color(),
+    };
     let p = ui.painter();
     let stroke = if st.focus_visible {
         Stroke::new(2.0, v.strong_text_color())
@@ -2709,27 +2719,35 @@ fn date_look(ui: &mut Ui, field: &mut DateFieldParts<'_>) {
     ui.label(RichText::new(field.error().unwrap_or(" ")).small().color(v.error_fg_color));
 }
 
-/// The button is beside the box, and what is wrong is below both.
+/// The button is in the box, after the date, and what is wrong is below it.
 fn picker_look(ui: &mut Ui, picker: &mut DatePickerParts<'_, '_>) {
     let v = ui.visuals().clone();
     let st = picker.field.state();
     let line = if st.invalid { Stroke::new(1.0, v.error_fg_color) } else { v.widgets.inactive.bg_stroke };
     let frame = egui::Frame::new().fill(v.widgets.inactive.weak_bg_fill).stroke(line).corner_radius(6).inner_margin(Margin::symmetric(8, 3));
-    ui.horizontal(|ui| {
-        frame.show(ui, |ui| date_parts(ui, picker.field));
-        picker.button(ui, calendar_icon);
+    frame.show(ui, |ui| {
+        ui.horizontal(|ui| {
+            date_parts(ui, picker.field);
+            picker.button(ui, calendar_icon);
+        });
     });
     ui.label(RichText::new(picker.field.error().unwrap_or(" ")).small().color(v.error_fg_color));
 }
 
 fn calendar_icon(ui: &mut Ui, st: &ButtonState) {
-    face(ui, st.hovered, st.pressed, st.focused, st.focus_visible, st.disabled, false).show(ui, |ui| {
-        let (r, _) = ui.allocate_exact_size(Vec2::new(14.0, 14.0), Sense::hover());
-        let color = if st.disabled { ui.visuals().weak_text_color() } else { ui.visuals().text_color() };
-        let line = Stroke::new(1.4, color);
-        ui.painter().rect_stroke(r.shrink(1.0), 2.0, line, egui::StrokeKind::Inside);
-        ui.painter().hline(r.x_range().shrink(1.0), r.top() + 5.0, line);
-    });
+    // In a box already: a ground of its own only under the pointer.
+    let (all, _) = ui.allocate_exact_size(Vec2::splat(24.0), Sense::hover());
+    let v = ui.visuals();
+    if (st.hovered || st.pressed) && !st.disabled {
+        ui.painter().rect_filled(all, 4.0, v.widgets.hovered.weak_bg_fill);
+    }
+    if st.focus_visible {
+        ui.painter().rect_stroke(all, 4.0, Stroke::new(2.0, v.strong_text_color()), egui::StrokeKind::Inside);
+    }
+    let r = egui::Rect::from_center_size(all.center(), Vec2::splat(12.0));
+    let line = Stroke::new(1.4, if st.disabled { v.weak_text_color() } else { v.text_color() });
+    ui.painter().rect_stroke(r, 2.0, line, egui::StrokeKind::Inside);
+    ui.painter().hline(r.x_range(), r.top() + 4.0, line);
 }
 
 /// Both fields in one box; its line and the text below it are red when either is wrong.
@@ -2737,10 +2755,16 @@ fn range_look(ui: &mut Ui, picker: &mut DateRangePickerParts<'_>) {
     let v = ui.visuals().clone();
     let mut wrong: Option<String> = None;
     // In a narrow window the button is below.
-    let layout = if ui.available_width() < 310.0 { Layout::top_down(Align::Min) } else { Layout::left_to_right(Align::Center) };
-    ui.allocate_ui_with_layout(Vec2::new(ui.available_width(), 0.0), layout, |ui| {
-        let mut frame = egui::Frame::new().fill(v.widgets.inactive.weak_bg_fill).corner_radius(6).inner_margin(Margin::symmetric(8, 3)).begin(ui);
-        frame.content_ui.horizontal(|ui| {
+    let below = ui.available_width() < 268.0;
+    ui.vertical(|ui| {
+        // Its line is there from the start: it takes room.
+        let line = v.widgets.inactive.bg_stroke;
+        let frame = egui::Frame::new().fill(v.widgets.inactive.weak_bg_fill).stroke(line).corner_radius(6).inner_margin(Margin::symmetric(8, 3));
+        let mut frame = frame.begin(ui);
+        // Where even both dates don't fit in a line, one is below the other.
+        let stacked = frame.content_ui.available_width() < 236.0;
+        let both = |ui: &mut Ui| {
+            ui.spacing_mut().item_spacing.x = 4.0;
             let mut field = |ui: &mut Ui, field: &mut DateFieldParts<'_>| {
                 wrong = wrong.take().or(field.error().map(str::to_owned));
                 date_parts(ui, field);
@@ -2748,19 +2772,36 @@ fn range_look(ui: &mut Ui, picker: &mut DateRangePickerParts<'_>) {
             picker.start(ui, &mut field);
             ui.label(RichText::new("–").color(v.weak_text_color()));
             picker.end(ui, &mut field);
-        });
-        frame.frame.stroke = if wrong.is_some() { Stroke::new(1.0, v.error_fg_color) } else { v.widgets.inactive.bg_stroke };
+            if !below {
+                picker.button(ui, calendar_icon);
+            }
+        };
+        if stacked {
+            frame.content_ui.vertical(both);
+        } else {
+            frame.content_ui.horizontal(both);
+        }
+        if wrong.is_some() {
+            frame.frame.stroke = Stroke::new(line.width, v.error_fg_color);
+        }
         frame.end(ui);
-        picker.button(ui, calendar_icon);
+        if below {
+            picker.button(ui, calendar_icon);
+        }
     });
     ui.label(RichText::new(wrong.as_deref().unwrap_or(" ")).small().color(v.error_fg_color));
 }
 
 /// The calendar of a picker, in its popup.
 fn picker_month(ui: &mut Ui, cal: &mut CalendarParts<'_>) {
+    picker_days(ui, cal, 7.0);
+}
+
+/// With as many columns: the week numbers are one more.
+fn picker_days(ui: &mut Ui, cal: &mut CalendarParts<'_>, columns: f32) {
     theme::popup_frame(ui).inner_margin(Margin::same(10)).show(ui, |ui| {
         ui.vertical(|ui| {
-            calendar_bar(ui, cal);
+            calendar_bar(ui, cal, columns * 32.0);
             cal.month(ui, 0, calendar_heading, calendar_day);
         });
     });
@@ -2859,14 +2900,59 @@ fn day_size(ui: &Ui, columns: f32) -> Vec2 {
     Vec2::new((ui.available_width() / columns).floor().clamp(24.0, 32.0), 28.0)
 }
 
-/// The buttons and the title above the days.
-fn calendar_bar(ui: &mut Ui, cal: &mut CalendarParts<'_>) {
+/// Above the days, as wide as they are: the buttons at both ends, and between them the month and the year to choose.
+/// Two months have a title there.
+fn calendar_bar(ui: &mut Ui, cal: &mut CalendarParts<'_>, width: f32) {
+    let one = cal.title() == cal.month_title(0);
+    // As high as its highest part from the start: egui puts each in the middle of what the row is so far.
+    let usual = std::mem::replace(&mut ui.spacing_mut().interact_size.y, 28.0);
     ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = 2.0;
+        let (button, year) = (30.0, 58.0);
+        // (A narrow card is narrower than the days at their least.)
+        let width = width.min(ui.available_width());
+        let month = (width - 2.0 * button - year - 3.0 * 2.0).max(40.0);
         cal.previous(ui, |ui, st| chevron(ui, st, false));
+        if one {
+            cal.month_picker(|p| calendar_picker(ui, p, month));
+            cal.year_picker(20, |p| calendar_picker(ui, p, year));
+        }
         cal.next(ui, |ui, st| chevron(ui, st, true));
-        ui.label(theme::strong(cal.title()));
+        if !one {
+            ui.add_space(6.0);
+            ui.label(theme::strong(cal.title()));
+        }
     });
+    ui.spacing_mut().interact_size.y = usual;
     ui.add_space(4.0);
+}
+
+/// The month or the year of a calendar: a list behind a word with a small arrow, without a box around it.
+fn calendar_picker(ui: &mut Ui, p: &mut CalendarPicker, width: f32) {
+    // The button is as narrow as a year; the list has room for its names and the tick.
+    let wide = plain::list_width(ui, p.items.items().iter().map(|i| &*i.label)).max(width);
+    let select = Select::single(&p.label, &p.items, &mut p.value).disabled(p.disabled).rows(28.0, 7.0 * 28.0).width(wide).frame(plain::popup(ui));
+    let trigger = |ui: &mut Ui, st: &SelectState| {
+        let v = ui.visuals().clone();
+        let (rect, _) = ui.allocate_exact_size(Vec2::new(width, 28.0), Sense::hover());
+        let color = if st.disabled { v.weak_text_color() } else { v.strong_text_color() };
+        let p = ui.painter();
+        if (st.hovered || st.open) && !st.disabled {
+            p.rect_filled(rect, 6.0, v.widgets.hovered.weak_bg_fill);
+        }
+        let mut job = egui::text::LayoutJob::simple_singleline(st.text.clone(), egui::TextStyle::Body.resolve(ui.style()), color);
+        job.wrap = egui::text::TextWrapping::truncate_at_width(rect.width() - 20.0);
+        let galley = ui.fonts_mut(|f| f.layout_job(job));
+        // The word and its arrow together are in the middle.
+        let left = rect.center().x - (galley.size().x + 12.0) / 2.0;
+        let c = Pos2::new(left + galley.size().x + 8.0, rect.center().y);
+        p.galley(Pos2::new(left, rect.center().y - galley.size().y / 2.0), galley, color);
+        p.line(vec![c + Vec2::new(-3.0, -1.5), c + Vec2::new(0.0, 1.5), c + Vec2::new(3.0, -1.5)], Stroke::new(1.4, color));
+        if st.focus_visible {
+            p.rect_stroke(rect, 6.0, Stroke::new(2.0, v.strong_text_color()), egui::StrokeKind::Inside);
+        }
+    };
+    select.show(ui, trigger, |ui, item, st| _ = plain::option(ui, st, &item.label, 28.0));
 }
 
 /// A button's arrow, toward the end or the start of the line.
@@ -3028,6 +3114,25 @@ fn cards(ui: &mut Ui, add: impl FnOnce(&mut Ui)) {
     });
 }
 
+/// In a layout that wraps: begins a new row if `label` with its padding doesn't fit in this one. egui wraps only what is
+/// a single widget.
+fn room_for(ui: &mut Ui, label: &str, padding: f32) {
+    let words = egui::WidgetText::from(label).into_galley(ui, Some(egui::TextWrapMode::Extend), f32::INFINITY, egui::TextStyle::Body);
+    let begun = (ui.cursor().left() - ui.max_rect().left()).abs() > 1.0 && (ui.cursor().right() - ui.max_rect().right()).abs() > 1.0;
+    if begun && ui.available_size_before_wrap().x < words.size().x + padding {
+        ui.end_row();
+    }
+}
+
+/// One beside the other, or one below the other where there is no room for that.
+fn in_line(ui: &mut Ui, add: impl FnOnce(&mut Ui)) {
+    if ui.available_width() < 250.0 {
+        ui.vertical(add);
+    } else {
+        ui.horizontal(add);
+    }
+}
+
 /// The rows of a list have no space between them; the cards' own spacing would come through.
 fn rows_touch(ui: &mut Ui) {
     ui.spacing_mut().item_spacing.y = 0.0;
@@ -3050,6 +3155,8 @@ fn card_of(ui: &mut Ui, width: f32, title: &str, note: &str, add: impl FnOnce(&m
     }
     theme::card_frame(ui).show(ui, |ui| {
         ui.set_width(width);
+        // What is between the cards isn't what is between the things in one.
+        ui.spacing_mut().item_spacing = Vec2::splat(8.0);
         ui.vertical(|ui| {
             ui.label(theme::strong(title).size(theme::px(ui.ctx(), 15.0)));
             if !note.is_empty() {
@@ -3226,7 +3333,8 @@ fn tab_look(ui: &mut Ui, st: &TabState, label: &str) {
 fn disclosure_look(ui: &mut Ui, open: bool, c: &bisque_ui::ControlState, label: &str) {
     face(ui, c.hovered, c.pressed, c.focused, c.focus_visible, c.disabled, false).show(ui, |ui| {
         ui.set_width(220.0);
-        ui.label(text(ui, &format!("{} {label}", if open { "v" } else { ">" }), c.disabled));
+        let row = ui.label(text(ui, label, c.disabled)).rect.y_range();
+        chevron_at_end(ui, egui::Rect::from_x_y_ranges(ui.min_rect().x_range(), row), open, c.disabled);
     });
 }
 
@@ -3283,15 +3391,26 @@ fn radio_look(ui: &mut Ui, checked: bool, c: &bisque_ui::ControlState, label: &s
 }
 
 fn menu_trigger_look(ui: &mut Ui, st: &MenuButtonState, label: &str) {
-    face(ui, st.hovered, st.pressed || st.open, st.focused, st.focus_visible, st.disabled, false)
-        .show(ui, |ui| ui.add(egui::Label::new(text(ui, &format!("{label} v"), st.disabled)).extend()));
+    face(ui, st.hovered, st.pressed || st.open, st.focused, st.focus_visible, st.disabled, false).show(ui, |ui| {
+        let said = ui.add(egui::Label::new(text(ui, label, st.disabled)).extend()).rect;
+        ui.set_min_width(said.width() + 18.0);
+        chevron_at_end(ui, egui::Rect::from_x_y_ranges(ui.min_rect().x_range(), said.y_range()), false, st.disabled);
+    });
+}
+
+/// A small arrow in the last 12 points of `row`: down, or up when what it opens is `open`.
+fn chevron_at_end(ui: &Ui, row: egui::Rect, open: bool, disabled: bool) {
+    let x = if ui.layout().prefer_right_to_left() || ui.layout().horizontal_align() == Align::Max { row.left() + 6.0 } else { row.right() - 6.0 };
+    let (c, y) = (Pos2::new(x, row.center().y), if open { -2.0 } else { 2.0 });
+    let color = if disabled { ui.visuals().weak_text_color() } else { ui.visuals().text_color() };
+    ui.painter().line(vec![c + Vec2::new(-4.0, -y), c + Vec2::new(0.0, y), c + Vec2::new(4.0, -y)], Stroke::new(1.6, color));
 }
 
 fn bar_item_look(ui: &mut Ui, st: &MenuButtonState, label: &str) {
     let v = ui.visuals().clone();
     let fill = if st.open || st.hovered { v.widgets.hovered.weak_bg_fill } else { Color32::TRANSPARENT };
     let stroke = if st.focus_visible { wireframe::stroke(ui, false, true, true, false) } else { Stroke::NONE };
-    bordered(egui::Frame::new().inner_margin(Margin::symmetric(10, 5)).corner_radius(5).fill(fill), stroke, 0).show(ui, |ui| {
+    bordered(egui::Frame::new().inner_margin(Margin::symmetric(8, 5)).corner_radius(5).fill(fill), stroke, 0).show(ui, |ui| {
         ui.add(egui::Label::new(text(ui, label, st.disabled)).extend());
     });
 }
@@ -3311,25 +3430,27 @@ fn menu_item_look(ui: &mut Ui, st: &MenuItemState, label: &str, shortcut: Option
         ui.set_width(170.0);
         ui.horizontal(|ui| {
             if let Some(on) = st.checked {
-                ui.add(egui::Label::new(RichText::new(if on { "[x]" } else { "[ ]" }).monospace()).extend());
+                let (tick, _) = ui.allocate_exact_size(Vec2::splat(14.0), Sense::hover());
+                if on {
+                    bisque_ui::icon::Icon::Check.paint(ui.painter(), tick, 14.0, Stroke::new(1.75, ui.visuals().text_color()));
+                }
             }
             ui.add(egui::Label::new(text(ui, label, st.disabled)).extend());
-            let right = match (shortcut, st.expanded) {
-                (_, Some(_)) => Some(RichText::new(">").weak()),
-                (Some(k), None) => Some(RichText::new(k).weak().small()),
-                (None, None) => None,
-            };
-            if let Some(r) = right {
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    ui.label(r);
+            if shortcut.is_some() || st.expanded.is_some() {
+                let to_start = ui.layout().prefer_right_to_left();
+                let end = if to_start { egui::Layout::left_to_right(Align::Center) } else { egui::Layout::right_to_left(Align::Center) };
+                ui.with_layout(end, |ui| match shortcut {
+                    Some(keys) if st.expanded.is_none() => _ = ui.label(RichText::new(keys).weak().small()),
+                    _ => {
+                        let (r, _) = ui.allocate_exact_size(Vec2::new(8.0, 12.0), Sense::hover());
+                        let x = if to_start { -2.0 } else { 2.0 };
+                        let points = [(-x, -4.0), (x, 0.0), (-x, 4.0)].map(|(x, y)| r.center() + Vec2::new(x, y));
+                        ui.painter().line(points.to_vec(), Stroke::new(1.6, ui.visuals().text_color()));
+                    }
                 });
             }
         });
     });
-}
-
-fn stepper_look(ui: &mut Ui, st: &StepperState, label: &str) {
-    face(ui, st.hovered, st.pressed, false, false, st.disabled, false).show(ui, |ui| ui.add(egui::Label::new(text(ui, label, st.disabled)).extend()));
 }
 
 /// A tooltip's look: the same words as its accessible text.
@@ -3339,32 +3460,55 @@ fn tip_look(ui: &mut Ui, text: &str) {
     });
 }
 
+/// How wide the parts of a colour picker are, all of them.
+const PICKER: f32 = 220.0;
+
 /// Saturation, brightness, hue and alpha, a field and a swatch. Has an interaction ended with another colour?
 fn color_picker(ui: &mut Ui, color: &mut Color) -> bool {
-    let area = ColorArea::new("Picked colour", color).show(ui, Vec2::new(220.0, 130.0), |ui, st| {
-        ui.painter().add(bisque_ui::color_gradient(st.rect, 16, 16, |at| st.color_at(at)));
-        color_thumb(ui, st.thumb, &st.color.with(Channel::Alpha, 1.0), st.focus_visible);
-    });
+    let area = ColorArea::new("Picked colour", color).show(ui, Vec2::new(PICKER, 130.0), color_area);
     let mut done = area.committed;
     done |= color_slider(ui, Channel::Hue, color);
     done |= color_slider(ui, Channel::Alpha, color);
     ui.horizontal(|ui| {
-        ColorSwatch::new(color).show(ui, Vec2::splat(26.0), |ui, rect, fill| {
-            checkered(ui, rect);
-            ui.painter().rect_filled(rect, 4.0, fill);
+        // As high as the field, which ends where the parts above end.
+        let (side, gap) = (ui.spacing().interact_size.y.max(32.0), 8.0);
+        ui.spacing_mut().item_spacing.x = gap;
+        ColorSwatch::new(color).show(ui, Vec2::splat(side), |ui, rect, fill| {
+            // Under a full colour the white would show around the corners.
+            if !fill.is_opaque() {
+                checkered(ui, rect);
+            }
+            ui.painter().rect_filled(rect, COLOR_CORNER, fill);
+            // One that is hardly seen on the page has an edge.
+            if plain::contrast(fill, ui.visuals().panel_fill) < 1.5 {
+                ui.painter().rect_stroke(rect, COLOR_CORNER, ui.visuals().widgets.inactive.bg_stroke, egui::StrokeKind::Inside);
+            }
         });
-        done |= ColorField::new("Hex", color).show(ui, |ui, p| text_look(ui, p, None, "")).changed;
+        let field = |ui: &mut Ui, p: &mut TextFieldParts<'_>| _ = plain::text_field(ui, p, PICKER - side - gap);
+        done |= ColorField::new("Hex", color).show(ui, field).changed;
     });
     done
 }
 
+const COLOR_CORNER: f32 = 6.0;
+
+/// A gradient in the shape that all parts of a picker have.
+fn color_ground(ui: &Ui, rect: Rect, columns: u32, rows: u32, color: impl Fn(Pos2) -> Color) {
+    ui.painter().add(bisque_ui::color_gradient_rounded(rect, COLOR_CORNER, 1.0 / ui.pixels_per_point(), columns, rows, color));
+}
+
+fn color_area(ui: &mut Ui, st: &bisque_ui::ColorAreaState) {
+    color_ground(ui, st.rect, 16, 16, |at| st.color_at(at));
+    color_thumb(ui, st.thumb, &st.color.with(Channel::Alpha, 1.0), st.focus_visible);
+}
+
 fn color_slider(ui: &mut Ui, channel: Channel, color: &mut Color) -> bool {
-    let out = ColorSlider::new(channel, color).thumb_inside(true).show(ui, Vec2::new(220.0, 24.0), |ui, st| {
+    let out = ColorSlider::new(channel, color).thumb_inside(true).show(ui, Vec2::new(PICKER, 24.0), |ui, st| {
         let track = st.slider.track;
         if channel == Channel::Alpha {
             checkered(ui, track);
         }
-        ui.painter().add(bisque_ui::color_gradient(track, 24, 1, |at| st.color_at(at)));
+        color_ground(ui, track, 24, 1, |at| st.color_at(at));
         for thumb in &st.slider.thumbs {
             color_thumb(ui, thumb.rect, &st.color_at(thumb.rect.center()).with(Channel::Alpha, 1.0), thumb.focus_visible);
         }
@@ -3391,15 +3535,23 @@ fn drag_row(ui: &mut Ui, text: &str, st: &bisque_ui::DragState) {
     ui.painter().text(rect.left_center() + Vec2::new(10.0, 0.0), egui::Align2::LEFT_CENTER, text, egui::FontId::proportional(13.0), color);
 }
 
-/// What a transparent colour is shown on.
+/// What a transparent colour is shown on: squares of about 6 points, whole ones up to every side.
 fn checkered(ui: &Ui, rect: Rect) {
-    let p = ui.painter_at(rect);
-    p.rect_filled(rect, 0.0, Color32::WHITE);
-    let size = 5.0;
-    for y in 0..(rect.height() / size).ceil() as usize {
-        for x in (y % 2..(rect.width() / size).ceil() as usize).step_by(2) {
-            let at = rect.min + Vec2::new(x as f32, y as f32) * size;
-            p.rect_filled(Rect::from_min_size(at, Vec2::splat(size)), 0.0, Color32::from_gray(200));
+    // A pixel smaller than the colour on it: its white would show around that.
+    let rect = rect.shrink(1.0 / ui.pixels_per_point());
+    let p = ui.painter();
+    p.rect_filled(rect, COLOR_CORNER, Color32::WHITE);
+    let count = (rect.size() / 6.0).round().max(Vec2::splat(1.0));
+    let size = rect.size() / count;
+    let (columns, rows) = (count.x as usize, count.y as usize);
+    let corner = COLOR_CORNER as u8;
+    for y in 0..rows {
+        for x in (y % 2..columns).step_by(2) {
+            let (left, right, top, bottom) = (x == 0, x + 1 == columns, y == 0, y + 1 == rows);
+            let at = |here: bool| if here { corner } else { 0 };
+            let round = CornerRadius { nw: at(left && top), ne: at(right && top), sw: at(left && bottom), se: at(right && bottom) };
+            let square = Rect::from_min_size(rect.min + Vec2::new(x as f32, y as f32) * size, size);
+            p.rect_filled(square, round, Color32::from_gray(200));
         }
     }
 }

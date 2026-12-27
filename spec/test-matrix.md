@@ -1360,7 +1360,17 @@ Planted bugs: group `list-heights` (3).
 | STL1 | Hovering or focusing a control moves nothing, on every gallery page | user report | `nothing_moves_when_a_control_is_hovered_or_focused` |
 | STL2 | A section's heading is nearer to its own options, in ListBox, Select and Combobox | user report | `a_heading_is_nearer_to_its_own_options`, `a_default_heading_stands_next_to_its_own_options` |
 
-Planted bugs: group `steady-look` (4).
+Planted bugs: group `steady-look` (7).
+
+## What an eye finds (0126)
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| VIS1 | Every page at rest, with the focus on a control and with each popup open: no words cut short or cut off, too weak, over each other, wider than their control or beside its middle; no popup out of the window. Dark, light, narrow, German, right to left | WCAG 1.4.3, 1.4.10, user reports | `nothing_looks_wrong_in_the_dark`, `nothing_looks_wrong_in_the_light`, `nothing_looks_wrong_in_a_narrow_window`, `nothing_looks_wrong_in_german`, `nothing_looks_wrong_from_right_to_left` |
+| VIS2 | The popups of every component are found | own | `the_scenes_have_the_popups_of_every_component` |
+| VIS3 | Each rule finds what it is for | own | `the_rules_find_what_is_wrong` |
+
+Planted bugs: group `visual` (5).
 
 ## Layout of the library (0039)
 
@@ -2034,7 +2044,7 @@ Tests: `tests/combobox_wide.rs`, and WO8 in `tests/placement.rs`. For options of
 | WO9 | The wireframe's real text; any input: in the window, never narrower while open, at rest | own | `the_wireframe_says_how_wide_it_paints`, `a_storm_of_input_keeps_the_width` |
 | WO10 | Opening 10,000 options costs less than 8 ms more, a frame less than 2 ms more | own | `speed_the_width_of_ten_thousand_options_is_not_felt` |
 
-Planted bugs: group `wide-options` (21).
+Planted bugs: group `wide-options` (22).
 
 ## bisque-web (0105)
 
@@ -2125,8 +2135,9 @@ Tests: `tests/color.rs` and `bisque-core/src/color/tests.rs`, on the bench as "c
 | CP10 | The swatch | React Aria | `react_aria_a_swatch_has_the_name_of_its_color` |
 | CP12 | The wheel | React Aria | `react_aria_the_keys_of_the_wheel_go_round`, `react_aria_the_wheel_is_dragged`, `react_aria_a_disabled_wheel_and_a_screen_reader` |
 | CP11 | Any text, any number, any input | own | `battle_any_text_is_read_or_refused_and_any_number_fits`, `a_storm_of_input_keeps_its_promises` |
+| CP13 | A gradient with round corners; the parts of the gallery's picker end in one line | own | `a_gradient_can_have_round_corners`, `the_colour_page_picks_colours` |
 
-Planted bugs: group `color` (33).
+Planted bugs: group `color` (35).
 
 ## The plain look (0119)
 
@@ -2140,6 +2151,7 @@ Tests: `tests/plain.rs`; the gallery's page "Plain look".
 | PK4 | A press beside the text of a field goes to the text | own | `a_press_on_the_box_of_a_field_goes_to_its_text` |
 | PK5 | Names and descriptions are read once | WCAG 4.1.2 | `it_is_accessible_and_says_nothing_twice` |
 | PK6 | A narrow place; right to left | WCAG 1.4.10, own | `it_stays_in_a_narrow_place_and_wraps`, `in_a_row_that_wraps_what_does_not_fit_goes_to_the_next_line`, `right_to_left_the_box_is_on_the_right` |
+| PK14 | A number field is one box, as wide as it was told, with both buttons in it | own | `a_number_field_is_one_box_with_its_buttons_in_it` |
 | PK13 | Rows end where the strip of the bar begins, in every list and with every bar that takes room, from the first frame on | own | `rows_end_where_the_strip_of_the_bar_begins` |
 | PK12 | The app says when egui's scroll bars show: while there is something to scroll, or while pointed at | own | `the_app_says_when_scroll_bars_show` |
 | PK11 | A scroll bar has its own place beside the content and is as wide when pointed at or held: egui's own and those of ScrollArea | own | `a_scroll_bar_is_beside_the_content_and_stays_as_wide` |
@@ -2148,7 +2160,7 @@ Tests: `tests/plain.rs`; the gallery's page "Plain look".
 | PK8 | Nothing moves, nothing has a shadow; the icons are where they should be | own | `nothing_moves_and_nothing_has_a_shadow`, `every_icon_stays_in_its_square` |
 | PK7 | A part of it in the app's own look | own | `a_part_can_be_painted_by_the_app` |
 
-Planted bugs: group `plain` (25).
+Planted bugs: group `plain` (26).
 
 ## Drag and drop (0117)
 
@@ -2408,6 +2420,8 @@ Tests: `tests/calendar.rs`, on the bench as "calendar" and "calendar months"; `d
 | CAL23 | Machine: which months are shown, turning pages | React Aria | `react_aria_the_first_months`, `react_aria_the_months_turn_by_as_many_as_are_shown`, `react_aria_turning_pages`, `react_aria_the_buttons_at_the_ends`, `a_page_past_the_maximum_stops_at_it` |
 | CAL24 | Machine: value and limits that change; any input | own | `a_value_from_the_app_is_gone_to_and_the_same_one_is_not`, `what_was_chosen_is_not_gone_back_to`, `limits_that_change_move_the_current_day`, `the_current_day_is_always_allowed_and_shown` |
 | CAL25 | Locale: first day of the week by region, language and `-u-fw-`; words, and those of a translation | CLDR, React Aria | `weeks_start_where_the_locale_says`, `a_tag_can_say_its_first_day_of_the_week`, `react_aria_calendar_words`, `translated_names_are_used_in_dates` |
+| CAL27 | Lists of months and years to go to: the years around, the limits, disabled, two months, in a date picker | React Aria | `react_aria_month_and_year_pickers`, `the_pickers_keep_to_the_limits`, `with_two_months_the_one_that_was_picked_is_shown`, `react_aria_years_around_the_current_one`, `a_month_can_be_gone_to_if_a_day_of_it_can`, `the_current_year_can_be_chosen`, `a_year_can_be_picked_in_a_date_picker` |
+| CAL28 | The lists of months and years show their names whole, and their row is on one line; no page cuts words short, at rest or with a list open | own | `the_months_and_years_to_choose_from_are_whole`, `no_words_are_cut_short`, `what_is_in_a_row_is_on_one_line` |
 | CAL26 | The gallery's page | own | `the_calendar_page_chooses_dates` |
 
-Planted bugs: group `calendar` (45).
+Planted bugs: group `calendar` (50).

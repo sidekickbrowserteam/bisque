@@ -349,6 +349,23 @@ fn the_date_pickers_open_and_choose() {
     }
 }
 
+/// Two popups, one in the other: choosing a year closes only the list.
+#[test]
+fn a_year_can_be_picked_in_a_date_picker() {
+    let mut u = user();
+    go(&mut u, Page::DateFields);
+    u.click("Calendar, Trip");
+    u.settle();
+    u.click("year");
+    u.key(Key::ArrowDown);
+    u.key(Key::Enter);
+    u.settle();
+    assert_eq!(u.focused().as_deref(), Some("year"), "still open");
+    assert!(u.query_by_role(Role::Grid).is_some());
+    u.key(Key::Escape);
+    assert_eq!(u.focused().as_deref(), Some("Calendar, Trip"));
+}
+
 #[test]
 fn the_range_picker_takes_two_days() {
     let mut u = user();
@@ -395,6 +412,9 @@ fn the_colour_page_picks_colours() {
     u.key(Key::Enter);
     assert_eq!((hex(&u).as_deref(), u.exists("vibrant red")), (Some("#FF0000"), true));
     let area = u.rect("Picked colour");
+    // The field ends where the area ends: 10 is from its edge to the text.
+    let field = u.rect("Hex");
+    assert!((field.right() + 10.0 - area.right()).abs() <= 1.0, "{field:?} is not in line with {area:?}");
     u.click_at(area.center());
     assert_eq!(hex(&u).as_deref(), Some("#804040"));
     u.click("Note colour");
@@ -422,6 +442,12 @@ fn the_drag_page_sorts_and_files() {
 fn the_calendar_page_chooses_dates() {
     let mut u = user();
     go(&mut u, Page::Calendars);
+    // The row above the days is as wide as they are.
+    let grids: Vec<_> = u.query_all_by_role(Role::Grid).take(2).map(|n| n.rect()).collect();
+    let of = |name: &str| u.query_all_by_label(name).take(2).map(|n| n.rect()).collect::<Vec<_>>();
+    for ((first, last), grid) in of("Previous month").into_iter().zip(of("Next month")).zip(grids) {
+        assert!((first.left() - grid.left()).abs() <= 1.0 && (last.right() - grid.right()).abs() <= 1.0, "{first:?} to {last:?} above {grid:?}");
+    }
     for name in ["Meeting", "Delivery", "Departure", "Stay"] {
         // Out of the last one, and on to the next.
         while u.focused_role() == Some(Role::Grid) {
@@ -437,6 +463,92 @@ fn the_calendar_page_chooses_dates() {
         }
         let start = format!("{name}: ");
         assert!(u.state().log.iter().any(|l| l.starts_with(&start)), "{name}: {:?}", u.state().log);
+    }
+}
+
+/// The words cut short with an ellipsis; of those in `list` also the ones cut by the edge of what they are in.
+fn cut_words(u: &mut User<'_, Gallery>, list: Option<egui::Rect>) -> Vec<String> {
+    fn look(shape: &egui::Shape, clip: egui::Rect, list: Option<egui::Rect>, cut: &mut Vec<String>) {
+        match shape {
+            egui::Shape::Vec(shapes) => shapes.iter().for_each(|s| look(s, clip, list, cut)),
+            egui::Shape::Text(t) => {
+                let at = t.visual_bounding_rect();
+                let over = list.is_some_and(|l| l.contains(at.center())) && (at.left() < clip.left() - 1.0 || at.right() > clip.right() + 1.0);
+                if t.galley.elided || over {
+                    cut.push(t.galley.text().to_owned());
+                }
+            }
+            _ => {}
+        }
+    }
+    let mut cut = Vec::new();
+    for s in &u.harness().output().shapes {
+        look(&s.shape, s.clip_rect, list, &mut cut);
+    }
+    cut
+}
+
+/// The lists of months and years are as wide as their names, not as their narrow buttons.
+#[test]
+fn the_months_and_years_to_choose_from_are_whole() {
+    let mut u = user();
+    go(&mut u, Page::Calendars);
+    for (button, first, last) in [("month", "January", "December"), ("year", "", "")] {
+        let at = u.query_all_by_label(button).next().expect("its button").rect().center();
+        u.click_at(at);
+        u.settle();
+        let list = u.query_by_role(Role::ListBox).expect("its list").rect();
+        for end in [Key::Home, Key::End] {
+            u.key(end);
+            u.settle();
+            assert_eq!(cut_words(&mut u, Some(list)), Vec::<String>::new(), "{button}, {end:?}");
+        }
+        for name in [first, last].into_iter().filter(|n| !n.is_empty()) {
+            u.key(if name == first { Key::Home } else { Key::End });
+            u.settle();
+            assert!(list.contains_rect(u.rect(name)), "{name} in {list:?}");
+        }
+        u.key(Key::Escape);
+        u.settle();
+    }
+}
+
+/// No page cuts words short, at rest or with one of its lists open.
+#[test]
+fn no_words_are_cut_short() {
+    let h = Harness::builder().with_size(egui::vec2(1180.0, 1600.0)).with_step_dt(0.05).build_ui_state(|ui, g: &mut Gallery| g.ui(ui), Gallery::default());
+    bisque_ui::install(&h.ctx);
+    let mut u = User::new(h);
+    let mut wrong = Vec::new();
+    for page in Page::ALL {
+        go(&mut u, page);
+        wrong.extend(cut_words(&mut u, None).into_iter().map(|t| format!("{page:?}: {t}")));
+        let lists: Vec<_> = u.query_all_by_role(Role::ComboBox).filter(|n| !n.accesskit_node().is_disabled()).map(|n| n.rect().center()).collect();
+        for at in lists {
+            u.click_at(at);
+            u.settle();
+            wrong.extend(cut_words(&mut u, None).into_iter().map(|t| format!("{page:?}, the list at {at:?}: {t}")));
+            u.key(Key::Escape);
+            u.settle();
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+/// The parts of a row are on one line: the arrows of a calendar, the button beside a date.
+#[test]
+fn what_is_in_a_row_is_on_one_line() {
+    let mut u = user();
+    go(&mut u, Page::Calendars);
+    let of = |u: &User<'_, Gallery>, name: &str| u.query_all_by_label(name).next().expect("it").rect().center().y;
+    let y = of(&u, "Previous month");
+    for name in ["month", "year", "Next month"] {
+        assert!((of(&u, name) - y).abs() <= 0.5, "{name}");
+    }
+    go(&mut u, Page::Radio);
+    let y = of(&u, "Left");
+    for name in ["Center", "Right"] {
+        assert!((of(&u, name) - y).abs() <= 0.5, "{name}: a horizontal group is in a line");
     }
 }
 
@@ -978,6 +1090,7 @@ fn targets(u: &mut User<'_, Gallery>) -> Vec<Target> {
                 Some(Role::Slider) => continue,
                 // the bars egui draws (WCAG: "user agent control"), unlike those of a `ScrollArea`.
                 Some(Role::ScrollBar) => continue,
+                Some(Role::Splitter) if node(w).is_some_and(|n| n.1 == "Resize panel") => continue,
                 _ => {}
             }
             let above = widgets[i + 1..].iter().filter(|o| o.interact_rect.intersects(w.interact_rect));

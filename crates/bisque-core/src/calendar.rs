@@ -10,6 +10,8 @@
 //!   from January 31 to February 28 and on to March 31.
 //! - It keeps no value. Choosing reports a date. For a range of dates see [`RangeCalendar`].
 
+use std::ops::RangeInclusive;
+
 use crate::date::{Date, Weekday};
 
 mod range;
@@ -165,6 +167,26 @@ impl Calendar {
         self.current = props.clamp(date);
         self.day = self.current.day();
         self.show_current(props);
+    }
+
+    /// The years to choose from: `count` of them with the current one about in the middle, as far as the limits allow
+    /// (React Aria).
+    pub fn years(&self, props: &Props<'_>, count: usize) -> RangeInclusive<i32> {
+        let (min, max) = (props.min.year(), props.max.max(props.min).year());
+        let more = i32::try_from(count.max(1)).unwrap_or(i32::MAX).min(Date::MAX.year()) - 1;
+        let last = (self.current.year() + more / 2).min(max);
+        let first = (last - more).max(min);
+        first..=(first + more).min(max)
+    }
+
+    /// Is any day of this month of the current year between the limits?
+    pub fn has_month(&self, props: &Props<'_>, month: u8) -> bool {
+        Date::new(self.current.year(), month, 1).is_some_and(|d| d.last_of_month() >= props.min && d <= props.max.max(props.min))
+    }
+
+    /// The current day in this year and month, or the last day of that month.
+    pub fn day_in(&self, year: i32, month: u8) -> Option<Date> {
+        Date::new(year, month, 1).map(|d| Date::in_month(d.month_index() as u32, self.current.day()))
     }
 
     /// A key. Returns the date if it chose one.

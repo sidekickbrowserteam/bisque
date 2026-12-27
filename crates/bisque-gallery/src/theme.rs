@@ -120,6 +120,8 @@ fn dark() -> Visuals {
     v.widgets.active.weak_bg_fill = Color32::from_gray(82);
     v.widgets.active.bg_stroke = Stroke::new(1.0, Color32::from_gray(115));
     rounded(&mut v);
+    // Red 400.
+    v.error_fg_color = Color32::from_rgb(248, 113, 113);
     v
 }
 
@@ -149,6 +151,8 @@ fn light() -> Visuals {
     v.selection.bg_fill = Color32::from_rgb(219, 234, 254);
     v.selection.stroke = Stroke::new(1.5, Color32::from_rgb(29, 78, 216));
     v.hyperlink_color = ACCENT;
+    // Red 700.
+    v.error_fg_color = Color32::from_rgb(185, 28, 28);
     v
 }
 

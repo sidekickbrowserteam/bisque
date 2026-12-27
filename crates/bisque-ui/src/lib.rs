@@ -73,12 +73,12 @@ pub use bisque_core::tree::{Expanded, TreeData, TreeNode};
 pub use bisque_core::{Change, Collection, DatePart, DatePattern, Item, PointerType, Selection};
 pub use button::{Button, ButtonState};
 pub use button_group::{ButtonGroup, ButtonGroupOutput};
-pub use calendar::{Calendar, CalendarDay, CalendarHeading, CalendarOutput, CalendarParts};
+pub use calendar::{Calendar, CalendarDay, CalendarHeading, CalendarOutput, CalendarParts, CalendarPicker};
 pub use checkbox::{CheckAll, Checkbox, CheckboxGroup, CheckboxState};
 pub use code_field::{CodeField, CodeFieldOutput, CodeFieldParts, CodeFieldState, CodeSlot};
 pub use color::{
-    channel_text, color32, color_gradient, color_name, ColorArea, ColorAreaOutput, ColorAreaState, ColorField, ColorFieldOutput, ColorSlider,
-    ColorSliderOutput, ColorSliderState, ColorSwatch, ColorWheel, ColorWheelOutput, ColorWheelState,
+    channel_text, color32, color_gradient, color_gradient_rounded, color_name, ColorArea, ColorAreaOutput, ColorAreaState, ColorField, ColorFieldOutput,
+    ColorSlider, ColorSliderOutput, ColorSliderState, ColorSwatch, ColorWheel, ColorWheelOutput, ColorWheelState,
 };
 pub use combobox::{ClearState, Combobox, ComboboxItems, ComboboxLook, ComboboxOutput};
 pub use control::ControlState;

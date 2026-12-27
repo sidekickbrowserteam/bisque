@@ -174,7 +174,7 @@ React Aria	react-aria-components Calendar.test.js		should not modify selection w
 React Aria	react-aria-components Calendar.test.js	selectDate	should support repeat keydown events when holding an arrow key	test held_keys_move_on_but_choose_once
 React Aria	react-aria-components Calendar.test.js		should not become focused just by setting the focused date	test an_app_can_go_to_a_date
 React Aria	react-aria-components Calendar.test.js		should support multiple selection	n/a one date; several are not planned
-React Aria	react-aria-components Calendar.test.js		should support month and year dropdowns	differs an app builds them with go_to: an_app_can_go_to_a_date
+React Aria	react-aria-components Calendar.test.js		should support month and year dropdowns	test react_aria_month_and_year_pickers
 React Aria	react-aria-components Calendar.test.js		should support weeksInMonth prop	differs always as high as six weeks: nothing_moves_when_the_month_changes
 React Aria	react-aria-components Calendar.test.js		should support week view	n/a shows whole months only, no days or weeks
 React Aria	react-aria-components Calendar.test.js		should support day view	n/a shows whole months only, no days or weeks
@@ -182,7 +182,7 @@ React Aria	react-aria-components Calendar.test.js		should handle changing the vi
 React Aria	react-aria-components Calendar.test.js		should use getFormattableMonth for CalendarHeading with a custom calendar	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
 React Aria	react-aria-components Calendar.test.js		should use getFormattableMonth for CalendarMonthPicker with a custom calendar	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
 React Aria	react-aria-components Calendar.test.js		supports minValue and maxValue	test react_aria_days_outside_the_minimum_and_maximum_are_disabled
-React Aria	react-aria-components Calendar.test.js		should render the final supported year once	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
+React Aria	react-aria-components Calendar.test.js		should render the final supported year once	test react_aria_years_around_the_current_one
 React Aria	react-aria-components Calendar.test.js	timeZone	should mark the current date in %s as today	n/a other calendar systems and eras: Date is Gregorian from year 1 to 9999
 React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / add	should add years	test react_aria_adds_and_subtracts
 React Aria	@internationalized/date manipulation.test.js	CalendarDate manipulation / add	should add months	test react_aria_adds_and_subtracts
@@ -474,7 +474,7 @@ React Aria	react-aria-components RangeCalendar.test.tsx		should support unavaila
 React Aria	react-aria-components RangeCalendar.test.tsx		should allow changing the unavailable dates based on the anchor date	test react_aria_the_least_number_of_nights
 React Aria	react-aria-components RangeCalendar.test.tsx		should support disabled state	test read_only_and_disabled_choose_nothing
 React Aria	react-aria-components RangeCalendar.test.tsx		should support invalid state	open no invalid state: say it beside the calendar
-React Aria	react-aria-components RangeCalendar.test.tsx		should support month and year dropdowns	n/a the app draws them and calls go_to: an_app_can_go_to_a_date
+React Aria	react-aria-components RangeCalendar.test.tsx		should support month and year dropdowns	test react_aria_month_and_year_pickers
 React Aria	react-aria-components RangeCalendar.test.tsx		should keep the anchor date when selecting a month from a popover picker	test react_aria_a_popup_over_it_is_not_elsewhere
 React Aria	react-aria-components RangeCalendar.test.tsx		should support weeksInMonth prop	n/a always as high as six weeks
 React Aria	react-aria-components RangeCalendar.test.tsx		should support week view	n/a shows whole months only, no days or weeks
