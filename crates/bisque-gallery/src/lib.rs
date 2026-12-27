@@ -7,6 +7,7 @@
 
 use std::collections::VecDeque;
 
+pub mod tasks;
 mod theme;
 
 use bisque_ui::core::hover::HoverConfig;
@@ -101,11 +102,12 @@ pub enum Page {
     GessoLists,
     GessoInputs,
     GessoDates,
+    GessoTasks,
 }
 
 impl Page {
     /// Every page, in sidebar order.
-    pub const ALL: [Page; 38] = [
+    pub const ALL: [Page; 39] = [
         Page::Buttons,
         Page::Choices,
         Page::Radio,
@@ -144,6 +146,7 @@ impl Page {
         Page::GessoLists,
         Page::GessoInputs,
         Page::GessoDates,
+        Page::GessoTasks,
     ];
 
     /// Its name in the sidebar.
@@ -187,6 +190,7 @@ impl Page {
             Page::GessoLists => "Gesso, lists",
             Page::GessoInputs => "Gesso, inputs",
             Page::GessoDates => "Gesso, dates",
+            Page::GessoTasks => "Gesso, an app",
         }
     }
 }
@@ -213,6 +217,7 @@ pub struct Gallery {
     gesso_lists: GessoLists,
     gesso_inputs: GessoInputs,
     gesso_dates: PlainRest,
+    gesso_tasks: Option<tasks::Tasks>,
     // Buttons.
     presses: u32,
     bold: bool,
@@ -1346,6 +1351,7 @@ impl Default for Gallery {
             gesso_lists: GessoLists::default(),
             gesso_inputs: GessoInputs::default(),
             gesso_dates: PlainRest::default(),
+            gesso_tasks: Date::new(2026, 12, 11).map(tasks::Tasks::new),
             log: VecDeque::new(),
             presses: 0,
             bold: false,
@@ -1543,6 +1549,12 @@ impl Gallery {
                         Page::GessoLists => cards(ui, |ui| self.gesso_lists.show(ui, &mut log)),
                         Page::GessoInputs => cards(ui, |ui| self.gesso_inputs.show(ui, &mut log)),
                         Page::GessoDates => cards(ui, |ui| gesso_dates(ui, &mut self.gesso_dates)),
+                        Page::GessoTasks => cards(ui, |ui| {
+                            card_of(ui, 420.0, "Gesso: things to do", "cargo run -p bisque-gallery --example tasks", |ui| {
+                                // Beside the events, as those of the page "Toasts".
+                                self.gesso_tasks.iter_mut().for_each(|app| app.show(ui, Vec2::new(-256.0, -12.0)));
+                            });
+                        }),
                     }
                 });
             });
