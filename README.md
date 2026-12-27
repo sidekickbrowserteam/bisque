@@ -4,9 +4,9 @@ Headless, accessibility-first UI components for [egui](https://github.com/emilk/
 They work like React Aria and Base UI, in Rust, for desktop, Android and web. On the web screen readers get nothing of an egui app by itself; the crate `bisque-web` gives them its elements, checked in Chrome and not yet with a screen reader (docs/changes/0105).
 
 *Bisque* is pottery that has been fired but not glazed: solid and complete, waiting for its look.
-The styled layer that goes on top will be called **Gesso**.
+The styled layer that goes on top is called **Gesso**.
 
-**Status:** early work, not on crates.io; the API still changes between versions. The unstyled components are built; Gesso has begun. Not yet tried with a real screen reader. Plan: PLAN.md; research: research/; keyboard: spec/keyboard.md; tests: spec/test-matrix.md; every change: docs/changes/.
+**Status:** early work, not on crates.io; the API still changes between versions. The unstyled components and Gesso are built. Not yet tried with a real screen reader. Plan: PLAN.md; research: research/; keyboard: spec/keyboard.md; tests: spec/test-matrix.md; every change: docs/changes/.
 
 ## Use it
 
@@ -15,7 +15,7 @@ Every version is a tag here. Name one, and your app keeps it until you choose an
 ```toml
 [dependencies]
 egui = "0.38"
-bisque-ui = { git = "https://github.com/sidekickbrowserteam/bisque", tag = "v0.1.0" }
+bisque-ui = { git = "https://github.com/sidekickbrowserteam/bisque", tag = "v0.2.0" }
 ```
 
 What each version brings is in [CHANGELOG.md](CHANGELOG.md); the [releases](https://github.com/sidekickbrowserteam/bisque/releases) have
@@ -24,7 +24,7 @@ the gallery to try. A bug that stops you is fixed for the version you have too (
 For Gesso, the finished look that is copied into your app:
 
 ```text
-cargo install --git https://github.com/sidekickbrowserteam/bisque --tag v0.1.0 cargo-gesso
+cargo install --git https://github.com/sidekickbrowserteam/bisque --tag v0.2.0 cargo-gesso
 cargo gesso init
 ```
 

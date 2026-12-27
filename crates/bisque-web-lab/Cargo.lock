@@ -89,11 +89,11 @@ checksum = "107d767ae7f210ff0fc54d5c3a5b82d419af40bac5d038cc0a8a85c1c9720d0c"
 
 [[package]]
 name = "bisque-core"
-version = "0.1.0"
+version = "0.2.0"
 
 [[package]]
 name = "bisque-ui"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "bisque-core",
  "egui",
@@ -101,7 +101,7 @@ dependencies = [
 
 [[package]]
 name = "bisque-web"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "egui",
  "egui-web-accesskit",
