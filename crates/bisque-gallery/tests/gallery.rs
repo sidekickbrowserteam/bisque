@@ -1090,6 +1090,7 @@ fn targets(u: &mut User<'_, Gallery>) -> Vec<Target> {
                 Some(Role::Slider) => continue,
                 // the bars egui draws (WCAG: "user agent control"), unlike those of a `ScrollArea`.
                 Some(Role::ScrollBar) => continue,
+                Some(Role::Splitter) if node(w).is_some_and(|n| n.1 == "Resize panel") => continue,
                 _ => {}
             }
             let above = widgets[i + 1..].iter().filter(|o| o.interact_rect.intersects(w.interact_rect));

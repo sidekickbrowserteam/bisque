@@ -1362,6 +1362,16 @@ Planted bugs: group `list-heights` (3).
 
 Planted bugs: group `steady-look` (7).
 
+## What an eye finds (0126)
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| VIS1 | Every page at rest, with the focus on a control and with each popup open: no words cut short or cut off, too weak, over each other, wider than their control or beside its middle; no popup out of the window. Dark, light, narrow, German, right to left | WCAG 1.4.3, 1.4.10, user reports | `nothing_looks_wrong_in_the_dark`, `nothing_looks_wrong_in_the_light`, `nothing_looks_wrong_in_a_narrow_window`, `nothing_looks_wrong_in_german`, `nothing_looks_wrong_from_right_to_left` |
+| VIS2 | The popups of every component are found | own | `the_scenes_have_the_popups_of_every_component` |
+| VIS3 | Each rule finds what it is for | own | `the_rules_find_what_is_wrong` |
+
+Planted bugs: group `visual` (5).
+
 ## Layout of the library (0039)
 
 31 plain components, each in 6 places: alone, 120 points wide, right-to-left, in a line, in a scroll area, with scroll bars that take room.

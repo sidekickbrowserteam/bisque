@@ -547,24 +547,15 @@ struct Dates {
     tour: Option<DateRange>,
 }
 
-impl Default for Dates {
-    fn default() -> Self {
-        // An app asks the library that it has for dates; this is the date in UTC.
-        let days = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |t| t.as_secs() / 86_400);
-        let epoch = Date::new(1970, 1, 1).unwrap_or(Date::MIN);
-        Self {
-            today: epoch.plus_days(days as i32),
-            meeting: None,
-            departure: None,
-            delivery: None,
-            stay: None,
-            born: None,
-            pickup: None,
-            due: None,
-            trip: None,
-            visit: None,
-            tour: None,
-        }
+/// An app asks the library that it has for dates; this is the date in UTC.
+fn today() -> Date {
+    let days = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |t| t.as_secs() / 86_400);
+    Date::new(1970, 1, 1).unwrap_or(Date::MIN).plus_days(days as i32)
+}
+
+impl Dates {
+    fn on(today: Date) -> Self {
+        Self { today, meeting: None, departure: None, delivery: None, stay: None, born: None, pickup: None, due: None, trip: None, visit: None, tour: None }
     }
 }
 
@@ -734,7 +725,7 @@ impl Default for Gallery {
             sort: "name",
             forest: Forest::default(),
             tables: Tables::default(),
-            dates: Dates::default(),
+            dates: Dates::on(today()),
             labels: Labels::default(),
             lists: Lists::default(),
             fruit: None,
@@ -750,6 +741,11 @@ impl Default for Gallery {
 }
 
 impl Gallery {
+    /// The gallery on another day than this one: pictures of it are the same every day.
+    pub fn on(today: Date) -> Self {
+        Self { dates: Dates::on(today), ..Self::default() }
+    }
+
     /// Draw the whole gallery into `ui` (call every frame).
     pub fn ui(&mut self, ui: &mut Ui) {
         let ctx = ui.ctx().clone();
@@ -1043,7 +1039,7 @@ impl Gallery {
     }
 
     fn tabs(&mut self, ui: &mut Ui, log: &mut Vec<String>) {
-        let tabs = [("general", "General", false), ("privacy", "Privacy", false), ("beta", "Beta (disabled)", true), ("about", "About", false)];
+        let tabs = [("general", "General", false), ("privacy", "Privacy", false), ("beta", "Beta", true), ("about", "About", false)];
         cards(ui, |ui| {
             for (title, note, manual, vertical, value) in [
                 ("Automatic", "Arrows select at once; Home/End.", false, false, &mut self.tab_a),
@@ -1058,13 +1054,18 @@ impl Gallery {
                         .show(ui, |list, ui| {
                             let row = |ui: &mut Ui, list: &mut bisque_ui::TabList<&'static str>| {
                                 for (k, l, d) in tabs {
+                                    if !vertical {
+                                        room_for(ui, l, 20.0);
+                                    }
                                     list.tab(ui, k, l, d, |ui, st| tab_look(ui, st, l));
                                 }
                             };
                             if vertical {
                                 ui.vertical(|ui| row(ui, list));
                             } else {
-                                ui.horizontal(|ui| row(ui, list));
+                                // They have padding of their own.
+                                ui.spacing_mut().item_spacing.x = 0.0;
+                                ui.horizontal_wrapped(|ui| row(ui, list));
                             }
                         });
                     if let Some((k, _)) = out.changed {
@@ -1695,78 +1696,85 @@ impl Gallery {
             let wrap = &mut self.word_wrap;
             let mut wrap_changed = false;
             Menubar::new("Application").show(ui, |ui, bar| {
-                ui.spacing_mut().item_spacing.x = 2.0;
-                bar.menu(
-                    ui,
-                    "File",
-                    false,
-                    |ui, st| bar_item_look(ui, st, "File"),
-                    |ui, m| {
-                        menu_frame(ui, |ui| {
-                            pick(ui, m, "File", "New", Some("Ctrl+N"));
-                            pick(ui, m, "File", "Open...", Some("Ctrl+O"));
-                            m.submenu(
-                                ui,
-                                "Open recent",
-                                false,
-                                |ui, st| menu_item_look(ui, st, "Open recent", None),
-                                |ui, m| {
-                                    menu_frame(ui, |ui| {
-                                        for f in ["notes.md", "budget.csv", "talk.pdf"] {
-                                            pick(ui, m, "File > Open recent", f, None);
-                                        }
-                                    });
-                                },
-                            );
-                            m.separator(ui, |ui| {
-                                ui.separator();
+                ui.horizontal_wrapped(|ui| {
+                    ui.spacing_mut().item_spacing.x = 2.0;
+                    room_for(ui, "File", 16.0);
+                    bar.menu(
+                        ui,
+                        "File",
+                        false,
+                        |ui, st| bar_item_look(ui, st, "File"),
+                        |ui, m| {
+                            menu_frame(ui, |ui| {
+                                pick(ui, m, "File", "New", Some("Ctrl+N"));
+                                pick(ui, m, "File", "Open...", Some("Ctrl+O"));
+                                m.submenu(
+                                    ui,
+                                    "Open recent",
+                                    false,
+                                    |ui, st| menu_item_look(ui, st, "Open recent", None),
+                                    |ui, m| {
+                                        menu_frame(ui, |ui| {
+                                            for f in ["notes.md", "budget.csv", "talk.pdf"] {
+                                                pick(ui, m, "File > Open recent", f, None);
+                                            }
+                                        });
+                                    },
+                                );
+                                m.separator(ui, |ui| {
+                                    ui.separator();
+                                });
+                                pick(ui, m, "File", "Save", Some("Ctrl+S"));
+                                pick(ui, m, "File", "Quit", Some("Ctrl+Q"));
                             });
-                            pick(ui, m, "File", "Save", Some("Ctrl+S"));
-                            pick(ui, m, "File", "Quit", Some("Ctrl+Q"));
-                        });
-                    },
-                );
-                bar.menu(
-                    ui,
-                    "Edit",
-                    false,
-                    |ui, st| bar_item_look(ui, st, "Edit"),
-                    |ui, m| {
-                        menu_frame(ui, |ui| {
-                            for (l, k) in [("Undo", "Ctrl+Z"), ("Redo", "Ctrl+Y"), ("Cut", "Ctrl+X"), ("Copy", "Ctrl+C"), ("Paste", "Ctrl+V")] {
-                                pick(ui, m, "Edit", l, Some(k));
-                            }
-                        });
-                    },
-                );
-                bar.menu(
-                    ui,
-                    "View",
-                    false,
-                    |ui, st| bar_item_look(ui, st, "View"),
-                    |ui, m| {
-                        menu_frame(ui, |ui| {
-                            if m.checkbox(ui, wrap, "Word wrap", false, |ui, st| menu_item_look(ui, st, "Word wrap", None)).chosen.is_some() {
-                                wrap_changed = true;
-                            }
-                            pick(ui, m, "View", "Zoom in", Some("Ctrl++"));
-                            pick(ui, m, "View", "Zoom out", Some("Ctrl+-"));
-                        });
-                    },
-                );
-                bar.menu(ui, "Window", true, |ui, st| bar_item_look(ui, st, "Window"), |_, _| ());
-                bar.menu(
-                    ui,
-                    "Help",
-                    false,
-                    |ui, st| bar_item_look(ui, st, "Help"),
-                    |ui, m| {
-                        menu_frame(ui, |ui| {
-                            pick(ui, m, "Help", "Keyboard shortcuts", None);
-                            pick(ui, m, "Help", "About Bisque", None);
-                        });
-                    },
-                );
+                        },
+                    );
+                    room_for(ui, "Edit", 16.0);
+                    bar.menu(
+                        ui,
+                        "Edit",
+                        false,
+                        |ui, st| bar_item_look(ui, st, "Edit"),
+                        |ui, m| {
+                            menu_frame(ui, |ui| {
+                                for (l, k) in [("Undo", "Ctrl+Z"), ("Redo", "Ctrl+Y"), ("Cut", "Ctrl+X"), ("Copy", "Ctrl+C"), ("Paste", "Ctrl+V")] {
+                                    pick(ui, m, "Edit", l, Some(k));
+                                }
+                            });
+                        },
+                    );
+                    room_for(ui, "View", 16.0);
+                    bar.menu(
+                        ui,
+                        "View",
+                        false,
+                        |ui, st| bar_item_look(ui, st, "View"),
+                        |ui, m| {
+                            menu_frame(ui, |ui| {
+                                if m.checkbox(ui, wrap, "Word wrap", false, |ui, st| menu_item_look(ui, st, "Word wrap", None)).chosen.is_some() {
+                                    wrap_changed = true;
+                                }
+                                pick(ui, m, "View", "Zoom in", Some("Ctrl++"));
+                                pick(ui, m, "View", "Zoom out", Some("Ctrl+-"));
+                            });
+                        },
+                    );
+                    room_for(ui, "Window", 16.0);
+                    bar.menu(ui, "Window", true, |ui, st| bar_item_look(ui, st, "Window"), |_, _| ());
+                    room_for(ui, "Help", 16.0);
+                    bar.menu(
+                        ui,
+                        "Help",
+                        false,
+                        |ui, st| bar_item_look(ui, st, "Help"),
+                        |ui, m| {
+                            menu_frame(ui, |ui| {
+                                pick(ui, m, "Help", "Keyboard shortcuts", None);
+                                pick(ui, m, "Help", "About Bisque", None);
+                            });
+                        },
+                    );
+                });
             });
             if wrap_changed {
                 log.push(format!("Word wrap: {}", on_off(*wrap)));
@@ -1815,7 +1823,11 @@ impl Gallery {
                                 ui.separator();
                             });
                             m.group(ui, "Zoom", |ui, m| {
-                                ui.label(RichText::new("Zoom").weak().small());
+                                // In line with the words of the items.
+                                ui.horizontal(|ui| {
+                                    ui.add_space(8.0);
+                                    ui.label(RichText::new("Zoom").weak().small());
+                                });
                                 for (key, label) in [("75", "75%"), ("100", "100%"), ("150", "150%")] {
                                     if m.radio(ui, &mut self.zoom, key, label, false, |ui, st| menu_item_look(ui, st, label, None)).chosen.is_some() {
                                         log.push(format!("Zoom: {label}"));
@@ -1894,6 +1906,8 @@ impl Gallery {
                         |ui, st| menu_trigger_look(ui, st, "Find an action"),
                         |ui, m| {
                             menu_frame(ui, |ui| {
+                                // A field takes all the room there is.
+                                ui.set_max_width(186.0);
                                 m.search(
                                     ui,
                                     |ui, field| ui.add(field.hint_text("Search")),
@@ -2274,7 +2288,7 @@ impl Gallery {
             });
             card(ui, "A calendar with limits", "From today and up to 90 days ahead, not on Sundays.", |ui| {
                 let picker = DatePicker::new("Visit", visit, today).min(today).max(today.plus_days(90)).unavailable(|d| d.weekday() == Weekday::Sunday);
-                if picker.calendar(|c| c.week_numbers(true)).show(ui, picker_look, picker_month).committed {
+                if picker.calendar(|c| c.week_numbers(true)).show(ui, picker_look, |ui, cal| picker_days(ui, cal, 8.0)).committed {
                     said("Visit", visit.map(|d| d.to_string()));
                 }
             });
@@ -2644,7 +2658,7 @@ fn command_row(ui: &mut Ui, item: &Item<u32>, st: &ListOptionState) {
     // The current one is what Enter runs: it has the fill, also when the pointer is elsewhere.
     let (rect, color) = row_face(ui, item, &ListOptionState { hovered: st.active, focus_visible: false, ..*st }, 10.0);
     let at = rect.right_center() - Vec2::new(12.0, 0.0);
-    let color = if st.disabled { color } else { ui.visuals().weak_text_color() };
+    let color = if st.disabled || st.active || st.hovered { color } else { ui.visuals().weak_text_color() };
     ui.painter().text(at, egui::Align2::RIGHT_CENTER, &item.description, egui::TextStyle::Small.resolve(ui.style()), color);
 }
 
@@ -2667,14 +2681,17 @@ fn select_button(ui: &mut Ui, st: &SelectState) {
     let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width().min(240.0), 32.0), Sense::hover());
     let look = if st.disabled {
         &v.widgets.noninteractive
-    } else if st.pressed || st.open {
-        &v.widgets.active
-    } else if st.hovered {
+    } else if st.pressed || st.open || st.hovered {
         &v.widgets.hovered
     } else {
         &v.widgets.inactive
     };
-    let color = if st.disabled || st.placeholder { v.weak_text_color() } else { v.text_color() };
+    let color = match st {
+        SelectState { disabled: true, .. } => v.weak_text_color(),
+        // It has to stand out from the darker ground as well.
+        SelectState { placeholder: true, .. } => v.weak_text_color().lerp_to_gamma(v.text_color(), 0.3),
+        _ => v.text_color(),
+    };
     let p = ui.painter();
     let stroke = if st.focus_visible {
         Stroke::new(2.0, v.strong_text_color())
@@ -2744,7 +2761,9 @@ fn range_look(ui: &mut Ui, picker: &mut DateRangePickerParts<'_>) {
         let line = v.widgets.inactive.bg_stroke;
         let frame = egui::Frame::new().fill(v.widgets.inactive.weak_bg_fill).stroke(line).corner_radius(6).inner_margin(Margin::symmetric(8, 3));
         let mut frame = frame.begin(ui);
-        frame.content_ui.horizontal(|ui| {
+        // Where even both dates don't fit in a line, one is below the other.
+        let stacked = frame.content_ui.available_width() < 236.0;
+        let both = |ui: &mut Ui| {
             ui.spacing_mut().item_spacing.x = 4.0;
             let mut field = |ui: &mut Ui, field: &mut DateFieldParts<'_>| {
                 wrong = wrong.take().or(field.error().map(str::to_owned));
@@ -2756,7 +2775,12 @@ fn range_look(ui: &mut Ui, picker: &mut DateRangePickerParts<'_>) {
             if !below {
                 picker.button(ui, calendar_icon);
             }
-        });
+        };
+        if stacked {
+            frame.content_ui.vertical(both);
+        } else {
+            frame.content_ui.horizontal(both);
+        }
         if wrong.is_some() {
             frame.frame.stroke = Stroke::new(line.width, v.error_fg_color);
         }
@@ -2770,9 +2794,14 @@ fn range_look(ui: &mut Ui, picker: &mut DateRangePickerParts<'_>) {
 
 /// The calendar of a picker, in its popup.
 fn picker_month(ui: &mut Ui, cal: &mut CalendarParts<'_>) {
+    picker_days(ui, cal, 7.0);
+}
+
+/// With as many columns: the week numbers are one more.
+fn picker_days(ui: &mut Ui, cal: &mut CalendarParts<'_>, columns: f32) {
     theme::popup_frame(ui).inner_margin(Margin::same(10)).show(ui, |ui| {
         ui.vertical(|ui| {
-            calendar_bar(ui, cal, 7.0 * 32.0);
+            calendar_bar(ui, cal, columns * 32.0);
             cal.month(ui, 0, calendar_heading, calendar_day);
         });
     });
@@ -3085,6 +3114,16 @@ fn cards(ui: &mut Ui, add: impl FnOnce(&mut Ui)) {
     });
 }
 
+/// In a layout that wraps: begins a new row if `label` with its padding doesn't fit in this one. egui wraps only what is
+/// a single widget.
+fn room_for(ui: &mut Ui, label: &str, padding: f32) {
+    let words = egui::WidgetText::from(label).into_galley(ui, Some(egui::TextWrapMode::Extend), f32::INFINITY, egui::TextStyle::Body);
+    let begun = (ui.cursor().left() - ui.max_rect().left()).abs() > 1.0 && (ui.cursor().right() - ui.max_rect().right()).abs() > 1.0;
+    if begun && ui.available_size_before_wrap().x < words.size().x + padding {
+        ui.end_row();
+    }
+}
+
 /// One beside the other, or one below the other where there is no room for that.
 fn in_line(ui: &mut Ui, add: impl FnOnce(&mut Ui)) {
     if ui.available_width() < 250.0 {
@@ -3371,7 +3410,7 @@ fn bar_item_look(ui: &mut Ui, st: &MenuButtonState, label: &str) {
     let v = ui.visuals().clone();
     let fill = if st.open || st.hovered { v.widgets.hovered.weak_bg_fill } else { Color32::TRANSPARENT };
     let stroke = if st.focus_visible { wireframe::stroke(ui, false, true, true, false) } else { Stroke::NONE };
-    bordered(egui::Frame::new().inner_margin(Margin::symmetric(10, 5)).corner_radius(5).fill(fill), stroke, 0).show(ui, |ui| {
+    bordered(egui::Frame::new().inner_margin(Margin::symmetric(8, 5)).corner_radius(5).fill(fill), stroke, 0).show(ui, |ui| {
         ui.add(egui::Label::new(text(ui, label, st.disabled)).extend());
     });
 }
@@ -3397,14 +3436,17 @@ fn menu_item_look(ui: &mut Ui, st: &MenuItemState, label: &str, shortcut: Option
                 }
             }
             ui.add(egui::Label::new(text(ui, label, st.disabled)).extend());
-            let right = match (shortcut, st.expanded) {
-                (_, Some(_)) => Some(RichText::new(">").weak()),
-                (Some(k), None) => Some(RichText::new(k).weak().small()),
-                (None, None) => None,
-            };
-            if let Some(r) = right {
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    ui.label(r);
+            if shortcut.is_some() || st.expanded.is_some() {
+                let to_start = ui.layout().prefer_right_to_left();
+                let end = if to_start { egui::Layout::left_to_right(Align::Center) } else { egui::Layout::right_to_left(Align::Center) };
+                ui.with_layout(end, |ui| match shortcut {
+                    Some(keys) if st.expanded.is_none() => _ = ui.label(RichText::new(keys).weak().small()),
+                    _ => {
+                        let (r, _) = ui.allocate_exact_size(Vec2::new(8.0, 12.0), Sense::hover());
+                        let x = if to_start { -2.0 } else { 2.0 };
+                        let points = [(-x, -4.0), (x, 0.0), (-x, 4.0)].map(|(x, y)| r.center() + Vec2::new(x, y));
+                        ui.painter().line(points.to_vec(), Stroke::new(1.6, ui.visuals().text_color()));
+                    }
                 });
             }
         });
