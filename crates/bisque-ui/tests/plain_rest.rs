@@ -136,6 +136,8 @@ fn it_is_accessible_and_says_nothing_twice() {
         for theme in [Theme::Dark, Theme::Light] {
             let mut u = user(scene, 480.0);
             u.harness().ctx.set_theme(theme);
+            // Each month has a title then.
+            u.state_mut().months = 2;
             u.settle();
             Lint::default().target_size(24.0).assert(&u.root().accesskit_node());
             for label in labels {
@@ -205,6 +207,17 @@ fn a_column_sorts_and_a_row_is_chosen() {
     assert!(u.state().sort.is_some());
     u.click("Notes");
     assert_eq!(u.state().row, Some(2));
+}
+
+#[test]
+fn a_range_is_as_wide_as_one_date() {
+    let mut u = user(dates, 480.0);
+    let opener = |u: &mut User<'_, S>, name: &str| {
+        let all = u.query_all_by(|n| n.role() == Role::Button && n.label().is_some_and(|l| l.contains(name))).map(|n| n.rect().right()).next();
+        all.unwrap_or_else(|| panic!("{name}"))
+    };
+    let (one, two) = (opener(&mut u, "Meeting"), opener(&mut u, "Trip"));
+    assert!((one - two).abs() < 0.6, "{one} {two}");
 }
 
 #[test]

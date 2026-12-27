@@ -203,13 +203,27 @@ fn a_menu_is_as_wide_as_its_widest_row_from_the_first_frame() {
             u.frames(1);
         }
     }
-    // Also when a wider row comes while it is open: egui measures only what opens.
-    let mut u = user_of(S::default(), 700.0);
-    u.click("Edit");
-    u.state_mut().long = true;
-    u.one_frame([]);
-    let of: Vec<_> = ["Undo", "Copy", LONG].map(|n| u.rect(n).x_range()).to_vec();
-    assert!(of[0].span() > 200.0 && of.iter().all(|r| *r == of[0]), "{of:?}");
+}
+
+/// Also when a wider row comes later, and in no popup: a popup is measured again anyway.
+#[test]
+fn the_rows_of_a_menu_are_as_wide_as_one_that_comes_later() {
+    let mut h = Harness::builder().with_size(vec2(600.0, 200.0)).build_ui_state(
+        |ui: &mut Ui, (long, rows): &mut (bool, Vec<f32>)| {
+            plain::menu(ui, |ui| {
+                rows.clear();
+                for text in ["Undo", if *long { LONG } else { "Copy" }] {
+                    rows.push(plain::menu_item(ui, &MenuItemState::default(), text, "").width());
+                }
+            });
+        },
+        (false, Vec::new()),
+    );
+    h.run();
+    h.state_mut().0 = true;
+    h.step();
+    let rows = &h.state().1;
+    assert!(rows[0] > 200.0 && rows[0] == rows[1], "{rows:?}");
 }
 
 /// What a painter paints in a `Ui` that the app made.

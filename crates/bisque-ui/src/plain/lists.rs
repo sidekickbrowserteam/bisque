@@ -157,20 +157,20 @@ impl<K> ComboboxLook<K> for ComboboxPaint {
 
 /// The box of a dialog, with what `add` lays out in it.
 pub fn dialog<R>(ui: &mut Ui, add: impl FnOnce(&mut Ui) -> R) -> R {
-    floating(ui, 20, 360.0, add)
+    floating(ui, 20, 360.0, 12.0, add)
 }
 
 /// The box of a popover or a hover card: smaller than that of a dialog.
 pub fn card<R>(ui: &mut Ui, add: impl FnOnce(&mut Ui) -> R) -> R {
-    floating(ui, 12, 280.0, add)
+    floating(ui, 12, 280.0, 6.0, add)
 }
 
-fn floating<R>(ui: &mut Ui, margin: i8, width: f32, add: impl FnOnce(&mut Ui) -> R) -> R {
+fn floating<R>(ui: &mut Ui, margin: i8, width: f32, space: f32, add: impl FnOnce(&mut Ui) -> R) -> R {
     let room = ui.ctx().content_rect().width() - 2.0 * f32::from(margin) - 16.0;
     let frame = popup(ui).inner_margin(Margin::same(margin));
     let shown = frame.show(ui, |ui| {
         ui.set_max_width(width.min(room).max(TARGET));
-        ui.spacing_mut().item_spacing.y = 8.0;
+        ui.spacing_mut().item_spacing.y = space;
         add(ui)
     });
     shown.inner

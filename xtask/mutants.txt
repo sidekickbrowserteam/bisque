@@ -14016,12 +14016,12 @@ if !title.is_empty() {
 --- new
 if title.is_empty() {
 
-### plain lists: toasts are out of the window
+### plain lists: toasts are at the top
 file: crates/bisque-ui/src/toast.rs
 --- old
-Vec2::splat(-16.0)
+Align2::RIGHT_BOTTOM, Vec2::splat(-16.0)
 --- new
-Vec2::splat(160.0)
+Align2::RIGHT_TOP, Vec2::splat(16.0)
 
 ### plain lists: the cross of a tag is too small
 file: crates/bisque-ui/src/plain/lists.rs

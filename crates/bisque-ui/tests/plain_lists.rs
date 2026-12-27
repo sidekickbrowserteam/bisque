@@ -152,8 +152,10 @@ fn a_dialog_says_its_title_and_its_text_and_closes_with_its_buttons() {
 fn a_tag_can_be_removed() {
     let mut u = user();
     let before = u.state().tags.len();
-    let remove = u.query_all_by(|n| n.role() == Role::Button && n.label().is_some_and(|l| l.contains("Red"))).map(|n| n.rect().center()).next();
-    u.click_at(remove.expect("a button that removes it"));
+    let remove = u.query_all_by(|n| n.role() == Role::Button && n.label().is_some_and(|l| l.contains("Red"))).map(|n| n.rect()).next();
+    let remove = remove.expect("a button that removes it");
+    assert!(remove.size().min_elem() >= 24.0, "{remove:?}");
+    u.click_at(remove.center());
     assert_eq!(u.state().tags.len(), before - 1);
 }
 
@@ -168,7 +170,7 @@ fn a_toast_shows_what_it_says_and_closes() {
     let screen = u.harness().ctx.content_rect();
     for text in ["Saved", "No connection"] {
         let at = all.iter().find(|t| t.0 == text).unwrap_or_else(|| panic!("{text}")).1;
-        assert!(screen.contains_rect(at), "{text}: {at:?}");
+        assert!(screen.contains_rect(at) && at.left() > screen.center().x && at.top() > screen.bottom() - 120.0, "at the bottom right: {text}: {at:?}");
     }
     let close = u.query_all_by(|n| n.role() == Role::Button && n.label().as_deref() == Some("Close")).map(|n| n.rect().center()).next();
     u.click_at(close.expect("a button that closes it"));

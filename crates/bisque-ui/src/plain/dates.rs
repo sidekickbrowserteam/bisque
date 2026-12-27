@@ -121,7 +121,7 @@ pub fn date_range(ui: &mut Ui, picker: &mut DateRangePickerParts<'_>, width: f32
             in_row(ui, inside, TARGET, |ui| {
                 picker.start(ui, &mut field);
                 // Only painted: text of egui can be selected, which makes it something to press.
-                let (dash, _) = ui.allocate_exact_size(vec2(12.0, TARGET), Sense::hover());
+                let (dash, _) = ui.allocate_exact_size(vec2(10.0, TARGET), Sense::hover());
                 middle_text(ui, dash, "–", placeholder(ui.visuals()), TextStyle::Body);
                 picker.end(ui, &mut field);
                 button(ui, picker);
