@@ -21,9 +21,9 @@ use bisque_ui::{
     Checkbox, CheckboxGroup, CheckboxState, ClearState, CodeField, CodeFieldParts, Collection, Color, ColorArea, ColorField, ColorSlider, ColorSpace,
     ColorSwatch, ColorWheel, Column, ColumnWidths, Combobox, ContextMenu, DateField, DateFieldParts, DatePattern, DatePicker, DatePickerParts, DateRangePicker,
     DateRangePickerParts, Dialog, Disclosure, Draggable, DropTarget, Expanded, Grid, GridCell, GridHeader, HoverCard, Item, Link, ListBox, ListOptionState,
-    Locale, MenuButton, MenuButtonState, MenuItemState, Menubar, Meter, MeterState, NumberField, Orientation, Priority, ProgressBar, RadioGroup, ScrollArea,
-    SearchList, Select, SelectState, Selection, Separator, ShowBars, Slider, SliderState, Sort, Sortable, Switch, TabState, Tabs, Tag, TagGroup, TextField,
-    TextFieldParts, ToastOptions, Toasts, ToggleButton, ToggleGroup, Toolbar, Tooltip, Tree, TreeData, TreeNode, TreeRow,
+    Locale, MenuButton, MenuButtonState, MenuItemState, MenuParts, Menubar, Meter, MeterState, NumberField, Orientation, Priority, ProgressBar, RadioGroup,
+    ScrollArea, SearchList, Select, SelectState, Selection, Separator, ShowBars, Slider, SliderState, Sort, Sortable, Switch, TabState, Tabs, Tag, TagGroup,
+    TextField, TextFieldParts, ToastOptions, Toasts, ToggleButton, ToggleGroup, Toolbar, Tooltip, Tree, TreeData, TreeNode, TreeRow,
 };
 use egui::{Align, Color32, CornerRadius, Margin, Pos2, Rect, RichText, Sense, Stroke, Ui, Vec2};
 
@@ -82,13 +82,23 @@ pub enum Page {
     SearchList,
     /// MenuButton, Menu.
     Menus,
-    /// The look of the library itself.
+    /// The look of the library itself: what is pressed, ticked and filled in.
     Plain,
+    /// And menus, tabs, sliders and the rest.
+    PlainMore,
+    /// And lists, dialogs, tags and toasts.
+    PlainLists,
+    /// And tags, dialogs and toasts.
+    PlainFloats,
+    /// And dates.
+    PlainDates,
+    /// And colours, codes, grids, bars.
+    PlainRest,
 }
 
 impl Page {
     /// Every page, in sidebar order.
-    pub const ALL: [Page; 27] = [
+    pub const ALL: [Page; 32] = [
         Page::Buttons,
         Page::Choices,
         Page::Radio,
@@ -116,6 +126,11 @@ impl Page {
         Page::SearchList,
         Page::Menus,
         Page::Plain,
+        Page::PlainMore,
+        Page::PlainLists,
+        Page::PlainFloats,
+        Page::PlainDates,
+        Page::PlainRest,
     ];
 
     /// Its name in the sidebar.
@@ -148,6 +163,11 @@ impl Page {
             Page::SearchList => "Search list",
             Page::Menus => "Menus",
             Page::Plain => "Plain look",
+            Page::PlainMore => "Plain look, more",
+            Page::PlainLists => "Plain look, lists",
+            Page::PlainFloats => "Plain look, dialogs",
+            Page::PlainDates => "Plain look, dates",
+            Page::PlainRest => "Plain look, the rest",
         }
     }
 }
@@ -166,6 +186,9 @@ pub struct Gallery {
     /// The events panel, newest first.
     pub log: VecDeque<String>,
     plain: PlainPage,
+    plain_more: PlainParts,
+    plain_lists: PlainLists,
+    plain_rest: PlainRest,
     // Buttons.
     presses: u32,
     bold: bool,
@@ -322,6 +345,321 @@ struct PlainPage {
     guests: Option<f64>,
 }
 
+/// The page after it.
+struct PlainParts {
+    wrap: bool,
+    zoom: u32,
+    tab: Option<u32>,
+    side: Option<u32>,
+    volume: [f64; 1],
+    price: [f64; 2],
+    bold: bool,
+    align: Option<u32>,
+    more: bool,
+    open: Vec<u32>,
+}
+
+impl Default for PlainParts {
+    fn default() -> Self {
+        Self { wrap: true, zoom: 100, tab: Some(1), side: Some(2), volume: [30.0], price: [20.0, 60.0], bold: true, align: Some(1), more: true, open: vec![1] }
+    }
+}
+
+impl PlainParts {
+    fn show(&mut self, ui: &mut Ui, log: &mut Vec<String>) {
+        let items = |names: [&str; 3]| -> Vec<Item<u32>> { (1..).zip(names).map(|(k, n)| Item::new(k, n)).collect() };
+        card(ui, "Menu button", "MenuButton::new(\"File\").ui(ui, |ui, menu| …)", |ui| {
+            ui.horizontal_wrapped(|ui| {
+                MenuButton::new("File actions").ui(ui, |ui, m| self.menu(ui, m, log));
+                MenuButton::new("No actions").disabled(true).ui(ui, |_, _| ());
+            });
+        });
+        card(ui, "Tabs", "Tabs::new(\"Account\", &mut tab).ui(ui, &tabs)", |ui| {
+            let tabs = items(["Profile", "Security", "Billing"]);
+            let shown = Tabs::new("Account", &mut self.tab).ui(ui, &tabs);
+            shown.panel(ui, |ui, key| ui.label(format!("What is on tab {key}.")));
+            let shown = Tabs::new("Beside", &mut self.side).orientation(Orientation::Vertical).ui(ui, &tabs);
+            shown.panel(ui, |ui, key| ui.label(format!("What is on side {key}.")));
+        });
+        card(ui, "Slider", "Slider::new(\"Volume\", &mut volume).ui(ui)", |ui| {
+            Slider::new("Loudness", &mut self.volume).ui(ui);
+            Slider::new("Price range", &mut self.price).ui(ui);
+            Slider::new("Disabled slider", &mut [50.0]).disabled(true).ui(ui);
+        });
+        card(ui, "Meter and progress bar", "Meter::new(\"Disk\", 70.0).ui(ui)", |ui| {
+            Meter::new("Disk", 70.0).ui(ui);
+            ProgressBar::new("Upload", Some(40.0)).ui(ui);
+            ProgressBar::new("Not known how far", None).ui(ui);
+        });
+        card(ui, "Toggle button and group", "ToggleGroup::one(\"Align\", &items, &mut align).ui(ui)", |ui| {
+            ToggleButton::new(&mut self.bold, "Bold").ui(ui);
+            ToggleGroup::one("Align", &items(["Left", "Center", "Right"]), &mut self.align).ui(ui);
+            ToggleButton::new(&mut true, "On, disabled").disabled(true).ui(ui);
+        });
+        card(ui, "Disclosure and accordion", "Disclosure::new(\"Details\", &mut open).ui(ui, |ui| …)", |ui| {
+            Disclosure::new("More about it", &mut self.more).ui(ui, |ui| ui.label("What was hidden until now."));
+            Separator::new().ui(ui);
+            let questions = items(["Is it free?", "Is it fast?", "Is it accessible?"]);
+            Accordion::new("Questions", &mut self.open).ui(ui, &questions, |ui, _| _ = ui.label("Yes."));
+        });
+        card(ui, "Link, separator, tooltip", "Link::new(\"Read more\").ui(ui)", |ui| {
+            if Link::new("Read the whole story").ui(ui).followed.is_some() {
+                log.push("Link followed".into());
+            }
+            Link::new("Nowhere to go").disabled(true).ui(ui);
+            Separator::new().ui(ui);
+            let button = Button::new("With a tooltip").ui(ui).response;
+            Tooltip::new("What it does, in a few words").ui(&button);
+        });
+    }
+
+    fn menu(&mut self, ui: &mut Ui, m: &mut MenuParts, log: &mut Vec<String>) {
+        if m.add(ui, "New") {
+            log.push("New chosen".into());
+        }
+        m.item(ui, "Save as", false, |ui, st| plain::menu_item(ui, st, "Save as", "Ctrl+Shift+S"));
+        m.item(ui, "Revert", true, |ui, st| plain::menu_item(ui, st, "Revert", ""));
+        let look = |ui: &mut Ui, st: &MenuItemState| _ = plain::menu_item(ui, st, "Share", "");
+        m.submenu(ui, "Share", false, look, |ui, m| {
+            plain::menu(ui, |ui| {
+                m.add(ui, "By mail");
+                m.add(ui, "As a link");
+            });
+        });
+        m.separator(ui, plain::separator);
+        m.checkbox(ui, &mut self.wrap, "Word wrap", false, |ui, st| plain::menu_item(ui, st, "Word wrap", "Alt+Z"));
+        m.separator(ui, plain::separator);
+        for (zoom, name) in [(100, "100%"), (150, "150%")] {
+            m.radio(ui, &mut self.zoom, zoom, name, false, |ui, st| plain::menu_item(ui, st, name, ""));
+        }
+    }
+}
+
+/// The page with lists and what floats.
+struct PlainLists {
+    fruits: Collection<u32>,
+    files: TreeData<u32>,
+    fruit: Option<u32>,
+    several: Selection<u32>,
+    typed: String,
+    listed: Option<u32>,
+    open: Expanded<u32>,
+    file: Option<u32>,
+    query: String,
+    tags: Collection<u32>,
+    tag: Option<u32>,
+    dialog: bool,
+    popover: bool,
+    toasts: Toasts<()>,
+}
+
+/// The pages with dates, and with all that is left.
+struct PlainRest {
+    day: Option<Date>,
+    stay: Option<DateRange>,
+    typed: Option<Date>,
+    picked: Option<Date>,
+    trip: Option<DateRange>,
+    color: Color,
+    code: String,
+    columns: [Column; 2],
+    files: Collection<u32>,
+    file: Option<u32>,
+    sort: Option<Sort>,
+    wrap: bool,
+    side: u32,
+}
+
+impl Default for PlainRest {
+    fn default() -> Self {
+        let range = |a: u8, b: u8| Date::new(2026, 12, a).zip(Date::new(2026, 12, b)).map(|(a, b)| DateRange::new(a, b));
+        let files = ["Plan", "Letter", "Notes", "Budget"];
+        Self {
+            day: Date::new(2026, 12, 9),
+            stay: range(15, 18),
+            typed: Date::new(2026, 12, 9),
+            picked: Date::new(2026, 12, 9),
+            trip: range(15, 18),
+            color: Color::parse_hex("#2f6fed").unwrap_or(Color::new(ColorSpace::Hsb, [220.0, 0.8, 0.9], 1.0)),
+            code: "123".into(),
+            columns: [Column::new("Name").sortable(true), Column::new("Size").width(64.0)],
+            files: Collection::new((1..).zip(files).map(|(k, n)| Item::new(k, n).disabled(k == 4)).collect()),
+            file: Some(2),
+            sort: None,
+            wrap: true,
+            side: 1,
+        }
+    }
+}
+
+impl PlainRest {
+    fn dates(&mut self, ui: &mut Ui) {
+        let today = today();
+        card(ui, "Calendar", "Calendar::new(\"Day\", &mut day, today).ui(ui)", |ui| {
+            Calendar::new("A day", &mut self.day, today).ui(ui);
+        });
+        card(ui, "A range of days", "Calendar::range(\"Stay\", &mut stay, today).ui(ui)", |ui| {
+            Calendar::range("A stay", &mut self.stay, today).unavailable(|d| d.day() == 24).ui(ui);
+        });
+        card(ui, "Date field", "DateField::new(\"Date\", &mut date, today).ui(ui)", |ui| {
+            DateField::new("Date of birth", &mut self.typed, today).description("As in your passport.").ui(ui);
+            DateField::new("Too late", &mut Date::new(2027, 5, 1), today).max(today).ui(ui);
+            DateField::new("Disabled date", &mut Some(today), today).disabled(true).ui(ui);
+        });
+        card(ui, "Date pickers", "DatePicker::new(\"Date\", &mut date, today).ui(ui)", |ui| {
+            DatePicker::new("Day of the meeting", &mut self.picked, today).ui(ui);
+            DateRangePicker::new("Days of the trip", &mut self.trip, today).calendar(|c| c.months(2)).ui(ui);
+        });
+    }
+
+    fn show(&mut self, ui: &mut Ui, log: &mut Vec<String>) {
+        card(ui, "Colour", "ColorArea::new(\"Colour\", &mut color).ui(ui, size)", |ui| {
+            let wide = ui.available_width().min(200.0);
+            ColorArea::new("Plain colour", &mut self.color).ui(ui, Vec2::new(wide, 110.0));
+            ColorSlider::new(Channel::Hue, &mut self.color).ui(ui, wide);
+            ColorSlider::new(Channel::Alpha, &mut self.color).ui(ui, wide);
+            ColorField::new("Hex code", &mut self.color).ui(ui);
+        });
+        card(ui, "Colour wheel, swatch", "ColorWheel::new(&mut color).ui(ui, diameter)", |ui| {
+            ColorWheel::new(&mut self.color).label("Hue on a wheel").ui(ui, 140.0);
+            ColorSwatch::new(&self.color).ui(ui, Vec2::splat(32.0));
+        });
+        card(ui, "Code field", "CodeField::new(\"Code\", &mut code, 6).ui(ui)", |ui| {
+            CodeField::new("Code from the mail", &mut self.code, 6).description("Six digits.").ui(ui);
+            CodeField::new("Wrong code", &mut "9999".to_owned(), 4).invalid(true).description("This isn't the code.").ui(ui);
+        });
+        card(ui, "Toolbar, button group", "Toolbar::new(\"Edit\").ui(ui, |ui| …)", |ui| {
+            Toolbar::new("Plain tools").ui(ui, |ui| {
+                for name in ["Cut", "Copy", "Paste"] {
+                    if Button::new(name).ui(ui).pressed.is_some() {
+                        log.push(name.into());
+                    }
+                }
+            });
+            ButtonGroup::new("Plain answer").ui(ui, |ui| {
+                Button::new("Accept").ui(ui);
+                Button::new("Decline").ui(ui);
+            });
+        });
+        card(ui, "Menu bar, context menu", "Menubar::new(\"App\").ui(ui, |ui, bar| bar.add(…))", |ui| {
+            Menubar::new("Plain bar").ui(ui, |ui, bar| {
+                bar.add(ui, "Document", |ui, m| {
+                    for name in ["New", "Open"] {
+                        if m.add(ui, name) {
+                            log.push(name.into());
+                        }
+                    }
+                    m.add_separator(ui);
+                    m.add_checkbox(ui, &mut self.wrap, "Word wrap");
+                });
+                bar.add(ui, "Panel", |ui, m| {
+                    m.add_radio(ui, &mut self.side, 1, "Left side");
+                    m.add_radio(ui, &mut self.side, 2, "Right side");
+                    m.add_menu(ui, "Zoom", |ui, m| m.add(ui, "Larger"));
+                });
+            });
+            let target = Button::new("Right click me").ui(ui).response;
+            ContextMenu::new("Plain actions").ui(&target, |ui, m| {
+                if m.add(ui, "Rename") {
+                    log.push("Rename".into());
+                }
+            });
+        });
+        card(ui, "Grid", "Grid::single(\"Files\", &columns, &rows, &mut row).ui(ui, |row, column| …)", |ui| {
+            let of = |item: &Item<u32>, column: usize| if column == 0 { item.label.clone() } else { format!("{} KB", item.key * 12) };
+            Grid::single("Plain files", &self.columns, &self.files, &mut self.file).sort(&mut self.sort).ui(ui, of);
+        });
+    }
+}
+
+impl Default for PlainLists {
+    fn default() -> Self {
+        let fruits = ["Apple", "Banana", "Cherry", "Fig", "Grape", "Kiwi", "Lemon", "Mango", "Orange", "Pear", "Plum", "Quince"];
+        let node = |k: u32, name: &str| TreeNode::new(k, name).disabled(name == "Secret");
+        Self {
+            fruits: Collection::new((0..).zip(fruits).map(|(k, n)| Item::new(k, n).disabled(k == 2)).collect()),
+            files: TreeData::new([
+                node(1, "Work").children([node(2, "Plan"), node(3, "Letters").children([node(4, "To Ada")]), node(5, "Secret")]),
+                node(6, "Readme"),
+            ]),
+            fruit: Some(1),
+            several: Selection::from_keys([1, 5]),
+            typed: String::new(),
+            listed: Some(3),
+            open: Expanded::from_keys([1]),
+            file: Some(2),
+            query: String::new(),
+            tags: Collection::new(["Red", "Green", "Blue"].into_iter().zip(1..).map(|(n, k)| Item::new(k, n)).collect()),
+            tag: Some(2),
+            dialog: false,
+            popover: false,
+            toasts: Toasts::new("plain toasts", 3),
+        }
+    }
+}
+
+impl PlainLists {
+    fn show(&mut self, ui: &mut Ui, log: &mut Vec<String>) {
+        card(ui, "Combobox", "Combobox::new(\"Fruit\", &fruits, &mut fruit).ui(ui)", |ui| {
+            Combobox::new("One fruit", &self.fruits, &mut self.fruit).clearable(true).ui(ui);
+            Combobox::multiple("Several fruits", &self.fruits, &mut self.several).placeholder("Add one").ui(ui);
+            Combobox::new("Disabled combobox", &self.fruits, &mut Some(0)).disabled(true).ui(ui);
+        });
+        card(ui, "Autocomplete", "Autocomplete::new(\"Search\", &words, &mut text).ui(ui)", |ui| {
+            Autocomplete::new("Any fruit", &self.fruits, &mut self.typed).placeholder("Type, or choose").ui(ui);
+            let wrong = Autocomplete::new("Wrong one", &self.fruits, &mut self.typed);
+            wrong.invalid(true).description("There is no such fruit.").ui(ui);
+        });
+        card(ui, "List box", "ListBox::single(\"Fruit\", &fruits, &mut fruit).ui(ui)", |ui| {
+            ListBox::single("List of fruits", &self.fruits, &mut self.listed).ui(ui);
+        });
+        card(ui, "Tree", "Tree::single(\"Files\", &files, &mut open, &mut file).ui(ui)", |ui| {
+            Tree::single("Tree of files", &self.files, &mut self.open, &mut self.file).ui(ui);
+        });
+        card(ui, "Search list", "SearchList::new(\"Commands\", &all, &mut text).ui(ui)", |ui| {
+            if let Some((k, _)) = SearchList::new("Find a fruit", &self.fruits, &mut self.query).ui(ui).chosen {
+                log.push(format!("Found fruit {k}"));
+            }
+        });
+    }
+
+    fn floats(&mut self, ui: &mut Ui, log: &mut Vec<String>) {
+        let ctx = ui.ctx().clone();
+        card(ui, "Tags", "TagGroup::new(\"Colours\", &tags).ui(ui)", |ui| {
+            TagGroup::single("Colours", &self.tags, &mut self.tag).ui(ui);
+            let removed = TagGroup::new("Can be removed", &self.tags).removable(true).ui(ui).removed;
+            log.extend(removed.iter().map(|k| format!("Colour {k} would go")));
+        });
+        card(ui, "Dialog, popover, hover card, toast", "Dialog::new(\"id\", &mut open).ui(&ctx, \"Title\", |ui, d| …)", |ui| {
+            ui.horizontal_wrapped(|ui| {
+                let button = Button::new("Delete it").ui(ui);
+                self.dialog |= button.pressed.is_some();
+                Dialog::alert("plain dialog", &mut self.dialog).trigger(&button.response).ui(&ctx, "Delete the project?", |ui, d| {
+                    d.text(ui, "All its files go with it. This can't be undone.");
+                    ui.horizontal(|ui| {
+                        d.cancel_button(ui, "Keep it");
+                        if d.close_button(ui, "Delete the project") {
+                            log.push("Deleted".into());
+                        }
+                    });
+                });
+                let button = Button::new("Information").ui(ui);
+                self.popover ^= button.pressed.is_some();
+                let popover = Dialog::popover("plain popover", &mut self.popover).trigger(&button.response);
+                popover.ui(&ctx, "About it", |ui, d| d.text(ui, "A few words that would be in the way on the page."));
+                let who = Button::new("Grace Hopper").ui(ui).response;
+                HoverCard::new("About Grace Hopper").ui(&who, |ui| ui.label("Wrote the first compiler."));
+                if Button::new("Two toasts").ui(ui).pressed.is_some() {
+                    self.toasts.add(&ctx, "Saved", (), ToastOptions::default());
+                    self.toasts.add(&ctx, "Upload failed: no connection", (), ToastOptions { priority: Priority::High, ..ToastOptions::default() });
+                }
+            });
+        });
+        // Beside the events, as those of the page "Toasts".
+        self.toasts.show(&ctx, egui::Align2::RIGHT_BOTTOM, Vec2::new(-256.0, -12.0), plain::toast);
+    }
+}
+
 impl Default for PlainPage {
     fn default() -> Self {
         let names = ["Small", "Medium", "Large", "Extra large"];
@@ -392,10 +730,9 @@ impl PlainPage {
                 font.search(plain::search).ui(ui);
                 Select::single("Disabled", &self.sizes, &mut Some(0)).disabled(true).ui(ui);
             });
-            card(ui, "Number field", "plain::number_field(ui, parts, 160.0)", |ui| {
-                NumberField::new("Guests", &mut self.guests).range(Some(1.0), Some(12.0), None).show(ui, |ui, p| _ = plain::number_field(ui, p, 160.0));
-                let off = &mut Some(3.0);
-                NumberField::new("Disabled number", off).disabled(true).show(ui, |ui, p| _ = plain::number_field(ui, p, 160.0));
+            card(ui, "Number field", "NumberField::new(\"Guests\", &mut guests).ui(ui)", |ui| {
+                NumberField::new("Guests", &mut self.guests).range(Some(1.0), Some(12.0), None).ui(ui);
+                NumberField::new("Disabled number", &mut Some(3.0)).disabled(true).ui(ui);
             });
             card(ui, "Some of it your own", "plain::check_box, plain::focus_ring", |ui| {
                 Checkbox::new(&mut self.terms, "Only the box is the library's").show(ui, |ui, state| {
@@ -662,6 +999,9 @@ impl Default for Gallery {
             styled: false,
             locale: Some(0),
             plain: PlainPage::default(),
+            plain_more: PlainParts::default(),
+            plain_lists: PlainLists::default(),
+            plain_rest: PlainRest::default(),
             log: VecDeque::new(),
             presses: 0,
             bold: false,
@@ -848,6 +1188,11 @@ impl Gallery {
                         Page::SearchList => self.search_list(ui, &mut log),
                         Page::Menus => self.menus(ui, &mut log),
                         Page::Plain => self.plain.show(ui, &mut log),
+                        Page::PlainMore => cards(ui, |ui| self.plain_more.show(ui, &mut log)),
+                        Page::PlainLists => cards(ui, |ui| self.plain_lists.show(ui, &mut log)),
+                        Page::PlainFloats => cards(ui, |ui| self.plain_lists.floats(ui, &mut log)),
+                        Page::PlainDates => cards(ui, |ui| self.plain_rest.dates(ui)),
+                        Page::PlainRest => cards(ui, |ui| self.plain_rest.show(ui, &mut log)),
                     }
                 });
             });

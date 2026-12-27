@@ -141,6 +141,13 @@ impl<'a> CodeField<'a> {
         self
     }
 
+    /// Show it in the plain look, with its name above it and its description below ([`crate::plain::code_field`]).
+    pub fn ui(self, ui: &mut Ui) -> CodeFieldOutput {
+        let (label, says, invalid) = (self.label.clone(), self.description.clone(), self.invalid);
+        let width = crate::plain::field_width(ui);
+        crate::plain::labelled(ui, &label, &says, invalid, width, |ui| self.show(ui, crate::plain::code_field))
+    }
+
     /// Lay out the boxes: call [`CodeFieldParts::slot`] for each from 0 to its length, in a row, with
     /// whatever you like between them.
     pub fn show(self, ui: &mut Ui, layout: impl FnOnce(&mut Ui, &mut CodeFieldParts)) -> CodeFieldOutput {

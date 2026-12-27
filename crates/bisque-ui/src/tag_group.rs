@@ -263,6 +263,12 @@ where
         self
     }
 
+    /// Show it in the plain look, with its name above it ([`crate::plain::tag`]).
+    pub fn ui(self, ui: &mut Ui) -> TagGroupOutput<K> {
+        let (label, says, width) = (self.label.clone(), self.description.clone(), ui.available_width());
+        crate::plain::labelled(ui, &label, &says, false, width, |ui| self.show(ui, crate::plain::tag))
+    }
+
     /// Show it, laying out every tag with `content`.
     pub fn show(self, ui: &mut Ui, content: impl FnMut(&mut Ui, &Item<K>, &mut Tag)) -> TagGroupOutput<K> {
         self.run(ui, content).0

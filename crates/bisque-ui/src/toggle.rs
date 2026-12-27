@@ -124,6 +124,13 @@ impl<'a> ToggleButton<'a> {
         self.0.description = text.into();
         self
     }
+    /// Show it in the plain look ([`crate::plain::toggle`]).
+    pub fn ui(self, ui: &mut Ui) -> ToggleOutput<egui::Rect> {
+        let text = self.0.label.clone();
+        crate::plain::place_button(ui, &text);
+        self.show(ui, |ui, state| crate::plain::toggle(ui, state, text))
+    }
+
     /// Lay out `content` as the button.
     pub fn show<R>(self, ui: &mut Ui, content: impl FnOnce(&mut Ui, &ToggleState) -> R) -> ToggleOutput<R> {
         self.0.show(ui, content)

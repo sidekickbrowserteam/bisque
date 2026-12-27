@@ -86,6 +86,21 @@ impl DialogParts {
         out
     }
 
+    /// [`DialogParts::description`] in the plain look.
+    pub fn text(&mut self, ui: &mut Ui, text: &str) {
+        self.description(ui, text, |ui| _ = ui.label(text));
+    }
+
+    /// [`DialogParts::close`] in the plain look. True when it is pressed.
+    pub fn close_button(&mut self, ui: &mut Ui, label: &str) -> bool {
+        self.close(ui, label, |ui, state| crate::plain::button(ui, state, label)).pressed.is_some()
+    }
+
+    /// [`DialogParts::cancel`] in the plain look. True when it is pressed.
+    pub fn cancel_button(&mut self, ui: &mut Ui, label: &str) -> bool {
+        self.cancel(ui, label, |ui, state| crate::plain::button(ui, state, label)).pressed.is_some()
+    }
+
     /// Close it from your own code (after a confirm action, a submitted form).
     pub fn request_close(&mut self) {
         self.close = true;
@@ -198,6 +213,25 @@ impl<'a> Dialog<'a> {
     pub fn prevent_dismiss(mut self, prevent: impl Fn(DismissReason) -> bool + 'a) -> Self {
         self.prevent = Some(Box::new(prevent));
         self
+    }
+
+    /// Show it in the plain look, under `title` (every frame, open or not): [`crate::plain::dialog`], or
+    /// [`crate::plain::card`] for a popover. Without a title give it a [`Dialog::label`].
+    pub fn ui<R>(self, ctx: &Context, title: &str, content: impl FnOnce(&mut Ui, &mut DialogParts) -> R) -> DialogOutput<R> {
+        let small = self.kind == Kind::Popover;
+        self.show(ctx, |ui, parts| {
+            let inside = |ui: &mut Ui| {
+                if !title.is_empty() {
+                    parts.title(ui, title, |ui| crate::plain::title(ui, title));
+                }
+                content(ui, parts)
+            };
+            if small {
+                crate::plain::card(ui, inside)
+            } else {
+                crate::plain::dialog(ui, inside)
+            }
+        })
     }
 
     /// Show it (every frame, open or not).

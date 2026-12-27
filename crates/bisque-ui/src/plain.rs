@@ -41,6 +41,20 @@ use crate::numberfield::{Parts as NumberFieldParts, StepperState};
 use crate::textfield::Side;
 use crate::{ButtonState, CheckboxState, ListOptionState, RadioState, ScrollBar, SelectState, ShowBars, TextFieldParts, ToggleState};
 
+mod colors;
+mod dates;
+mod lists;
+mod parts;
+mod tables;
+pub use colors::{checkered, color_area, color_slider, color_thumb, color_wheel, swatch};
+pub use dates::{calendar, calendar_bar, calendar_popup, calendar_word, date_field, date_parts, date_picker, date_range, day, day_name};
+pub use lists::{card, dialog, list, tag, title, toast, tree_row, ComboboxPaint};
+pub(crate) use lists::{LIST, ROW};
+pub(crate) use parts::{below, measured, place_link, place_menu_button, separator_down};
+pub use parts::{disclosure, link, link_color, menu, menu_button, menu_item, meter, separator, slider, tab, toggle, tooltip};
+pub(crate) use tables::place_bar_item;
+pub use tables::{bar_item, code_field, grid_cell, grid_header};
+
 /// The least height of a button, a field and a select. (More if the app's `interact_size` is higher.)
 const HEIGHT: f32 = 32.0;
 /// The least of anything to press.
@@ -244,6 +258,21 @@ pub(crate) fn place_button(ui: &mut Ui, text: &str) {
 pub(crate) fn place_beside(ui: &mut Ui, track: bool, text: &str) {
     let width = if track { TRACK.x } else { BOX } + gap(ui) + text_width(ui, text, TextStyle::Body);
     next_line(ui, width);
+}
+
+/// Is there room for a radio with each of `texts` side by side, `space` apart?
+pub(crate) fn radios_fit<'t>(ui: &Ui, texts: impl Iterator<Item = &'t str>, space: f32) -> bool {
+    in_a_row(ui, texts.map(|t| BOX + gap(ui) + text_width(ui, t, TextStyle::Body)), space)
+}
+
+/// The same for buttons.
+pub(crate) fn buttons_fit<'t>(ui: &Ui, texts: impl Iterator<Item = &'t str>) -> bool {
+    let pad = 2.0 * button_pad(ui).x;
+    in_a_row(ui, texts.map(|t| (text_width(ui, t, TextStyle::Button) + pad).max(TARGET)), ui.spacing().item_spacing.x)
+}
+
+fn in_a_row(ui: &Ui, widths: impl Iterator<Item = f32>, space: f32) -> bool {
+    widths.map(|w| w + space).sum::<f32>() - space <= ui.available_width() + 0.5
 }
 
 fn text_width(ui: &Ui, text: &str, style: TextStyle) -> f32 {
@@ -523,6 +552,12 @@ fn row_text(ui: &Ui, rect: Rect, text: &str, color: Color32, beside: f32) {
 /// An option of a list: `text`, and a tick if it is chosen. It is as wide as the list and `height` high.
 pub fn option(ui: &mut Ui, state: &ListOptionState, text: &str, height: f32) -> Rect {
     let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), height), Sense::hover());
+    option_in(ui, rect, state, text, 0.0);
+    rect
+}
+
+/// [`option`] in `rect`, with the text `before` further in. The colour of the text.
+fn option_in(ui: &Ui, rect: Rect, state: &ListOptionState, text: &str, before: f32) -> Color32 {
     let v = ui.visuals();
     // The tick says what is chosen, the surface where one is.
     let look = match state {
@@ -538,7 +573,7 @@ pub fn option(ui: &mut Ui, state: &ListOptionState, text: &str, height: f32) -> 
         ui.painter().rect_filled(rect, corner, look.weak_bg_fill);
     }
     let row = rect.shrink2(vec2(PAD - 2.0, 0.0));
-    row_text(ui, row, text, color, ICON + 8.0);
+    row_text(ui, parts::after_start(ui, row, before), text, color, ICON + 8.0);
     if state.selected {
         Icon::Check.paint(ui.painter(), at_end(ui, row), ICON, Stroke::new(1.75, color));
     }
@@ -546,7 +581,7 @@ pub fn option(ui: &mut Ui, state: &ListOptionState, text: &str, height: f32) -> 
         // Inside: the next row would cover it.
         ui.painter().rect_stroke(rect, corner, Stroke::new(2.0, v.selection.stroke.color), StrokeKind::Inside);
     }
-    rect
+    color
 }
 
 /// How wide a popup has to be for [`option`] to show every one of `texts` whole: `Select::width(plain::list_width(…))`,
@@ -585,15 +620,20 @@ pub(crate) fn field_width(ui: &mut Ui) -> f32 {
 /// A field with its `label` above it and what it `says` below, both only painted: screen readers have them from the
 /// field itself.
 pub(crate) fn labelled<R>(ui: &mut Ui, label: &str, says: &str, invalid: bool, width: f32, field: impl FnOnce(&mut Ui) -> R) -> R {
+    checked(ui, label, width, |ui| (field(ui), says.to_owned(), invalid))
+}
+
+/// [`labelled`] for a field that says itself what is wrong with it: what it says, and whether that is an error.
+pub(crate) fn checked<R>(ui: &mut Ui, label: &str, width: f32, field: impl FnOnce(&mut Ui) -> (R, String, bool)) -> R {
     ui.vertical(|ui| {
         ui.spacing_mut().item_spacing.y = 4.0;
         snap(ui);
         line(ui, label, TextStyle::Body, ui.visuals().text_color(), width, None);
-        let out = field(ui);
+        let (out, says, invalid) = field(ui);
         let color = if invalid { wrong(ui.visuals()) } else { ui.visuals().text_color() };
         // Not only by its colour.
         let icon = invalid.then_some(Icon::Alert);
-        line(ui, says, TextStyle::Small, color, width, icon);
+        line(ui, &says, TextStyle::Small, color, width, icon);
         out
     })
     .inner

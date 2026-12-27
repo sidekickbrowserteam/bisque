@@ -442,6 +442,15 @@ where
         self
     }
 
+    /// Show it in the plain look: `text` is what a cell says, by its row and the number of its column
+    /// ([`crate::plain::grid_header`], [`crate::plain::grid_cell`]).
+    pub fn ui(self, ui: &mut Ui, mut text: impl FnMut(&Item<K>, usize) -> String) -> GridOutput<K> {
+        self.show(ui, crate::plain::grid_header, |ui, cell| {
+            let says = text(cell.row, cell.column);
+            crate::plain::grid_cell(ui, cell, says);
+        })
+    }
+
     /// Show it: `header` draws each column's header, `cell` each cell in view.
     pub fn show(self, ui: &mut Ui, mut header: impl FnMut(&mut Ui, &GridHeader<'_>), mut cell: impl FnMut(&mut Ui, &mut GridCell<'_, K>)) -> GridOutput<K> {
         let Grid {

@@ -173,6 +173,13 @@ impl<'a> Slider<'a> {
         self
     }
 
+    /// Show it in the plain look, with its name above it ([`crate::plain::slider`]).
+    pub fn ui(self, ui: &mut Ui) -> SliderOutput {
+        let (label, width) = (self.label.clone(), crate::plain::field_width(ui));
+        let size = if self.orientation == Orientation::Vertical { Vec2::new(24.0, 160.0) } else { Vec2::new(width, 24.0) };
+        crate::plain::labelled(ui, &label, "", false, width, |ui| self.thumb_size(24.0).thumbs_inside(true).show(ui, size, crate::plain::slider))
+    }
+
     /// Lay out the track at `size` and paint it with `paint`.
     pub fn show(self, ui: &mut Ui, size: Vec2, paint: impl FnOnce(&mut Ui, &SliderState)) -> SliderOutput {
         let Slider { label, values, range, gap, orientation, disabled, thumb_labels, format, thumb_size, inside, page } = self;

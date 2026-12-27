@@ -629,6 +629,15 @@ impl<'a> MenuButton<'a> {
         self
     }
 
+    /// Show it in the plain look ([`crate::plain::menu_button`], [`crate::plain::menu`]). `menu` adds the items, with
+    /// [`MenuParts::add`], or with [`crate::plain::menu_item`] what has a tick, a shortcut or a submenu.
+    pub fn ui<R>(self, ui: &mut Ui, menu: impl FnOnce(&mut Ui, &mut MenuParts) -> R) -> MenuButtonOutput<R> {
+        let text = self.label.clone();
+        crate::plain::place_menu_button(ui, &text);
+        let trigger = |ui: &mut Ui, state: &MenuButtonState| _ = crate::plain::menu_button(ui, state, text);
+        self.show(ui, trigger, |ui, parts| crate::plain::menu(ui, |ui| menu(ui, parts)))
+    }
+
     /// Show the trigger with `trigger`, and while it is open the menu with `menu`, which adds
     /// items through [`MenuParts`] (call every frame).
     pub fn show<R>(self, ui: &mut Ui, trigger: impl FnOnce(&mut Ui, &MenuButtonState), menu: impl FnOnce(&mut Ui, &mut MenuParts) -> R) -> MenuButtonOutput<R> {
@@ -801,6 +810,11 @@ impl<'a> ContextMenu<'a> {
     pub fn keep_open(mut self, keep_open: bool) -> Self {
         self.keep_open = keep_open;
         self
+    }
+
+    /// Attach it to `target` in the plain look ([`crate::plain::menu`]). `menu` adds the items, see [`MenuParts::add`].
+    pub fn ui<R>(self, target: &Response, menu: impl FnOnce(&mut Ui, &mut MenuParts) -> R) -> ContextMenuOutput<R> {
+        self.show(target, |ui, parts| crate::plain::menu(ui, |ui| menu(ui, parts)))
     }
 
     /// Attach it to `target` (call every frame, after showing the target). A long press needs
@@ -984,6 +998,19 @@ impl Menubar {
         self
     }
 
+    /// Show it in the plain look, in a row. `content` adds the menus with [`MenubarParts::add`].
+    pub fn ui<R>(self, ui: &mut Ui, content: impl FnOnce(&mut Ui, &mut MenubarParts) -> R) -> MenubarOutput<R> {
+        let across = !self.vertical;
+        self.show(ui, |ui, bar| {
+            ui.spacing_mut().item_spacing = Vec2::splat(2.0);
+            if across {
+                ui.horizontal_wrapped(|ui| content(ui, bar)).inner
+            } else {
+                ui.vertical(|ui| content(ui, bar)).inner
+            }
+        })
+    }
+
     /// Lay out the menus with `content` (call every frame).
     pub fn show<R>(self, ui: &mut Ui, content: impl FnOnce(&mut Ui, &mut MenubarParts) -> R) -> MenubarOutput<R> {
         let Menubar { label, wrap, vertical, disabled } = self;
@@ -1093,6 +1120,13 @@ fn neighbour(from: usize, step: i32, count: usize, wrap: bool, disabled: impl Fn
 }
 
 impl MenubarParts {
+    /// A menu in the plain look ([`crate::plain::bar_item`], [`crate::plain::menu`]).
+    pub fn add<R>(&mut self, ui: &mut Ui, label: &str, menu: impl FnOnce(&mut Ui, &mut MenuParts) -> R) -> MenubarMenuOutput<R> {
+        crate::plain::place_bar_item(ui, label);
+        let item = |ui: &mut Ui, state: &MenuButtonState| _ = crate::plain::bar_item(ui, state, label);
+        self.menu(ui, label, false, item, |ui, parts| crate::plain::menu(ui, |ui| menu(ui, parts)))
+    }
+
     /// A menu in the bar: `trigger` draws its item, `menu` adds its items.
     pub fn menu<R>(
         &mut self,
@@ -1410,6 +1444,32 @@ struct Shown<R> {
 }
 
 impl MenuParts {
+    /// An action in the plain look ([`crate::plain::menu_item`]). True when it is chosen.
+    pub fn add(&mut self, ui: &mut Ui, label: &str) -> bool {
+        self.item(ui, label, false, |ui, state| crate::plain::menu_item(ui, state, label, "")).chosen.is_some()
+    }
+
+    /// An item that is on or off, in the plain look. True when it is chosen.
+    pub fn add_checkbox(&mut self, ui: &mut Ui, checked: &mut bool, label: &str) -> bool {
+        self.checkbox(ui, checked, label, false, |ui, state| crate::plain::menu_item(ui, state, label, "")).chosen.is_some()
+    }
+
+    /// One item of several of which one is on, in the plain look: on while `value` is `key`. True when it is chosen.
+    pub fn add_radio<K: PartialEq + Clone>(&mut self, ui: &mut Ui, value: &mut K, key: K, label: &str) -> bool {
+        self.radio(ui, value, key, label, false, |ui, state| crate::plain::menu_item(ui, state, label, "")).chosen.is_some()
+    }
+
+    /// An item that opens a menu beside it, in the plain look.
+    pub fn add_menu<R>(&mut self, ui: &mut Ui, label: &str, menu: impl FnOnce(&mut Ui, &mut MenuParts) -> R) -> SubmenuOutput<R> {
+        let item = |ui: &mut Ui, state: &MenuItemState| _ = crate::plain::menu_item(ui, state, label, "");
+        self.submenu(ui, label, false, item, |ui, parts| crate::plain::menu(ui, |ui| menu(ui, parts)))
+    }
+
+    /// A line between items, in the plain look.
+    pub fn add_separator(&mut self, ui: &mut Ui) {
+        self.separator(ui, crate::plain::separator);
+    }
+
     /// An action.
     pub fn item<R>(&mut self, ui: &mut Ui, label: impl Into<String>, disabled: bool, content: impl FnOnce(&mut Ui, &MenuItemState) -> R) -> MenuItemOutput<R> {
         self.choice(ui, label.into(), disabled, ItemKind::Action, None, content)

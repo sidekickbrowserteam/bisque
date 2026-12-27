@@ -151,6 +151,13 @@ where
         self
     }
 
+    /// Show it in the plain look, with its name above it and its description below ([`crate::plain::ComboboxPaint`]).
+    pub fn ui(self, ui: &mut Ui) -> AutocompleteOutput<K> {
+        let (of, width) = (&self.combobox, crate::plain::field_width(ui));
+        let (label, says, invalid) = (of.label.clone(), of.description.clone(), of.invalid);
+        crate::plain::labelled(ui, &label, &says, invalid, width, |ui| self.show(ui, &mut crate::plain::ComboboxPaint::new(width)))
+    }
+
     /// Show it.
     pub fn show(self, ui: &mut Ui, look: &mut impl ComboboxLook<K>) -> AutocompleteOutput<K> {
         let mut combobox = self.combobox;

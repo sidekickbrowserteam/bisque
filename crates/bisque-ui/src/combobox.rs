@@ -342,7 +342,7 @@ type Chips<'a, K> = Box<dyn FnMut(&mut Ui, &Item<K>, &mut Tag) + 'a>;
 
 /// A headless combobox bound to an `Option<K>`, or with [`Combobox::multiple`] to a [`Selection`].
 pub struct Combobox<'a, K: Eq + Hash> {
-    label: String,
+    pub(crate) label: String,
     items: ComboboxItems<'a, K>,
     value: Value<'a, K>,
     placeholder: Option<String>,
@@ -538,6 +538,16 @@ where
     pub fn input_text(mut self, text: &'a mut String) -> Self {
         self.input_text = Some(text);
         self
+    }
+
+    /// Show it in the plain look, with its name above it and its description below ([`crate::plain::ComboboxPaint`]). What
+    /// is chosen of several is shown as [`crate::plain::tag`]s, unless you gave [`Combobox::chips`].
+    pub fn ui(mut self, ui: &mut Ui) -> ComboboxOutput<K> {
+        let (label, says, invalid, width) = (self.label.clone(), self.description.clone(), self.invalid, crate::plain::field_width(ui));
+        if self.chips.is_none() && matches!(self.value, Value::Multiple(..)) {
+            self = self.chips(crate::plain::tag);
+        }
+        crate::plain::labelled(ui, &label, &says, invalid, width, |ui| self.show(ui, &mut crate::plain::ComboboxPaint::new(width)))
     }
 
     /// Show what is chosen as chips above the input ([`Combobox::multiple`] only), each drawn by

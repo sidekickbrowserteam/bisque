@@ -277,6 +277,17 @@ impl<'a> DateField<'a> {
         self
     }
 
+    /// Show it in the plain look, with its name above it and what is wrong with it below, or else its description
+    /// ([`crate::plain::date_field`]).
+    pub fn ui(self, ui: &mut Ui) -> DateFieldOutput<()> {
+        let (label, says, width) = (self.label.clone(), self.description.clone(), crate::plain::field_width(ui));
+        crate::plain::checked(ui, &label, width, |ui| {
+            let out = self.show(ui, |ui, field| _ = crate::plain::date_field(ui, field, width));
+            let (wrong, says) = (out.error.is_some(), out.error.clone().unwrap_or(says));
+            (out, says, wrong)
+        })
+    }
+
     /// Show it: `content` lays out its parts, and what belongs to them, such as a button that opens a
     /// calendar.
     pub fn show<R>(self, ui: &mut Ui, content: impl FnOnce(&mut Ui, &mut DateFieldParts<'_>) -> R) -> DateFieldOutput<R> {

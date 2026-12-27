@@ -12,7 +12,7 @@
 
 use bisque_core::navigation::Wrap;
 use bisque_core::roving::{Orientation, Roving};
-use egui::{accesskit, Response, Sense, Ui, UiBuilder};
+use egui::{accesskit, Response, Sense, Ui, UiBuilder, Vec2};
 
 /// What [`Toolbar::show`] returns.
 pub struct ToolbarOutput<R> {
@@ -41,6 +41,19 @@ impl Toolbar {
     pub fn wrap(mut self, wrap: bool) -> Self {
         self.wrap = wrap;
         self
+    }
+
+    /// Show it in the plain look: what `content` adds is in rows, or below each other if it is vertical.
+    pub fn ui<R>(self, ui: &mut Ui, content: impl FnOnce(&mut Ui) -> R) -> ToolbarOutput<R> {
+        let across = self.orientation == Orientation::Horizontal;
+        self.show(ui, |ui| {
+            ui.spacing_mut().item_spacing = Vec2::splat(4.0);
+            if across {
+                ui.horizontal_wrapped(content).inner
+            } else {
+                ui.vertical(content).inner
+            }
+        })
     }
 
     /// Lay out the items with `content`.

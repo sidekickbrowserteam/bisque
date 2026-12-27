@@ -113,15 +113,18 @@ impl<'a, K: Clone + PartialEq + std::hash::Hash + std::fmt::Debug> RadioGroup<'a
     /// ([`crate::plain::radio`]).
     pub fn ui(self, ui: &mut Ui) -> RadioGroupOutput<K> {
         let (label, says, invalid, orientation) = (self.label.clone(), self.description.clone(), self.invalid, self.orientation);
+        const SPACE: f32 = 16.0;
         let width = ui.available_width();
+        // One below the other where a row has no room: the arrow keys go both ways in any case.
+        let row = orientation == Orientation::Horizontal && crate::plain::radios_fit(ui, self.items.iter().map(|it| it.label.as_str()), SPACE);
         crate::plain::labelled(ui, &label, &says, invalid, width, |ui| {
             let show = |ui: &mut Ui| {
                 self.show(ui, |ui, item, state| {
                     crate::plain::radio(ui, state, item.label.as_str());
                 })
             };
-            if orientation == Orientation::Horizontal {
-                ui.spacing_mut().item_spacing.x = 16.0;
+            if row {
+                ui.spacing_mut().item_spacing.x = SPACE;
                 ui.horizontal(show).inner
             } else {
                 show(ui)

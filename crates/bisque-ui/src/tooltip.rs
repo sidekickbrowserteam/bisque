@@ -100,6 +100,12 @@ impl Tooltip {
         self
     }
 
+    /// Show it in the plain look ([`crate::plain::tooltip`]), for `trigger`, every frame.
+    pub fn ui(self, trigger: &Response) -> TooltipOutput {
+        let text = self.text.clone();
+        self.show(&trigger.ctx, trigger, |ui, _| _ = crate::plain::tooltip(ui, &text))
+    }
+
     /// Run it for `trigger` (every frame, after the trigger), drawing it with `paint`.
     pub fn show(self, ctx: &Context, trigger: &Response, paint: impl FnOnce(&mut Ui, &TooltipState)) -> TooltipOutput {
         let Self { text, placement, gap, config, disabled, on_disabled } = self;
