@@ -11991,6 +11991,13 @@ let numbers = digit * part.digits() as f32;
 --- new
 let numbers = digit * self.machine.part(part).map_or(1, |n| n.to_string().len()) as f32 * 3.0;
 
+### date field: a year is closer to the separators than a day
+file: crates/bisque-ui/src/datefield.rs
+--- old
+let beside = (self.size.x - 2.0 * digit).max(2.0);
+--- new
+let beside = if self.size.x > 0.0 { 2.0 } else { 0.0 };
+
 ### date field: the description is said of every part
 file: crates/bisque-ui/src/datefield.rs
 --- old

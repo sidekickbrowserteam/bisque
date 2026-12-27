@@ -2263,8 +2263,9 @@ Tests: `tests/date_field.rs`, on the bench as "date field"; `datefield/tests.rs`
 | DF20 | Any input leaves a field that makes sense; any text is read or refused; valid on every frame | own | `any_input_leaves_a_field_that_makes_sense`, `any_text_is_read_or_refused`, `what_is_written_is_read_again`, `a_storm_of_input_keeps_the_field_sound`, `a_date_field_is_valid_on_every_frame` |
 | DF21 | Nothing moves, it rests, 200 fields stay fast | own | `nothing_moves_while_it_is_typed`, `it_rests_when_nothing_happens`, `speed_two_hundred_fields` |
 | DF22 | The gallery's page | own | `the_date_field_page_takes_dates` |
+| DF23 | A year has as much room beside its digits as a day | own (0127) | `a_year_has_as_much_room_beside_it_as_a_day` |
 
-Planted bugs: group `date-field` (67).
+Planted bugs: group `date-field` (68).
 
 ## Calendar for a range (0106)
 

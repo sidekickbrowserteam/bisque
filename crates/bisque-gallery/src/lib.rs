@@ -2755,7 +2755,7 @@ fn range_look(ui: &mut Ui, picker: &mut DateRangePickerParts<'_>) {
     let v = ui.visuals().clone();
     let mut wrong: Option<String> = None;
     // In a narrow window the button is below.
-    let below = ui.available_width() < 268.0;
+    let below = ui.available_width() < 269.0;
     ui.vertical(|ui| {
         // Its line is there from the start: it takes room.
         let line = v.widgets.inactive.bg_stroke;
@@ -2764,7 +2764,8 @@ fn range_look(ui: &mut Ui, picker: &mut DateRangePickerParts<'_>) {
         // Where even both dates don't fit in a line, one is below the other.
         let stacked = frame.content_ui.available_width() < 236.0;
         let both = |ui: &mut Ui| {
-            ui.spacing_mut().item_spacing.x = 4.0;
+            // The parts have room of their own beside them.
+            ui.spacing_mut().item_spacing.x = 0.0;
             let mut field = |ui: &mut Ui, field: &mut DateFieldParts<'_>| {
                 wrong = wrong.take().or(field.error().map(str::to_owned));
                 date_parts(ui, field);
