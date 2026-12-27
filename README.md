@@ -6,7 +6,27 @@ They work like React Aria and Base UI, in Rust, for desktop, Android and web. On
 *Bisque* is pottery that has been fired but not glazed: solid and complete, waiting for its look.
 The styled layer that goes on top will be called **Gesso**.
 
-**Status:** early work, not published to crates.io; the API still changes. The unstyled components and their tests come first (Phases 1 and 2), then Gesso. Not yet tried with a real screen reader. Plan: PLAN.md; research: research/; keyboard: spec/keyboard.md; tests: spec/test-matrix.md; every change: docs/changes/.
+**Status:** early work, not on crates.io; the API still changes between versions. The unstyled components are built; Gesso has begun. Not yet tried with a real screen reader. Plan: PLAN.md; research: research/; keyboard: spec/keyboard.md; tests: spec/test-matrix.md; every change: docs/changes/.
+
+## Use it
+
+Every version is a tag here. Name one, and your app keeps it until you choose another:
+
+```toml
+[dependencies]
+egui = "0.38"
+bisque-ui = { git = "https://github.com/sidekickbrowserteam/bisque", tag = "v0.1.0" }
+```
+
+What each version brings is in [CHANGELOG.md](CHANGELOG.md); the [releases](https://github.com/sidekickbrowserteam/bisque/releases) have
+the gallery to try. A bug that stops you is fixed for the version you have too (CONTRIBUTING.md, "Releases").
+
+For Gesso, the finished look that is copied into your app:
+
+```text
+cargo install --git https://github.com/sidekickbrowserteam/bisque --tag v0.1.0 cargo-gesso
+cargo gesso init
+```
 
 ## Components
 

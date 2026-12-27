@@ -123,7 +123,8 @@ fn init(app: &Path, dir: &str) -> Result<String, String> {
         out.push_str("  cargo add egui\n");
     }
     if !has("bisque-ui") {
-        out.push_str("  cargo add bisque-ui --git https://github.com/sidekickbrowserteam/bisque\n");
+        // The version that these files were tested with.
+        let _ = writeln!(out, "  cargo add bisque-ui --git https://github.com/sidekickbrowserteam/bisque --tag v{}", env!("CARGO_PKG_VERSION"));
     }
     let _ = write!(
         out,
