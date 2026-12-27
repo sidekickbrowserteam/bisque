@@ -100,11 +100,12 @@ pub enum Page {
     GessoFloats,
     GessoLists,
     GessoInputs,
+    GessoDates,
 }
 
 impl Page {
     /// Every page, in sidebar order.
-    pub const ALL: [Page; 37] = [
+    pub const ALL: [Page; 38] = [
         Page::Buttons,
         Page::Choices,
         Page::Radio,
@@ -142,6 +143,7 @@ impl Page {
         Page::GessoFloats,
         Page::GessoLists,
         Page::GessoInputs,
+        Page::GessoDates,
     ];
 
     /// Its name in the sidebar.
@@ -184,6 +186,7 @@ impl Page {
             Page::GessoFloats => "Gesso, dialogs",
             Page::GessoLists => "Gesso, lists",
             Page::GessoInputs => "Gesso, inputs",
+            Page::GessoDates => "Gesso, dates",
         }
     }
 }
@@ -209,6 +212,7 @@ pub struct Gallery {
     gesso_floats: GessoFloats,
     gesso_lists: GessoLists,
     gesso_inputs: GessoInputs,
+    gesso_dates: PlainRest,
     // Buttons.
     presses: u32,
     bold: bool,
@@ -646,6 +650,28 @@ impl GessoInputs {
             grid(ui, files.sort(&mut self.rest.sort), of);
         });
     }
+}
+
+/// Gesso: calendars, dates and colours.
+fn gesso_dates(ui: &mut Ui, of: &mut PlainRest) {
+    use gesso_ui::{calendar, calendar_range, color_picker, date_field, date_picker, date_range_picker};
+    let Some(today) = Date::new(2026, 12, 11) else { return };
+    card(ui, "Gesso: calendar", "calendar(ui, Calendar::new(\"Day\", &mut day, today))", |ui| {
+        calendar(ui, Calendar::new("Some day", &mut of.day, today));
+    });
+    card(ui, "Gesso: a range of days", "calendar_range(ui, Calendar::range(\"Stay\", &mut stay, today))", |ui| {
+        calendar_range(ui, Calendar::range("Some days", &mut of.stay, today).unavailable(|d| d.day() == 24));
+    });
+    card(ui, "Gesso: date field and pickers", "date_picker(ui, DatePicker::new(\"Date\", &mut date, today))", |ui| {
+        date_field(ui, DateField::new("Born on", &mut of.typed, today).description("As in your passport."));
+        date_field(ui, DateField::new("After today", &mut Date::new(2027, 5, 1), today).max(today));
+        date_picker(ui, DatePicker::new("We meet on", &mut of.picked, today));
+        date_range_picker(ui, DateRangePicker::new("Away from and to", &mut of.trip, today));
+        date_picker(ui, DatePicker::new("No date now", &mut Some(today), today).disabled(true));
+    });
+    card(ui, "Gesso: colour", "color_picker(ui, [\"Colour\", \"Hex code\"], &mut color, true)", |ui| {
+        color_picker(ui, ["Colour of the page", "Its hex code"], &mut of.color, true);
+    });
 }
 
 impl Default for GessoPage {
@@ -1319,6 +1345,7 @@ impl Default for Gallery {
             gesso_floats: GessoFloats::default(),
             gesso_lists: GessoLists::default(),
             gesso_inputs: GessoInputs::default(),
+            gesso_dates: PlainRest::default(),
             log: VecDeque::new(),
             presses: 0,
             bold: false,
@@ -1515,6 +1542,7 @@ impl Gallery {
                         Page::GessoFloats => cards(ui, |ui| self.gesso_floats.show(ui, &mut log)),
                         Page::GessoLists => cards(ui, |ui| self.gesso_lists.show(ui, &mut log)),
                         Page::GessoInputs => cards(ui, |ui| self.gesso_inputs.show(ui, &mut log)),
+                        Page::GessoDates => cards(ui, |ui| gesso_dates(ui, &mut self.gesso_dates)),
                     }
                 });
             });
