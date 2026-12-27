@@ -1611,8 +1611,9 @@ Planted bugs: group `menu-cases` (25).
 | MSF10 | Checkboxes, radio groups, dragging from the button, a press on it, a dialog around it | Base UI | `a_checkbox_is_changed_by_enter_and_by_a_click`, `a_group_and_its_radio_items_are_filtered`, `dragging_from_the_button_onto_an_item_chooses_it`, `a_press_on_its_button_closes_it`, `it_works_in_a_dialog` |
 | MSF11 | A long list scrolls under the field | ours | `a_long_list_scrolls_under_the_field_to_the_current_item` |
 | MSF12 | Random use matches a model | ours | `random_use_matches_the_model` |
+| MSF13 | A group and the list say where they are (0134) | WCAG 4.1.2 | `a_group_and_the_list_say_where_they_are` |
 
-Planted bugs: group `menu-search` (22).
+Planted bugs: group `menu-search` (23).
 
 ## Grid: the reference tests (0050)
 
@@ -1722,8 +1723,9 @@ Planted bugs: group `dialog-cases` (12).
 | TSR5 | What holds the time: pointer, focus, the window in the background | Base UI, WCAG 2.2.1 | `base_ui_the_pointer_and_the_focus_each_hold_the_time`, `base_ui_one_added_in_the_background_waits_for_the_window` |
 | TSR6 | Anything in any order | ours | `a_storm_keeps_the_focus_and_the_limit_in_order` |
 | TSR7 | Several groups: F6 goes through them and back, Shift+F6 the other way round, beside a modal dialog too, past an empty one | React Aria `useLandmark` | `react_aria_f6_goes_through_every_group_of_toasts_and_back`, `f6_to_a_group_that_empties_in_the_same_frame_gives_the_focus_back`, `react_aria_shift_f6_goes_through_the_groups_backwards` |
+| TSR8 | The region says where the toasts are, not how much room there was (0134) | WCAG 4.1.2 | `the_region_is_where_the_toasts_are` |
 
-Planted bugs: group `toast-cases` (16).
+Planted bugs: group `toast-cases` (17).
 
 ## Coverage plan step 2: Slider (0056)
 

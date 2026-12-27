@@ -282,6 +282,13 @@ pub(crate) fn bounds(rect: egui::Rect) -> egui::accesskit::Rect {
     egui::accesskit::Rect { x0: rect.min.x.into(), y0: rect.min.y.into(), x1: rect.max.x.into(), y1: rect.max.y.into() }
 }
 
+/// Tell where the container `ui` is, once its content is laid out. egui only knows how much room it was offered.
+pub(crate) fn place_of(ui: &egui::Ui) {
+    let (all, seen) = (ui.min_rect(), ui.min_rect().intersect(ui.clip_rect()));
+    let rect = if seen.is_positive() { seen } else { all };
+    a11y(ui.ctx(), ui.unique_id(), |n| n.set_bounds(bounds(rect)));
+}
+
 /// The app's content in a row or cell of a given size: what doesn't fit is cut off, and never makes
 /// the row larger, which would put it over the next one (React Aria's virtualizer does the same).
 pub(crate) fn in_place<R>(ui: &mut egui::Ui, rect: egui::Rect, content: impl FnOnce(&mut egui::Ui) -> R) -> R {
