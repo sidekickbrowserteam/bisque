@@ -67,6 +67,11 @@ pub struct Tooltip {
 }
 
 impl Tooltip {
+    /// What it says, for a look that shows it.
+    pub fn text(&self) -> &str {
+        &self.text
+    }
+
     /// A tooltip saying `text` (its accessible text; draw what you like).
     pub fn new(text: impl Into<String>) -> Self {
         Self { text: text.into(), placement: Placement::TOP, gap: 6.0, config: TooltipConfig::default(), disabled: false, on_disabled: false }

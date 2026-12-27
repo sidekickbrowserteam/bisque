@@ -14,7 +14,26 @@ macro_rules! components {
     };
 }
 
-components!("button", "checkbox", "field", "menu", "radio", "select", "switch", "tabs", "theme");
+components!(
+    "accordion",
+    "button",
+    "card",
+    "checkbox",
+    "dialog",
+    "field",
+    "link",
+    "menu",
+    "progress",
+    "radio",
+    "select",
+    "separator",
+    "slider",
+    "switch",
+    "tabs",
+    "theme",
+    "toast",
+    "tooltip"
+);
 
 /// The crate that has the files. It says what each of them gives to `mod.rs`.
 pub const LIB: &str = include_str!("../../gesso-ui/src/lib.rs");

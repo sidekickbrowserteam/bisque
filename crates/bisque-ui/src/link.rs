@@ -31,6 +31,11 @@ pub struct Link {
 }
 
 impl Link {
+    /// What it is called, for a look that shows its name.
+    pub fn name(&self) -> &str {
+        &self.label
+    }
+
     /// A link named `label`.
     pub fn new(label: impl Into<String>) -> Self {
         Self { label: label.into(), url: None, disabled: false, current: false, description: String::new() }

@@ -13,22 +13,40 @@
 //! # }
 //! ```
 
+pub mod accordion;
 pub mod button;
+pub mod card;
 pub mod checkbox;
+pub mod dialog;
 pub mod field;
+pub mod link;
 pub mod menu;
+pub mod progress;
 pub mod radio;
 pub mod select;
+pub mod separator;
+pub mod slider;
 pub mod switch;
 pub mod tabs;
 pub mod theme;
+pub mod toast;
+pub mod tooltip;
 
+pub use accordion::{accordion, disclosure};
 pub use button::{button, Size, Variant};
+pub use card::card;
 pub use checkbox::checkbox;
+pub use dialog::dialog;
 pub use field::text_field;
+pub use link::link;
 pub use menu::{bar_menu, context_menu, menu_button, menubar};
+pub use progress::{meter, progress};
 pub use radio::radio_group;
 pub use select::select;
+pub use separator::separator;
+pub use slider::slider;
 pub use switch::switch;
 pub use tabs::tabs;
 pub use theme::{Colors, Theme};
+pub use toast::toasts;
+pub use tooltip::tooltip;

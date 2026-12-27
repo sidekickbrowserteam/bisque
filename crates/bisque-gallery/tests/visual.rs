@@ -272,6 +272,8 @@ fn the_scenes_have_the_popups_of_every_component() {
         (Page::Gesso, "open Best fruit"),
         (Page::GessoMore, "open Page"),
         (Page::GessoMore, "open More to do"),
+        (Page::GessoFloats, "open Delete the page"),
+        (Page::GessoFloats, "open What is this?"),
     ] {
         let names = of(page);
         assert!(names.iter().any(|n| n == some), "{page:?}: {names:?}");

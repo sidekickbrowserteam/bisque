@@ -19,6 +19,11 @@ impl Default for Separator {
 }
 
 impl Separator {
+    /// Is it a line down, for a look that paints it?
+    pub fn is_vertical(&self) -> bool {
+        self.orientation == Orientation::Vertical
+    }
+
     /// A horizontal separator.
     pub fn new() -> Self {
         Self { orientation: Orientation::Horizontal, decorative: false, label: String::new() }
