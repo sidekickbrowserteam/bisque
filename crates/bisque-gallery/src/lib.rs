@@ -497,14 +497,16 @@ impl GessoPage {
                     }
                 }
             });
+            ui.horizontal_wrapped(|ui| {
+                button(ui, Button::new("Disabled").disabled(true), Variant::Primary);
+                button(ui, Button::new("Working on it").busy(true), Variant::Primary);
+            });
+            // As high as the largest, for all to have the same middle.
+            ui.spacing_mut().interact_size.y = 36.0;
             ui.horizontal(|ui| {
                 for (name, size) in [("Small", Size::Small), ("Medium", Size::Medium), ("Large", Size::Large)] {
                     button(ui, Button::new(name), Variant::Outline.size(size));
                 }
-            });
-            ui.horizontal_wrapped(|ui| {
-                button(ui, Button::new("Disabled").disabled(true), Variant::Primary);
-                button(ui, Button::new("Working on it").busy(true), Variant::Primary);
             });
         });
         card(ui, "Gesso: checkbox", "checkbox(ui, Checkbox::new(&mut on, \"I agree\"))", |ui| {

@@ -200,11 +200,11 @@ fn what_is_off_is_faded_once() {
             button(ui, Button::new("Save").disabled(disabled).busy(busy), Variant::Primary);
         });
         h.run();
-        let all = h.output().shapes.iter().filter_map(|s| match &s.shape {
+        let mut all = h.output().shapes.iter().rev().filter_map(|s| match &s.shape {
             egui::Shape::Rect(r) if r.rect.height() == 32.0 => Some(r.fill),
             _ => None,
         });
-        all.last().expect("a surface")
+        all.next().expect("a surface")
     };
     let full = surface(false, false);
     assert_eq!(surface(false, true), full);
