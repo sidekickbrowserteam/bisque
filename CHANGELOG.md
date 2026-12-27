@@ -7,12 +7,26 @@ While the version begins with 0, a new middle number (0.1 to 0.2) may need chang
 
 ## Unreleased
 
-- **Gesso:** radio group, switch, tabs, menu button, context menu, menu bar, dialog, popover, tooltip, toasts, accordion, disclosure,
-  slider, progress bar, meter, link, separator, card, combobox, autocomplete, list box, search list, tree, tags, toggles, number field,
-  code field, grid, calendar, date field, date pickers and colour picker. An example app shows them together:
-  `cargo run -p bisque-gallery --example tasks`.
-- **Fixed:** the region of the toasts and groups in menus tell screen readers where they are (#72).
+## 0.2.0 (2026-12-27)
+
+- **Gesso has a look for every component.** New: radio group, switch, tabs, menu button, context menu, menu bar, dialog, popover,
+  tooltip, toasts, accordion, disclosure, slider, progress bar, meter, link, separator, card, combobox, autocomplete, list box, search
+  list, tree, tags, toggles, number field, code field, grid, calendar, date field, date pickers and colour picker.
+- **An example app** shows them together: `cargo run -p bisque-gallery --example tasks`.
+- **`bisque-ui`:** what a look needs to know can be read (`name`, `about`, `is_invalid` and others), and `Calendar::fit`. Everything from
+  0.1 works as before.
 - **`bisque-test`:** a target that is too close to another says to which. What is behind a modal dialog isn't beside what is in it.
+- **Fixed:** the same as in 0.1.1.
+
+**If your app has files of Gesso from 0.1:** take all of them from this version, since `button::ring` has one more argument. Install
+the new `cargo-gesso`, then name what you have, like `cargo gesso add button checkbox field select`. Files that you changed stay as
+they are until you add `--overwrite`; `cargo gesso diff` shows what is different.
+
+Not tried yet, as before: a real screen reader by a person (#1), touch screens and input methods (#2), Android (#15).
+
+## 0.1.1 (2026-12-27)
+
+- **Fixed:** the region of the toasts and groups in menus tell screen readers where they are (#72).
 
 ## 0.1.0 (2026-12-27)
 
