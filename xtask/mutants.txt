@@ -10953,6 +10953,62 @@ Some(Key::ArrowUp | Key::ArrowDown) => !m.command,
 --- new
 
 
+### web: Shift+Tab leaves at the last control too
+file: crates/bisque-web/src/tab.rs
+--- old
+if back { one.first() } else { one.last() }
+--- new
+one.last()
+
+### web: Tab leaves a dialog
+file: crates/bisque-web/src/tab.rs
+--- old
+!self.keep && !modal
+--- new
+!self.keep
+
+### web: an app can't keep Tab
+file: crates/bisque-web/src/tab.rs
+--- old
+!self.keep && !modal
+--- new
+!modal
+
+### web: with two windows Tab leaves at once
+file: crates/bisque-web/src/tab.rs
+--- old
+.all(|id| self.seen
+--- new
+.any(|id| self.seen
+
+### web: Tab leaves a text that writes tabs
+file: crates/bisque-web/src/tab.rs
+--- old
+(!lines || self.free == Some(focus))
+--- new
+(!lines || focus == focus)
+
+### web: the second time Tab leaves too early
+file: crates/bisque-web/src/tab.rs
+--- old
+self.seen.clear();
+--- new
+
+
+### web: a control that is off counts as the last
+file: crates/bisque-web/src/tab.rs
+--- old
+w.enabled && w.sense
+--- new
+w.sense
+
+### web: a click elsewhere counts as a Tab
+file: crates/bisque-web/src/tab.rs
+--- old
+(frames < SETTLED).then_some((from, frames + 1))
+--- new
+Some((from, frames))
+
 ## group: search-list
 ## about: a search field over a list that is always there (docs/changes/0096)
 ## tests: -p bisque-ui --test search_list

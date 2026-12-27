@@ -7,6 +7,9 @@ While the version begins with 0, a new middle number (0.1 to 0.2) may need chang
 
 ## Unreleased
 
+- **`bisque-web`:** Tab leaves the app at its last control and goes on in the page around it, Shift+Tab at its first. Before, a keyboard
+  couldn't get out. `bisque_web::keep_tab` keeps it in, for a page that is nothing but the app.
+
 ## 0.2.0 (2026-12-27)
 
 - **Gesso has a look for every component.** New: radio group, switch, tabs, menu button, context menu, menu bar, dialog, popover,
