@@ -20,6 +20,9 @@
 //! - It is always on: a page can't ask whether there is a screen reader. So everybody types into the hidden text fields
 //!   and not into eframe's own.
 //! - Each app of a page has its own. An app in a shadow root too.
+//! - Tab leaves the app at its last control and goes on in the page, Shift+Tab at its first. With several windows, when it
+//!   has been at every control. [`keep_tab`] keeps it in the app. Put the canvas in an element of its own: the hidden
+//!   elements are at the end of the one it is in.
 //! - The page needs a `<title>` or the canvas an `aria-label`: that is the app's name.
 //! - No person has tried it with a screen reader yet (research/06-web.md, section 9).
 //!
@@ -30,10 +33,12 @@
 mod dom;
 #[cfg(any(test, target_arch = "wasm32"))]
 mod keys;
+#[cfg(any(test, target_arch = "wasm32"))]
+mod tab;
 #[cfg(test)]
 mod tests;
 #[cfg(any(test, target_arch = "wasm32"))]
 mod tree;
 
 #[cfg(target_arch = "wasm32")]
-pub use dom::{install, remove, Error};
+pub use dom::{install, keep_tab, remove, Error};

@@ -11,6 +11,7 @@ use web_sys::{Document, DocumentFragment, Element, EventTarget, FocusEvent, Focu
 use web_sys::{KeyboardEvent, Node, ShadowRoot};
 
 use crate::keys::{field_keeps, is_ours_alone, Field};
+use crate::tab::Tab;
 use crate::tree::{rewrite, Extra, Message, Rest, Value};
 
 /// Why [`install`] did nothing.
@@ -90,6 +91,15 @@ pub fn remove(ctx: &Context) {
     }
 }
 
+/// Keep Tab in the app: from the last control it goes to the first again, as in a program of its own. For a page that is
+/// nothing but the app, and only there: elsewhere a keyboard can't reach the rest of the page then.
+pub fn keep_tab(ctx: &Context, keep: bool) {
+    if let Some(m) = ctx.plugin_opt::<Mirror>() {
+        let id = m.lock().id;
+        with_app(id, |app| app.tab.keep = keep);
+    }
+}
+
 struct Mirror {
     id: u64,
     /// Not added to egui by itself: so the order is ours, and what [`Plugin::on_exit`] does.
@@ -132,7 +142,10 @@ impl Plugin for Mirror {
         }
         let rest = output.platform_output.accesskit_update.as_mut().map(rewrite);
         inner.output_hook(ctx, output);
-        with_app(self.id, |app| app.finish(rest));
+        with_app(self.id, |app| {
+            app.finish(rest);
+            app.tab.after(ctx);
+        });
     }
 }
 
@@ -171,6 +184,9 @@ struct App {
     prefix: Option<String>,
     /// Polite and assertive, and what they say.
     regions: Vec<(Element, Message)>,
+    /// Empty, before and after the others: from here the browser goes on when Tab leaves.
+    ends: Vec<HtmlElement>,
+    tab: Tab,
     listeners: Vec<Listener>,
     /// Keys for egui.
     keys: Vec<Event>,
@@ -187,6 +203,9 @@ impl Drop for App {
     fn drop(&mut self) {
         for (region, _) in &self.regions {
             region.remove();
+        }
+        for end in &self.ends {
+            end.remove();
         }
         for (e, name, value) in &self.before {
             let _ = match value {
@@ -233,6 +252,8 @@ impl App {
             mirror: None,
             prefix: None,
             regions: Vec::new(),
+            ends: Vec::new(),
+            tab: Tab::default(),
             listeners: Vec::new(),
             keys: Vec::new(),
             down: Vec::new(),
@@ -273,9 +294,18 @@ impl App {
             parent.append_child(&e).ok()?;
             self.regions.push((e, Message::default()));
         }
+        for before in [Some(&mirror), None] {
+            let end = window.document()?.create_element("span").ok()?.dyn_into::<HtmlElement>().ok()?;
+            end.set_attribute("style", "position:fixed;outline:none;pointer-events:none").ok()?;
+            parent.insert_before(&end, before.map(AsRef::as_ref)).ok()?;
+            // Only while it is needed: a screen reader would find something without a name.
+            let gone = end.clone();
+            self.listeners.push(Listener::new(&end, "blur", move |_| drop(gone.remove_attribute("tabindex")))?);
+            self.ends.push(end);
+        }
         let repaint = ctx.clone();
         self.listeners.push(Listener::new(&mirror, "keydown", move |e| {
-            if with_app(id, |app| app.on_down(&e)) == Some(true) {
+            if with_app(id, |app| app.on_down(&repaint, &e)) == Some(true) {
                 repaint.request_repaint();
             }
         })?);
@@ -326,7 +356,7 @@ impl App {
     }
 
     /// Does egui get something?
-    fn on_down(&mut self, e: &web_sys::Event) -> bool {
+    fn on_down(&mut self, ctx: &Context, e: &web_sys::Event) -> bool {
         let Some(e) = e.dyn_ref::<KeyboardEvent>() else { return false };
         let Some(target) = e.target().and_then(|t| t.dyn_into::<Element>().ok()) else { return false };
         let name = e.key();
@@ -337,6 +367,12 @@ impl App {
         let held = self.hold(modifiers);
         if e.is_composing() || field_keeps(field(&target), key, modifiers) {
             return held;
+        }
+        if key == Some(Key::Tab) && (modifiers.is_none() || modifiers.shift_only()) && self.leave(ctx, &target, modifiers.shift) {
+            // The browser moves the focus on. Shift goes up in the page.
+            e.stop_propagation();
+            self.hold(Modifiers::NONE);
+            return true;
         }
         if let Some(key) = key {
             self.keys.push(Event::Key { key, physical_key: None, pressed: true, repeat: e.repeat(), modifiers });
@@ -358,6 +394,22 @@ impl App {
         }
         e.stop_propagation();
         true
+    }
+
+    /// Tab was pressed on `from`. If it leaves the app, the browser's focus is at that end of it afterwards.
+    fn leave(&mut self, ctx: &Context, from: &Element, back: bool) -> bool {
+        // egui hasn't moved the focus yet.
+        if self.keys.iter().any(|e| matches!(e, Event::Key { pressed: true, .. })) {
+            return false;
+        }
+        let focus = ctx.memory(|m| m.focused()).and_then(|id| self.dom_id(id.accesskit_id()));
+        if focus.is_none_or(|id| id != from.id()) || !self.tab.leaves(ctx, back, field(from) == Field::Lines) {
+            return false;
+        }
+        let Some(end) = self.ends.get(usize::from(!back)) else { return false };
+        let options = FocusOptions::new();
+        options.set_prevent_scroll(true);
+        end.set_attribute("tabindex", "-1").is_ok() && end.focus_with_options(&options).is_ok()
     }
 
     fn on_up(&mut self, e: &web_sys::Event) -> bool {

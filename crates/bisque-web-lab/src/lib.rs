@@ -3,7 +3,7 @@
 //! - `?alone`: with `egui-web-accesskit` as it is,
 //! - `?bisque`: with `bisque-web`, which has that crate inside.
 //!
-//! Then `&scene=NAME`: other things to show than the five components, and `&page=NAME`: where the canvas is (`index.html`).
+//! `&keep`: Tab stays in the app. Then `&scene=NAME`: other things to show than the five components, and `&page=NAME`: where the canvas is (`index.html`).
 #![cfg(target_arch = "wasm32")]
 
 mod costs;
@@ -159,6 +159,7 @@ impl eframe::App for Lab {
 pub fn start(canvas: web_sys::HtmlCanvasElement, options: String) {
     let option = |name: &str| options.split('&').find_map(|o| o.strip_prefix(name)).unwrap_or_default().to_owned();
     let alone = options.starts_with("alone");
+    let keep = options.split('&').any(|o| o == "keep");
     let (scene, buttons) = (option("scene="), option("buttons=").parse().unwrap_or(0));
     let runner = eframe::WebRunner::new();
     wasm_bindgen_futures::spawn_local(async move {
@@ -172,6 +173,7 @@ pub fn start(canvas: web_sys::HtmlCanvasElement, options: String) {
                 ctx.add_plugin(egui_web_accesskit::WebAccessKitPlugin::from_canvas(mirrored));
             } else {
                 bisque_web::install(ctx, mirrored)?;
+                bisque_web::keep_tab(ctx, keep);
             }
             costs::after(ctx);
             Ok(Box::new(Lab::new(name, &scene, buttons)))

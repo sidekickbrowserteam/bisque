@@ -34,6 +34,9 @@ mod lab {
         ("a checkbox says its state, and Space changes it", "", true, true, checkbox),
         ("the first Tab brings the browser's focus to the first control", "", false, true, first_tab),
         ("Tab goes the way egui goes, past the options of a list", "", false, true, tab_order),
+        ("Tab leaves the app at its last control and comes back, Shift+Tab at its first", "", false, true, tab_leaves),
+        ("with two apps Tab goes from one to the other, and back", "&page=two", false, true, tab_two_apps),
+        ("an app that keeps Tab: from the last control to the first", "&keep", false, true, tab_kept),
         ("nothing without a name can have the focus", "", false, true, no_stray),
         ("a closed Select: value, collapsed, opens a listbox", "", false, true, select_closed),
         ("a Select by keyboard: opens, moves, chooses", "", false, true, select_keys),
@@ -167,6 +170,43 @@ mod lab {
         p.keys(&[SHIFT, TAB])?;
         p.rest()?;
         need(p.active()? == "Commands", || format!("Shift+Tab went to {:?}", p.active().unwrap_or_default()))
+    }
+
+    /// Press Tab, `back` with Shift: is the browser's focus on `name` then?
+    fn tab_to(p: &Page, back: bool, name: &str) -> Outcome {
+        p.keys(if back { &[SHIFT, TAB] } else { &[TAB] })?;
+        p.rest()?;
+        let (key, at) = (if back { "Shift+Tab" } else { "Tab" }, p.active()?);
+        need(at == name, || format!("{key} went to {at:?} instead of {name:?}"))
+    }
+
+    fn tab_leaves(p: &Page) -> Outcome {
+        p.focus("Last")?;
+        tab_to(p, false, "Page after")?;
+        tab_to(p, true, "Last")?;
+        tab_to(p, true, "Commands")?;
+        p.focus("Save")?;
+        tab_to(p, true, "Page before")?;
+        tab_to(p, false, "Save")?;
+        // Shift isn't stuck, and the ends are no stops.
+        tab_to(p, false, "Wi-Fi")?;
+        need(p.js("return D.querySelectorAll('span[tabindex]').length")? == 0, || "an end can still have the focus".into())?;
+        no_stray(p)
+    }
+
+    fn tab_two_apps(p: &Page) -> Outcome {
+        let app = || p.js("return [...D.querySelectorAll('[data-egui-accesskit]')].findIndex(e => e.contains(D.activeElement))");
+        p.focus("Last")?;
+        tab_to(p, false, "Save")?;
+        need(app()? == 1, || "it isn't in the second app".into())?;
+        tab_to(p, true, "Last")?;
+        need(app()? == 0, || "it isn't in the first app again".into())
+    }
+
+    fn tab_kept(p: &Page) -> Outcome {
+        p.focus("Last")?;
+        tab_to(p, false, "Save")?;
+        tab_to(p, true, "Last")
     }
 
     fn no_stray(p: &Page) -> Outcome {

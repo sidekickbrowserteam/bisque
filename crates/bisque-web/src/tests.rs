@@ -1,12 +1,13 @@
 //! The half without a browser. What the elements are in one is `crates/bisque-web-lab`'s to check.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use bisque_ui::{Button, Collection, Dialog, Item, SearchList, Select};
 use egui::accesskit::{Action, Affine, Live, Node, NodeId, Rect, Role, Toggled, TreeId, TreeInfo, TreeUpdate};
-use egui::{Key, Modifiers, Ui};
+use egui::{Event, Id, Key, Modifiers, Ui};
 
 use crate::keys::{field_keeps, is_ours_alone, Field};
+use crate::tab::Tab;
 use crate::tree::{rewrite, Rest, Value};
 
 /// What egui gives after some frames, `scale` physical pixels to a point.
@@ -435,4 +436,194 @@ fn a_screen_readers_click_still_has_its_node() {
     rewrite(&mut update);
     let (after, n) = by_name(&update, Role::Button, "Save");
     assert!(*after == id && n.supports_action(Action::Click));
+}
+
+/// An app that is used with real Tabs. `ui` gives the controls it showed that can have the focus.
+struct App<F> {
+    ctx: egui::Context,
+    tab: Tab,
+    ui: F,
+    stops: Vec<Id>,
+    frame: u32,
+}
+
+impl<F: FnMut(&mut Ui) -> Vec<Id>> App<F> {
+    fn new(ui: F) -> Self {
+        let ctx = egui::Context::default();
+        bisque_ui::install(&ctx);
+        let mut app = Self { ctx, tab: Tab::default(), ui, stops: Vec::new(), frame: 0 };
+        for _ in 0..4 {
+            app.pass(vec![]);
+        }
+        app
+    }
+
+    fn pass(&mut self, events: Vec<Event>) {
+        self.frame += 1;
+        let mut input = egui::RawInput { time: Some(f64::from(self.frame) * 0.1), focused: true, events, ..Default::default() };
+        input.screen_rect = Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800.0, 600.0)));
+        let (ui, stops) = (&mut self.ui, &mut self.stops);
+        self.ctx.run_ui(input, |root| *stops = ui(root)).drop_without_applying_deltas();
+        self.tab.after(&self.ctx);
+    }
+
+    fn focused(&self) -> Option<Id> {
+        self.ctx.memory(|m| m.focused())
+    }
+
+    fn focus(&mut self, id: Id) {
+        self.ctx.memory_mut(|m| m.request_focus(id));
+        self.pass(vec![]);
+        self.pass(vec![]);
+        assert_eq!(self.focused(), Some(id));
+    }
+
+    /// Does it leave? If not, egui has moved the focus.
+    fn tab(&mut self, back: bool, lines: bool) -> bool {
+        if self.tab.leaves(&self.ctx, back, lines) {
+            return true;
+        }
+        let modifiers = if back { Modifiers::SHIFT } else { Modifiers::NONE };
+        let key = |pressed| Event::Key { key: Key::Tab, physical_key: None, pressed, repeat: false, modifiers };
+        self.pass(vec![key(true)]);
+        self.pass(vec![key(false)]);
+        self.pass(vec![]);
+        false
+    }
+}
+
+#[test]
+fn tab_leaves_at_the_ends_only() {
+    let mut app = App::new(|ui| {
+        let all = [button(ui, "A"), button(ui, "B"), button(ui, "C")].map(|r| r.id).to_vec();
+        ui.add_enabled(false, egui::Button::new("Not now"));
+        ui.label("Text");
+        all
+    });
+    let [a, b, c] = app.stops[..] else { panic!("three buttons") };
+    app.focus(a);
+    assert!(app.tab(true, false), "back from the first");
+    assert!(!app.tab(false, false));
+    assert_eq!(app.focused(), Some(b));
+    assert!(!app.tab(false, false));
+    assert_eq!(app.focused(), Some(c));
+    assert!(app.tab(false, false), "on from the last");
+    assert_eq!(app.focused(), Some(c), "egui didn't get that one");
+    assert!(!app.tab(true, false));
+    assert_eq!(app.focused(), Some(b));
+}
+
+#[test]
+fn an_app_can_keep_tab() {
+    let mut app = App::new(|ui| [button(ui, "A"), button(ui, "B")].map(|r| r.id).to_vec());
+    app.tab.keep = true;
+    let [a, b] = app.stops[..] else { panic!("two buttons") };
+    app.focus(b);
+    assert!(!app.tab(false, false));
+    assert_eq!(app.focused(), Some(a));
+    assert!(!app.tab(true, false));
+    assert_eq!(app.focused(), Some(b));
+}
+
+#[test]
+fn a_dialog_keeps_tab() {
+    for behind in [true, false] {
+        let mut open = true;
+        let mut app = App::new(move |ui| {
+            if behind {
+                button(ui, "Behind");
+            }
+            let ctx = ui.ctx().clone();
+            let mut inside = Vec::new();
+            Dialog::new("d", &mut open).show(&ctx, |ui, parts| {
+                parts.title(ui, "Sure?", |ui| ui.label("Sure?"));
+                inside = [button(ui, "Yes"), button(ui, "No")].map(|r| r.id).to_vec();
+            });
+            inside
+        });
+        let inside = app.stops.clone();
+        assert_eq!(inside.len(), 2);
+        app.focus(inside[0]);
+        for back in [false, false, false, false, false, true, true, true, true, true] {
+            assert!(!app.tab(back, false), "it left a dialog, {behind}");
+            assert!(app.focused().is_some_and(|f| inside.contains(&f)), "the focus is behind it");
+        }
+    }
+}
+
+#[test]
+fn a_text_of_several_lines_may_want_tab() {
+    for locked in [false, true] {
+        let mut text = String::new();
+        let mut app = App::new(move |ui| {
+            let first = button(ui, "A").id;
+            vec![first, ui.add(egui::TextEdit::multiline(&mut text).lock_focus(locked)).id]
+        });
+        let [first, field] = app.stops[..] else { panic!("two") };
+        app.focus(field);
+        // It isn't known yet whether it writes a tab.
+        assert!(!app.tab(false, true), "{locked}");
+        assert_eq!(app.focused() == Some(field), locked);
+        for _ in 0..5 {
+            app.pass(vec![]);
+        }
+        // A click elsewhere tells nothing about its Tab.
+        app.focus(first);
+        app.focus(field);
+        assert_eq!(app.tab(false, true), !locked);
+    }
+}
+
+/// The controls are in `layers` layers, in any order. Whoever only uses Tab gets to each of them, and then out.
+#[test]
+fn tab_goes_everywhere_and_then_out() {
+    let mut seed = 7_u64;
+    let mut random = move |n: u64| {
+        seed = seed.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
+        (seed >> 33) % n
+    };
+    for round in 0..300 {
+        let (layers, back) = (1 + random(3), random(2) == 0);
+        // A layer that is shown again would be a second one with the same id, so each window has its controls together.
+        // Those of the page are before, between and after them.
+        let page: Vec<u64> = (0..layers).map(|_| random(3)).collect();
+        let windows: Vec<u64> = (1..layers).map(|_| random(4)).collect();
+        let shown = (page.clone(), windows.clone());
+        let mut app = App::new(move |ui| {
+            let mut all = Vec::new();
+            for (i, n) in shown.0.iter().enumerate() {
+                all.extend((0..*n).map(|k| button(ui, &format!("Page {i} {k}")).id));
+                if let Some(n) = shown.1.get(i) {
+                    let order = if i == 0 { egui::Order::Middle } else { egui::Order::Foreground };
+                    egui::Area::new(Id::new(("window", i))).order(order).sense(egui::Sense::hover()).show(ui.ctx(), |ui| {
+                        all.extend((0..*n).map(|k| button(ui, &format!("Window {i} {k}")).id));
+                    });
+                }
+            }
+            all
+        });
+        let all: HashSet<Id> = app.stops.iter().copied().collect();
+        let about = format!("round {round}: page {page:?}, windows {windows:?}, back {back}");
+        if all.is_empty() {
+            assert!(!app.tab(back, false), "{about}");
+            continue;
+        }
+        let one_layer = page.iter().sum::<u64>() == 0 && windows.iter().filter(|n| **n > 0).count() == 1 || windows.iter().sum::<u64>() == 0;
+        for again in 0..2 {
+            // As the browser comes in: at an end, or where a click was.
+            let ends = if back { app.stops.last() } else { app.stops.first() };
+            let start = if again == 0 { *ends.expect("not empty") } else { app.stops[random(all.len() as u64) as usize] };
+            app.focus(start);
+            let mut been = HashSet::from([start]);
+            let mut presses = 1;
+            while !app.tab(back, false) {
+                been.insert(app.focused().expect("the focus is somewhere"));
+                presses += 1;
+                assert!(presses <= all.len(), "it never leaves: {about}");
+            }
+            if again == 0 || !one_layer {
+                assert_eq!(been, all, "it left too early: {about}");
+            }
+        }
+    }
 }
