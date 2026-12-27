@@ -1054,6 +1054,9 @@ impl Gallery {
                         .show(ui, |list, ui| {
                             let row = |ui: &mut Ui, list: &mut bisque_ui::TabList<&'static str>| {
                                 for (k, l, d) in tabs {
+                                    if !vertical {
+                                        room_for(ui, l, 20.0);
+                                    }
                                     list.tab(ui, k, l, d, |ui, st| tab_look(ui, st, l));
                                 }
                             };
@@ -1062,7 +1065,7 @@ impl Gallery {
                             } else {
                                 // They have padding of their own.
                                 ui.spacing_mut().item_spacing.x = 0.0;
-                                ui.horizontal(|ui| row(ui, list));
+                                ui.horizontal_wrapped(|ui| row(ui, list));
                             }
                         });
                     if let Some((k, _)) = out.changed {
@@ -1693,78 +1696,85 @@ impl Gallery {
             let wrap = &mut self.word_wrap;
             let mut wrap_changed = false;
             Menubar::new("Application").show(ui, |ui, bar| {
-                ui.spacing_mut().item_spacing.x = 2.0;
-                bar.menu(
-                    ui,
-                    "File",
-                    false,
-                    |ui, st| bar_item_look(ui, st, "File"),
-                    |ui, m| {
-                        menu_frame(ui, |ui| {
-                            pick(ui, m, "File", "New", Some("Ctrl+N"));
-                            pick(ui, m, "File", "Open...", Some("Ctrl+O"));
-                            m.submenu(
-                                ui,
-                                "Open recent",
-                                false,
-                                |ui, st| menu_item_look(ui, st, "Open recent", None),
-                                |ui, m| {
-                                    menu_frame(ui, |ui| {
-                                        for f in ["notes.md", "budget.csv", "talk.pdf"] {
-                                            pick(ui, m, "File > Open recent", f, None);
-                                        }
-                                    });
-                                },
-                            );
-                            m.separator(ui, |ui| {
-                                ui.separator();
+                ui.horizontal_wrapped(|ui| {
+                    ui.spacing_mut().item_spacing.x = 2.0;
+                    room_for(ui, "File", 16.0);
+                    bar.menu(
+                        ui,
+                        "File",
+                        false,
+                        |ui, st| bar_item_look(ui, st, "File"),
+                        |ui, m| {
+                            menu_frame(ui, |ui| {
+                                pick(ui, m, "File", "New", Some("Ctrl+N"));
+                                pick(ui, m, "File", "Open...", Some("Ctrl+O"));
+                                m.submenu(
+                                    ui,
+                                    "Open recent",
+                                    false,
+                                    |ui, st| menu_item_look(ui, st, "Open recent", None),
+                                    |ui, m| {
+                                        menu_frame(ui, |ui| {
+                                            for f in ["notes.md", "budget.csv", "talk.pdf"] {
+                                                pick(ui, m, "File > Open recent", f, None);
+                                            }
+                                        });
+                                    },
+                                );
+                                m.separator(ui, |ui| {
+                                    ui.separator();
+                                });
+                                pick(ui, m, "File", "Save", Some("Ctrl+S"));
+                                pick(ui, m, "File", "Quit", Some("Ctrl+Q"));
                             });
-                            pick(ui, m, "File", "Save", Some("Ctrl+S"));
-                            pick(ui, m, "File", "Quit", Some("Ctrl+Q"));
-                        });
-                    },
-                );
-                bar.menu(
-                    ui,
-                    "Edit",
-                    false,
-                    |ui, st| bar_item_look(ui, st, "Edit"),
-                    |ui, m| {
-                        menu_frame(ui, |ui| {
-                            for (l, k) in [("Undo", "Ctrl+Z"), ("Redo", "Ctrl+Y"), ("Cut", "Ctrl+X"), ("Copy", "Ctrl+C"), ("Paste", "Ctrl+V")] {
-                                pick(ui, m, "Edit", l, Some(k));
-                            }
-                        });
-                    },
-                );
-                bar.menu(
-                    ui,
-                    "View",
-                    false,
-                    |ui, st| bar_item_look(ui, st, "View"),
-                    |ui, m| {
-                        menu_frame(ui, |ui| {
-                            if m.checkbox(ui, wrap, "Word wrap", false, |ui, st| menu_item_look(ui, st, "Word wrap", None)).chosen.is_some() {
-                                wrap_changed = true;
-                            }
-                            pick(ui, m, "View", "Zoom in", Some("Ctrl++"));
-                            pick(ui, m, "View", "Zoom out", Some("Ctrl+-"));
-                        });
-                    },
-                );
-                bar.menu(ui, "Window", true, |ui, st| bar_item_look(ui, st, "Window"), |_, _| ());
-                bar.menu(
-                    ui,
-                    "Help",
-                    false,
-                    |ui, st| bar_item_look(ui, st, "Help"),
-                    |ui, m| {
-                        menu_frame(ui, |ui| {
-                            pick(ui, m, "Help", "Keyboard shortcuts", None);
-                            pick(ui, m, "Help", "About Bisque", None);
-                        });
-                    },
-                );
+                        },
+                    );
+                    room_for(ui, "Edit", 16.0);
+                    bar.menu(
+                        ui,
+                        "Edit",
+                        false,
+                        |ui, st| bar_item_look(ui, st, "Edit"),
+                        |ui, m| {
+                            menu_frame(ui, |ui| {
+                                for (l, k) in [("Undo", "Ctrl+Z"), ("Redo", "Ctrl+Y"), ("Cut", "Ctrl+X"), ("Copy", "Ctrl+C"), ("Paste", "Ctrl+V")] {
+                                    pick(ui, m, "Edit", l, Some(k));
+                                }
+                            });
+                        },
+                    );
+                    room_for(ui, "View", 16.0);
+                    bar.menu(
+                        ui,
+                        "View",
+                        false,
+                        |ui, st| bar_item_look(ui, st, "View"),
+                        |ui, m| {
+                            menu_frame(ui, |ui| {
+                                if m.checkbox(ui, wrap, "Word wrap", false, |ui, st| menu_item_look(ui, st, "Word wrap", None)).chosen.is_some() {
+                                    wrap_changed = true;
+                                }
+                                pick(ui, m, "View", "Zoom in", Some("Ctrl++"));
+                                pick(ui, m, "View", "Zoom out", Some("Ctrl+-"));
+                            });
+                        },
+                    );
+                    room_for(ui, "Window", 16.0);
+                    bar.menu(ui, "Window", true, |ui, st| bar_item_look(ui, st, "Window"), |_, _| ());
+                    room_for(ui, "Help", 16.0);
+                    bar.menu(
+                        ui,
+                        "Help",
+                        false,
+                        |ui, st| bar_item_look(ui, st, "Help"),
+                        |ui, m| {
+                            menu_frame(ui, |ui| {
+                                pick(ui, m, "Help", "Keyboard shortcuts", None);
+                                pick(ui, m, "Help", "About Bisque", None);
+                            });
+                        },
+                    );
+                });
             });
             if wrap_changed {
                 log.push(format!("Word wrap: {}", on_off(*wrap)));
@@ -2676,7 +2686,12 @@ fn select_button(ui: &mut Ui, st: &SelectState) {
     } else {
         &v.widgets.inactive
     };
-    let color = if st.disabled || st.placeholder { v.weak_text_color() } else { v.text_color() };
+    let color = match st {
+        SelectState { disabled: true, .. } => v.weak_text_color(),
+        // It has to stand out from the darker ground as well.
+        SelectState { placeholder: true, .. } => v.weak_text_color().lerp_to_gamma(v.text_color(), 0.3),
+        _ => v.text_color(),
+    };
     let p = ui.painter();
     let stroke = if st.focus_visible {
         Stroke::new(2.0, v.strong_text_color())
@@ -3097,6 +3112,16 @@ fn cards(ui: &mut Ui, add: impl FnOnce(&mut Ui)) {
         ui.spacing_mut().item_spacing = Vec2::new(16.0, 16.0);
         add(ui);
     });
+}
+
+/// In a layout that wraps: begins a new row if `label` with its padding doesn't fit in this one. egui wraps only what is
+/// a single widget.
+fn room_for(ui: &mut Ui, label: &str, padding: f32) {
+    let words = egui::WidgetText::from(label).into_galley(ui, Some(egui::TextWrapMode::Extend), f32::INFINITY, egui::TextStyle::Body);
+    let begun = (ui.cursor().left() - ui.max_rect().left()).abs() > 1.0 && (ui.cursor().right() - ui.max_rect().right()).abs() > 1.0;
+    if begun && ui.available_size_before_wrap().x < words.size().x + padding {
+        ui.end_row();
+    }
 }
 
 /// One beside the other, or one below the other where there is no room for that.

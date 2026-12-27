@@ -292,7 +292,7 @@ fn the_rules_find_what_is_wrong() {
     }
     fn button(ui: &mut egui::Ui, dx: f32, dy: f32) {
         let rect = Rect::from_min_size(egui::pos2(50.0, 40.0), Vec2::new(60.0, 30.0));
-        let r = ui.interact(rect, ui.id().with("b"), egui::Sense::click());
+        let r = ui.interact(rect, ui.scope_id().with("b"), egui::Sense::click());
         r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, "it"));
         ui.painter().text(rect.center() + Vec2::new(dx, dy), egui::Align2::CENTER_CENTER, "words", egui::FontId::proportional(14.0), Color32::BLACK);
     }
