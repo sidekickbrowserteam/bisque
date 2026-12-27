@@ -17,7 +17,8 @@ SPIKE.md and docs/changes/.
   Pass that account's token per command (`GH_TOKEN`), don't switch accounts. No reports to other projects.
   Work goes through a branch and a pull request; update the roadmap issue (18) with it.
   One lasting branch, `main`; names and releases are in CONTRIBUTING.md. Builds of the gallery come from `gallery.yml`. Pictures of its pages come from `pictures.yml`:
-  look at them after every change of a look.
+  the summary of its run lists what differs from `main`; look at each of those (artifact `changed`) before the merge.
+  A new component gets a page in the gallery: the visual rules (`crates/bisque-gallery/tests/visual.rs`) and the pictures find its popups there.
 - **Planted bugs live in `xtask/mutants.txt`**, never in throwaway scripts. Add the step's plants there. A mutant first meets the
   target named in `xtask/mutants-first.txt`, then its whole group; a stale one fails the run, so update it with the code.
 - A test with a time limit has a name that starts with `speed_`: the gate runs those alone, and they never judge a planted bug.

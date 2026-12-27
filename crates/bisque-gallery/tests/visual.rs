@@ -4,6 +4,7 @@
 mod scenes;
 
 use bisque_gallery::Page;
+use bisque_ui::plain::contrast;
 use egui::accesskit::Role;
 use egui::{Color32, Rect, Shape, Vec2};
 use egui_kittest::kittest::{By, NodeT, Queryable};
@@ -36,7 +37,8 @@ struct Ground {
 
 fn over(top: Color32, below: Color32) -> Color32 {
     let part = 1.0 - f32::from(top.a()) / 255.0;
-    let [r, g, b] = [(top.r(), below.r()), (top.g(), below.g()), (top.b(), below.b())].map(|(t, b)| (f32::from(t) + f32::from(b) * part).round().min(255.0) as u8);
+    let [r, g, b] =
+        [(top.r(), below.r()), (top.g(), below.g()), (top.b(), below.b())].map(|(t, b)| (f32::from(t) + f32::from(b) * part).round().min(255.0) as u8);
     Color32::from_rgb(r, g, b)
 }
 
@@ -88,23 +90,6 @@ fn read(h: &Stage) -> (Vec<Words>, Vec<Ground>) {
     (words, grounds)
 }
 
-/// As WCAG words it.
-fn contrast(a: Color32, b: Color32) -> f32 {
-    let light = |c: Color32| {
-        let [r, g, b] = [c.r(), c.g(), c.b()].map(|v| {
-            let v = f32::from(v) / 255.0;
-            if v <= 0.04045 {
-                v / 12.92
-            } else {
-                ((v + 0.055) / 1.055).powf(2.4)
-            }
-        });
-        0.2126 * r + 0.7152 * g + 0.0722 * b
-    };
-    let (a, b) = (light(a) + 0.05, light(b) + 0.05);
-    a.max(b) / a.min(b)
-}
-
 /// The controls whose words stand in one line in the middle.
 const CONTROLS: [Role; 14] = [
     Role::Button,
@@ -139,7 +124,8 @@ fn faults(h: &Stage, page: Page) -> Vec<String> {
     let seen: Vec<&Words> = words.iter().filter(|w| w.clip.contains(w.ink.center()) && screen.contains(w.ink.center()) && !covered(w)).collect();
 
     for w in &seen {
-        if w.elided {
+        // The columns of a grid may be too narrow for what is in them.
+        if w.elided && page != Page::Grids {
             wrong.push(format!("cut short: {:?}", w.text));
         }
         // These two scroll to the side.
@@ -176,8 +162,15 @@ fn faults(h: &Stage, page: Page) -> Vec<String> {
             continue;
         }
         // The words of a popup over a control aren't the control's.
-        let inside: Vec<_> = std::iter::successors(node.parent(), |p| p.parent()).map(|p| p.id()).collect();
-        if popups.iter().any(|(id, popup)| *id != node.id() && !inside.contains(id) && popup.intersects(rect)) {
+        let inside: Vec<_> = std::iter::successors(node.parent(), |p| p.parent()).collect();
+        if popups.iter().any(|(id, popup)| *id != node.id() && !inside.iter().any(|p| p.id() == *id) && popup.intersects(rect)) {
+            continue;
+        }
+        // Nor are the words of the page under a row that is scrolled out of its list.
+        let scrolls = [Role::ScrollView, Role::ListBox, Role::Menu, Role::Tree];
+        let list = inside.iter().filter(|p| scrolls.contains(&p.role())).filter_map(|p| p.bounding_box()).next();
+        let scrolled_out = |l: egui::accesskit::Rect| !Rect::from_x_y_ranges(l.x0 as f32..=l.x1 as f32, l.y0 as f32..=l.y1 as f32).contains(rect.center());
+        if list.is_some_and(scrolled_out) {
             continue;
         }
         let own: Vec<&&Words> = seen.iter().filter(|w| rect.contains(w.ink.center())).collect();
@@ -264,14 +257,14 @@ fn the_scenes_have_the_popups_of_every_component() {
         names
     };
     for (page, some) in [
-        (Page::Disclosure, "open Details"),
+        (Page::Disclosure, "open Show details"),
         (Page::Dialogs, "open Edit profile"),
         (Page::Calendars, "open month"),
         (Page::DateFields, "open Calendar, Trip"),
         (Page::Select, "open Smoothie"),
         (Page::Combobox, "open Recipe"),
         (Page::Menus, "open Insert"),
-        (Page::Tooltips, "hover Top"),
+        (Page::Tooltips, "hover Ada Lovelace"),
         (Page::Plain, "open Size"),
     ] {
         let names = of(page);

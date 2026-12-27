@@ -13909,3 +13909,47 @@ file: crates/bisque-ui/src/plain.rs
 (width - PAD - END - 2.0 * TARGET).max(TARGET);
 --- new
 (width - PAD - END).max(TARGET);
+
+## group: visual
+## about: what an eye would find on a picture of the gallery (docs/changes/0126)
+## tests: -p bisque-gallery --test visual
+
+### visual: red words are hard to read
+file: crates/bisque-gallery/src/theme.rs
+--- old
+v.error_fg_color = Color32::from_rgb(185, 28, 28);
+--- new
+v.error_fg_color = Color32::from_rgb(255, 0, 0);
+
+### visual: years are cut short
+file: crates/bisque-gallery/src/lib.rs
+--- old
+let wide = plain::list_width(
+--- new
+let wide = 0.6 * plain::list_width(
+
+### visual: the words of a button are above its middle
+file: crates/bisque-gallery/src/lib.rs
+--- old
+fn button_face(ui: &mut Ui, st: &ButtonState, label: &str) {
+
+--- new
+fn button_face(ui: &mut Ui, st: &ButtonState, label: &str) {
+    ui.add_space(6.0);
+
+
+### visual: the number of a chosen row is as weak as in the others
+file: crates/bisque-gallery/src/lib.rs
+--- old
+let color = if st.disabled || st.active || st.hovered { color }
+--- new
+let color = if st.disabled { color }
+
+### visual: tabs run out of a narrow page
+file: crates/bisque-gallery/src/lib.rs
+--- old
+ui.spacing_mut().item_spacing.x = 0.0;
+
+--- new
+ui.spacing_mut().item_spacing.x = 40.0;
+

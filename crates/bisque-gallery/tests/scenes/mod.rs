@@ -40,7 +40,7 @@ enum Scene {
 /// What no control of the page says that it opens.
 fn others(page: Page) -> &'static [Scene] {
     match page {
-        Page::Tooltips => &[Scene::Hover("Bold"), Scene::Hover("Top"), Scene::Hover("Left"), Scene::Hover("Right"), Scene::Hover("Shipping info")],
+        Page::Tooltips => &[Scene::Hover("Bold"), Scene::Hover("Top"), Scene::Hover("Left"), Scene::Hover("Right"), Scene::Hover("Shipping info"), Scene::Hover("Ada Lovelace")],
         Page::Toasts => &[Scene::Click(&["Five at once"]), Scene::Click(&["Error (urgent)", "With Undo (stays)"])],
         Page::Menus => &[Scene::Context("Canvas"), Scene::Click(&["Insert", "Shape"])],
         _ => &[],
@@ -86,6 +86,12 @@ pub fn for_each(page: Page, view: View, mut look: impl FnMut(&str, &mut Stage)) 
             }
             Scene::Open(n) => {
                 press(&mut h, openers[n].1, PointerButton::Primary);
+                // A click in the field of a combobox only puts the focus there.
+                let field = |n: &egui_kittest::kittest::AccessKitNode<'_>| n.is_focused() && n.role() == Role::EditableComboBox && n.data().is_expanded() == Some(false);
+                if h.query_all(By::new().predicate(field)).next().is_some() {
+                    h.key_press(Key::ArrowDown);
+                    h.run_steps(16);
+                }
                 format!("open {}", openers[n].0)
             }
             Scene::Hover(name) => {
