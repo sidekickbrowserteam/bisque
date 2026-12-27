@@ -148,7 +148,10 @@ fn no_state_changes_the_size() {
     });
     assert_eq!(rows[0], rows[1]);
     let button = |state: SelectState| size(|ui| gesso_ui::select::trigger(ui, &state, 200.0));
-    assert_eq!(button(SelectState { text: "A".into(), ..SelectState::default() }), button(SelectState { text: "A long name ".repeat(9), ..SelectState::default() }));
+    assert_eq!(
+        button(SelectState { text: "A".into(), ..SelectState::default() }),
+        button(SelectState { text: "A long name ".repeat(9), ..SelectState::default() })
+    );
 }
 
 #[test]
@@ -160,7 +163,9 @@ fn it_stays_in_a_narrow_window_and_right_to_left() {
             u.harness().set_size(vec2(width, 900.0));
             u.settle();
             u.frames(2);
-            for node in u.query_all_by(|n| matches!(n.role(), Role::Button | Role::CheckBox | Role::TextInput | Role::SearchInput | Role::PasswordInput | Role::ComboBox)) {
+            for node in u.query_all_by(|n| {
+                matches!(n.role(), Role::Button | Role::CheckBox | Role::TextInput | Role::SearchInput | Role::PasswordInput | Role::ComboBox)
+            }) {
                 let r = node.rect();
                 assert!(r.left() >= -0.5 && r.right() <= width + 0.5, "{tag} {width}: {:?} {r:?}", node.accesskit_node().label());
             }

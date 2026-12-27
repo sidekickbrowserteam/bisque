@@ -107,7 +107,7 @@ impl Theme {
 }
 
 fn key() -> Id {
-    Id::new("gesso::theme")
+    Id::unique("gesso::theme")
 }
 
 /// Use `theme` from now on. Call it once at the start, and again to change it.

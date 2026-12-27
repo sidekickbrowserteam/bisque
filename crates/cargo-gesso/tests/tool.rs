@@ -116,7 +116,7 @@ fn init_takes_another_folder_and_touches_nothing_that_is_there() {
     app.refuses("init", "src/ui.rs is there already");
     app.refuses("init --dir ../other", "no folder inside");
     app.refuses("init --dir /other", "no folder inside");
-    app.refuses("init --dir C:\\other", "no folder inside");
+    app.refuses("init --dir C:other", "no folder inside");
     assert!(app.run("init --dir src\\look\\").unwrap().contains("mod look;"));
     assert!(app.read("gesso.toml").contains("dir = \"src/look\"\n"));
     app.run("add button").unwrap();
