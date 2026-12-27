@@ -8,6 +8,7 @@ While the version begins with 0, a new middle number (0.1 to 0.2) may need chang
 ## Unreleased
 
 - **Gesso:** radio group, switch, tabs, menu button, context menu and menu bar.
+- **Fixed:** the region of the toasts and groups in menus tell screen readers where they are (#72).
 
 ## 0.1.0 (2026-12-27)
 

@@ -834,3 +834,20 @@ fn in_a_menubar_right_opens_a_submenu_and_goes_on_from_any_other_item() {
     u.key(Key::ArrowRight);
     assert_eq!(u.focused().as_deref(), Some("Edit it"), "Rename has no submenu");
 }
+
+/// Screen readers draw a frame around them.
+#[test]
+fn a_group_and_the_list_say_where_they_are() {
+    let h = Harness::builder().with_size(vec2(600.0, 400.0)).with_step_dt(1.0 / 60.0).build_ui_state(scene, S { hover: true, ..S::default() });
+    bisque_ui::install(&h.ctx);
+    let mut u = User::new(h);
+    u.tab_to("Actions");
+    u.key(Key::Enter);
+    u.settle();
+    let (small, large, wrap) = (u.rect("Small"), u.rect("Large"), u.rect("Wrap"));
+    let group = u.query_all_by_role(Role::Group).find(|n| n.accesskit_node().label().as_deref() == Some("Size")).expect("a group");
+    let group = group.rect();
+    assert!((group.top() - small.top()).abs() < 1.0 && (group.bottom() - large.bottom()).abs() < 1.0, "{group:?} around {small:?} {large:?}");
+    let menus: Vec<_> = u.query_all_by_role(Role::Menu).map(|n| n.rect()).collect();
+    assert!(!menus.is_empty() && menus.iter().all(|m| m.expand(1.0).contains_rect(small.union(wrap)) && m.height() < 380.0), "{menus:?}");
+}
