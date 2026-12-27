@@ -95,6 +95,16 @@ pub struct Slider<'a> {
 }
 
 impl<'a> Slider<'a> {
+    /// Does it go up, for a look that gives it a size?
+    pub fn is_vertical(&self) -> bool {
+        self.orientation == Orientation::Vertical
+    }
+
+    /// What it is called, for a look that shows its name.
+    pub fn name(&self) -> &str {
+        &self.label
+    }
+
     /// A slider named `label` over `values`, 0 to 100 in steps of 1.
     pub fn new(label: impl Into<String>, values: &'a mut [f64]) -> Self {
         Self {

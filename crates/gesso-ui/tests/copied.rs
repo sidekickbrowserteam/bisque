@@ -3,15 +3,24 @@
 #[path = "../src"]
 #[allow(dead_code, unused_imports)]
 mod ui {
+    pub mod accordion;
     pub mod button;
+    pub mod card;
     pub mod checkbox;
+    pub mod dialog;
     pub mod field;
+    pub mod link;
     pub mod menu;
+    pub mod progress;
     pub mod radio;
     pub mod select;
+    pub mod separator;
+    pub mod slider;
     pub mod switch;
     pub mod tabs;
     pub mod theme;
+    pub mod toast;
+    pub mod tooltip;
 
     pub use button::{button, Size, Variant};
     pub use checkbox::checkbox;

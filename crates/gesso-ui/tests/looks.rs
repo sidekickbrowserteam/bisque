@@ -4,15 +4,19 @@ use bisque_test::{Lint, User};
 use bisque_ui::core::toggle::Checked;
 use bisque_ui::plain::contrast;
 use bisque_ui::{
-    Button, ButtonState, Checkbox, CheckboxState, Collection, ControlState, Item, ListOptionState, Locale, MenuButton, MenuItemState, Menubar, Orientation,
-    RadioGroup, RadioState, Select, SelectState, Switch, TabState, Tabs, TextField, ToggleState,
+    Accordion, Button, ButtonState, Checkbox, CheckboxState, Collection, ControlState, Dialog, Disclosure, Item, Link, ListOptionState, Locale, MenuButton,
+    MenuItemState, Menubar, Meter, Orientation, Priority, ProgressBar, RadioGroup, RadioState, Select, SelectState, Separator, Slider, Switch, TabState, Tabs,
+    TextField, ToastOptions, Toasts, ToggleState, Tooltip,
 };
 use egui::accesskit::Role;
-use egui::{vec2, Rect, Theme as Mode, Ui, Vec2};
+use egui::{vec2, Key, Rect, Theme as Mode, Ui, Vec2};
 use egui_kittest::kittest::{NodeT, Queryable};
 use egui_kittest::Harness;
 use gesso_ui::menu::{check_item, item, radio_item, separator, submenu};
-use gesso_ui::{bar_menu, button, checkbox, menu_button, menubar, radio_group, select, switch, tabs, text_field, theme, Size, Theme, Variant};
+use gesso_ui::{
+    accordion, bar_menu, button, card, checkbox, dialog, disclosure, link, menu_button, menubar, meter, progress, radio_group, select, slider, switch, tabs,
+    text_field, theme, toasts, tooltip, Size, Theme, Variant,
+};
 
 struct S {
     log: Vec<Variant>,
@@ -249,6 +253,183 @@ fn no_state_of_a_choice_a_tab_or_an_item_changes_the_size() {
         gesso_ui::menu::paint(ui, &state, "Fig", "")
     };
     same("item", each(&item));
+}
+
+/// What floats, what opens, and how much of something there is.
+struct Floats {
+    dialog: bool,
+    toasts: Toasts<()>,
+    open: Vec<u32>,
+    details: bool,
+    volume: f64,
+    log: Vec<&'static str>,
+}
+
+fn floats(ui: &mut Ui, s: &mut Floats) {
+    let ctx = ui.ctx().clone();
+    ui.spacing_mut().item_spacing.y = 10.0;
+    let out = button(ui, Button::new("Delete"), Variant::Destructive);
+    s.dialog |= out.pressed.is_some();
+    tooltip(&out.response, Tooltip::new("It is gone then"));
+    dialog(&ctx, Dialog::alert("ask", &mut s.dialog).trigger(&out.response), "Delete it?", |ui, d| {
+        gesso_ui::dialog::text(ui, d, "This can't be undone.");
+        ui.horizontal_wrapped(|ui| {
+            gesso_ui::dialog::cancel(ui, d, "Keep it");
+            if gesso_ui::dialog::close(ui, d, "Yes, delete", Variant::Destructive) {
+                s.log.push("deleted");
+            }
+        });
+    });
+    if button(ui, Button::new("Save"), Variant::Primary).pressed.is_some() {
+        s.toasts.add(&ctx, "Saved", (), ToastOptions::default());
+        s.toasts.add(&ctx, "Not sent", (), ToastOptions { priority: Priority::High, ..ToastOptions::default() });
+    }
+    accordion(ui, Accordion::new("Questions", &mut s.open), &items(["One", "Two", "Three"]), |ui, k| ui.label(format!("Answer {k}")));
+    disclosure(ui, Disclosure::new("Details", &mut s.details), |ui| ui.label("Two shirts"));
+    slider(ui, Slider::single("Volume", &mut s.volume));
+    progress(ui, ProgressBar::new("Upload", Some(s.volume)));
+    progress(ui, ProgressBar::new("Search", None));
+    meter(ui, Meter::new("Disk", 86.0));
+    gesso_ui::separator(ui, Separator::new());
+    if link(ui, Link::new("Read more")).followed.is_some() {
+        s.log.push("read");
+    }
+    card(ui, |ui| gesso_ui::card::title(ui, "Your plan"));
+    toasts(&ctx, &mut s.toasts);
+}
+
+fn floats_user(width: f32) -> User<'static, Floats> {
+    let state = Floats { dialog: false, toasts: Toasts::new("toasts", 3), open: Vec::new(), details: false, volume: 40.0, log: Vec::new() };
+    let h = Harness::builder().with_size(vec2(width, 900.0)).with_step_dt(1.0 / 60.0).build_ui_state(floats, state);
+    bisque_ui::install(&h.ctx);
+    theme::install(&h.ctx, Theme::default());
+    let mut u = User::new(h);
+    u.settle();
+    u
+}
+
+#[test]
+fn dialogs_toasts_and_what_opens_can_be_used() {
+    let mut u = floats_user(400.0);
+    u.click("Two");
+    u.settle();
+    assert!(u.exists("Answer 2"));
+    u.click("Details");
+    u.settle();
+    assert!(u.exists("Two shirts"));
+    u.click("Read more");
+    u.tab_to("Volume");
+    u.key(Key::ArrowRight);
+    u.click("Delete");
+    u.settle();
+    assert!(u.exists("Delete it?"));
+    u.click("Yes, delete");
+    u.settle();
+    let s = u.state();
+    assert_eq!((s.dialog, s.open.as_slice(), s.details, s.volume), (false, [2].as_slice(), true, 41.0));
+    assert_eq!(s.log, ["read", "deleted"]);
+    u.click("Save");
+    u.settle();
+    assert_eq!(u.state().toasts.visible().len(), 2);
+    // Each of them has one.
+    let close = u.query_all_by(|n| n.label().as_deref() == Some("Close")).map(|n| n.rect().center()).next();
+    u.click_at(close.expect("a cross"));
+    u.settle();
+    assert_eq!(u.state().toasts.visible().len(), 1);
+}
+
+#[test]
+fn dialogs_toasts_and_what_opens_are_accessible() {
+    for mode in [Mode::Dark, Mode::Light] {
+        for open in [None, Some("Delete"), Some("Save"), Some("Two")] {
+            let mut u = floats_user(400.0);
+            u.harness().ctx.set_theme(mode);
+            open.iter().for_each(|name| u.click(name));
+            u.settle();
+            Lint::default().target_size(24.0).assert(&u.root().accesskit_node());
+            for label in ["Volume", "Upload", "40%", "Disk", "Two", "Read more", "Saved"] {
+                assert_eq!(u.query_all_by_role(Role::Label).filter(|n| n.accesskit_node().value().as_deref() == Some(label)).count(), 0, "{label}");
+            }
+        }
+    }
+}
+
+/// In 200 and 400 points, both directions: nothing sticks out, also not a dialog and its buttons.
+#[test]
+fn dialogs_and_what_opens_have_room() {
+    for tag in ["en-US", "ar-EG"] {
+        for width in [200.0, 400.0] {
+            for open in ["Two", "Delete"] {
+                let mut u = floats_user(width);
+                bisque_ui::set_locale(&u.harness().ctx, Locale::new(tag));
+                u.click(open);
+                u.settle();
+                for name in ["Delete", "One", "Details", "Volume", "Upload", "Disk", "Read more", "Delete it?", "Keep it", "Yes, delete"] {
+                    // (A group for screen readers only has no place.)
+                    for r in u.query_all_by(|n| n.label().as_deref() == Some(name) && n.raw_bounds().is_some()).map(|n| n.rect()) {
+                        assert!(r.left() >= -0.5 && r.right() <= width + 0.5, "{tag} {width} {open}: {name} {r:?}");
+                        // (The dialog has the name of its title.)
+                        assert!(name == "Delete it?" || r.height() < 60.0, "{tag} {width} {open}: {name} is squeezed: {r:?}");
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// What opens is close below its name, in an accordion as in a disclosure, and its parts have room between them.
+#[test]
+fn what_opens_is_close_below_its_name() {
+    let mut h = Harness::builder().with_size(vec2(300.0, 400.0)).build_ui(|ui| {
+        ui.spacing_mut().item_spacing.y = 10.0;
+        let panel = |ui: &mut Ui, first: &str, second: &str| {
+            ui.label(first);
+            ui.label(second);
+        };
+        let named = items(["One", "Two", "Three"]);
+        accordion(ui, Accordion::new("Questions", &mut vec![1]), &named, |ui, _| panel(ui, "A", "B"));
+        disclosure(ui, Disclosure::new("Details", &mut true), |ui| panel(ui, "C", "D"));
+    });
+    h.run();
+    let rect = |name: &str| {
+        let found = h.query_all_by(|n| n.label().as_deref() == Some(name) || n.value().as_deref() == Some(name));
+        let found = found.filter(|n| n.accesskit_node().raw_bounds().is_some()).map(|n| n.rect());
+        found.min_by(|a, b| a.height().total_cmp(&b.height())).unwrap_or_else(|| panic!("{name}"))
+    };
+    for (name, first, second) in [("One", "A", "B"), ("Details", "C", "D")] {
+        assert!((rect(first).top() - rect(name).bottom() - 6.0).abs() < 1.0, "{name}: {:?} {:?}", rect(name), rect(first));
+        assert!((rect(second).top() - rect(first).bottom() - 10.0).abs() < 1.0, "{name}: {:?} {:?}", rect(first), rect(second));
+    }
+}
+
+/// As much of the bar is dark as is done, from the side where reading begins; never less than round, never more than all.
+#[test]
+fn a_bar_is_as_long_as_what_is_done() {
+    for (tag, rtl) in [("en-US", false), ("ar-EG", true)] {
+        for (value, part) in [(0.0, 0.0), (0.1, 0.04), (50.0, 0.5), (100.0, 1.0)] {
+            let mut h = Harness::builder().with_size(vec2(200.0, 60.0)).build_ui(move |ui| {
+                bisque_ui::set_locale(ui.ctx(), Locale::new(tag));
+                ui.spacing_mut().text_edit_width = 160.0;
+                progress(ui, ProgressBar::new("Upload", Some(value)));
+            });
+            h.run();
+            let bars: Vec<Rect> = h
+                .output()
+                .shapes
+                .iter()
+                .filter_map(|s| match &s.shape {
+                    egui::Shape::Rect(r) if r.rect.height() == 8.0 => Some(r.rect),
+                    _ => None,
+                })
+                .collect();
+            let done = bars.get(1).map_or(0.0, |r| r.width() / bars[0].width());
+            assert!((done - part).abs() < 0.02, "{tag} {value}: {done} of {bars:?}");
+            if let Some(done) = bars.get(1) {
+                let starts = if rtl { done.right() == bars[0].right() } else { done.left() == bars[0].left() };
+                assert!(starts, "{tag} {value}: {bars:?}");
+            }
+        }
+    }
 }
 
 fn size(paint: impl Fn(&mut Ui) -> Rect) -> Vec2 {

@@ -203,6 +203,11 @@ pub struct Disclosure<'a> {
 }
 
 impl<'a> Disclosure<'a> {
+    /// What it is called, for a look that shows its name.
+    pub fn name(&self) -> &str {
+        &self.label
+    }
+
     /// A disclosure whose trigger is named `label`, reading and writing `open`.
     pub fn new(label: impl Into<String>, open: &'a mut bool) -> Self {
         Self { label: label.into(), open, disabled: false, heading: None, description: String::new() }

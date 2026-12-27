@@ -41,6 +41,11 @@ pub struct Meter<'a> {
 }
 
 impl<'a> Meter<'a> {
+    /// What it is called, for a look that shows its name.
+    pub fn name(&self) -> &str {
+        &self.label
+    }
+
     /// A meter named `label` at `value`, in 0..=100.
     pub fn new(label: impl Into<String>, value: f64) -> Self {
         Self { label: label.into(), value, range: Range::new(0.0, 100.0, None), format: None }
@@ -80,6 +85,11 @@ pub struct ProgressBar<'a> {
 }
 
 impl<'a> ProgressBar<'a> {
+    /// What it is called, for a look that shows its name.
+    pub fn name(&self) -> &str {
+        &self.label
+    }
+
     /// A progress bar named `label` at `value` (`None`: indeterminate), in 0..=100.
     pub fn new(label: impl Into<String>, value: Option<f64>) -> Self {
         Self { label: label.into(), value, range: Range::new(0.0, 100.0, None), format: None }
