@@ -16,4 +16,4 @@ body:
     validations: { required: true }
   - type: input
     id: system
-    attributes: { label: "System and version", placeholder: "Windows 11, NVDA 2026.3, v0.1.0" }
+    attributes: { label: "System and version", placeholder: "Windows 11, NVDA 2026.3, v0.2.0" }
