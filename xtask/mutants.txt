@@ -5238,6 +5238,27 @@ file: crates/bisque-gallery/src/lib.rs
 --- new
 padding
 
+### look: the lists of months and years are as wide as their buttons
+file: crates/bisque-gallery/src/lib.rs
+--- old
+.rows(28.0, 7.0 * 28.0).width(wide)
+--- new
+.rows(28.0, 7.0 * 28.0).width(wide.min(width))
+
+### look: a list forgets the room of the tick
+file: crates/bisque-ui/src/plain.rs
+--- old
+(widest + ICON + 8.0 + 2.0 * (PAD - 2.0) + around).ceil()
+--- new
+(widest + 2.0 * (PAD - 2.0) + around).ceil()
+
+### look: the arrows of a calendar are above the middle of their row
+file: crates/bisque-gallery/src/lib.rs
+--- old
+std::mem::replace(&mut ui.spacing_mut().interact_size.y, 28.0)
+--- new
+std::mem::replace(&mut ui.spacing_mut().interact_size.y, 8.0)
+
 ### look: the cards' spacing comes through in lists
 file: crates/bisque-gallery/src/lib.rs
 --- old
@@ -10193,9 +10214,11 @@ let rect = r.rect;
 ### targets: only the mark of a tag's cross takes the press
 file: crates/bisque-gallery/src/lib.rs
 --- old
-ui.allocate_exact_size(Vec2::splat(24.0), Sense::hover());
+|ui, b| {
+            ui.allocate_exact_size(Vec2::splat(24.0), Sense::hover());
 --- new
-ui.allocate_exact_size(Vec2::splat(16.0), Sense::hover());
+|ui, b| {
+            ui.allocate_exact_size(Vec2::splat(16.0), Sense::hover());
 
 ### targets: a field pushes its button out of a narrow card
 file: crates/bisque-gallery/src/lib.rs

@@ -466,6 +466,92 @@ fn the_calendar_page_chooses_dates() {
     }
 }
 
+/// The words cut short with an ellipsis; of those in `list` also the ones cut by the edge of what they are in.
+fn cut_words(u: &mut User<'_, Gallery>, list: Option<egui::Rect>) -> Vec<String> {
+    fn look(shape: &egui::Shape, clip: egui::Rect, list: Option<egui::Rect>, cut: &mut Vec<String>) {
+        match shape {
+            egui::Shape::Vec(shapes) => shapes.iter().for_each(|s| look(s, clip, list, cut)),
+            egui::Shape::Text(t) => {
+                let at = t.visual_bounding_rect();
+                let over = list.is_some_and(|l| l.contains(at.center())) && (at.left() < clip.left() - 1.0 || at.right() > clip.right() + 1.0);
+                if t.galley.elided || over {
+                    cut.push(t.galley.text().to_owned());
+                }
+            }
+            _ => {}
+        }
+    }
+    let mut cut = Vec::new();
+    for s in &u.harness().output().shapes {
+        look(&s.shape, s.clip_rect, list, &mut cut);
+    }
+    cut
+}
+
+/// The lists of months and years are as wide as their names, not as their narrow buttons.
+#[test]
+fn the_months_and_years_to_choose_from_are_whole() {
+    let mut u = user();
+    go(&mut u, Page::Calendars);
+    for (button, first, last) in [("month", "January", "December"), ("year", "", "")] {
+        let at = u.query_all_by_label(button).next().expect("its button").rect().center();
+        u.click_at(at);
+        u.settle();
+        let list = u.query_by_role(Role::ListBox).expect("its list").rect();
+        for end in [Key::Home, Key::End] {
+            u.key(end);
+            u.settle();
+            assert_eq!(cut_words(&mut u, Some(list)), Vec::<String>::new(), "{button}, {end:?}");
+        }
+        for name in [first, last].into_iter().filter(|n| !n.is_empty()) {
+            u.key(if name == first { Key::Home } else { Key::End });
+            u.settle();
+            assert!(list.contains_rect(u.rect(name)), "{name} in {list:?}");
+        }
+        u.key(Key::Escape);
+        u.settle();
+    }
+}
+
+/// No page cuts words short, at rest or with one of its lists open.
+#[test]
+fn no_words_are_cut_short() {
+    let h = Harness::builder().with_size(egui::vec2(1180.0, 1600.0)).with_step_dt(0.05).build_ui_state(|ui, g: &mut Gallery| g.ui(ui), Gallery::default());
+    bisque_ui::install(&h.ctx);
+    let mut u = User::new(h);
+    let mut wrong = Vec::new();
+    for page in Page::ALL {
+        go(&mut u, page);
+        wrong.extend(cut_words(&mut u, None).into_iter().map(|t| format!("{page:?}: {t}")));
+        let lists: Vec<_> = u.query_all_by_role(Role::ComboBox).filter(|n| !n.accesskit_node().is_disabled()).map(|n| n.rect().center()).collect();
+        for at in lists {
+            u.click_at(at);
+            u.settle();
+            wrong.extend(cut_words(&mut u, None).into_iter().map(|t| format!("{page:?}, the list at {at:?}: {t}")));
+            u.key(Key::Escape);
+            u.settle();
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+/// The parts of a row are on one line: the arrows of a calendar, the button beside a date.
+#[test]
+fn what_is_in_a_row_is_on_one_line() {
+    let mut u = user();
+    go(&mut u, Page::Calendars);
+    let of = |u: &User<'_, Gallery>, name: &str| u.query_all_by_label(name).next().expect("it").rect().center().y;
+    let y = of(&u, "Previous month");
+    for name in ["month", "year", "Next month"] {
+        assert!((of(&u, name) - y).abs() <= 0.5, "{name}");
+    }
+    go(&mut u, Page::Radio);
+    let y = of(&u, "Left");
+    for name in ["Center", "Right"] {
+        assert!((of(&u, name) - y).abs() <= 0.5, "{name}: a horizontal group is in a line");
+    }
+}
+
 #[test]
 fn the_tags_page_removes_chooses_and_acts() {
     let mut u = user();
