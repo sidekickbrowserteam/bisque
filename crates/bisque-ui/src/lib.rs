@@ -71,10 +71,10 @@ pub use bisque_core::grid::{ColumnWidths, Sort};
 pub use bisque_core::scroll::ShowBars;
 pub use bisque_core::tree::{Expanded, TreeData, TreeNode};
 pub use bisque_core::{Change, Collection, DatePart, DatePattern, Item, PointerType, Selection};
-pub use button::{Button, ButtonState};
+pub use button::{Button, ButtonOutput, ButtonState};
 pub use button_group::{ButtonGroup, ButtonGroupOutput};
 pub use calendar::{Calendar, CalendarDay, CalendarHeading, CalendarOutput, CalendarParts, CalendarPicker};
-pub use checkbox::{CheckAll, Checkbox, CheckboxGroup, CheckboxState};
+pub use checkbox::{CheckAll, Checkbox, CheckboxGroup, CheckboxOutput, CheckboxState};
 pub use code_field::{CodeField, CodeFieldOutput, CodeFieldParts, CodeFieldState, CodeSlot};
 pub use color::{
     channel_text, color32, color_gradient, color_gradient_rounded, color_name, ColorArea, ColorAreaOutput, ColorAreaState, ColorField, ColorFieldOutput,
@@ -112,7 +112,7 @@ pub use slider::{Slider, SliderOutput, SliderState, ThumbState};
 pub use sortable::{Sortable, SortableOutput};
 pub use tabs::{TabList, TabState, Tabs, TabsOutput};
 pub use tag_group::{Tag, TagGroup, TagGroupOutput};
-pub use textfield::{TextField, TextFieldOutput, TextFieldParts, TextFieldState};
+pub use textfield::{TextField, TextFieldButton, TextFieldOutput, TextFieldParts, TextFieldState};
 pub use toast::{Priority, ToastOptions, ToastParts, Toasts};
 pub use toggle::{Switch, ToggleButton, ToggleOutput, ToggleState};
 pub use toggle_group::{ToggleGroup, ToggleGroupOutput};

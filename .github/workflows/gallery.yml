@@ -66,7 +66,7 @@ jobs:
           path: out
           retention-days: 7
       - if: github.ref == 'refs/heads/main' && steps.cache.outputs.cache-hit != 'true'
-        run: cargo clean --offline --release -p bisque-core -p bisque-ui -p bisque-gallery
+        run: cargo clean --offline --release -p bisque-core -p bisque-ui -p gesso-ui -p bisque-gallery
       - if: github.ref == 'refs/heads/main' && steps.cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:

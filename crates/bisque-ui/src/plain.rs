@@ -38,7 +38,7 @@ use std::sync::Arc;
 
 use crate::icon::Icon;
 use crate::numberfield::{Parts as NumberFieldParts, StepperState};
-use crate::textfield::Side;
+use crate::textfield::TextFieldButton;
 use crate::{ButtonState, CheckboxState, ListOptionState, RadioState, ScrollBar, SelectState, ShowBars, TextFieldParts, ToggleState};
 
 mod colors;
@@ -90,7 +90,7 @@ fn look(v: &Visuals, hovered: bool, pressed: bool, off: bool) -> &WidgetVisuals 
 }
 
 /// `color`, faded for something that can't be used. (egui fades what is in a disabled [`Ui`] by itself.)
-fn faded(ui: &Ui, off: bool, color: Color32) -> Color32 {
+pub fn faded(ui: &Ui, off: bool, color: Color32) -> Color32 {
     if off && ui.is_enabled() {
         color.gamma_multiply(ui.visuals().disabled_alpha())
     } else {
@@ -156,15 +156,16 @@ fn lift(letter: &Galley) -> f32 {
     line / 2.0 - middle
 }
 
-/// [`lift`] for the text of an input, in whole points: egui's margins are.
-fn lift_input(ui: &Ui) -> i8 {
+/// How many points lower the text of an input has to be than in the middle of its row, for its capital letters to be there.
+/// In whole points: egui's margins are.
+pub fn input_drop(ui: &Ui) -> i8 {
     let font = TextStyle::Body.resolve(ui.style());
     lift(&ui.fonts_mut(|f| f.layout_no_wrap("H".to_owned(), font, Color32::BLACK))).round() as i8
 }
 
 /// The top of text that is `height` high, for its capital letters to be in the middle of `rect`. egui rounds the edges of
 /// a box and the place of its text each for itself, which adds up to more than a pixel: so in whole pixels here.
-fn level(ui: &Ui, rect: Rect, style: &TextStyle, height: f32) -> f32 {
+pub fn level(ui: &Ui, rect: Rect, style: &TextStyle, height: f32) -> f32 {
     let (ppp, (line, middle)) = (ui.pixels_per_point(), middle(&capital(ui, style)));
     let center = ((rect.top() * ppp).round() + (rect.bottom() * ppp).round()) / 2.0;
     let more = (height - line).max(0.0) / 2.0;
@@ -242,7 +243,7 @@ fn wraps(ui: &Ui) -> bool {
 
 /// Goes to the next line of a row that wraps if something `width` wide has no room in this one. What a component lays
 /// out is in a place of its own, which has only the rest of the line.
-fn next_line(ui: &mut Ui, width: f32) {
+pub fn next_line(ui: &mut Ui, width: f32) {
     if wraps(ui) && ui.available_size_before_wrap().x + 0.5 < width.min(ui.max_rect().width()) {
         ui.end_row();
     }
@@ -275,7 +276,8 @@ fn in_a_row(ui: &Ui, widths: impl Iterator<Item = f32>, space: f32) -> bool {
     widths.map(|w| w + space).sum::<f32>() - space <= ui.available_width() + 0.5
 }
 
-fn text_width(ui: &Ui, text: &str, style: TextStyle) -> f32 {
+/// How wide `text` is in one line.
+pub fn text_width(ui: &Ui, text: &str, style: TextStyle) -> f32 {
     WidgetText::from(text).into_galley(ui, Some(egui::TextWrapMode::Extend), f32::INFINITY, style).size().x
 }
 
@@ -427,13 +429,13 @@ fn field_edge(ui: &Ui, rect: Rect, off: bool, invalid: bool, focus: bool) {
 /// The input of a text field in a box `width` wide, with the button to empty a search or to show a password.
 pub fn text_field(ui: &mut Ui, field: &mut TextFieldParts<'_>, width: f32) -> Rect {
     let state = field.state(ui);
-    let beside = match field.side() {
-        Side::None => 0.0,
-        Side::Clear => TARGET + ICON + GLASS,
-        Side::Reveal => TARGET,
+    let beside = match field.button() {
+        TextFieldButton::None => 0.0,
+        TextFieldButton::Clear => TARGET + ICON + GLASS,
+        TextFieldButton::Reveal => TARGET,
     };
     let inner = (width - 2.0 * PAD - beside).max(TARGET);
-    let (above, down) = (((height(ui) - TARGET) / 2.0) as i8, lift_input(ui));
+    let (above, down) = (((height(ui) - TARGET) / 2.0) as i8, input_drop(ui));
     let margin = Margin { left: PAD as i8, right: PAD as i8, top: above + down, bottom: above - down };
     let frame = Frame::new().fill(ui.visuals().extreme_bg_color).corner_radius(radius(ui)).inner_margin(margin);
     let shown = frame.show(ui, |ui| {
@@ -442,21 +444,21 @@ pub fn text_field(ui: &mut Ui, field: &mut TextFieldParts<'_>, width: f32) -> Re
         ui.spacing_mut().item_spacing.x = 0.0;
         ui.visuals_mut().weak_text_color = Some(placeholder(ui.visuals()));
         ui.horizontal(|ui| {
-            if field.side() == Side::Clear {
+            if field.button() == TextFieldButton::Clear {
                 let (place, _) = ui.allocate_exact_size(vec2(ICON, TARGET), Sense::hover());
                 Icon::Search.paint(ui.painter(), place, ICON, sign(ui, false, state.disabled));
                 ui.add_space(GLASS);
             }
             field.input(ui, inner);
             let place = |ui: &mut Ui| ui.allocate_exact_size(Vec2::splat(TARGET), Sense::hover()).0;
-            match field.side() {
-                Side::Clear => field.clear(ui, |ui, b| {
+            match field.button() {
+                TextFieldButton::Clear => field.clear(ui, |ui, b| {
                     let rect = place(ui);
                     if !state.empty {
                         Icon::Close.paint(ui.painter(), rect, ICON, sign(ui, b.hovered, false));
                     }
                 }),
-                Side::Reveal => {
+                TextFieldButton::Reveal => {
                     field.reveal(ui, |ui, b| {
                         let rect = place(ui);
                         // As the text is now: it can be read, or it can't.
@@ -465,7 +467,7 @@ pub fn text_field(ui: &mut Ui, field: &mut TextFieldParts<'_>, width: f32) -> Re
                         ring(ui, rect.shrink(4.0), CornerRadius::same(2), b.focus_visible);
                     });
                 }
-                Side::None => {}
+                TextFieldButton::None => {}
             }
         });
     });
@@ -480,7 +482,7 @@ pub fn number_field(ui: &mut Ui, field: &mut NumberFieldParts<'_>, width: f32) -
     const END: f32 = 4.0;
     let state = field.state(ui);
     let inner = (width - PAD - END - 2.0 * TARGET).max(TARGET);
-    let (above, down) = (((height(ui) - TARGET) / 2.0) as i8, lift_input(ui));
+    let (above, down) = (((height(ui) - TARGET) / 2.0) as i8, input_drop(ui));
     let (left, right) = if crate::locale(ui.ctx()).is_rtl() { (END, PAD) } else { (PAD, END) };
     let margin = Margin { left: left as i8, right: right as i8, top: above, bottom: above };
     let frame = Frame::new().fill(ui.visuals().extreme_bg_color).corner_radius(radius(ui)).inner_margin(margin);
@@ -597,7 +599,7 @@ pub fn list_width<'t>(ui: &Ui, texts: impl IntoIterator<Item = &'t str>) -> f32 
 pub fn search(ui: &mut Ui, edit: TextEdit<'_>) -> Response {
     let (glass, rtl) = (ICON + GLASS, crate::locale(ui.ctx()).is_rtl());
     let side = |more: bool| (PAD - 2.0 + if more { glass } else { 0.0 }) as i8;
-    let down = lift_input(ui);
+    let down = input_drop(ui);
     let margin = Margin { left: side(!rtl), right: side(rtl), top: 6 + down, bottom: 6 - down };
     let frame = Frame::new().fill(ui.visuals().extreme_bg_color).corner_radius(radius(ui)).inner_margin(margin);
     let field = ui.add(edit.align(Align2::LEFT_CENTER).frame(frame));

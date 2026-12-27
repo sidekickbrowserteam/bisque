@@ -191,6 +191,21 @@ impl<'a, K> Select<'a, K>
 where
     K: Clone + Eq + Hash + std::fmt::Debug + Send + Sync + 'static,
 {
+    /// What it is called, for a look that shows its name.
+    pub fn name(&self) -> &str {
+        &self.label
+    }
+
+    /// Its description, for a look that shows it.
+    pub fn about(&self) -> &str {
+        &self.description
+    }
+
+    /// Its value is wrong ([`Self::invalid`]).
+    pub fn is_invalid(&self) -> bool {
+        self.invalid
+    }
+
     fn of(label: impl Into<String>, items: &'a Collection<K>, value: Value<'a, K>) -> Self {
         Self {
             label: label.into(),

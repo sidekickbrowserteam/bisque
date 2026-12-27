@@ -60,6 +60,11 @@ pub struct Button {
 }
 
 impl Button {
+    /// What it is called, for a look that shows its name.
+    pub fn name(&self) -> &str {
+        &self.label
+    }
+
     /// A button named `label` for assistive technology.
     pub fn new(label: impl Into<String>) -> Self {
         Self { label: label.into(), disabled: false, unavailable: false, busy: false, description: String::new() }

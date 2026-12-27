@@ -94,11 +94,13 @@ pub enum Page {
     PlainDates,
     /// And colours, codes, grids, bars.
     PlainRest,
+    /// The styled layer.
+    Gesso,
 }
 
 impl Page {
     /// Every page, in sidebar order.
-    pub const ALL: [Page; 32] = [
+    pub const ALL: [Page; 33] = [
         Page::Buttons,
         Page::Choices,
         Page::Radio,
@@ -131,6 +133,7 @@ impl Page {
         Page::PlainFloats,
         Page::PlainDates,
         Page::PlainRest,
+        Page::Gesso,
     ];
 
     /// Its name in the sidebar.
@@ -168,6 +171,7 @@ impl Page {
             Page::PlainFloats => "Plain look, dialogs",
             Page::PlainDates => "Plain look, dates",
             Page::PlainRest => "Plain look, the rest",
+            Page::Gesso => "Gesso",
         }
     }
 }
@@ -189,6 +193,7 @@ pub struct Gallery {
     plain_more: PlainParts,
     plain_lists: PlainLists,
     plain_rest: PlainRest,
+    gesso: GessoPage,
     // Buttons.
     presses: u32,
     bold: bool,
@@ -451,6 +456,77 @@ struct PlainLists {
     dialog: bool,
     popover: bool,
     toasts: Toasts<()>,
+}
+
+/// The page of Gesso: the same components, painted by the files that an app copies.
+struct GessoPage {
+    agree: bool,
+    news: bool,
+    name: String,
+    find: String,
+    secret: String,
+    seen: bool,
+    fruits: Collection<u32>,
+    fruit: Option<u32>,
+}
+
+impl Default for GessoPage {
+    fn default() -> Self {
+        let fruits = ["Apple", "Banana", "Cherry", "Fig", "Grape"];
+        Self {
+            agree: true,
+            news: false,
+            name: String::new(),
+            find: "figs".into(),
+            secret: "open sesame".into(),
+            seen: false,
+            fruits: Collection::new((1..).zip(fruits).map(|(k, n)| Item::new(k, n).disabled(k == 3)).collect()),
+            fruit: Some(2),
+        }
+    }
+}
+
+impl GessoPage {
+    fn show(&mut self, ui: &mut Ui, log: &mut Vec<String>) {
+        use gesso_ui::{button, checkbox, select, text_field, Size, Variant};
+        card(ui, "Gesso: button", "button(ui, Button::new(\"Save\"), Variant::Primary)", |ui| {
+            ui.horizontal_wrapped(|ui| {
+                for variant in Variant::ALL {
+                    if button(ui, Button::new(format!("{variant:?}")), variant).pressed.is_some() {
+                        log.push(format!("Gesso: {variant:?}"));
+                    }
+                }
+            });
+            ui.horizontal_wrapped(|ui| {
+                button(ui, Button::new("Disabled").disabled(true), Variant::Primary);
+                button(ui, Button::new("Working on it").busy(true), Variant::Primary);
+            });
+            // As high as the largest, for all to have the same middle.
+            ui.spacing_mut().interact_size.y = 36.0;
+            ui.horizontal(|ui| {
+                for (name, size) in [("Small", Size::Small), ("Medium", Size::Medium), ("Large", Size::Large)] {
+                    button(ui, Button::new(name), Variant::Outline.size(size));
+                }
+            });
+        });
+        card(ui, "Gesso: checkbox", "checkbox(ui, Checkbox::new(&mut on, \"I agree\"))", |ui| {
+            checkbox(ui, Checkbox::new(&mut self.agree, "I agree"));
+            checkbox(ui, Checkbox::new(&mut self.news, "Send me news"));
+            checkbox(ui, Checkbox::new(&mut false, "Some of them").mixed(true));
+            checkbox(ui, Checkbox::new(&mut true, "Can't be changed").disabled(true));
+        });
+        card(ui, "Gesso: text field", "text_field(ui, TextField::new(\"Name\", &mut name))", |ui| {
+            text_field(ui, TextField::new("Name on the card", &mut self.name).placeholder("Ada Lovelace").description("As it is printed there."));
+            text_field(ui, TextField::new("Find it", &mut self.find).search());
+            let secret = TextField::new("Secret word", &mut self.secret).password(&mut self.seen);
+            text_field(ui, secret.invalid(true).description("Too easy to guess."));
+        });
+        card(ui, "Gesso: select", "select(ui, Select::single(\"Fruit\", &fruits, &mut fruit))", |ui| {
+            select(ui, Select::single("Best fruit", &self.fruits, &mut self.fruit));
+            select(ui, Select::single("Nothing yet", &self.fruits, &mut None).placeholder("Choose a fruit"));
+            select(ui, Select::single("No choice", &self.fruits, &mut Some(1)).disabled(true));
+        });
+    }
 }
 
 /// The pages with dates, and with all that is left.
@@ -1002,6 +1078,7 @@ impl Default for Gallery {
             plain_more: PlainParts::default(),
             plain_lists: PlainLists::default(),
             plain_rest: PlainRest::default(),
+            gesso: GessoPage::default(),
             log: VecDeque::new(),
             presses: 0,
             bold: false,
@@ -1193,6 +1270,7 @@ impl Gallery {
                         Page::PlainFloats => cards(ui, |ui| self.plain_lists.floats(ui, &mut log)),
                         Page::PlainDates => cards(ui, |ui| self.plain_rest.dates(ui)),
                         Page::PlainRest => cards(ui, |ui| self.plain_rest.show(ui, &mut log)),
+                        Page::Gesso => cards(ui, |ui| self.gesso.show(ui, &mut log)),
                     }
                 });
             });
