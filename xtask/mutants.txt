@@ -13948,8 +13948,6 @@ let color = if st.disabled { color }
 ### visual: tabs run out of a narrow page
 file: crates/bisque-gallery/src/lib.rs
 --- old
-ui.spacing_mut().item_spacing.x = 0.0;
-
+ui.horizontal_wrapped(|ui| row(ui, list));
 --- new
-ui.spacing_mut().item_spacing.x = 40.0;
-
+ui.horizontal(|ui| row(ui, list));
