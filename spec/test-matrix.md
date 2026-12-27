@@ -233,6 +233,7 @@ Every frame of every battle test runs the lint, and so does every `User` call.
 | LT8 | WCAG 2.5.8: small targets pass when spaced (24 circles don't intersect) or alone | WCAG 2.5.8 spacing exception | `wcag_2_5_8_small_targets_pass_when_spaced` |
 | LT9 | WCAG 2.5.8: crowded small targets fail, also next to a big one | WCAG 2.5.8 | `wcag_2_5_8_crowded_small_targets_fail` |
 | LT10 | WCAG 2.5.8: disabled targets and scroll bars are exempt | WCAG 2.5.8 (user agent control) | `wcag_2_5_8_disabled_and_scrollbars…` |
+| LT14 | WCAG 2.5.8: a target in a modal dialog and one behind it are not beside each other (0139) | WCAG 2.5.8 | `wcag_2_5_8_what_is_behind_a_modal_dialog_is_not_beside_it` |
 | LT12 | What says expanded or collapsed offers Collapse or Expand, unless disabled | AccessKit `is_invocable`, UIA | `something_that_expands_must_offer_expand_or_collapse` |
 | LT11 | Property: a flagged target is always undersized; all-big layouts never fail | own | `wcag_2_5_8_only_undersized_targets…` (48 cases) |
 
@@ -2251,8 +2252,10 @@ Tests: `crates/gesso-ui/tests/looks.rs`; the gallery's page "Gesso".
 | GSO16 | What opens is close below its name, and its parts have room between them (0136) | own | `what_opens_is_close_below_its_name` |
 | GSO17 | Calendars, dates and colours by mouse and keyboard; names read once; 24 points or more; they fit in 220 and 400 points, both directions (0138) | WCAG 4.1.2, 2.5.8, 1.4.10 | `dates_and_colours_can_be_chosen`, `dates_and_colours_are_accessible`, `dates_and_colours_have_room` |
 | GSO18 | A day that is chosen, in a range, today, under the pointer, disabled or with the focus looks different | WCAG 1.4.1 | `a_day_shows_what_it_is` |
+| GSO20 | A button under the pointer, and one that is pressed, is seen on the page and on a card, dark and light (0139) | own | `a_button_under_the_pointer_is_seen_on_the_page_and_on_a_card` |
+| GSO19 | An app made of all this: tasks are added, done, filtered, edited or left, deleted after a question and brought back; accessible in 240 and 460 points (0139) | own | `a_task_is_added_done_and_found_again`, `a_task_is_edited_or_left_as_it_was`, `what_is_deleted_comes_back`, `the_app_is_accessible_and_has_room` |
 
-Planted bugs: group `gesso` (23).
+Planted bugs: groups `gesso` (24) and `gesso-app` (3).
 
 ## Drag and drop (0117)
 

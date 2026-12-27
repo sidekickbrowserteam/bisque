@@ -552,6 +552,37 @@ fn lists_and_fields_have_room() {
     }
 }
 
+/// Also in the dark, where a card is hardly lighter than the page.
+#[test]
+fn a_button_under_the_pointer_is_seen_on_the_page_and_on_a_card() {
+    for mode in [Mode::Dark, Mode::Light] {
+        for variant in Variant::ALL {
+            let fill = |hovered: bool, pressed: bool| {
+                let state = ButtonState { hovered, pressed, ..ButtonState::default() };
+                let mut h = Harness::builder().with_size(vec2(200.0, 60.0)).build_ui(move |ui| {
+                    gesso_ui::button::paint(ui, &state, "Fig", variant);
+                });
+                theme::install(&h.ctx, Theme::default());
+                h.ctx.set_theme(mode);
+                h.run();
+                let shapes = &h.output().shapes;
+                // The last one: the page is painted before it.
+                shapes.iter().rev().find_map(|s| if let egui::Shape::Rect(r) = &s.shape { Some(r.fill) } else { None }).expect("a surface")
+            };
+            let colors = if mode == Mode::Dark { Theme::default().dark } else { Theme::default().light };
+            let (rest, over, down) = (fill(false, false), fill(true, false), fill(true, true));
+            let apart = |a: egui::Color32, b: egui::Color32| (0..3).map(|i| a[i].abs_diff(b[i])).max().unwrap_or(0);
+            // Without a surface of its own, what is behind it is what it was.
+            let bare = matches!(variant, Variant::Outline | Variant::Ghost);
+            let (before, least) = if bare { (vec![colors.background, colors.popover], 12) } else { (vec![rest], 8) };
+            for b in before {
+                assert!(apart(b, over) >= least, "{mode:?} {variant:?}: {b:?} {over:?}");
+            }
+            assert!(apart(over, down) >= 8, "{mode:?} {variant:?}: {over:?} {down:?}");
+        }
+    }
+}
+
 #[test]
 fn no_state_of_a_toggle_or_a_tag_changes_the_size() {
     let on = ControlState { hovered: true, pressed: true, focused: true, focus_visible: true, disabled: false };

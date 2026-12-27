@@ -162,6 +162,36 @@ fn wcag_2_5_8_crowded_small_targets_fail() {
     assert_eq!(p.len(), 1, "{p:?}");
 }
 
+/// Two small targets 18 apart, one of them in a dialog.
+#[test]
+fn wcag_2_5_8_what_is_behind_a_modal_dialog_is_not_beside_it() {
+    for modal in [true, false] {
+        let mut h = Harness::new_ui(move |ui| {
+            let small = |ui: &egui::Ui, x: f32| {
+                let resp = ui.interact(r(x, 10.0, 16.0, 16.0), egui::Id::unique(("m", x as i32)), egui::Sense::click());
+                ui.ctx().accesskit_node_builder(resp.id, |n| {
+                    n.set_role(Role::Button);
+                    n.set_label("x");
+                });
+            };
+            small(ui, 10.0);
+            ui.scope(|ui| {
+                ui.ctx().accesskit_node_builder(ui.unique_id(), |n| {
+                    n.set_role(Role::Dialog);
+                    n.set_label("Ask");
+                    if modal {
+                        n.set_modal();
+                    }
+                });
+                small(ui, 28.0);
+            });
+        });
+        h.run();
+        let found = bisque_test::Lint::new().target_size(24.0).check(&h.root().accesskit_node());
+        assert_eq!(found.len(), if modal { 0 } else { 2 }, "{modal}: {found:?}");
+    }
+}
+
 #[test]
 fn wcag_2_5_8_disabled_and_scrollbars_are_not_targets() {
     let mut h = Harness::new_ui(|ui| {
