@@ -2209,6 +2209,21 @@ Tests: `tests/plain_rest.rs`; the gallery's pages "Plain look, dates" and "Plain
 
 Planted bugs: group `plain-rest` (5).
 
+### cargo gesso (0132)
+
+Tests: `crates/cargo-gesso/tests/tool.rs`, `src/copy.rs`; `crates/gesso-ui/tests/copied.rs`.
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| CGO1 | Every file of `gesso-ui` can be copied, names what it needs, and compiles in another crate | own | `every_file_of_gesso_can_be_copied_and_says_what_it_is`, `what_is_needed_comes_first_and_once`, `copied_files_work_in_an_app` |
+| CGO2 | Setting an app up; what is there already is left alone | own | `init_sets_an_app_up`, `init_takes_another_folder_and_touches_nothing_that_is_there` |
+| CGO3 | Adding with what is needed; `mod.rs` is only added to | own | `add_copies_what_is_needed_too`, `mod_rs_is_only_added_to` |
+| CGO4 | A file that somebody changed is never lost; an older one that nobody changed is updated, also after git on Windows changed the ends of its lines | own | `a_changed_file_is_never_lost`, `an_older_file_that_nobody_changed_is_updated`, `a_file_that_cant_be_read_is_not_replaced`, `a_file_knows_whether_it_was_changed` |
+| CGO5 | What differs, for random texts too | own | `a_diff_shows_what_differs_and_what_is_around_it`, `a_comparison_has_both_texts_and_finds_what_is_the_same` |
+| CGO6 | Every mistake is explained, and then nothing is written | own | `it_says_what_is_wrong`, `cargo_can_start_it` |
+
+Planted bugs: group `cargo-gesso` (6).
+
 ### Gesso (0131)
 
 Tests: `crates/gesso-ui/tests/looks.rs`; the gallery's page "Gesso".

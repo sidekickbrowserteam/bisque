@@ -14124,6 +14124,54 @@ let width = ui.spacing().text_edit_width.min(ui.available_width());
 --- new
 let width = ui.spacing().text_edit_width;
 
+## group: cargo-gesso
+## about: The tool that copies the files into an app (docs/changes/0132)
+## tests: -p cargo-gesso
+
+### cargo-gesso: a changed file is written over
+file: crates/cargo-gesso/src/lib.rs
+--- old
+if !own.is_empty() && !overwrite {
+--- new
+if own.len() > 9 && !overwrite {
+
+### cargo-gesso: overwriting also replaces what is only needed
+file: crates/cargo-gesso/src/lib.rs
+--- old
+(state != State::Changed || named)
+--- new
+(state != State::Changed || named || overwrite)
+
+### cargo-gesso: a file with the line ends of Windows counts as changed
+file: crates/cargo-gesso/src/copy.rs
+--- old
+    let text = unix(text);
+    let (said, body)
+--- new
+    let text = text.to_owned();
+    let (said, body)
+
+### cargo-gesso: what is needed is not copied
+file: crates/cargo-gesso/src/files.rs
+--- old
+            c.needs().into_iter().for_each(|n| visit(n, seen, all));
+--- new
+            c.needs().into_iter().take(0).for_each(|n| visit(n, seen, all));
+
+### cargo-gesso: files can be written outside of the app
+file: crates/cargo-gesso/src/lib.rs
+--- old
+part != "." && part != ".."
+--- new
+part != "."
+
+### cargo-gesso: a file that can't be read counts as missing
+file: crates/cargo-gesso/src/lib.rs
+--- old
+        Err(e) => Err(format!("Can't read {}: {e}", path.display())),
+--- new
+        Err(_) => Ok(None),
+
 ## group: visual
 ## about: what an eye would find on a picture of the gallery (docs/changes/0126)
 ## tests: -p bisque-gallery --test visual

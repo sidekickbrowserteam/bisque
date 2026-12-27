@@ -540,6 +540,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "cargo-gesso"
+version = "0.0.1"
+
+[[package]]
 name = "cc"
 version = "1.15.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
