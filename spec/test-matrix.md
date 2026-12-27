@@ -2044,7 +2044,7 @@ Tests: `tests/combobox_wide.rs`, and WO8 in `tests/placement.rs`. For options of
 | WO9 | The wireframe's real text; any input: in the window, never narrower while open, at rest | own | `the_wireframe_says_how_wide_it_paints`, `a_storm_of_input_keeps_the_width` |
 | WO10 | Opening 10,000 options costs less than 8 ms more, a frame less than 2 ms more | own | `speed_the_width_of_ten_thousand_options_is_not_felt` |
 
-Planted bugs: group `wide-options` (21).
+Planted bugs: group `wide-options` (22).
 
 ## bisque-web (0105)
 
