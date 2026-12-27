@@ -98,11 +98,13 @@ pub enum Page {
     Gesso,
     GessoMore,
     GessoFloats,
+    GessoLists,
+    GessoInputs,
 }
 
 impl Page {
     /// Every page, in sidebar order.
-    pub const ALL: [Page; 35] = [
+    pub const ALL: [Page; 37] = [
         Page::Buttons,
         Page::Choices,
         Page::Radio,
@@ -138,6 +140,8 @@ impl Page {
         Page::Gesso,
         Page::GessoMore,
         Page::GessoFloats,
+        Page::GessoLists,
+        Page::GessoInputs,
     ];
 
     /// Its name in the sidebar.
@@ -178,6 +182,8 @@ impl Page {
             Page::Gesso => "Gesso",
             Page::GessoMore => "Gesso, more",
             Page::GessoFloats => "Gesso, dialogs",
+            Page::GessoLists => "Gesso, lists",
+            Page::GessoInputs => "Gesso, inputs",
         }
     }
 }
@@ -201,6 +207,8 @@ pub struct Gallery {
     plain_rest: PlainRest,
     gesso: GessoPage,
     gesso_floats: GessoFloats,
+    gesso_lists: GessoLists,
+    gesso_inputs: GessoInputs,
     // Buttons.
     presses: u32,
     bold: bool,
@@ -568,6 +576,75 @@ impl GessoFloats {
         });
         // Beside the events, as those of the page "Toasts".
         self.toasts.show(&ctx, egui::Align2::RIGHT_BOTTOM, Vec2::new(-256.0, -12.0), gesso_ui::toast::paint);
+    }
+}
+
+/// Gesso: lists and what is chosen from them.
+#[derive(Default)]
+struct GessoLists {
+    of: PlainLists,
+}
+
+impl GessoLists {
+    fn show(&mut self, ui: &mut Ui, log: &mut Vec<String>) {
+        use gesso_ui::{autocomplete, combobox, list_box, search_list, tree};
+        let of = &mut self.of;
+        card(ui, "Gesso: combobox, autocomplete", "combobox(ui, Combobox::new(\"Fruit\", &fruits, &mut fruit))", |ui| {
+            combobox(ui, Combobox::new("A fruit", &of.fruits, &mut of.fruit).clearable(true));
+            combobox(ui, Combobox::multiple("Some fruits", &of.fruits, &mut of.several).placeholder("Add one"));
+            autocomplete(ui, Autocomplete::new("Any text", &of.fruits, &mut of.typed).placeholder("Type, or choose"));
+        });
+        card(ui, "Gesso: list box", "list_box(ui, ListBox::single(\"Fruit\", &fruits, &mut fruit))", |ui| {
+            list_box(ui, ListBox::single("Fruits to choose", &of.fruits, &mut of.listed));
+        });
+        card(ui, "Gesso: tree", "tree(ui, Tree::single(\"Files\", &files, &mut open, &mut file))", |ui| {
+            tree(ui, Tree::single("Files by folder", &of.files, &mut of.open, &mut of.file));
+        });
+        card(ui, "Gesso: search list", "search_list(ui, SearchList::new(\"Commands\", &all, &mut text))", |ui| {
+            if let Some((k, _)) = search_list(ui, SearchList::new("Look for a fruit", &of.fruits, &mut of.query)).chosen {
+                log.push(format!("Gesso: found fruit {k}"));
+            }
+        });
+    }
+}
+
+/// Gesso: numbers, codes, tags, toggles and a grid.
+struct GessoInputs {
+    of: PlainLists,
+    rest: PlainRest,
+    copies: Option<f64>,
+    bold: bool,
+    align: Option<u32>,
+}
+
+impl Default for GessoInputs {
+    fn default() -> Self {
+        Self { of: PlainLists::default(), rest: PlainRest::default(), copies: Some(2.0), bold: true, align: Some(1) }
+    }
+}
+
+impl GessoInputs {
+    fn show(&mut self, ui: &mut Ui, log: &mut Vec<String>) {
+        use gesso_ui::{code_field, grid, number_field, tag_group, toggle, toggle_group};
+        let of = &mut self.of;
+        card(ui, "Gesso: number, code", "number_field(ui, NumberField::new(\"Copies\", &mut copies))", |ui| {
+            number_field(ui, NumberField::new("How many", &mut self.copies).range(Some(0.0), Some(99.0), Some(1.0)));
+            number_field(ui, NumberField::new("None of it", &mut Some(1.0)).disabled(true));
+            code_field(ui, CodeField::new("Code by mail", &mut self.rest.code, 6).description("Six digits."));
+        });
+        card(ui, "Gesso: tags, toggles", "tag_group(ui, TagGroup::new(\"Colours\", &colours))", |ui| {
+            tag_group(ui, TagGroup::single("One colour", &of.tags, &mut of.tag));
+            let removed = tag_group(ui, TagGroup::new("Colours that can go", &of.tags).removable(true)).removed;
+            log.extend(removed.iter().map(|k| format!("Gesso: colour {k} would go")));
+            toggle(ui, ToggleButton::new(&mut self.bold, "Bold text"));
+            let sides: Vec<_> = (1..).zip(["Start", "Middle", "End"]).map(|(k, n)| Item::new(k, n)).collect();
+            toggle_group(ui, ToggleGroup::one("Side of the text", &sides, &mut self.align));
+        });
+        card(ui, "Gesso: grid", "grid(ui, Grid::single(\"Files\", &columns, &files, &mut file), |file, column| …)", |ui| {
+            let of = |item: &Item<u32>, column: usize| if column == 0 { item.label.clone() } else { format!("{} KB", item.key * 12) };
+            let files = Grid::single("Files and sizes", &self.rest.columns, &self.rest.files, &mut self.rest.file);
+            grid(ui, files.sort(&mut self.rest.sort), of);
+        });
     }
 }
 
@@ -1240,6 +1317,8 @@ impl Default for Gallery {
             plain_rest: PlainRest::default(),
             gesso: GessoPage::default(),
             gesso_floats: GessoFloats::default(),
+            gesso_lists: GessoLists::default(),
+            gesso_inputs: GessoInputs::default(),
             log: VecDeque::new(),
             presses: 0,
             bold: false,
@@ -1434,6 +1513,8 @@ impl Gallery {
                         Page::Gesso => cards(ui, |ui| self.gesso.show(ui, &mut log)),
                         Page::GessoMore => cards(ui, |ui| self.gesso.more(ui, &mut log)),
                         Page::GessoFloats => cards(ui, |ui| self.gesso_floats.show(ui, &mut log)),
+                        Page::GessoLists => cards(ui, |ui| self.gesso_lists.show(ui, &mut log)),
+                        Page::GessoInputs => cards(ui, |ui| self.gesso_inputs.show(ui, &mut log)),
                     }
                 });
             });

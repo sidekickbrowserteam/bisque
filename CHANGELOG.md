@@ -8,7 +8,8 @@ While the version begins with 0, a new middle number (0.1 to 0.2) may need chang
 ## Unreleased
 
 - **Gesso:** radio group, switch, tabs, menu button, context menu, menu bar, dialog, popover, tooltip, toasts, accordion, disclosure,
-  slider, progress bar, meter, link, separator and card.
+  slider, progress bar, meter, link, separator, card, combobox, autocomplete, list box, search list, tree, tags, toggles, number field,
+  code field and grid.
 - **Fixed:** the region of the toasts and groups in menus tell screen readers where they are (#72).
 - **`bisque-test`:** a target that is too close to another says to which.
 

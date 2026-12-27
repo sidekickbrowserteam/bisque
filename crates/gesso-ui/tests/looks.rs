@@ -4,9 +4,10 @@ use bisque_test::{Lint, User};
 use bisque_ui::core::toggle::Checked;
 use bisque_ui::plain::contrast;
 use bisque_ui::{
-    Accordion, Button, ButtonState, Checkbox, CheckboxState, Collection, ControlState, Dialog, Disclosure, Item, Link, ListOptionState, Locale, MenuButton,
-    MenuItemState, Menubar, Meter, Orientation, Priority, ProgressBar, RadioGroup, RadioState, Select, SelectState, Separator, Slider, Switch, TabState, Tabs,
-    TextField, ToastOptions, Toasts, ToggleState, Tooltip,
+    Accordion, Autocomplete, Button, ButtonState, Checkbox, CheckboxState, CodeField, Collection, Column, Combobox, ControlState, Dialog, Disclosure, Expanded,
+    Grid, Item, Link, ListBox, ListOptionState, Locale, MenuButton, MenuItemState, Menubar, Meter, NumberField, Orientation, Priority, ProgressBar, RadioGroup,
+    RadioState, Select, SelectState, Selection, Separator, Slider, Sort, Switch, TabState, Tabs, TagGroup, TextField, ToastOptions, Toasts, ToggleButton,
+    ToggleGroup, ToggleState, Tooltip, Tree, TreeData, TreeNode,
 };
 use egui::accesskit::Role;
 use egui::{vec2, Key, Rect, Theme as Mode, Ui, Vec2};
@@ -14,8 +15,9 @@ use egui_kittest::kittest::{NodeT, Queryable};
 use egui_kittest::Harness;
 use gesso_ui::menu::{check_item, item, radio_item, separator, submenu};
 use gesso_ui::{
-    accordion, bar_menu, button, card, checkbox, dialog, disclosure, link, menu_button, menubar, meter, progress, radio_group, select, slider, switch, tabs,
-    text_field, theme, toasts, tooltip, Size, Theme, Variant,
+    accordion, autocomplete, bar_menu, button, card, checkbox, code_field, combobox, dialog, disclosure, grid, link, list_box, menu_button, menubar, meter,
+    number_field, progress, radio_group, select, slider, switch, tabs, tag_group, text_field, theme, toasts, toggle, toggle_group, tooltip, tree, Size, Theme,
+    Variant,
 };
 
 struct S {
@@ -400,6 +402,149 @@ fn what_opens_is_close_below_its_name() {
         assert!((rect(first).top() - rect(name).bottom() - 6.0).abs() < 1.0, "{name}: {:?} {:?}", rect(name), rect(first));
         assert!((rect(second).top() - rect(first).bottom() - 10.0).abs() < 1.0, "{name}: {:?} {:?}", rect(first), rect(second));
     }
+}
+
+/// Lists, what is chosen from them, numbers and codes.
+struct Lists {
+    fruits: Collection<u32>,
+    fruit: Option<u32>,
+    several: Selection<u32>,
+    typed: String,
+    listed: Option<u32>,
+    files: TreeData<u32>,
+    open: Expanded<u32>,
+    file: Option<u32>,
+    copies: Option<f64>,
+    code: String,
+    bold: bool,
+    side: Option<u32>,
+    columns: [Column; 2],
+    sort: Option<Sort>,
+}
+
+impl Default for Lists {
+    fn default() -> Self {
+        Self {
+            fruits: Collection::new(items(["Apple", "Fig", "Pear"])),
+            fruit: None,
+            several: Selection::from_keys([1]),
+            typed: String::new(),
+            listed: None,
+            files: TreeData::new([TreeNode::new(1, "Work").children([TreeNode::new(2, "Plan")]), TreeNode::new(3, "Readme")]),
+            open: Expanded::from_keys([]),
+            file: None,
+            copies: Some(2.0),
+            code: String::new(),
+            bold: false,
+            side: None,
+            columns: [Column::new("Name").sortable(true), Column::new("Size").width(60.0)],
+            sort: None,
+        }
+    }
+}
+
+fn lists(ui: &mut Ui, s: &mut Lists) {
+    ui.spacing_mut().item_spacing.y = 10.0;
+    combobox(ui, Combobox::new("One fruit", &s.fruits, &mut s.fruit));
+    combobox(ui, Combobox::multiple("Several", &s.fruits, &mut s.several));
+    autocomplete(ui, Autocomplete::new("Any", &s.fruits, &mut s.typed).description("Or type."));
+    number_field(ui, NumberField::new("Copies", &mut s.copies));
+    code_field(ui, CodeField::new("Code", &mut s.code, 4));
+    toggle(ui, ToggleButton::new(&mut s.bold, "Bold"));
+    toggle_group(ui, ToggleGroup::one("Side", &items(["Left", "Middle", "Right"]), &mut s.side));
+    tag_group(ui, TagGroup::new("Tags", &Collection::new(items(["Red", "Green", "Blue"]))).removable(true));
+    list_box(ui, ListBox::single("List", &Collection::new(items(["Ash", "Oak", "Elm"])), &mut s.listed));
+    tree(ui, Tree::single("Files", &s.files, &mut s.open, &mut s.file));
+    let rows = Collection::new(items(["Mon", "Tue", "Wed"]));
+    grid(ui, Grid::action("Days", &s.columns, &rows).sort(&mut s.sort), |row, column| if column == 0 { row.label.clone() } else { format!("{} h", row.key) });
+}
+
+fn lists_user(width: f32) -> User<'static, Lists> {
+    let h = Harness::builder().with_size(vec2(width, 1300.0)).with_step_dt(1.0 / 60.0).build_ui_state(lists, Lists::default());
+    bisque_ui::install(&h.ctx);
+    theme::install(&h.ctx, Theme::default());
+    let mut u = User::new(h);
+    u.settle();
+    u
+}
+
+#[test]
+fn lists_and_fields_can_be_used() {
+    let mut u = lists_user(400.0);
+    u.tab_to("One fruit");
+    u.type_text("fi");
+    u.key(Key::ArrowDown);
+    u.key(Key::Enter);
+    u.settle();
+    u.tab_to("Any");
+    u.type_text("Plum");
+    u.key(Key::Escape);
+    u.tab_to("Copies");
+    u.key(Key::ArrowUp);
+    u.tab_to("Code");
+    u.type_text("12");
+    u.click("Bold");
+    u.click("Middle");
+    u.click("Oak");
+    u.click("Readme");
+    u.click("Name");
+    u.settle();
+    let s = u.state();
+    assert_eq!((s.fruit, s.typed.as_str(), s.copies, s.code.as_str()), (Some(2), "Plum", Some(3.0), "12"));
+    assert_eq!((s.bold, s.side, s.listed, s.file, s.sort.is_some()), (true, Some(2), Some(2), Some(3), true));
+}
+
+#[test]
+fn lists_and_fields_are_accessible() {
+    for mode in [Mode::Dark, Mode::Light] {
+        let mut u = lists_user(400.0);
+        u.harness().ctx.set_theme(mode);
+        u.settle();
+        Lint::default().target_size(24.0).assert(&u.root().accesskit_node());
+        for label in ["One fruit", "Or type.", "Copies", "Code", "Bold", "Red", "Oak", "Readme"] {
+            assert_eq!(u.query_all_by_role(Role::Label).filter(|n| n.accesskit_node().value().as_deref() == Some(label)).count(), 0, "{label}");
+        }
+    }
+}
+
+/// In 170 and 400 points, both directions, nothing sticks out; toggles are in a row if there is room.
+#[test]
+fn lists_and_fields_have_room() {
+    let of = ["One fruit", "Several", "Any", "Copies", "Code", "Bold", "Left", "Right", "Red", "Blue", "Oak", "Readme", "Days"];
+    for tag in ["en-US", "ar-EG"] {
+        for width in [170.0, 400.0] {
+            let mut u = lists_user(width);
+            bisque_ui::set_locale(&u.harness().ctx, Locale::new(tag));
+            u.settle();
+            let rect = |name: &str| u.query_all_by(|n| n.label().as_deref() == Some(name) && n.raw_bounds().is_some()).map(|n| n.rect()).collect::<Vec<_>>();
+            for name in of {
+                assert!(!rect(name).is_empty(), "{name}");
+                for r in rect(name) {
+                    assert!(r.left() >= -0.5 && r.right() <= width + 0.5, "{tag} {width}: {name} {r:?}");
+                }
+            }
+            assert_eq!(rect("Left")[0].top() == rect("Right")[0].top(), width > 200.0, "{tag} {width}");
+        }
+    }
+}
+
+#[test]
+fn no_state_of_a_toggle_or_a_tag_changes_the_size() {
+    let on = ControlState { hovered: true, pressed: true, focused: true, focus_visible: true, disabled: false };
+    let states = [ControlState::default(), on, ControlState { disabled: true, ..ControlState::default() }];
+    let toggles: Vec<Vec2> = states
+        .iter()
+        .flat_map(|c| [false, true].map(|on| size(|ui| gesso_ui::toggle::paint(ui, &ToggleState { on, control: *c, ..ToggleState::default() }, "Fig"))))
+        .collect();
+    assert!(toggles.iter().all(|s| *s == toggles[0] && s.y >= 24.0), "{toggles:?}");
+    let place = |mut chosen: Option<u32>| {
+        let mut h = Harness::builder().with_size(vec2(300.0, 100.0)).build_ui(move |ui| {
+            tag_group(ui, TagGroup::single("Tags", &Collection::new(items(["Red", "Green", "Blue"])), &mut chosen));
+        });
+        h.run();
+        h.get_by_label("Green").rect()
+    };
+    assert_eq!(place(None), place(Some(1)));
 }
 
 /// As much of the bar is dark as is done, from the side where reading begins; never less than round, never more than all.

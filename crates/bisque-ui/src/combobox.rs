@@ -375,6 +375,23 @@ impl<'a, K> Combobox<'a, K>
 where
     K: Clone + Eq + Hash + std::fmt::Debug + Send + Sync + 'static,
 {
+    /// What it is called, for a look that shows its name.
+    pub fn name(&self) -> &str {
+        &self.label
+    }
+    /// Its description, for a look that shows it.
+    pub fn about(&self) -> &str {
+        &self.description
+    }
+    /// Is it marked as wrong, for a look that shows it?
+    pub fn is_invalid(&self) -> bool {
+        self.invalid
+    }
+    /// Can it have several values, for a look that shows them as tags?
+    pub fn is_multiple(&self) -> bool {
+        matches!(self.value, Value::Multiple(..))
+    }
+
     /// A combobox named `label` choosing one of `items` into `selected`. `items` is a list of
     /// [`Item`]s, or a [`Collection`] if it has sections.
     pub fn new(label: impl Into<String>, items: impl Into<ComboboxItems<'a, K>>, selected: &'a mut Option<K>) -> Self {

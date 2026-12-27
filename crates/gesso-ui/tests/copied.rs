@@ -7,10 +7,15 @@ mod ui {
     pub mod button;
     pub mod card;
     pub mod checkbox;
+    pub mod code;
+    pub mod combobox;
     pub mod dialog;
     pub mod field;
+    pub mod grid;
     pub mod link;
+    pub mod list;
     pub mod menu;
+    pub mod number;
     pub mod progress;
     pub mod radio;
     pub mod select;
@@ -18,9 +23,12 @@ mod ui {
     pub mod slider;
     pub mod switch;
     pub mod tabs;
+    pub mod tag;
     pub mod theme;
     pub mod toast;
+    pub mod toggle;
     pub mod tooltip;
+    pub mod tree;
 
     pub use button::{button, Size, Variant};
     pub use checkbox::checkbox;

@@ -1204,7 +1204,10 @@ fn every_target_is_large_enough_to_press() {
                 u.key(Key::ArrowDown);
             }
             u.frames(4);
-            assert_eq!(closed(u), None, "{page:?}: opened nothing");
+            if let Some(name) = closed(u) {
+                let now = u.query_by(|n| n.locate().0 == id).map(|n| n.rect());
+                panic!("{page:?}: {name:?} didn't open. Clicked at {at:?}, it is at {now:?}, the focus is on {:?}", u.focused());
+            }
             report.check(u, page, true);
             open(u, page, report, seen);
             if on_page {
