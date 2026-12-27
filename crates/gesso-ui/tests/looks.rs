@@ -2,22 +2,23 @@
 
 use bisque_test::{Lint, User};
 use bisque_ui::core::toggle::Checked;
+use bisque_ui::core::{Date, DateRange};
 use bisque_ui::plain::contrast;
 use bisque_ui::{
-    Accordion, Autocomplete, Button, ButtonState, Checkbox, CheckboxState, CodeField, Collection, Column, Combobox, ControlState, Dialog, Disclosure, Expanded,
-    Grid, Item, Link, ListBox, ListOptionState, Locale, MenuButton, MenuItemState, Menubar, Meter, NumberField, Orientation, Priority, ProgressBar, RadioGroup,
-    RadioState, Select, SelectState, Selection, Separator, Slider, Sort, Switch, TabState, Tabs, TagGroup, TextField, ToastOptions, Toasts, ToggleButton,
-    ToggleGroup, ToggleState, Tooltip, Tree, TreeData, TreeNode,
+    Accordion, Autocomplete, Button, ButtonState, Calendar, CalendarDay, Checkbox, CheckboxState, CodeField, Collection, Color, Column, Combobox, ControlState,
+    DateField, DatePicker, DateRangePicker, Dialog, Disclosure, Expanded, Grid, Item, Link, ListBox, ListOptionState, Locale, MenuButton, MenuItemState,
+    Menubar, Meter, NumberField, Orientation, Priority, ProgressBar, RadioGroup, RadioState, Select, SelectState, Selection, Separator, Slider, Sort, Switch,
+    TabState, Tabs, TagGroup, TextField, ToastOptions, Toasts, ToggleButton, ToggleGroup, ToggleState, Tooltip, Tree, TreeData, TreeNode,
 };
 use egui::accesskit::Role;
-use egui::{vec2, Key, Rect, Theme as Mode, Ui, Vec2};
+use egui::{vec2, Key, Modifiers, Rect, Theme as Mode, Ui, Vec2};
 use egui_kittest::kittest::{NodeT, Queryable};
 use egui_kittest::Harness;
 use gesso_ui::menu::{check_item, item, radio_item, separator, submenu};
 use gesso_ui::{
-    accordion, autocomplete, bar_menu, button, card, checkbox, code_field, combobox, dialog, disclosure, grid, link, list_box, menu_button, menubar, meter,
-    number_field, progress, radio_group, select, slider, switch, tabs, tag_group, text_field, theme, toasts, toggle, toggle_group, tooltip, tree, Size, Theme,
-    Variant,
+    accordion, autocomplete, bar_menu, button, calendar, calendar_range, card, checkbox, code_field, color_picker, combobox, date_field, date_picker,
+    date_range_picker, dialog, disclosure, grid, link, list_box, menu_button, menubar, meter, number_field, progress, radio_group, select, slider, switch,
+    tabs, tag_group, text_field, theme, toasts, toggle, toggle_group, tooltip, tree, Size, Theme, Variant,
 };
 
 struct S {
@@ -568,6 +569,150 @@ fn no_state_of_a_toggle_or_a_tag_changes_the_size() {
         h.get_by_label("Green").rect()
     };
     assert_eq!(place(None), place(Some(1)));
+}
+
+/// Calendars, dates and colours.
+struct Days {
+    day: Option<Date>,
+    stay: Option<DateRange>,
+    typed: Option<Date>,
+    picked: Option<Date>,
+    trip: Option<DateRange>,
+    color: Color,
+}
+
+fn december(day: u8) -> Date {
+    Date::new(2026, 12, day).expect("a day")
+}
+
+impl Default for Days {
+    fn default() -> Self {
+        let trip = Some(DateRange::new(december(15), december(18)));
+        let color = Color::parse_hex("#2f6fed").expect("a colour");
+        Self { day: Some(december(9)), stay: trip, typed: None, picked: Some(december(9)), trip, color }
+    }
+}
+
+fn dates(ui: &mut Ui, s: &mut Days) {
+    let today = december(11);
+    ui.spacing_mut().item_spacing.y = 10.0;
+    calendar(ui, Calendar::new("Day", &mut s.day, today));
+    calendar_range(ui, Calendar::range("Stay", &mut s.stay, today));
+    date_field(ui, DateField::new("Born", &mut s.typed, today).description("As in your passport."));
+    date_field(ui, DateField::new("Late", &mut Date::new(2027, 5, 1), today).max(today));
+    date_picker(ui, DatePicker::new("Meeting", &mut s.picked, today));
+    date_range_picker(ui, DateRangePicker::new("Trip", &mut s.trip, today));
+    color_picker(ui, ["Colour", "Hex code"], &mut s.color, true);
+}
+
+fn dates_user(width: f32) -> User<'static, Days> {
+    let h = Harness::builder().with_size(vec2(width, 1500.0)).with_step_dt(1.0 / 60.0).build_ui_state(dates, Days::default());
+    bisque_ui::install(&h.ctx);
+    theme::install(&h.ctx, Theme::default());
+    let mut u = User::new(h);
+    u.settle();
+    u
+}
+
+/// Where the grids of days are, the first one first.
+fn grids(u: &User<'_, Days>) -> Vec<Rect> {
+    u.query_all_by_role(Role::Grid).filter(|n| n.accesskit_node().raw_bounds().is_some()).map(|n| n.rect()).collect()
+}
+
+#[test]
+fn dates_and_colours_can_be_chosen() {
+    let mut u = dates_user(400.0);
+    // The 10th is right of the 9th.
+    let day = |u: &User<'_, Days>, name: &str| u.query_all_by(|n| n.label().is_some_and(|l| l.contains(name))).map(|n| n.rect().center()).next();
+    let tenth = day(&u, "December 10").expect("the 10th");
+    u.click_at(tenth);
+    u.settle();
+    assert_eq!(u.state().day, Some(december(10)));
+    let before = u.state().color;
+    u.tab_to("Hue");
+    u.key(Key::ArrowRight);
+    u.settle();
+    assert_ne!(u.state().color, before);
+    u.tab_to("Hex code");
+    u.chord(Modifiers::COMMAND, Key::A);
+    u.type_text("ff0000ff");
+    u.key(Key::Enter);
+    u.settle();
+    assert_eq!(u.state().color.hex().to_uppercase(), "#FF0000");
+}
+
+#[test]
+fn dates_and_colours_are_accessible() {
+    for mode in [Mode::Dark, Mode::Light] {
+        let mut u = dates_user(400.0);
+        u.harness().ctx.set_theme(mode);
+        u.settle();
+        Lint::default().target_size(24.0).assert(&u.root().accesskit_node());
+        for label in ["Born", "As in your passport.", "Meeting", "Trip", "Hex code"] {
+            assert_eq!(u.query_all_by_role(Role::Label).filter(|n| n.accesskit_node().value().as_deref() == Some(label)).count(), 0, "{label}");
+        }
+    }
+}
+
+/// In 220 and 400 points, both directions, no calendar and no field sticks out.
+#[test]
+fn dates_and_colours_have_room() {
+    for tag in ["en-US", "ar-EG"] {
+        for width in [220.0, 400.0] {
+            let mut u = dates_user(width);
+            bisque_ui::set_locale(&u.harness().ctx, Locale::new(tag));
+            u.settle();
+            let all = grids(&u);
+            assert_eq!(all.len(), 2, "{tag} {width}");
+            let named = |name: &str| u.query_all_by(|n| n.label().as_deref() == Some(name) && n.raw_bounds().is_some()).map(|n| n.rect()).collect::<Vec<_>>();
+            for name in ["Born", "Meeting", "Trip", "Colour", "Hex code"] {
+                assert!(!named(name).is_empty(), "{name}");
+                for r in named(name).iter().chain(&all) {
+                    assert!(r.left() >= -0.5 && r.right() <= width + 0.5, "{tag} {width}: {name} {r:?}");
+                }
+            }
+        }
+    }
+}
+
+/// A day that is chosen, one under the pointer, one in a range and one of today differ in what is painted; none is another size.
+#[test]
+fn a_day_shows_what_it_is() {
+    let base = CalendarDay {
+        date: december(9),
+        outside: false,
+        today: false,
+        selected: false,
+        in_range: false,
+        range_start: false,
+        range_end: false,
+        preview: false,
+        unavailable: false,
+        disabled: false,
+        active: false,
+        focus_visible: false,
+        hovered: false,
+        pressed: false,
+    };
+    let days = [
+        base,
+        CalendarDay { today: true, ..base },
+        CalendarDay { selected: true, ..base },
+        CalendarDay { hovered: true, ..base },
+        CalendarDay { in_range: true, selected: true, ..base },
+        CalendarDay { disabled: true, ..base },
+        CalendarDay { focus_visible: true, ..base },
+    ];
+    let painted = days.map(|day| {
+        let mut h = Harness::builder().with_size(vec2(60.0, 60.0)).build_ui(move |ui| gesso_ui::date::day(ui, &day));
+        h.run();
+        format!("{:?}", h.output().shapes.iter().map(|s| &s.shape).collect::<Vec<_>>())
+    });
+    for (i, a) in painted.iter().enumerate() {
+        for (k, b) in painted.iter().enumerate().skip(i + 1) {
+            assert_ne!(a, b, "{i} and {k}");
+        }
+    }
 }
 
 /// As much of the bar is dark as is done, from the side where reading begins; never less than round, never more than all.

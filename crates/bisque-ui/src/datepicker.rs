@@ -154,6 +154,11 @@ impl Opener {
 }
 
 impl<'a> DatePicker<'a> {
+    /// What it is called, for a look that shows its name.
+    pub fn name(&self) -> &str {
+        &self.label
+    }
+
     /// A picker named `label`. `today` is marked in the calendar, and is the placeholder.
     pub fn new(label: impl Into<String>, value: &'a mut Option<Date>, today: Date) -> Self {
         Self {

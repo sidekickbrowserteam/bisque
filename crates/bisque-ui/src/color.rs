@@ -895,6 +895,11 @@ struct FieldMem {
 }
 
 impl<'a> ColorField<'a> {
+    /// What it is called, for a look that shows its name.
+    pub fn name(&self) -> &str {
+        &self.label
+    }
+
     /// A field named `label` for `color`.
     pub fn new(label: impl Into<String>, color: &'a mut Color) -> Self {
         Self { label: label.into(), color, alpha: false, disabled: false, read_only: false }

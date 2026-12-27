@@ -428,6 +428,12 @@ impl Options<'_> {
 }
 
 impl<'a, V> Calendar<'a, V> {
+    /// Days that are no wider than there is room in `ui`, and no less than 24 points.
+    pub fn fit(mut self, ui: &Ui) -> Self {
+        self.options.fit(ui);
+        self
+    }
+
     /// How many months are shown (default 1, at most 12). Draw each with [`CalendarParts::month`].
     pub fn months(mut self, months: usize) -> Self {
         self.options.months = months.clamp(1, MAX_MONTHS);
