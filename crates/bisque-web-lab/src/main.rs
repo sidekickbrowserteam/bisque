@@ -3,6 +3,8 @@
 //! `web-lab DIR`: `DIR` has `lab.js` and `lab_bg.wasm`. Needs `chromedriver` ($CHROMEWEBDRIVER, or in the path). The keys
 //! are the browser's (WebDriver actions), not made-up events, so focus, text and default actions are real.
 //!
+//! `web-lab DIR components`: every page of the gallery instead (`components.rs`).
+//!
 //! Every check runs with `egui-web-accesskit` alone and with `bisque-web`. [`CHECKS`] says what is
 //! expected of each. It ends with 1 if one differs, also when something works that didn't: then the research is out of date.
 
@@ -13,6 +15,9 @@ fn main() -> std::process::ExitCode {
 
 #[cfg(target_arch = "wasm32")]
 fn main() {}
+
+#[cfg(not(target_arch = "wasm32"))]
+mod components;
 
 #[cfg(not(target_arch = "wasm32"))]
 mod lab {
@@ -68,7 +73,8 @@ mod lab {
             eprintln!("usage: web-lab DIR");
             return ExitCode::from(2);
         };
-        match run(&dir) {
+        let all = std::env::args().nth(2).as_deref() == Some("components");
+        match if all { components(&dir) } else { run(&dir) } {
             Ok(true) => ExitCode::SUCCESS,
             Ok(false) => ExitCode::FAILURE,
             Err(e) => {
@@ -76,6 +82,11 @@ mod lab {
                 ExitCode::from(2)
             }
         }
+    }
+
+    fn components(dir: &str) -> Result<bool, String> {
+        let site = serve(dir)?;
+        crate::components::all(&Driver::start()?, &site)
     }
 
     fn run(dir: &str) -> Result<bool, String> {
@@ -558,7 +569,7 @@ mod lab {
         }
     }
 
-    fn text(v: &Value) -> String {
+    pub fn text(v: &Value) -> String {
         match &v["value"] {
             Value::String(s) => s.clone(),
             Value::Null => String::new(),
@@ -566,12 +577,12 @@ mod lab {
         }
     }
 
-    struct Page<'a> {
+    pub struct Page<'a> {
         driver: &'a Driver,
     }
 
     impl<'a> Page<'a> {
-        fn open(driver: &'a Driver, url: &str) -> Result<Self, String> {
+        pub fn open(driver: &'a Driver, url: &str) -> Result<Self, String> {
             let page = Self { driver };
             page.cdp("Emulation.clearDeviceMetricsOverride", json!({}))?;
             driver.post("url", json!({ "url": url }))?;
@@ -582,7 +593,11 @@ mod lab {
             }
             for _ in 0..200 {
                 if page.js("return !!window.lab && !!D.querySelector('[data-accesskit-id]')")? == true {
-                    page.rest()?;
+                    let rests = page.rest();
+                    // Some pages of the gallery always move.
+                    if !url.contains("scene=gallery") {
+                        rests?;
+                    }
                     return Ok(page);
                 }
                 std::thread::sleep(Duration::from_millis(50));
@@ -590,11 +605,11 @@ mod lab {
             Err(format!("the app didn't start: {}", page.js("return String(window.labError)")?))
         }
 
-        fn js(&self, script: &str) -> Result<Value, String> {
+        pub fn js(&self, script: &str) -> Result<Value, String> {
             self.driver.post("execute/sync", json!({"script": format!("const D = window.labRoot || document; {script}"), "args": []}))
         }
 
-        fn cdp(&self, cmd: &str, params: Value) -> Result<Value, String> {
+        pub fn cdp(&self, cmd: &str, params: Value) -> Result<Value, String> {
             self.driver.post("goog/cdp/execute", json!({"cmd": cmd, "params": params}))
         }
 
@@ -630,7 +645,7 @@ mod lab {
         }
 
         /// Until the app hasn't drawn for a while.
-        fn rest(&self) -> Outcome {
+        pub fn rest(&self) -> Outcome {
             let mut last = Value::Null;
             for _ in 0..60 {
                 std::thread::sleep(Duration::from_millis(120));
@@ -711,7 +726,7 @@ mod lab {
     }
 
     /// `chromedriver` and its session, over WebDriver's JSON.
-    struct Driver {
+    pub struct Driver {
         child: Child,
         port: u16,
         session: String,

@@ -1230,6 +1230,10 @@ struct Dates {
 
 /// An app asks the library that it has for dates; this is the date in UTC.
 fn today() -> Date {
+    // The clock of the standard library stops the program there.
+    if cfg!(target_arch = "wasm32") {
+        return Date::new(2026, 12, 11).unwrap_or(Date::MIN);
+    }
     let days = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |t| t.as_secs() / 86_400);
     Date::new(1970, 1, 1).unwrap_or(Date::MIN).plus_days(days as i32)
 }

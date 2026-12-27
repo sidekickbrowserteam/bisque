@@ -79,6 +79,12 @@ jobs:
         run: |
           set -o pipefail
           ./target/release/web-lab target/page | tee target/lab.md
+      - name: Components
+        if: ${{ !cancelled() }}
+        timeout-minutes: 20
+        run: |
+          set -o pipefail
+          ./target/release/web-lab target/page components | tee target/components.md
       - name: Summary
         if: ${{ !cancelled() }}
-        run: if [ -f target/lab.md ]; then cat target/lab.md >> "$GITHUB_STEP_SUMMARY"; fi
+        run: cat target/lab.md target/components.md >> "$GITHUB_STEP_SUMMARY" || true
