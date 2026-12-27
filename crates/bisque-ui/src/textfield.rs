@@ -51,11 +51,14 @@ enum Kind<'a> {
     Password(&'a mut bool),
 }
 
-/// The button a field of this kind has.
-#[derive(Clone, Copy, PartialEq, Eq)]
-pub(crate) enum Side {
+/// The button a field has, by its kind.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TextFieldButton {
+    /// None: a text.
     None,
+    /// One that empties a search ([`TextFieldParts::clear`]).
     Clear,
+    /// One that shows a password ([`TextFieldParts::reveal`]).
     Reveal,
 }
 
@@ -83,6 +86,21 @@ struct Mem {
 }
 
 impl<'a> TextField<'a> {
+    /// What it is called, for a look that shows its name.
+    pub fn name(&self) -> &str {
+        &self.label
+    }
+
+    /// Its description, for a look that shows it.
+    pub fn about(&self) -> &str {
+        &self.description
+    }
+
+    /// Its value is wrong ([`Self::invalid`]).
+    pub fn is_invalid(&self) -> bool {
+        self.invalid
+    }
+
     /// One line of text.
     pub fn new(label: impl Into<String>, text: &'a mut String) -> Self {
         Self {
@@ -249,7 +267,7 @@ impl TextFieldParts<'_> {
 
     /// `around`: the box the input is in, already laid out. A press on it, beside the text, goes to the input. The box
     /// itself takes no clicks: a screen reader would find something to press there.
-    pub(crate) fn press_around(&mut self, around: &Response) {
+    pub fn press_around(&mut self, around: &Response) {
         let ctx = &around.ctx;
         let on_other = || {
             let hits: Vec<_> = ctx.viewport(|v| [v.hits.click, v.hits.drag].into_iter().flatten().collect());
@@ -275,11 +293,12 @@ impl TextFieldParts<'_> {
         }
     }
 
-    pub(crate) fn side(&self) -> Side {
+    /// The button to lay out in it.
+    pub fn button(&self) -> TextFieldButton {
         match self.field.kind {
-            Kind::Search => Side::Clear,
-            Kind::Password(_) => Side::Reveal,
-            Kind::Text | Kind::Lines(_) => Side::None,
+            Kind::Search => TextFieldButton::Clear,
+            Kind::Password(_) => TextFieldButton::Reveal,
+            Kind::Text | Kind::Lines(_) => TextFieldButton::None,
         }
     }
 
@@ -369,7 +388,7 @@ impl TextFieldParts<'_> {
         let Kind::Password(revealed) = &self.field.kind else { return None };
         let was = **revealed;
         let name = crate::locale(ui.ctx()).text().show_password().into_owned();
-        let (response, pressed, inner) = self.button(ui, "reveal", name, self.disabled, true, content);
+        let (response, pressed, inner) = self.lay_button(ui, "reveal", name, self.disabled, true, content);
         crate::a11y(&response.ctx, response.id, |n| n.set_toggled((was != pressed).into()));
         self.toggle = Some(response.id);
         if let (Kind::Password(revealed), true) = (&mut self.field.kind, pressed) {
@@ -383,7 +402,7 @@ impl TextFieldParts<'_> {
     pub fn clear<R>(&mut self, ui: &mut Ui, content: impl FnOnce(&mut Ui, &ButtonState) -> R) -> R {
         let name = crate::locale(ui.ctx()).text().clear().into_owned();
         let off = !self.can_change() || self.field.text.is_empty();
-        let (response, pressed, inner) = self.button(ui, "clear", name, off, false, content);
+        let (response, pressed, inner) = self.lay_button(ui, "clear", name, off, false, content);
         if pressed {
             self.empty(&response.ctx);
             self.to_input = true;
@@ -397,7 +416,7 @@ impl TextFieldParts<'_> {
         select(ctx, self.input_id, 0, 0);
     }
 
-    fn button<R>(
+    fn lay_button<R>(
         &mut self,
         ui: &mut Ui,
         what: &str,

@@ -76,6 +76,11 @@ pub struct Checkbox<'a> {
 }
 
 impl<'a> Checkbox<'a> {
+    /// What it is called, for a look that shows its name.
+    pub fn name(&self) -> &str {
+        &self.label
+    }
+
     /// A checkbox named `label`, reading and writing `checked`.
     pub fn new(checked: &'a mut bool, label: impl Into<String>) -> Self {
         Self { checked, label: label.into(), mixed: false, about: About::default() }

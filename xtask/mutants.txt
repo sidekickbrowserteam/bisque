@@ -12777,9 +12777,9 @@ let buffer: &mut dyn egui::TextBuffer = if !self.disabled {
 ### text-field: the clear button is a Tab stop
 file: crates/bisque-ui/src/textfield.rs
 --- old
-self.button(ui, "clear", name, off, false, content)
+self.lay_button(ui, "clear", name, off, false, content)
 --- new
-self.button(ui, "clear", name, off, true, content)
+self.lay_button(ui, "clear", name, off, true, content)
 
 ### text-field: the clear button leaves the focus
 file: crates/bisque-ui/src/textfield.rs
@@ -13758,9 +13758,9 @@ let (at, left) = if false
 ### plain: a password has no eye
 file: crates/bisque-ui/src/textfield.rs
 --- old
-Kind::Password(_) => Side::Reveal,
+Kind::Password(_) => TextFieldButton::Reveal,
 --- new
-Kind::Password(_) => Side::None,
+Kind::Password(_) => TextFieldButton::None,
 
 
 ### plain: a press beside the text does nothing
@@ -14076,6 +14076,115 @@ file: crates/bisque-ui/src/menu.rs
 self.menu(ui, label, false, item, |ui, parts| crate::plain::menu(ui, |ui| menu(ui, parts)))
 --- new
 self.menu(ui, label, true, item, |ui, parts| crate::plain::menu(ui, |ui| menu(ui, parts)))
+
+## group: gesso
+## about: The files that are copied into an app (docs/changes/0131)
+## tests: -p gesso-ui --test looks
+
+### gesso: a button that works is smaller
+file: crates/gesso-ui/src/button.rs
+--- old
+let (rect, _) = ui.allocate_exact_size(vec2(galley.size().x + 2.0 * pad
+--- new
+let (rect, _) = ui.allocate_exact_size(vec2(if state.busy { 16.0 } else { galley.size().x } + 2.0 * pad
+
+### gesso: the edge of a field is hardly seen
+file: crates/gesso-ui/src/theme.rs
+--- old
+input: grey(138)
+--- new
+input: grey(200)
+
+### gesso: small buttons are as high as others
+file: crates/gesso-ui/src/button.rs
+--- old
+Size::Small => theme.height - 4.0,
+--- new
+Size::Small => theme.height,
+
+### gesso: a button is squeezed into the rest of a line
+file: crates/gesso-ui/src/button.rs
+--- old
+    plain::next_line(ui, width);
+--- new
+    let _ = width;
+
+### gesso: a button that works is faded
+file: crates/gesso-ui/src/button.rs
+--- old
+let disabled = state.disabled && !state.busy;
+--- new
+let disabled = state.disabled;
+
+### gesso: an error is said to nobody
+file: crates/gesso-ui/src/field.rs
+--- old
+let (name, says, invalid) = (field.name().to_owned(), field.about().to_owned(), field.is_invalid());
+--- new
+let (name, says, invalid) = (field.about().to_owned(), field.about().to_owned(), field.is_invalid());
+    ui.label(field.name());
+
+### gesso: a chosen option is higher
+file: crates/gesso-ui/src/select.rs
+--- old
+vec2(ui.available_width(), ROW)
+--- new
+vec2(ui.available_width(), if state.selected { ROW + 2.0 } else { ROW })
+
+### gesso: a field is wider than the window
+file: crates/gesso-ui/src/field.rs
+--- old
+let width = ui.spacing().text_edit_width.min(ui.available_width());
+--- new
+let width = ui.spacing().text_edit_width;
+
+## group: cargo-gesso
+## about: The tool that copies the files into an app (docs/changes/0132)
+## tests: -p cargo-gesso
+
+### cargo-gesso: a changed file is written over
+file: crates/cargo-gesso/src/lib.rs
+--- old
+if !own.is_empty() && !overwrite {
+--- new
+if own.len() > 9 && !overwrite {
+
+### cargo-gesso: overwriting also replaces what is only needed
+file: crates/cargo-gesso/src/lib.rs
+--- old
+(state != State::Changed || named)
+--- new
+(state != State::Changed || named || overwrite)
+
+### cargo-gesso: a file with the line ends of Windows counts as changed
+file: crates/cargo-gesso/src/copy.rs
+--- old
+    let text = unix(text);
+    let (said, body)
+--- new
+    let text = text.to_owned();
+    let (said, body)
+
+### cargo-gesso: what is needed is not copied
+file: crates/cargo-gesso/src/files.rs
+--- old
+            c.needs().into_iter().for_each(|n| visit(n, seen, all));
+--- new
+            c.needs().into_iter().take(0).for_each(|n| visit(n, seen, all));
+
+### cargo-gesso: files can be written outside of the app
+file: crates/cargo-gesso/src/lib.rs
+--- old
+part != "." && part != ".."
+--- new
+part != "."
+
+### cargo-gesso: a file that can't be read counts as missing
+file: crates/cargo-gesso/src/lib.rs
+--- old
+        Err(e) => Err(format!("Can't read {}: {e}", path.display())),
+--- new
+        Err(_) => Ok(None),
 
 ## group: visual
 ## about: what an eye would find on a picture of the gallery (docs/changes/0126)

@@ -1,0 +1,9 @@
+[package]
+name = "cargo-gesso"
+description = "Copies Gesso, the styled layer for bisque-ui, into an app: cargo gesso add select"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]

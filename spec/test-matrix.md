@@ -2209,6 +2209,38 @@ Tests: `tests/plain_rest.rs`; the gallery's pages "Plain look, dates" and "Plain
 
 Planted bugs: group `plain-rest` (5).
 
+### cargo gesso (0132)
+
+Tests: `crates/cargo-gesso/tests/tool.rs`, `src/copy.rs`; `crates/gesso-ui/tests/copied.rs`.
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| CGO1 | Every file of `gesso-ui` can be copied, names what it needs, and compiles in another crate | own | `every_file_of_gesso_can_be_copied_and_says_what_it_is`, `what_is_needed_comes_first_and_once`, `copied_files_work_in_an_app` |
+| CGO2 | Setting an app up; what is there already is left alone | own | `init_sets_an_app_up`, `init_takes_another_folder_and_touches_nothing_that_is_there` |
+| CGO3 | Adding with what is needed; `mod.rs` is only added to | own | `add_copies_what_is_needed_too`, `mod_rs_is_only_added_to` |
+| CGO4 | A file that somebody changed is never lost; an older one that nobody changed is updated, also after git on Windows changed the ends of its lines | own | `a_changed_file_is_never_lost`, `an_older_file_that_nobody_changed_is_updated`, `a_file_that_cant_be_read_is_not_replaced`, `a_file_knows_whether_it_was_changed` |
+| CGO5 | What differs, for random texts too | own | `a_diff_shows_what_differs_and_what_is_around_it`, `a_comparison_has_both_texts_and_finds_what_is_the_same` |
+| CGO6 | Every mistake is explained, and then nothing is written | own | `it_says_what_is_wrong`, `cargo_can_start_it` |
+
+Planted bugs: group `cargo-gesso` (6).
+
+### Gesso (0131)
+
+Tests: `crates/gesso-ui/tests/looks.rs`; the gallery's page "Gesso".
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| GSO1 | By mouse and by keyboard | own | `all_can_be_used` |
+| GSO2 | Names are read once; everything is 24 points or more | WCAG 4.1.2, 2.5.8 | `it_is_accessible_and_says_nothing_twice` |
+| GSO3 | Every pair of colours, both themes, dark and light: text 4.5 to 1, edges and the ring 3 to 1 | WCAG 1.4.3, 1.4.11 | `what_is_written_and_what_has_an_edge_can_be_seen` |
+| GSO4 | No state changes the size | own | `no_state_changes_the_size` |
+| GSO5 | In 200 and 400 points, both directions | WCAG 1.4.10 | `it_stays_in_a_narrow_window_and_right_to_left` |
+| GSO6 | Nothing moves, not even a button that works | own | `nothing_moves_when_nothing_happens` |
+| GSO7 | In a row that wraps a button goes to the next line | own | `a_row_of_buttons_goes_on_in_the_next_line` |
+| GSO8 | What is off is faded once, what works not at all | own | `what_is_off_is_faded_once` |
+
+Planted bugs: group `gesso` (8).
+
 ## Drag and drop (0117)
 
 Tests: `tests/drag.rs` and `bisque-core/src/drag.rs`, on the bench as "draggable", "drop target" and "sortable". Ledger: `spec/ported/drag.tsv` (157 reference tests, none open).
