@@ -6,6 +6,9 @@ use crate::{ButtonState, CalendarDay, CalendarHeading, CalendarParts, CalendarPi
 
 /// The line above the days, and its parts.
 const BAR_HEIGHT: f32 = 28.0;
+/// The arrow beside a month and a year, and the room before it.
+const ARROW: f32 = 12.0;
+const NEAR: f32 = 4.0;
 /// Between two months.
 const MONTHS: f32 = 16.0;
 
@@ -45,7 +48,13 @@ pub fn date_parts(ui: &mut Ui, field: &mut DateFieldParts<'_>) {
             } else if part.hovered && !part.disabled {
                 ui.painter().rect_filled(rect, 4.0, v.widgets.hovered.weak_bg_fill);
             }
-            let color = if part.focused { on_text(&v) } else if part.number.is_some() { usual } else { paler };
+            let color = if part.focused {
+                on_text(&v)
+            } else if part.number.is_some() {
+                usual
+            } else {
+                paler
+            };
             ui.label(egui::RichText::new(&*part.text).color(color));
         },
         |ui, between| _ = ui.label(egui::RichText::new(between).color(paler)),
@@ -111,7 +120,9 @@ pub fn date_range(ui: &mut Ui, picker: &mut DateRangePickerParts<'_>, width: f32
         } else {
             in_row(ui, inside, TARGET, |ui| {
                 picker.start(ui, &mut field);
-                ui.label(egui::RichText::new(" – ").color(placeholder(ui.visuals())));
+                // Only painted: text of egui can be selected, which makes it something to press.
+                let (dash, _) = ui.allocate_exact_size(vec2(12.0, TARGET), Sense::hover());
+                middle_text(ui, dash, "–", placeholder(ui.visuals()), TextStyle::Body);
                 picker.end(ui, &mut field);
                 button(ui, picker);
             });
@@ -181,16 +192,20 @@ fn middle_text(ui: &Ui, rect: Rect, text: &str, color: Color32, style: TextStyle
 pub fn calendar_bar(ui: &mut Ui, cal: &mut CalendarParts<'_>, width: f32) {
     let (rtl, one) = (crate::locale(ui.ctx()).is_rtl(), cal.months() == 1);
     let (back, on) = if rtl { (Icon::ChevronRight, Icon::ChevronLeft) } else { (Icon::ChevronLeft, Icon::ChevronRight) };
+    let width = width.min(ui.available_width());
+    // The words need the room more.
+    let button = if width < 7.5 * BAR_HEIGHT { TARGET } else { BAR_HEIGHT };
     let turn = |ui: &mut Ui, state: &ButtonState, icon: Icon| {
-        let (rect, _) = ui.allocate_exact_size(vec2(BAR_HEIGHT, BAR_HEIGHT), Sense::hover());
+        let (rect, _) = ui.allocate_exact_size(vec2(button, BAR_HEIGHT), Sense::hover());
         icon.paint(ui.painter(), rect, ICON, quiet(ui, rect, state.hovered, state.pressed, state.disabled));
         focus_ring(ui, rect.shrink(2.0), state.focus_visible);
     };
     in_row(ui, width, BAR_HEIGHT, |ui| {
-        let inside = width - 2.0 * BAR_HEIGHT;
+        let inside = width - 2.0 * button;
         cal.previous(ui, |ui, state| turn(ui, state, back));
         if one {
-            let year = (inside * 0.4).floor();
+            let least = text_width(ui, "2026", TextStyle::Body) + ARROW + NEAR + 6.0;
+            let year = (inside * 0.4).max(least).ceil();
             cal.month_picker(|p| calendar_word(ui, p, inside - year));
             cal.year_picker(20, |p| calendar_word(ui, p, year));
         } else {
@@ -217,13 +232,12 @@ pub fn calendar_word(ui: &mut Ui, p: &mut CalendarPicker, width: f32) {
     let word = |ui: &mut Ui, state: &SelectState| {
         let (rect, _) = ui.allocate_exact_size(vec2(width, BAR_HEIGHT), Sense::hover());
         let line = quiet(ui, rect, state.hovered || state.open, false, state.disabled);
-        let (arrow, near) = (12.0, 4.0);
-        let room = (width - arrow - near - 8.0).max(0.0);
+        let room = (width - ARROW - NEAR - 2.0).max(0.0);
         let galley = WidgetText::from(state.text.as_str()).into_galley(ui, Some(egui::TextWrapMode::Truncate), room, TextStyle::Body);
         // The word and its arrow together are in the middle.
-        let both = Rect::from_center_size(rect.center(), vec2(galley.size().x + near + arrow, rect.height()));
+        let both = Rect::from_center_size(rect.center(), vec2(galley.size().x + NEAR + ARROW, rect.height()));
         let words = from_start(ui, both, galley.size().x);
-        Icon::ChevronDown.paint(ui.painter(), from_end(ui, both, arrow), arrow, line);
+        Icon::ChevronDown.paint(ui.painter(), from_end(ui, both, ARROW), ARROW, line);
         let at = pos2(words.left(), level(ui, rect, &TextStyle::Body, galley.size().y));
         ui.painter().galley_with_override_text_color(at, galley, line.color);
         focus_ring(ui, rect.shrink(2.0), state.focus_visible);

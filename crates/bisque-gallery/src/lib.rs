@@ -88,6 +88,8 @@ pub enum Page {
     PlainMore,
     /// And lists, dialogs, tags and toasts.
     PlainLists,
+    /// And tags, dialogs and toasts.
+    PlainFloats,
     /// And dates.
     PlainDates,
     /// And colours, codes, grids, bars.
@@ -96,7 +98,7 @@ pub enum Page {
 
 impl Page {
     /// Every page, in sidebar order.
-    pub const ALL: [Page; 31] = [
+    pub const ALL: [Page; 32] = [
         Page::Buttons,
         Page::Choices,
         Page::Radio,
@@ -126,6 +128,7 @@ impl Page {
         Page::Plain,
         Page::PlainMore,
         Page::PlainLists,
+        Page::PlainFloats,
         Page::PlainDates,
         Page::PlainRest,
     ];
@@ -162,6 +165,7 @@ impl Page {
             Page::Plain => "Plain look",
             Page::PlainMore => "Plain look, more",
             Page::PlainLists => "Plain look, lists",
+            Page::PlainFloats => "Plain look, dialogs",
             Page::PlainDates => "Plain look, dates",
             Page::PlainRest => "Plain look, the rest",
         }
@@ -458,7 +462,7 @@ struct PlainRest {
     trip: Option<DateRange>,
     color: Color,
     code: String,
-    columns: [Column; 3],
+    columns: [Column; 2],
     files: Collection<u32>,
     file: Option<u32>,
     sort: Option<Sort>,
@@ -469,7 +473,7 @@ struct PlainRest {
 impl Default for PlainRest {
     fn default() -> Self {
         let range = |a: u8, b: u8| Date::new(2026, 12, a).zip(Date::new(2026, 12, b)).map(|(a, b)| DateRange::new(a, b));
-        let files = ["Plan", "Letter to Ada", "Notes", "Budget"];
+        let files = ["Plan", "Letter", "Notes", "Budget"];
         Self {
             day: Date::new(2026, 12, 9),
             stay: range(15, 18),
@@ -478,7 +482,7 @@ impl Default for PlainRest {
             trip: range(15, 18),
             color: Color::parse_hex("#2f6fed").unwrap_or(Color::new(ColorSpace::Hsb, [220.0, 0.8, 0.9], 1.0)),
             code: "123".into(),
-            columns: [Column::new("Name").sortable(true), Column::new("Kind"), Column::new("Size").width(70.0)],
+            columns: [Column::new("Name").sortable(true), Column::new("Size").width(64.0)],
             files: Collection::new((1..).zip(files).map(|(k, n)| Item::new(k, n).disabled(k == 4)).collect()),
             file: Some(2),
             sort: None,
@@ -495,7 +499,7 @@ impl PlainRest {
             Calendar::new("A day", &mut self.day, today).ui(ui);
         });
         card(ui, "A range of days", "Calendar::range(\"Stay\", &mut stay, today).ui(ui)", |ui| {
-            Calendar::range("A stay", &mut self.stay, today).unavailable(|d| d.day() == 24).week_numbers(true).ui(ui);
+            Calendar::range("A stay", &mut self.stay, today).unavailable(|d| d.day() == 24).ui(ui);
         });
         card(ui, "Date field", "DateField::new(\"Date\", &mut date, today).ui(ui)", |ui| {
             DateField::new("Date of birth", &mut self.typed, today).description("As in your passport.").ui(ui);
@@ -562,11 +566,7 @@ impl PlainRest {
             });
         });
         card(ui, "Grid", "Grid::single(\"Files\", &columns, &rows, &mut row).ui(ui, |row, column| …)", |ui| {
-            let of = |item: &Item<u32>, column: usize| match column {
-                0 => item.label.clone(),
-                1 => "Text".to_owned(),
-                _ => format!("{} KB", item.key * 12),
-            };
+            let of = |item: &Item<u32>, column: usize| if column == 0 { item.label.clone() } else { format!("{} KB", item.key * 12) };
             Grid::single("Plain files", &self.columns, &self.files, &mut self.file).sort(&mut self.sort).ui(ui, of);
         });
     }
@@ -600,7 +600,6 @@ impl Default for PlainLists {
 
 impl PlainLists {
     fn show(&mut self, ui: &mut Ui, log: &mut Vec<String>) {
-        let ctx = ui.ctx().clone();
         card(ui, "Combobox", "Combobox::new(\"Fruit\", &fruits, &mut fruit).ui(ui)", |ui| {
             Combobox::new("One fruit", &self.fruits, &mut self.fruit).clearable(true).ui(ui);
             Combobox::multiple("Several fruits", &self.fruits, &mut self.several).placeholder("Add one").ui(ui);
@@ -622,6 +621,10 @@ impl PlainLists {
                 log.push(format!("Found fruit {k}"));
             }
         });
+    }
+
+    fn floats(&mut self, ui: &mut Ui, log: &mut Vec<String>) {
+        let ctx = ui.ctx().clone();
         card(ui, "Tags", "TagGroup::new(\"Colours\", &tags).ui(ui)", |ui| {
             TagGroup::single("Colours", &self.tags, &mut self.tag).ui(ui);
             let removed = TagGroup::new("Can be removed", &self.tags).removable(true).ui(ui).removed;
@@ -1187,6 +1190,7 @@ impl Gallery {
                         Page::Plain => self.plain.show(ui, &mut log),
                         Page::PlainMore => cards(ui, |ui| self.plain_more.show(ui, &mut log)),
                         Page::PlainLists => cards(ui, |ui| self.plain_lists.show(ui, &mut log)),
+                        Page::PlainFloats => cards(ui, |ui| self.plain_lists.floats(ui, &mut log)),
                         Page::PlainDates => cards(ui, |ui| self.plain_rest.dates(ui)),
                         Page::PlainRest => cards(ui, |ui| self.plain_rest.show(ui, &mut log)),
                     }

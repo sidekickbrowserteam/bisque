@@ -116,6 +116,10 @@ impl<K> ComboboxLook<K> for ComboboxPaint {
     fn option_height(&self, _: &Ui) -> f32 {
         ROW
     }
+    fn max_popup_height(&self) -> f32 {
+        // Whole rows.
+        LIST
+    }
     fn option_width(&self, ui: &Ui, item: &Item<K>) -> Option<f32> {
         Some(text_width(ui, &item.label, TextStyle::Body) + ICON + 8.0 + 2.0 * PAD)
     }

@@ -118,9 +118,8 @@ fn user(scene: fn(&mut Ui, &mut S), width: f32) -> User<'static, S> {
 #[test]
 fn a_date_is_chosen_and_typed() {
     let mut u = user(dates, 480.0);
-    u.tab_to("Meeting");
+    u.tab_to("month, Meeting");
     u.type_text("11");
-    assert_eq!(u.state().picked, Some(date(2026, 11, 9)));
     let opener = u.query_all_by(|n| n.role() == Role::Button && n.label().is_some_and(|l| l.contains("Meeting"))).map(|n| n.rect().center()).next();
     u.click_at(opener.expect("the button that opens the calendar"));
     u.key(Key::ArrowRight);

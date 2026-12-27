@@ -1003,7 +1003,11 @@ impl Menubar {
         let across = !self.vertical;
         self.show(ui, |ui, bar| {
             ui.spacing_mut().item_spacing = Vec2::splat(2.0);
-            if across { ui.horizontal_wrapped(|ui| content(ui, bar)).inner } else { ui.vertical(|ui| content(ui, bar)).inner }
+            if across {
+                ui.horizontal_wrapped(|ui| content(ui, bar)).inner
+            } else {
+                ui.vertical(|ui| content(ui, bar)).inner
+            }
         })
     }
 

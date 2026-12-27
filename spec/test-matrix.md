@@ -2172,16 +2172,16 @@ Tests: `tests/plain_parts.rs`; the gallery's page "Plain look, more".
 | LKP2 | Names are read once; everything is 24 points or more | WCAG 4.1.2, 2.5.8 | `it_is_accessible_and_says_nothing_twice` |
 | LKP3 | No state changes the size | own | `no_state_changes_the_size` |
 | LKP4 | Links and what is on can be read, dark and light | WCAG 1.4.3 | `links_and_what_is_on_can_be_read_in_both_themes` |
-| LKP5 | The rows of a menu are as wide as the widest, from the first frame | own | `a_menu_is_as_wide_as_its_widest_row_from_the_first_frame` |
+| LKP5 | The rows of a menu are as wide as the widest, from the first frame | own | `a_menu_is_as_wide_as_its_widest_row_from_the_first_frame`, `a_shortcut_has_room_beside_a_long_name` |
 | LKP6 | A narrow place; right to left; tabs below each other | WCAG 1.4.10, own | `it_stays_in_a_narrow_place`, `right_to_left_all_is_the_other_way_round`, `vertical_tabs_are_below_each_other` |
-| LKP7 | What is disabled is faded and does nothing | own | `what_is_disabled_is_faded_and_does_nothing` |
+| LKP7 | What is disabled is faded and does nothing | own | `what_is_disabled_is_faded_and_does_nothing`, `a_painter_fades_what_is_disabled_also_where_the_app_disabled_nothing` |
 | LKP8 | Nothing moves, not even a progress bar that doesn't know how far it is; a bar is as full as its value | own | `nothing_moves_when_nothing_happens`, `a_bar_is_as_full_as_its_value` |
 
 Planted bugs: group `plain-parts` (9).
 
 ### Lists, dialogs, tags and toasts (0129)
 
-Tests: `tests/plain_lists.rs`; the gallery's page "Plain look, lists".
+Tests: `tests/plain_lists.rs`; the gallery's pages "Plain look, lists" and "Plain look, dialogs".
 
 | ID | Case | Source | Test |
 |---|---|---|---|
@@ -2200,12 +2200,12 @@ Tests: `tests/plain_rest.rs`; the gallery's pages "Plain look, dates" and "Plain
 
 | ID | Case | Source | Test |
 |---|---|---|---|
-| LKR1 | A date is typed, and chosen from the calendar | own | `a_date_is_chosen_and_typed` |
-| LKR2 | Names are read once; everything is 24 points or more | WCAG 4.1.2, 2.5.8 | `it_is_accessible_and_says_nothing_twice` |
-| LKR3 | In 240 to 900 points, one month or three, both directions: nothing is out of the window | WCAG 1.4.10 | `it_stays_in_a_narrow_place_and_right_to_left` |
-| LKR4 | Months are beside each other where there is room, else below | own | `months_are_beside_each_other_where_there_is_room` |
-| LKR5 | Menu bar, context menu and toolbar; a grid sorts and chooses | own | `menus_and_buttons_do_what_they_say`, `a_column_sorts_and_a_row_is_chosen` |
-| LKR6 | A chosen day can be read, dark and light | WCAG 1.4.3 | `a_chosen_day_can_be_read` |
+| LKD1 | A date is typed, and chosen from the calendar | own | `a_date_is_chosen_and_typed` |
+| LKD2 | Names are read once; everything is 24 points or more | WCAG 4.1.2, 2.5.8 | `it_is_accessible_and_says_nothing_twice` |
+| LKD3 | In 240 to 900 points, one month or three, both directions: nothing is out of the window | WCAG 1.4.10 | `it_stays_in_a_narrow_place_and_right_to_left` |
+| LKD4 | Months are beside each other where there is room, else below | own | `months_are_beside_each_other_where_there_is_room` |
+| LKD5 | Menu bar, context menu and toolbar; a grid sorts and chooses | own | `menus_and_buttons_do_what_they_say`, `a_column_sorts_and_a_row_is_chosen` |
+| LKD6 | A chosen day can be read, dark and light | WCAG 1.4.3 | `a_chosen_day_can_be_read` |
 
 Planted bugs: group `plain-rest` (5).
 

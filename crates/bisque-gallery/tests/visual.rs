@@ -267,7 +267,7 @@ fn the_scenes_have_the_popups_of_every_component() {
         (Page::Tooltips, "hover Ada Lovelace"),
         (Page::Plain, "open Size"),
         (Page::PlainMore, "open File actions"),
-        (Page::PlainLists, "open Delete it"),
+        (Page::PlainFloats, "open Delete it"),
         (Page::PlainRest, "open Document"),
     ] {
         let names = of(page);

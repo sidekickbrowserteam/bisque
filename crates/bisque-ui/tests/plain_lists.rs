@@ -221,8 +221,8 @@ fn a_list_is_no_wider_than_its_field_and_scrolls() {
     let u = user();
     let list = u.rect("Listed");
     assert!(list.height() <= 8.0 * 28.0 + 1.0 && list.height() > 7.0 * 28.0, "{list:?}");
-    let field = u.rect("Fruit");
-    assert!(list.right() <= field.right() + 0.5 && list.left() >= field.left() - 0.5, "{list:?} {field:?}");
+    // As wide as every field, less its own edge.
+    assert!((268.0..=280.0).contains(&list.width()), "{list:?}");
 }
 
 #[test]
@@ -231,7 +231,8 @@ fn a_combobox_can_be_painted_by_the_app_in_part() {
         |ui: &mut Ui, value: &mut Option<u32>| {
             let items = [Item::new(1, "One")];
             let shown = Combobox::new("Number", items.as_slice(), value).show(ui, &mut plain::ComboboxPaint::new(140.0));
-            assert!((shown.response.rect.width() - 140.0).abs() < 40.0, "{:?}", shown.response.rect);
+            let start = ui.max_rect().left();
+            assert!(shown.response.rect.left() > start && shown.response.rect.right() < start + 140.0, "{:?}", shown.response.rect);
         },
         None,
     );

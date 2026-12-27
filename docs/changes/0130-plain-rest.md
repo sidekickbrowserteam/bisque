@@ -24,7 +24,7 @@ With them every component that has a look can be shown without painting it: the 
 
 ## Tested
 
-LKR1 to LKR6, five planted bugs, the visual rules and the pictures of two pages.
+LKD1 to LKD6, five planted bugs, the visual rules and the pictures of two pages.
 
 ## Learned
 

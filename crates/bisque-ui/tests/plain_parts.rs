@@ -203,6 +203,46 @@ fn a_menu_is_as_wide_as_its_widest_row_from_the_first_frame() {
             u.frames(1);
         }
     }
+    // Also when a wider row comes while it is open: egui measures only what opens.
+    let mut u = user_of(S::default(), 700.0);
+    u.click("Edit");
+    u.state_mut().long = true;
+    u.one_frame([]);
+    let of: Vec<_> = ["Undo", "Copy", LONG].map(|n| u.rect(n).x_range()).to_vec();
+    assert!(of[0].span() > 200.0 && of.iter().all(|r| *r == of[0]), "{of:?}");
+}
+
+/// What a painter paints in a `Ui` that the app made.
+fn painted(width: f32, paint: impl Fn(&mut Ui)) -> Vec<(String, Rect, Option<Color32>)> {
+    let mut h = Harness::builder().with_size(vec2(width, 200.0)).build_ui(|ui| paint(ui));
+    h.run();
+    let shapes = h.output().shapes.iter();
+    let text = |s: &egui::epaint::ClippedShape| match &s.shape {
+        Shape::Text(t) => Some((t.galley.text().to_owned(), t.visual_bounding_rect(), t.override_text_color)),
+        _ => None,
+    };
+    shapes.filter_map(text).collect()
+}
+
+#[test]
+fn a_shortcut_has_room_beside_a_long_name() {
+    let all = painted(600.0, |ui| {
+        ui.set_max_width(120.0);
+        plain::menu_item(ui, &MenuItemState::default(), LONG, "Ctrl+Shift+S");
+    });
+    let at = |t: &str| all.iter().find(|x| x.0 == t).unwrap_or_else(|| panic!("{t}: {all:?}")).1;
+    assert!(at(LONG).right() + 8.0 < at("Ctrl+Shift+S").left(), "{all:?}");
+}
+
+#[test]
+fn a_painter_fades_what_is_disabled_also_where_the_app_disabled_nothing() {
+    let color = |disabled: bool| {
+        let all = painted(300.0, |ui| {
+            plain::link(ui, &ControlState { disabled, ..ControlState::default() }, "Read more");
+        });
+        all[0].2.expect("a colour")
+    };
+    assert!(color(true).a() < 160 && color(false).a() == 255);
 }
 
 fn texts(u: &mut User<'_, S>) -> Vec<(String, Rect, bool)> {

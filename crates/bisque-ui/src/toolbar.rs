@@ -48,7 +48,11 @@ impl Toolbar {
         let across = self.orientation == Orientation::Horizontal;
         self.show(ui, |ui| {
             ui.spacing_mut().item_spacing = Vec2::splat(4.0);
-            if across { ui.horizontal_wrapped(content).inner } else { ui.vertical(content).inner }
+            if across {
+                ui.horizontal_wrapped(content).inner
+            } else {
+                ui.vertical(content).inner
+            }
         })
     }
 

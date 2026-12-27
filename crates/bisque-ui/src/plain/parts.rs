@@ -212,10 +212,15 @@ pub fn slider(ui: &mut Ui, state: &SliderState) {
     let (page, dark) = (v.panel_fill, on(v));
     let across = |from: Pos2, to: Pos2| Rect::from_two_pos(from, to).expand(LINE_OF_SLIDER / 2.0);
     let round = CornerRadius::same(LINE_OF_SLIDER as u8 / 2);
-    ui.painter().rect_filled(across(state.point_at(0.0), state.point_at(1.0)), round, faded(ui, state.disabled, edge(v, false)));
+    // The line is as long as the track, so that it ends where the text above it does. A thumb stops before its end.
+    let (start, end) = (state.point_at(0.0), state.point_at(1.0));
+    let way = (end - start).normalized();
+    let over = ((state.track.size() - (end - start).abs()).dot(way.abs()) / 2.0 - LINE_OF_SLIDER / 2.0).max(0.0);
+    let (start, end) = (start - over * way, end + over * way);
+    ui.painter().rect_filled(across(start, end), round, faded(ui, state.disabled, edge(v, false)));
     if let (Some(first), Some(last)) = (state.thumbs.first(), state.thumbs.last()) {
-        let from = if state.thumbs.len() > 1 { first.fraction } else { 0.0 };
-        ui.painter().rect_filled(across(state.point_at(from), state.point_at(last.fraction)), round, faded(ui, state.disabled, dark));
+        let from = if state.thumbs.len() > 1 { state.point_at(first.fraction) } else { start };
+        ui.painter().rect_filled(across(from, state.point_at(last.fraction)), round, faded(ui, state.disabled, dark));
     }
     for thumb in &state.thumbs {
         let r = BOX / 2.0;
