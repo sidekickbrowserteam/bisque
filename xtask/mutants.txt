@@ -486,6 +486,13 @@ file: crates/bisque-test/src/driver.rs
 --- new
 
 
+### lint: what is behind a dialog is beside it
+file: crates/bisque-test/src/lint.rs
+--- old
+            if i == *j || modal != its ||
+--- new
+            if i == *j || its.is_some() && its.is_none() ||
+
 ## group: xtask
 ## about: The local gate itself (step 8, 0013)
 ## tests: -p xtask
@@ -14276,6 +14283,13 @@ file: crates/gesso-ui/src/date.rs
 --- new
                 let fits = inside >= 0.0 * DATE + BUTTON;
 
+### gesso: a button on a card is hardly seen under the pointer
+file: crates/gesso-ui/src/button.rs
+--- old
+mix(c.accent, c.foreground, strength - 0.08),
+--- new
+mix(c.background, c.foreground, strength),
+
 ## group: cargo-gesso
 ## about: The tool that copies the files into an app (docs/changes/0132)
 ## tests: -p cargo-gesso
@@ -14323,6 +14337,33 @@ file: crates/cargo-gesso/src/lib.rs
         Err(e) => Err(format!("Can't read {}: {e}", path.display())),
 --- new
         Err(_) => Ok(None),
+
+## group: gesso-app
+## about: The example app in the look of Gesso (docs/changes/0139)
+## tests: -p bisque-gallery --test tasks
+
+### gesso-app: "Undo" brings nothing back
+file: crates/gesso-ui/src/toast.rs
+--- old
+    pressed
+}
+--- new
+    pressed && action.is_empty()
+}
+
+### gesso-app: "Cancel" saves
+file: crates/bisque-gallery/src/tasks.rs
+--- old
+        } else if save {
+--- new
+        } else if save || !self.editing {
+
+### gesso-app: only what is open is shown as done
+file: crates/bisque-gallery/src/tasks.rs
+--- old
+            Self::Done => task.done,
+--- new
+            Self::Done => !task.done,
 
 ## group: visual
 ## about: what an eye would find on a picture of the gallery (docs/changes/0126)

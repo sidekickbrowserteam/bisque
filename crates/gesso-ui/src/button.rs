@@ -107,7 +107,8 @@ pub fn face(ui: &mut Ui, state: &ButtonState, text: WidgetText, (variant, size):
     };
     let surface = match (variant, strength > 0.0) {
         (_, false) => surface,
-        (Variant::Outline | Variant::Ghost, true) => mix(c.background, c.foreground, strength),
+        // They have no surface of their own, and may be on a card as on the page.
+        (Variant::Outline | Variant::Ghost, true) => mix(c.accent, c.foreground, strength - 0.08),
         (Variant::Secondary, true) => mix(surface, c.foreground, strength / 2.0),
         (Variant::Primary | Variant::Destructive, true) => mix(surface, c.background, strength),
     };

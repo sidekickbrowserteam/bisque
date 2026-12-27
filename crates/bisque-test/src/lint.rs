@@ -113,8 +113,9 @@ impl Lint {
             all.extend(n.children());
         }
         let mut targets = Vec::new();
-        let mut stack = vec![*root];
-        while let Some(node) = stack.pop() {
+        // With the modal dialog that each node is in: what is behind one can't be pressed.
+        let mut stack = vec![(*root, None)];
+        while let Some((node, modal)) = stack.pop() {
             let data = node.data();
             // Hidden subtrees aren't exposed: nothing in them can be wrong for a screen reader.
             // (Live regions are the exception: hiding one is itself the problem.)
@@ -124,11 +125,12 @@ impl Lint {
                 }
                 continue;
             }
-            stack.extend(node.children());
+            let modal = if data.is_modal() { Some(node.locate().0) } else { modal };
+            stack.extend(node.children().map(|n| (n, modal)));
             self.check_node(&node, &ids, &mut problems);
             if self.target_size.is_some() && is_target(&node) {
                 if let Some(b) = node.bounding_box() {
-                    targets.push((b, describe(&node)));
+                    targets.push(Target { rect: b, what: describe(&node), modal });
                 }
             }
         }
@@ -226,19 +228,26 @@ fn is_target(node: &AccessKitNode<'_>) -> bool {
     (data.supports_action(Action::Click) || data.supports_action(Action::Focus)) && !node.is_disabled() && node.role() != Role::ScrollBar
 }
 
+struct Target {
+    rect: egui::accesskit::Rect,
+    what: String,
+    modal: Option<egui::accesskit::NodeId>,
+}
+
 /// WCAG 2.5.8: an undersized target passes if a circle of diameter `min` centred on it
-/// intersects no other target and no other undersized target's circle.
-fn target_size(min: f64, targets: &[(egui::accesskit::Rect, String)], problems: &mut Vec<Problem>) {
+/// intersects no other target and no other undersized target's circle. Only targets of the same
+/// modal dialog, or of the page, are compared: the others can't be pressed then.
+fn target_size(min: f64, targets: &[Target], problems: &mut Vec<Problem>) {
     let r = min / 2.0;
     let center = |b: &egui::accesskit::Rect| ((b.x0 + b.x1) / 2.0, (b.y0 + b.y1) / 2.0);
     let small = |b: &egui::accesskit::Rect| b.width() < min || b.height() < min;
-    for (i, (b, what)) in targets.iter().enumerate() {
+    for (i, Target { rect: b, what, modal }) in targets.iter().enumerate() {
         if !small(b) || b.width() <= 0.0 || b.height() <= 0.0 {
             continue;
         }
         let (cx, cy) = center(b);
-        let beside = targets.iter().enumerate().find(|(j, (o, _))| {
-            if i == *j || o.width() <= 0.0 || o.height() <= 0.0 {
+        let beside = targets.iter().enumerate().find(|(j, Target { rect: o, modal: its, .. })| {
+            if i == *j || modal != its || o.width() <= 0.0 || o.height() <= 0.0 {
                 return false;
             }
             // A target nested inside this one (or around it) is the same target to a finger.
@@ -258,7 +267,7 @@ fn target_size(min: f64, targets: &[(egui::accesskit::Rect, String)], problems: 
             }
             false
         });
-        if let Some((_, (_, other))) = beside {
+        if let Some((_, Target { what: other, .. })) = beside {
             problems.push(Problem {
                 rule: Rule::TargetSize,
                 message: format!("{:.0}×{:.0} target closer than {min:.0} to another: {what} (beside {other})", b.width(), b.height()),
