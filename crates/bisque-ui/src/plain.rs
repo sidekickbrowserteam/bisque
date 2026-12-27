@@ -51,7 +51,7 @@ pub use dates::{calendar, calendar_bar, calendar_popup, calendar_word, date_fiel
 pub use lists::{card, dialog, list, tag, title, toast, tree_row, ComboboxPaint};
 pub(crate) use lists::{LIST, ROW};
 pub(crate) use parts::{below, measured, place_link, place_menu_button, separator_down};
-pub use parts::{disclosure, link, link_color, menu, menu_button, menu_item, meter, separator, slider, tab, toggle, tooltip};
+pub use parts::{disclosure, link, link_color, menu, menu_button, menu_in, menu_item, meter, separator, slider, tab, toggle, tooltip};
 pub(crate) use tables::place_bar_item;
 pub use tables::{bar_item, code_field, grid_cell, grid_header};
 

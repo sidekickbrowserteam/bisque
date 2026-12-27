@@ -2239,8 +2239,10 @@ Tests: `crates/gesso-ui/tests/looks.rs`; the gallery's page "Gesso".
 | GSO6 | Nothing moves, not even a button that works | own | `nothing_moves_when_nothing_happens` |
 | GSO7 | In a row that wraps a button goes to the next line | own | `a_row_of_buttons_goes_on_in_the_next_line` |
 | GSO8 | What is off is faded once, what works not at all | own | `what_is_off_is_faded_once` |
+| GSO9 | Radios, switches, tabs and menus by mouse; names read once; 24 points or more (0134) | WCAG 4.1.2, 2.5.8 | `choices_tabs_and_menus_can_be_used`, `choices_tabs_and_menus_are_accessible` |
+| GSO10 | Rows as wide as each other; in 170 and 400 points, both directions; no state changes the size | WCAG 1.4.10 | `choices_tabs_and_menus_have_room`, `no_state_of_a_choice_a_tab_or_an_item_changes_the_size` |
 
-Planted bugs: group `gesso` (8).
+Planted bugs: group `gesso` (12).
 
 ## Drag and drop (0117)
 

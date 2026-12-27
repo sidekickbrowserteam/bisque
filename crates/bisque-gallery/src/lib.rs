@@ -96,11 +96,12 @@ pub enum Page {
     PlainRest,
     /// The styled layer.
     Gesso,
+    GessoMore,
 }
 
 impl Page {
     /// Every page, in sidebar order.
-    pub const ALL: [Page; 33] = [
+    pub const ALL: [Page; 34] = [
         Page::Buttons,
         Page::Choices,
         Page::Radio,
@@ -134,6 +135,7 @@ impl Page {
         Page::PlainDates,
         Page::PlainRest,
         Page::Gesso,
+        Page::GessoMore,
     ];
 
     /// Its name in the sidebar.
@@ -172,6 +174,7 @@ impl Page {
             Page::PlainDates => "Plain look, dates",
             Page::PlainRest => "Plain look, the rest",
             Page::Gesso => "Gesso",
+            Page::GessoMore => "Gesso, more",
         }
     }
 }
@@ -468,6 +471,14 @@ struct GessoPage {
     seen: bool,
     fruits: Collection<u32>,
     fruit: Option<u32>,
+    sizes: Vec<Item<u32>>,
+    size: Option<u32>,
+    pay: Option<u32>,
+    wifi: bool,
+    tab: Option<u32>,
+    side: Option<u32>,
+    wrap: bool,
+    zoom: u32,
 }
 
 impl Default for GessoPage {
@@ -482,11 +493,70 @@ impl Default for GessoPage {
             seen: false,
             fruits: Collection::new((1..).zip(fruits).map(|(k, n)| Item::new(k, n).disabled(k == 3)).collect()),
             fruit: Some(2),
+            sizes: (1..).zip(["Small", "Medium", "Large"]).map(|(k, n)| Item::new(k, n)).collect(),
+            size: Some(2),
+            pay: None,
+            wifi: true,
+            tab: Some(1),
+            side: Some(1),
+            wrap: true,
+            zoom: 100,
         }
     }
 }
 
 impl GessoPage {
+    fn more(&mut self, ui: &mut Ui, log: &mut Vec<String>) {
+        use gesso_ui::menu::{check_item, item, radio_item, separator, submenu};
+        use gesso_ui::{bar_menu, menu_button, menubar, radio_group, switch, tabs, Variant};
+        card(ui, "Gesso: radio group", "radio_group(ui, RadioGroup::new(\"Size\", &sizes, &mut size))", |ui| {
+            let row = RadioGroup::new("Size of the shirt", &self.sizes, &mut self.size).orientation(Orientation::Horizontal);
+            radio_group(ui, row.description("It shrinks a little."));
+            let pay: Vec<_> = (1..).zip(["By card", "By invoice", "In cash"]).map(|(k, n)| Item::new(k, n).disabled(k == 3)).collect();
+            let open = self.pay.is_none();
+            radio_group(ui, RadioGroup::new("How do you pay?", &pay, &mut self.pay).invalid(open).description("Choose one."));
+        });
+        card(ui, "Gesso: switch", "switch(ui, Switch::new(&mut on, \"Wi-Fi\"))", |ui| {
+            switch(ui, Switch::new(&mut self.wifi, "Wi-Fi"));
+            switch(ui, Switch::new(&mut self.news, "Only at night"));
+            switch(ui, Switch::new(&mut true, "Always on").disabled(true));
+        });
+        card(ui, "Gesso: tabs", "tabs(ui, Tabs::new(\"Settings\", &mut tab), &items)", |ui| {
+            let items: Vec<_> = (1..).zip(["Account", "Alerts", "Billing"]).map(|(k, n)| Item::new(k, n).disabled(k == 3)).collect();
+            tabs(ui, Tabs::new("Settings", &mut self.tab), &items).panel(ui, |ui, k| ui.label(format!("What is on tab {k}.")));
+            ui.add_space(8.0);
+            let sides = Tabs::new("Parts", &mut self.side).orientation(Orientation::Vertical);
+            tabs(ui, sides, &items);
+        });
+        card(ui, "Gesso: menus", "menu_button(ui, MenuButton::new(\"File\"), Variant::Outline, |ui, menu| …)", |ui| {
+            menubar(ui, Menubar::new("Editor"), |ui, bar| {
+                bar_menu(ui, bar, "Page", |ui, menu| {
+                    for (name, keys) in [("New page", "Ctrl+N"), ("Open a page…", "Ctrl+O")] {
+                        if item(ui, menu, name, keys) {
+                            log.push(format!("Gesso: {name}"));
+                        }
+                    }
+                    separator(ui, menu);
+                    submenu(ui, menu, "Send to", |ui, menu| item(ui, menu, "Printer", ""));
+                });
+                bar_menu(ui, bar, "Look", |ui, menu| {
+                    check_item(ui, menu, &mut self.wrap, "Wrap lines");
+                    separator(ui, menu);
+                    for zoom in [100, 150] {
+                        radio_item(ui, menu, &mut self.zoom, zoom, &format!("{zoom} %"));
+                    }
+                });
+            });
+            ui.horizontal_wrapped(|ui| {
+                menu_button(ui, MenuButton::new("More to do"), Variant::Outline, |ui, menu| {
+                    item(ui, menu, "Copy it", "");
+                    item(ui, menu, "Move it", "");
+                });
+                menu_button(ui, MenuButton::new("Not now").disabled(true), Variant::Secondary, |_, _| {});
+            });
+        });
+    }
+
     fn show(&mut self, ui: &mut Ui, log: &mut Vec<String>) {
         use gesso_ui::{button, checkbox, select, text_field, Size, Variant};
         card(ui, "Gesso: button", "button(ui, Button::new(\"Save\"), Variant::Primary)", |ui| {
@@ -1271,6 +1341,7 @@ impl Gallery {
                         Page::PlainDates => cards(ui, |ui| self.plain_rest.dates(ui)),
                         Page::PlainRest => cards(ui, |ui| self.plain_rest.show(ui, &mut log)),
                         Page::Gesso => cards(ui, |ui| self.gesso.show(ui, &mut log)),
+                        Page::GessoMore => cards(ui, |ui| self.gesso.more(ui, &mut log)),
                     }
                 });
             });

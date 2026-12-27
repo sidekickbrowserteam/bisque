@@ -141,6 +141,11 @@ impl<'a> ToggleButton<'a> {
 pub struct Switch<'a>(Toggle<'a>);
 
 impl<'a> Switch<'a> {
+    /// What it is called, for a look that shows its name.
+    pub fn name(&self) -> &str {
+        &self.0.label
+    }
+
     /// A switch named `label`, reading and writing `on`.
     pub fn new(on: &'a mut bool, label: impl Into<String>) -> Self {
         Self(Toggle::new(on, label, Kind::Switch))
