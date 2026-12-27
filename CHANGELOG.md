@@ -7,6 +7,12 @@ While the version begins with 0, a new middle number (0.1 to 0.2) may need chang
 
 ## Unreleased
 
+## 0.1.1 (2026-12-27)
+
+- **Fixed:** the region of the toasts and groups in menus tell screen readers where they are (#72).
+
+Not tried yet, as before: a real screen reader by a person (#1), touch screens and input methods (#2), Android (#15).
+
 ## 0.1.0 (2026-12-27)
 
 The first version with a number. For egui 0.38, Rust 1.85 or newer.

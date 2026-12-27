@@ -15,7 +15,7 @@ Every version is a tag here. Name one, and your app keeps it until you choose an
 ```toml
 [dependencies]
 egui = "0.38"
-bisque-ui = { git = "https://github.com/sidekickbrowserteam/bisque", tag = "v0.1.0" }
+bisque-ui = { git = "https://github.com/sidekickbrowserteam/bisque", tag = "v0.1.1" }
 ```
 
 What each version brings is in [CHANGELOG.md](CHANGELOG.md); the [releases](https://github.com/sidekickbrowserteam/bisque/releases) have
@@ -24,7 +24,7 @@ the gallery to try. A bug that stops you is fixed for the version you have too (
 For Gesso, the finished look that is copied into your app:
 
 ```text
-cargo install --git https://github.com/sidekickbrowserteam/bisque --tag v0.1.0 cargo-gesso
+cargo install --git https://github.com/sidekickbrowserteam/bisque --tag v0.1.1 cargo-gesso
 cargo gesso init
 ```
 

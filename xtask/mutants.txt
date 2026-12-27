@@ -6894,6 +6894,14 @@ file: crates/bisque-ui/src/menu.rs
 ## about: A search field in a menu (0049)
 ## tests: -p bisque-ui -p bisque-core --test menu_search
 
+### menu: a group does not say where it is
+file: crates/bisque-ui/src/menu.rs
+--- old
+let inner = add(ui, self);
+            crate::place_of(ui);
+--- new
+let inner = add(ui, self);
+
 ### menu search: the query is kept when it closes
 file: crates/bisque-ui/src/menu.rs
 --- old
@@ -8682,6 +8690,12 @@ ctx.memory(
 
 ## group: toast-cases
 ## tests: -p bisque-ui --test toast_cases --test toast --test dialog_cases
+
+### toast: the region is as large as the room there was
+file: crates/bisque-ui/src/toast.rs
+--- old
+                    crate::place_of(ui);
+--- new
 
 ### toast: updating one does not start its time again
 file: crates/bisque-core/src/toast.rs
