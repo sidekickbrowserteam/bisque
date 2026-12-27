@@ -2064,9 +2064,10 @@ Files: `crates/bisque-web/src/tests.rs`; what a browser shows is checked by `cra
 | WE6 | Elements lie where egui draws at any scale | WCAG 1.4.4 | `the_scale_is_in_the_bounds` |
 | WE7 | A text field keeps what edits, the browser its shortcuts, egui gets the rest | own | `a_text_field_keeps_what_edits`, `the_browser_keeps_its_own_shortcuts` |
 | WE8 | Any tree stays a valid tree, and every element its node | AccessKit | `random_trees_stay_valid`, `a_screen_readers_click_still_has_its_node` |
+| WE10 | Tab leaves the app at its last control and Shift+Tab at its first; with several windows when it has been at every control. Never out of a dialog, nor where the text wants it (0141) | WCAG 2.1.2 | `tab_leaves_at_the_ends_only`, `tab_goes_everywhere_and_then_out`, `a_dialog_keeps_tab`, `a_text_of_several_lines_may_want_tab`, `an_app_can_keep_tab` |
 | WE9 | 3,000 buttons | own | `speed_many_nodes` |
 
-Planted bugs: group `web` (39).
+Planted bugs: group `web` (47).
 
 ## Text field (0113)
 

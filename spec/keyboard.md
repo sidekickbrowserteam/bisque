@@ -11,6 +11,7 @@ Status: ✅ done and tested · 🔜 planned (phase)
 | Key / rule | Behavior | Status |
 |---|---|---|
 | Tab / Shift+Tab | Move to the next / previous control. **One Tab stop per component**; composites (radio group, tabs, toolbar, listbox, menu, tree, grid) are entered once and navigated with arrows. Order = layout order (D6). | ✅ Button, Checkbox, Combobox · 🔜 composites (1–2) |
+| Tab at the last control, Shift+Tab at the first | Go round to the other end. In a browser they leave the app for the page around it. | ✅ all, `bisque-web` (0141) |
 | Arrow keys on a standalone control | Do nothing (egui's spatial arrow focus is blocked). | ✅ Button, Checkbox |
 | The first key | Arrows and Escape are the component's from the first frame it has the focus, whatever gave it the focus. Between plain egui widgets arrows move the focus as egui does. | ✅ all (0103) |
 | Focus ring | Shown after keyboard or assistive-technology input, hidden after a pointer press. | ✅ |
