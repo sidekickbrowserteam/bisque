@@ -19,10 +19,15 @@ components!(
     "button",
     "card",
     "checkbox",
+    "code",
+    "combobox",
     "dialog",
     "field",
+    "grid",
     "link",
+    "list",
     "menu",
+    "number",
     "progress",
     "radio",
     "select",
@@ -30,9 +35,12 @@ components!(
     "slider",
     "switch",
     "tabs",
+    "tag",
     "theme",
     "toast",
-    "tooltip"
+    "toggle",
+    "tooltip",
+    "tree"
 );
 
 /// The crate that has the files. It says what each of them gives to `mod.rs`.

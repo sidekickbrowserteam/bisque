@@ -168,6 +168,11 @@ impl<'a, K> Tree<'a, K>
 where
     K: Clone + Eq + Hash + std::fmt::Debug + Send + Sync + 'static,
 {
+    /// What it is called, for a look that shows its name.
+    pub fn name(&self) -> &str {
+        &self.label
+    }
+
     fn of(label: impl Into<String>, data: &'a TreeData<K>, expanded: &'a mut Expanded<K>, value: Value<'a, K>) -> Self {
         Self {
             label: label.into(),
