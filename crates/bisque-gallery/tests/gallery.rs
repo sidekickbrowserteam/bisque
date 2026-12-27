@@ -35,6 +35,7 @@ fn every_page_renders_with_a_valid_tree() {
         let demos = match page {
             Page::Tabs => 3,
             Page::PlainMore => 2,
+            Page::GessoMore => 1,
             _ => 0,
         };
         assert_eq!(u.query_all_by_role(Role::TabPanel).count(), 1 + demos, "{page:?}: one page panel (plus those of the demos)");

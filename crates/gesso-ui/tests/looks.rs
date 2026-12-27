@@ -3,12 +3,16 @@
 use bisque_test::{Lint, User};
 use bisque_ui::core::toggle::Checked;
 use bisque_ui::plain::contrast;
-use bisque_ui::{Button, ButtonState, Checkbox, CheckboxState, Collection, Item, ListOptionState, Locale, Select, SelectState, TextField};
+use bisque_ui::{
+    Button, ButtonState, Checkbox, CheckboxState, Collection, ControlState, Item, ListOptionState, Locale, MenuButton, MenuItemState, Menubar, Orientation,
+    RadioGroup, RadioState, Select, SelectState, Switch, TabState, Tabs, TextField, ToggleState,
+};
 use egui::accesskit::Role;
 use egui::{vec2, Rect, Theme as Mode, Ui, Vec2};
 use egui_kittest::kittest::{NodeT, Queryable};
 use egui_kittest::Harness;
-use gesso_ui::{button, checkbox, select, text_field, theme, Size, Theme, Variant};
+use gesso_ui::menu::{check_item, item, radio_item, separator, submenu};
+use gesso_ui::{bar_menu, button, checkbox, menu_button, menubar, radio_group, select, switch, tabs, text_field, theme, Size, Theme, Variant};
 
 struct S {
     log: Vec<Variant>,
@@ -112,6 +116,139 @@ fn what_is_written_and_what_has_an_edge_can_be_seen() {
             }
         }
     }
+}
+
+/// Radios, a switch, tabs and menus.
+struct More {
+    size: Option<u32>,
+    on: bool,
+    tab: Option<u32>,
+    wrap: bool,
+    zoom: u32,
+    done: Vec<&'static str>,
+}
+
+fn items(names: [&str; 3]) -> Vec<Item<u32>> {
+    (1..).zip(names).map(|(k, n)| Item::new(k, n)).collect()
+}
+
+fn more(ui: &mut Ui, s: &mut More) {
+    ui.spacing_mut().item_spacing.y = 10.0;
+    let sizes = items(["Small", "Medium", "Large"]);
+    radio_group(ui, RadioGroup::new("Shirt", &sizes, &mut s.size).orientation(Orientation::Horizontal).description("It shrinks."));
+    switch(ui, Switch::new(&mut s.on, "Wi-Fi"));
+    tabs(ui, Tabs::new("Settings", &mut s.tab), &items(["Account", "Alerts", "Billing"])).panel(ui, |ui, k| ui.label(format!("Panel {k}")));
+    menubar(ui, Menubar::new("Editor"), |ui, bar| {
+        bar_menu(ui, bar, "Page", |ui, menu| {
+            if item(ui, menu, "New page", "Ctrl+N") {
+                s.done.push("new");
+            }
+            separator(ui, menu);
+            submenu(ui, menu, "Send to", |ui, menu| {
+                if item(ui, menu, "Printer", "") {
+                    s.done.push("print");
+                }
+            });
+        });
+    });
+    menu_button(ui, MenuButton::new("Look"), Variant::Outline, |ui, menu| {
+        check_item(ui, menu, &mut s.wrap, "Wrap lines");
+        radio_item(ui, menu, &mut s.zoom, 150, "Larger");
+    });
+}
+
+fn more_user(width: f32) -> User<'static, More> {
+    let state = More { size: None, on: false, tab: Some(1), wrap: false, zoom: 100, done: Vec::new() };
+    let h = Harness::builder().with_size(vec2(width, 700.0)).with_step_dt(1.0 / 60.0).build_ui_state(more, state);
+    bisque_ui::install(&h.ctx);
+    theme::install(&h.ctx, Theme::default());
+    let mut u = User::new(h);
+    u.settle();
+    u
+}
+
+#[test]
+fn choices_tabs_and_menus_can_be_used() {
+    let mut u = more_user(400.0);
+    u.click("Medium");
+    u.click("Wi-Fi");
+    u.click("Alerts");
+    u.click("Page");
+    u.click("New page");
+    u.click("Look");
+    u.click("Wrap lines");
+    u.settle();
+    if u.query_all_by(|n| n.label().as_deref() == Some("Larger")).next().is_none() {
+        u.click("Look");
+    }
+    u.click("Larger");
+    let s = u.state();
+    assert_eq!((s.size, s.on, s.tab, s.wrap, s.zoom), (Some(2), true, Some(2), true, 150));
+    assert_eq!(s.done, ["new"]);
+}
+
+#[test]
+fn choices_tabs_and_menus_are_accessible() {
+    for mode in [Mode::Dark, Mode::Light] {
+        for open in [None, Some("Page"), Some("Look")] {
+            let mut u = more_user(400.0);
+            u.harness().ctx.set_theme(mode);
+            open.iter().for_each(|name| u.click(name));
+            u.settle();
+            Lint::default().target_size(24.0).assert(&u.root().accesskit_node());
+            for label in ["Shirt", "It shrinks.", "Wi-Fi", "Alerts", "New page", "Ctrl+N"] {
+                assert_eq!(u.query_all_by_role(Role::Label).filter(|n| n.accesskit_node().value().as_deref() == Some(label)).count(), 0, "{label}");
+            }
+        }
+    }
+}
+
+/// The rows of a menu are as wide as each other, with room between a name and its shortcut; radios are in a row if there is
+/// room, and one below the other if not; tabs go on in the next line.
+#[test]
+fn choices_tabs_and_menus_have_room() {
+    let rect = |u: &User<'_, More>, name: &str| {
+        let found = u.query_all_by(|n| n.label().as_deref() == Some(name)).map(|n| n.rect()).next();
+        found.unwrap_or_else(|| panic!("{name}"))
+    };
+    for tag in ["en-US", "ar-EG"] {
+        for width in [170.0, 400.0] {
+            let mut u = more_user(width);
+            bisque_ui::set_locale(&u.harness().ctx, Locale::new(tag));
+            u.settle();
+            let (first, last) = (rect(&u, "Small"), rect(&u, "Large"));
+            assert_eq!(first.top() == last.top(), width > 200.0, "{tag} {width}: {first:?} {last:?}");
+            assert_eq!(rect(&u, "Account").top() == rect(&u, "Billing").top(), width > 200.0, "{tag} {width}");
+            for name in ["Small", "Large", "Wi-Fi", "Account", "Billing", "Page", "Look"] {
+                let r = rect(&u, name);
+                assert!(r.left() >= -0.5 && r.right() <= width + 0.5, "{tag} {width}: {name} {r:?}");
+            }
+            u.click("Page");
+            u.settle();
+            let (one, two) = (rect(&u, "New page"), rect(&u, "Send to"));
+            assert_eq!((one.width(), one.height()), (two.width(), two.height()), "{tag} {width}");
+        }
+    }
+}
+
+#[test]
+fn no_state_of_a_choice_a_tab_or_an_item_changes_the_size() {
+    let on = ControlState { hovered: true, pressed: true, focused: true, focus_visible: true, disabled: false };
+    let off = ControlState { disabled: true, ..ControlState::default() };
+    let controls = [ControlState::default(), on, off];
+    let same = |what: &str, sizes: Vec<Vec2>| assert!(sizes.iter().all(|s| *s == sizes[0] && s.y >= 24.0), "{what}: {sizes:?}");
+    let each = |paint: &dyn Fn(&mut Ui, ControlState, bool) -> Rect| {
+        controls.iter().flat_map(|c| [false, true].map(|chosen| size(|ui| paint(ui, *c, chosen)))).collect::<Vec<_>>()
+    };
+    same("radio", each(&|ui, control, checked| gesso_ui::radio::paint(ui, &RadioState { checked, control, ..RadioState::default() }, "Fig")));
+    same("switch", each(&|ui, control, on| gesso_ui::switch::paint(ui, &ToggleState { on, control, ..ToggleState::default() }, "Fig")));
+    same("tab", each(&|ui, control, selected| gesso_ui::tabs::paint(ui, &TabState { selected, control }, "Fig")));
+    let item = |ui: &mut Ui, c: ControlState, checked: bool| {
+        let state =
+            MenuItemState { highlighted: c.hovered, focus_visible: c.focus_visible, disabled: c.disabled, checked: Some(checked), ..Default::default() };
+        gesso_ui::menu::paint(ui, &state, "Fig", "")
+    };
+    same("item", each(&item));
 }
 
 fn size(paint: impl Fn(&mut Ui) -> Rect) -> Vec2 {

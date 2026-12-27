@@ -64,6 +64,11 @@ pub struct TabsOutput<K> {
 }
 
 impl<'a, K: Clone + PartialEq + std::hash::Hash + std::fmt::Debug> Tabs<'a, K> {
+    /// Are they in a row, for a look that lays them out?
+    pub fn is_horizontal(&self) -> bool {
+        self.orientation == Orientation::Horizontal
+    }
+
     /// Tabs named `label`, reading and writing the selected key.
     pub fn new(label: impl Into<String>, value: &'a mut Option<K>) -> Self {
         Self { label: label.into(), value, orientation: Orientation::Horizontal, wrap: true, manual: false, panel_focusable: None }

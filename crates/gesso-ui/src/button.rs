@@ -5,6 +5,9 @@ use bisque_ui::icon::Icon;
 use bisque_ui::{plain, Button, ButtonOutput, ButtonState};
 use egui::{pos2, vec2, Color32, CornerRadius, Rect, Sense, Stroke, StrokeKind, TextStyle, Ui, WidgetText};
 
+/// An icon after the text, and the gap before it.
+const ICON: f32 = 22.0;
+
 /// What a button is for.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum Variant {
@@ -49,7 +52,7 @@ impl From<Variant> for (Variant, Size) {
 pub fn button(ui: &mut Ui, button: Button, look: impl Into<(Variant, Size)>) -> ButtonOutput<Rect> {
     let (look, text) = (look.into(), button.name().to_owned());
     // In a row that wraps it goes to the next line rather than being squeezed.
-    let width = plain::text_width(ui, &text, TextStyle::Button) + 2.0 * pad(look.1);
+    let width = face_width(ui, &text, look.1, false);
     plain::next_line(ui, width);
     button.show(ui, |ui, state| paint(ui, state, text, look))
 }
@@ -63,9 +66,19 @@ fn pad(size: Size) -> f32 {
     }
 }
 
+/// How wide a button that says `text` is, with or without an icon after it.
+pub fn face_width(ui: &Ui, text: &str, size: Size, icon: bool) -> f32 {
+    plain::text_width(ui, text, TextStyle::Button) + 2.0 * pad(size) + if icon { ICON } else { 0.0 }
+}
+
 /// Paints a button in this state, for `Button::show` with a text of your own.
 pub fn paint(ui: &mut Ui, state: &ButtonState, text: impl Into<WidgetText>, look: impl Into<(Variant, Size)>) -> Rect {
-    let (variant, size) = look.into();
+    face(ui, state, text.into(), look.into(), None)
+}
+
+/// [`paint`] with an icon after the text.
+pub fn face(ui: &mut Ui, state: &ButtonState, text: WidgetText, (variant, size): (Variant, Size), icon: Option<Icon>) -> Rect {
+    let beside = if icon.is_some() { ICON } else { 0.0 };
     let (theme, c) = (current(ui.ctx()), colors(ui));
     let pad = pad(size);
     let height = match size {
@@ -75,9 +88,9 @@ pub fn paint(ui: &mut Ui, state: &ButtonState, text: impl Into<WidgetText>, look
     };
     // One that works is only busy, not faded.
     let disabled = state.disabled && !state.busy;
-    let room = (ui.available_width() - 2.0 * pad).max(0.0);
-    let galley = text.into().into_galley(ui, None, room, TextStyle::Button);
-    let (rect, _) = ui.allocate_exact_size(vec2(galley.size().x + 2.0 * pad, (galley.size().y + 10.0).max(height)), Sense::hover());
+    let room = (ui.available_width() - 2.0 * pad - beside).max(0.0);
+    let galley = text.into_galley(ui, None, room, TextStyle::Button);
+    let (rect, _) = ui.allocate_exact_size(vec2(galley.size().x + 2.0 * pad + beside, (galley.size().y + 10.0).max(height)), Sense::hover());
 
     let (surface, ink) = match variant {
         Variant::Primary => (c.primary, c.primary_foreground),
@@ -105,17 +118,22 @@ pub fn paint(ui: &mut Ui, state: &ButtonState, text: impl Into<WidgetText>, look
         // Nothing turns: three dots say that it takes a moment.
         Icon::More.paint(ui.painter(), rect, 16.0, Stroke::new(1.5, ink));
     } else {
-        let at = pos2(rect.center().x - galley.size().x / 2.0, plain::level(ui, rect, &TextStyle::Button, galley.size().y));
+        let rtl = bisque_ui::locale(ui.ctx()).is_rtl();
+        if let Some(icon) = icon {
+            let x = if rtl { rect.left() + pad + 8.0 } else { rect.right() - pad - 8.0 };
+            icon.paint(ui.painter(), Rect::from_center_size(pos2(x, rect.center().y), vec2(16.0, 16.0)), 16.0, Stroke::new(1.5, ink));
+        }
+        let middle = rect.center().x + if rtl { beside } else { -beside } / 2.0;
+        let at = pos2(middle - galley.size().x / 2.0, plain::level(ui, rect, &TextStyle::Button, galley.size().y));
         ui.painter().galley_with_override_text_color(at, galley, ink);
     }
-    ring(ui, rect, state.focus_visible);
+    ring(ui, rect, CornerRadius::same(theme.radius + 2), state.focus_visible);
     rect
 }
 
 /// The ring around what has the keyboard focus, with a gap so that it is seen beside any surface.
-pub fn ring(ui: &Ui, rect: Rect, visible: bool) {
+pub fn ring(ui: &Ui, rect: Rect, corner: CornerRadius, visible: bool) {
     if visible {
-        let radius = CornerRadius::same(current(ui.ctx()).radius + 2);
-        ui.painter().rect_stroke(rect.expand(2.0), radius, Stroke::new(2.0, colors(ui).ring), StrokeKind::Outside);
+        ui.painter().rect_stroke(rect.expand(2.0), corner, Stroke::new(2.0, colors(ui).ring), StrokeKind::Outside);
     }
 }

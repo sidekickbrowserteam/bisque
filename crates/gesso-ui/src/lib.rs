@@ -16,11 +16,19 @@
 pub mod button;
 pub mod checkbox;
 pub mod field;
+pub mod menu;
+pub mod radio;
 pub mod select;
+pub mod switch;
+pub mod tabs;
 pub mod theme;
 
 pub use button::{button, Size, Variant};
 pub use checkbox::checkbox;
 pub use field::text_field;
+pub use menu::{bar_menu, context_menu, menu_button, menubar};
+pub use radio::radio_group;
 pub use select::select;
+pub use switch::switch;
+pub use tabs::tabs;
 pub use theme::{Colors, Theme};
