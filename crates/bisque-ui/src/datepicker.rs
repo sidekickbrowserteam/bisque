@@ -235,6 +235,19 @@ impl<'a> DatePicker<'a> {
         self
     }
 
+    /// Show it in the plain look, with its name above it and what is wrong with it below ([`crate::plain::date_picker`],
+    /// [`crate::plain::calendar`]).
+    pub fn ui(self, ui: &mut Ui) -> DatePickerOutput<()> {
+        let (label, width) = (self.label.clone(), crate::plain::field_width(ui));
+        crate::plain::checked(ui, &label, width, |ui| {
+            let days = |ui: &mut Ui, cal: &mut CalendarParts<'_>| crate::plain::calendar_popup(ui, cal);
+            let out = self.show(ui, |ui, picker| _ = crate::plain::date_picker(ui, picker, width), days);
+            let says = out.error.clone().unwrap_or_default();
+            let wrong = out.error.is_some();
+            (out, says, wrong)
+        })
+    }
+
     /// Show it: `content` lays out the field and the button, `calendar` the parts of the calendar when it is
     /// open.
     pub fn show<R>(

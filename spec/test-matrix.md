@@ -2194,6 +2194,21 @@ Tests: `tests/plain_lists.rs`; the gallery's page "Plain look, lists".
 
 Planted bugs: group `plain-lists` (6).
 
+### Dates, colours, codes, grids and bars (0130)
+
+Tests: `tests/plain_rest.rs`; the gallery's pages "Plain look, dates" and "Plain look, the rest".
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| LKR1 | A date is typed, and chosen from the calendar | own | `a_date_is_chosen_and_typed` |
+| LKR2 | Names are read once; everything is 24 points or more | WCAG 4.1.2, 2.5.8 | `it_is_accessible_and_says_nothing_twice` |
+| LKR3 | In 240 to 900 points, one month or three, both directions: nothing is out of the window | WCAG 1.4.10 | `it_stays_in_a_narrow_place_and_right_to_left` |
+| LKR4 | Months are beside each other where there is room, else below | own | `months_are_beside_each_other_where_there_is_room` |
+| LKR5 | Menu bar, context menu and toolbar; a grid sorts and chooses | own | `menus_and_buttons_do_what_they_say`, `a_column_sorts_and_a_row_is_chosen` |
+| LKR6 | A chosen day can be read, dark and light | WCAG 1.4.3 | `a_chosen_day_can_be_read` |
+
+Planted bugs: group `plain-rest` (5).
+
 ## Drag and drop (0117)
 
 Tests: `tests/drag.rs` and `bisque-core/src/drag.rs`, on the bench as "draggable", "drop target" and "sortable". Ledger: `spec/ported/drag.tsv` (157 reference tests, none open).

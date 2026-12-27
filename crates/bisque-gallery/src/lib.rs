@@ -88,11 +88,15 @@ pub enum Page {
     PlainMore,
     /// And lists, dialogs, tags and toasts.
     PlainLists,
+    /// And dates.
+    PlainDates,
+    /// And colours, codes, grids, bars.
+    PlainRest,
 }
 
 impl Page {
     /// Every page, in sidebar order.
-    pub const ALL: [Page; 29] = [
+    pub const ALL: [Page; 31] = [
         Page::Buttons,
         Page::Choices,
         Page::Radio,
@@ -122,6 +126,8 @@ impl Page {
         Page::Plain,
         Page::PlainMore,
         Page::PlainLists,
+        Page::PlainDates,
+        Page::PlainRest,
     ];
 
     /// Its name in the sidebar.
@@ -156,6 +162,8 @@ impl Page {
             Page::Plain => "Plain look",
             Page::PlainMore => "Plain look, more",
             Page::PlainLists => "Plain look, lists",
+            Page::PlainDates => "Plain look, dates",
+            Page::PlainRest => "Plain look, the rest",
         }
     }
 }
@@ -176,6 +184,7 @@ pub struct Gallery {
     plain: PlainPage,
     plain_more: PlainParts,
     plain_lists: PlainLists,
+    plain_rest: PlainRest,
     // Buttons.
     presses: u32,
     bold: bool,
@@ -440,13 +449,139 @@ struct PlainLists {
     toasts: Toasts<()>,
 }
 
+/// The pages with dates, and with all that is left.
+struct PlainRest {
+    day: Option<Date>,
+    stay: Option<DateRange>,
+    typed: Option<Date>,
+    picked: Option<Date>,
+    trip: Option<DateRange>,
+    color: Color,
+    code: String,
+    columns: [Column; 3],
+    files: Collection<u32>,
+    file: Option<u32>,
+    sort: Option<Sort>,
+    wrap: bool,
+    side: u32,
+}
+
+impl Default for PlainRest {
+    fn default() -> Self {
+        let range = |a: u8, b: u8| Date::new(2026, 12, a).zip(Date::new(2026, 12, b)).map(|(a, b)| DateRange::new(a, b));
+        let files = ["Plan", "Letter to Ada", "Notes", "Budget"];
+        Self {
+            day: Date::new(2026, 12, 9),
+            stay: range(15, 18),
+            typed: Date::new(2026, 12, 9),
+            picked: Date::new(2026, 12, 9),
+            trip: range(15, 18),
+            color: Color::parse_hex("#2f6fed").unwrap_or(Color::new(ColorSpace::Hsb, [220.0, 0.8, 0.9], 1.0)),
+            code: "123".into(),
+            columns: [Column::new("Name").sortable(true), Column::new("Kind"), Column::new("Size").width(70.0)],
+            files: Collection::new((1..).zip(files).map(|(k, n)| Item::new(k, n).disabled(k == 4)).collect()),
+            file: Some(2),
+            sort: None,
+            wrap: true,
+            side: 1,
+        }
+    }
+}
+
+impl PlainRest {
+    fn dates(&mut self, ui: &mut Ui) {
+        let today = today();
+        card(ui, "Calendar", "Calendar::new(\"Day\", &mut day, today).ui(ui)", |ui| {
+            Calendar::new("A day", &mut self.day, today).ui(ui);
+        });
+        card(ui, "A range of days", "Calendar::range(\"Stay\", &mut stay, today).ui(ui)", |ui| {
+            Calendar::range("A stay", &mut self.stay, today).unavailable(|d| d.day() == 24).week_numbers(true).ui(ui);
+        });
+        card(ui, "Date field", "DateField::new(\"Date\", &mut date, today).ui(ui)", |ui| {
+            DateField::new("Date of birth", &mut self.typed, today).description("As in your passport.").ui(ui);
+            DateField::new("Too late", &mut Date::new(2027, 5, 1), today).max(today).ui(ui);
+            DateField::new("Disabled date", &mut Some(today), today).disabled(true).ui(ui);
+        });
+        card(ui, "Date pickers", "DatePicker::new(\"Date\", &mut date, today).ui(ui)", |ui| {
+            DatePicker::new("Day of the meeting", &mut self.picked, today).ui(ui);
+            DateRangePicker::new("Days of the trip", &mut self.trip, today).calendar(|c| c.months(2)).ui(ui);
+        });
+    }
+
+    fn show(&mut self, ui: &mut Ui, log: &mut Vec<String>) {
+        card(ui, "Colour", "ColorArea::new(\"Colour\", &mut color).ui(ui, size)", |ui| {
+            let wide = ui.available_width().min(200.0);
+            ColorArea::new("Plain colour", &mut self.color).ui(ui, Vec2::new(wide, 110.0));
+            ColorSlider::new(Channel::Hue, &mut self.color).ui(ui, wide);
+            ColorSlider::new(Channel::Alpha, &mut self.color).ui(ui, wide);
+            ColorField::new("Hex code", &mut self.color).ui(ui);
+        });
+        card(ui, "Colour wheel, swatch", "ColorWheel::new(&mut color).ui(ui, diameter)", |ui| {
+            ColorWheel::new(&mut self.color).label("Hue on a wheel").ui(ui, 140.0);
+            ColorSwatch::new(&self.color).ui(ui, Vec2::splat(32.0));
+        });
+        card(ui, "Code field", "CodeField::new(\"Code\", &mut code, 6).ui(ui)", |ui| {
+            CodeField::new("Code from the mail", &mut self.code, 6).description("Six digits.").ui(ui);
+            CodeField::new("Wrong code", &mut "9999".to_owned(), 4).invalid(true).description("This isn't the code.").ui(ui);
+        });
+        card(ui, "Toolbar, button group", "Toolbar::new(\"Edit\").ui(ui, |ui| …)", |ui| {
+            Toolbar::new("Plain tools").ui(ui, |ui| {
+                for name in ["Cut", "Copy", "Paste"] {
+                    if Button::new(name).ui(ui).pressed.is_some() {
+                        log.push(name.into());
+                    }
+                }
+            });
+            ButtonGroup::new("Plain answer").ui(ui, |ui| {
+                Button::new("Accept").ui(ui);
+                Button::new("Decline").ui(ui);
+            });
+        });
+        card(ui, "Menu bar, context menu", "Menubar::new(\"App\").ui(ui, |ui, bar| bar.add(…))", |ui| {
+            Menubar::new("Plain bar").ui(ui, |ui, bar| {
+                bar.add(ui, "Document", |ui, m| {
+                    for name in ["New", "Open"] {
+                        if m.add(ui, name) {
+                            log.push(name.into());
+                        }
+                    }
+                    m.add_separator(ui);
+                    m.add_checkbox(ui, &mut self.wrap, "Word wrap");
+                });
+                bar.add(ui, "Panel", |ui, m| {
+                    m.add_radio(ui, &mut self.side, 1, "Left side");
+                    m.add_radio(ui, &mut self.side, 2, "Right side");
+                    m.add_menu(ui, "Zoom", |ui, m| m.add(ui, "Larger"));
+                });
+            });
+            let target = Button::new("Right click me").ui(ui).response;
+            ContextMenu::new("Plain actions").ui(&target, |ui, m| {
+                if m.add(ui, "Rename") {
+                    log.push("Rename".into());
+                }
+            });
+        });
+        card(ui, "Grid", "Grid::single(\"Files\", &columns, &rows, &mut row).ui(ui, |row, column| …)", |ui| {
+            let of = |item: &Item<u32>, column: usize| match column {
+                0 => item.label.clone(),
+                1 => "Text".to_owned(),
+                _ => format!("{} KB", item.key * 12),
+            };
+            Grid::single("Plain files", &self.columns, &self.files, &mut self.file).sort(&mut self.sort).ui(ui, of);
+        });
+    }
+}
+
 impl Default for PlainLists {
     fn default() -> Self {
         let fruits = ["Apple", "Banana", "Cherry", "Fig", "Grape", "Kiwi", "Lemon", "Mango", "Orange", "Pear", "Plum", "Quince"];
         let node = |k: u32, name: &str| TreeNode::new(k, name).disabled(name == "Secret");
         Self {
             fruits: Collection::new((0..).zip(fruits).map(|(k, n)| Item::new(k, n).disabled(k == 2)).collect()),
-            files: TreeData::new([node(1, "Work").children([node(2, "Plan"), node(3, "Letters").children([node(4, "To Ada")]), node(5, "Secret")]), node(6, "Readme")]),
+            files: TreeData::new([
+                node(1, "Work").children([node(2, "Plan"), node(3, "Letters").children([node(4, "To Ada")]), node(5, "Secret")]),
+                node(6, "Readme"),
+            ]),
             fruit: Some(1),
             several: Selection::from_keys([1, 5]),
             typed: String::new(),
@@ -863,6 +998,7 @@ impl Default for Gallery {
             plain: PlainPage::default(),
             plain_more: PlainParts::default(),
             plain_lists: PlainLists::default(),
+            plain_rest: PlainRest::default(),
             log: VecDeque::new(),
             presses: 0,
             bold: false,
@@ -1051,6 +1187,8 @@ impl Gallery {
                         Page::Plain => self.plain.show(ui, &mut log),
                         Page::PlainMore => cards(ui, |ui| self.plain_more.show(ui, &mut log)),
                         Page::PlainLists => cards(ui, |ui| self.plain_lists.show(ui, &mut log)),
+                        Page::PlainDates => cards(ui, |ui| self.plain_rest.dates(ui)),
+                        Page::PlainRest => cards(ui, |ui| self.plain_rest.show(ui, &mut log)),
                     }
                 });
             });

@@ -132,7 +132,11 @@ fn it_is_accessible_and_says_nothing_twice() {
             assert_eq!(u.query_all_by_role(Role::Label).filter(|n| n.accesskit_node().value().as_deref() == Some(label)).count(), 0, "{label}");
         }
         u.click("Edit");
-        Lint::default().target_size(24.0).assert(&u.root().accesskit_node());
+        // Without the size of targets: what is half behind the menu counts as if it were beside it.
+        Lint::default().assert(&u.root().accesskit_node());
+        for item in ["Undo", "Copy", "Word wrap", "Share"] {
+            assert!(u.rect(item).height() >= 24.0, "{item}");
+        }
     }
 }
 

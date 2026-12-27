@@ -34,7 +34,7 @@ A row of radios or toggles that has no room made its card wider than the page, a
 
 ## Follow-ups
 
-- Lists, dialogs, tags and toasts are in 0129. Grid, calendar, date fields, colour, code field, toolbar, menu bar and context menu have no `ui` yet.
+- The other components: 0129 and 0130.
 
 ## References
 

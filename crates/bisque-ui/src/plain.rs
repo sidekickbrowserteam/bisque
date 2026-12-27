@@ -41,10 +41,17 @@ use crate::numberfield::{Parts as NumberFieldParts, StepperState};
 use crate::textfield::Side;
 use crate::{ButtonState, CheckboxState, ListOptionState, RadioState, ScrollBar, SelectState, ShowBars, TextFieldParts, ToggleState};
 
+mod colors;
+mod dates;
 mod lists;
 mod parts;
+mod tables;
+pub use colors::{checkered, color_area, color_slider, color_thumb, color_wheel, swatch};
+pub use dates::{calendar, calendar_bar, calendar_popup, calendar_word, date_field, date_parts, date_picker, date_range, day, day_name};
 pub use lists::{card, dialog, list, tag, title, toast, tree_row, ComboboxPaint};
 pub(crate) use lists::{LIST, ROW};
+pub(crate) use tables::place_bar_item;
+pub use tables::{bar_item, code_field, grid_cell, grid_header};
 pub(crate) use parts::{below, measured, place_link, place_menu_button, separator_down};
 pub use parts::{disclosure, link, link_color, menu, menu_button, menu_item, meter, separator, slider, tab, toggle, tooltip};
 
@@ -613,15 +620,20 @@ pub(crate) fn field_width(ui: &mut Ui) -> f32 {
 /// A field with its `label` above it and what it `says` below, both only painted: screen readers have them from the
 /// field itself.
 pub(crate) fn labelled<R>(ui: &mut Ui, label: &str, says: &str, invalid: bool, width: f32, field: impl FnOnce(&mut Ui) -> R) -> R {
+    checked(ui, label, width, |ui| (field(ui), says.to_owned(), invalid))
+}
+
+/// [`labelled`] for a field that says itself what is wrong with it: what it says, and whether that is an error.
+pub(crate) fn checked<R>(ui: &mut Ui, label: &str, width: f32, field: impl FnOnce(&mut Ui) -> (R, String, bool)) -> R {
     ui.vertical(|ui| {
         ui.spacing_mut().item_spacing.y = 4.0;
         snap(ui);
         line(ui, label, TextStyle::Body, ui.visuals().text_color(), width, None);
-        let out = field(ui);
+        let (out, says, invalid) = field(ui);
         let color = if invalid { wrong(ui.visuals()) } else { ui.visuals().text_color() };
         // Not only by its colour.
         let icon = invalid.then_some(Icon::Alert);
-        line(ui, says, TextStyle::Small, color, width, icon);
+        line(ui, &says, TextStyle::Small, color, width, icon);
         out
     })
     .inner

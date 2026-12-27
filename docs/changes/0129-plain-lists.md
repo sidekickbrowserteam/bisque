@@ -28,11 +28,11 @@ LKL1 to LKL6, six planted bugs, the visual rules and the pictures of the gallery
 
 ## Learned
 
-TODO
+- What a dialog or a menu covers is still there for the check of target sizes, and counts as if it were beside it. With one open, the tests measure its own parts instead.
 
 ## Follow-ups
 
-- Grid, calendar, date fields, colour, code field, toolbar, menu bar and context menu have no `ui` yet.
+- The other components: 0130.
 
 ## References
 

@@ -14032,6 +14032,51 @@ let (rect, _) = ui.allocate_exact_size(Vec2::splat(TARGET), Sense::hover());
 let (rect, _) = ui.allocate_exact_size(Vec2::splat(8.0), Sense::hover());
     Icon::Close
 
+## group: plain-rest
+## about: The plain look of dates, colours, codes, grids and bars (docs/changes/0130)
+## tests: -p bisque-ui --test plain_rest
+
+### plain rest: two months are never beside each other
+file: crates/bisque-ui/src/plain/dates.rs
+--- old
+let columns = if count == 1 { 1 } else
+--- new
+let columns = if count > 0 { 1 } else
+
+### plain rest: a calendar is as wide in a narrow place
+file: crates/bisque-ui/src/calendar.rs
+--- old
+self.day.x = self.day.x.min(
+--- new
+self.day.x = self.day.x.max(
+
+### plain rest: the button that opens the calendar is out of its box
+file: crates/bisque-ui/src/plain/dates.rs
+--- old
+            ui.add_space((ui.available_width() - TARGET).max(0.0));
+            picker.button(ui, calendar_sign);
+        });
+        state.invalid
+--- new
+            ui.add_space(ui.available_width() + TARGET);
+            picker.button(ui, calendar_sign);
+        });
+        state.invalid
+
+### plain rest: the title of several months is read too
+file: crates/bisque-ui/src/plain/dates.rs
+--- old
+middle_text(ui, rect, &cal.month_title(index), ui.visuals().strong_text_color(), TextStyle::Body);
+--- new
+_ = (rect, ui.label(cal.month_title(index)));
+
+### plain rest: a menu in a bar has no items
+file: crates/bisque-ui/src/menu.rs
+--- old
+self.menu(ui, label, false, item, |ui, parts| crate::plain::menu(ui, |ui| menu(ui, parts)))
+--- new
+self.menu(ui, label, true, item, |ui, parts| crate::plain::menu(ui, |ui| menu(ui, parts)))
+
 ## group: visual
 ## about: what an eye would find on a picture of the gallery (docs/changes/0126)
 ## tests: -p bisque-gallery --test visual

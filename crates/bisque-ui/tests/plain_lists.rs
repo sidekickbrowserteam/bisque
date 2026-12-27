@@ -187,7 +187,11 @@ fn it_is_accessible_and_says_nothing_twice() {
             assert_eq!(u.query_all_by_role(Role::Label).filter(|n| n.accesskit_node().value().as_deref() == Some(label)).count(), 0, "{label}");
         }
         u.click("Delete");
-        Lint::default().target_size(24.0).assert(&u.root().accesskit_node());
+        // Without the size of targets: what is half behind the dialog counts as if it were beside it.
+        Lint::default().assert(&u.root().accesskit_node());
+        for button in ["Keep", "Yes, delete"] {
+            assert!(u.rect(button).height() >= 24.0, "{button}");
+        }
     }
 }
 
@@ -201,7 +205,11 @@ fn a_node_is_as_far_in_as_it_is_deep() {
         let all = texts(&mut u);
         let edge = |t: &str| {
             let r = all.iter().find(|x| x.0 == t).unwrap_or_else(|| panic!("{t}")).1;
-            if rtl { -r.right() } else { r.left() }
+            if rtl {
+                -r.right()
+            } else {
+                r.left()
+            }
         };
         assert!((edge("Plan") - edge("Work") - 16.0).abs() < 2.0, "{tag}: {} {}", edge("Plan"), edge("Work"));
         assert!((edge("Readme") - edge("Work")).abs() < 2.0, "{tag}: without an arrow it is in line");
@@ -210,7 +218,7 @@ fn a_node_is_as_far_in_as_it_is_deep() {
 
 #[test]
 fn a_list_is_no_wider_than_its_field_and_scrolls() {
-    let mut u = user();
+    let u = user();
     let list = u.rect("Listed");
     assert!(list.height() <= 8.0 * 28.0 + 1.0 && list.height() > 7.0 * 28.0, "{list:?}");
     let field = u.rect("Fruit");

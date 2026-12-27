@@ -29,7 +29,7 @@ Button::new("Save").ui(ui);                                   // the plain look
 Button::new("Save").show(ui, |ui, state| my_button(ui, state)); // yours
 ```
 
-Buttons, checkboxes, radios, switches, fields, Select, menus, tabs, sliders, meters, disclosures, links, tooltips, comboboxes, lists, trees, tags, dialogs and toasts have the plain look so far; the pages "Plain look" of the gallery show it.
+Buttons, checkboxes, radios, switches, fields, Select, menus, tabs, sliders, meters, disclosures, links, tooltips, comboboxes, lists, trees, tags, dialogs, toasts, calendars, date fields, colours, grids and menu bars have the plain look so far; the pages "Plain look" of the gallery show it.
 
 ## Working on it
 
