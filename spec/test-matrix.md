@@ -2249,8 +2249,10 @@ Tests: `crates/gesso-ui/tests/looks.rs`; the gallery's page "Gesso".
 | GSO14 | Comboboxes, numbers, codes, toggles, tags, lists, trees, grids by mouse and keyboard; names read once; 24 points or more (0137) | WCAG 4.1.2, 2.5.8 | `lists_and_fields_can_be_used`, `lists_and_fields_are_accessible` |
 | GSO15 | They fit in 170 and 400 points, both directions; no state changes the size | WCAG 1.4.10 | `lists_and_fields_have_room`, `no_state_of_a_toggle_or_a_tag_changes_the_size` |
 | GSO16 | What opens is close below its name, and its parts have room between them (0136) | own | `what_opens_is_close_below_its_name` |
+| GSO17 | Calendars, dates and colours by mouse and keyboard; names read once; 24 points or more; they fit in 220 and 400 points, both directions (0138) | WCAG 4.1.2, 2.5.8, 1.4.10 | `dates_and_colours_can_be_chosen`, `dates_and_colours_are_accessible`, `dates_and_colours_have_room` |
+| GSO18 | A day that is chosen, in a range, today, under the pointer, disabled or with the focus looks different | WCAG 1.4.1 | `a_day_shows_what_it_is` |
 
-Planted bugs: group `gesso` (20).
+Planted bugs: group `gesso` (23).
 
 ## Drag and drop (0117)
 

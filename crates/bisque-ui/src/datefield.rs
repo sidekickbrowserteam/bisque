@@ -173,6 +173,16 @@ pub struct DateFieldParts<'e> {
 }
 
 impl<'a> DateField<'a> {
+    /// What it is called, for a look that shows its name.
+    pub fn name(&self) -> &str {
+        &self.label
+    }
+
+    /// Its description, for a look that shows it.
+    pub fn about(&self) -> &str {
+        &self.description
+    }
+
     /// A field named `label`. An empty part becomes that of `placeholder` with the first Up or Down: take
     /// today, or a date that most answers are near to.
     pub fn new(label: impl Into<String>, value: &'a mut Option<Date>, placeholder: Date) -> Self {

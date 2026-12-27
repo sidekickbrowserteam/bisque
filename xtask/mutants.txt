@@ -14250,6 +14250,33 @@ file: crates/gesso-ui/src/code.rs
 --- new
     ui.horizontal(|ui| {
 
+### gesso: days are as wide in a narrow place
+file: crates/gesso-ui/src/date.rs
+--- old
+    framed(ui, |ui| calendar.fit(ui).show(ui, days))
+}
+
+/// Shows a calendar for a range
+--- new
+    framed(ui, |ui| calendar.show(ui, days))
+}
+
+/// Shows a calendar for a range
+
+### gesso: today looks like any day
+file: crates/gesso-ui/src/date.rs
+--- old
+    if day.today {
+--- new
+    if day.today && day.selected {
+
+### gesso: the two dates of a range are in one line without room
+file: crates/gesso-ui/src/date.rs
+--- old
+                let fits = inside >= 2.0 * DATE + BUTTON;
+--- new
+                let fits = inside >= 0.0 * DATE + BUTTON;
+
 ## group: cargo-gesso
 ## about: The tool that copies the files into an app (docs/changes/0132)
 ## tests: -p cargo-gesso
