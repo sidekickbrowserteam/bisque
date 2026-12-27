@@ -22,6 +22,11 @@ pub fn text_field(ui: &mut Ui, field: TextField<'_>) -> TextFieldOutput {
 
 /// A field with its name above it and what it says below. Both are only painted: screen readers have them from the field.
 pub fn labelled<R>(ui: &mut Ui, name: &str, says: &str, invalid: bool, width: f32, field: impl FnOnce(&mut Ui) -> R) -> R {
+    checked(ui, name, width, |ui| (field(ui), says.to_owned(), invalid))
+}
+
+/// [`labelled`], for a field that knows only when it is shown what it says, and whether it is wrong.
+pub fn checked<R>(ui: &mut Ui, name: &str, width: f32, field: impl FnOnce(&mut Ui) -> (R, String, bool)) -> R {
     let c = colors(ui);
     let line = |ui: &mut Ui, text: RichText, color: Color32| {
         let galley = egui::WidgetText::from(text).into_galley(ui, Some(egui::TextWrapMode::Wrap), width, egui::TextStyle::Body);
@@ -34,7 +39,7 @@ pub fn labelled<R>(ui: &mut Ui, name: &str, says: &str, invalid: bool, width: f3
         if !name.is_empty() {
             line(ui, RichText::new(name), c.foreground);
         }
-        let out = field(ui);
+        let (out, says, invalid) = field(ui);
         if !says.is_empty() {
             line(ui, RichText::new(says).small(), if invalid { c.destructive } else { c.muted_foreground });
         }

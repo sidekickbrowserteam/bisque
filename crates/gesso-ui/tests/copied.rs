@@ -8,7 +8,9 @@ mod ui {
     pub mod card;
     pub mod checkbox;
     pub mod code;
+    pub mod color;
     pub mod combobox;
+    pub mod date;
     pub mod dialog;
     pub mod field;
     pub mod grid;
