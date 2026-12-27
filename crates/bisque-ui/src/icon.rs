@@ -15,6 +15,10 @@ pub enum Icon {
     Plus,
     /// A list opens here.
     ChevronDown,
+    /// Something opens to the right.
+    ChevronRight,
+    /// Something opens to the left.
+    ChevronLeft,
     /// Empty it, close it.
     Close,
     /// A password can be read.
@@ -31,8 +35,20 @@ pub enum Icon {
 
 impl Icon {
     /// All of them.
-    pub const ALL: [Self; 10] =
-        [Self::Check, Self::Minus, Self::Plus, Self::ChevronDown, Self::Close, Self::Eye, Self::EyeOff, Self::Search, Self::Alert, Self::More];
+    pub const ALL: [Self; 12] = [
+        Self::Check,
+        Self::Minus,
+        Self::Plus,
+        Self::ChevronDown,
+        Self::ChevronRight,
+        Self::ChevronLeft,
+        Self::Close,
+        Self::Eye,
+        Self::EyeOff,
+        Self::Search,
+        Self::Alert,
+        Self::More,
+    ];
 
     /// Paints it in the middle of `rect`, `size` points large. A line 1.5 wide suits 16 points.
     pub fn paint(self, painter: &Painter, rect: Rect, size: f32, line: Stroke) {
@@ -56,6 +72,8 @@ impl Icon {
                 open(&[(12.0, 5.0), (12.0, 19.0)]);
             }
             Self::ChevronDown => open(&[(6.0, 9.0), (12.0, 15.0), (18.0, 9.0)]),
+            Self::ChevronRight => open(&[(9.0, 6.0), (15.0, 12.0), (9.0, 18.0)]),
+            Self::ChevronLeft => open(&[(15.0, 6.0), (9.0, 12.0), (15.0, 18.0)]),
             Self::Close => {
                 open(&[(18.0, 6.0), (6.0, 18.0)]);
                 open(&[(6.0, 6.0), (18.0, 18.0)]);
@@ -128,7 +146,7 @@ mod tests {
             let drawn = out.shapes.iter().map(|s| s.shape.visual_bounding_rect()).filter(|r| r.is_positive());
             let drawn = drawn.fold(Rect::NOTHING, Rect::union);
             assert!(rect.expand(0.5).contains_rect(drawn), "{icon:?}: {drawn:?}");
-            assert!(drawn.width() > 8.0, "{icon:?}: {drawn:?}");
+            assert!(drawn.size().max_elem() > 8.0, "{icon:?}: {drawn:?}");
             assert!((drawn.center() - rect.center()).length() < 1.0, "{icon:?} is in the middle: {drawn:?}");
         }
     }

@@ -329,6 +329,16 @@ where
         self
     }
 
+    /// Show it in the plain look, with its name above it ([`crate::plain::search`], [`crate::plain::option`]).
+    pub fn ui(self, ui: &mut Ui) -> SearchListOutput<K> {
+        let (label, width) = (self.label.clone(), crate::plain::field_width(ui));
+        let option = |ui: &mut Ui, item: &Item<K>, state: &ListOptionState| _ = crate::plain::option(ui, state, &item.label, crate::plain::ROW);
+        crate::plain::labelled(ui, &label, "", false, width, |ui| {
+            ui.set_max_width(width);
+            self.rows(crate::plain::ROW, crate::plain::LIST).show(ui, crate::plain::search, option)
+        })
+    }
+
     /// Show the field with `field`, which gets a [`TextEdit`] to add (put what you like around it), and
     /// below it each option in view with `option`.
     pub fn show(

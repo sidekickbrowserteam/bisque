@@ -243,6 +243,11 @@ impl<'a> ColorArea<'a> {
         self
     }
 
+    /// Show it in the plain look, `size` large ([`crate::plain::color_area`]).
+    pub fn ui(self, ui: &mut Ui, size: Vec2) -> ColorAreaOutput {
+        self.show(ui, size, crate::plain::color_area)
+    }
+
     /// Lay out the area at `size` and paint it with `paint`.
     pub fn show(self, ui: &mut Ui, size: Vec2, paint: impl FnOnce(&mut Ui, &ColorAreaState)) -> ColorAreaOutput {
         let Self { label, color, channels, disabled, thumb_size } = self;
@@ -554,6 +559,12 @@ impl<'a> ColorSlider<'a> {
         self
     }
 
+    /// Show it in the plain look, `length` long, with its thumb inside of it ([`crate::plain::color_slider`]).
+    pub fn ui(self, ui: &mut Ui, length: f32) -> ColorSliderOutput {
+        let size = if self.orientation == Orientation::Vertical { Vec2::new(24.0, length) } else { Vec2::new(length, 24.0) };
+        self.thumb_inside(true).show(ui, size, crate::plain::color_slider)
+    }
+
     /// Lay out the track at `size` and paint it with `paint`.
     pub fn show(self, ui: &mut Ui, size: Vec2, paint: impl FnOnce(&mut Ui, &ColorSliderState<'_>)) -> ColorSliderOutput {
         let (color, channel) = (self.color, self.channel);
@@ -718,6 +729,11 @@ impl<'a> ColorWheel<'a> {
     pub fn thumb_size(mut self, size: f32) -> Self {
         self.thumb_size = size.max(1.0);
         self
+    }
+
+    /// Show it in the plain look, `diameter` large ([`crate::plain::color_wheel`]).
+    pub fn ui(self, ui: &mut Ui, diameter: f32) -> ColorWheelOutput {
+        self.show(ui, diameter, crate::plain::color_wheel)
     }
 
     /// Lay out the wheel, `diameter` wide and high, and paint it with `paint`.
@@ -902,6 +918,12 @@ impl<'a> ColorField<'a> {
         self
     }
 
+    /// Show it in the plain look, with its name above it ([`crate::plain::text_field`]).
+    pub fn ui(self, ui: &mut Ui) -> ColorFieldOutput {
+        let (label, width) = (self.label.clone(), crate::plain::field_width(ui));
+        crate::plain::labelled(ui, &label, "", false, width, |ui| self.show(ui, |ui, field| _ = crate::plain::text_field(ui, field, width)))
+    }
+
     /// Lay it out with `layout`, as a [`TextField`].
     pub fn show(self, ui: &mut Ui, layout: impl FnOnce(&mut Ui, &mut TextFieldParts<'_>)) -> ColorFieldOutput {
         let Self { label, color, alpha, disabled, read_only } = self;
@@ -985,6 +1007,11 @@ impl<'a> ColorSwatch<'a> {
     pub fn name(mut self, name: impl Into<String>) -> Self {
         self.name = Some(name.into());
         self
+    }
+
+    /// Show it in the plain look, `size` large ([`crate::plain::swatch`]).
+    pub fn ui(self, ui: &mut Ui, size: Vec2) -> Response {
+        self.show(ui, size, |ui, rect, fill| crate::plain::swatch(ui, rect, fill))
     }
 
     /// Lay it out at `size` and paint it with `paint`.

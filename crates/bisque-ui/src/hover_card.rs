@@ -119,6 +119,11 @@ impl HoverCard {
         self
     }
 
+    /// Show it in the plain look ([`crate::plain::card`]), for `trigger`, every frame.
+    pub fn ui<R>(self, trigger: &Response, content: impl FnOnce(&mut Ui) -> R) -> HoverCardOutput<R> {
+        self.show(&trigger.ctx, trigger, |ui, _| crate::plain::card(ui, content))
+    }
+
     /// Run it for `trigger` (every frame, after the trigger).
     pub fn show<R>(self, ctx: &Context, trigger: &Response, content: impl FnOnce(&mut Ui, &OverlayState) -> R) -> HoverCardOutput<R> {
         let Self { label, placement, gap, config, disabled, animation } = self;

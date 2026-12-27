@@ -298,6 +298,16 @@ where
         self
     }
 
+    /// Show it in the plain look, with its name above it ([`crate::plain::list`], [`crate::plain::option`]). It scrolls when
+    /// there are more than eight options.
+    pub fn ui(self, ui: &mut Ui) -> ListBoxOutput<K> {
+        let (label, width) = (self.label.clone(), crate::plain::field_width(ui));
+        let option = |ui: &mut Ui, item: &Item<K>, state: &ListOptionState| _ = crate::plain::option(ui, state, &item.label, crate::plain::ROW);
+        crate::plain::labelled(ui, &label, "", false, width, |ui| {
+            crate::plain::list(ui, width, |ui| self.show_rows(ui, crate::plain::ROW, crate::plain::LIST, option))
+        })
+    }
+
     /// Lay out every option with `content`, in the current layout.
     pub fn show(self, ui: &mut Ui, mut content: impl FnMut(&mut Ui, &Item<K>, &ListOptionState)) -> ListBoxOutput<K> {
         self.run(ui, false, |ui, env, mem, reveal, heading| {

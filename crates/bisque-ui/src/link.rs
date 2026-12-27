@@ -55,6 +55,12 @@ impl Link {
         self.description = text.into();
         self
     }
+    /// Show it in the plain look ([`crate::plain::link`]).
+    pub fn ui(self, ui: &mut Ui) -> LinkOutput<egui::Rect> {
+        let text = self.label.clone();
+        crate::plain::place_link(ui, &text);
+        self.show(ui, |ui, state| crate::plain::link(ui, state, text))
+    }
     /// Lay out `content` as the link.
     pub fn show<R>(self, ui: &mut Ui, content: impl FnOnce(&mut Ui, &ControlState) -> R) -> LinkOutput<R> {
         let Link { label, url, disabled, current, description } = self;

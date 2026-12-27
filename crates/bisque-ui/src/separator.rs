@@ -38,6 +38,11 @@ impl Separator {
         self.label = label.into();
         self
     }
+    /// Show it in the plain look: a thin line ([`crate::plain::separator`]).
+    pub fn ui(self, ui: &mut Ui) -> Response {
+        let down = self.orientation == Orientation::Vertical;
+        self.show(ui, if down { crate::plain::separator_down } else { crate::plain::separator })
+    }
     /// Lay out `content` (a line, some space) as the separator.
     pub fn show(self, ui: &mut Ui, content: impl FnOnce(&mut Ui)) -> Response {
         let inner = ui.scope_builder(UiBuilder::new().sense(Sense::hover()), |ui| {

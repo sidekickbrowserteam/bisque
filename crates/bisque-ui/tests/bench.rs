@@ -308,7 +308,12 @@ fn every_component_is_on_the_bench() {
     let elsewhere = ["Overlay", "Dialog", "HoverCard", "Tooltip", "Toasts", "ContextMenu"];
     let mut missing = vec![];
     for file in std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/src")).unwrap() {
-        let text = std::fs::read_to_string(file.unwrap().path()).unwrap();
+        let path = file.unwrap().path();
+        // No component is in a folder of its own.
+        if path.is_dir() {
+            continue;
+        }
+        let text = std::fs::read_to_string(path).unwrap();
         let mut name = String::new();
         for line in text.lines() {
             if let Some(rest) = line.strip_prefix("impl") {
@@ -550,6 +555,10 @@ fn every_component_with_a_state_is_tried_in_it() {
     let mut found = vec![];
     for file in std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/src")).unwrap() {
         let path = file.unwrap().path();
+        // No component is in a folder of its own.
+        if path.is_dir() {
+            continue;
+        }
         let text = std::fs::read_to_string(&path).unwrap();
         for state in ["invalid", "busy", "loading"] {
             for _ in text.matches(&format!("pub fn {state}(mut self")) {

@@ -2162,6 +2162,53 @@ Tests: `tests/plain.rs`; the gallery's page "Plain look".
 
 Planted bugs: group `plain` (26).
 
+### Menus, tabs, sliders and the rest (0128)
+
+Tests: `tests/plain_parts.rs`; the gallery's page "Plain look, more".
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| LKP1 | By mouse and by keyboard | own | `all_can_be_used` |
+| LKP2 | Names are read once; everything is 24 points or more | WCAG 4.1.2, 2.5.8 | `it_is_accessible_and_says_nothing_twice` |
+| LKP3 | No state changes the size | own | `no_state_changes_the_size` |
+| LKP4 | Links and what is on can be read, dark and light | WCAG 1.4.3 | `links_and_what_is_on_can_be_read_in_both_themes` |
+| LKP5 | The rows of a menu are as wide as the widest, from the first frame | own | `a_menu_is_as_wide_as_its_widest_row_from_the_first_frame`, `the_rows_of_a_menu_are_as_wide_as_one_that_comes_later`, `a_shortcut_has_room_beside_a_long_name` |
+| LKP6 | A narrow place; right to left; tabs below each other | WCAG 1.4.10, own | `it_stays_in_a_narrow_place`, `right_to_left_all_is_the_other_way_round`, `vertical_tabs_are_below_each_other` |
+| LKP7 | What is disabled is faded and does nothing | own | `what_is_disabled_is_faded_and_does_nothing`, `a_painter_fades_what_is_disabled_also_where_the_app_disabled_nothing` |
+| LKP8 | Nothing moves, not even a progress bar that doesn't know how far it is; a bar is as full as its value | own | `nothing_moves_when_nothing_happens`, `a_bar_is_as_full_as_its_value` |
+
+Planted bugs: group `plain-parts` (9).
+
+### Lists, dialogs, tags and toasts (0129)
+
+Tests: `tests/plain_lists.rs`; the gallery's pages "Plain look, lists" and "Plain look, dialogs".
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| LKL1 | By mouse and by keyboard; a tag can be removed, a toast closed | own | `all_can_be_used`, `a_tag_can_be_removed`, `a_toast_shows_what_it_says_and_closes` |
+| LKL2 | A dialog says its title and its text, begins on the choice that destroys nothing | APG | `a_dialog_says_its_title_and_its_text_and_closes_with_its_buttons` |
+| LKL3 | Names are read once; everything is 24 points or more | WCAG 4.1.2, 2.5.8 | `it_is_accessible_and_says_nothing_twice` |
+| LKL4 | A node of a tree is as far in as it is deep, right to left too | own | `a_node_is_as_far_in_as_it_is_deep` |
+| LKL5 | A list is as wide as a field and scrolls after eight rows | own | `a_list_is_no_wider_than_its_field_and_scrolls` |
+| LKL6 | The painter of a combobox in the app's own `show` | own | `a_combobox_can_be_painted_by_the_app_in_part` |
+
+Planted bugs: group `plain-lists` (6).
+
+### Dates, colours, codes, grids and bars (0130)
+
+Tests: `tests/plain_rest.rs`; the gallery's pages "Plain look, dates" and "Plain look, the rest".
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| LKD1 | A date is typed, and chosen from the calendar | own | `a_date_is_chosen_and_typed` |
+| LKD2 | Names are read once; everything is 24 points or more | WCAG 4.1.2, 2.5.8 | `it_is_accessible_and_says_nothing_twice` |
+| LKD3 | In 240 to 900 points, one month or three, both directions: nothing is out of the window | WCAG 1.4.10 | `it_stays_in_a_narrow_place_and_right_to_left`, `a_range_is_as_wide_as_one_date` |
+| LKD4 | Months are beside each other where there is room, else below | own | `months_are_beside_each_other_where_there_is_room` |
+| LKD5 | Menu bar, context menu and toolbar; a grid sorts and chooses | own | `menus_and_buttons_do_what_they_say`, `a_column_sorts_and_a_row_is_chosen` |
+| LKD6 | A chosen day can be read, dark and light | WCAG 1.4.3 | `a_chosen_day_can_be_read` |
+
+Planted bugs: group `plain-rest` (5).
+
 ## Drag and drop (0117)
 
 Tests: `tests/drag.rs` and `bisque-core/src/drag.rs`, on the bench as "draggable", "drop target" and "sortable". Ledger: `spec/ported/drag.tsv` (157 reference tests, none open).

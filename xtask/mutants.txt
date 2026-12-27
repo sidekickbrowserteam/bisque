@@ -13916,6 +13916,167 @@ file: crates/bisque-ui/src/plain.rs
 --- new
 (width - PAD - END).max(TARGET);
 
+## group: plain-parts
+## about: The plain look of menus, tabs, sliders, meters and the rest (docs/changes/0128)
+## tests: -p bisque-ui --test plain_parts
+
+### plain parts: a link in the colour of egui
+file: crates/bisque-ui/src/plain/parts.rs
+--- old
+v.hyperlink_color.lerp_to_gamma(v.strong_text_color(), 0.3)
+--- new
+v.hyperlink_color
+
+### plain parts: the rows before the widest one are narrow
+file: crates/bisque-ui/src/plain/parts.rs
+--- old
+if is > was + 0.5 {
+--- new
+if false {
+
+### plain parts: the shortcut has no room
+file: crates/bisque-ui/src/plain/parts.rs
+--- old
+(None, keys) => text_width(ui, keys, TextStyle::Small) + 24.0,
+--- new
+(None, _) => 0.0,
+
+### plain parts: a menu in another language begins on the left
+file: crates/bisque-ui/src/plain/parts.rs
+--- old
+row_text(ui, after_start(ui, row, first), text, color, last);
+--- new
+ui.painter().text(row.left_center(), Align2::LEFT_CENTER, text, TextStyle::Body.resolve(ui.style()), color);
+
+### plain parts: a meter shows the rest
+file: crates/bisque-ui/src/plain/parts.rs
+--- old
+(bar.width() * state.fraction as f32)
+--- new
+(bar.width() * (1.0 - state.fraction as f32))
+
+### plain parts: an open menu button grows
+file: crates/bisque-ui/src/plain/parts.rs
+--- old
+(galley.size() + 2.0 * pad + vec2(more, 0.0)).max(vec2(TARGET, height(ui)))
+--- new
+(galley.size() + 2.0 * pad + vec2(more + if c.hovered { 1.0 } else { 0.0 }, 0.0)).max(vec2(TARGET, height(ui)))
+
+### plain parts: a disabled link looks like any other
+file: crates/bisque-ui/src/plain/parts.rs
+--- old
+let color = faded(ui, state.disabled, color);
+    let at = pos2(from_start(ui, rect, galley
+--- new
+let at = pos2(from_start(ui, rect, galley
+
+### plain parts: the name of a meter is on the left
+file: crates/bisque-ui/src/plain/parts.rs
+--- old
+row_text(ui, row, label, color, room);
+--- new
+ui.painter().text(row.left_top(), Align2::LEFT_TOP, label, TextStyle::Body.resolve(ui.style()), color);
+
+### plain parts: tabs one below the other are in a row
+file: crates/bisque-ui/src/tabs.rs
+--- old
+{ ui.vertical(show).inner }
+--- new
+{ ui.horizontal(show).inner }
+
+## group: plain-lists
+## about: The plain look of lists, dialogs, tags and toasts (docs/changes/0129)
+## tests: -p bisque-ui --test plain_lists
+
+### plain lists: all nodes begin at the same place
+file: crates/bisque-ui/src/plain/lists.rs
+--- old
+let before = row.level as f32 * INDENT + TARGET - 4.0;
+--- new
+let before = TARGET - 4.0;
+
+### plain lists: a list is as high as its options
+file: crates/bisque-ui/src/listbox.rs
+--- old
+self.show_rows(ui, crate::plain::ROW, crate::plain::LIST, option)
+--- new
+self.show_rows(ui, crate::plain::ROW, 1.0e4, option)
+
+### plain lists: a list is wider than it was told
+file: crates/bisque-ui/src/plain/lists.rs
+--- old
+let inside = width - frame.total_margin().sum().x;
+--- new
+let inside = width + 8.0;
+
+### plain lists: the title of a dialog is not its name
+file: crates/bisque-ui/src/dialog.rs
+--- old
+if !title.is_empty() {
+--- new
+if title.is_empty() {
+
+### plain lists: toasts are at the top
+file: crates/bisque-ui/src/toast.rs
+--- old
+Align2::RIGHT_BOTTOM, Vec2::splat(-16.0)
+--- new
+Align2::RIGHT_TOP, Vec2::splat(16.0)
+
+### plain lists: the cross of a tag is too small
+file: crates/bisque-ui/src/plain/lists.rs
+--- old
+let (rect, _) = ui.allocate_exact_size(Vec2::splat(TARGET), Sense::hover());
+    Icon::Close
+--- new
+let (rect, _) = ui.allocate_exact_size(Vec2::splat(8.0), Sense::hover());
+    Icon::Close
+
+## group: plain-rest
+## about: The plain look of dates, colours, codes, grids and bars (docs/changes/0130)
+## tests: -p bisque-ui --test plain_rest
+
+### plain rest: two months are never beside each other
+file: crates/bisque-ui/src/plain/dates.rs
+--- old
+let columns = if count == 1 { 1 } else
+--- new
+let columns = if count > 0 { 1 } else
+
+### plain rest: a calendar is as wide in a narrow place
+file: crates/bisque-ui/src/calendar.rs
+--- old
+self.day.x = self.day.x.min(
+--- new
+self.day.x = self.day.x.max(
+
+### plain rest: the button that opens the calendar is out of its box
+file: crates/bisque-ui/src/plain/dates.rs
+--- old
+            ui.add_space((ui.available_width() - TARGET).max(0.0));
+            picker.button(ui, calendar_sign);
+        });
+        state.invalid
+--- new
+            ui.add_space(ui.available_width() + TARGET);
+            picker.button(ui, calendar_sign);
+        });
+        state.invalid
+
+### plain rest: the title of several months is read too
+file: crates/bisque-ui/src/plain/dates.rs
+--- old
+middle_text(ui, rect, &cal.month_title(index), ui.visuals().strong_text_color(), TextStyle::Body);
+--- new
+_ = (rect, ui.label(cal.month_title(index)));
+
+### plain rest: a menu in a bar has no items
+file: crates/bisque-ui/src/menu.rs
+--- old
+self.menu(ui, label, false, item, |ui, parts| crate::plain::menu(ui, |ui| menu(ui, parts)))
+--- new
+self.menu(ui, label, true, item, |ui, parts| crate::plain::menu(ui, |ui| menu(ui, parts)))
+
 ## group: visual
 ## about: what an eye would find on a picture of the gallery (docs/changes/0126)
 ## tests: -p bisque-gallery --test visual

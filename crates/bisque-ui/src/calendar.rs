@@ -343,6 +343,12 @@ impl<'a> Calendar<'a> {
         Self { value, options: Options::new(label.into(), today) }
     }
 
+    /// Show it in the plain look ([`crate::plain::calendar`]). Its days are narrower where there is less room.
+    pub fn ui(mut self, ui: &mut Ui) -> CalendarOutput<()> {
+        self.options.fit(ui);
+        self.show(ui, crate::plain::calendar)
+    }
+
     /// Show it: `content` lays out its parts.
     pub fn show<R>(self, ui: &mut Ui, content: impl FnOnce(&mut Ui, &mut CalendarParts<'_>) -> R) -> CalendarOutput<R> {
         let CalendarOutput { response, changed, chosen, began, current, grid, inner } = self.options.show(ui, Value::One(self.value), content);
@@ -378,6 +384,12 @@ impl<'a> Calendar<'a, DateRange> {
         self
     }
 
+    /// Show it in the plain look ([`crate::plain::calendar`]). Its days are narrower where there is less room.
+    pub fn ui(mut self, ui: &mut Ui) -> CalendarOutput<(), DateRange> {
+        self.options.fit(ui);
+        self.show(ui, crate::plain::calendar)
+    }
+
     /// Show it: `content` lays out its parts.
     pub fn show<R>(self, ui: &mut Ui, content: impl FnOnce(&mut Ui, &mut CalendarParts<'_>) -> R) -> CalendarOutput<R, DateRange> {
         self.options.show(ui, Value::Range(self.value), content)
@@ -385,6 +397,12 @@ impl<'a> Calendar<'a, DateRange> {
 }
 
 impl Options<'_> {
+    /// Days that fit in the room there is, but not too small to press.
+    fn fit(&mut self, ui: &Ui) {
+        let columns = if self.week_numbers { 8.0 } else { 7.0 };
+        self.day.x = self.day.x.min((ui.available_width() / columns).floor().max(24.0));
+    }
+
     fn new(label: String, today: Date) -> Self {
         Self {
             label,
@@ -757,6 +775,16 @@ impl CalendarParts<'_> {
             }
         }
         out
+    }
+
+    /// How many months are shown.
+    pub fn months(&self) -> usize {
+        self.env.props.months
+    }
+
+    /// How wide the days of a month are together, with the numbers of the weeks.
+    pub fn month_width(&self) -> f32 {
+        self.env.day.x * if self.env.week_numbers { 8.0 } else { 7.0 }
     }
 
     /// The title of what is shown: "December 2026", or "December 2026 to January 2027".

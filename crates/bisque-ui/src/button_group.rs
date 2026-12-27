@@ -59,6 +59,15 @@ impl ButtonGroup {
         self
     }
 
+    /// Show it in the plain look: the buttons near each other. `content` adds them, each with its `ui`.
+    pub fn ui<R>(self, ui: &mut Ui, content: impl FnOnce(&mut Ui) -> R) -> ButtonGroupOutput<R> {
+        ui.scope(|ui| {
+            ui.spacing_mut().item_spacing = Vec2::splat(4.0);
+            self.show(ui, |ui, _| content(ui))
+        })
+        .inner
+    }
+
     /// Lay out the buttons with `content`, which hears whether they are below each other. The space between
     /// them is the `item_spacing` of `ui`.
     pub fn show<R>(self, ui: &mut Ui, content: impl FnOnce(&mut Ui, bool) -> R) -> ButtonGroupOutput<R> {

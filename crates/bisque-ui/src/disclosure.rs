@@ -222,6 +222,13 @@ impl<'a> Disclosure<'a> {
         self.heading = Some(level.clamp(1, 6));
         self
     }
+    /// Show it in the plain look ([`crate::plain::disclosure`]), and `panel` below it while it is open.
+    pub fn ui<R>(self, ui: &mut Ui, panel: impl FnOnce(&mut Ui) -> R) -> (Trigger, Option<R>) {
+        let text = self.label.clone();
+        let trigger = self.trigger(ui, |ui, state| _ = crate::plain::disclosure(ui, state, text));
+        let inner = trigger.panel(ui, |ui| crate::plain::below(ui, panel));
+        (trigger, inner)
+    }
     /// Draw the trigger; then call [`Trigger::panel`].
     pub fn trigger(self, ui: &mut Ui, content: impl FnOnce(&mut Ui, &DisclosureState)) -> Trigger {
         let id = control::stable_id(ui, ("bisque::disclosure", &self.label));
@@ -283,6 +290,26 @@ impl<'a, K: Clone + PartialEq + std::hash::Hash + std::fmt::Debug> Accordion<'a,
     pub fn heading_level(mut self, level: usize) -> Self {
         self.level = level.clamp(1, 6);
         self
+    }
+    /// Show `items` in the plain look ([`crate::plain::disclosure`]), and `panel` below each that is open. The item that
+    /// was opened or closed this frame, and how.
+    pub fn ui(self, ui: &mut Ui, items: &[crate::Item<K>], mut panel: impl FnMut(&mut Ui, &K)) -> Option<(K, bool, PointerType)> {
+        let show = |all: &mut AccordionItems<'_, K>, ui: &mut Ui| {
+            for (i, it) in items.iter().enumerate() {
+                if i > 0 {
+                    crate::Separator::new().decorative(true).ui(ui);
+                }
+                let trigger = all.item(ui, it.key.clone(), it.label.as_str(), it.disabled, |ui, state| {
+                    crate::plain::disclosure(ui, state, it.label.as_str());
+                });
+                trigger.panel(ui, |ui| crate::plain::below(ui, |ui| panel(ui, &it.key)));
+            }
+        };
+        ui.vertical(|ui| {
+            ui.spacing_mut().item_spacing.y = 0.0;
+            self.show(ui, show).1
+        })
+        .inner
     }
     /// Lay out the items with [`AccordionItems::item`].
     pub fn show<R>(self, ui: &mut Ui, add: impl FnOnce(&mut AccordionItems<'_, K>, &mut Ui) -> R) -> (R, Option<(K, bool, PointerType)>) {
