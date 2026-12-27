@@ -12,3 +12,4 @@
 
 - [ ] `cargo xtask check` passes
 - [ ] A change of behaviour has a record in `docs/changes`, a test and a planted bug
+- [ ] What an app notices has a line in `CHANGELOG.md`
