@@ -202,6 +202,11 @@ impl<T> Toasts<T> {
         LayerId::new(Order::Tooltip, self.id)
     }
 
+    /// Show them in the plain look ([`crate::plain::toast`]), at the bottom right (every frame). See [`Toasts::show`].
+    pub fn ui(&mut self, ctx: &Context) -> Vec<u64> {
+        self.show(ctx, Align2::RIGHT_BOTTOM, Vec2::splat(-16.0), crate::plain::toast)
+    }
+
     /// Show them at `anchor` of the screen, `offset` inside it (every frame). Each toast is laid
     /// out by `paint`. Returns the keys closed this frame (timed out, Escape, close or action).
     pub fn show(&mut self, ctx: &Context, anchor: Align2, offset: Vec2, mut paint: impl FnMut(&mut Ui, &mut ToastParts<'_, T>)) -> Vec<u64> {

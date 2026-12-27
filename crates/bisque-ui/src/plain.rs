@@ -41,7 +41,10 @@ use crate::numberfield::{Parts as NumberFieldParts, StepperState};
 use crate::textfield::Side;
 use crate::{ButtonState, CheckboxState, ListOptionState, RadioState, ScrollBar, SelectState, ShowBars, TextFieldParts, ToggleState};
 
+mod lists;
 mod parts;
+pub use lists::{card, dialog, list, tag, title, toast, tree_row, ComboboxPaint};
+pub(crate) use lists::{LIST, ROW};
 pub(crate) use parts::{below, measured, place_link, place_menu_button, separator_down};
 pub use parts::{disclosure, link, link_color, menu, menu_button, menu_item, meter, separator, slider, tab, toggle, tooltip};
 
@@ -542,6 +545,12 @@ fn row_text(ui: &Ui, rect: Rect, text: &str, color: Color32, beside: f32) {
 /// An option of a list: `text`, and a tick if it is chosen. It is as wide as the list and `height` high.
 pub fn option(ui: &mut Ui, state: &ListOptionState, text: &str, height: f32) -> Rect {
     let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), height), Sense::hover());
+    option_in(ui, rect, state, text, 0.0);
+    rect
+}
+
+/// [`option`] in `rect`, with the text `before` further in. The colour of the text.
+fn option_in(ui: &Ui, rect: Rect, state: &ListOptionState, text: &str, before: f32) -> Color32 {
     let v = ui.visuals();
     // The tick says what is chosen, the surface where one is.
     let look = match state {
@@ -557,7 +566,7 @@ pub fn option(ui: &mut Ui, state: &ListOptionState, text: &str, height: f32) -> 
         ui.painter().rect_filled(rect, corner, look.weak_bg_fill);
     }
     let row = rect.shrink2(vec2(PAD - 2.0, 0.0));
-    row_text(ui, row, text, color, ICON + 8.0);
+    row_text(ui, parts::after_start(ui, row, before), text, color, ICON + 8.0);
     if state.selected {
         Icon::Check.paint(ui.painter(), at_end(ui, row), ICON, Stroke::new(1.75, color));
     }
@@ -565,7 +574,7 @@ pub fn option(ui: &mut Ui, state: &ListOptionState, text: &str, height: f32) -> 
         // Inside: the next row would cover it.
         ui.painter().rect_stroke(rect, corner, Stroke::new(2.0, v.selection.stroke.color), StrokeKind::Inside);
     }
-    rect
+    color
 }
 
 /// How wide a popup has to be for [`option`] to show every one of `texts` whole: `Select::width(plain::list_width(…))`,

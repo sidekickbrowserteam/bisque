@@ -2168,16 +2168,31 @@ Tests: `tests/plain_parts.rs`; the gallery's page "Plain look, more".
 
 | ID | Case | Source | Test |
 |---|---|---|---|
-| PP1 | By mouse and by keyboard | own | `all_can_be_used` |
-| PP2 | Names are read once; everything is 24 points or more | WCAG 4.1.2, 2.5.8 | `it_is_accessible_and_says_nothing_twice` |
-| PP3 | No state changes the size | own | `no_state_changes_the_size` |
-| PP4 | Links and what is on can be read, dark and light | WCAG 1.4.3 | `links_and_what_is_on_can_be_read_in_both_themes` |
-| PP5 | The rows of a menu are as wide as the widest, from the first frame | own | `a_menu_is_as_wide_as_its_widest_row_from_the_first_frame` |
-| PP6 | A narrow place; right to left; tabs below each other | WCAG 1.4.10, own | `it_stays_in_a_narrow_place`, `right_to_left_all_is_the_other_way_round`, `vertical_tabs_are_below_each_other` |
-| PP7 | What is disabled is faded and does nothing | own | `what_is_disabled_is_faded_and_does_nothing` |
-| PP8 | Nothing moves, not even a progress bar that doesn't know how far it is; a bar is as full as its value | own | `nothing_moves_when_nothing_happens`, `a_bar_is_as_full_as_its_value` |
+| LKP1 | By mouse and by keyboard | own | `all_can_be_used` |
+| LKP2 | Names are read once; everything is 24 points or more | WCAG 4.1.2, 2.5.8 | `it_is_accessible_and_says_nothing_twice` |
+| LKP3 | No state changes the size | own | `no_state_changes_the_size` |
+| LKP4 | Links and what is on can be read, dark and light | WCAG 1.4.3 | `links_and_what_is_on_can_be_read_in_both_themes` |
+| LKP5 | The rows of a menu are as wide as the widest, from the first frame | own | `a_menu_is_as_wide_as_its_widest_row_from_the_first_frame` |
+| LKP6 | A narrow place; right to left; tabs below each other | WCAG 1.4.10, own | `it_stays_in_a_narrow_place`, `right_to_left_all_is_the_other_way_round`, `vertical_tabs_are_below_each_other` |
+| LKP7 | What is disabled is faded and does nothing | own | `what_is_disabled_is_faded_and_does_nothing` |
+| LKP8 | Nothing moves, not even a progress bar that doesn't know how far it is; a bar is as full as its value | own | `nothing_moves_when_nothing_happens`, `a_bar_is_as_full_as_its_value` |
 
 Planted bugs: group `plain-parts` (9).
+
+### Lists, dialogs, tags and toasts (0129)
+
+Tests: `tests/plain_lists.rs`; the gallery's page "Plain look, lists".
+
+| ID | Case | Source | Test |
+|---|---|---|---|
+| LKL1 | By mouse and by keyboard; a tag can be removed, a toast closed | own | `all_can_be_used`, `a_tag_can_be_removed`, `a_toast_shows_what_it_says_and_closes` |
+| LKL2 | A dialog says its title and its text, begins on the choice that destroys nothing | APG | `a_dialog_says_its_title_and_its_text_and_closes_with_its_buttons` |
+| LKL3 | Names are read once; everything is 24 points or more | WCAG 4.1.2, 2.5.8 | `it_is_accessible_and_says_nothing_twice` |
+| LKL4 | A node of a tree is as far in as it is deep, right to left too | own | `a_node_is_as_far_in_as_it_is_deep` |
+| LKL5 | A list is as wide as a field and scrolls after eight rows | own | `a_list_is_no_wider_than_its_field_and_scrolls` |
+| LKL6 | The painter of a combobox in the app's own `show` | own | `a_combobox_can_be_painted_by_the_app_in_part` |
+
+Planted bugs: group `plain-lists` (6).
 
 ## Drag and drop (0117)
 

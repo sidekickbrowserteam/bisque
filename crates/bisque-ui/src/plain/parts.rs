@@ -13,7 +13,7 @@ const LINE_OF_METER: f32 = 8.0;
 /// Between a text and the icon beside it.
 const NEAR: f32 = 6.0;
 
-fn text_color(v: &Visuals) -> Color32 {
+pub(super) fn text_color(v: &Visuals) -> Color32 {
     v.override_text_color.unwrap_or(v.widgets.inactive.text_color())
 }
 
@@ -28,7 +28,7 @@ pub fn link_color(v: &Visuals) -> Color32 {
 }
 
 /// `width` long from the start of `rect`, wherever the language begins.
-fn from_start(ui: &Ui, rect: Rect, width: f32) -> Rect {
+pub(super) fn from_start(ui: &Ui, rect: Rect, width: f32) -> Rect {
     if crate::locale(ui.ctx()).is_rtl() {
         rect.with_min_x(rect.right() - width)
     } else {
@@ -37,7 +37,7 @@ fn from_start(ui: &Ui, rect: Rect, width: f32) -> Rect {
 }
 
 /// `rect` without what is `width` long at its start.
-fn after_start(ui: &Ui, rect: Rect, width: f32) -> Rect {
+pub(super) fn after_start(ui: &Ui, rect: Rect, width: f32) -> Rect {
     if crate::locale(ui.ctx()).is_rtl() {
         rect.with_max_x(rect.right() - width)
     } else {

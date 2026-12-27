@@ -86,11 +86,13 @@ pub enum Page {
     Plain,
     /// And menus, tabs, sliders and the rest.
     PlainMore,
+    /// And lists, dialogs, tags and toasts.
+    PlainLists,
 }
 
 impl Page {
     /// Every page, in sidebar order.
-    pub const ALL: [Page; 28] = [
+    pub const ALL: [Page; 29] = [
         Page::Buttons,
         Page::Choices,
         Page::Radio,
@@ -119,6 +121,7 @@ impl Page {
         Page::Menus,
         Page::Plain,
         Page::PlainMore,
+        Page::PlainLists,
     ];
 
     /// Its name in the sidebar.
@@ -152,6 +155,7 @@ impl Page {
             Page::Menus => "Menus",
             Page::Plain => "Plain look",
             Page::PlainMore => "Plain look, more",
+            Page::PlainLists => "Plain look, lists",
         }
     }
 }
@@ -171,6 +175,7 @@ pub struct Gallery {
     pub log: VecDeque<String>,
     plain: PlainPage,
     plain_more: PlainParts,
+    plain_lists: PlainLists,
     // Buttons.
     presses: u32,
     bold: bool,
@@ -414,6 +419,106 @@ impl PlainParts {
         for (zoom, name) in [(100, "100%"), (150, "150%")] {
             m.radio(ui, &mut self.zoom, zoom, name, false, |ui, st| plain::menu_item(ui, st, name, ""));
         }
+    }
+}
+
+/// The page with lists and what floats.
+struct PlainLists {
+    fruits: Collection<u32>,
+    files: TreeData<u32>,
+    fruit: Option<u32>,
+    several: Selection<u32>,
+    typed: String,
+    listed: Option<u32>,
+    open: Expanded<u32>,
+    file: Option<u32>,
+    query: String,
+    tags: Collection<u32>,
+    tag: Option<u32>,
+    dialog: bool,
+    popover: bool,
+    toasts: Toasts<()>,
+}
+
+impl Default for PlainLists {
+    fn default() -> Self {
+        let fruits = ["Apple", "Banana", "Cherry", "Fig", "Grape", "Kiwi", "Lemon", "Mango", "Orange", "Pear", "Plum", "Quince"];
+        let node = |k: u32, name: &str| TreeNode::new(k, name).disabled(name == "Secret");
+        Self {
+            fruits: Collection::new((0..).zip(fruits).map(|(k, n)| Item::new(k, n).disabled(k == 2)).collect()),
+            files: TreeData::new([node(1, "Work").children([node(2, "Plan"), node(3, "Letters").children([node(4, "To Ada")]), node(5, "Secret")]), node(6, "Readme")]),
+            fruit: Some(1),
+            several: Selection::from_keys([1, 5]),
+            typed: String::new(),
+            listed: Some(3),
+            open: Expanded::from_keys([1]),
+            file: Some(2),
+            query: String::new(),
+            tags: Collection::new(["Red", "Green", "Blue"].into_iter().zip(1..).map(|(n, k)| Item::new(k, n)).collect()),
+            tag: Some(2),
+            dialog: false,
+            popover: false,
+            toasts: Toasts::new("plain toasts", 3),
+        }
+    }
+}
+
+impl PlainLists {
+    fn show(&mut self, ui: &mut Ui, log: &mut Vec<String>) {
+        let ctx = ui.ctx().clone();
+        card(ui, "Combobox", "Combobox::new(\"Fruit\", &fruits, &mut fruit).ui(ui)", |ui| {
+            Combobox::new("One fruit", &self.fruits, &mut self.fruit).clearable(true).ui(ui);
+            Combobox::multiple("Several fruits", &self.fruits, &mut self.several).placeholder("Add one").ui(ui);
+            Combobox::new("Disabled combobox", &self.fruits, &mut Some(0)).disabled(true).ui(ui);
+        });
+        card(ui, "Autocomplete", "Autocomplete::new(\"Search\", &words, &mut text).ui(ui)", |ui| {
+            Autocomplete::new("Any fruit", &self.fruits, &mut self.typed).placeholder("Type, or choose").ui(ui);
+            let wrong = Autocomplete::new("Wrong one", &self.fruits, &mut self.typed);
+            wrong.invalid(true).description("There is no such fruit.").ui(ui);
+        });
+        card(ui, "List box", "ListBox::single(\"Fruit\", &fruits, &mut fruit).ui(ui)", |ui| {
+            ListBox::single("List of fruits", &self.fruits, &mut self.listed).ui(ui);
+        });
+        card(ui, "Tree", "Tree::single(\"Files\", &files, &mut open, &mut file).ui(ui)", |ui| {
+            Tree::single("Tree of files", &self.files, &mut self.open, &mut self.file).ui(ui);
+        });
+        card(ui, "Search list", "SearchList::new(\"Commands\", &all, &mut text).ui(ui)", |ui| {
+            if let Some((k, _)) = SearchList::new("Find a fruit", &self.fruits, &mut self.query).ui(ui).chosen {
+                log.push(format!("Found fruit {k}"));
+            }
+        });
+        card(ui, "Tags", "TagGroup::new(\"Colours\", &tags).ui(ui)", |ui| {
+            TagGroup::single("Colours", &self.tags, &mut self.tag).ui(ui);
+            let removed = TagGroup::new("Can be removed", &self.tags).removable(true).ui(ui).removed;
+            log.extend(removed.iter().map(|k| format!("Colour {k} would go")));
+        });
+        card(ui, "Dialog, popover, hover card, toast", "Dialog::new(\"id\", &mut open).ui(&ctx, \"Title\", |ui, d| …)", |ui| {
+            ui.horizontal_wrapped(|ui| {
+                let button = Button::new("Delete it").ui(ui);
+                self.dialog |= button.pressed.is_some();
+                Dialog::alert("plain dialog", &mut self.dialog).trigger(&button.response).ui(&ctx, "Delete the project?", |ui, d| {
+                    d.text(ui, "All its files go with it. This can't be undone.");
+                    ui.horizontal(|ui| {
+                        d.cancel_button(ui, "Keep it");
+                        if d.close_button(ui, "Delete the project") {
+                            log.push("Deleted".into());
+                        }
+                    });
+                });
+                let button = Button::new("Information").ui(ui);
+                self.popover ^= button.pressed.is_some();
+                let popover = Dialog::popover("plain popover", &mut self.popover).trigger(&button.response);
+                popover.ui(&ctx, "About it", |ui, d| d.text(ui, "A few words that would be in the way on the page."));
+                let who = Button::new("Grace Hopper").ui(ui).response;
+                HoverCard::new("About Grace Hopper").ui(&who, |ui| ui.label("Wrote the first compiler."));
+                if Button::new("Two toasts").ui(ui).pressed.is_some() {
+                    self.toasts.add(&ctx, "Saved", (), ToastOptions::default());
+                    self.toasts.add(&ctx, "Upload failed: no connection", (), ToastOptions { priority: Priority::High, ..ToastOptions::default() });
+                }
+            });
+        });
+        // Beside the events, as those of the page "Toasts".
+        self.toasts.show(&ctx, egui::Align2::RIGHT_BOTTOM, Vec2::new(-256.0, -12.0), plain::toast);
     }
 }
 
@@ -757,6 +862,7 @@ impl Default for Gallery {
             locale: Some(0),
             plain: PlainPage::default(),
             plain_more: PlainParts::default(),
+            plain_lists: PlainLists::default(),
             log: VecDeque::new(),
             presses: 0,
             bold: false,
@@ -944,6 +1050,7 @@ impl Gallery {
                         Page::Menus => self.menus(ui, &mut log),
                         Page::Plain => self.plain.show(ui, &mut log),
                         Page::PlainMore => cards(ui, |ui| self.plain_more.show(ui, &mut log)),
+                        Page::PlainLists => cards(ui, |ui| self.plain_lists.show(ui, &mut log)),
                     }
                 });
             });

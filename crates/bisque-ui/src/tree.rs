@@ -231,6 +231,16 @@ where
         self
     }
 
+    /// Show it in the plain look, with its name above it ([`crate::plain::list`], [`crate::plain::tree_row`]). It scrolls when
+    /// there are more than eight rows.
+    pub fn ui(self, ui: &mut Ui) -> TreeOutput<K> {
+        let (label, width) = (self.label.clone(), crate::plain::field_width(ui));
+        let node = |ui: &mut Ui, item: &Item<K>, row: &mut TreeRow<'_>| _ = crate::plain::tree_row(ui, row, &item.label);
+        crate::plain::labelled(ui, &label, "", false, width, |ui| {
+            crate::plain::list(ui, width, |ui| self.show_rows(ui, crate::plain::ROW, crate::plain::LIST, node))
+        })
+    }
+
     /// Lay out every node that shows with `content`.
     pub fn show(self, ui: &mut Ui, mut content: impl FnMut(&mut Ui, &Item<K>, &mut TreeRow<'_>)) -> TreeOutput<K> {
         self.run(ui, false, |ui, env, pass, mem, reveal| {

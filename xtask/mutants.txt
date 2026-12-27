@@ -13984,6 +13984,54 @@ file: crates/bisque-ui/src/tabs.rs
 --- new
 { ui.horizontal(show).inner }
 
+## group: plain-lists
+## about: The plain look of lists, dialogs, tags and toasts (docs/changes/0129)
+## tests: -p bisque-ui --test plain_lists
+
+### plain lists: all nodes begin at the same place
+file: crates/bisque-ui/src/plain/lists.rs
+--- old
+let before = row.level as f32 * INDENT + TARGET - 4.0;
+--- new
+let before = TARGET - 4.0;
+
+### plain lists: a list is as high as its options
+file: crates/bisque-ui/src/listbox.rs
+--- old
+self.show_rows(ui, crate::plain::ROW, crate::plain::LIST, option)
+--- new
+self.show_rows(ui, crate::plain::ROW, 1.0e4, option)
+
+### plain lists: a list is wider than it was told
+file: crates/bisque-ui/src/plain/lists.rs
+--- old
+let inside = width - frame.total_margin().sum().x;
+--- new
+let inside = width + 8.0;
+
+### plain lists: the title of a dialog is not its name
+file: crates/bisque-ui/src/dialog.rs
+--- old
+if !title.is_empty() {
+--- new
+if title.is_empty() {
+
+### plain lists: toasts are out of the window
+file: crates/bisque-ui/src/toast.rs
+--- old
+Vec2::splat(-16.0)
+--- new
+Vec2::splat(160.0)
+
+### plain lists: the cross of a tag is too small
+file: crates/bisque-ui/src/plain/lists.rs
+--- old
+let (rect, _) = ui.allocate_exact_size(Vec2::splat(TARGET), Sense::hover());
+    Icon::Close
+--- new
+let (rect, _) = ui.allocate_exact_size(Vec2::splat(8.0), Sense::hover());
+    Icon::Close
+
 ## group: visual
 ## about: what an eye would find on a picture of the gallery (docs/changes/0126)
 ## tests: -p bisque-gallery --test visual

@@ -26,7 +26,7 @@ The first components with a look of their own (0119) are agreed on. These follow
 
 ## Tested
 
-PP1 to PP8, nine planted bugs, the visual rules and the pictures of the gallery's page.
+LKP1 to LKP8, nine planted bugs, the visual rules and the pictures of the gallery's page.
 
 ## Learned
 
@@ -34,7 +34,7 @@ A row of radios or toggles that has no room made its card wider than the page, a
 
 ## Follow-ups
 
-- Dialog, popover, hover card, toast, combobox, lists, tree, grid, calendar, date and time fields, colour, tags, toolbar, menu bar and context menu have no `ui` yet.
+- Lists, dialogs, tags and toasts are in 0129. Grid, calendar, date fields, colour, code field, toolbar, menu bar and context menu have no `ui` yet.
 
 ## References
 
