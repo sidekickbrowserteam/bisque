@@ -173,6 +173,45 @@ fn it_stays_in_a_narrow_window_and_right_to_left() {
     }
 }
 
+/// In a row that wraps, one after the other: no button is squeezed into the rest of a line.
+#[test]
+fn a_row_of_buttons_goes_on_in_the_next_line() {
+    let mut on = false;
+    let mut h = Harness::builder().with_size(vec2(230.0, 400.0)).build_ui(|ui| {
+        ui.horizontal_wrapped(|ui| {
+            for variant in Variant::ALL {
+                button(ui, Button::new(format!("{variant:?}")), variant);
+            }
+            checkbox(ui, Checkbox::new(&mut on, "Tell me about it"));
+        });
+    });
+    h.run();
+    let rects: Vec<_> = Variant::ALL.iter().map(|v| h.get_by_label(&format!("{v:?}")).rect()).collect();
+    assert!(rects.iter().all(|r| r.height() == 32.0 && r.right() <= 230.0), "{rects:?}");
+    assert!(rects[4].top() > rects[0].bottom(), "{rects:?}");
+    assert!(h.get_by_label("Tell me about it").rect().height() < 30.0);
+}
+
+/// Faded once: by egui or by the look, not by both. A button that works isn't faded at all.
+#[test]
+fn what_is_off_is_faded_once() {
+    let surface = |disabled: bool, busy: bool| {
+        let mut h = Harness::builder().with_size(vec2(200.0, 60.0)).build_ui(|ui| {
+            button(ui, Button::new("Save").disabled(disabled).busy(busy), Variant::Primary);
+        });
+        h.run();
+        let all = h.output().shapes.iter().filter_map(|s| match &s.shape {
+            egui::Shape::Rect(r) if r.rect.height() == 32.0 => Some(r.fill),
+            _ => None,
+        });
+        all.last().expect("a surface")
+    };
+    let full = surface(false, false);
+    assert_eq!(surface(false, true), full);
+    let faded = surface(true, false);
+    assert!((0.4..0.6).contains(&(f32::from(faded.a()) / f32::from(full.a()))), "{faded:?} {full:?}");
+}
+
 #[test]
 fn nothing_moves_when_nothing_happens() {
     let mut u = user();

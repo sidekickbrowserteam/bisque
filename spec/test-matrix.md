@@ -2236,8 +2236,10 @@ Tests: `crates/gesso-ui/tests/looks.rs`; the gallery's page "Gesso".
 | GSO4 | No state changes the size | own | `no_state_changes_the_size` |
 | GSO5 | In 200 and 400 points, both directions | WCAG 1.4.10 | `it_stays_in_a_narrow_window_and_right_to_left` |
 | GSO6 | Nothing moves, not even a button that works | own | `nothing_moves_when_nothing_happens` |
+| GSO7 | In a row that wraps a button goes to the next line | own | `a_row_of_buttons_goes_on_in_the_next_line` |
+| GSO8 | What is off is faded once, what works not at all | own | `what_is_off_is_faded_once` |
 
-Planted bugs: group `gesso` (6).
+Planted bugs: group `gesso` (8).
 
 ## Drag and drop (0117)
 

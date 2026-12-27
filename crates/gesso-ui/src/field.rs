@@ -52,7 +52,7 @@ pub fn edge(ui: &Ui, rect: Rect, focused: bool, invalid: bool, disabled: bool) {
         let ring = if invalid { c.destructive } else { c.ring };
         ui.painter().rect_stroke(rect, corner, Stroke::new(2.0, ring), StrokeKind::Inside);
     } else {
-        ui.painter().rect_stroke(rect, corner, Stroke::new(1.0, off(line, disabled)), StrokeKind::Inside);
+        ui.painter().rect_stroke(rect, corner, Stroke::new(1.0, off(ui, line, disabled)), StrokeKind::Inside);
     }
 }
 
@@ -68,8 +68,9 @@ pub fn paint(ui: &mut Ui, parts: &mut TextFieldParts<'_>, width: f32) -> Rect {
     // The text is in the middle by its capital letters, not by its line.
     let (above, down) = (((theme.height - BUTTON) / 2.0) as i8, plain::input_drop(ui));
     let margin = Margin { left: PAD as i8, right: PAD as i8, top: above + down, bottom: above - down };
-    let frame = Frame::new().fill(off(c.background, state.disabled)).corner_radius(theme.radius).inner_margin(margin);
-    let sign = |hovered: bool| Stroke::new(1.5, off(if hovered { c.foreground } else { c.muted_foreground }, state.disabled));
+    let frame = Frame::new().fill(off(ui, c.background, state.disabled)).corner_radius(theme.radius).inner_margin(margin);
+    let [weak, strong] = [c.muted_foreground, c.foreground].map(|color| Stroke::new(1.5, off(ui, color, state.disabled)));
+    let sign = |hovered: bool| if hovered { strong } else { weak };
     let shown = frame.show(ui, |ui| {
         ui.spacing_mut().interact_size.y = BUTTON;
         ui.spacing_mut().item_spacing.x = 0.0;

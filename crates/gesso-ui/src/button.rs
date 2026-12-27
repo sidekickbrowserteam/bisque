@@ -48,18 +48,33 @@ impl From<Variant> for (Variant, Size) {
 /// Shows `button`, with its name as its text.
 pub fn button(ui: &mut Ui, button: Button, look: impl Into<(Variant, Size)>) -> ButtonOutput<Rect> {
     let (look, text) = (look.into(), button.name().to_owned());
+    // In a row that wraps it goes to the next line rather than being squeezed.
+    let width = plain::text_width(ui, &text, TextStyle::Button) + 2.0 * pad(look.1);
+    plain::next_line(ui, width);
     button.show(ui, |ui, state| paint(ui, state, text, look))
+}
+
+/// Between the edge of a button and its text.
+fn pad(size: Size) -> f32 {
+    match size {
+        Size::Small => 10.0,
+        Size::Medium => 14.0,
+        Size::Large => 18.0,
+    }
 }
 
 /// Paints a button in this state, for `Button::show` with a text of your own.
 pub fn paint(ui: &mut Ui, state: &ButtonState, text: impl Into<WidgetText>, look: impl Into<(Variant, Size)>) -> Rect {
     let (variant, size) = look.into();
     let (theme, c) = (current(ui.ctx()), colors(ui));
-    let (height, pad) = match size {
-        Size::Small => (theme.height - 4.0, 10.0),
-        Size::Medium => (theme.height, 14.0),
-        Size::Large => (theme.height + 4.0, 18.0),
+    let pad = pad(size);
+    let height = match size {
+        Size::Small => theme.height - 4.0,
+        Size::Medium => theme.height,
+        Size::Large => theme.height + 4.0,
     };
+    // One that works is only busy, not faded.
+    let disabled = state.disabled && !state.busy;
     let room = (ui.available_width() - 2.0 * pad).max(0.0);
     let galley = text.into().into_galley(ui, None, room, TextStyle::Button);
     let (rect, _) = ui.allocate_exact_size(vec2(galley.size().x + 2.0 * pad, (galley.size().y + 10.0).max(height)), Sense::hover());
@@ -83,9 +98,9 @@ pub fn paint(ui: &mut Ui, state: &ButtonState, text: impl Into<WidgetText>, look
         (Variant::Secondary, true) => mix(surface, c.foreground, strength / 2.0),
         (Variant::Primary | Variant::Destructive, true) => mix(surface, c.background, strength),
     };
-    let line = if variant == Variant::Outline { Stroke::new(1.0, off(c.input, state.disabled)) } else { Stroke::NONE };
-    ui.painter().rect(rect, CornerRadius::same(theme.radius), off(surface, state.disabled), line, StrokeKind::Inside);
-    let ink = off(ink, state.disabled);
+    let line = if variant == Variant::Outline { Stroke::new(1.0, off(ui, c.input, disabled)) } else { Stroke::NONE };
+    ui.painter().rect(rect, CornerRadius::same(theme.radius), off(ui, surface, disabled), line, StrokeKind::Inside);
+    let ink = off(ui, ink, disabled);
     if state.busy {
         // Nothing turns: three dots say that it takes a moment.
         Icon::More.paint(ui.painter(), rect, 16.0, Stroke::new(1.5, ink));

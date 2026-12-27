@@ -14098,9 +14098,23 @@ input: grey(200)
 ### gesso: small buttons are as high as others
 file: crates/gesso-ui/src/button.rs
 --- old
-Size::Small => (theme.height - 4.0
+Size::Small => theme.height - 4.0,
 --- new
-Size::Small => (theme.height
+Size::Small => theme.height,
+
+### gesso: a button is squeezed into the rest of a line
+file: crates/gesso-ui/src/button.rs
+--- old
+    plain::next_line(ui, width);
+--- new
+    let _ = width;
+
+### gesso: a button that works is faded
+file: crates/gesso-ui/src/button.rs
+--- old
+let disabled = state.disabled && !state.busy;
+--- new
+let disabled = state.disabled;
 
 ### gesso: an error is said to nobody
 file: crates/gesso-ui/src/field.rs

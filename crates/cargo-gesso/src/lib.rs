@@ -125,7 +125,10 @@ fn init(app: &Path, dir: &str) -> Result<String, String> {
     if !has("bisque-ui") {
         out.push_str("  cargo add bisque-ui --git https://github.com/sidekickbrowserteam/bisque\n");
     }
-    let _ = write!(out, "  mod {module};   beside the other modules of your app\n  {module}::theme::install(&ctx, {module}::Theme::default());   once, at its start\n");
+    let _ = write!(
+        out,
+        "  mod {module};   beside the other modules of your app\n  {module}::theme::install(&ctx, {module}::Theme::default());   once, at its start\n"
+    );
     Ok(out)
 }
 
@@ -143,7 +146,9 @@ fn add(app: &Path, named: &[Component], overwrite: bool) -> Result<String, Strin
     let own: Vec<_> = found.iter().filter(|(_, state, named)| *named && *state == State::Changed).map(|(c, ..)| c.name).collect();
     if !own.is_empty() && !overwrite {
         let names = own.join(" ");
-        return Err(format!("You changed {names}, so nothing was written.\n`cargo gesso diff {names}` shows what is different here, `--overwrite` replaces yours."));
+        return Err(format!(
+            "You changed {names}, so nothing was written.\n`cargo gesso diff {names}` shows what is different here, `--overwrite` replaces yours."
+        ));
     }
     let mut out = String::new();
     let mut lines = Vec::new();

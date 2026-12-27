@@ -8,7 +8,7 @@
 ## What
 
 - The crate `gesso-ui` with `theme.rs`, `button.rs`, `checkbox.rs`, `field.rs` and `select.rs`: the files that an app will copy.
-- For looks outside of this library: `name` of buttons and checkboxes, `name`, `about` and `is_invalid` of text fields and selects, `TextFieldParts::button` and `press_around`, the names of `ButtonOutput` and `CheckboxOutput`, `plain::level` and `plain::input_drop`.
+- For looks outside of this library: `name` of buttons and checkboxes, `name`, `about` and `is_invalid` of text fields and selects, `TextFieldParts::button` and `press_around`, the names of `ButtonOutput` and `CheckboxOutput`, `plain::level`, `input_drop`, `next_line`, `text_width` and `faded`.
 - A page "Gesso" in the gallery.
 
 ## Why
@@ -24,11 +24,12 @@ The plain look is for tools and prototypes. Gesso is a finished design that is t
 
 ## Tested
 
-GSO1 to GSO6, six planted bugs, the visual rules and the pictures of the page.
+GSO1 to GSO8, eight planted bugs, the visual rules and the pictures of the page.
 
 ## Learned
 
-- Whatever the plain look did with private functions, another look can't do. Writing the first four files outside of the library showed six of them.
+- Whatever the plain look did with private functions, another look can't do. Writing the first four files outside of the library showed nine of them.
+- The pictures showed what no test asked: buttons squeezed into the rest of a line, one letter per line, and what is off faded twice.
 
 ## Follow-ups
 

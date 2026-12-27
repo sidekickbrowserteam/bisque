@@ -176,11 +176,7 @@ pub fn mix(a: Color32, b: Color32, part: f32) -> Color32 {
     a.lerp_to_gamma(b, part)
 }
 
-/// `color` for something that can't be used.
-pub fn off(color: Color32, disabled: bool) -> Color32 {
-    if disabled {
-        color.gamma_multiply(0.5)
-    } else {
-        color
-    }
+/// `color` for something that can't be used. What egui already fades is not faded twice.
+pub fn off(ui: &Ui, color: Color32, disabled: bool) -> Color32 {
+    bisque_ui::plain::faded(ui, disabled, color)
 }

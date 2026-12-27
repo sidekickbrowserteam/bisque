@@ -497,7 +497,7 @@ impl GessoPage {
                     }
                 }
             });
-            ui.horizontal_wrapped(|ui| {
+            ui.horizontal(|ui| {
                 for (name, size) in [("Small", Size::Small), ("Medium", Size::Medium), ("Large", Size::Large)] {
                     button(ui, Button::new(name), Variant::Outline.size(size));
                 }
@@ -521,7 +521,7 @@ impl GessoPage {
         });
         card(ui, "Gesso: select", "select(ui, Select::single(\"Fruit\", &fruits, &mut fruit))", |ui| {
             select(ui, Select::single("Best fruit", &self.fruits, &mut self.fruit));
-            select(ui, Select::single("Nothing yet", &self.fruits, &mut None));
+            select(ui, Select::single("Nothing yet", &self.fruits, &mut None).placeholder("Choose a fruit"));
             select(ui, Select::single("No choice", &self.fruits, &mut Some(1)).disabled(true));
         });
     }

@@ -90,7 +90,7 @@ fn look(v: &Visuals, hovered: bool, pressed: bool, off: bool) -> &WidgetVisuals 
 }
 
 /// `color`, faded for something that can't be used. (egui fades what is in a disabled [`Ui`] by itself.)
-fn faded(ui: &Ui, off: bool, color: Color32) -> Color32 {
+pub fn faded(ui: &Ui, off: bool, color: Color32) -> Color32 {
     if off && ui.is_enabled() {
         color.gamma_multiply(ui.visuals().disabled_alpha())
     } else {
@@ -243,7 +243,7 @@ fn wraps(ui: &Ui) -> bool {
 
 /// Goes to the next line of a row that wraps if something `width` wide has no room in this one. What a component lays
 /// out is in a place of its own, which has only the rest of the line.
-fn next_line(ui: &mut Ui, width: f32) {
+pub fn next_line(ui: &mut Ui, width: f32) {
     if wraps(ui) && ui.available_size_before_wrap().x + 0.5 < width.min(ui.max_rect().width()) {
         ui.end_row();
     }
@@ -276,7 +276,8 @@ fn in_a_row(ui: &Ui, widths: impl Iterator<Item = f32>, space: f32) -> bool {
     widths.map(|w| w + space).sum::<f32>() - space <= ui.available_width() + 0.5
 }
 
-fn text_width(ui: &Ui, text: &str, style: TextStyle) -> f32 {
+/// How wide `text` is in one line.
+pub fn text_width(ui: &Ui, text: &str, style: TextStyle) -> f32 {
     WidgetText::from(text).into_galley(ui, Some(egui::TextWrapMode::Extend), f32::INFINITY, style).size().x
 }
 

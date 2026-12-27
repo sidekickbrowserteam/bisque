@@ -60,11 +60,11 @@ pub fn trigger(ui: &mut Ui, state: &SelectState, width: f32) -> Rect {
     let (theme, c) = (current(ui.ctx()), colors(ui));
     let (rect, _) = ui.allocate_exact_size(vec2(width, theme.height), Sense::hover());
     let surface = if (state.hovered || state.open) && !state.disabled { c.accent } else { c.background };
-    ui.painter().rect_filled(rect, CornerRadius::same(theme.radius), off(surface, state.disabled));
+    ui.painter().rect_filled(rect, CornerRadius::same(theme.radius), off(ui, surface, state.disabled));
     let inside = rect.shrink2(vec2(PAD, 0.0));
     let color = if state.placeholder { c.muted_foreground } else { c.foreground };
-    text(ui, inside, &state.text, off(color, state.disabled), ICON + 8.0);
-    Icon::ChevronDown.paint(ui.painter(), end(ui, inside), ICON, Stroke::new(1.5, off(c.muted_foreground, state.disabled)));
+    text(ui, inside, &state.text, off(ui, color, state.disabled), ICON + 8.0);
+    Icon::ChevronDown.paint(ui.painter(), end(ui, inside), ICON, Stroke::new(1.5, off(ui, c.muted_foreground, state.disabled)));
     edge(ui, rect, state.focus_visible, state.invalid, state.disabled);
     rect
 }
@@ -78,7 +78,7 @@ pub fn option(ui: &mut Ui, state: &ListOptionState, name: &str) -> Rect {
     if marked {
         ui.painter().rect_filled(rect, corner, c.accent);
     }
-    let color = off(if marked { c.accent_foreground } else { c.popover_foreground }, state.disabled);
+    let color = off(ui, if marked { c.accent_foreground } else { c.popover_foreground }, state.disabled);
     let inside = rect.shrink2(vec2(PAD - 2.0, 0.0));
     text(ui, inside, name, color, ICON + 8.0);
     if state.selected {

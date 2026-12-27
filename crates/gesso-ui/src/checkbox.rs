@@ -13,6 +13,8 @@ const GAP: f32 = 8.0;
 /// Shows `checkbox`, with its name beside it.
 pub fn checkbox(ui: &mut Ui, checkbox: Checkbox<'_>) -> CheckboxOutput<Rect> {
     let text = checkbox.name().to_owned();
+    let width = BOX + GAP + plain::text_width(ui, &text, TextStyle::Body);
+    plain::next_line(ui, width);
     checkbox.show(ui, |ui, state| paint(ui, state, text))
 }
 
@@ -32,7 +34,7 @@ pub fn paint(ui: &mut Ui, state: &CheckboxState, text: impl Into<WidgetText>) ->
         (rect.left() + BOX / 2.0, rect.left() + BOX + GAP)
     };
     tick_box(ui, Rect::from_center_size(pos2(at, middle), Vec2::splat(BOX)), state);
-    ui.painter().galley_with_override_text_color(pos2(left, top), galley, off(colors(ui).foreground, state.disabled));
+    ui.painter().galley_with_override_text_color(pos2(left, top), galley, off(ui, colors(ui).foreground, state.disabled));
     rect
 }
 
@@ -51,12 +53,12 @@ fn tick_box(ui: &Ui, rect: Rect, state: &CheckboxState) {
         _ => c.input,
     };
     let corner = CornerRadius::same(current(ui.ctx()).radius.min(4));
-    ui.painter().rect(rect, corner, off(surface, state.disabled), Stroke::new(1.0, off(line, state.disabled)), StrokeKind::Inside);
+    ui.painter().rect(rect, corner, off(ui, surface, state.disabled), Stroke::new(1.0, off(ui, line, state.disabled)), StrokeKind::Inside);
     let sign = match state.checked {
         Checked::True => Icon::Check,
         Checked::Mixed => Icon::Minus,
         Checked::False => return ring(ui, rect, state.focus_visible),
     };
-    sign.paint(ui.painter(), rect, 14.0, Stroke::new(1.75, off(c.primary_foreground, state.disabled)));
+    sign.paint(ui.painter(), rect, 14.0, Stroke::new(1.75, off(ui, c.primary_foreground, state.disabled)));
     ring(ui, rect, state.focus_visible);
 }
