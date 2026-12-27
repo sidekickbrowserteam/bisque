@@ -9,6 +9,8 @@ While the version begins with 0, a new middle number (0.1 to 0.2) may need chang
 
 - **`bisque-web`:** Tab leaves the app at its last control and goes on in the page around it, Shift+Tab at its first. Before, a keyboard
   couldn't get out. `bisque_web::keep_tab` keeps it in, for a page that is nothing but the app.
+- **Fixed in `bisque-web`:** headings and tree items said a level too high; items of a toolbar or menu that egui skips were stops for
+  the browser's Tab; a disabled link was no link; empty parts of a date said nothing.
 
 ## 0.2.0 (2026-12-27)
 
