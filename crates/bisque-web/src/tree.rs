@@ -8,12 +8,16 @@
 //! | `active_descendant` | moves the browser's focus to it, out of the text field | an attribute; the focus stays |
 //! | `has_popup`, `controls`, `multiselectable`, `busy`, `hidden`, current, sort, language, direction | nothing | the attributes |
 //! | a live region's text as its name | `aria-label`, which isn't text, and `inert` under a dialog | a text beside the mirror |
+//! | a heading's or tree item's level, from 0 | writes it as it is, ARIA counts from 1 | one more |
+//! | a control that can't have the focus now (the others of a toolbar) | a `<button>`, a stop for the browser's Tab | `tabindex="-1"` |
+//! | a link that is off | `<a>` without an address, which is no link | `role="link"` |
+//! | a value in words without a number (an empty part of a date) | nothing | `aria-valuetext` |
 //! | the display's scale, on the root | leaves elements where they were when it changes | in the bounds |
 
 use std::collections::{HashMap, HashSet};
 use std::hash::{BuildHasherDefault, Hasher};
 
-use egui::accesskit::{AriaCurrent, HasPopup, Live, Node, NodeId, Role, SortDirection, TextDirection, Toggled, TreeUpdate};
+use egui::accesskit::{Action, AriaCurrent, HasPopup, Live, Node, NodeId, Role, SortDirection, TextDirection, Toggled, TreeUpdate};
 
 /// The ids are hashes already.
 #[derive(Default)]
@@ -181,6 +185,18 @@ fn attributes(id: NodeId, n: &mut Node, there: &Ids, rest: &mut Rest) {
             add("aria-activedescendant", Value::Nodes(vec![to]));
         }
         n.clear_active_descendant();
+    }
+    if let Some(level) = n.level() {
+        n.set_level(level + 1);
+    }
+    if is_leaf(n.role()) && !n.is_disabled() && !n.supports_action(Action::Focus) {
+        add("tabindex", word("-1"));
+    }
+    if n.role() == Role::Link && n.is_disabled() {
+        add("role", word("link"));
+    }
+    if let (Role::SpinButton | Role::Slider, None, Some(value)) = (n.role(), n.numeric_value(), n.value()) {
+        add("aria-valuetext", word(value));
     }
     let controls: Vec<NodeId> = n.controls().iter().filter(|c| there.contains(c)).copied().collect();
     if !controls.is_empty() {

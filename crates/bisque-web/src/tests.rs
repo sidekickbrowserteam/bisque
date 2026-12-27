@@ -190,6 +190,7 @@ fn the_field_points_at_the_option_and_keeps_the_focus() {
 #[test]
 fn nothing_points_at_what_is_not_there() {
     let mut update = by_hand(&[(1, Role::ComboBox, &[]), (2, Role::TextInput, &[])]);
+    node(&mut update, 1).add_action(Action::Focus);
     node(&mut update, 1).push_controlled(NodeId(77));
     node(&mut update, 2).set_active_descendant(NodeId(78));
     let rest = rewrite(&mut update);
@@ -317,6 +318,48 @@ fn every_other_attribute_is_noted() {
     }
     assert_eq!(rest.extras.len(), 8);
     assert_eq!(rest.focus, None, "the root is no focus");
+}
+
+#[test]
+fn levels_count_from_one() {
+    let mut update = by_hand(&[(1, Role::Group, &[2, 3]), (2, Role::Heading, &[]), (3, Role::TreeItem, &[])]);
+    node(&mut update, 2).set_level(2);
+    node(&mut update, 3).set_level(0);
+    rewrite(&mut update);
+    assert_eq!([2, 3, 1].map(|id| node(&mut update, id).level()), [Some(3), Some(1), None]);
+}
+
+/// Else the browser stops where egui doesn't, and the two have the focus on different controls.
+#[test]
+fn only_what_egui_focuses_is_a_stop() {
+    let mut update =
+        by_hand(&[(1, Role::Group, &[2, 3, 4, 5]), (2, Role::Button, &[]), (3, Role::MenuItem, &[]), (4, Role::Button, &[]), (5, Role::Label, &[])]);
+    node(&mut update, 2).add_action(Action::Focus);
+    // It is no stop anyway, and it must not get one when it is on again.
+    node(&mut update, 4).set_disabled();
+    let rest = rewrite(&mut update);
+    let stops = [1, 2, 3, 4, 5].map(|id| extra(&rest, NodeId(id), "tabindex").cloned());
+    assert_eq!(stops, [None, None, Some(text("-1")), None, None]);
+}
+
+#[test]
+fn a_link_that_is_off_is_still_a_link() {
+    let mut update = by_hand(&[(1, Role::Group, &[2, 3]), (2, Role::Link, &[]), (3, Role::Link, &[])]);
+    node(&mut update, 2).set_disabled();
+    let rest = rewrite(&mut update);
+    assert_eq!([2, 3].map(|id| extra(&rest, NodeId(id), "role").cloned()), [Some(text("link")), None]);
+}
+
+#[test]
+fn a_value_without_a_number_is_told_in_words() {
+    let mut update = by_hand(&[(1, Role::Group, &[2, 3, 4]), (2, Role::SpinButton, &[]), (3, Role::SpinButton, &[]), (4, Role::Button, &[])]);
+    for id in [2, 3, 4] {
+        node(&mut update, id).set_value("Empty");
+    }
+    node(&mut update, 3).set_numeric_value(3.0);
+    let rest = rewrite(&mut update);
+    let words = [2, 3, 4].map(|id| extra(&rest, NodeId(id), "aria-valuetext").cloned());
+    assert_eq!(words, [Some(text("Empty")), None, None], "the crate does it for those with a number");
 }
 
 /// Random trees stay trees.

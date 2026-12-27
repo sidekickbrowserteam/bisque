@@ -3,11 +3,12 @@
 //! - `?alone`: with `egui-web-accesskit` as it is,
 //! - `?bisque`: with `bisque-web`, which has that crate inside.
 //!
-//! `&keep`: Tab stays in the app. Then `&scene=NAME`: other things to show than the five components, and `&page=NAME`: where the canvas is (`index.html`).
+//! `&scene=gallery&show=N`: a page of the gallery. `&keep`: Tab stays in the app. Then `&scene=NAME`: other things to show than the five components, and `&page=NAME`: where the canvas is (`index.html`).
 #![cfg(target_arch = "wasm32")]
 
 mod costs;
 mod hazards;
+mod truth;
 
 use bisque_ui::{Button, Checkbox, Collection, Dialog, Item, SearchList, Select};
 use wasm_bindgen::prelude::*;
@@ -18,6 +19,7 @@ struct Lab {
     /// `window[name]` tells the state.
     name: String,
     hazards: Option<hazards::Hazards>,
+    gallery: Option<bisque_gallery::Gallery>,
     fruit: Collection<usize>,
     commands: Collection<usize>,
     /// Instead of the components: this many buttons.
@@ -43,10 +45,17 @@ fn button(ui: &mut egui::Ui, label: &str) -> (egui::Response, bool) {
 }
 
 impl Lab {
-    fn new(name: String, scene: &str, buttons: usize) -> Self {
+    fn new(name: String, scene: &str, buttons: usize, show: usize) -> Self {
+        let gallery = (scene == "gallery").then(|| {
+            let mut g = bisque_gallery::Gallery::default();
+            g.page = bisque_gallery::Page::ALL.get(show).copied();
+            TITLE.set(g.page.map_or("", bisque_gallery::Page::title));
+            g
+        });
         let commands = (0..10_000).map(|i| Item::new(i, format!("{} {i}", FRUIT[i % FRUIT.len()])));
         Self {
             name,
+            gallery,
             hazards: (scene == "hazards").then(hazards::Hazards::default),
             fruit: Collection::new(FRUIT.iter().enumerate().map(|(i, name)| Item::new(i, *name)).collect()),
             commands: Collection::new(commands.collect()),
@@ -137,6 +146,11 @@ impl Lab {
 impl eframe::App for Lab {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         self.frames += 1;
+        if let Some(g) = &mut self.gallery {
+            g.ui(ui);
+            self.publish(ui.ctx());
+            return;
+        }
         egui::CentralPanel::default().show(ui, |ui| {
             if let Some(h) = &mut self.hazards {
                 h.show(ui);
@@ -154,13 +168,29 @@ impl eframe::App for Lab {
     }
 }
 
+thread_local! {
+    static TITLE: std::cell::Cell<&'static str> = const { std::cell::Cell::new("") };
+}
+
+/// The gallery's page.
+#[wasm_bindgen]
+pub fn title() -> String {
+    TITLE.get().to_owned()
+}
+
+/// What egui says, as JSON.
+#[wasm_bindgen]
+pub fn tree() -> String {
+    truth::tree()
+}
+
 /// Show the page on `canvas`, whose id is where its state goes. `options`: `alone` or `bisque`, then others after `&`.
 #[wasm_bindgen]
 pub fn start(canvas: web_sys::HtmlCanvasElement, options: String) {
     let option = |name: &str| options.split('&').find_map(|o| o.strip_prefix(name)).unwrap_or_default().to_owned();
     let alone = options.starts_with("alone");
     let keep = options.split('&').any(|o| o == "keep");
-    let (scene, buttons) = (option("scene="), option("buttons=").parse().unwrap_or(0));
+    let (scene, buttons, show) = (option("scene="), option("buttons=").parse().unwrap_or(0), option("show=").parse().unwrap_or(0));
     let runner = eframe::WebRunner::new();
     wasm_bindgen_futures::spawn_local(async move {
         let mirrored = canvas.clone();
@@ -168,6 +198,9 @@ pub fn start(canvas: web_sys::HtmlCanvasElement, options: String) {
             let ctx = &cc.egui_ctx;
             let name = mirrored.id();
             bisque_ui::install(ctx);
+            if scene == "gallery" {
+                ctx.add_plugin(truth::Keep);
+            }
             costs::before(ctx);
             if alone {
                 ctx.add_plugin(egui_web_accesskit::WebAccessKitPlugin::from_canvas(mirrored));
@@ -176,7 +209,7 @@ pub fn start(canvas: web_sys::HtmlCanvasElement, options: String) {
                 bisque_web::keep_tab(ctx, keep);
             }
             costs::after(ctx);
-            Ok(Box::new(Lab::new(name, &scene, buttons)))
+            Ok(Box::new(Lab::new(name, &scene, buttons, show)))
         });
         let started = runner.start(canvas, eframe::WebOptions::default(), app).await;
         if let (Err(e), Some(window)) = (started, web_sys::window()) {

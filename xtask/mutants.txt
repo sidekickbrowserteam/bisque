@@ -11009,6 +11009,48 @@ file: crates/bisque-web/src/tab.rs
 --- new
 Some((from, frames))
 
+### web: a heading is a level too high
+file: crates/bisque-web/src/tree.rs
+--- old
+n.set_level(level + 1);
+--- new
+n.set_level(level);
+
+### web: a control egui skips is a stop for the browser
+file: crates/bisque-web/src/tree.rs
+--- old
+&& !n.supports_action(Action::Focus) {
+--- new
+&& n.role() == Role::Unknown {
+
+### web: a control that is on again stays no stop
+file: crates/bisque-web/src/tree.rs
+--- old
+is_leaf(n.role()) && !n.is_disabled() &&
+--- new
+is_leaf(n.role()) &&
+
+### web: every link gets a role
+file: crates/bisque-web/src/tree.rs
+--- old
+n.role() == Role::Link && n.is_disabled()
+--- new
+n.role() == Role::Link
+
+### web: a button says its value twice
+file: crates/bisque-web/src/tree.rs
+--- old
+(Role::SpinButton | Role::Slider, None, Some(value))
+--- new
+(_, None, Some(value))
+
+### web: a number is told in words twice
+file: crates/bisque-web/src/tree.rs
+--- old
+(n.role(), n.numeric_value(), n.value())
+--- new
+(n.role(), None::<f64>, n.value())
+
 ## group: search-list
 ## about: a search field over a list that is always there (docs/changes/0096)
 ## tests: -p bisque-ui --test search_list
