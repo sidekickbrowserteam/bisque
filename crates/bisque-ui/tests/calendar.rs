@@ -94,6 +94,7 @@ fn at_value(value: Date) -> S {
 fn calendar(ui: &mut egui::Ui, s: &mut S) {
     s.days.clear();
     let mut value = s.value;
+    let off = s.disabled;
     let S { months, page, taken, days, title, go, pickers, .. } = s;
     let mut calendar = Calendar::new("Departure", &mut value, s.today).months(*months).min(s.min).max(s.max).unavailable(|date| taken.contains(&date));
     calendar = calendar.read_only(s.read_only).disabled(s.disabled).week_numbers(s.weeks);
@@ -121,7 +122,11 @@ fn calendar(ui: &mut egui::Ui, s: &mut S) {
         });
         if *pickers {
             ui.horizontal(|ui| {
-                cal.month_picker(|p| Select::single(&p.label, &p.items, &mut p.value).disabled(p.disabled).ui(ui));
+                // For a list that is no `Select`: the calendar says that it is disabled.
+                cal.month_picker(|p| {
+                    assert_eq!(p.disabled, off);
+                    Select::single(&p.label, &p.items, &mut p.value).disabled(p.disabled).ui(ui)
+                });
                 cal.year_picker(20, |p| Select::single(&p.label, &p.items, &mut p.value).disabled(p.disabled).ui(ui));
             });
         }
