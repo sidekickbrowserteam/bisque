@@ -3,6 +3,8 @@
 //! `web-lab DIR`: `DIR` has `lab.js` and `lab_bg.wasm`. Needs `chromedriver` ($CHROMEWEBDRIVER, or in the path). The keys
 //! are the browser's (WebDriver actions), not made-up events, so focus, text and default actions are real.
 //!
+//! `web-lab DIR firefox`: the checks in Firefox, with `geckodriver` ($GECKOWEBDRIVER, or in the path) and Firefox's own tree.
+//!
 //! `web-lab DIR components`: every page of the gallery instead (`components.rs`).
 //!
 //! Every check runs with `egui-web-accesskit` alone and with `bisque-web`. [`CHECKS`] says what is
@@ -72,11 +74,15 @@ mod lab {
 
     pub fn main() -> ExitCode {
         let Some(dir) = std::env::args().nth(1) else {
-            eprintln!("usage: web-lab DIR");
+            eprintln!("usage: web-lab DIR [components | firefox]");
             return ExitCode::from(2);
         };
-        let all = std::env::args().nth(2).as_deref() == Some("components");
-        match if all { components(&dir) } else { run(&dir) } {
+        let outcome = match std::env::args().nth(2).as_deref() {
+            Some("components") => components(&dir),
+            Some("firefox") => firefox(&dir),
+            _ => run(&dir),
+        };
+        match outcome {
             Ok(true) => ExitCode::SUCCESS,
             Ok(false) => ExitCode::FAILURE,
             Err(e) => {
@@ -88,12 +94,41 @@ mod lab {
 
     fn components(dir: &str) -> Result<bool, String> {
         let site = serve(dir)?;
-        crate::components::all(&Driver::start()?, &site)
+        crate::components::all(&Driver::start(false)?, &site)
+    }
+
+    /// The same checks in Firefox, without those that need Chrome's own protocol: an input method. What screen readers get is read from
+    /// Firefox's own tree.
+    fn firefox(dir: &str) -> Result<bool, String> {
+        let site = serve(dir)?;
+        let driver = Driver::start(true)?;
+        // From here on it makes its tree.
+        driver.inside("Cc['@mozilla.org/accessibilityService;1'].getService(Ci.nsIAccessibilityService)")?;
+        println!("| Check | bisque-web in Firefox |\n|---|---|");
+        let (mut notes, mut left_out) = (Vec::new(), 0);
+        for (name, options, _, _, check) in CHECKS {
+            let cell = match Page::open(&driver, &format!("{site}?bisque{options}")).and_then(|page| check(&page)) {
+                Ok(()) => "yes",
+                Err(why) if why == ONLY_CHROME => {
+                    left_out += 1;
+                    "only in Chrome"
+                }
+                Err(why) => {
+                    notes.push(format!("NOT AS EXPECTED, firefox: {name}: {why}"));
+                    "**no**"
+                }
+            };
+            println!("| {name} | {cell} |");
+        }
+        println!("\n{}", notes.join("\n"));
+        // Else a fault of the lab could leave out everything.
+        need(left_out < 3, || format!("{left_out} of {} checks were left out", CHECKS.len()))?;
+        Ok(notes.is_empty())
     }
 
     fn run(dir: &str) -> Result<bool, String> {
         let site = serve(dir)?;
-        let driver = Driver::start()?;
+        let driver = Driver::start(false)?;
         let mut as_expected = true;
         println!("| Check | egui-web-accesskit alone | bisque-web |\n|---|---|---|");
         let mut notes = Vec::new();
@@ -242,7 +277,7 @@ mod lab {
         p.focus("Fruit")?;
         p.keys(&[ENTER])?;
         p.rest()?;
-        p.node("listbox", "Fruit").map_err(|_| "it didn't open".to_owned())?;
+        p.node("listbox", "Fruit").map_err(|e| format!("it didn't open: {e}"))?;
         p.keys(&[DOWN])?;
         p.rest()?;
         p.keys(&[ENTER])?;
@@ -382,8 +417,14 @@ mod lab {
     }
 
     fn places(p: &Page) -> Outcome {
-        for (scale, scrolled) in [(1.0, 0), (1.0, 25), (2.0, 0), (2.0, 25)] {
-            p.cdp("Emulation.setDeviceMetricsOverride", json!({"width": 1000, "height": 800, "deviceScaleFactor": scale, "mobile": false}))?;
+        // Firefox's window becomes smaller with it.
+        let large = if p.driver.firefox { 1.25 } else { 2.0 };
+        for (scale, scrolled) in [(1.0, 0), (1.0, 25), (large, 0), (large, 25)] {
+            if p.driver.firefox {
+                p.driver.inside(&format!("Services.prefs.setStringPref('{SCALE}', '{scale}')"))?;
+            } else {
+                p.cdp("Emulation.setDeviceMetricsOverride", json!({"width": 1000, "height": 800, "deviceScaleFactor": scale, "mobile": false}))?;
+            }
             p.js(&format!("window.scrollTo(0, {scrolled})"))?;
             std::thread::sleep(Duration::from_millis(300));
             p.nudge()?;
@@ -543,8 +584,20 @@ mod lab {
 
     fn finger(p: &Page) -> Outcome {
         let touch = |kind: &str, at: Option<(f64, f64)>| {
-            let points: Vec<Value> = at.iter().map(|(x, y)| json!({"x": x, "y": y})).collect();
-            p.cdp("Input.dispatchTouchEvent", json!({"type": kind, "touchPoints": points}))?;
+            if p.driver.firefox {
+                let to = at.map(|(x, y)| json!({"type": "pointerMove", "duration": 0, "x": x as i64, "y": y as i64}));
+                let then = match kind {
+                    "touchStart" => Some(json!({"type": "pointerDown", "button": 0})),
+                    "touchEnd" => Some(json!({"type": "pointerUp", "button": 0})),
+                    _ => None,
+                };
+                let actions: Vec<Value> = to.into_iter().chain(then).collect();
+                let finger = json!({"type": "pointer", "id": "finger", "parameters": {"pointerType": "touch"}, "actions": actions});
+                p.driver.post("actions", json!({"actions": [finger]}))?;
+            } else {
+                let points: Vec<Value> = at.iter().map(|(x, y)| json!({"x": x, "y": y})).collect();
+                p.cdp("Input.dispatchTouchEvent", json!({"type": kind, "touchPoints": points}))?;
+            }
             std::thread::sleep(Duration::from_millis(30));
             Ok::<(), String>(())
         };
@@ -601,6 +654,9 @@ mod lab {
 
     // The browser.
 
+    const ONLY_CHROME: &str = "only in Chrome";
+    /// Firefox's setting for how many pixels a point has.
+    const SCALE: &str = "layout.css.devPixelsPerPx";
     const TAB: &str = "\u{e004}";
     const ENTER: &str = "\u{e007}";
     const BACKSPACE: &str = "\u{e003}";
@@ -638,12 +694,12 @@ mod lab {
     impl<'a> Page<'a> {
         pub fn open(driver: &'a Driver, url: &str) -> Result<Self, String> {
             let page = Self { driver };
-            page.cdp("Emulation.clearDeviceMetricsOverride", json!({}))?;
             let phone = url.contains("&touch");
-            if phone {
-                page.cdp("Emulation.setDeviceMetricsOverride", json!({"width": 1000, "height": 800, "deviceScaleFactor": 1, "mobile": true}))?;
+            if driver.firefox {
+                driver.set_phone(phone)?;
+            } else {
+                page.emulate(phone)?;
             }
-            page.cdp("Emulation.setTouchEmulationEnabled", json!({"enabled": phone, "maxTouchPoints": 5}))?;
             driver.post("url", json!({ "url": url }))?;
             if url.contains("page=hidden") {
                 // Nothing is drawn yet.
@@ -664,11 +720,24 @@ mod lab {
             Err(format!("the app didn't start: {}", page.js("return String(window.labError)")?))
         }
 
+        /// The window as it is, or as that of a phone.
+        fn emulate(&self, phone: bool) -> Outcome {
+            self.cdp("Emulation.clearDeviceMetricsOverride", json!({}))?;
+            if phone {
+                self.cdp("Emulation.setDeviceMetricsOverride", json!({"width": 1000, "height": 800, "deviceScaleFactor": 1, "mobile": true}))?;
+            }
+            self.cdp("Emulation.setTouchEmulationEnabled", json!({"enabled": phone, "maxTouchPoints": 5})).map(drop)
+        }
+
         pub fn js(&self, script: &str) -> Result<Value, String> {
             self.driver.post("execute/sync", json!({"script": format!("const D = window.labRoot || document; {script}"), "args": []}))
         }
 
+        /// Chrome's own protocol.
         pub fn cdp(&self, cmd: &str, params: Value) -> Result<Value, String> {
+            if self.driver.firefox {
+                return Err(ONLY_CHROME.into());
+            }
             self.driver.post("goog/cdp/execute", json!({"cmd": cmd, "params": params}))
         }
 
@@ -764,6 +833,27 @@ mod lab {
 
         /// The browser's accessibility tree, without what it ignores.
         fn tree(&self) -> Result<Vec<AxNode>, String> {
+            if self.driver.firefox {
+                // It is told of changes a little later: until it stays the same.
+                let mut tree = Value::Null;
+                for _ in 0..12 {
+                    std::thread::sleep(Duration::from_millis(400));
+                    let now = self.driver.inside(include_str!("firefox_tree.js"))?;
+                    if now == tree {
+                        break;
+                    }
+                    tree = now;
+                }
+                let word = |v: &Value| v.as_str().unwrap_or_default().to_owned();
+                let node = |n: &Value| AxNode {
+                    role: word(&n["role"]),
+                    name: word(&n["name"]),
+                    value: word(&n["value"]),
+                    description: word(&n["description"]),
+                    props: n["props"].as_object().into_iter().flatten().map(|(k, v)| (k.clone(), word(v))).collect(),
+                };
+                return Ok(tree.as_array().into_iter().flatten().map(node).collect());
+            }
             let tree = self.cdp("Accessibility.getFullAXTree", json!({}))?;
             let nodes = tree["nodes"].as_array().ok_or("no accessibility tree")?;
             let props = |n: &Value| {
@@ -785,9 +875,17 @@ mod lab {
 
         fn node(&self, role: &str, name: &str) -> Result<AxNode, String> {
             let mut found = self.all(role, name);
+            if self.driver.firefox && found.is_empty() {
+                // The same twice, but of before.
+                std::thread::sleep(Duration::from_secs(1));
+                found = self.all(role, name);
+            }
             match found.len() {
                 1 => Ok(found.remove(0)),
-                n => Err(format!("{n} nodes {role} {name:?}")),
+                n => {
+                    let roles: Vec<String> = self.tree()?.into_iter().filter(|n| n.name == name).map(|n| n.role).collect();
+                    Err(format!("{n} nodes {role} {name:?}; with that name there are {roles:?}"))
+                }
             }
         }
     }
@@ -797,31 +895,53 @@ mod lab {
         child: Child,
         port: u16,
         session: String,
+        firefox: bool,
     }
 
     impl Driver {
-        fn start() -> Result<Self, String> {
-            let program = std::env::var("CHROMEWEBDRIVER").map_or_else(|_| "chromedriver".into(), |dir| format!("{dir}/chromedriver"));
+        fn start(firefox: bool) -> Result<Self, String> {
+            let (dir, name) = if firefox { ("GECKOWEBDRIVER", "geckodriver") } else { ("CHROMEWEBDRIVER", "chromedriver") };
+            let program = std::env::var(dir).map_or_else(|_| name.into(), |dir| format!("{dir}/{name}"));
             let port = TcpListener::bind("127.0.0.1:0").and_then(|l| l.local_addr()).map_err(|e| e.to_string())?.port();
-            let child = Command::new(&program).arg(format!("--port={port}")).stdout(Stdio::null()).spawn().map_err(|e| format!("{program}: {e}"))?;
-            let mut driver = Self { child, port, session: String::new() };
+            let mut command = Command::new(&program);
+            command.arg(format!("--port={port}"));
+            if firefox {
+                // For `inside`.
+                command.arg("--allow-system-access").stderr(Stdio::null());
+            }
+            let child = command.stdout(Stdio::null()).spawn().map_err(|e| format!("{program}: {e}"))?;
+            let mut driver = Self { child, port, session: String::new(), firefox };
             let began = Instant::now();
             while TcpStream::connect(("127.0.0.1", port)).is_err() {
                 if began.elapsed() > Duration::from_secs(20) {
-                    return Err("chromedriver doesn't answer".into());
+                    return Err(format!("{name} doesn't answer"));
                 }
                 std::thread::sleep(Duration::from_millis(50));
             }
             // It only opens the page of this program. WebGL without a graphics card.
             let args = ["--headless=new", "--no-sandbox", "--enable-unsafe-swiftshader", "--window-size=1000,800"];
-            let made = driver.request(
-                "POST",
-                "/session",
-                &json!({"capabilities": {"alwaysMatch": {"browserName": "chrome", "goog:chromeOptions": {"args": args}}}}),
-            )?;
+            let chrome = json!({"browserName": "chrome", "goog:chromeOptions": {"args": args}});
+            let prefs = json!({"webgl.force-enabled": true, "dom.w3c_touch_events.enabled": 1});
+            let gecko = json!({"browserName": "firefox", "moz:firefoxOptions": {"args": ["--width=1000", "--height=885"], "prefs": prefs}});
+            let made = driver.request("POST", "/session", &json!({"capabilities": {"alwaysMatch": if firefox { gecko } else { chrome }}}))?;
             driver.session = made["sessionId"].as_str().ok_or("no session")?.to_owned();
-            println!("Chrome {}\n", made["capabilities"]["browserVersion"].as_str().unwrap_or("?"));
+            println!("{} {}\n", if firefox { "Firefox" } else { "Chrome" }, made["capabilities"]["browserVersion"].as_str().unwrap_or("?"));
             Ok(driver)
+        }
+
+        /// Firefox says that a finger is the main way to point (1), or what the system says. At its usual scale.
+        fn set_phone(&self, phone: bool) -> Outcome {
+            let pointer = "ui.primaryPointerCapabilities";
+            let set = if phone { format!("Services.prefs.setIntPref('{pointer}', 1)") } else { format!("Services.prefs.clearUserPref('{pointer}')") };
+            self.inside(&format!("{set}; Services.prefs.clearUserPref('{SCALE}')")).map(drop)
+        }
+
+        /// Run a script in Firefox itself, not in the page.
+        fn inside(&self, script: &str) -> Result<Value, String> {
+            self.post("moz/context", json!({"context": "chrome"}))?;
+            let done = self.post("execute/sync", json!({"script": script, "args": []}));
+            self.post("moz/context", json!({"context": "content"}))?;
+            done
         }
 
         fn post(&self, what: &str, body: Value) -> Result<Value, String> {
@@ -835,7 +955,8 @@ mod lab {
             s.set_read_timeout(Some(Duration::from_secs(60))).map_err(io)?;
             write!(
                 s,
-                "{method} {path} HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                "{method} {path} HTTP/1.1\r\nHost: 127.0.0.1:{}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                self.port,
                 body.len()
             )
             .map_err(io)?;
