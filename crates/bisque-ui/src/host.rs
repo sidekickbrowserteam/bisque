@@ -524,6 +524,7 @@ impl egui::Plugin for BisquePlugin {
     }
 
     fn input_hook(&mut self, ctx: &Context, input: &mut RawInput) {
+        crate::touch::as_elsewhere(&mut input.events);
         crate::drag::input_hook(ctx, input);
         let host = host(ctx);
         let focused = ctx.memory(|m| m.focused());

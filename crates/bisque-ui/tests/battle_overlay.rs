@@ -1195,6 +1195,27 @@ fn radix_a_touch_outside_dismisses_on_the_tap_not_the_touch_down() {
     assert!(!h.state().popover);
 }
 
+/// There the press comes before the finger that makes it, and a cancelled finger is all that is said.
+#[test]
+fn in_a_browser_a_touch_outside_dismisses_on_the_tap_too() {
+    let finger = |phase| Event::Touch { device_id: egui::TouchDeviceId(0), id: egui::TouchId(0), phase, pos: EMPTY, force: None };
+    let press = |pressed| Event::PointerButton { pos: EMPTY, button: PointerButton::Primary, pressed, modifiers: Modifiers::NONE };
+    let frame = |h: &mut Harness<'_, S>, events: Vec<Event>| {
+        h.input_mut().events.extend(events);
+        run(h);
+    };
+    let mut h = harness(|_| {});
+    click(&mut h, "Open popover");
+    frame(&mut h, vec![press(true), finger(egui::TouchPhase::Start)]);
+    assert!(h.state().popover, "a scroll may be starting: not yet");
+    frame(&mut h, vec![finger(egui::TouchPhase::Cancel)]);
+    frame(&mut h, vec![press(false)]);
+    assert!(h.state().popover, "the finger was taken away: that is no tap");
+    frame(&mut h, vec![press(true), finger(egui::TouchPhase::Start)]);
+    frame(&mut h, vec![press(false), Event::PointerGone, finger(egui::TouchPhase::End)]);
+    assert!(!h.state().popover);
+}
+
 #[test]
 fn radix_a_touch_that_comes_back_inside_does_not_dismiss() {
     let mut h = harness(|_| {});

@@ -16,6 +16,10 @@ While the version begins with 0, a new middle number (0.1 to 0.2) may need chang
   the browser's Tab; a disabled link was no link; empty parts of a date said nothing.
 - **Fixed, touch screens:** scrolling the page with a finger pressed the button, checkbox or link that the finger was on. A tab is now
   chosen when the finger is lifted, not when it comes down.
+- **Fixed in `bisque-web`:** a click or Tab on a long page scrolled the control to the middle, though it was in view.
+- **Fixed, touch screens in a browser:** on a phone or tablet the first swipe after the start did nothing (with `bisque-web`). A finger
+  that came down outside of a popup closed it at once, also when it only began to scroll; one that scrolled over a calendar for a range
+  began one. A finger that the system took away left the stepper of a number field counting.
 
 ## 0.2.0 (2026-12-27)
 

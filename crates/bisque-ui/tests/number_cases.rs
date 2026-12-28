@@ -299,6 +299,29 @@ fn react_aria_a_finger_steps_when_it_is_lifted() {
     assert_ne!(u.focused().as_deref(), Some("Amount"), "no on-screen keyboard");
 }
 
+/// The system took the finger for a gesture of its own: no more steps, and no more frames.
+#[test]
+fn a_finger_that_is_cancelled_steps_no_more() {
+    for browser in [false, true] {
+        let mut u = user(|s| s.value = Some(0.0));
+        if browser {
+            u.in_a_browser();
+        }
+        let p = u.rect("Increase Amount").center();
+        u.touch_down(p);
+        u.frames(90);
+        let held = u.state().value;
+        assert!(held > Some(1.0), "{held:?}");
+        u.touch_cancel(p);
+        let wait = u.output().viewport_output[&egui::ViewportId::ROOT].repaint_delay;
+        assert!(wait > std::time::Duration::from_secs(1), "it rests: {wait:?}");
+        u.frames(60);
+        assert_eq!(u.state().value, held, "in a browser: {browser}");
+        u.tap_at(p);
+        assert_eq!(u.state().value, held.map(|v| v + 1.0));
+    }
+}
+
 #[test]
 fn react_aria_a_finger_that_scrolls_does_not_step() {
     let mut u = user(|s| (s.scroll, s.value) = (true, Some(0.0)));

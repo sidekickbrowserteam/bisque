@@ -670,3 +670,48 @@ fn tab_goes_everywhere_and_then_out() {
         }
     }
 }
+
+/// A page of 40 buttons in a window that shows some ten of them: how far it is scrolled after the browser asked to show
+/// `target`, with the focus on `focused`, that came by `by`.
+fn asked_to_show(focused: usize, target: usize, by: Event) -> f32 {
+    let ctx = egui::Context::default();
+    let mut view = crate::view::View::default();
+    let mut ids = Vec::new();
+    let mut frame = |mut events: Vec<Event>| {
+        view.before(&ctx, &mut events);
+        let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(300.0, 300.0));
+        let input = egui::RawInput { focused: true, screen_rect: Some(screen), events, ..Default::default() };
+        let mut offset = 0.0;
+        let out = ctx.run_ui(input, |ui| {
+            let area = egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
+                ids = (0..40).map(|i| ui.add_sized([100.0, 26.0], egui::Button::new(i.to_string())).id).collect::<Vec<Id>>();
+            });
+            offset = area.state.clamped_offset().y;
+        });
+        out.drop_without_applying_deltas();
+        (offset, ids.clone())
+    };
+    ctx.enable_accesskit();
+    frame(vec![]);
+    let (_, ids) = frame(vec![by]);
+    ctx.memory_mut(|m| m.request_focus(ids[focused]));
+    frame(vec![]);
+    let ask = |action| {
+        let target_node = ids[target].accesskit_id();
+        Event::AccessKitActionRequest(egui::accesskit::ActionRequest { action, target_tree: TreeId::ROOT, target_node, data: None })
+    };
+    frame(vec![ask(Action::Focus), ask(Action::ScrollIntoView)]);
+    frame(vec![]).0
+}
+
+#[test]
+fn what_gets_the_focus_in_view_stays_where_it_is() {
+    let key = || Event::Key { key: Key::Tab, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::NONE };
+    // Beside the buttons, and not on the scroll bar.
+    let press = || Event::PointerButton { pos: egui::pos2(200.0, 150.0), button: egui::PointerButton::Primary, pressed: true, modifiers: Modifiers::NONE };
+    assert_eq!(asked_to_show(7, 7, key()), 0.0, "Tab went to what is in view");
+    assert_eq!(asked_to_show(7, 7, press()), 0.0, "a click on what is in view");
+    assert_eq!(asked_to_show(30, 30, press()), 0.0, "a finger scrolled away from it");
+    assert!(asked_to_show(30, 30, key()) > 100.0, "Tab went out of view");
+    assert!(asked_to_show(7, 30, press()) > 100.0, "a screen reader goes elsewhere");
+}

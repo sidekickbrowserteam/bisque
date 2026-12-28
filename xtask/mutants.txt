@@ -7814,7 +7814,7 @@ if false && by_mouse
 ### number cases: a finger that scrolls steps
 file: crates/bisque-ui/src/numberfield.rs
 --- old
-(h.touch && h.done == 0 && moved)
+(h.done == 0 && moved)
 --- new
 (false && moved)
 
@@ -11020,6 +11020,27 @@ file: crates/bisque-web/src/tree.rs
 (n.role(), n.numeric_value(), n.value())
 --- new
 (n.role(), None::<f64>, n.value())
+
+### web: a click makes the page jump
+file: crates/bisque-web/src/view.rs
+--- old
+if self.by_pointer || seen() {
+--- new
+if seen() && !self.by_pointer {
+
+### web: Tab makes the page jump
+file: crates/bisque-web/src/view.rs
+--- old
+if self.by_pointer || seen() {
+--- new
+if self.by_pointer {
+
+### web: nothing is scrolled to for a screen reader
+file: crates/bisque-web/src/view.rs
+--- old
+ && r.target_node == node)
+--- new
+ && (true || r.target_node == node))
 
 ## group: android
 ## about: The keyboard, Back and TalkBack's tree on Android, without a phone (docs/changes/0144)
@@ -14675,3 +14696,35 @@ file: crates/bisque-ui/src/tabs.rs
 let pointer_down = enabled && !touch &&
 --- new
 let pointer_down = enabled && (touch || !touch) &&
+
+## group: touch-browser
+## about: Fingers as eframe tells of them in a browser, and one that is taken away (docs/changes/0145)
+## tests: -p bisque-ui --test battle_overlay --test number_cases --test range_calendar
+
+### touch browser: the press stays before its finger
+file: crates/bisque-ui/src/touch.rs
+--- old
+            events.swap(i - 1, i);
+--- new
+            let _ = i;
+
+### touch browser: a cancelled finger is still there
+file: crates/bisque-ui/src/touch.rs
+--- old
+        events.insert(next, Event::PointerGone);
+--- new
+        let _ = next;
+
+### touch browser: a finger is gone as soon as it comes down
+file: crates/bisque-ui/src/touch.rs
+--- old
+Event::Touch { phase: TouchPhase::Cancel, .. })
+--- new
+Event::Touch { phase: TouchPhase::Start, .. })
+
+### touch browser: a stepper waits for a finger that is gone
+file: crates/bisque-ui/src/numberfield.rs
+--- old
+|| (down && gone)
+--- new
+|| (down && gone && false)

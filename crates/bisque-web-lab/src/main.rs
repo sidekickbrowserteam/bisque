@@ -65,6 +65,8 @@ mod lab {
         ("an app in a shadow root", "&page=shadow", false, true, shadow),
         ("the page is asked to close, and stays", "", false, true, stays),
         ("without AccessKit's tree the console says so", "&scene=hazards", false, true, no_tree),
+        ("by finger: the first swipe scrolls and presses nothing, a tap presses once", "&buttons=100&touch", false, true, finger),
+        ("a click and Tab leave the page where it is", "&buttons=100", false, true, page_stays),
         ("install says what is wrong, and remove leaves nothing", "", true, true, errors),
     ];
 
@@ -539,6 +541,58 @@ mod lab {
         need(said.as_array().is_some_and(|s| s.len() == 1), || format!("the console: {said}"))
     }
 
+    fn finger(p: &Page) -> Outcome {
+        let touch = |kind: &str, at: Option<(f64, f64)>| {
+            let points: Vec<Value> = at.iter().map(|(x, y)| json!({"x": x, "y": y})).collect();
+            p.cdp("Input.dispatchTouchEvent", json!({"type": kind, "touchPoints": points}))?;
+            std::thread::sleep(Duration::from_millis(30));
+            Ok::<(), String>(())
+        };
+        // How far the page goes.
+        let swipe = || {
+            let (x, y) = p.middle("Button 5")?;
+            touch("touchStart", Some((x, y)))?;
+            for i in 1..=8 {
+                touch("touchMove", Some((x, y - 10.0 * f64::from(i))))?;
+            }
+            // It rests before it is lifted: the page doesn't go on by itself.
+            std::thread::sleep(Duration::from_millis(300));
+            touch("touchEnd", None)?;
+            p.rest()?;
+            Ok::<f64, String>(y - p.middle("Button 5")?.1)
+        };
+        let coarse = p.js("return matchMedia('(pointer: coarse)').matches")?;
+        need(coarse == true, || format!("the browser says of a coarse pointer: {coarse}"))?;
+        let first = swipe()?;
+        if first < 40.0 {
+            return Err(format!("the page went by {first}, with the second swipe by {}", swipe()?));
+        }
+        let (x, after) = p.middle("Button 5")?;
+        need(p.state()?["saves"] == 0, || "the button under the finger was pressed".into())?;
+        touch("touchStart", Some((x, after)))?;
+        touch("touchEnd", None)?;
+        p.until("a press", |s| s["saves"] == 1)
+    }
+
+    fn page_stays(p: &Page) -> Outcome {
+        // In view, below the middle.
+        let (x, y) = p.middle("Button 14")?;
+        let mouse = json!([{"type": "pointerMove", "duration": 0, "x": x as i64, "y": y as i64}, {"type": "pointerDown", "button": 0},
+            {"type": "pause", "duration": 200}, {"type": "pointerUp", "button": 0}]);
+        p.driver.post("actions", json!({"actions": [{"type": "pointer", "id": "mouse", "actions": mouse}]}))?;
+        p.until("a press", |s| s["saves"] == 1)?;
+        p.rest()?;
+        let stays = |after: &str| {
+            let now = p.middle("Button 14")?.1;
+            need((now - y).abs() < 1.0, || format!("{after} the page went from {y} to {now}"))
+        };
+        stays("by the click")?;
+        p.keys(&[TAB])?;
+        p.rest()?;
+        need(p.active()? == "Button 15", || format!("Tab went to {:?}", p.active().unwrap_or_default()))?;
+        stays("by Tab")
+    }
+
     fn errors(p: &Page) -> Outcome {
         let is = p.js("const c = document.createElement('canvas'), d = document.createElement('canvas'); d.id = 'x'; const at = document.createElement('p'); at.append(d); document.body.append(at); const said = window.labModule.install_errors(c, d); return [said, at.innerHTML]")?;
         let want = json!(["Err(CanvasNotInPage) Ok(()) Err(AlreadyInstalled) Ok(())", "<canvas id=\"x\"></canvas>"]);
@@ -585,6 +639,11 @@ mod lab {
         pub fn open(driver: &'a Driver, url: &str) -> Result<Self, String> {
             let page = Self { driver };
             page.cdp("Emulation.clearDeviceMetricsOverride", json!({}))?;
+            let phone = url.contains("&touch");
+            if phone {
+                page.cdp("Emulation.setDeviceMetricsOverride", json!({"width": 1000, "height": 800, "deviceScaleFactor": 1, "mobile": true}))?;
+            }
+            page.cdp("Emulation.setTouchEmulationEnabled", json!({"enabled": phone, "maxTouchPoints": 5}))?;
             driver.post("url", json!({ "url": url }))?;
             if url.contains("page=hidden") {
                 // Nothing is drawn yet.
@@ -664,6 +723,14 @@ mod lab {
             self.rest()?;
             let at = self.active()?;
             need(at == name, || format!("focusing {name:?} put the focus on {at:?}"))
+        }
+
+        /// Where the element of a control is, in the window.
+        fn middle(&self, name: &str) -> Result<(f64, f64), String> {
+            let at = self.js(&format!(
+                "const r = D.querySelector('[data-egui-accesskit] [aria-label=\"{name}\"]').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]"
+            ))?;
+            at[0].as_f64().zip(at[1].as_f64()).ok_or_else(|| format!("{name:?} is at {at}"))
         }
 
         /// The name of what has the browser's focus.
