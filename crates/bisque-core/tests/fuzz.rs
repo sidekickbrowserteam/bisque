@@ -445,6 +445,9 @@ proptest! {
         let boundary = Rect { x: 0.0, y: 0.0, width: 900.0, height: 700.0 };
         let reference = Rect { x: rx, y: ry, width: rw, height: rh };
         let mirrored = Rect { x: 900.0 - rx - rw, ..reference };
+        // Where it changes its side, rounding decides: mirrored, that can be the other way.
+        let edges = [rx, rx + rw, rx + fw, rx + rw - fw];
+        prop_assume!(edges.iter().all(|e| (e - 5.0).abs() > 0.01 && (e - 895.0).abs() > 0.01));
         let a = position::compute(reference, (fw, fh), &Config::popup(side.0, boundary, 4.0));
         let b = position::compute(mirrored, (fw, fh), &Config::popup(side.1, boundary, 4.0));
         prop_assert!((a.x - (900.0 - b.x - b.width)).abs() < 0.05, "{:?} vs {:?}", a, b);
