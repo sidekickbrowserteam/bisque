@@ -39,6 +39,8 @@ mod tab;
 mod tests;
 #[cfg(any(test, target_arch = "wasm32"))]
 mod tree;
+#[cfg(any(test, target_arch = "wasm32"))]
+mod view;
 
 #[cfg(target_arch = "wasm32")]
 pub use dom::{install, keep_tab, remove, Error};

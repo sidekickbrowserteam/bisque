@@ -46,8 +46,10 @@ Files: `bp` = `bisque-ui/tests/battle_press.rs`, `bc` = `bisque-ui/tests/battle_
 | PR26 | Random input storms: no panic, nothing stuck, tree stays valid | own | st `random_input_storm…` |
 | PR27 | A finger that scrolls the page presses nothing, though the control goes along with it; also in one slow frame, and on every page of the gallery | Pointer Events `pointercancel` | `touch_scroll.rs`, `a_finger_that_scrolls_presses_nothing_on_any_page`, `the_page_scrolls_by_finger_from_any_control` |
 | PR28 | A shaky tap still presses; where nothing scrolls, a finger that moves within the control does too | egui, Plat | `touch_scroll.rs` |
+| PR29 | In a browser, where eframe tells of the press before its finger: a finger outside closes a popup when it is lifted, one that scrolls begins no range, one that is held does (0145) | own | bp `in_a_browser_a_touch_outside_dismisses_on_the_tap_too`; `touch_scroll.rs`, `range_calendar.rs` |
+| PR30 | A finger that the system takes away: a held stepper stops and asks for no more frames, a popup stays (0145) | Pointer Events `pointercancel` | `a_finger_that_is_cancelled_steps_no_more`, bp `in_a_browser_a_touch_outside_dismisses_on_the_tap_too` |
 
-Planted bugs: group `touch-scroll` (6).
+Planted bugs: group `touch-scroll` (6), group `touch-browser` (4).
 
 ## Combobox
 
@@ -2070,9 +2072,11 @@ Files: `crates/bisque-web/src/tests.rs`; what a browser shows is checked by `cra
 | WE8 | Any tree stays a valid tree, and every element its node | AccessKit | `random_trees_stay_valid`, `a_screen_readers_click_still_has_its_node` |
 | WE10 | Tab leaves the app at its last control and Shift+Tab at its first; with several windows when it has been at every control. Never out of a dialog, nor where the text wants it (0141) | WCAG 2.1.2 | `tab_leaves_at_the_ends_only`, `tab_goes_everywhere_and_then_out`, `a_dialog_keeps_tab`, `a_text_of_several_lines_may_want_tab`, `an_app_can_keep_tab` |
 | WE11 | Every control of every component, and what each opens, is in the browser's tree as in egui's: role, name, description, states, values, place (0142) | ARIA | `web-lab DIR components` in Chrome; `levels_count_from_one`, `only_what_egui_focuses_is_a_stop`, `a_link_that_is_off_is_still_a_link`, `a_value_without_a_number_is_told_in_words` |
+| WE12 | On a phone or tablet the first swipe scrolls, and presses nothing (0145) | own | `web-lab` in Chrome, "by finger" |
+| WE13 | What gets the focus in view stays where it is, by mouse, finger and Tab; what a screen reader goes to, and Tab out of view, is scrolled to (0145) | own | `what_gets_the_focus_in_view_stays_where_it_is`; `web-lab` in Chrome |
 | WE9 | 3,000 buttons | own | `speed_many_nodes` |
 
-Planted bugs: group `web` (53).
+Planted bugs: group `web` (56).
 
 ## bisque-android (0143)
 

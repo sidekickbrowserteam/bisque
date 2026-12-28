@@ -503,11 +503,12 @@ impl Parts<'_> {
             }
         } else if let Some(mut h) = self.mem.hold.filter(|h| h.up == up) {
             let how = if h.touch { PointerType::Touch } else { PointerType::Mouse };
-            let (down, moved) = ctx.input(|i| {
+            let (down, gone, moved) = ctx.input(|i| {
                 let p = &i.pointer;
-                (p.primary_down(), p.press_origin().zip(p.latest_pos()).is_some_and(|(a, b)| a.distance(b) > SCROLLS))
+                (p.primary_down(), p.latest_pos().is_none(), p.press_origin().zip(p.latest_pos()).is_some_and(|(a, b)| a.distance(b) > SCROLLS))
             });
-            if !self.can_change() || (h.touch && h.done == 0 && moved) {
+            // (egui has the button of a finger that was cancelled as down until the next press.)
+            if !self.can_change() || (h.touch && ((h.done == 0 && moved) || (down && gone))) {
                 self.mem.hold = None;
             } else if !down {
                 if h.touch && h.done == 0 && h.inside {

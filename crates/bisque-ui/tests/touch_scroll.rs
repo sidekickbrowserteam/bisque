@@ -54,8 +54,11 @@ fn swipe(u: &mut User<'_, S>, from: Pos2, by: f32) {
 
 #[test]
 fn a_finger_that_scrolls_presses_nothing() {
-    for name in ["Save", "Agree", "Two"] {
+    for (name, browser) in ["Save", "Agree", "Two"].into_iter().flat_map(|name| [(name, false), (name, true)]) {
         let mut u = user(PAGE);
+        if browser {
+            u.in_a_browser();
+        }
         let from = u.rect(name).center();
         swipe(&mut u, from, 40.0);
         let s = u.state();

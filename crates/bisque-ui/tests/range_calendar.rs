@@ -485,8 +485,11 @@ fn react_aria_two_taps_choose_a_range() {
 /// scroll": a finger that moves at once scrolls, also over a range that was begun.
 #[test]
 fn a_finger_that_scrolls_changes_nothing() {
-    for on in ["a day", "a disabled day", "a weekday"] {
+    for (on, browser) in ["a day", "a disabled day", "a weekday"].into_iter().flat_map(|on| [(on, false), (on, true)]) {
         let mut u = user(S { scroll: true, min: Some(dec(3)), ..S::default() });
+        if browser {
+            u.in_a_browser();
+        }
         click(&mut u, 4);
         let from = match on {
             "a day" => center(&u, 8),
@@ -507,16 +510,21 @@ fn a_finger_that_scrolls_changes_nothing() {
 /// React Aria: "long press and drag": held for 200 ms it chooses, and what is around doesn't scroll.
 #[test]
 fn react_aria_a_finger_that_is_held_drags() {
-    let mut u = user(S { scroll: true, ..S::default() });
-    let (from, to) = (center(&u, 2), center(&u, 10));
-    u.touch_down(from);
-    assert_eq!(u.state().began, None);
-    u.frames(20);
-    assert_eq!(u.state().began, Some(dec(2)));
-    u.touch_move(to);
-    assert_eq!(drawn(&u), Some(range(2, 10)));
-    u.touch_up(to);
-    assert_eq!((u.state().log.clone(), u.state().offset), (vec!["2026-12-02/2026-12-10 Touch".to_owned()], 0.0));
+    for browser in [false, true] {
+        let mut u = user(S { scroll: true, ..S::default() });
+        if browser {
+            u.in_a_browser();
+        }
+        let (from, to) = (center(&u, 2), center(&u, 10));
+        u.touch_down(from);
+        assert_eq!(u.state().began, None);
+        u.frames(20);
+        assert_eq!(u.state().began, Some(dec(2)));
+        u.touch_move(to);
+        assert_eq!(drawn(&u), Some(range(2, 10)));
+        u.touch_up(to);
+        assert_eq!((u.state().log.clone(), u.state().offset), (vec!["2026-12-02/2026-12-10 Touch".to_owned()], 0.0));
+    }
 }
 
 /// Nothing else has to happen for it: the calendar asks for the frame it needs.

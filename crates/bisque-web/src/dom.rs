@@ -13,6 +13,7 @@ use web_sys::{KeyboardEvent, Node, ShadowRoot};
 use crate::keys::{field_keeps, is_ours_alone, Field};
 use crate::tab::Tab;
 use crate::tree::{rewrite, Extra, Message, Rest, Value};
+use crate::view::View;
 
 /// Why [`install`] did nothing.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -77,8 +78,8 @@ pub fn install(ctx: &Context, canvas: HtmlCanvasElement) -> Result<(), Error> {
     app.start(&parent, mirror, ctx, id).ok_or(Error::NoElements)?;
     APPS.with_borrow_mut(|a| a.insert(id, app));
     match ours {
-        Some(m) => *m.lock() = Mirror { id, inner: Some(inner) },
-        None => ctx.add_plugin(Mirror { id, inner: Some(inner) }),
+        Some(m) => *m.lock() = Mirror { id, inner: Some(inner), view: View::default() },
+        None => ctx.add_plugin(Mirror { id, inner: Some(inner), view: View::default() }),
     }
     ctx.request_repaint();
     Ok(())
@@ -104,6 +105,7 @@ struct Mirror {
     id: u64,
     /// Not added to egui by itself: so the order is ours, and what [`Plugin::on_exit`] does.
     inner: Option<WebAccessKitPlugin>,
+    view: View,
 }
 
 impl Mirror {
@@ -132,6 +134,7 @@ impl Plugin for Mirror {
         inner.input_hook(ctx, input);
         // After it: it has where the focus went, and the keys are for that.
         with_app(self.id, |app| input.events.append(&mut app.keys));
+        self.view.before(ctx, &mut input.events);
     }
 
     fn output_hook(&mut self, ctx: &Context, output: &mut FullOutput) {
@@ -231,6 +234,24 @@ fn active(root: &Node) -> Option<Element> {
     }
 }
 
+/// A phone or a tablet. Not a laptop whose screen can be touched too: egui would take its mouse for a finger.
+fn finger_first() -> bool {
+    web_sys::window().and_then(|w| w.match_media("(pointer: coarse)").ok().flatten()).is_some_and(|m| m.matches())
+}
+
+/// eframe hears of a finger twice: by `pointerdown`, for which it runs a frame at once that knows nothing of a finger and
+/// takes the press for a mouse's, and by `touchstart`, with the finger and its press. The second is enough, where there is one.
+fn fingers_are_told(window: &web_sys::Window) -> bool {
+    web_sys::js_sys::Reflect::has(window, &"ontouchstart".into()).unwrap_or(false)
+}
+
+/// For the first frame. egui only lets a page be dragged by a finger once it has seen one, and that is too late for the
+/// finger it sees: the first swipe after the start would do nothing. This one was never there.
+fn there_is_a_touch_screen() -> Event {
+    let phase = egui::TouchPhase::Cancel;
+    Event::Touch { device_id: egui::TouchDeviceId(0), id: egui::TouchId(0), phase, pos: egui::Pos2::ZERO, force: None }
+}
+
 fn field(e: &Element) -> Field {
     if e.tag_name().eq_ignore_ascii_case("textarea") {
         Field::Lines
@@ -255,7 +276,7 @@ impl App {
             ends: Vec::new(),
             tab: Tab::default(),
             listeners: Vec::new(),
-            keys: Vec::new(),
+            keys: Vec::from_iter(finger_first().then(there_is_a_touch_screen)),
             down: Vec::new(),
             held: Modifiers::NONE,
             extras: HashMap::new(),
@@ -323,6 +344,13 @@ impl App {
                 repaint.request_repaint();
             }
         })?);
+        if fingers_are_told(&window) {
+            self.listeners.push(Listener::new(&self.canvas, "pointerdown", |e| {
+                if e.dyn_ref::<web_sys::PointerEvent>().is_some_and(|p| p.pointer_type() == "touch") {
+                    e.stop_immediate_propagation();
+                }
+            })?);
+        }
         self.mirror = Some(mirror.clone());
         let inside = mirror.clone();
         self.listeners.push(Listener::new(&mirror, "focusout", move |e| {

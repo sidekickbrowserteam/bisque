@@ -35,6 +35,7 @@ pub struct User<'a, S = ()> {
     h: Harness<'a, S>,
     lint: Option<Lint>,
     sr: VirtualSr,
+    browser: bool,
 }
 
 impl<'a, S> Deref for User<'a, S> {
@@ -54,14 +55,14 @@ impl<'a, S> User<'a, S> {
     /// Take over `harness` and settle its first frames.
     #[track_caller]
     pub fn new(harness: Harness<'a, S>) -> Self {
-        let mut u = Self { h: harness, lint: Some(Lint::default()), sr: VirtualSr::new() };
+        let mut u = Self { h: harness, lint: Some(Lint::default()), sr: VirtualSr::new(), browser: false };
         u.settle();
         u
     }
 
     /// Take over `harness` without linting (for tests of broken trees).
     pub fn new_unchecked(harness: Harness<'a, S>) -> Self {
-        let mut u = Self { h: harness, lint: None, sr: VirtualSr::new() };
+        let mut u = Self { h: harness, lint: None, sr: VirtualSr::new(), browser: false };
         u.settle();
         u
     }
@@ -76,6 +77,15 @@ impl<'a, S> User<'a, S> {
     pub fn unchecked(mut self) -> Self {
         self.lint = None;
         self
+    }
+
+    /// From now on fingers come as eframe tells of them in a browser with `bisque-web`: the press before the finger, in one
+    /// frame, and let go twice, first while the finger is still down. egui knows of the touch screen: else the first swipe
+    /// would do nothing.
+    #[track_caller]
+    pub fn in_a_browser(&mut self) {
+        self.browser = true;
+        self.touch_cancel(Pos2::ZERO);
     }
 
     /// The harness itself.
@@ -398,12 +408,23 @@ impl<'a, S> User<'a, S> {
     // --- touch --------------------------------------------------------------------------------
 
     fn touch(&mut self, pos: Pos2, phase: egui::TouchPhase) {
-        self.h.event(Event::Touch { device_id: egui::TouchDeviceId(1), id: egui::TouchId(1), phase, pos, force: None });
+        self.h.event(Self::finger(pos, phase));
+    }
+
+    fn finger(pos: Pos2, phase: egui::TouchPhase) -> Event {
+        Event::Touch { device_id: egui::TouchDeviceId(1), id: egui::TouchId(1), phase, pos, force: None }
+    }
+
+    fn primary(pos: Pos2, pressed: bool) -> Event {
+        Event::PointerButton { pos, button: PointerButton::Primary, pressed, modifiers: Modifiers::NONE }
     }
 
     /// A finger touches down at `pos` (the platform also sends the pointer press).
     #[track_caller]
     pub fn touch_down(&mut self, pos: Pos2) {
+        if self.browser {
+            return self.one_frame([Self::primary(pos, true), Self::finger(pos, egui::TouchPhase::Start)]);
+        }
         self.touch(pos, egui::TouchPhase::Start);
         self.button_event(pos, PointerButton::Primary, true);
         self.settle();
@@ -412,6 +433,9 @@ impl<'a, S> User<'a, S> {
     /// The finger moves to `pos` without lifting.
     #[track_caller]
     pub fn touch_move(&mut self, pos: Pos2) {
+        if self.browser {
+            return self.one_frame([Event::PointerMoved(pos), Self::finger(pos, egui::TouchPhase::Move)]);
+        }
         self.touch(pos, egui::TouchPhase::Move);
         self.h.event(Event::PointerMoved(pos));
         self.settle();
@@ -420,10 +444,21 @@ impl<'a, S> User<'a, S> {
     /// The finger lifts at `pos`.
     #[track_caller]
     pub fn touch_up(&mut self, pos: Pos2) {
+        if self.browser {
+            self.one_frame([Self::primary(pos, false)]);
+            return self.one_frame([Self::primary(pos, false), Event::PointerGone, Self::finger(pos, egui::TouchPhase::End)]);
+        }
         self.touch(pos, egui::TouchPhase::End);
         self.button_event(pos, PointerButton::Primary, false);
         self.h.event(Event::PointerGone);
         self.settle();
+    }
+
+    /// The system takes the finger away at `pos`: a gesture of its own, a call.
+    #[track_caller]
+    pub fn touch_cancel(&mut self, pos: Pos2) {
+        let gone = (!self.browser).then_some(Event::PointerGone);
+        self.one_frame([Self::finger(pos, egui::TouchPhase::Cancel)].into_iter().chain(gone));
     }
 
     /// Tap at `pos`.
