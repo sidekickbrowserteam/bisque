@@ -7,6 +7,9 @@ While the version begins with 0, a new middle number (0.1 to 0.2) may need chang
 
 ## Unreleased
 
+- **Android.** New crate `bisque-android`: what is typed on the on-screen keyboard gets to the text field, Back closes what is open or leaves
+  the app, the page can keep clear of the system's bars, and TalkBack doesn't read behind a dialog. egui does none of it by itself.
+  `crates/bisque-android-lab` is a whole app to start from.
 - **`bisque-web`:** Tab leaves the app at its last control and goes on in the page around it, Shift+Tab at its first. Before, a keyboard
   couldn't get out. `bisque_web::keep_tab` keeps it in, for a page that is nothing but the app.
 - **Fixed in `bisque-web`:** headings and tree items said a level too high; items of a toolbar or menu that egui skips were stops for

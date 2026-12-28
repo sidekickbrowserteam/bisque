@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application android:label="Things to do" android:theme="@style/Theme.AppCompat.DayNight.NoActionBar">
+        <!-- Turned round, or with a keyboard: the app stays, and is only told. For what is not in the list the process ends (see
+             MainActivity), and is started again because of `stateNotNeeded`. -->
+        <activity
+            android:name=".MainActivity"
+            android:configChanges="mcc|mnc|touchscreen|colorMode|fontWeightAdjustment|grammaticalGender|orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection"
+            android:exported="true"
+            android:stateNotNeeded="true"
+            android:windowSoftInputMode="adjustResize">
+            <meta-data android:name="android.app.lib_name" android:value="bisque_android_lab" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
