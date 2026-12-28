@@ -2645,13 +2645,6 @@ let keep_focus = !disabled && over && (down || (up && focused));
 --- new
 let keep_focus = !disabled && over && up && focused;
 
-### listbox: a scrolling finger selects
-file: crates/bisque-ui/src/listbox.rs
---- old
-.filter(|(_, how)| *how != PointerType::Touch || !mem.dragged)
---- new
-
-
 ### listbox: no scrolling to the current row
 file: crates/bisque-ui/src/listbox.rs
 --- old
@@ -4112,21 +4105,6 @@ pass.pressed = Some((items[a].key.clone(), PointerType::Virtual));
 
 
 
-### tree: a scrolling finger opens
-file: crates/bisque-ui/src/tree.rs
---- old
-pass.set_open.filter(|_| !mem.dragged)
---- new
-pass.set_open
-
-
-### tree: a scrolling finger selects
-file: crates/bisque-ui/src/tree.rs
---- old
-if let Some((key, by)) = pass.pressed.filter(|(_, by)| !scrolled(*by)) {
---- new
-if let Some((key, by)) = pass.pressed {
-
 ### tree: the current node leaves the tree out of view
 file: crates/bisque-ui/src/tree.rs
 --- old
@@ -4651,14 +4629,6 @@ file: crates/bisque-ui/src/grid.rs
 (c.width, c.least
 --- new
 (None, c.least
-
-### grid: a scrolling finger presses
-file: crates/bisque-ui/src/grid.rs
---- old
-let scrolled = |by: PointerType| by == PointerType::Touch && mem.dragged;
---- new
-let scrolled = |_: PointerType| false;
-
 
 ### grid: two clicks on a header count once
 file: crates/bisque-ui/src/grid.rs
@@ -14504,3 +14474,49 @@ file: crates/bisque-gallery/src/lib.rs
 ui.horizontal_wrapped(|ui| row(ui, list));
 --- new
 ui.horizontal(|ui| row(ui, list));
+
+## group: touch-scroll
+## about: A finger that scrolls presses nothing (docs/changes/0143)
+## tests: -p bisque-ui --test touch_scroll
+
+### touch scroll: what is under the finger is pressed
+file: crates/bisque-ui/src/press.rs
+--- old
+if taken && finger.0
+--- new
+if false && taken && finger.0
+
+### touch scroll: a shaky tap is no tap
+file: crates/bisque-ui/src/press.rs
+--- old
+pub(crate) const TAP_SLOP: f32 = 6.0;
+--- new
+pub(crate) const TAP_SLOP: f32 = 1.0;
+
+### touch scroll: also where nothing scrolls
+file: crates/bisque-ui/src/press.rs
+--- old
+if taken && finger.0
+--- new
+if (taken || true) && finger.0
+
+### touch scroll: a release in the same frame still presses
+file: crates/bisque-ui/src/press.rs
+--- old
+ctx.dragged_id().or_else(|| ctx.drag_stopped_id())
+--- new
+ctx.dragged_id()
+
+### touch scroll: a mouse counts as the finger before it
+file: crates/bisque-ui/src/press.rs
+--- old
+finger.0 = touch.then_some(*pos);
+--- new
+finger.0 = Some(*pos);
+
+### touch scroll: a tab is chosen when the finger comes down
+file: crates/bisque-ui/src/tabs.rs
+--- old
+let pointer_down = enabled && !touch &&
+--- new
+let pointer_down = enabled && (touch || !touch) &&

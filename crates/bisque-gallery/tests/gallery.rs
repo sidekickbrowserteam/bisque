@@ -1299,3 +1299,83 @@ fn every_target_is_large_enough_to_press() {
     assert!(checked.len() > 800, "only {} found: is everything still opened?", checked.len());
     assert!(problems.is_empty(), "{} too small:\n{}", problems.len(), list(problems));
 }
+
+/// What is chosen, ticked and open, of everything that is there, and what was reported.
+fn standing(u: &User<'_, Gallery>) -> (Vec<String>, Vec<String>) {
+    let roles = [
+        Role::Button,
+        Role::CheckBox,
+        Role::Switch,
+        Role::RadioButton,
+        Role::Tab,
+        Role::Link,
+        Role::ComboBox,
+        Role::ListBoxOption,
+        Role::TreeItem,
+        Role::Row,
+        Role::GridCell,
+        Role::MenuItem,
+        Role::Menu,
+        Role::Dialog,
+        Role::AlertDialog,
+    ];
+    let mut all = Vec::new();
+    for role in roles {
+        for n in u.query_all_by_role(role) {
+            let n = n.accesskit_node();
+            let open = n.data().is_expanded();
+            if n.is_selected() == Some(true) || n.toggled().is_some_and(|t| t != egui::accesskit::Toggled::False) || open == Some(true) {
+                all.push(format!("{role:?} {:?} {:?}", n.label(), n.value()));
+            }
+            if matches!(role, Role::Menu | Role::Dialog | Role::AlertDialog) {
+                all.push(format!("{role:?} {:?} is open", n.label()));
+            }
+        }
+    }
+    (all, u.state().log.iter().cloned().collect())
+}
+
+/// A page is scrolled by finger from wherever the finger is. What is under it goes along with it, and must not
+/// take that for a press.
+#[test]
+fn a_finger_that_scrolls_presses_nothing_on_any_page() {
+    let roles = [Role::Button, Role::CheckBox, Role::Switch, Role::RadioButton, Role::Tab, Role::Link, Role::ComboBox, Role::MenuItem];
+    let mut wrong = Vec::new();
+    let mut scrolled = 0;
+    for page in Page::ALL {
+        // A new gallery for each, low enough that most pages scroll.
+        let h = Harness::builder().with_size(egui::vec2(1180.0, 420.0)).with_step_dt(0.05).build_ui_state(|ui, g: &mut Gallery| g.ui(ui), Gallery::default());
+        bisque_ui::install(&h.ctx);
+        let mut u = User::new(h);
+        go(&mut u, page);
+        let (left, right) = (u.rect(Page::Buttons.title()).right(), u.rect("Events").left());
+        for role in roles {
+            let here = |n: &egui_kittest::Node<'_>| {
+                let r = n.rect();
+                r.left() > left && r.right() < right && r.center().y > 120.0 && r.center().y < 400.0 && !n.accesskit_node().is_disabled()
+            };
+            let found = u.query_all_by_role(role).rfind(here).map(|n| (n.accesskit_node().label(), n.rect().center()));
+            let Some((name, from)) = found else { continue };
+            let before = standing(&u);
+            u.touch_down(from);
+            for by in [6.0, 12.0, 18.0, 24.0] {
+                u.touch_move(from - egui::vec2(0.0, by));
+            }
+            u.touch_up(from - egui::vec2(0.0, 24.0));
+            u.settle();
+            let after = standing(&u);
+            // Where nothing scrolls, a finger that is still on the button presses it.
+            let moved = u.query_all_by_role(role).any(|n| n.accesskit_node().label() == name && (n.rect().center().y - from.y).abs() > 8.0);
+            if !moved {
+                continue;
+            }
+            scrolled += 1;
+            if after != before {
+                let new = |a: &[String], b: &[String]| a.iter().filter(|x| !b.contains(x)).cloned().collect::<Vec<_>>();
+                wrong.push(format!("{page:?}: {role:?} {name:?}: {:?} {:?}", new(&after.0, &before.0), new(&after.1, &before.1)));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+    assert!(scrolled > 40, "only {scrolled} were tried");
+}

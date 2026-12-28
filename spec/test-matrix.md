@@ -44,6 +44,10 @@ Files: `bp` = `bisque-ui/tests/battle_press.rs`, `bc` = `bisque-ui/tests/battle_
 | PR24 | At most one activation per gesture (AT click during a press replaces it) | own | fz `at_most_one_activation_per_gesture`, unit `virtual_click_during_a_pointer_press_replaces_it` |
 | PR25 | Blur + cancel release everything; nothing fires late | own | fz `blur_and_cancel_release_everything` |
 | PR26 | Random input storms: no panic, nothing stuck, tree stays valid | own | st `random_input_storm…` |
+| PR27 | A finger that scrolls the page presses nothing, though the control goes along with it; also in one slow frame, and on every page of the gallery | Pointer Events `pointercancel` | `touch_scroll.rs`, `a_finger_that_scrolls_presses_nothing_on_any_page`, `the_page_scrolls_by_finger_from_any_control` |
+| PR28 | A shaky tap still presses; where nothing scrolls, a finger that moves within the control does too | egui, Plat | `touch_scroll.rs` |
+
+Planted bugs: group `touch-scroll` (6).
 
 ## Combobox
 
@@ -1102,7 +1106,7 @@ Tests: `crates/bisque-ui/tests/listbox.rs`, `crates/bisque-core/src/listbox/test
 | LB38 | The gallery page | ours | `the_list_box_page_selects_opens_and_scrolls` |
 | LT13 | Lint: options may sit in a group, only inside a listbox | ARIA 1.2 | `options_may_sit_in_a_group_but_only_inside_a_listbox` |
 
-Planted bugs: groups `phase2-listbox` (40) and `phase2-listbox-lint` (1).
+Planted bugs: groups `phase2-listbox` (39) and `phase2-listbox-lint` (1).
 
 ## Phase 2, group 6, step 2: Select (0028)
 
@@ -1273,7 +1277,7 @@ Planted bugs: group `phase2-slow-frames` (6).
 | TR25 | Random trees match a model; any input keeps it consistent and valid | own | `keys_on_random_trees_match_the_model`, core pp `any_keys_keep_the_tree_consistent`, st `a_storm_of_input_keeps_the_tree_valid_and_the_selection_legal` |
 | TR26 | Valid on every frame; 10k nodes < 8 ms per frame; 100k levels deep; the gallery page | egui, own | `a_tree_is_valid_on_every_frame`, st `speed_a_ten_thousand_node_tree_stays_fast`, core `a_very_deep_tree_is_fine`, `the_tree_page_opens_selects_and_runs` |
 
-Planted bugs: group `phase2-tree` (45).
+Planted bugs: group `phase2-tree` (43).
 
 ## Phase 2, group 7, step 3: Grid (0035)
 
@@ -1307,7 +1311,7 @@ Planted bugs: group `phase2-tree` (45).
 | GR26 | Random grids match a model; any input keeps it valid | own | `keys_on_random_grids_match_the_model`, core pp `any_keys_keep_a_usable_current_cell`, st `a_storm_of_input_keeps_the_tree_valid_and_the_selection_legal` |
 | GR27 | Valid on every frame; 100k rows < 8 ms per frame; the gallery page | egui, own | `a_grid_is_valid_on_every_frame`, `only_the_rows_in_view_are_laid_out`, st `speed_a_hundred_thousand_row_grid_stays_fast`, `the_grid_page_sorts_selects_edits_and_prints` |
 
-Planted bugs: group `phase2-grid` (63).
+Planted bugs: group `phase2-grid` (62).
 
 ## Phase 2, group 7, step 4: TagGroup and Combobox chips (0036)
 

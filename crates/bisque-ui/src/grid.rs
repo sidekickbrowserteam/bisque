@@ -33,7 +33,7 @@ use bisque_core::{Collection, Item, PointerType, Selection, SelectionBehavior, S
 use egui::{accesskit, Context, Event, Id, Key, Rect, Response, ScrollArea, Sense, Ui, UiBuilder, Vec2};
 
 use crate::grid_resize::{self as resize, GridHandle, Place, Sizing};
-use crate::listbox::{modifiers, note_drag, pointer_focus, release, Value};
+use crate::listbox::{modifiers, pointer_focus, release, Value};
 
 /// A column of a [`Grid`].
 #[derive(Clone, Debug, PartialEq)]
@@ -252,7 +252,6 @@ struct Mem<K: Clone + Eq + Hash> {
     page: usize,
     scroll: Vec2,
     hold: bool,
-    dragged: bool,
     /// The cell a control has focus in.
     entered: Option<Cell<K>>,
     /// The cell it had focus in a frame ago: a field that is being left still has to be drawn, to
@@ -480,7 +479,6 @@ where
             page: 10,
             scroll: Vec2::ZERO,
             hold: false,
-            dragged: false,
             entered: None,
             left: None,
             enterable: Vec::new(),
@@ -601,7 +599,7 @@ where
             let busy = pointed.is_some() || resized.held;
             let on_control = !busy && mem.controls.iter().any(|c| ctx.read_response(*c).is_some_and(|r| r.contains_pointer()));
             if !on_control {
-                keep_focus = pointer_focus(&response, disabled, mem.focused, &mut mem.dragged);
+                keep_focus = pointer_focus(&response, disabled, mem.focused);
             }
             let focused = !disabled && ctx.memory(|m| m.has_focus(id));
             let mut reveal = (mem.grid.sync(&props) && focused) | std::mem::take(&mut mem.reveal);
@@ -820,12 +818,10 @@ where
                 }
             }
 
-            note_drag(&ctx, &mut mem.dragged);
             if let Some(cell) = pass.at_focus {
                 to_grid |= mem.grid.activate(&props, &cell);
             }
-            let scrolled = |by: PointerType| by == PointerType::Touch && mem.dragged;
-            if let Some((key, column, by)) = pass.pressed.filter(|p| !scrolled(p.2)) {
+            if let Some((key, column, by)) = pass.pressed {
                 let (m, double) = release(&ctx);
                 let out = mem.grid.press(&props, &mut selection, &key, column, by, m, double && by != PointerType::Virtual);
                 if out.changed || out.action.is_some() {
@@ -835,7 +831,7 @@ where
                 sum.action = out.action.or(sum.action.take());
                 to_grid |= by == PointerType::Virtual;
             }
-            if let Some((column, by, times)) = pass.header.filter(|p| !scrolled(p.1)) {
+            if let Some((column, by, times)) = pass.header {
                 if mem.grid.press_header(&props, column).sort.is_some() {
                     for _ in 0..times {
                         sorting = Some(Sort::next(sorting, column));

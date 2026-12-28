@@ -158,12 +158,7 @@ struct Mem<K> {
     keep: bool,
     /// See [`crate::hold_scroll`].
     hold: bool,
-    /// The finger on the list moved: it scrolls, and lifting it selects nothing.
-    dragged: bool,
 }
-
-/// egui decides a press is a drag beyond this many points (`InputOptions::max_click_dist`).
-const TAP_SLOP: f32 = 6.0;
 
 /// What the options report while they are laid out.
 struct Pass<K> {
@@ -525,7 +520,6 @@ where
             to_side: false,
             keep: false,
             hold: false,
-            dragged: false,
         });
 
         let mode = value.mode();
@@ -581,7 +575,7 @@ where
 
             // A finger on an option brings up no on-screen keyboard for the search field.
             let finger = field.is_some() && !mem.focused && ctx.input(|i| i.any_touches());
-            keep_focus = pointer_focus(&response, disabled || finger, mem.focused, &mut mem.dragged);
+            keep_focus = pointer_focus(&response, disabled || finger, mem.focused);
             let mut focused = !disabled && ctx.memory(|m| m.has_focus(focus_id));
             // An opening popup is laid out invisibly first: it can't take focus before it shows.
             if popup.is_some_and(|p| p.home) && !focused && ui.is_visible() {
@@ -640,7 +634,6 @@ where
             let pass = layout(ui, &env, &mut mem, reveal, &mut heading);
             let shown_active = env.active;
 
-            note_drag(&ctx, &mut mem.dragged);
             in_view = pass.active_in_view;
             let active_exposed = pass.active_rect.is_some() && ui.is_visible() && !ui.is_sizing_pass();
             let mut to_list = false;
@@ -652,7 +645,7 @@ where
             if let Some(key) = pass.at_focus {
                 to_list = mem.list.activate(&props, &key);
             }
-            if let Some((key, how)) = pass.pressed.filter(|(_, how)| *how != PointerType::Touch || !mem.dragged) {
+            if let Some((key, how)) = pass.pressed {
                 let (m, double) = release(&ctx);
                 let out = mem.list.press(&props, &mut selection, &key, how, m, double && how != PointerType::Virtual);
                 if out.changed {
@@ -707,23 +700,21 @@ fn option_id<K: Hash + std::fmt::Debug>(list: Id, key: &K) -> Id {
 
 /// A pointer going down anywhere in the list focuses it. egui takes the focus away again on the
 /// click, as the option under the pointer isn't the list: give it back. Returns whether it did.
-pub(crate) fn pointer_focus(response: &Response, disabled: bool, focused: bool, dragged: &mut bool) -> bool {
+pub(crate) fn pointer_focus(response: &Response, disabled: bool, focused: bool) -> bool {
     let (down, up) = response.ctx.input(|i| (i.pointer.button_pressed(egui::PointerButton::Primary), i.pointer.any_released()));
     let over = crate::press::is_over(response);
     let keep_focus = !disabled && over && (down || (up && focused));
     if keep_focus {
         response.request_focus();
     }
-    if down {
-        *dragged = false;
-    }
     keep_focus
 }
 
-/// Remember that the finger that is down moved: it scrolls.
+/// Remember that the finger that is down moved, until the next one: it isn't a tap.
 pub(crate) fn note_drag(ctx: &Context, dragged: &mut bool) {
-    let moved = |i: &egui::InputState| i.pointer.press_origin().zip(i.pointer.latest_pos()).is_some_and(|(a, b): (Pos2, Pos2)| a.distance(b) > TAP_SLOP);
-    *dragged |= ctx.input(|i| i.any_touches() && moved(i));
+    let moved =
+        |i: &egui::InputState| i.pointer.press_origin().zip(i.pointer.latest_pos()).is_some_and(|(a, b): (Pos2, Pos2)| a.distance(b) > crate::press::TAP_SLOP);
+    ctx.input(|i| *dragged = (*dragged && !i.pointer.any_pressed()) || (i.any_touches() && moved(i)));
 }
 
 /// The modifiers at the release of a click, and whether it was a double click.

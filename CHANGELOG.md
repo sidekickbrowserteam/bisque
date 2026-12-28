@@ -11,6 +11,8 @@ While the version begins with 0, a new middle number (0.1 to 0.2) may need chang
   couldn't get out. `bisque_web::keep_tab` keeps it in, for a page that is nothing but the app.
 - **Fixed in `bisque-web`:** headings and tree items said a level too high; items of a toolbar or menu that egui skips were stops for
   the browser's Tab; a disabled link was no link; empty parts of a date said nothing.
+- **Fixed, touch screens:** scrolling the page with a finger pressed the button, checkbox or link that the finger was on. A tab is now
+  chosen when the finger is lifted, not when it comes down.
 
 ## 0.2.0 (2026-12-27)
 
