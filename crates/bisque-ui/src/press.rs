@@ -69,6 +69,13 @@ pub(crate) fn let_go_disabled(ctx: &egui::Context, field: egui::Id, disabled: bo
 /// hand (Base UI: 5 px).
 pub(crate) const NEAR: f32 = 5.0;
 
+/// A finger that moved farther than this is no tap any more.
+pub(crate) const TAP_SLOP: f32 = 6.0;
+
+/// Where the finger that presses went down.
+#[derive(Clone, Copy, Default, PartialEq)]
+struct Finger(Option<egui::Pos2>);
+
 /// Run the press machine for `response` this frame.
 pub fn drive(response: &Response, config: PressConfig) -> PressResult {
     let ctx = &response.ctx;
@@ -83,12 +90,23 @@ pub fn drive(response: &Response, config: PressConfig) -> PressResult {
     let down_here = inside && !on_part(response);
     // Read outside `ctx.input`: egui's context lock is not re-entrant.
     let focused = response.has_focus();
+    // What is under the finger moves along with it when it scrolls, so it is still inside when it is lifted. A
+    // browser cancels the press as soon as the page takes the finger.
+    let taken = ctx.dragged_id().or_else(|| ctx.drag_stopped_id()).is_some_and(|by| by != response.id);
+    let finger_before: Finger = ctx.data(|d| d.get_temp(id)).unwrap_or_default();
+    let mut finger = finger_before;
     let lost_focus = response.lost_focus();
     ctx.input(|i| {
         let touch = i.any_touches();
         for event in &i.events {
+            if let Event::PointerMoved(pos) | Event::PointerButton { pos, pressed: false, .. } = event {
+                if taken && finger.0.is_some_and(|from| from.distance(*pos) > TAP_SLOP) {
+                    inputs.push(PressInput::PointerCancel);
+                }
+            }
             match event {
-                Event::PointerButton { button: egui::PointerButton::Primary, pressed: true, .. } if down_here => {
+                Event::PointerButton { button: egui::PointerButton::Primary, pressed: true, pos, .. } if down_here => {
+                    finger.0 = touch.then_some(*pos);
                     inputs.push(PressInput::PointerDown(if touch { PointerType::Touch } else { PointerType::Mouse }));
                 }
                 // Every move: the machine ignores it unless a pointer press is active, and needs it
@@ -144,7 +162,12 @@ pub fn drive(response: &Response, config: PressConfig) -> PressResult {
     for input in inputs {
         press.send(&config, input, &mut out);
     }
-    ctx.data_mut(|d| d.insert_temp(id, press));
+    ctx.data_mut(|d| {
+        d.insert_temp(id, press);
+        if finger != finger_before {
+            d.insert_temp(id, finger);
+        }
+    });
 
     PressResult {
         activated: out.iter().rev().find_map(|e| match e {

@@ -233,11 +233,13 @@ impl<K: Clone + PartialEq + std::hash::Hash + std::fmt::Debug> TabList<K> {
         let shown = control::show_with_id(ui, id, disabled, true, PressConfig::BUTTON, |c, _| TabState { selected, control: c }, content);
         let response = &shown.response;
         let enabled = !disabled && response.enabled();
-        // A pointer selects on press (Radix), the primary button only, without Ctrl or Cmd.
-        let pointer_down = enabled && crate::press::is_over(response) && !crate::press::on_part(response) && crate::press::primary_down_plain(&response.ctx);
+        // A mouse selects on press (Radix), the primary button only, without Ctrl or Cmd. A finger when it is lifted: it
+        // may be about to scroll.
+        let touch = response.ctx.input(|i| i.any_touches());
+        let pointer_down =
+            enabled && !touch && crate::press::is_over(response) && !crate::press::on_part(response) && crate::press::primary_down_plain(&response.ctx);
         if pointer_down {
-            let touch = response.ctx.input(|i| i.any_touches());
-            self.select(key.clone(), if touch { PointerType::Touch } else { PointerType::Mouse });
+            self.select(key.clone(), PointerType::Mouse);
         } else if let Some(how) = shown.activated.filter(|_| enabled) {
             self.select(key.clone(), how);
         }

@@ -28,7 +28,7 @@ use bisque_core::tree::{self as machine, Expanded, Key as TKey, Outcome, Place, 
 use bisque_core::{Item, PointerType, Selection, SelectionBehavior, SelectionConfig, SelectionMode};
 use egui::{accesskit, Context, Event, Id, Key, Rect, Response, ScrollArea, Sense, Ui, UiBuilder, Vec2};
 
-use crate::listbox::{modifiers, note_drag, pointer_focus, release, Value};
+use crate::listbox::{modifiers, pointer_focus, release, Value};
 
 /// One node while you draw it: what it looks like, and its toggle.
 #[derive(Debug)]
@@ -120,7 +120,6 @@ struct Mem<K: Clone + Eq + Hash> {
     page: usize,
     scroll: f32,
     hold: bool,
-    dragged: bool,
     /// The node that has the focus on one of its controls.
     inside: Option<K>,
     /// The controls in the nodes, last frame.
@@ -316,7 +315,6 @@ where
             page: 10,
             scroll: 0.0,
             hold: false,
-            dragged: false,
             inside: None,
             controls: Vec::new(),
         });
@@ -360,7 +358,7 @@ where
             // A press on a control in a node is that control's.
             let on_control = mem.controls.iter().any(|c| ctx.read_response(*c).is_some_and(|r| r.contains_pointer()));
             if !on_control {
-                keep_focus = pointer_focus(&response, disabled, mem.focused, &mut mem.dragged);
+                keep_focus = pointer_focus(&response, disabled, mem.focused);
             }
             let focused = !disabled && ctx.memory(|m| m.has_focus(id));
             let mut reveal = mem.tree.sync(&props, expanded) && focused;
@@ -417,19 +415,17 @@ where
             }
             let shown_active = env.active;
 
-            note_drag(&ctx, &mut mem.dragged);
             let active_exposed = pass.active_rect.is_some() && ui.is_visible() && !ui.is_sizing_pass();
-            let scrolled = |how: PointerType| how == PointerType::Touch && mem.dragged;
             let mut to_tree = false;
             if let Some(key) = pass.at_focus {
                 to_tree = mem.tree.activate(&props, &key);
             }
-            if let Some((key, open)) = pass.set_open.filter(|_| !mem.dragged) {
+            if let Some((key, open)) = pass.set_open {
                 let out = mem.tree.set_open(&props, expanded, &key, open);
                 sum.toggled.extend(out.toggled);
             }
             let by_pointer = |how: PointerType| how != PointerType::Virtual;
-            if let Some((key, by)) = pass.pressed.filter(|(_, by)| !scrolled(*by)) {
+            if let Some((key, by)) = pass.pressed {
                 let (m, double) = release(&ctx);
                 let out = mem.tree.press(&props, &mut selection, expanded, &key, by, m, double && by_pointer(by));
                 if out.changed || out.action.is_some() {

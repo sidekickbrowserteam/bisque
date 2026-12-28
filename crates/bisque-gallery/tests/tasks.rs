@@ -121,3 +121,31 @@ fn the_app_is_accessible_and_has_room() {
         }
     }
 }
+
+/// On a phone on its side, where the page is longer than the screen.
+#[test]
+fn the_page_scrolls_by_finger_from_any_control() {
+    for name in ["Tasks", "A new task", "Add", "All", "Done", "Done so far", "Book the train"] {
+        let h = Harness::builder().with_size(vec2(860.0, 420.0)).with_step_dt(1.0 / 60.0);
+        let page = |ui: &mut egui::Ui, app: &mut Tasks| {
+            egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| app.show(ui, Vec2::splat(-16.0)));
+        };
+        let h = h.build_ui_state(page, Tasks::new(today()));
+        bisque_ui::install(&h.ctx);
+        gesso_ui::theme::install(&h.ctx, gesso_ui::Theme { height: 48.0, ..gesso_ui::Theme::default() });
+        let mut u = User::new(h);
+        u.settle();
+        let before = u.state().tasks.clone();
+        let from = u.rect(name).center();
+        u.touch_down(from);
+        for step in 1..=10 {
+            u.touch_move(from - vec2(0.0, 6.0 * step as f32));
+        }
+        let to = u.rect(name).center();
+        assert!(from.y - to.y > 40.0, "{name}: from {from} to {to}");
+        u.touch_up(from - vec2(0.0, 60.0));
+        u.settle();
+        assert_eq!(u.state().tasks, before, "{name}");
+        assert!(u.exists("Send the invoice") && !u.exists("All are done"), "{name}: nothing was chosen or opened");
+    }
+}

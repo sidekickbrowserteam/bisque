@@ -350,7 +350,7 @@ where
             });
             // A pressed remove button takes the focus after this, and so does a chip's input.
             if !tags.is_empty() {
-                keep_focus = pointer_focus(&response, disabled, mem.focused, &mut mem.dragged);
+                keep_focus = pointer_focus(&response, disabled, mem.focused);
             }
             let focused = !disabled && ctx.memory(|m| m.has_focus(id));
             let at_end = ctx.data_mut(|d| d.remove_temp::<bool>(id.with("bisque::enter-at-end"))).is_some();

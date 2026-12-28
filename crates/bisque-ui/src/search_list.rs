@@ -473,7 +473,7 @@ where
             let mut around = ui.interact(area.response.rect, id.with("area"), Sense::hover());
             around.id = field_id;
             let finger = !focused && ctx.input(|i| i.any_touches());
-            let keep = crate::listbox::pointer_focus(&around, !ui.is_enabled() || finger, focused, &mut false);
+            let keep = crate::listbox::pointer_focus(&around, !ui.is_enabled() || finger, focused);
             m.speak(&ctx, if loading { Message::Loading } else { Message::OptionCount(items.len()) }, focused, new_text);
             (response, area.inner, keep)
         });
