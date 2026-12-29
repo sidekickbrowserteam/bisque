@@ -366,7 +366,7 @@ checksum = "107d767ae7f210ff0fc54d5c3a5b82d419af40bac5d038cc0a8a85c1c9720d0c"
 
 [[package]]
 name = "bisque-android"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "accesskit_winit",
  "egui",
@@ -389,11 +389,11 @@ dependencies = [
 
 [[package]]
 name = "bisque-core"
-version = "0.2.0"
+version = "0.3.0"
 
 [[package]]
 name = "bisque-gallery"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "bisque-ui",
  "eframe",
@@ -403,7 +403,7 @@ dependencies = [
 
 [[package]]
 name = "bisque-ui"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "bisque-core",
  "egui",
@@ -1033,7 +1033,7 @@ dependencies = [
 
 [[package]]
 name = "gesso-ui"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "bisque-ui",
  "egui",

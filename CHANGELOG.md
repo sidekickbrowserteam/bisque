@@ -7,6 +7,8 @@ While the version begins with 0, a new middle number (0.1 to 0.2) may need chang
 
 ## Unreleased
 
+## 0.3.0 (2026-12-29)
+
 - **Android.** New crate `bisque-android`: what is typed on the on-screen keyboard gets to the text field, Back closes what is open or leaves
   the app, the page can keep clear of the system's bars, and TalkBack doesn't read behind a dialog. egui does none of it by itself.
   `crates/bisque-android-lab` is a whole app to start from.
@@ -20,6 +22,14 @@ While the version begins with 0, a new middle number (0.1 to 0.2) may need chang
 - **Fixed, touch screens in a browser:** on a phone or tablet the first swipe after the start did nothing (with `bisque-web`). A finger
   that came down outside of a popup closed it at once, also when it only began to scroll; one that scrolled over a calendar for a range
   began one. A finger that the system took away left the stepper of a number field counting.
+- **Tried in Firefox and Safari** as well as Chrome, with real keys and clicks. In Safari only on a Mac, without touch and without
+  reading what screen readers get.
+
+**If your app runs in a browser:** Tab leaves it now, see above. Nothing else has to be changed: no public function of 0.2 was taken away
+or changed, and the files of Gesso are the same.
+
+Not tried yet by a person: a real screen reader, on any system (#1); a real phone, as Android was tried on an emulator (#15); input
+methods (#2).
 
 ## 0.2.0 (2026-12-27)
 
