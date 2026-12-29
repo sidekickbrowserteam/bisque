@@ -1,7 +1,7 @@
 # Bisque
 
 Headless, accessibility-first UI components for [egui](https://github.com/emilk/egui), built on [AccessKit](https://github.com/AccessKit/accesskit).
-They work like React Aria and Base UI, in Rust, for desktop, Android and web. On the web screen readers get nothing of an egui app by itself; the crate `bisque-web` gives them its elements, checked in Chrome and not yet with a screen reader (docs/changes/0105).
+They work like React Aria and Base UI, in Rust, for desktop, Android and web. On the web screen readers get nothing of an egui app by itself; the crate `bisque-web` gives them its elements, checked in Chrome, Firefox and Safari and not yet with a screen reader (docs/changes/0105). On Android `bisque-android` adds the on-screen keyboard, the Back button and what TalkBack needs (docs/changes/0144).
 
 *Bisque* is pottery that has been fired but not glazed: solid and complete, waiting for its look.
 The styled layer that goes on top is called **Gesso**.
@@ -15,8 +15,10 @@ Every version is a tag here. Name one, and your app keeps it until you choose an
 ```toml
 [dependencies]
 egui = "0.38"
-bisque-ui = { git = "https://github.com/sidekickbrowserteam/bisque", tag = "v0.2.0" }
+bisque-ui = { git = "https://github.com/sidekickbrowserteam/bisque", tag = "v0.3.0" }
 ```
+
+In a browser add `bisque-web` the same way, on Android `bisque-android`; their first lines of documentation say what to call.
 
 What each version brings is in [CHANGELOG.md](CHANGELOG.md); the [releases](https://github.com/sidekickbrowserteam/bisque/releases) have
 the gallery to try. A bug that stops you is fixed for the version you have too (CONTRIBUTING.md, "Releases").
@@ -24,7 +26,7 @@ the gallery to try. A bug that stops you is fixed for the version you have too (
 For Gesso, the finished look that is copied into your app:
 
 ```text
-cargo install --git https://github.com/sidekickbrowserteam/bisque --tag v0.2.0 cargo-gesso
+cargo install --git https://github.com/sidekickbrowserteam/bisque --tag v0.3.0 cargo-gesso
 cargo gesso init
 ```
 

@@ -30,10 +30,11 @@ Nothing of Bisque had ever run in Safari.
 
 ## Learned
 
-**The first text typed in Safari on a Mac that has just started loses its first letters.** "grape 12" arrives as "pe 12". Bisque has no
+**The first text typed in Safari on a Mac that has just started can lose its first letters.** "grape 12" arrives as "pe 12". Bisque has no
 part in it: a plain field of the page loses them as well.
 
-- Six Macs, each fresh: three typed into the plain field first and three into a SearchList first. All six lost "gra", and only the first time.
+- Six Macs, each fresh: three typed into the plain field first and three into a SearchList first. All six lost "gra", and only the first
+  time. A seventh, where the plain field came before all checks, lost nothing: so it isn't every fresh Mac, and what else it takes isn't known.
 - Written down there: after "gra" comes an `input` event without text that empties the field. No script set its value.
 - Whether it is Safari, macOS or `safaridriver` isn't known, nor whether it happens to a person who types.
 - The lab types into the plain field once before the checks, and prints what became of it.
