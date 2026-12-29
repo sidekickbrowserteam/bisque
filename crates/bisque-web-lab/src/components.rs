@@ -68,6 +68,7 @@ type Faults = BTreeMap<String, (usize, String)>;
 /// Are all faults known ones, and all known ones still there?
 pub fn all(driver: &Driver, site: &str) -> Result<bool, String> {
     let mut faults = Faults::new();
+    let mut inner = Vec::new();
     println!("\n| Page of the gallery | Scenes | Controls | Not as egui says |\n|---|---|---|---|");
     for page in 0..PAGES {
         let url = format!("{site}?bisque&scene=gallery&show={page}");
@@ -76,20 +77,41 @@ pub fn all(driver: &Driver, site: &str) -> Result<bool, String> {
         let title = p.js("return window.labModule.title()")?;
         let before: usize = faults.values().map(|f| f.0).sum();
         let (mut controls, mut scenes) = compare(&p, &format!("{title}"), &mut faults).map(|n| (n, 1))?;
-        // What opens something, by its place: a name can be there twice.
-        let openers = "[...D.querySelectorAll('[data-egui-accesskit] [aria-expanded=\"false\"]')].filter(e => !e.closest('[inert]') && e.getAttribute('aria-disabled') !== 'true' && !e.disabled)";
-        let count = p.js(&format!("return {openers}.length"))?.as_u64().unwrap_or(0);
-        for i in 0..count {
+        // What opens something, and isn't open. Its id is the same each time the page is loaded.
+        let openers = |p: &Page| -> Result<Vec<String>, String> {
+            let found = p.js("return [...D.querySelectorAll('[data-egui-accesskit] [data-accesskit-id][aria-expanded=\"false\"]')].filter(e => !e.closest('[inert]') && e.getAttribute('aria-disabled') !== 'true' && !e.disabled).map(e => e.getAttribute('data-accesskit-id'))")?;
+            Ok(found.as_array().into_iter().flatten().filter_map(|id| id.as_str().map(str::to_owned)).collect())
+        };
+        let on_page = openers(&p)?;
+        let mut seen: HashSet<String> = on_page.iter().cloned().collect();
+        // What to open one after the other. What comes up in a popup and opens something itself is one more: a menu in a menu.
+        let mut ways: Vec<Vec<String>> = on_page.into_iter().map(|id| vec![id]).collect();
+        let mut next = 0;
+        while let Some(way) = ways.get(next).cloned() {
+            next += 1;
             let p = open()?;
-            let name = p.js(&format!("const e = {openers}[{i}]; const n = e.getAttribute('aria-label') || e.textContent; e.click(); return n"))?;
-            // Something on some pages always moves.
-            drop(p.rest());
-            controls += compare(&p, &format!("{title}, open {name}"), &mut faults)?;
+            let mut names = Vec::new();
+            for id in &way {
+                let name = p.js(&format!("const e = D.querySelector('[data-egui-accesskit] [data-accesskit-id=\"{id}\"]'); if (!e) return null; const n = e.getAttribute('aria-label') || e.textContent; e.click(); return n"))?;
+                names.push(name.as_str().ok_or_else(|| format!("{title}: after {names:?} there is no {id} to open"))?.to_owned());
+                // Something on some pages always moves.
+                drop(p.rest());
+            }
+            controls += compare(&p, &format!("{title}, open {}", names.join(" > ")), &mut faults)?;
             scenes += 1;
+            if way.len() > 1 {
+                inner.push(names.join(" > "));
+            }
+            for id in openers(&p)? {
+                if seen.insert(id.clone()) {
+                    ways.push(way.iter().cloned().chain([id]).collect());
+                }
+            }
         }
         let after: usize = faults.values().map(|f| f.0).sum();
         println!("| {} | {scenes} | {controls} | {} |", title.as_str().unwrap_or_default(), after - before);
     }
+    println!("\nOpened inside of something open: {}", inner.join(", "));
     println!("\n| What | How often | First seen |\n|---|---|---|");
     for (what, (n, example)) in &faults {
         let known = if KNOWN.contains(&what.as_str()) { " (known)" } else { "" };
@@ -100,7 +122,10 @@ pub fn all(driver: &Driver, site: &str) -> Result<bool, String> {
     if !gone.is_empty() {
         println!("\nNOT AS EXPECTED, no longer wrong: {gone:?}");
     }
-    Ok(new == 0 && gone.is_empty())
+    if inner.is_empty() {
+        println!("\nNOT AS EXPECTED: no menu in a menu was opened");
+    }
+    Ok(new == 0 && gone.is_empty() && !inner.is_empty())
 }
 
 /// How many controls were compared.
