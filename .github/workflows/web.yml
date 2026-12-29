@@ -1,6 +1,6 @@
 # Bisque in a browser (docs/changes/0100, 0105). Not a required check.
 #   compile  the library and bisque-web build for WebAssembly: on every pull request that could break it
-#   lab      crates/bisque-web-lab: a page in Chrome, used with real keys and read through the browser's accessibility
+#   lab      crates/bisque-web-lab: a page in Chrome and Firefox, used with real keys and read through the browser's accessibility
 #            tree. On pull requests that change bisque-web or the lab, and by hand:
 #            gh workflow run web.yml --ref BRANCH
 name: web
@@ -79,6 +79,14 @@ jobs:
         run: |
           set -o pipefail
           ./target/release/web-lab target/page | tee target/lab.md
+      - name: Firefox
+        if: ${{ !cancelled() }}
+        timeout-minutes: 12
+        run: |
+          set -o pipefail
+          # Unlike Chrome it has no WebGL of its own without a graphics card, and without a window none at all.
+          sudo apt-get update -qq && sudo apt-get install -qq -y xvfb libgl1-mesa-dri libegl1 libgl1 > /dev/null
+          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s "-screen 0 1280x1024x24" ./target/release/web-lab target/page firefox | tee target/firefox.md
       - name: Components
         if: ${{ !cancelled() }}
         timeout-minutes: 20
@@ -87,4 +95,4 @@ jobs:
           ./target/release/web-lab target/page components | tee target/components.md
       - name: Summary
         if: ${{ !cancelled() }}
-        run: cat target/lab.md target/components.md >> "$GITHUB_STEP_SUMMARY" || true
+        run: cat target/lab.md target/firefox.md target/components.md >> "$GITHUB_STEP_SUMMARY" || true

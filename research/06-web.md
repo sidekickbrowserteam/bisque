@@ -158,7 +158,7 @@ The companion's own work costs less than it saves, because a button's label is n
 
 The page is 6.0 MB of WebAssembly, not optimised by `wasm-opt` and not compressed; how much of it is the mirror wasn't measured.
 
-**Not tried:** any screen reader; Firefox and Safari; touch; the other components (menu, tabs, tree, grid, slider, toast, …); right-to-left; text selection; passwords; two apps on one page; frames where many nodes change.
+**Not tried:** any screen reader; Safari (Firefox since 0146, touch since 0145); the other components (menu, tabs, tree, grid, slider, toast, …); right-to-left; text selection; passwords; two apps on one page; frames where many nodes change.
 
 ## 7. Recommendation
 
@@ -186,7 +186,7 @@ Sizes are in lines, from the experiment. Each step can be merged alone.
 | 1 | `bisque-web`: the companion as a crate, one call `bisque_web::install(&ctx, canvas)`; state per app instead of one for the page; tests of the tree half without a browser, the driver of the lab as its test | 600, half of it tests |
 | 2 | Every component against the checks of this page: menus, tabs, tree, grid, slider, number field, toasts, tags; `aria-current`, `aria-sort`, key shortcuts, `aria-labelledby`; Shift+F10 | 500, most of it tests |
 | 3 | Tab leaves the app at its ends (WCAG 2.1.2). Needs to know in egui that the focus would wrap | 100, and a decision |
-| 4 | Firefox and Safari in the lab. Firefox by its WebDriver (`computedrole`, `computedlabel`); Safari needs a Mac machine | 150 |
+| 4 | Safari in the lab (Firefox is done, 0146). It needs a Mac machine | 150 |
 | 5 | **A person tries it** with NVDA and VoiceOver. Before step 6, and before the word "supported" | |
 | 6 | Touch: elements take the pointer while a screen reader is used, and hand it on | 200, uncertain |
 | 7 | The gallery as a web page, for others to try | 100 |
