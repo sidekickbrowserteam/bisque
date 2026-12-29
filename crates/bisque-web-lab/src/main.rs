@@ -5,6 +5,8 @@
 //!
 //! `web-lab DIR firefox`: the checks in Firefox, with `geckodriver` ($GECKOWEBDRIVER, or in the path) and Firefox's own tree.
 //!
+//! `web-lab DIR safari`: the checks in Safari, on a Mac, after `sudo safaridriver --enable`. Without its tree.
+//!
 //! `web-lab DIR components`: every page of the gallery instead (`components.rs`).
 //!
 //! Every check runs with `egui-web-accesskit` alone and with `bisque-web`. [`CHECKS`] says what is
@@ -49,6 +51,7 @@ mod lab {
         ("a Select by keyboard: opens, moves, chooses", "", false, true, select_keys),
         ("an open Select says which option is selected", "", false, true, select_selected),
         ("typing into a SearchList filters it, and the focus stays", "", false, true, search_types),
+        ("typing faster than the app draws loses no letter", "&slow&record", false, true, types_fast),
         ("arrow keys move its current option, which the field points at", "", false, true, search_arrows),
         ("its options say their place among all 10,000", "", false, true, search_places),
         ("Enter chooses its current option", "", false, true, search_enter),
@@ -74,12 +77,13 @@ mod lab {
 
     pub fn main() -> ExitCode {
         let Some(dir) = std::env::args().nth(1) else {
-            eprintln!("usage: web-lab DIR [components | firefox]");
+            eprintln!("usage: web-lab DIR [components | firefox | safari]");
             return ExitCode::from(2);
         };
         let outcome = match std::env::args().nth(2).as_deref() {
             Some("components") => components(&dir),
-            Some("firefox") => firefox(&dir),
+            Some("firefox") => other(&dir, Browser::Firefox),
+            Some("safari") => other(&dir, Browser::Safari),
             _ => run(&dir),
         };
         match outcome {
@@ -94,27 +98,37 @@ mod lab {
 
     fn components(dir: &str) -> Result<bool, String> {
         let site = serve(dir)?;
-        crate::components::all(&Driver::start(false)?, &site)
+        crate::components::all(&Driver::start(Browser::Chrome)?, &site)
     }
 
-    /// The same checks in Firefox, without those that need Chrome's own protocol: an input method. What screen readers get is read from
+    /// The same checks in another browser, without those that need Chrome's own protocol: an input method. What screen readers get is read from
     /// Firefox's own tree.
-    fn firefox(dir: &str) -> Result<bool, String> {
+    fn other(dir: &str, browser: Browser) -> Result<bool, String> {
         let site = serve(dir)?;
-        let driver = Driver::start(true)?;
+        let driver = Driver::start(browser)?;
         // From here on it makes its tree.
-        driver.inside("Cc['@mozilla.org/accessibilityService;1'].getService(Ci.nsIAccessibilityService)")?;
-        println!("| Check | bisque-web in Firefox |\n|---|---|");
+        if browser == Browser::Firefox {
+            driver.inside("Cc['@mozilla.org/accessibilityService;1'].getService(Ci.nsIAccessibilityService)")?;
+        }
+        if browser == Browser::Safari {
+            // The first text typed on a Mac that has just started loses its first letters, in any field (0148).
+            let p = Page::open(&driver, &format!("{site}?bisque&record"))?;
+            p.js("document.getElementById('b').focus()")?;
+            p.type_text("grape 12")?;
+            let is = p.js("return document.activeElement.value")?;
+            println!("Typed first, into a field of the page: \"grape 12\". It has {is}.\n");
+        }
+        println!("| Check | bisque-web in {browser:?} |\n|---|---|");
         let (mut notes, mut left_out) = (Vec::new(), 0);
         for (name, options, _, _, check) in CHECKS {
             let cell = match Page::open(&driver, &format!("{site}?bisque{options}")).and_then(|page| check(&page)) {
                 Ok(()) => "yes",
-                Err(why) if why == ONLY_CHROME => {
+                Err(why) if why == LEFT_OUT => {
                     left_out += 1;
-                    "only in Chrome"
+                    "left out"
                 }
                 Err(why) => {
-                    notes.push(format!("NOT AS EXPECTED, firefox: {name}: {why}"));
+                    notes.push(format!("NOT AS EXPECTED, {browser:?}: {name}: {why}"));
                     "**no**"
                 }
             };
@@ -122,13 +136,13 @@ mod lab {
         }
         println!("\n{}", notes.join("\n"));
         // Else a fault of the lab could leave out everything.
-        need(left_out < 3, || format!("{left_out} of {} checks were left out", CHECKS.len()))?;
+        need(left_out < if browser == Browser::Safari { 13 } else { 3 }, || format!("{left_out} of {} checks were left out", CHECKS.len()))?;
         Ok(notes.is_empty())
     }
 
     fn run(dir: &str) -> Result<bool, String> {
         let site = serve(dir)?;
-        let driver = Driver::start(false)?;
+        let driver = Driver::start(Browser::Chrome)?;
         let mut as_expected = true;
         println!("| Check | egui-web-accesskit alone | bisque-web |\n|---|---|---|");
         let mut notes = Vec::new();
@@ -231,11 +245,20 @@ mod lab {
     fn tab_leaves(p: &Page) -> Outcome {
         p.focus("Last")?;
         tab_to(p, false, "Page after")?;
-        tab_to(p, true, "Last")?;
+        // From the page, Safari's Tab goes to text fields only, unless the user wants it otherwise. In the app it is egui's.
+        let safari = p.driver.browser == Browser::Safari;
+        if !safari {
+            tab_to(p, true, "Last")?;
+        }
         tab_to(p, true, "Commands")?;
         p.focus("Save")?;
         tab_to(p, true, "Page before")?;
-        tab_to(p, false, "Save")?;
+        if safari {
+            tab_to(p, false, "Commands")?;
+            p.focus("Save")?;
+        } else {
+            tab_to(p, false, "Save")?;
+        }
         // Shift isn't stuck, and the ends are no stops.
         tab_to(p, false, "Wi-Fi")?;
         need(p.js("return D.querySelectorAll('span[tabindex]').length")? == 0, || "an end can still have the focus".into())?;
@@ -243,6 +266,8 @@ mod lab {
     }
 
     fn tab_two_apps(p: &Page) -> Outcome {
+        // Its Tab only stops at text fields of a page, unless the user wants it otherwise.
+        need(p.driver.browser != Browser::Safari, || LEFT_OUT.into())?;
         let app = || p.js("return [...D.querySelectorAll('[data-egui-accesskit]')].findIndex(e => e.contains(D.activeElement))");
         p.focus("Last")?;
         tab_to(p, false, "Save")?;
@@ -277,7 +302,7 @@ mod lab {
         p.focus("Fruit")?;
         p.keys(&[ENTER])?;
         p.rest()?;
-        p.node("listbox", "Fruit").map_err(|e| format!("it didn't open: {e}"))?;
+        need(p.js("return !!D.querySelector('[data-egui-accesskit] [role=listbox][aria-label=Fruit]')")? == true, || "it didn't open".into())?;
         p.keys(&[DOWN])?;
         p.rest()?;
         p.keys(&[ENTER])?;
@@ -294,19 +319,32 @@ mod lab {
         need((selected.as_deref(), other.as_deref()) == (Some("true"), Some("false")), || format!("Banana {selected:?}, Apple {other:?}"))
     }
 
+    /// What the page wrote down (`&record`).
+    fn recorded(p: &Page, what: &str) -> String {
+        format!("{what}. Recorded: {}", p.js("return window.typed.slice(0, 80).join('; ')").unwrap_or_default())
+    }
+
     fn search_types(p: &Page) -> Outcome {
         p.focus("Commands")?;
         p.type_text("grape 12")?;
         p.until("the text", |s| s["text"] == "grape 12")?;
         p.rest()?;
         need(p.active()? == "Commands", || format!("the focus went to {:?}", p.active().unwrap_or_default()))?;
-        p.node("option", "Grape 124").map(drop)
+        need(p.js("return !!D.querySelector('[data-egui-accesskit] [role=option][aria-label=\"Grape 124\"]')")? == true, || "Grape 124 isn't there".into())
     }
 
     /// The name of the option the focused element points at.
     fn pointed_at(p: &Page) -> Result<String, String> {
         let name = p.js("const id = D.activeElement.getAttribute('aria-activedescendant'); const e = id && D.getElementById(id); return e ? e.getAttribute('aria-label') : ''")?;
         Ok(name.as_str().unwrap_or_default().to_owned())
+    }
+
+    fn types_fast(p: &Page) -> Outcome {
+        const TEXT: &str = "grape 12, mango 5 and a pear";
+        p.focus("Commands")?;
+        let actions = TEXT.chars().flat_map(|c| ["keyDown", "keyUp"].map(|kind| json!({"type": kind, "value": c.to_string()})));
+        p.key_actions(actions.collect())?;
+        p.until("the text", |s| s["text"] == TEXT).map_err(|e| recorded(p, &e))
     }
 
     fn search_arrows(p: &Page) -> Outcome {
@@ -418,9 +456,9 @@ mod lab {
 
     fn places(p: &Page) -> Outcome {
         // Firefox's window becomes smaller with it.
-        let large = if p.driver.firefox { 1.25 } else { 2.0 };
+        let large = if p.driver.browser == Browser::Firefox { 1.25 } else { 2.0 };
         for (scale, scrolled) in [(1.0, 0), (1.0, 25), (large, 0), (large, 25)] {
-            if p.driver.firefox {
+            if p.driver.browser == Browser::Firefox {
                 p.driver.inside(&format!("Services.prefs.setStringPref('{SCALE}', '{scale}')"))?;
             } else {
                 p.cdp("Emulation.setDeviceMetricsOverride", json!({"width": 1000, "height": 800, "deviceScaleFactor": scale, "mobile": false}))?;
@@ -584,7 +622,7 @@ mod lab {
 
     fn finger(p: &Page) -> Outcome {
         let touch = |kind: &str, at: Option<(f64, f64)>| {
-            if p.driver.firefox {
+            if p.driver.browser == Browser::Firefox {
                 let to = at.map(|(x, y)| json!({"type": "pointerMove", "duration": 0, "x": x as i64, "y": y as i64}));
                 let then = match kind {
                     "touchStart" => Some(json!({"type": "pointerDown", "button": 0})),
@@ -654,7 +692,7 @@ mod lab {
 
     // The browser.
 
-    const ONLY_CHROME: &str = "only in Chrome";
+    const LEFT_OUT: &str = "left out";
     /// Firefox's setting for how many pixels a point has.
     const SCALE: &str = "layout.css.devPixelsPerPx";
     const TAB: &str = "\u{e004}";
@@ -695,10 +733,12 @@ mod lab {
         pub fn open(driver: &'a Driver, url: &str) -> Result<Self, String> {
             let page = Self { driver };
             let phone = url.contains("&touch");
-            if driver.firefox {
-                driver.set_phone(phone)?;
-            } else {
-                page.emulate(phone)?;
+            match driver.browser {
+                Browser::Chrome => page.emulate(phone)?,
+                Browser::Firefox => driver.set_phone(phone)?,
+                // It has no fingers on a Mac.
+                Browser::Safari if phone => return Err(LEFT_OUT.into()),
+                Browser::Safari => {}
             }
             driver.post("url", json!({ "url": url }))?;
             if url.contains("page=hidden") {
@@ -735,8 +775,8 @@ mod lab {
 
         /// Chrome's own protocol.
         pub fn cdp(&self, cmd: &str, params: Value) -> Result<Value, String> {
-            if self.driver.firefox {
-                return Err(ONLY_CHROME.into());
+            if self.driver.browser != Browser::Chrome {
+                return Err(LEFT_OUT.into());
             }
             self.driver.post("goog/cdp/execute", json!({"cmd": cmd, "params": params}))
         }
@@ -833,7 +873,7 @@ mod lab {
 
         /// The browser's accessibility tree, without what it ignores.
         fn tree(&self) -> Result<Vec<AxNode>, String> {
-            if self.driver.firefox {
+            if self.driver.browser == Browser::Firefox {
                 // It is told of changes a little later: until it stays the same.
                 let mut tree = Value::Null;
                 for _ in 0..12 {
@@ -874,8 +914,11 @@ mod lab {
         }
 
         fn node(&self, role: &str, name: &str) -> Result<AxNode, String> {
+            if self.driver.browser == Browser::Safari {
+                return Err(LEFT_OUT.into());
+            }
             let mut found = self.all(role, name);
-            if self.driver.firefox && found.is_empty() {
+            if self.driver.browser == Browser::Firefox && found.is_empty() {
                 // The same twice, but of before.
                 std::thread::sleep(Duration::from_secs(1));
                 found = self.all(role, name);
@@ -890,27 +933,41 @@ mod lab {
         }
     }
 
-    /// `chromedriver` and its session, over WebDriver's JSON.
+    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    pub enum Browser {
+        Chrome,
+        Firefox,
+        Safari,
+    }
+
+    /// The browser's driver and its session, over WebDriver's JSON.
     pub struct Driver {
         child: Child,
         port: u16,
         session: String,
-        firefox: bool,
+        browser: Browser,
     }
 
     impl Driver {
-        fn start(firefox: bool) -> Result<Self, String> {
-            let (dir, name) = if firefox { ("GECKOWEBDRIVER", "geckodriver") } else { ("CHROMEWEBDRIVER", "chromedriver") };
+        fn start(browser: Browser) -> Result<Self, String> {
+            let (dir, name) = match browser {
+                Browser::Chrome => ("CHROMEWEBDRIVER", "chromedriver"),
+                Browser::Firefox => ("GECKOWEBDRIVER", "geckodriver"),
+                Browser::Safari => ("SAFARIWEBDRIVER", "safaridriver"),
+            };
             let program = std::env::var(dir).map_or_else(|_| name.into(), |dir| format!("{dir}/{name}"));
             let port = TcpListener::bind("127.0.0.1:0").and_then(|l| l.local_addr()).map_err(|e| e.to_string())?.port();
             let mut command = Command::new(&program);
-            command.arg(format!("--port={port}"));
-            if firefox {
+            match browser {
+                Browser::Safari => command.args(["-p", &port.to_string()]),
+                _ => command.arg(format!("--port={port}")),
+            };
+            if browser == Browser::Firefox {
                 // For `inside`.
                 command.arg("--allow-system-access").stderr(Stdio::null());
             }
             let child = command.stdout(Stdio::null()).spawn().map_err(|e| format!("{program}: {e}"))?;
-            let mut driver = Self { child, port, session: String::new(), firefox };
+            let mut driver = Self { child, port, session: String::new(), browser };
             let began = Instant::now();
             while TcpStream::connect(("127.0.0.1", port)).is_err() {
                 if began.elapsed() > Duration::from_secs(20) {
@@ -923,9 +980,14 @@ mod lab {
             let chrome = json!({"browserName": "chrome", "goog:chromeOptions": {"args": args}});
             let prefs = json!({"webgl.force-enabled": true, "dom.w3c_touch_events.enabled": 1});
             let gecko = json!({"browserName": "firefox", "moz:firefoxOptions": {"args": ["--width=1000", "--height=885"], "prefs": prefs}});
-            let made = driver.request("POST", "/session", &json!({"capabilities": {"alwaysMatch": if firefox { gecko } else { chrome }}}))?;
+            let wanted = match browser {
+                Browser::Chrome => chrome,
+                Browser::Firefox => gecko,
+                Browser::Safari => json!({"browserName": "safari"}),
+            };
+            let made = driver.request("POST", "/session", &json!({"capabilities": {"alwaysMatch": wanted}}))?;
             driver.session = made["sessionId"].as_str().ok_or("no session")?.to_owned();
-            println!("{} {}\n", if firefox { "Firefox" } else { "Chrome" }, made["capabilities"]["browserVersion"].as_str().unwrap_or("?"));
+            println!("{browser:?} {}\n", made["capabilities"]["browserVersion"].as_str().unwrap_or("?"));
             Ok(driver)
         }
 
@@ -1007,18 +1069,23 @@ mod lab {
         println!("The page's WebAssembly: {} KB", wasm.len() / 1024);
         let listener = TcpListener::bind("127.0.0.1:0").map_err(|e| e.to_string())?;
         let address = listener.local_addr().map_err(|e| e.to_string())?;
+        let files = std::sync::Arc::new((js, wasm));
         std::thread::spawn(move || {
             for mut s in listener.incoming().flatten() {
-                let mut request = [0; 4096];
-                let n = s.read(&mut request).unwrap_or(0);
-                let line = String::from_utf8_lossy(&request[..n]).lines().next().unwrap_or_default().to_owned();
-                let (kind, body): (&str, &[u8]) = match line.split(' ').nth(1).unwrap_or("/") {
-                    "/lab.js" => ("text/javascript", &js),
-                    "/lab_bg.wasm" => ("application/wasm", &wasm),
-                    _ => ("text/html", include_bytes!("../index.html")),
-                };
-                let head = format!("HTTP/1.1 200 OK\r\nContent-Type: {kind}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", body.len());
-                drop(s.write_all(head.as_bytes()).and_then(|()| s.write_all(body)));
+                let files = files.clone();
+                // Each on its own: Safari opens connections ahead that it may never use, and the others would wait for them.
+                std::thread::spawn(move || {
+                    let mut request = [0; 4096];
+                    let n = s.read(&mut request).unwrap_or(0);
+                    let line = String::from_utf8_lossy(&request[..n]).lines().next().unwrap_or_default().to_owned();
+                    let (kind, body): (&str, &[u8]) = match line.split(' ').nth(1).unwrap_or("/") {
+                        "/lab.js" => ("text/javascript", &files.0),
+                        "/lab_bg.wasm" => ("application/wasm", &files.1),
+                        _ => ("text/html", include_bytes!("../index.html")),
+                    };
+                    let head = format!("HTTP/1.1 200 OK\r\nContent-Type: {kind}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", body.len());
+                    drop(s.write_all(head.as_bytes()).and_then(|()| s.write_all(body)));
+                });
             }
         });
         Ok(format!("http://{address}/"))

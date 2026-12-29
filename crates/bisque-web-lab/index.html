@@ -5,13 +5,13 @@
 <title>Bisque web lab</title>
 <style>
   body { margin: 0; height: 3000px }
-  a { position: absolute; top: 0 }
+  #a { position: absolute; top: 0; height: 20px }
   canvas { display: block; width: 900px; height: 640px; margin: 40px 0 0 30px }
 </style>
 <body>
-<a href="#a" aria-label="Page before">Before</a>
+<input id="a" aria-label="Page before">
 <div id="host"><canvas id="lab"></canvas></div>
-<a href="#b" aria-label="Page after">After</a>
+<input id="b" aria-label="Page after">
 <script type="module">
   // `page=two`: a second app. `hidden`: in an element that isn't shown at first. `shadow`: in a shadow root.
   window.errors = [];
@@ -32,6 +32,19 @@
     window.labRoot = host.attachShadow({ mode: "open" });
     const style = document.querySelector("style").cloneNode(true);
     window.labRoot.append(style, canvases[0]);
+  }
+  // Writes down what happens to the text fields, and who does it.
+  if (options.split("&").includes("record")) {
+    window.typed = [];
+    const add = (what, e) => window.typed.push(`${Math.round(performance.now())} ${what} ${JSON.stringify(e.value ?? e.tagName)}[${e.selectionStart},${e.selectionEnd}] app ${JSON.parse(window.lab ?? '{}').text}`);
+    for (const t of ['keydown', 'input', 'focusin', 'focusout', 'select', 'blur', 'focus']) window.addEventListener(t, e => add(t + ' ' + (e.key || e.data || ''), e.composedPath()[0]), true);
+    const field = HTMLInputElement.prototype;
+    const value = Object.getOwnPropertyDescriptor(field, 'value');
+    Object.defineProperty(field, 'value', { ...value, set(v) { value.set.call(this, v); add('SET ' + v, this); } });
+    for (const name of ['setSelectionRange', 'select']) {
+        const old = field[name];
+        field[name] = function (...all) { old.apply(this, all); add(name + ' ' + all, this); };
+    }
   }
   const lab = await import("./lab.js");
   await lab.default();

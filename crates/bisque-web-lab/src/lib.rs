@@ -33,6 +33,8 @@ struct Lab {
     chosen: Option<usize>,
     dialog: bool,
     renamed: u32,
+    /// A frame takes 80 ms.
+    slow: bool,
     /// Of the Save button, in points of the canvas.
     save: egui::Rect,
 }
@@ -69,6 +71,7 @@ impl Lab {
             chosen: None,
             dialog: false,
             renamed: 0,
+            slow: false,
             save: egui::Rect::ZERO,
         }
     }
@@ -146,6 +149,8 @@ impl Lab {
 impl eframe::App for Lab {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         self.frames += 1;
+        let began = costs::now();
+        while self.slow && costs::now() - began < 80.0 {}
         if let Some(g) = &mut self.gallery {
             g.ui(ui);
             self.publish(ui.ctx());
@@ -190,6 +195,7 @@ pub fn start(canvas: web_sys::HtmlCanvasElement, options: String) {
     let option = |name: &str| options.split('&').find_map(|o| o.strip_prefix(name)).unwrap_or_default().to_owned();
     let alone = options.starts_with("alone");
     let keep = options.split('&').any(|o| o == "keep");
+    let slow = options.split('&').any(|o| o == "slow");
     let (scene, buttons, show) = (option("scene="), option("buttons=").parse().unwrap_or(0), option("show=").parse().unwrap_or(0));
     let runner = eframe::WebRunner::new();
     wasm_bindgen_futures::spawn_local(async move {
@@ -209,7 +215,7 @@ pub fn start(canvas: web_sys::HtmlCanvasElement, options: String) {
                 bisque_web::keep_tab(ctx, keep);
             }
             costs::after(ctx);
-            Ok(Box::new(Lab::new(name, &scene, buttons, show)))
+            Ok(Box::new(Lab { slow, ..Lab::new(name, &scene, buttons, show) }))
         });
         let started = runner.start(canvas, eframe::WebOptions::default(), app).await;
         if let (Err(e), Some(window)) = (started, web_sys::window()) {

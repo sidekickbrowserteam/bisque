@@ -26,7 +26,7 @@ pub fn costs() -> [f64; 3] {
     COSTS.get()
 }
 
-fn now() -> f64 {
+pub fn now() -> f64 {
     web_sys::window().and_then(|w| w.performance()).map_or(0.0, |p| p.now())
 }
 
