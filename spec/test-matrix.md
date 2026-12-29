@@ -2058,7 +2058,7 @@ Planted bugs: group `wide-options` (22).
 
 ## bisque-web (0105)
 
-Files: `crates/bisque-web/src/tests.rs`; what a browser shows is checked by `crates/bisque-web-lab` in Chrome and in Firefox (0146).
+Files: `crates/bisque-web/src/tests.rs`; what a browser shows is checked by `crates/bisque-web-lab` in Chrome, in Firefox (0146) and, by hand, in Safari (0148).
 
 | ID | Requirement | Source | Test |
 |---|---|---|---|

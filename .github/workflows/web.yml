@@ -1,5 +1,6 @@
 # Bisque in a browser (docs/changes/0100, 0105). Not a required check.
 #   compile  the library and bisque-web build for WebAssembly: on every pull request that could break it
+#   safari   the same page in Safari, by hand only
 #   lab      crates/bisque-web-lab: a page in Chrome and Firefox, used with real keys and read through the browser's accessibility
 #            tree. On pull requests that change bisque-web or the lab, and by hand:
 #            gh workflow run web.yml --ref BRANCH
@@ -73,6 +74,10 @@ jobs:
           cargo build --locked --release --bin web-lab
           cargo install --locked --root target/tools wasm-bindgen-cli@0.2.130
           target/tools/bin/wasm-bindgen --target web --no-typescript --out-name lab --out-dir target/page target/wasm32-unknown-unknown/release/bisque_web_lab.wasm
+      - name: The page, for Safari
+        if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: page, path: crates/bisque-web-lab/target/page, retention-days: 1 }
       - name: Lab
         if: ${{ !cancelled() }}
         timeout-minutes: 12
@@ -96,3 +101,24 @@ jobs:
       - name: Summary
         if: ${{ !cancelled() }}
         run: cat target/lab.md target/firefox.md target/components.md >> "$GITHUB_STEP_SUMMARY" || true
+
+  # By hand only: GitHub has few of these machines.
+  safari:
+    needs: lab
+    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' }}
+    runs-on: macos-latest
+    timeout-minutes: 30
+    defaults: { run: { working-directory: crates/bisque-web-lab } }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: page, path: crates/bisque-web-lab/target/page }
+      - run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+      - run: cargo build --locked --release --bin web-lab
+      - run: sudo safaridriver --enable
+      - name: Safari
+        timeout-minutes: 12
+        run: |
+          set -o pipefail
+          ./target/release/web-lab target/page safari | tee target/safari.md
+          cat target/safari.md >> "$GITHUB_STEP_SUMMARY"
